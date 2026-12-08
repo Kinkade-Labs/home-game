@@ -1,0 +1,186 @@
+/**
+ * The bar under your seat when it isn't your turn (2G's waitbar): who's acting, and "Check / fold"
+ * and "Call any" to act ahead. Between hands it offers to show your cards; sitting out or out of
+ * chips, it offers Sit in and Rebuy; watching, it says how to sit down.
+ */
+import type { TableView } from "@home-game/dealer";
+import type { PublicPlayer } from "@home-game/protocol";
+import type { ReactNode } from "react";
+import { Av } from "../avatars";
+import { dollars } from "../money";
+import type { Ahead } from "./bet";
+import { seconds, useLeft } from "./clock";
+import { CheckIcon } from "./icons";
+import { firstName } from "./log-view";
+
+function Countdown({ at, offset }: { at: number | null; offset: number }) {
+  const left = useLeft(at, offset);
+  if (left === null) return null;
+  return <span className="fig">{seconds(left)}s</span>;
+}
+
+function Toggle({
+  on,
+  onClick,
+  children,
+}: {
+  on: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button type="button" className="btn ahead" aria-pressed={on} onClick={onClick}>
+      <span className="box">
+        <CheckIcon />
+      </span>
+      {children}
+    </button>
+  );
+}
+
+export function WaitBar({
+  view,
+  you,
+  players,
+  offset,
+  ahead,
+  setAhead,
+  onShow,
+  onSitIn,
+  onRebuy,
+}: {
+  view: TableView;
+  you: string | null;
+  players: Record<string, PublicPlayer>;
+  offset: number;
+  ahead: Ahead;
+  setAhead: (a: Ahead) => void;
+  onShow: () => void;
+  onSitIn: () => void;
+  onRebuy: () => void;
+}) {
+  const hand = view.hand;
+  const live = hand && hand.phase !== "done" ? hand : null;
+  const mySeat = view.seats.find((s) => s?.player === you) ?? null;
+  const me = you ? hand?.seats.find((s) => s.id === you) : undefined;
+  const toAct = live?.toAct ?? null;
+  const name = (id: string) => (id === you ? "You" : firstName(players, id));
+  const waitingRebuy = view.rebuyRequests.find((r) => r.player === you);
+
+  let who: ReactNode = null;
+  let buttons: ReactNode = null;
+
+  if (!mySeat) {
+    who = (
+      <span>
+        {view.status === "open" ? "Watching · tap an empty seat to sit down" : "Watching"}
+      </span>
+    );
+  } else if (mySeat.sittingOut || (mySeat.stack === 0 && !me)) {
+    who = waitingRebuy ? (
+      <span>
+        Rebuy of <b>{dollars(waitingRebuy.amount)}</b> waiting for {name(view.host)}
+      </span>
+    ) : (
+      <span>
+        <b>{mySeat.stack === 0 ? "You’re out of chips" : "You’re sitting out"}</b>
+      </span>
+    );
+    buttons = (
+      <>
+        <button
+          type="button"
+          className="btn ahead plain"
+          disabled={mySeat.stack === 0}
+          onClick={onSitIn}
+        >
+          Sit in
+        </button>
+        <button
+          type="button"
+          className="btn ahead plain"
+          disabled={!!waitingRebuy || view.status !== "open"}
+          onClick={onRebuy}
+        >
+          Rebuy
+        </button>
+      </>
+    );
+  } else if (live && toAct) {
+    const inPlay = me && !me.folded && !me.allIn;
+    who = (
+      <>
+        <Av name={players[toAct]?.avatar ?? "shark"} />
+        <span>
+          <b>{name(toAct)}</b> to act{inPlay ? " · act ahead" : ""}
+        </span>
+      </>
+    );
+    if (inPlay) {
+      buttons = (
+        <>
+          <Toggle
+            on={ahead === "check-fold"}
+            onClick={() => setAhead(ahead === "check-fold" ? null : "check-fold")}
+          >
+            Check / fold
+          </Toggle>
+          <Toggle
+            on={ahead === "call-any"}
+            onClick={() => setAhead(ahead === "call-any" ? null : "call-any")}
+          >
+            Call any
+          </Toggle>
+        </>
+      );
+    }
+  } else if (view.picker) {
+    who = (
+      <>
+        <Av name={players[view.picker]?.avatar ?? "shark"} />
+        <span>
+          <b>{name(view.picker)}</b> {view.picker === you ? "pick" : "is picking"} the game ·{" "}
+          <Countdown at={view.deadline} offset={offset} />
+        </span>
+      </>
+    );
+  } else if (view.betweenHands) {
+    const canShow = !!me && !me.shown && (hand?.you?.cards.length ?? 0) > 0;
+    who = (
+      <span>
+        {view.nextDealAt !== null ? (
+          <>
+            Next hand in <Countdown at={view.nextDealAt} offset={offset} />
+          </>
+        ) : (
+          "Hand over"
+        )}
+      </span>
+    );
+    if (canShow) {
+      buttons = (
+        <button type="button" className="btn ahead plain wide" onClick={onShow}>
+          Show your cards
+        </button>
+      );
+    }
+  } else {
+    const seated = view.seats.filter((s) => s && !s.sittingOut).length;
+    who = (
+      <span>
+        {view.status !== "open"
+          ? "The game is ending"
+          : seated < 2
+            ? "Waiting for another player to sit down"
+            : "Dealing…"}
+      </span>
+    );
+  }
+
+  return (
+    <div className="waitbar" id="waitbar">
+      <div className="who">{who}</div>
+      {buttons}
+    </div>
+  );
+}

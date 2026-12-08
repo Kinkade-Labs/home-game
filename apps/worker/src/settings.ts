@@ -51,6 +51,8 @@ export function parseSettings(raw: unknown): TableSettings {
           : null,
       ante: cents(bomb.ante, d.bombPots.ante),
       doubleBoard: bomb.doubleBoard === true,
+      gameType:
+        typeof bomb.gameType === "string" && bomb.gameType in GAME_TYPES ? bomb.gameType : null,
     },
     sideGames,
     turnSeconds: typeof s.turnSeconds === "number" ? Math.round(s.turnSeconds) : d.turnSeconds,

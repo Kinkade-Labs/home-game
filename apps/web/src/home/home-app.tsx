@@ -1,0 +1,140 @@
+/**
+ * Home: the header (mark, tabs, me), the tab on show (Games, The group, My profile), the footer,
+ * and what opens over the page: a past game (/past/:id, /past/:id/hand/:n) or Start a game (/new).
+ * Built 1:1 from the agreed design, 1G.
+ */
+import type { GroupMember, Home, Me } from "@home-game/protocol";
+import { useCallback, useEffect, useMemo } from "react";
+import { matchPath, useLocation, useNavigate } from "react-router-dom";
+import { Av } from "../avatars";
+import { Foot } from "../foot";
+import { useMe } from "../me";
+import { useLoad } from "./data";
+import { peopleOf } from "./format";
+import { GamesView } from "./games";
+import { GroupView } from "./group";
+import { NewGameSheet } from "./new-game";
+import { PastGameSheet } from "./past-game";
+import { ProfileView } from "./profile";
+import { Msg } from "./ui";
+
+type Tab = "games" | "group" | "me";
+
+export function HomeApp() {
+  const { me } = useMe();
+  if (!me) return null;
+  return <HomeFor me={me} />;
+}
+
+function HomeFor({ me }: { me: Me }) {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const tab: Tab = pathname === "/group" ? "group" : pathname === "/me" ? "me" : "games";
+  const hand = matchPath("/past/:id/hand/:n", pathname);
+  const past = hand ?? matchPath("/past/:id", pathname);
+  const starting = pathname === "/new";
+
+  const home = useLoad<Home>("/api/home");
+  const group = useLoad<GroupMember[]>(tab !== "games" ? "/api/group" : null);
+  const people = useMemo(() => peopleOf(home.data?.players), [home.data]);
+  const reloadHome = home.reload;
+
+  // Live games change under us: look again every 20 seconds while Games is on show.
+  useEffect(() => {
+    if (tab !== "games") return;
+    const timer = setInterval(reloadHome, 20_000);
+    return () => clearInterval(timer);
+  }, [tab, reloadHome]);
+
+  useEffect(() => {
+    document.title =
+      tab === "group"
+        ? "The group · Home Game"
+        : tab === "me"
+          ? "My profile · Home Game"
+          : "Home Game";
+  }, [tab]);
+
+  const go = (to: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    navigate(to);
+    scrollTo(0, 0);
+  };
+  const close = useCallback(() => navigate("/"), [navigate]);
+  const firstName = me.name.split(/\s+/)[0] || me.username;
+
+  return (
+    <div className="home">
+      <header className="top">
+        <div className="top-in">
+          <a className="mark" href="/" onClick={go("/")}>
+            Home Game
+          </a>
+          <div className="tabs" role="tablist" aria-label="Home">
+            {(
+              [
+                ["games", "/", "Games"],
+                ["group", "/group", "The group"],
+                ["me", "/me", "My profile"],
+              ] as const
+            ).map(([t, to, label]) => (
+              <button
+                type="button"
+                key={t}
+                className="tab"
+                role="tab"
+                aria-selected={tab === t}
+                onClick={go(to)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <button type="button" className="me-chip" aria-label="My profile" onClick={go("/me")}>
+            <span className="nm">{firstName}</span>
+            <Av name={me.avatar} />
+          </button>
+        </div>
+      </header>
+
+      <main>
+        {tab === "games" && (
+          <section className="view" aria-label="Games">
+            {home.data ? (
+              <GamesView home={home.data} me={me} people={people} reload={reloadHome} />
+            ) : home.error ? (
+              <Msg error={home.error} />
+            ) : (
+              <p className="loading">Loading…</p>
+            )}
+          </section>
+        )}
+        {tab === "group" && (
+          <section className="view" aria-label="The group">
+            <GroupView group={group.data} error={group.error} me={me} />
+          </section>
+        )}
+        {tab === "me" && (
+          <section className="view" aria-label="My profile">
+            <ProfileView me={me} mine={group.data?.find((m) => m.username === me.username)} />
+          </section>
+        )}
+      </main>
+
+      <Foot />
+
+      {past?.params.id && (
+        <PastGameSheet
+          id={past.params.id}
+          hand={hand?.params.n ? Number(hand.params.n) : null}
+          me={me.username}
+          summary={home.data?.past.find((g) => g.id === past.params.id)}
+          people={people}
+          onClose={close}
+          onChange={reloadHome}
+        />
+      )}
+      {starting && <NewGameSheet onClose={close} />}
+    </div>
+  );
+}

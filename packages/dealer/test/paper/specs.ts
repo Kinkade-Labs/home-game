@@ -5,7 +5,9 @@
  * suite as a real package (paper.test.ts).
  */
 
-import { DEUCE_SEVEN_LOW, OMAHA_HIGH, OMAHA_LOW8, OWN_FIVE_HIGH } from "../../src/evaluate/ways";
+import { DEUCE_SEVEN_LOW, OMAHA_HIGH, OMAHA_LOW8 } from "../../src/evaluate/ways";
+import { CELESTIAL } from "../../src/rules/celestial";
+import { PLO } from "../../src/rules/plo";
 import type { GameType } from "../../src/rules/types";
 
 const FLOP_TURN_RIVER = [
@@ -17,19 +19,6 @@ const FLOP_TURN_RIVER = [
   { kind: "deal-board", street: "River", cards: 1 },
   { kind: "bet", street: "River" },
 ] as const satisfies GameType["steps"];
-
-/** Pot-limit Omaha: four hole cards, use exactly two with three from the board. */
-export const PLO: GameType = {
-  id: "plo",
-  name: "Pot-limit Omaha",
-  short: "PLO",
-  holeCards: 4,
-  betting: "pot-limit",
-  forced: "blinds",
-  steps: [...FLOP_TURN_RIVER],
-  ways: [OMAHA_HIGH],
-  maxPlayers: 10,
-};
 
 /** Omaha Hi-Lo (eight or better): half to the best high, half to the best qualifying low. */
 export const OMAHA_HI_LO: GameType = {
@@ -68,40 +57,7 @@ export const DEUCE_SEVEN_TRIPLE_DRAW: GameType = {
   maxPlayers: 6,
 };
 
-/**
- * Celestial (session.md, Notes): everyone antes and gets five cards; the flop comes out at once;
- * bet; draw (discard exactly one and its replacement comes face up: keep it or reject it); turn,
- * bet; river, bet. The pot splits between the best Omaha hand (two from your hand, three from the
- * board) and the best five-card hand from your hand alone.
- *
- * OPEN CHOICE: what happens after a rejected face-up card isn't decided yet. This spec takes the
- * next card face down, kept ("face-down"); the other written option is "face-up-must-keep". The
- * betting structure isn't written down either: pot-limit here, like the group's other Omaha games.
- */
-export const CELESTIAL: GameType = {
-  id: "celestial",
-  name: "Celestial",
-  short: "Celestial",
-  holeCards: 5,
-  betting: "pot-limit",
-  forced: "antes",
-  steps: [
-    { kind: "deal-board", street: "Flop", cards: 3 },
-    { kind: "bet", street: "Flop" },
-    {
-      kind: "draw",
-      street: "Draw",
-      maxDiscard: 5,
-      faceUpSingle: { afterReject: "face-down" },
-    },
-    { kind: "bet", street: "Draw" },
-    { kind: "deal-board", street: "Turn", cards: 1 },
-    { kind: "bet", street: "Turn" },
-    { kind: "deal-board", street: "River", cards: 1 },
-    { kind: "bet", street: "River" },
-  ],
-  ways: [OMAHA_HIGH, OWN_FIVE_HIGH],
-  maxPlayers: 8,
-};
+// PLO and Celestial started here as paper specs and are now playable (src/rules/).
+export { CELESTIAL, PLO };
 
 export const PAPER_SPECS = [PLO, OMAHA_HI_LO, DEUCE_SEVEN_TRIPLE_DRAW, CELESTIAL];

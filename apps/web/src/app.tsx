@@ -1,0 +1,58 @@
+/**
+ * The front end's routes. Home (its tabs, a past game over the page, Start a game) and the table
+ * each have their own folder; sign-up, sign-in and the reset link are in auth/.
+ *
+ *   /                 Home: Games            /g/:id        a game's table (its permanent link)
+ *   /group            Home: The group        /join?key=…   sign up with the invite link
+ *   /me               Home: My profile       /sign-in      sign in
+ *   /past/:id[/hand/:n]  a past game over Home   /reset?token=…  an admin's reset link
+ *   /new              Start a game, over Home
+ */
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { JoinPage } from "./auth/join";
+import { ResetPage } from "./auth/reset";
+import { SignInPage } from "./auth/sign-in";
+import { AvatarSprite } from "./avatars";
+import { HomeApp } from "./home/home-app";
+import { useMe } from "./me";
+import { TablePage } from "./table/table-page";
+
+export function App() {
+  return (
+    <>
+      <AvatarSprite />
+      <Routes>
+        <Route path="/join" element={<JoinPage />} />
+        <Route path="/sign-in" element={<SignInPage />} />
+        <Route path="/reset" element={<ResetPage />} />
+        <Route
+          path="/g/:id"
+          element={
+            <SignedIn>
+              <TablePage />
+            </SignedIn>
+          }
+        />
+        <Route
+          path="*"
+          element={
+            <SignedIn>
+              <HomeApp />
+            </SignedIn>
+          }
+        />
+      </Routes>
+    </>
+  );
+}
+
+/** Signed out: off to sign in, coming back here after. Mid sign-up: back to the profile step. */
+function SignedIn({ children }: { children: React.ReactNode }) {
+  const { me } = useMe();
+  const location = useLocation();
+  if (me === undefined) return null;
+  const here = location.pathname + location.search;
+  if (me === null) return <Navigate to={`/sign-in?next=${encodeURIComponent(here)}`} replace />;
+  if (me.needsProfile) return <Navigate to={`/join?next=${encodeURIComponent(here)}`} replace />;
+  return <>{children}</>;
+}

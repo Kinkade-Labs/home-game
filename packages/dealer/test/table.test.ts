@@ -562,3 +562,45 @@ describe("reactions and showing", () => {
     expect(() => t.do({ type: "show", player: "hunter" })).toThrow(TableError);
   });
 });
+
+describe("bomb pots as another game, and ante games", () => {
+  test("a Hold'em game's bomb pots can play as double-board PLO", () => {
+    const t = seated(
+      ["hunter", "ann", "bob"],
+      {},
+      new Table(
+        defaultSettings({
+          bombPots: { every: 2, ante: 500, doubleBoard: true, gameType: "plo" },
+        }),
+      ),
+    );
+    t.deal();
+    t.foldTo(t.toAct);
+    t.deal();
+    const starts = t.log.filter((e) => e.type === "hand-start");
+    expect(
+      starts.map((h) => (h.type === "hand-start" ? [h.game, h.boards, h.modifiers] : [])),
+    ).toEqual([
+      ["nlhe", 1, []],
+      ["plo", 2, ["bomb-pot"]],
+    ]);
+    expect(t.state.hand?.players.hunter?.hole.length).toBe(4);
+  });
+
+  test("an ante game needs an ante, and a bomb pot needs a board", () => {
+    expect(
+      () =>
+        new Table(defaultSettings({ seats: 8, game: { mode: "fixed", gameType: "celestial" } })),
+    ).toThrow("Celestial needs an ante.");
+    expect(
+      () =>
+        new Table(
+          defaultSettings({
+            seats: 8,
+            game: { mode: "fixed", gameType: "celestial" },
+            stakes: { smallBlind: 100, bigBlind: 200, ante: 100 },
+          }),
+        ),
+    ).not.toThrow();
+  });
+});

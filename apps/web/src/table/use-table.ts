@@ -1,0 +1,201 @@
+/**
+ * The table's socket: connects to /api/games/<id>/ws (same origin, so the session cookie goes
+ * along), keeps what the table has sent (the view, the log, the chat, your own cards), and
+ * reconnects with backoff when it drops (the dev Worker reloads on every change, so it does).
+ *
+ * Only what the server sends is kept: the view (your own cards and nobody else's), the public log,
+ * and `mine`, your own private card record.
+ */
+import type { PrivateEvent, TableView } from "@home-game/dealer";
+import type {
+  ChatMessage,
+  ClientCommand,
+  ClientMessage,
+  LogEntry,
+  PublicPlayer,
+  ServerMessage,
+} from "@home-game/protocol";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+export type Connection = "connecting" | "open" | "reconnecting";
+
+export interface TableData {
+  you: string | null;
+  view: TableView;
+  players: Record<string, PublicPlayer>;
+  log: LogEntry[];
+  chat: ChatMessage[];
+  mine: Record<number, PrivateEvent[]>;
+  /** Server clock minus ours, so timers count down from the server's deadlines. */
+  offset: number;
+}
+
+export interface Live {
+  /** Log entries that just happened (not the backlog sent on connect). */
+  onLog?: (entries: LogEntry[], data: TableData) => void;
+  onChat?: (message: ChatMessage, data: TableData) => void;
+  /** An error from the table that no pending command is waiting for. */
+  onError?: (message: string) => void;
+  onEnded?: (gameId: string) => void;
+}
+
+const BACKOFF = [500, 1000, 2000, 4000, 8000];
+
+export function useTable(gameId: string, live: Live) {
+  const [data, setData] = useState<TableData | null>(null);
+  const [connection, setConnection] = useState<Connection>("connecting");
+  const [failures, setFailures] = useState(0);
+  const ws = useRef<WebSocket | null>(null);
+  const dataRef = useRef<TableData | null>(null);
+  const liveRef = useRef(live);
+  liveRef.current = live;
+  const pending = useRef(new Map<number, { resolve: () => void; reject: (e: Error) => void }>());
+  const nextId = useRef(1);
+
+  useEffect(() => {
+    let closed = false;
+    let attempt = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let ping: ReturnType<typeof setInterval> | undefined;
+
+    const commit = (next: TableData) => {
+      dataRef.current = next;
+      setData(next);
+    };
+
+    const connect = () => {
+      const scheme = location.protocol === "https:" ? "wss" : "ws";
+      const socket = new WebSocket(
+        `${scheme}://${location.host}/api/games/${encodeURIComponent(gameId)}/ws`,
+      );
+      ws.current = socket;
+      socket.onmessage = (e) => {
+        const m = JSON.parse(String(e.data)) as ServerMessage;
+        const prev = dataRef.current;
+        switch (m.t) {
+          case "hello": {
+            attempt = 0;
+            setFailures(0);
+            setConnection("open");
+            commit({
+              you: m.you,
+              view: m.view,
+              players: m.players,
+              log: m.log,
+              chat: m.chat,
+              mine: m.mine,
+              offset: m.serverTime - Date.now(),
+            });
+            if (m.view.status === "ended") liveRef.current.onEnded?.(m.view.id);
+            break;
+          }
+          case "update": {
+            if (!prev) break;
+            const last = prev.log[prev.log.length - 1]?.seq ?? 0;
+            const fresh = m.log.filter((x) => x.seq > last);
+            const next: TableData = {
+              ...prev,
+              view: m.view,
+              players: m.players ?? prev.players,
+              log: fresh.length ? [...prev.log, ...fresh] : prev.log,
+              offset: m.serverTime - Date.now(),
+            };
+            commit(next);
+            if (fresh.length) liveRef.current.onLog?.(fresh, next);
+            break;
+          }
+          case "mine": {
+            if (!prev) break;
+            const list = prev.mine[m.hand] ?? [];
+            commit({ ...prev, mine: { ...prev.mine, [m.hand]: [...list, m.event] } });
+            break;
+          }
+          case "chat": {
+            if (!prev) break;
+            if (prev.chat.some((c) => c.seq === m.message.seq)) break;
+            const next = { ...prev, chat: [...prev.chat, m.message] };
+            commit(next);
+            liveRef.current.onChat?.(m.message, next);
+            break;
+          }
+          case "ok": {
+            if (m.id === undefined) break;
+            pending.current.get(m.id)?.resolve();
+            pending.current.delete(m.id);
+            break;
+          }
+          case "error": {
+            const waiting = m.id === undefined ? undefined : pending.current.get(m.id);
+            if (waiting && m.id !== undefined) {
+              waiting.reject(new Error(m.message));
+              pending.current.delete(m.id);
+            } else liveRef.current.onError?.(m.message);
+            break;
+          }
+          case "ended":
+            liveRef.current.onEnded?.(m.gameId);
+            break;
+        }
+      };
+      socket.onclose = () => {
+        if (ws.current === socket) ws.current = null;
+        for (const [, p] of pending.current) p.reject(new Error("The connection dropped."));
+        pending.current.clear();
+        if (closed) return;
+        setConnection("reconnecting");
+        setFailures((f) => f + 1);
+        const wait = BACKOFF[Math.min(attempt, BACKOFF.length - 1)] as number;
+        attempt += 1;
+        timer = setTimeout(connect, wait);
+      };
+    };
+
+    // Deferred a tick, so a mount that's undone at once (React's StrictMode) never opens a socket.
+    timer = setTimeout(connect, 0);
+    ping = setInterval(() => {
+      if (ws.current?.readyState === WebSocket.OPEN) ws.current.send(JSON.stringify({ t: "ping" }));
+    }, 25_000);
+    // Back from the background: reconnect straight away instead of waiting out the backoff.
+    const wake = () => {
+      if (document.visibilityState === "visible" && !ws.current && !closed) {
+        clearTimeout(timer);
+        attempt = 0;
+        connect();
+      }
+    };
+    document.addEventListener("visibilitychange", wake);
+    return () => {
+      closed = true;
+      clearTimeout(timer);
+      clearInterval(ping);
+      document.removeEventListener("visibilitychange", wake);
+      ws.current?.close();
+      ws.current = null;
+    };
+  }, [gameId]);
+
+  const sendRaw = useCallback((message: ClientMessage) => {
+    const socket = ws.current;
+    if (!socket || socket.readyState !== WebSocket.OPEN) return false;
+    socket.send(JSON.stringify(message));
+    return true;
+  }, []);
+
+  /** Sends a command; resolves on the table's ok, rejects with its message. */
+  const command = useCallback(
+    (cmd: ClientCommand) =>
+      new Promise<void>((resolve, reject) => {
+        const id = nextId.current++;
+        pending.current.set(id, { resolve, reject });
+        if (!sendRaw({ t: "cmd", id, cmd })) {
+          pending.current.delete(id);
+          reject(new Error("Reconnecting… try again in a moment."));
+        }
+      }),
+    [sendRaw],
+  );
+
+  const say = useCallback((text: string) => sendRaw({ t: "chat", text }), [sendRaw]);
+
+  return { data, connection, failures, command, say };
+}

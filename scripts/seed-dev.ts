@@ -58,7 +58,11 @@ class Client {
 async function account(person: (typeof GROUP)[number], key: string | null): Promise<Client> {
   const c = new Client(person.username);
   try {
-    await c.call("POST", "/api/auth/sign-up", { username: person.username, password: PASSWORD, key });
+    await c.call("POST", "/api/auth/sign-up", {
+      username: person.username,
+      password: PASSWORD,
+      key,
+    });
   } catch {
     await c.call("POST", "/api/auth/sign-in", { username: person.username, password: PASSWORD });
   }
@@ -125,7 +129,8 @@ async function play(gameId: string, seats: Seat[], hands: number, chat: [string,
         if (me && me.stack === 0) seat.send({ t: "cmd", cmd: { type: "rebuy", amount: 20_000 } });
         const req = seat.last?.view.rebuyRequests ?? [];
         if (seat.client.username === "hunter") {
-          for (const r of req) seat.send({ t: "cmd", cmd: { type: "approve-rebuy", player: r.player } });
+          for (const r of req)
+            seat.send({ t: "cmd", cmd: { type: "approve-rebuy", player: r.player } });
         }
       }
       await sleep(400);
@@ -179,7 +184,10 @@ for (let i = 0; i < 200; i++) {
     const seat = seats.find((s) => s.client.username === hand.toAct);
     const opts = seat?.last?.view.hand?.options;
     if (seat && opts?.kind === "bet") {
-      seat.send({ t: "cmd", cmd: { type: "act", action: opts.canCheck ? { type: "check" } : { type: "fold" } } });
+      seat.send({
+        t: "cmd",
+        cmd: { type: "act", action: opts.canCheck ? { type: "check" } : { type: "fold" } },
+      });
     }
   }
 }

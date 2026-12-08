@@ -1,0 +1,2413 @@
+/* The table: lifted 1:1 from the table design, 2G (2F's structure in 1G's look).
+
+   Scoped to the table: Home's stylesheet (1G) loads in the same page, and the two share class
+   names (.seat, .sheet, .btn, .pc…). So, mechanically and with every value unchanged: each of
+   2G's selectors is prefixed with `.room` (the table page's root element); its :root, html and body
+   rules apply to that root (`.room:where(:not(#room))`, which leaves out 2G's own inner `.room`, the
+   table shape, id "room"); its html[data-…] state and look attributes live on the root; and its
+   keyframes are named room-…. The live table's few additions follow at the end. */
+
+/* ===== Home Game system, lifted exactly from Home 1G ===== */
+.room:where(:not(#room)) {
+  /* type */
+  --mono: "Courier Prime", "Courier New", ui-monospace, monospace; /* figures: typewriter ledger */
+  --sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif; /* everything you read or press */
+  --t-12: 12px;
+  --t-13: 13px;
+  --t-14: 14px;
+  --t-15: 15px;
+  --t-16: 16px;
+  --t-18: 18px;
+  --t-20: 20px;
+  --t-24: 24px;
+  --t-32: 32px;
+  --t-40: 40px;
+  --t-48: 48px;
+
+  /* the room at 2am: navy-slate walls, slate furniture */
+  --bg: #0a0f18;
+  --bg-sunk: #070b12;
+  --surface: #121926;
+  --surface-2: #19212f;
+  --surface-3: #222b3b;
+  --line: rgba(206, 220, 240, 0.09);
+  --line-2: rgba(206, 220, 240, 0.16);
+
+  /* text roles */
+  --text: #e9eef5;
+  --text-2: #aab5c5;
+  --text-3: #8592a6;
+
+  /* the one accent: amber lamp light, sparingly */
+  --amber: #f2a73e;
+  --amber-hover: #f8b85d;
+  --amber-ink: #1a1104;
+  --amber-soft: rgba(242, 167, 62, 0.13);
+  --amber-line: rgba(242, 167, 62, 0.55);
+  --lamp: rgba(242, 167, 62, 0.09);
+
+  /* money */
+  --up: #86cfa0;
+  --down: #f2937f;
+
+  /* playing cards */
+  --card-face: #eef1f5;
+  --card-red: #b3302a;
+  --card-black: #121822;
+  --card-back: #1c2535;
+
+  /* space (4px grid) */
+  --s-4: 4px;
+  --s-8: 8px;
+  --s-12: 12px;
+  --s-16: 16px;
+  --s-20: 20px;
+  --s-24: 24px;
+  --s-32: 32px;
+  --s-40: 40px;
+  --s-48: 48px;
+  --s-64: 64px;
+
+  /* shape */
+  --r-ctl: 7px;
+  --r-panel: 12px;
+  --r-sheet: 16px;
+
+  /* motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --fast: 150ms;
+  --enter: 260ms;
+}
+
+/* ===== table additions (the table's own tokens; each player's look lives on <html>) ===== */
+.room:where(:not(#room)) {
+  --card-blue: #2a5fb8; /* four-colour diamonds */
+  --card-green: #237a4b; /* four-colour clubs */
+  --felt-1: #182233;
+  --felt-2: #0f1626; /* the 1G navy room (default) */
+  --back: var(--card-back);
+  --back-line: rgba(242, 167, 62, 0.28);
+  --panel-w: 380px;
+  --head-h: 64px;
+}
+.room[data-felt="green"] {
+  --felt-1: #1d3a2f;
+  --felt-2: #11251d;
+}
+.room[data-felt="red"] {
+  --felt-1: #3a1d24;
+  --felt-2: #251217;
+}
+.room[data-felt="slate"] {
+  --felt-1: #2a2f38;
+  --felt-2: #1a1e25;
+}
+.room[data-back="red"] {
+  --back: #4f1d24;
+  --back-line: rgba(239, 228, 204, 0.34);
+}
+.room[data-back="green"] {
+  --back: #1d4034;
+  --back-line: rgba(239, 228, 204, 0.34);
+}
+
+.room * {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+.room:where(:not(#room)) {
+  background: var(--bg);
+}
+.room:where(:not(#room)) {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 var(--t-15) / 1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  height: 100vh;
+  /* biome-ignore lint/suspicious/noDuplicateProperties: 2G's 100vh is the fallback for 100dvh */
+  height: 100dvh;
+  overflow: hidden;
+}
+.room a {
+  color: inherit;
+}
+.room button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.room .fig {
+  font-family: var(--mono);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.room .muted {
+  color: var(--text-3);
+}
+.room .soft {
+  color: var(--text-2);
+}
+.room .sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.room svg.i {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.room [hidden] {
+  display: none !important;
+}
+.room :focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+/* buttons (1G) */
+.room .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-8);
+  height: 36px;
+  padding: 0 var(--s-16);
+  border-radius: var(--r-ctl);
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--t-14);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease),
+    transform var(--fast) var(--ease);
+}
+.room .btn:hover {
+  background: var(--surface-3);
+}
+.room .btn:active,
+.room .btn.pressed {
+  transform: scale(0.98);
+}
+.room .btn.primary {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--amber-ink);
+}
+.room .btn.primary:hover {
+  background: var(--amber-hover);
+  border-color: var(--amber-hover);
+}
+.room .btn.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-2);
+}
+.room .btn.ghost:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.room .btn[disabled] {
+  opacity: 0.4;
+  cursor: default;
+}
+.room kbd {
+  font-family: var(--mono);
+  font-size: var(--t-12);
+  line-height: 1;
+  padding: 3px 5px 2px;
+  border-radius: 4px;
+  border: 1px solid currentColor;
+  opacity: 0.5;
+  font-weight: 400;
+}
+
+/* avatars (1G) */
+.room .av {
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: 0 0 0 1px var(--line-2);
+  overflow: hidden;
+  background: var(--surface-3);
+}
+.room .av svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* playing cards (1G .pc, plus four-colour suits and the chosen back) */
+.room .pc {
+  width: 44px;
+  height: 62px;
+  border-radius: 5px;
+  background: var(--card-face);
+  color: var(--card-black);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: 4px 0 0 5px;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: var(--t-18);
+  letter-spacing: -0.06em;
+  line-height: 1;
+  position: relative;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+  flex: none;
+}
+.room .pc i {
+  font-style: normal;
+  font-family: var(--sans);
+  font-size: var(--t-16);
+  line-height: 1;
+}
+.room .pc .big {
+  position: absolute;
+  right: 5px;
+  bottom: 4px;
+  font-family: var(--sans);
+  font-size: var(--t-24);
+  line-height: 1;
+}
+.room .pc[data-s="h"],
+.room .pc[data-s="d"] {
+  color: var(--card-red);
+}
+.room[data-suits="four"] .pc[data-s="d"] {
+  color: var(--card-blue);
+}
+.room[data-suits="four"] .pc[data-s="c"] {
+  color: var(--card-green);
+}
+.room .pc.slot {
+  background: transparent;
+  border: 1px dashed var(--line-2);
+  box-shadow: none;
+}
+.room .pc.back,
+.room .backs i {
+  background: var(--back);
+  box-shadow:
+    inset 0 0 0 2px var(--back),
+    inset 0 0 0 3px var(--back-line);
+  border: 1px solid var(--line-2);
+}
+.room .pc.xs {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  width: auto;
+  height: 22px;
+  padding: 0 4px;
+  border-radius: 3px;
+  font-size: var(--t-13);
+  letter-spacing: -0.04em;
+  vertical-align: middle;
+  box-shadow: none;
+}
+.room .pc.xs i {
+  font-size: var(--t-12);
+}
+
+/* ===== layout ===== */
+.room .app {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.room .top {
+  display: flex;
+  align-items: center;
+  gap: var(--s-12);
+  height: var(--head-h);
+  padding: 0 var(--s-24);
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  z-index: 5;
+  background: var(--bg);
+}
+.room .ib {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text-2);
+  display: grid;
+  place-items: center;
+  flex: none;
+  position: relative;
+  text-decoration: none;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease);
+}
+.room .ib:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.room .ib[aria-pressed="true"] {
+  background: var(--surface-3);
+  color: var(--text);
+  border-color: var(--line-2);
+}
+.room .ib .badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--amber);
+  color: var(--amber-ink);
+  font: 700 11px / 18px var(--mono);
+  text-align: center;
+}
+.room .title {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+  display: grid;
+  color: var(--text);
+}
+.room .title .nm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--t-18);
+  font-weight: 500;
+  line-height: 1.25;
+}
+.room .title .nm svg {
+  width: 16px;
+  height: 16px;
+  color: var(--text-3);
+}
+.room .title:hover .nm svg {
+  color: var(--text);
+}
+.room .title .sub {
+  font-size: var(--t-13);
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.room .title .sub .long {
+  display: inline;
+}
+.room .tools {
+  display: flex;
+  gap: var(--s-8);
+}
+
+.room .strip {
+  display: flex;
+  gap: var(--s-20);
+  overflow-x: auto;
+  scrollbar-width: none;
+  font-size: var(--t-13);
+  color: var(--text-3);
+  white-space: nowrap;
+  padding: 0 var(--s-24);
+  height: 36px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.room .strip::-webkit-scrollbar {
+  display: none;
+}
+.room .strip {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+}
+.room .strip > span:last-child {
+  padding-right: 24px;
+}
+.room .strip span b {
+  font-weight: 400;
+  color: var(--text-2);
+}
+.room .strip .lbl {
+  color: var(--text-3);
+}
+
+.room .main {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+}
+.room .stage {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-16);
+  padding: var(--s-16) var(--s-24) var(--s-32);
+  overflow: hidden;
+  background: radial-gradient(46% 52% at 50% 36%, var(--lamp), rgba(242, 167, 62, 0) 72%);
+}
+
+/* ===== the table ===== */
+.room .room {
+  position: relative;
+  width: min(1000px, 100%);
+  height: 540px;
+  flex: none;
+}
+.room .rim {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 11%;
+  bottom: 22%;
+  border-radius: 999px;
+  background:
+    radial-gradient(60% 58% at 50% 34%, rgba(242, 167, 62, 0.08), rgba(242, 167, 62, 0) 72%),
+    linear-gradient(180deg, var(--felt-1), var(--felt-2));
+  box-shadow:
+    0 0 0 1px var(--line-2),
+    0 24px 60px rgba(0, 0, 0, 0.35);
+  transition: background var(--enter) var(--ease);
+}
+.room .rim::after {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(206, 220, 240, 0.06);
+}
+
+.room .center {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: var(--s-12);
+}
+.room .pot {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-8);
+  color: var(--text-3);
+  font-size: var(--t-13);
+}
+.room .pot .fig {
+  font-size: var(--t-24);
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+.room .board {
+  display: flex;
+  gap: 8px;
+}
+.room .board .pc {
+  width: 58px;
+  height: 82px;
+  font-size: var(--t-24);
+  padding: 6px 0 0 7px;
+}
+.room .board .pc i {
+  font-size: var(--t-20);
+}
+.room .board .pc .big {
+  font-size: 32px;
+  right: 6px;
+  bottom: 6px;
+}
+
+.room .seat {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  border: 0;
+  background: none;
+  padding: 4px 6px;
+  border-radius: var(--r-panel);
+  transition:
+    opacity var(--enter) var(--ease),
+    background-color var(--fast) var(--ease);
+}
+.room .seat:hover {
+  background: rgba(206, 220, 240, 0.04);
+}
+.room .seat .aw {
+  position: relative;
+  margin-bottom: 6px;
+}
+.room .seat .av {
+  width: 52px;
+  height: 52px;
+}
+.room .seat .nm {
+  font-size: var(--t-13);
+  color: var(--text-2);
+  line-height: 1.3;
+}
+.room .seat .nm em {
+  font-style: normal;
+  color: var(--text-3);
+  font-size: var(--t-12);
+  margin-left: 4px;
+}
+.room .seat .stk {
+  font-family: var(--mono);
+  font-size: var(--t-16);
+  line-height: 1.2;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.room .backs {
+  position: absolute;
+  right: -14px;
+  bottom: -4px;
+  display: flex;
+}
+.room .backs i {
+  width: 15px;
+  height: 21px;
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 0 1.5px var(--back),
+    inset 0 0 0 2.5px var(--back-line);
+}
+.room .backs i:first-child {
+  transform: rotate(-8deg);
+}
+.room .backs i + i {
+  margin-left: -8px;
+  transform: rotate(8deg);
+}
+.room .seat.folded {
+  opacity: 0.38;
+}
+.room .seat.folded .backs {
+  display: none;
+}
+.room .seat .ring {
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  display: none;
+  --p: 0.47;
+  background: conic-gradient(var(--amber) calc(var(--p) * 1turn), rgba(242, 167, 62, 0.16) 0);
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 3px),
+    #000 calc(100% - 2.5px)
+  );
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+}
+.room .seat .clock {
+  display: none;
+  font: 400 var(--t-12) / 1.2 var(--mono);
+  color: var(--amber);
+  font-variant-numeric: tabular-nums;
+}
+.room[data-state="theirturn"] #s-sam .clock {
+  display: block;
+}
+.room[data-state="theirturn"] #s-sam .ring {
+  display: block;
+}
+.room[data-state="theirturn"] #s-sam .nm {
+  color: var(--amber);
+}
+
+.room .bet {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: var(--t-14);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.room .bet::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  box-shadow: inset 0 0 0 2px var(--text-3);
+}
+.room[data-state="theirturn"] #b-sam {
+  display: none;
+}
+.room .dbtn {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--card-face);
+  color: var(--card-black);
+  font: 700 12px / 22px var(--mono);
+  text-align: center;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+
+/* your seat: cards in your hands */
+.room .me {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+}
+.room .hole {
+  display: flex;
+  gap: 6px;
+  margin-bottom: -14px;
+  position: relative;
+  z-index: 1;
+}
+.room .hole .pc {
+  width: 72px;
+  height: 100px;
+  font-size: 28px;
+  padding: 7px 0 0 8px;
+  border-radius: 7px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+.room .hole .pc i {
+  font-size: 22px;
+}
+.room .hole .pc .big {
+  font-size: 40px;
+  right: 7px;
+  bottom: 7px;
+}
+.room .hole .pc:first-child {
+  transform: rotate(-4deg) translateY(2px);
+}
+.room .hole .pc:last-child {
+  transform: rotate(4deg) translateY(2px);
+}
+.room .plate {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  padding: 3px var(--s-16) 3px 3px;
+  border-radius: 99px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+}
+.room .plate .av {
+  width: 32px;
+  height: 32px;
+}
+.room .plate b {
+  font-weight: 500;
+  font-size: var(--t-14);
+}
+.room .plate .fig {
+  font-size: var(--t-16);
+}
+.room[data-state="yourturn"] .plate,
+.room[data-state="type"] .plate {
+  border-color: var(--amber-line);
+}
+.room .turn {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  margin-top: var(--s-8);
+  font-size: var(--t-12);
+  color: var(--amber);
+  height: 16px;
+}
+.room .turn .bar {
+  width: 88px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.room .turn .bar i {
+  display: block;
+  height: 100%;
+  background: var(--amber);
+  transform-origin: left;
+  transition: transform 1s linear;
+}
+.room .turn .fig {
+  font-size: var(--t-13);
+  width: 26px;
+}
+.room .turn.waiting {
+  color: var(--text-3);
+}
+
+/* desktop seat positions (% of the room) */
+.room #s-marcus {
+  --x: 50%;
+  --y: 9%;
+}
+.room #s-alex {
+  --x: 24%;
+  --y: 13%;
+}
+.room #s-dev {
+  --x: 76%;
+  --y: 13%;
+}
+.room #s-sam {
+  --x: 6%;
+  --y: 44%;
+}
+.room #s-tyler {
+  --x: 94%;
+  --y: 44%;
+}
+.room #s-chris {
+  --x: 21%;
+  --y: 74%;
+}
+.room #s-nate {
+  --x: 79%;
+  --y: 74%;
+}
+.room #b-marcus {
+  --x: 50%;
+  --y: 25%;
+}
+.room #b-dev {
+  --x: 68%;
+  --y: 27%;
+}
+.room #b-sam {
+  --x: 17%;
+  --y: 47%;
+}
+.room #b-chris {
+  --x: 31%;
+  --y: 66%;
+}
+.room #b-nate {
+  --x: 69%;
+  --y: 66%;
+}
+.room .dbtn {
+  --x: 57%;
+  --y: 19%;
+}
+
+/* ===== bet control ===== */
+.room .betbar,
+.room .waitbar {
+  width: min(680px, 100%);
+  flex: none;
+}
+.room .betbar {
+  display: grid;
+  gap: var(--s-8);
+}
+.room .presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) 72px;
+  gap: var(--s-8);
+}
+.room .presets button {
+  height: 36px;
+  border-radius: var(--r-ctl);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--t-13);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition:
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+.room .presets button:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.room .presets button b {
+  font: 400 var(--t-14) var(--mono);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.room .presets button[aria-pressed="true"] {
+  border-color: var(--amber-line);
+  background: var(--amber-soft);
+  color: var(--text);
+}
+.room .presets .k123 {
+  font-family: var(--mono);
+  color: var(--text);
+}
+.room .act {
+  display: grid;
+  grid-template-columns: 112px 48px minmax(0, 1fr) 48px 232px;
+  gap: var(--s-8);
+  align-items: center;
+}
+.room .act .fold {
+  height: 52px;
+  font-size: var(--t-15);
+  justify-content: space-between;
+  padding: 0 var(--s-16);
+}
+.room .act .step {
+  height: 52px;
+  padding: 0;
+  font-size: var(--t-20);
+  font-weight: 400;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1;
+}
+.room .act .step kbd {
+  font-size: var(--t-12);
+  padding: 0;
+  border: 0;
+  opacity: 1;
+  color: var(--text-3);
+}
+.room .go {
+  height: 52px;
+  justify-content: space-between;
+  padding: 0 var(--s-16) 0 var(--s-20);
+  font-size: var(--t-16);
+}
+.room .go .what {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-8);
+}
+.room .go .what b {
+  font: 700 var(--t-20) var(--mono);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.room .go .keys {
+  display: flex;
+  gap: 4px;
+}
+.room .go kbd {
+  border-color: var(--amber-ink);
+  opacity: 0.45;
+}
+.room .fold kbd {
+  opacity: 0.45;
+}
+
+.room input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: transparent;
+  margin: 0;
+  cursor: pointer;
+  --pct: 0%;
+}
+.room input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--amber) var(--pct), var(--surface-3) var(--pct));
+}
+.room input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-3);
+}
+.room input[type="range"]::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--amber);
+}
+.room input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--card-face);
+  margin-top: -10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.room input[type="range"]::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--card-face);
+}
+
+.room .amtfield {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  height: 52px;
+  padding: 0 var(--s-16);
+  border-radius: var(--r-ctl);
+  border: 1px solid var(--amber-line);
+  background: var(--bg-sunk);
+  font: 400 var(--t-24) var(--mono);
+  color: var(--text-3);
+  cursor: text;
+}
+.room .amtfield input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  outline: 0;
+  color: var(--text);
+  font: 400 var(--t-24) var(--mono);
+  letter-spacing: -0.02em;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+.room .amthint {
+  display: none;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--t-13);
+  color: var(--text-3);
+  height: 20px;
+}
+.room .amthint.err {
+  color: var(--down);
+}
+.room .amthint kbd {
+  font-size: 11px;
+  padding: 2px 4px 1px;
+}
+.room[data-state="type"] .act input[type="range"] {
+  display: none;
+}
+.room[data-state="type"] .amtfield {
+  display: flex;
+}
+.room[data-state="type"] .amthint {
+  display: flex;
+}
+.room[data-state="type"] .k123 {
+  border-color: var(--amber-line);
+  background: var(--amber-soft);
+}
+.room .waitbar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-8);
+}
+.room .waitbar .who {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  font-size: var(--t-13);
+  color: var(--text-3);
+  height: 28px;
+}
+.room .waitbar .who b {
+  color: var(--text);
+  font-weight: 500;
+}
+.room .ahead {
+  height: 52px;
+  justify-content: flex-start;
+  gap: var(--s-12);
+  padding: 0 var(--s-16);
+  font-size: var(--t-15);
+}
+.room .ahead .box {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  border: 1.5px solid var(--line-2);
+  display: grid;
+  place-items: center;
+  color: transparent;
+  flex: none;
+}
+.room .ahead .box svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.4;
+}
+.room .ahead[aria-pressed="true"] {
+  border-color: var(--amber-line);
+  background: var(--amber-soft);
+}
+.room .ahead[aria-pressed="true"] .box {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--amber-ink);
+}
+
+.room[data-state="theirturn"] .betbar {
+  display: none;
+}
+.room:not([data-state="theirturn"]) .waitbar {
+  display: none;
+}
+.room[data-state="theirturn"] .turn {
+  display: none;
+}
+
+/* ===== sheets: a right panel on desktop, a bottom sheet on the phone ===== */
+.room .sheet {
+  position: fixed;
+  z-index: 20;
+  background: var(--surface);
+  display: none;
+  flex-direction: column;
+  min-height: 0;
+}
+.room .sheet .sh-h {
+  display: flex;
+  align-items: center;
+  gap: var(--s-12);
+  padding: var(--s-16) var(--s-16) var(--s-12) var(--s-24);
+  flex: none;
+}
+.room .sheet .sh-h h2 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--t-18);
+  font-weight: 500;
+}
+.room .sheet .sh-h .note {
+  font-size: var(--t-13);
+  color: var(--text-3);
+  font-weight: 400;
+}
+.room .sheet .sh-b {
+  overflow: auto;
+  padding: 0 var(--s-24) var(--s-24);
+  min-height: 0;
+  flex: 1;
+}
+.room .grab {
+  display: none;
+}
+.room .panel {
+  top: var(--head-h);
+  right: 0;
+  bottom: 0;
+  width: var(--panel-w);
+  border-left: 1px solid var(--line);
+}
+.room[data-state="chat"] #sh-chat,
+.room[data-state="log"] #sh-log,
+.room[data-state="settings"] #sh-settings {
+  display: flex;
+  animation: room-inR var(--enter) var(--ease);
+}
+.room .room,
+.room .betbar,
+.room .waitbar {
+  transition: transform var(--enter) var(--ease);
+}
+.room[data-state="chat"] :is(.room, .betbar, .waitbar),
+.room[data-state="log"] :is(.room, .betbar, .waitbar),
+.room[data-state="settings"] :is(.room, .betbar, .waitbar) {
+  transform: translateX(calc(var(--panel-w) / -2));
+}
+.room[data-state="chat"] .strip,
+.room[data-state="log"] .strip,
+.room[data-state="settings"] .strip {
+  padding-right: calc(var(--panel-w) + var(--s-24));
+}
+@keyframes room-inR {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes room-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes room-rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* chat */
+.room .msgs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-16);
+}
+.room .msgs li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: var(--s-12);
+  align-items: start;
+  font-size: var(--t-15);
+  line-height: 1.4;
+}
+.room .msgs .av {
+  width: 28px;
+  height: 28px;
+}
+.room .msgs b {
+  display: block;
+  font-weight: 500;
+  font-size: var(--t-13);
+  color: var(--text-2);
+}
+.room .msgs li.ev {
+  grid-template-columns: 1fr;
+  color: var(--text-3);
+  font-size: var(--t-13);
+  padding-left: 40px;
+}
+.room .msgs li.mine b {
+  color: var(--amber);
+}
+.room .say-form {
+  display: flex;
+  gap: var(--s-8);
+  padding: var(--s-12) var(--s-24) var(--s-20);
+  border-top: 1px solid var(--line);
+  flex: none;
+}
+.room .say-form input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border-radius: 22px;
+  border: 1px solid var(--line-2);
+  background: var(--bg-sunk);
+  color: var(--text);
+  padding: 0 var(--s-16);
+  font: 400 var(--t-15) var(--sans);
+}
+.room .say-form input::placeholder {
+  color: var(--text-3);
+}
+.room .say-form .btn {
+  height: 44px;
+  width: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+/* log */
+.room .lg {
+  font-size: var(--t-14);
+  line-height: 1.55;
+  color: var(--text-2);
+}
+.room .lg .lead {
+  margin: 0 0 var(--s-8);
+  font-size: var(--t-13);
+  color: var(--text-3);
+}
+.room .lg h3 {
+  margin: var(--s-20) 0 var(--s-8);
+  padding-top: var(--s-16);
+  border-top: 1px solid var(--line);
+  font-size: var(--t-14);
+  font-weight: 500;
+  color: var(--text);
+  display: flex;
+  gap: var(--s-8);
+  align-items: baseline;
+}
+.room .lg h3:first-of-type {
+  margin-top: var(--s-8);
+}
+.room .lg h3 .fig {
+  font-size: var(--t-15);
+}
+.room .lg h3 small {
+  font-weight: 400;
+  color: var(--text-3);
+  font-size: var(--t-13);
+}
+.room .lg .street {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: var(--s-12);
+  padding: var(--s-4) 0;
+}
+.room .lg .street > span:first-child {
+  color: var(--text-3);
+  font-size: var(--t-13);
+  padding-top: 1px;
+}
+.room .lg .a {
+  white-space: nowrap;
+}
+.room .lg .a b {
+  font-weight: 500;
+  color: var(--text);
+}
+.room .lg .a.fold {
+  color: var(--text-3);
+}
+.room .lg .a.fold b {
+  color: var(--text-3);
+  font-weight: 400;
+}
+.room .lg .a.you b {
+  color: var(--amber);
+}
+.room .lg .now {
+  color: var(--amber);
+}
+.room .lg .street .a:not(:last-child)::after {
+  content: "·";
+  color: var(--text-3);
+  margin: 0 7px;
+}
+.room .lg .street.solo {
+  grid-template-columns: 1fr;
+}
+.room .lg .street:not(.solo) > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 2px;
+}
+.room .lg .street.solo .a::after {
+  content: none;
+}
+.room .lg .ev {
+  color: var(--text-3);
+  font-size: var(--t-13);
+  padding: var(--s-4) 0;
+}
+.room .lg .ev b {
+  color: var(--text-2);
+  font-weight: 500;
+}
+.room .lg .fig {
+  font-size: var(--t-14);
+  font-family: var(--mono);
+}
+
+/* settings */
+.room .set h3 {
+  margin: var(--s-24) 0 var(--s-4);
+  font-size: var(--t-13);
+  font-weight: 500;
+  color: var(--text-3);
+}
+.room .set h3:first-child {
+  margin-top: 0;
+}
+.room .opt {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  min-height: 48px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--t-14);
+}
+.room label.opt,
+.room label.row {
+  cursor: pointer;
+}
+.room .sheet .done {
+  height: 36px;
+}
+.room .opt .grow {
+  flex: 1;
+  color: var(--text);
+}
+.room .opt .grow small {
+  display: block;
+  color: var(--text-3);
+  font-size: var(--t-12);
+}
+.room .field {
+  min-width: 44px;
+  height: 32px;
+  padding: 0 var(--s-8);
+  border-radius: 6px;
+  border: 1px solid var(--line-2);
+  background: var(--bg-sunk);
+  display: grid;
+  place-items: center;
+  font: 400 var(--t-14) var(--sans);
+  color: var(--text);
+}
+.room .sw {
+  width: 40px;
+  height: 24px;
+  border-radius: 12px;
+  border: 0;
+  background: var(--surface-3);
+  position: relative;
+  padding: 0;
+  transition: background-color var(--fast) var(--ease);
+}
+.room .sw::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--text-2);
+  transition:
+    transform var(--fast) var(--ease),
+    background-color var(--fast) var(--ease);
+}
+.room .sw[aria-checked="true"] {
+  background: var(--amber);
+}
+.room .sw[aria-checked="true"]::after {
+  transform: translateX(16px);
+  background: var(--amber-ink);
+}
+.room .picks {
+  display: grid;
+  gap: var(--s-8);
+  margin: var(--s-8) 0 var(--s-16);
+}
+.room .picks.c2 {
+  grid-template-columns: 1fr 1fr;
+}
+.room .picks.c3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.room .picks.c4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+.room .pick {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-8);
+  padding: var(--s-12) var(--s-4) var(--s-8);
+  border-radius: var(--r-ctl);
+  border: 1px solid var(--line);
+  background: none;
+  font-size: var(--t-12);
+  color: var(--text-3);
+  transition:
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease);
+}
+.room .pick:hover {
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.room .pick[aria-pressed="true"] {
+  border-color: var(--amber-line);
+  background: var(--amber-soft);
+  color: var(--text);
+}
+.room .pick .suits {
+  display: flex;
+  gap: 2px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: var(--card-face);
+  font-size: var(--t-16);
+  line-height: 1.2;
+}
+.room .pick .sb {
+  width: 26px;
+  height: 36px;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 2px var(--b),
+    inset 0 0 0 3px var(--bl);
+  background: var(--b);
+  border: 1px solid var(--line-2);
+}
+.room .pick .fl {
+  width: 56px;
+  height: 30px;
+  border-radius: 15px;
+  background: linear-gradient(180deg, var(--f1), var(--f2));
+  box-shadow: 0 0 0 1px var(--line-2);
+}
+.room .set .fine {
+  margin: var(--s-16) 0 0;
+  font-size: var(--t-13);
+  color: var(--text-3);
+}
+
+/* player menu and keypad: popovers on desktop, sheets on the phone */
+.room .pop {
+  position: fixed;
+  z-index: 22;
+  width: 300px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-panel);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  display: none;
+  padding: var(--s-16);
+}
+.room[data-state="player"] #pm {
+  display: block;
+  animation: room-rise var(--fast) var(--ease);
+}
+.room .pm-h {
+  display: flex;
+  align-items: center;
+  gap: var(--s-12);
+  margin-bottom: var(--s-16);
+}
+.room .pm-h .av {
+  width: 44px;
+  height: 44px;
+}
+.room .pm-h b {
+  display: block;
+  font-weight: 500;
+  font-size: var(--t-16);
+  line-height: 1.2;
+}
+.room .pm-h .fig {
+  font-size: var(--t-16);
+  color: var(--text-2);
+}
+.room .pm-h .x {
+  margin-left: auto;
+}
+.room .reacts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--s-8);
+}
+.room .reacts button {
+  height: 64px;
+  border-radius: var(--r-ctl);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  font-size: var(--t-12);
+  color: var(--text-2);
+  transition:
+    background-color var(--fast) var(--ease),
+    transform var(--fast) var(--ease);
+}
+.room .reacts button span {
+  font-size: 22px;
+  line-height: 1;
+}
+.room .reacts button:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+.room .reacts button:active {
+  transform: scale(0.96);
+}
+.room .pm-rows {
+  margin-top: var(--s-12);
+}
+.room .pm-rows .row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-12);
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  padding: 0 var(--s-4);
+  font-size: var(--t-14);
+  color: var(--text);
+  text-align: left;
+}
+.room .pm-rows .row svg {
+  color: var(--text-3);
+}
+.room .pm-rows .row .grow {
+  flex: 1;
+}
+
+.room #kp .k-h {
+  display: flex;
+  align-items: center;
+}
+.room #kp .k-h h2 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--t-14);
+  font-weight: 500;
+  color: var(--text-2);
+}
+.room .k-amt {
+  font: 400 var(--t-40) / 1.1 var(--mono);
+  text-align: center;
+  letter-spacing: -0.02em;
+  margin: var(--s-8) 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.room .k-amt .caret {
+  display: inline-block;
+  width: 2px;
+  height: 0.9em;
+  background: var(--amber);
+  vertical-align: -4px;
+  margin-left: 2px;
+}
+.room .k-hint {
+  text-align: center;
+  font-size: var(--t-13);
+  color: var(--text-3);
+  min-height: 20px;
+}
+.room .k-hint.err {
+  color: var(--down);
+}
+.room .keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s-8);
+  margin-top: var(--s-12);
+}
+.room .keys button {
+  height: 48px;
+  border-radius: var(--r-ctl);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font: 400 var(--t-20) var(--mono);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+}
+.room .keys button:hover {
+  background: var(--surface-3);
+}
+.room .k-set {
+  width: 100%;
+  height: 48px;
+  margin-top: var(--s-12);
+  font-size: var(--t-15);
+}
+.room .k-set b {
+  font: 700 var(--t-18) var(--mono);
+}
+
+.room .scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  display: none;
+  background: transparent;
+}
+.room[data-state="player"] .scrim {
+  display: block;
+}
+
+/* ===== bubbles and thrown things: above everything, sheets included ===== */
+.room .fx {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+}
+.room .bub {
+  position: absolute;
+  max-width: 200px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--surface-3);
+  border: 1px solid var(--line-2);
+  color: var(--text);
+  font-size: var(--t-13);
+  line-height: 1.35;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  animation: room-life 8s var(--ease) forwards;
+}
+.room .bub::after {
+  content: "";
+  position: absolute;
+  left: var(--tail, 50%);
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  background: var(--surface-3);
+  border-right: 1px solid var(--line-2);
+  border-bottom: 1px solid var(--line-2);
+  transform: translateX(-50%) rotate(45deg);
+}
+.room .bub.below::after {
+  bottom: auto;
+  top: -6px;
+  transform: translateX(-50%) rotate(225deg);
+}
+.room .bub.tl::after {
+  left: auto;
+  right: -6px;
+  top: var(--tailY, 50%);
+  bottom: auto;
+  transform: translateY(-50%) rotate(-45deg);
+}
+.room .bub.tr::after {
+  left: -6px;
+  top: var(--tailY, 50%);
+  bottom: auto;
+  transform: translateY(-50%) rotate(135deg);
+}
+.room .bub.out {
+  animation: room-out var(--fast) var(--ease) forwards;
+}
+@keyframes room-out {
+  to {
+    opacity: 0;
+  }
+}
+.room .bub.ev {
+  background: var(--bg-sunk);
+  border-color: var(--amber-line);
+  color: var(--text-2);
+}
+.room .bub.ev::after {
+  background: var(--bg-sunk);
+  border-color: var(--amber-line);
+}
+@keyframes room-life {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  4% {
+    opacity: 1;
+    transform: none;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.room .thrown {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 38px;
+  line-height: 1;
+  will-change: transform;
+}
+
+/* ===== prototype switcher (1G) ===== */
+.room .proto {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  background: #161e2b;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  padding: var(--s-8);
+  font-size: var(--t-12);
+  color: var(--text-3);
+  max-width: 300px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+.room .proto summary {
+  cursor: pointer;
+  padding: 2px 4px;
+  list-style: none;
+  color: var(--text-2);
+}
+.room .proto summary::-webkit-details-marker {
+  display: none;
+}
+.room .proto .list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.room .proto button {
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--text-2);
+  border-radius: 6px;
+  padding: 3px 7px;
+  font-size: var(--t-12);
+}
+.room .proto button:hover {
+  color: var(--text);
+}
+.room .proto button[aria-pressed="true"] {
+  background: var(--surface-3);
+  color: var(--text);
+  border-color: var(--amber-line);
+}
+
+.room[data-state="chat"] .proto,
+.room[data-state="log"] .proto,
+.room[data-state="settings"] .proto {
+  right: auto;
+  left: 16px;
+}
+
+/* ===== short desktop windows ===== */
+@media (min-width: 761px) and (max-height: 860px) {
+  .room .room {
+    height: 500px;
+  }
+  .room .stage {
+    gap: var(--s-12);
+    padding-bottom: var(--s-20);
+  }
+}
+
+/* ===== phone (the main layout) ===== */
+@media (max-width: 760px) {
+  .room:where(:not(#room)) {
+    --head-h: 64px;
+  }
+  .room .top {
+    padding: 0 var(--s-8) 0 var(--s-8);
+    gap: var(--s-8);
+  }
+  .room .top .back {
+    border: 0;
+  }
+  .room .ib {
+    width: 44px;
+    height: 44px;
+  }
+  .room .sheet .done {
+    height: 44px;
+  }
+  .room .tools {
+    gap: 0;
+  }
+  .room .tools .ib {
+    border: 0;
+  }
+  .room .title .nm {
+    font-size: var(--t-16);
+  }
+  .room .title .sub {
+    font-size: var(--t-12);
+    white-space: normal;
+    line-height: 1.35;
+  }
+  .room .title .sub .long {
+    display: none;
+  }
+  .room .strip {
+    height: 30px;
+    padding: 0 var(--s-16);
+    gap: var(--s-16);
+    font-size: var(--t-12);
+    border-bottom: 0;
+  }
+  .room .stage {
+    justify-content: stretch;
+    gap: 0;
+    padding: 14px 0 0;
+    background: radial-gradient(70% 44% at 50% 34%, var(--lamp), rgba(242, 167, 62, 0) 72%);
+  }
+  .room .room {
+    width: 100%;
+    height: auto;
+    flex: 1;
+    min-height: 0;
+  }
+  .room .rim {
+    left: 10%;
+    right: 10%;
+    top: 8%;
+    bottom: 20%;
+  }
+  .room .rim::after {
+    inset: 10px;
+  }
+  .room .center {
+    top: 40%;
+    gap: var(--s-8);
+  }
+  .room .pot .fig {
+    font-size: var(--t-20);
+  }
+  .room .board {
+    gap: 5px;
+  }
+  .room .board .pc {
+    width: 42px;
+    height: 59px;
+    font-size: var(--t-18);
+    padding: 4px 0 0 5px;
+  }
+  .room .board .pc i {
+    font-size: var(--t-14);
+  }
+  .room .board .pc .big {
+    font-size: var(--t-24);
+    right: 4px;
+    bottom: 3px;
+  }
+  .room .seat {
+    padding: 2px 4px;
+  }
+  .room .seat .av {
+    width: 40px;
+    height: 40px;
+  }
+  .room .seat .aw {
+    margin-bottom: 4px;
+  }
+  .room .seat .nm {
+    font-size: var(--t-12);
+  }
+  .room .seat .stk {
+    font-size: var(--t-14);
+  }
+  .room .backs {
+    right: -11px;
+    bottom: -3px;
+  }
+  .room .backs i {
+    width: 12px;
+    height: 17px;
+  }
+  .room .backs i + i {
+    margin-left: -6px;
+  }
+  .room .bet {
+    font-size: var(--t-13);
+    gap: 4px;
+  }
+  .room .bet::before {
+    width: 8px;
+    height: 8px;
+  }
+  .room .dbtn {
+    width: 20px;
+    height: 20px;
+    font-size: 11px;
+    line-height: 20px;
+  }
+  .room #s-marcus {
+    --x: 50%;
+    --y: 7%;
+  }
+  .room #s-alex {
+    --x: 19%;
+    --y: 19%;
+  }
+  .room #s-dev {
+    --x: 81%;
+    --y: 19%;
+  }
+  .room #s-sam {
+    --x: 10%;
+    --y: 43%;
+  }
+  .room #s-tyler {
+    --x: 90%;
+    --y: 43%;
+  }
+  .room #s-chris {
+    --x: 16%;
+    --y: 67%;
+  }
+  .room #s-nate {
+    --x: 84%;
+    --y: 67%;
+  }
+  .room #b-marcus {
+    --x: 50%;
+    --y: 20%;
+  }
+  .room #b-dev {
+    --x: 69%;
+    --y: 27%;
+  }
+  .room #b-sam {
+    --x: 24%;
+    --y: 54%;
+  }
+  .room #b-chris {
+    --x: 31%;
+    --y: 62%;
+  }
+  .room #b-nate {
+    --x: 69%;
+    --y: 62%;
+  }
+  .room .dbtn {
+    --x: 63%;
+    --y: 16%;
+  }
+  .room .me {
+    bottom: 6px;
+  }
+  .room .hole {
+    margin-bottom: -12px;
+    gap: 4px;
+  }
+  .room .hole .pc {
+    width: 62px;
+    height: 86px;
+    font-size: 24px;
+    padding: 6px 0 0 7px;
+  }
+  .room .hole .pc i {
+    font-size: 19px;
+  }
+  .room .hole .pc .big {
+    font-size: 34px;
+    right: 6px;
+    bottom: 6px;
+  }
+  .room .plate .av {
+    width: 28px;
+    height: 28px;
+  }
+  .room .turn {
+    margin-top: 6px;
+  }
+  .room kbd,
+  .room .go .keys,
+  .room .act .step kbd {
+    display: none;
+  }
+
+  .room .betbar,
+  .room .waitbar {
+    width: 100%;
+    padding: var(--s-8) var(--s-12) calc(var(--s-12) + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .room .presets {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .room .presets button {
+    height: 44px;
+    flex-direction: column;
+    gap: 0;
+    line-height: 1.15;
+    font-size: var(--t-12);
+  }
+  .room .presets button b {
+    font-size: var(--t-13);
+  }
+  .room .act {
+    grid-template-columns: 44px 58px minmax(0, 1fr) 44px;
+    grid-template-areas: "minus range range plus" "fold fold go go";
+    row-gap: var(--s-8);
+  }
+  .room .act .minus {
+    grid-area: minus;
+  }
+  .room .act .plus {
+    grid-area: plus;
+  }
+  .room .act input {
+    grid-area: range;
+  }
+  .room .act .step {
+    height: 44px;
+  }
+  .room .act .fold {
+    grid-area: fold;
+    justify-content: center;
+    height: 52px;
+  }
+  .room .act .go {
+    grid-area: go;
+    justify-content: center;
+  }
+  .room .waitbar .who {
+    height: 24px;
+  }
+
+  .room .panel,
+  .room .sheet.bottom {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-height: 66%;
+    border-left: 0;
+    border-top: 1px solid var(--line-2);
+    border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+    box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.4);
+  }
+  .room[data-state="chat"] #sh-chat,
+  .room[data-state="log"] #sh-log,
+  .room[data-state="settings"] #sh-settings {
+    animation: room-up var(--enter) var(--ease);
+  }
+  .room #sh-settings {
+    max-height: 76%;
+  }
+  .room .grab {
+    display: block;
+    width: 36px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--line-2);
+    margin: 8px auto 0;
+    flex: none;
+  }
+  .room .sheet .sh-h {
+    padding: var(--s-8) var(--s-8) var(--s-8) var(--s-20);
+  }
+  .room .sheet .sh-b {
+    padding: 0 var(--s-20) var(--s-20);
+  }
+  .room .say-form {
+    padding: var(--s-12) var(--s-16) calc(var(--s-16) + env(safe-area-inset-bottom));
+  }
+  .room[data-state] :is(.room, .betbar, .waitbar) {
+    transform: none;
+  }
+  .room[data-state="chat"] .strip,
+  .room[data-state="log"] .strip,
+  .room[data-state="settings"] .strip {
+    padding-right: var(--s-16);
+  }
+  .room .scrim {
+    background: rgba(3, 6, 12, 0.5);
+  }
+  .room[data-state="chat"] .scrim,
+  .room[data-state="log"] .scrim,
+  .room[data-state="settings"] .scrim {
+    display: block;
+  }
+  .room .pop {
+    left: 0 !important;
+    right: 0;
+    bottom: 0;
+    top: auto !important;
+    width: auto;
+    border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+    border: 0;
+    border-top: 1px solid var(--line-2);
+    padding: var(--s-8) var(--s-20) calc(var(--s-20) + env(safe-area-inset-bottom));
+  }
+  .room[data-state="player"] #pm {
+    animation: room-up var(--enter) var(--ease);
+  }
+  .room .pop .grab {
+    margin-bottom: var(--s-12);
+  }
+  .room .reacts button {
+    height: 68px;
+  }
+  .room .keys button {
+    height: 52px;
+  }
+  .room .k-set {
+    height: 52px;
+  }
+  .room .bub {
+    max-width: 150px;
+    font-size: var(--t-12);
+  }
+  .room[data-state="type"] #kp {
+    display: block;
+    animation: room-up var(--enter) var(--ease);
+  }
+  .room[data-state="type"] .scrim {
+    display: block;
+  }
+  .room[data-state="type"] .act input[type="range"] {
+    display: block;
+  }
+  .room[data-state="type"] .amtfield,
+  .room[data-state="type"] .amthint {
+    display: none;
+  }
+  .room .seat .ring {
+    inset: -4px;
+  }
+  .room[data-state] .proto {
+    right: auto;
+    left: 8px;
+    top: auto;
+    bottom: 200px;
+    max-width: 220px;
+    padding: 4px 6px;
+  }
+  .room:is(
+      [data-state="chat"],
+      [data-state="log"],
+      [data-state="settings"],
+      [data-state="player"],
+      [data-state="type"]
+    )
+    .proto {
+    bottom: auto;
+    top: calc(var(--head-h) + 40px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ===== the live table's additions: what 2G's sample didn't need, in 2G's own values ===== */
+/* a fourth card back (the build offers Midnight, Red, Green and Slate) */
+.room[data-back="slate"] {
+  --back: #2e3440;
+  --back-line: rgba(239, 228, 204, 0.34);
+}
+/* whoever is acting gets 2G's treatment of Sam: the draining arc, the seconds, an amber name */
+.room .seat.acting .ring,
+.room .seat.acting .clock {
+  display: block;
+}
+.room .seat.acting .nm {
+  color: var(--amber);
+}
+/* your plate on your turn (2G: yourturn and type) */
+.room[data-turn="yourturn"] .plate {
+  border-color: var(--amber-line);
+}
+.room .plate {
+  color: var(--text);
+}
+.room .plate em {
+  font-style: normal;
+  color: var(--text-3);
+  font-size: var(--t-12);
+}
+.room .hole.folded {
+  opacity: 0.38;
+}
+/* cards a player showed, where their backs were, and the hand they made */
+.room .seat .shown {
+  position: absolute;
+  right: -24px;
+  bottom: -6px;
+  display: flex;
+}
+.room .seat .shown .pc {
+  width: 24px;
+  height: 34px;
+  padding: 2px 0 0 3px;
+  border-radius: 3px;
+  font-size: var(--t-13);
+  letter-spacing: -0.04em;
+  grid-template-rows: auto 1fr;
+}
+.room .seat .shown .pc i {
+  font-size: 11px;
+}
+.room .seat .shown .pc .big {
+  display: none;
+}
+.room .seat .shown .pc + .pc {
+  margin-left: -5px;
+}
+.room .seat.east .shown {
+  right: auto;
+  left: -24px;
+}
+.room .seat .hn {
+  max-width: 96px;
+  font-size: var(--t-12);
+  color: var(--text-3);
+  line-height: 1.2;
+}
+/* names in the chat's event lines stay in the line (2G's .msgs b is a block, for speakers) */
+.room .msgs li.ev b {
+  display: inline;
+  font-weight: 400;
+  font-size: inherit;
+  color: inherit;
+}
+/* empty seats, when you're watching */
+.room .seat.empty .av {
+  background: transparent;
+  box-shadow: none;
+  border: 1px dashed var(--line-2);
+}
+.room .seat.empty .nm {
+  color: var(--text-3);
+}
+/* the game info sheet (ⓘ): a panel like chat, log and settings */
+.room[data-state="info"] #sh-info {
+  display: flex;
+  animation: room-inR var(--enter) var(--ease);
+}
+.room[data-state="info"] :is(.room, .betbar, .waitbar) {
+  transform: translateX(calc(var(--panel-w) / -2));
+}
+.room[data-state="info"] .strip {
+  padding-right: calc(var(--panel-w) + var(--s-24));
+}
+.room .title .req {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--amber);
+  color: var(--amber-ink);
+  font: 700 11px / 18px var(--mono);
+  text-align: center;
+}
+.room .sheet .opt .btn {
+  flex: none;
+}
+/* small dialogs (sitting down, rebuying, your seat, the dealer's choice pick): 2G's popover, centred */
+.room .pop.dlg.open {
+  display: block;
+  left: calc(50% - 150px);
+  top: 22vh;
+  animation: room-rise var(--fast) var(--ease);
+}
+.room[data-state="dlg"] .scrim {
+  display: block;
+}
+.room .pop.dlg .k-h {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+}
+.room .pop.dlg .k-h h2 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--t-14);
+  font-weight: 500;
+  color: var(--text-2);
+}
+.room .pop.dlg .k-h .fig {
+  color: var(--amber);
+  font-size: var(--t-13);
+}
+.room .pop.dlg .k-hint {
+  margin-top: var(--s-8);
+}
+.room .amtfield.buyin {
+  display: flex;
+  margin-top: var(--s-12);
+}
+.room .pm-rows a.row {
+  text-decoration: none;
+}
+.room .pm-rows .row small {
+  font-size: var(--t-13);
+}
+.room .pm-rows .row[disabled] {
+  opacity: 0.4;
+  cursor: default;
+}
+/* the waitbar's plain buttons (show, sit in, rebuy) */
+.room .ahead.plain {
+  justify-content: center;
+}
+.room .ahead.wide {
+  grid-column: 1 / -1;
+}
+.room .waitbar .who .av {
+  width: 20px;
+  height: 20px;
+}
+/* the settings' choices, in 2G's .field */
+.room select.field {
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  text-align: center;
+  text-align-last: center;
+}
+/* a quiet note from the table (an error, reconnecting) */
+.room .toast {
+  position: fixed;
+  left: 50%;
+  top: calc(var(--head-h) + 44px);
+  transform: translateX(-50%);
+  z-index: 41;
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--surface-3);
+  border: 1px solid var(--line-2);
+  color: var(--text);
+  font-size: var(--t-13);
+  line-height: 1.35;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+@media (max-width: 760px) {
+  .room .seat .hn {
+    max-width: 72px;
+  }
+  .room[data-state="info"] #sh-info {
+    animation: room-up var(--enter) var(--ease);
+  }
+  .room[data-state="info"] .scrim {
+    display: block;
+  }
+  .room[data-state="info"] .strip {
+    padding-right: var(--s-16);
+  }
+  .room .pop.dlg.open {
+    animation: room-up var(--enter) var(--ease);
+  }
+}

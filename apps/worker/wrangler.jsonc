@@ -30,9 +30,8 @@
     {
       "binding": "DB",
       "database_name": "home-game",
-      // Set when the production database is made (`bunx wrangler d1 create home-game`, by Hunter).
-      // The laptop's local D1 ignores it.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // The production database; the laptop's local D1 (`wrangler dev`) has its own copy.
+      "database_id": "1aac9353-e2d7-47cf-be51-f71cc7c8835c",
       "migrations_dir": "../../packages/db/migrations"
     }
   ],

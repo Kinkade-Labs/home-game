@@ -46,8 +46,12 @@ export interface TableSettings {
   /** Each buy-in and rebuy, in cents. Rebuys also need the host's approval. */
   buyIn: { min: number; max: number };
   game: GameChoice;
-  /** Every N hands (null: only when the host calls one), the ante, and two boards or one. */
-  bombPots: { every: number | null; ante: number; doubleBoard: boolean };
+  /**
+   * Every N hands (null: only when the host calls one), the ante, two boards or one, and the game
+   * a bomb pot plays as (null: whatever the table is playing; "plo" for double-board PLO bomb pots
+   * in a Hold'em game).
+   */
+  bombPots: { every: number | null; ante: number; doubleBoard: boolean; gameType?: string | null };
   sideGames: { id: string; config: unknown }[];
   turnSeconds: number;
 }
@@ -449,7 +453,19 @@ function deal(state: TableState, r: TableResult, ctx: TableContext) {
     return;
   }
 
-  const gameType = gameTypeById(state, ctx, nextGame(state));
+  // A bomb pot this hand? It may play as another game (double-board PLO in a Hold'em game).
+  const bombs = state.settings.bombPots;
+  const every = bombs.every;
+  const bombDue = state.bombCalled || (every !== null && state.handsSinceBomb + 1 >= every);
+  const bombGame = bombDue ? gameTypeById(state, ctx, bombs.gameType || nextGame(state)) : null;
+  const bomb = bombGame !== null && BOMB_POT.appliesTo(bombGame);
+  const gameType = bomb ? (bombGame as GameType) : gameTypeById(state, ctx, nextGame(state));
+  if (bomb) {
+    state.handsSinceBomb = 0;
+    state.bombCalled = false;
+  } else {
+    state.handsSinceBomb += 1;
+  }
   state.buttonSeat = buttonSeat;
   const players = ready.map((i) => state.seats[i] as SeatState);
 
@@ -470,18 +486,7 @@ function deal(state: TableState, r: TableResult, ctx: TableContext) {
   }
 
   let plan = planFor(gameType, state.settings.stakes);
-  const every = state.settings.bombPots.every;
-  const bombDue = state.bombCalled || (every !== null && state.handsSinceBomb + 1 >= every);
-  if (bombDue && BOMB_POT.appliesTo(gameType)) {
-    plan = BOMB_POT.apply(plan, {
-      ante: state.settings.bombPots.ante,
-      doubleBoard: state.settings.bombPots.doubleBoard,
-    });
-    state.handsSinceBomb = 0;
-    state.bombCalled = false;
-  } else {
-    state.handsSinceBomb += 1;
-  }
+  if (bomb) plan = BOMB_POT.apply(plan, { ante: bombs.ante, doubleBoard: bombs.doubleBoard });
 
   const inHand = players.filter((p) => p.stack > 0);
   if (inHand.length < 2) return;
@@ -953,10 +958,22 @@ function checkSettings(
   const types = settings.game.mode === "fixed" ? [settings.game.gameType] : settings.game.gameTypes;
   if (types.length === 0) throw new TableError("Pick at least one game.");
   for (const t of types) if (!gameTypes[t]) throw new TableError(`No game type ${t}.`);
+  const bombType = settings.bombPots.gameType;
+  if (bombType) {
+    const g = gameTypes[bombType];
+    if (!g) throw new TableError(`No game type ${bombType}.`);
+    if (!BOMB_POT.appliesTo(g)) throw new TableError(`${g.name} can't be a bomb pot.`);
+    if (settings.seats > g.maxPlayers) {
+      throw new TableError(`${g.name} seats at most ${g.maxPlayers}.`);
+    }
+  }
   for (const t of types) {
     const gameType = gameTypes[t] as GameType;
     if (settings.seats > gameType.maxPlayers) {
       throw new TableError(`${gameType.name} seats at most ${gameType.maxPlayers}.`);
+    }
+    if (gameType.forced === "antes" && !(stakes.ante > 0)) {
+      throw new TableError(`${gameType.name} needs an ante.`);
     }
   }
   for (const s of settings.sideGames) {

@@ -157,6 +157,10 @@ export class TableRoom extends DurableObject<Env> {
 
   async alarm() {
     if (!this.table) return;
+    if (await this.ctx.storage.get<boolean>("finishPending")) {
+      await this.finish(Date.now());
+      return;
+    }
     await this.commit(wake(this.table, { now: Date.now(), random: cryptoRandom() }));
   }
 
@@ -206,15 +210,31 @@ export class TableRoom extends DurableObject<Env> {
     this.broadcast(entries);
 
     if (result.events.some((e) => e.type === "game-end")) {
+      await this.ctx.storage.put("finishPending", true);
+      await this.finish(now);
+    }
+  }
+
+  /**
+   * Copies the ended game into the database. If that fails it tries again every 30 seconds, so
+   * a game is never left half-ended.
+   */
+  private async finish(endedAt: number) {
+    const table = this.table;
+    if (!table) return;
+    try {
       await finishGame(this.env, {
-        state: result.state,
+        state: table,
         log: this.allLog(),
         privateRecords: this.allPrivate(),
         chat: this.allChat(),
-        endedAt: now,
+        endedAt,
       });
-      for (const ws of this.ctx.getWebSockets())
-        this.send(ws, { t: "ended", gameId: result.state.id });
+      await this.ctx.storage.delete("finishPending");
+      for (const ws of this.ctx.getWebSockets()) this.send(ws, { t: "ended", gameId: table.id });
+    } catch (error) {
+      console.error("copying the ended game failed; trying again", (error as Error).message);
+      await this.ctx.storage.setAlarm(Date.now() + 30_000);
     }
   }
 

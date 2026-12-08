@@ -315,6 +315,7 @@ function playRandomGame(
   const ctx = (now: number): TableContext => ({ now, random, gameTypes });
   const settings = defaultSettings({
     game: { mode: "fixed", gameType: gameType.id },
+    stakes: { smallBlind: 100, bigBlind: 200, ante: gameType.forced === "antes" ? 100 : 0 },
     seats: Math.min(6, gameType.maxPlayers),
     sideGames: [{ id: game.id, config: game.defaultConfig }],
     bombPots: { every: 5, ante: 300, doubleBoard: randomBelow(choices, 2) === 1 },

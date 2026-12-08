@@ -54,6 +54,7 @@ function playAndCheck(seed: number, handsWanted: number): Checked {
   const fixed = seed % 3 === 0;
   const settings = defaultSettings({
     seats: 6,
+    stakes: { smallBlind: 100, bigBlind: 200, ante: 100 },
     game: fixed
       ? { mode: "fixed", gameType: "nlhe" }
       : { mode: "dealers-choice", gameTypes: Object.keys(GAME_TYPES) },

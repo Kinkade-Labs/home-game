@@ -8,7 +8,8 @@
       "!**/.wrangler",
       "!**/node_modules",
       "!packages/db/migrations",
-      "!docs/*.html"
+      "!docs/*.html",
+      "!design-sessions"
     ]
   },
   "formatter": { "enabled": true, "indentStyle": "space", "lineWidth": 100 },

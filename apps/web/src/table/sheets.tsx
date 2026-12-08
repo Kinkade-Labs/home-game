@@ -1,0 +1,602 @@
+/**
+ * The table's sheets (2G): chat, the game log, your settings, and the game's info. A right panel on
+ * desktop that the table slides away from, a bottom sheet on the phone. Each is shown by the root's
+ * data-state (2G's CSS); the info sheet is this build's own, in the same shape.
+ */
+
+import type { LogEvent, PrivateEvent, TableView } from "@home-game/dealer";
+import { GAME_TYPES, SIDE_GAMES } from "@home-game/dealer";
+import {
+  CARD_BACKS,
+  type ChatMessage,
+  FELTS,
+  type LogEntry,
+  type PlayerSettings,
+  type PublicPlayer,
+} from "@home-game/protocol";
+import { type FormEvent, useEffect, useRef, useState } from "react";
+import { Av } from "../avatars";
+import { dollars, stakes } from "../money";
+import { CloseIcon, SendIcon } from "./icons";
+import { eventText, firstName, LogBody } from "./log-view";
+
+function Head({ title, onClose, done }: { title: string; onClose: () => void; done?: boolean }) {
+  return (
+    <>
+      <div className="grab" />
+      <div className="sh-h">
+        <h2>{title}</h2>
+        {done ? (
+          <button type="button" className="btn ghost done" onClick={onClose}>
+            Done
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="ib"
+            aria-label={`Close ${title.toLowerCase()}`}
+            style={{ border: 0 }}
+            onClick={onClose}
+          >
+            <CloseIcon />
+          </button>
+        )}
+      </div>
+    </>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+
+export function ChatSheet({
+  open,
+  chat,
+  log,
+  you,
+  players,
+  onSay,
+  onClose,
+}: {
+  open: boolean;
+  chat: ChatMessage[];
+  log: LogEntry[];
+  you: string | null;
+  players: Record<string, PublicPlayer>;
+  onSay: (text: string) => boolean;
+  onClose: () => void;
+}) {
+  const [text, setText] = useState("");
+  const end = useRef<HTMLLIElement>(null);
+  // Chat, with the reactions thrown in among it (2G).
+  const items: ({ at: number; key: string } & (
+    | { m: ChatMessage }
+    | { r: Extract<LogEvent, { type: "reaction" }> }
+  ))[] = [
+    ...chat.map((m) => ({ at: m.at, key: `c${m.seq}`, m })),
+    ...log.flatMap((e) =>
+      e.event.type === "reaction" ? [{ at: e.at, key: `r${e.seq}`, r: e.event }] : [],
+    ),
+  ].sort((a, b) => a.at - b.at);
+  const names = { you, players };
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: scroll down as messages come in.
+  useEffect(() => {
+    if (open) end.current?.scrollIntoView({ block: "nearest" });
+  }, [open, items.length]);
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const t = text.trim();
+    if (!t) return;
+    if (onSay(t)) setText("");
+  };
+
+  return (
+    <section className="sheet panel" id="sh-chat" aria-label="Chat">
+      <Head title="Chat" onClose={onClose} />
+      <div className="sh-b">
+        <ul className="msgs" id="msgs">
+          {items.map((it) =>
+            "m" in it ? (
+              <li key={it.key} className={it.m.username === you ? "mine" : undefined}>
+                <Av name={players[it.m.username]?.avatar ?? "shark"} />
+                <div>
+                  <b>{it.m.username === you ? "You" : firstName(players, it.m.username)}</b>
+                  {it.m.text}
+                </div>
+              </li>
+            ) : (
+              <li key={it.key} className="ev">
+                <span>{eventText(it.r, names)}</span>
+              </li>
+            ),
+          )}
+          {items.length === 0 ? <li className="ev">Nothing said yet.</li> : null}
+          <li ref={end} aria-hidden="true" style={{ display: "block", height: 0 }} />
+        </ul>
+      </div>
+      <form className="say-form" id="sayform" autoComplete="off" onSubmit={submit}>
+        <input
+          id="sayin"
+          placeholder="Say something"
+          aria-label="Message"
+          maxLength={300}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
+        <button type="submit" className="btn" aria-label="Send">
+          <SendIcon />
+        </button>
+      </form>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+
+export function LogSheet({
+  open,
+  log,
+  mine,
+  you,
+  players,
+  liveHand,
+  youToAct,
+  onClose,
+}: {
+  open: boolean;
+  log: LogEntry[];
+  mine: Record<number, PrivateEvent[]>;
+  you: string | null;
+  players: Record<string, PublicPlayer>;
+  liveHand: number | null;
+  youToAct: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <section className="sheet panel" id="sh-log" aria-label="Game log">
+      <Head title="Game log" onClose={onClose} />
+      <div className="sh-b lg" id="log">
+        {open ? (
+          <LogBody
+            log={log}
+            mine={mine}
+            names={{ you, players }}
+            liveHand={liveHand}
+            youToAct={youToAct}
+          />
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+
+const PREFLOP = ["2x", "2.5x", "3x", "3.5x", "4x", "5x", "pot"];
+const POSTFLOP = ["1/4", "1/3", "1/2", "2/3", "3/4", "pot", "1.5x"];
+const STEPS = [1, 2, 3, 5, 10, 20];
+const FIELD_LABEL: Record<string, string> = {
+  pot: "Pot",
+  "1/4": "¼",
+  "1/3": "⅓",
+  "1/2": "½",
+  "2/3": "⅔",
+  "3/4": "¾",
+};
+const fieldLabel = (s: string) => FIELD_LABEL[s] ?? `${s.replace(/x$/, "")}×`;
+
+const BACK_SWATCH: Record<(typeof CARD_BACKS)[number], [string, string, string]> = {
+  midnight: ["Midnight", "#1c2535", "rgba(242,167,62,.28)"],
+  red: ["Red", "#4f1d24", "rgba(239,228,204,.34)"],
+  green: ["Green", "#1d4034", "rgba(239,228,204,.34)"],
+  slate: ["Slate", "#2e3440", "rgba(239,228,204,.34)"],
+};
+const FELT_SWATCH: Record<(typeof FELTS)[number], [string, string, string]> = {
+  midnight: ["Midnight", "#182233", "#0f1626"],
+  green: ["Green", "#1d3a2f", "#11251d"],
+  red: ["Red", "#3a1d24", "#251217"],
+  slate: ["Slate", "#2a2f38", "#1a1e25"],
+};
+
+function SizeSelect({
+  value,
+  options,
+  label,
+  onChange,
+}: {
+  value: string;
+  options: string[];
+  label: string;
+  onChange: (v: string) => void;
+}) {
+  const list = options.includes(value) ? options : [value, ...options];
+  return (
+    <select
+      className="field"
+      aria-label={label}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+    >
+      {list.map((o) => (
+        <option key={o} value={o}>
+          {fieldLabel(o)}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+function Switch({ on, label, onChange }: { on: boolean; label: string; onChange: () => void }) {
+  return (
+    <label className="opt">
+      <span className="grow">{label}</span>
+      <button type="button" className="sw" role="switch" aria-checked={on} onClick={onChange} />
+    </label>
+  );
+}
+
+export function SettingsSheet({
+  settings,
+  bigBlind,
+  onChange,
+  onClose,
+}: {
+  settings: PlayerSettings;
+  bigBlind: number;
+  onChange: (changes: Partial<PlayerSettings>) => void;
+  onClose: () => void;
+}) {
+  const setSize = (which: "preflopSizes" | "postflopSizes", i: number, v: string) => {
+    const next = settings[which].slice();
+    next[i] = v;
+    onChange({ [which]: next });
+  };
+  return (
+    <section className="sheet panel" id="sh-settings" aria-label="Your settings">
+      <Head title="Your settings" onClose={onClose} done />
+      <div className="sh-b set">
+        <h3>Quick sizes</h3>
+        <div className="opt">
+          <span className="grow">Before the flop</span>
+          {settings.preflopSizes.map((s, i) => (
+            <SizeSelect
+              // biome-ignore lint/suspicious/noArrayIndexKey: the sizes are positional.
+              key={i}
+              value={s}
+              options={PREFLOP}
+              label={`Before the flop, size ${i + 1}`}
+              onChange={(v) => setSize("preflopSizes", i, v)}
+            />
+          ))}
+        </div>
+        <div className="opt">
+          <span className="grow">After the flop</span>
+          {settings.postflopSizes.map((s, i) => (
+            <SizeSelect
+              // biome-ignore lint/suspicious/noArrayIndexKey: the sizes are positional.
+              key={i}
+              value={s}
+              options={POSTFLOP}
+              label={`After the flop, size ${i + 1}`}
+              onChange={(v) => setSize("postflopSizes", i, v)}
+            />
+          ))}
+        </div>
+        <div className="opt">
+          <span className="grow">
+            − / + step<small>{dollars(settings.stepBigBlinds * bigBlind)} at these blinds</small>
+          </span>
+          <select
+            className="field"
+            aria-label="− / + step"
+            value={settings.stepBigBlinds}
+            onChange={(e) => onChange({ stepBigBlinds: Number(e.target.value) })}
+          >
+            {(STEPS.includes(settings.stepBigBlinds)
+              ? STEPS
+              : [settings.stepBigBlinds, ...STEPS]
+            ).map((n) => (
+              <option key={n} value={n}>
+                {n} big blind{n === 1 ? "" : "s"}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <h3>At the table</h3>
+        <Switch
+          on={settings.bubbles}
+          label="Chat bubbles at the table"
+          onChange={() => onChange({ bubbles: !settings.bubbles })}
+        />
+        <Switch
+          on={settings.reactions}
+          label="Reactions (rats and the rest)"
+          onChange={() => onChange({ reactions: !settings.reactions })}
+        />
+
+        <h3>How the table looks to you</h3>
+        <div className="opt" style={{ border: 0, minHeight: 28 }}>
+          <span className="grow">Suits</span>
+        </div>
+        <div className="picks c2" data-set="suits">
+          {([false, true] as const).map((four) => (
+            <button
+              type="button"
+              key={String(four)}
+              className="pick"
+              aria-pressed={settings.fourColour === four}
+              onClick={() => onChange({ fourColour: four })}
+            >
+              <span className="suits">
+                <span style={{ color: "var(--card-black)" }}>♠</span>
+                <span style={{ color: "var(--card-red)" }}>♥</span>
+                <span style={{ color: four ? "var(--card-blue)" : "var(--card-red)" }}>♦</span>
+                <span style={{ color: four ? "var(--card-green)" : "var(--card-black)" }}>♣</span>
+              </span>
+              {four ? "Four-colour" : "Two-colour"}
+            </button>
+          ))}
+        </div>
+        <div className="opt" style={{ border: 0, minHeight: 28 }}>
+          <span className="grow">Card backs</span>
+        </div>
+        <div className="picks c4" data-set="back">
+          {CARD_BACKS.map((b) => {
+            const [name, colour, line] = BACK_SWATCH[b];
+            return (
+              <button
+                type="button"
+                key={b}
+                className="pick"
+                aria-pressed={settings.cardBack === b}
+                onClick={() => onChange({ cardBack: b })}
+              >
+                <span
+                  className="sb"
+                  style={{ "--b": colour, "--bl": line } as React.CSSProperties}
+                />
+                {name}
+              </button>
+            );
+          })}
+        </div>
+        <div className="opt" style={{ border: 0, minHeight: 28 }}>
+          <span className="grow">Table</span>
+        </div>
+        <div className="picks c4" data-set="felt">
+          {FELTS.map((f) => {
+            const [name, f1, f2] = FELT_SWATCH[f];
+            return (
+              <button
+                type="button"
+                key={f}
+                className="pick"
+                aria-pressed={settings.felt === f}
+                onClick={() => onChange({ felt: f })}
+              >
+                <span className="fl" style={{ "--f1": f1, "--f2": f2 } as React.CSSProperties} />
+                {name}
+              </button>
+            );
+          })}
+        </div>
+        <p className="fine">
+          Only you see how the table looks. Saved to your profile; your settings follow you to every
+          game.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+
+export function InfoSheet({
+  view,
+  you,
+  players,
+  orbitBy,
+  onCommand,
+  onClose,
+}: {
+  view: TableView;
+  you: string | null;
+  players: Record<string, PublicPlayer>;
+  /** Who picked the game for this orbit (dealer's choice). */
+  orbitBy: string | null;
+  onCommand: (cmd: import("@home-game/protocol").ClientCommand) => void;
+  onClose: () => void;
+}) {
+  const s = view.settings;
+  const host = you === view.host;
+  const [confirmEnd, setConfirmEnd] = useState(false);
+  const game = GAME_TYPES[view.game];
+  const bomb = s.bombPots;
+  const name = (id: string) => (id === you ? "You" : firstName(players, id));
+  const mine = view.rebuyRequests.find((r) => r.player === you);
+  return (
+    <section className="sheet panel" id="sh-info" aria-label="Game info">
+      <Head title={view.name} onClose={onClose} />
+      <div className="sh-b set">
+        <h3>The game</h3>
+        <div className="opt">
+          <span className="grow">Game</span>
+          <span className="soft">{game?.name ?? (view.game || "Not picked yet")}</span>
+        </div>
+        <div className="opt">
+          <span className="grow">Blinds</span>
+          <span className="fig">{stakes(s.stakes)}</span>
+        </div>
+        <div className="opt">
+          <span className="grow">Buy-in</span>
+          <span className="fig">
+            {dollars(s.buyIn.min)}–{dollars(s.buyIn.max)}
+          </span>
+        </div>
+        <div className="opt">
+          <span className="grow">
+            Seats<small>{s.turnSeconds} seconds to act</small>
+          </span>
+          <span className="soft">{s.seats}</span>
+        </div>
+        {s.game.mode === "dealers-choice" ? (
+          <div className="opt">
+            <span className="grow">
+              Dealer’s choice
+              <small>
+                Each player picks the game for their orbit:{" "}
+                {s.game.gameTypes.map((g) => GAME_TYPES[g]?.short ?? g).join(", ")}
+              </small>
+            </span>
+            <span className="soft">
+              {view.picker
+                ? `${name(view.picker)} picking`
+                : orbitBy
+                  ? `${name(orbitBy)}’s orbit`
+                  : ""}
+            </span>
+          </div>
+        ) : null}
+        <div className="opt">
+          <span className="grow">
+            Bomb pots
+            <small>
+              {bomb.every === null ? "When the host calls one" : `Every ${bomb.every} hands`} ·{" "}
+              {dollars(bomb.ante)} ante{bomb.doubleBoard ? " · two boards" : ""}
+            </small>
+          </span>
+          <span className="soft">
+            {view.bombCalled
+              ? "Next hand"
+              : view.handsToBomb !== null
+                ? view.handsToBomb === 0
+                  ? "Next hand"
+                  : `In ${view.handsToBomb + 1}`
+                : ""}
+          </span>
+        </div>
+
+        <h3>Side games</h3>
+        {s.sideGames.length === 0 ? (
+          <div className="opt">
+            <span className="grow muted">None this game</span>
+          </div>
+        ) : (
+          s.sideGames.map((g) => {
+            const sg = SIDE_GAMES[g.id];
+            return (
+              <div className="opt" key={g.id}>
+                <span className="grow">
+                  {sg && sg.icon !== sg.name ? `${sg.icon} ` : ""}
+                  {sg?.name ?? g.id}
+                  <small>{sg ? sg.describe(g.config) : ""}</small>
+                </span>
+              </div>
+            );
+          })
+        )}
+
+        {mine && !host ? (
+          <>
+            <h3>Your rebuy</h3>
+            <div className="opt">
+              <span className="grow">
+                {dollars(mine.amount)}
+                <small>Waiting for {firstName(players, view.host)} to approve</small>
+              </span>
+            </div>
+          </>
+        ) : null}
+
+        {host ? (
+          <>
+            <h3>You’re the host</h3>
+            {view.rebuyRequests.length === 0 ? (
+              <div className="opt">
+                <span className="grow muted">No rebuys waiting</span>
+              </div>
+            ) : (
+              view.rebuyRequests.map((r) => (
+                <div className="opt" key={r.player}>
+                  <span className="grow">
+                    {name(r.player)} rebuys <span className="fig">{dollars(r.amount)}</span>
+                  </span>
+                  <button
+                    type="button"
+                    className="btn ghost"
+                    onClick={() => onCommand({ type: "deny-rebuy", player: r.player })}
+                  >
+                    Deny
+                  </button>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => onCommand({ type: "approve-rebuy", player: r.player })}
+                  >
+                    Approve
+                  </button>
+                </div>
+              ))
+            )}
+            <div className="opt">
+              <span className="grow">
+                Bomb pot<small>Everyone antes {dollars(bomb.ante)} next hand</small>
+              </span>
+              <button
+                type="button"
+                className="btn"
+                disabled={view.bombCalled || view.status !== "open"}
+                onClick={() => onCommand({ type: "call-bomb-pot" })}
+              >
+                {view.bombCalled ? "Called" : "Call one"}
+              </button>
+            </div>
+            {confirmEnd ? (
+              <div className="opt" style={{ flexWrap: "wrap", paddingBlock: 8 }}>
+                <span className="grow">
+                  End the game?
+                  <small>The hand in play finishes, then the settle-up opens.</small>
+                </span>
+                <button type="button" className="btn ghost" onClick={() => setConfirmEnd(false)}>
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    setConfirmEnd(false);
+                    onCommand({ type: "end" });
+                  }}
+                >
+                  End the game
+                </button>
+              </div>
+            ) : (
+              <div className="opt">
+                <span className="grow">
+                  End the game
+                  <small>
+                    {view.status === "ending"
+                      ? "Ending after this hand"
+                      : "Finishes the hand in play, then the settle-up"}
+                  </small>
+                </span>
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={view.status !== "open"}
+                  onClick={() => setConfirmEnd(true)}
+                >
+                  End…
+                </button>
+              </div>
+            )}
+          </>
+        ) : null}
+        <p className="fine">Hosted by {host ? "you" : name(view.host)}.</p>
+      </div>
+    </section>
+  );
+}
