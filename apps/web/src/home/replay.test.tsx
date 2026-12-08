@@ -120,6 +120,136 @@ describe("a hand's replay", () => {
   });
 
   it("lists the hand by its winner", () => {
-    expect(handLine(hand, name)).toEqual({ who: "Marcus", text: "+$134", bomb: false });
+    expect(handLine(hand, name, "nlhe")).toEqual({ label: null, who: "Marcus", text: "+$134" });
+  });
+});
+
+// Celestial: antes, five cards, a draw where one card thrown away comes back face up.
+const celestialLog: LogEvent[] = [
+  {
+    type: "hand-start",
+    hand: 12,
+    game: "celestial",
+    button: "hunter",
+    players: [
+      { player: "hunter", stack: 20000 },
+      { player: "marcus", stack: 20000 },
+      { player: "dev", stack: 20000 },
+    ],
+    boards: 1,
+    modifiers: [],
+  },
+  { type: "post", player: "hunter", blind: "ante", amount: 100, allIn: false },
+  { type: "post", player: "marcus", blind: "ante", amount: 100, allIn: false },
+  { type: "post", player: "dev", blind: "ante", amount: 100, allIn: false },
+  { type: "deal", player: "hunter", count: 5 },
+  { type: "deal", player: "marcus", count: 5 },
+  { type: "deal", player: "dev", count: 5 },
+  { type: "board", board: 0, street: "Flop", cards: ["Ks", "9h", "4s"] },
+  { type: "street", street: "Flop" },
+  { type: "check", player: "marcus" },
+  { type: "check", player: "dev" },
+  { type: "check", player: "hunter" },
+  { type: "street", street: "Draw" },
+  { type: "draw", player: "marcus", count: 1 },
+  { type: "face-up", player: "marcus", card: "Qh" },
+  { type: "keep", player: "marcus", card: "Qh" },
+  { type: "draw", player: "dev", count: 1 },
+  { type: "face-up", player: "dev", card: "7s" },
+  { type: "reject", player: "dev", card: "7s" },
+  { type: "draw", player: "hunter", count: 2 },
+  { type: "street", street: "Draw" },
+  { type: "check", player: "marcus" },
+  { type: "check", player: "dev" },
+  { type: "check", player: "hunter" },
+  { type: "board", board: 0, street: "Turn", cards: ["2h"] },
+  { type: "street", street: "Turn" },
+  { type: "board", board: 0, street: "River", cards: ["Js"] },
+  { type: "street", street: "River" },
+  { type: "bet", player: "marcus", to: 500, allIn: false },
+  { type: "call", player: "dev", amount: 500, allIn: false },
+  { type: "call", player: "hunter", amount: 500, allIn: false },
+  {
+    type: "show",
+    player: "marcus",
+    cards: ["Qh", "As", "Ad", "Kd", "5c"],
+    hands: [
+      { board: 0, way: "hi", name: "Two pair, aces and kings" },
+      { board: 0, way: "own", name: "Pair of aces" },
+    ],
+  },
+  { type: "muck", player: "dev" },
+  {
+    type: "show",
+    player: "hunter",
+    cards: ["Ah", "Kh", "Tc", "9c", "4d"],
+    hands: [
+      { board: 0, way: "hi", name: "Two pair, kings and nines" },
+      { board: 0, way: "own", name: "Ace high" },
+    ],
+  },
+  { type: "award", player: "marcus", amount: 900, pot: 0, board: 0, way: "hi", hand: "Two pair" },
+  { type: "award", player: "hunter", amount: 900, pot: 0, board: 0, way: "own", hand: "Ace high" },
+  { type: "hand-end", hand: 12, stacks: { hunter: 20300, marcus: 20300, dev: 19400 } },
+];
+const celestial = handsOf(celestialLog)[0];
+if (!celestial) throw new Error("no hand");
+const myCelestial = [
+  { type: "hole" as const, hand: 12, cards: ["Ah", "Kh", "2c", "3d", "Tc"] },
+  { type: "drew" as const, hand: 12, discarded: ["2c", "3d"], received: ["9c", "4d"] },
+];
+// Dev's five, and the card he took face down after rejecting the 7: never logged, never drawn.
+const DEVS_CELESTIAL = ["8c", "8d", "6h", "6s", "3c", "Th"];
+
+describe("a Celestial hand's replay", () => {
+  it("shows the draw: my own swap from my record, face-up cards everyone saw, nothing else", () => {
+    render(
+      <HandReplay replay={buildReplay(celestial, "hunter", name, myCelestial)} shareUrl="x" />,
+    );
+    const allowedHere = new Set([
+      ...["Ks", "9h", "4s", "2h", "Js", "Qh", "7s"],
+      ...["As", "Ad", "Kd", "5c"],
+      ...["Ah", "Kh", "2c", "3d", "Tc", "9c", "4d"],
+    ]);
+    for (const card of shown()) expect(allowedHere.has(card)).toBe(true);
+    for (const secret of DEVS_CELESTIAL) expect(shown()).not.toContain(secret);
+
+    // Each action's words, with its cards listed after.
+    const acts = [...document.querySelectorAll(".acts-line .a")].map((el) => {
+      const words = el.cloneNode(true) as HTMLElement;
+      for (const card of words.querySelectorAll(".pc")) card.remove();
+      const cards = [...el.querySelectorAll("[data-card]")].map((c) => c.getAttribute("data-card"));
+      return `${words.textContent?.replace(/\s+/g, " ").trim()}${cards.length ? ` [${cards.join(" ")}]` : ""}`;
+    });
+    expect(acts).toContain("You drew for [9c 4d 2c 3d]");
+    expect(acts).toContain("Marcus gets face up [Qh]");
+    expect(acts).toContain("Marcus keeps [Qh]");
+    expect(acts).toContain("Dev rejects [7s]");
+    expect(acts).toContain("Dev gets a card face down");
+    expect(acts).toContain("Marcus throws one away");
+
+    const muck = screen.getByText("mucks").closest(".show") as HTMLElement;
+    expect(within(muck).getAllByRole("img", { name: "Face down" })).toHaveLength(5);
+
+    const wins = [...document.querySelectorAll(".win")].map((w) => w.textContent);
+    expect(wins).toEqual([
+      "Marcus wins $9, Omaha high +$3 on the hand",
+      "You win $9, own five +$3 on the hand",
+    ]);
+  });
+
+  it("puts my hand after the draw beside the one I was dealt", () => {
+    const replay = buildReplay(celestial, "hunter", name, myCelestial);
+    expect(replay.mine).toEqual(["Ah", "Kh", "2c", "3d", "Tc"]);
+    expect(replay.after).toEqual(["Ah", "Kh", "Tc", "9c", "4d"]);
+    expect(replay.rows.map((r) => r.name)).toEqual(["Flop", "Draw", "Turn", "River", "Showdown"]);
+  });
+
+  it("labels Celestial and bomb pot hands in the list", () => {
+    expect(handLine(celestial, name, "celestial").label).toBe(null);
+    expect(handLine(celestial, name, null).label).toBe("Celestial");
+    const bomb = { ...celestial, game: "plo", modifiers: ["bomb-pot"] };
+    expect(handLine(bomb, name, "nlhe").label).toBe("PLO bomb pot");
+    expect(handLine(bomb, name, "plo").label).toBe("Bomb pot");
   });
 });

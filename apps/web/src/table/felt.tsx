@@ -4,12 +4,12 @@
  * your cards in your hands. Only what the view carries: other players' cards appear only once
  * shown (`seat.shown`).
  */
-import type { Card, SeatInHand, TableView } from "@home-game/dealer";
+import { type Card, GAME_TYPES, type SeatInHand, type TableView } from "@home-game/dealer";
 import type { PublicPlayer } from "@home-game/protocol";
 import type { CSSProperties } from "react";
 import { Av } from "../avatars";
 import { dollars } from "../money";
-import { CardFace, cardName } from "./cards";
+import { CardFace, cardName, rankText, suitSymbol } from "./cards";
 import { seconds, useLeft } from "./clock";
 import type { Place } from "./layout";
 import { firstName } from "./log-view";
@@ -69,6 +69,21 @@ function YourTurn({
   );
 }
 
+/** A card as a button's content (the draw): the face without its own `.pc` box. */
+function CardInner({ card }: { card: Card }) {
+  const s = suitSymbol(card);
+  return (
+    <>
+      {rankText(card)}
+      <i>{s}</i>
+      <span className="big">{s}</span>
+    </>
+  );
+}
+
+const cardClass = (card: Card, marked: boolean, up: Card[]) =>
+  ["pc", marked ? "out" : "", up.includes(card) ? "up" : ""].filter(Boolean).join(" ");
+
 function Board({ cards, slots }: { cards: Card[]; slots: number }) {
   const empties = Math.max(0, slots - cards.length);
   return (
@@ -99,6 +114,9 @@ export interface FeltProps {
   onSeat: (player: string) => void;
   onEmpty: (seat: number) => void;
   onMine: () => void;
+  /** Your draw: the cards you've marked to throw away, and tapping one to mark it. */
+  marked?: Card[];
+  onCard?: (card: Card) => void;
 }
 
 export function Felt({
@@ -111,14 +129,18 @@ export function Felt({
   onSeat,
   onEmpty,
   onMine,
+  marked = [],
+  onCard,
 }: FeltProps) {
   const hand = view.hand;
   const live = hand && hand.phase !== "done" ? hand : null;
   const inHand = new Map<string, SeatInHand>((hand?.seats ?? []).map((s) => [s.id, s]));
   const mySeat = view.seats.find((s) => s?.player === you) ?? null;
   const total = view.settings.turnSeconds;
+  // The hand's own game: a bomb pot can be another game than the table's.
+  const gameType = hand ? GAME_TYPES[hand.game] : undefined;
   const smallBlind =
-    hand && !hand.modifiers.includes("bomb-pot")
+    hand && gameType?.forced === "blinds" && !hand.modifiers.includes("bomb-pot")
       ? (hand.seats.length === 2 ? hand.seats[0] : hand.seats[1])?.id
       : undefined;
   const button =
@@ -142,18 +164,24 @@ export function Felt({
         : "Out"
       : h?.allIn
         ? "All in"
-        : s.player === smallBlind
-          ? "SB"
-          : s.away
-            ? "Away"
-            : null;
-    const backs =
-      h && !h.folded && !h.shown && h.cardCount > 0 && live ? Math.min(h.cardCount, 4) : 0;
+        : acting && live?.phase === "draw"
+          ? "drawing…"
+          : s.player === smallBlind
+            ? "SB"
+            : s.away
+              ? "Away"
+              : null;
+    // Face-down cards: 2G's two small backs, with a count when there are more than two.
+    const down = h && !h.folded && !h.shown && live ? h.cardCount - h.faceUp.length : 0;
+    // Face up for everyone: cards they kept (Celestial), and the replacement they're deciding on.
+    const pending = acting && live?.pendingFaceUp ? live.pendingFaceUp : null;
+    const up = h && !h.folded && !h.shown && live ? h.faceUp : [];
     const cls = [
       "seat",
       folded || out ? "folded" : "",
       acting ? "acting" : "",
       place.seat[0] > 50 ? "east" : "",
+      place.seat[0] < 15 ? "edge-w" : place.seat[0] > 85 ? "edge-e" : "",
     ]
       .filter(Boolean)
       .join(" ");
@@ -170,17 +198,28 @@ export function Felt({
         <span className="aw">
           <Av name={p?.avatar ?? "shark"} />
           {acting ? <SeatRing deadline={view.deadline} offset={offset} total={total} /> : null}
-          {backs ? (
-            <span className="backs">
-              {Array.from({ length: backs }, (_, i) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: card backs are interchangeable.
-                <i key={i} />
+          {down > 0 ? (
+            <span className="backs" title={`${down} cards`}>
+              <i />
+              {down > 1 ? <i /> : null}
+              {down > 2 ? <b>{down}</b> : null}
+            </span>
+          ) : null}
+          {up.length || pending ? (
+            <span
+              className="faceup"
+              role="img"
+              aria-label={`Face up: ${[...up, ...(pending ? [pending] : [])].map(cardName).join(", ")}`}
+            >
+              {up.map((c) => (
+                <CardFace key={c} card={c} />
               ))}
+              {pending ? <CardFace key={pending} card={pending} className="pending" /> : null}
             </span>
           ) : null}
           {h?.shown ? (
             <span
-              className="shown"
+              className={`shown n${h.shown.length}`}
               role="img"
               aria-label={`Shows ${h.shown.map(cardName).join(", ")}`}
             >
@@ -211,13 +250,15 @@ export function Felt({
 
   const myHand = you ? inHand.get(you) : undefined;
   const myCards = hand?.you?.cards ?? [];
+  // Your cards everyone can see (kept face up in Celestial).
+  const myUp = myHand?.faceUp ?? [];
   const myTurn = !!live && live.toAct === you && !!you;
 
   return (
     <div className="room" id="room">
       <div className="rim" aria-hidden="true" />
 
-      <div className="center">
+      <div className={(hand?.boards.length ?? 0) > 1 ? "center two" : "center"}>
         <div className="pot">
           Pot <span className="fig">{dollars(hand?.potTotal ?? 0)}</span>
         </div>
@@ -276,14 +317,31 @@ export function Felt({
 
       {mySeat && you ? (
         <div className="me" id="me">
-          {myCards.length ? (
+          {myCards.length && onCard ? (
+            // Drawing: tap a card to mark it to throw away (it lifts and dims).
+            <div className={`hole n${myCards.length} picking`}>
+              {myCards.map((c) => (
+                <button
+                  type="button"
+                  key={c}
+                  className={cardClass(c, marked.includes(c), myUp)}
+                  data-s={c[1]}
+                  aria-pressed={marked.includes(c)}
+                  aria-label={`${cardName(c)}${marked.includes(c) ? ", throwing away" : ""}`}
+                  onClick={() => onCard(c)}
+                >
+                  <CardInner card={c} />
+                </button>
+              ))}
+            </div>
+          ) : myCards.length ? (
             <div
-              className={myHand?.folded ? "hole folded" : "hole"}
+              className={`hole n${myCards.length}${myHand?.folded ? " folded" : ""}`}
               role="img"
               aria-label={`Your cards${myHand?.folded ? ", folded" : ""}: ${myCards.map(cardName).join(", ")}`}
             >
               {myCards.map((c) => (
-                <CardFace key={c} card={c} />
+                <CardFace key={c} card={c} className={myUp.includes(c) ? "up" : undefined} />
               ))}
             </div>
           ) : null}

@@ -26,7 +26,30 @@ function gameShort(id: string): string {
 }
 
 /** One action in a street's row: `<span class="a">`. */
-function Action({ entry, n }: { entry: LogEntry; n: Names }) {
+/**
+ * Which way a share of the pot was won, in a game that splits it more than one way (Celestial:
+ * the best Omaha hand and your own five): "Omaha high", "own five". Null in a one-way game.
+ */
+export function wayLabel(game: string, way: string): string | null {
+  const gameType = GAME_TYPES[game];
+  if (way === "uncontested") return null;
+  if (!gameType || gameType.ways.length < 2) return way === "lo" ? "low" : null;
+  if (way === "own") return "own five";
+  if (way === "hi") return gameType.holeCards >= 4 ? "Omaha high" : "high";
+  if (way === "lo") return "low";
+  return gameType.ways.find((w) => w.id === way)?.name.toLowerCase() ?? null;
+}
+
+/** A shown hand's names: per board, and per way in a split-pot game. */
+export function shownNames(game: string, hands: { board: number; way: string; name: string }[]) {
+  const parts = hands.map((h) => {
+    const w = wayLabel(game, h.way);
+    return w ? `${w}: ${h.name}` : h.name;
+  });
+  return [...new Set(parts)].join(" / ");
+}
+
+function Action({ entry, n, game }: { entry: LogEntry; n: Names; game: string }) {
   const e = entry.event;
   const who = "player" in e && typeof e.player === "string" ? e.player : null;
   const you = who !== null && who === n.you;
@@ -63,12 +86,12 @@ function Action({ entry, n }: { entry: LogEntry; n: Names }) {
         e.count === 0 ? verb("stands pat", "stand pat") : `${verb("draws", "draw")} ${e.count}`;
       break;
     case "face-up":
-      body = (
-        <>
-          {verb("is dealt", "are dealt")} <CardsXs cards={[e.card]} /> face up
-        </>
+      // "Sam's replacement: K♠, face up"
+      return (
+        <span className={you ? "a you" : "a"}>
+          <b>{you ? "your" : `${name}’s`}</b> replacement: <CardsXs cards={[e.card]} />, face up
+        </span>
       );
-      break;
     case "keep":
       body = (
         <>
@@ -80,6 +103,11 @@ function Action({ entry, n }: { entry: LogEntry; n: Names }) {
       body = (
         <>
           {verb("rejects", "reject")} <CardsXs cards={[e.card]} />
+          {GAME_TYPES[game]?.steps.some(
+            (st) => st.kind === "draw" && st.faceUpSingle?.afterReject === "face-down",
+          )
+            ? ": the next comes face down"
+            : ""}
         </>
       );
       break;
@@ -90,7 +118,7 @@ function Action({ entry, n }: { entry: LogEntry; n: Names }) {
       body = (
         <>
           {verb("shows", "show")} <CardsXs cards={e.cards} />
-          {e.hands.length ? `, ${[...new Set(e.hands.map((h) => h.name))].join(" / ")}` : ""}
+          {e.hands.length ? `, ${shownNames(game, e.hands)}` : ""}
         </>
       );
       break;
@@ -100,7 +128,7 @@ function Action({ entry, n }: { entry: LogEntry; n: Names }) {
       break;
     case "award": {
       const extra = [
-        e.way === "lo" ? "low" : "",
+        wayLabel(game, e.way) ?? "",
         e.pot > 0 ? `side pot ${e.pot}` : "",
         e.board > 0 ? `board ${e.board + 1}` : "",
       ].filter(Boolean);
@@ -139,9 +167,18 @@ function Mine({ event }: { event: PrivateEvent }) {
       </span>
     );
   }
+  // "You drew 9♣ 4♦ for J♠ 2♥" (after a rejected face-up card there's nothing it replaced).
   return (
     <span className="a you">
       <b>You</b> drew <CardsXs cards={event.received} />
+      {event.discarded.length ? (
+        <>
+          {" "}
+          for <CardsXs cards={event.discarded} />
+        </>
+      ) : (
+        ", face down"
+      )}
     </span>
   );
 }
@@ -262,9 +299,9 @@ export function eventText(e: LogEvent, n: Names): ReactNode {
   }
 }
 
-function ItemView({ item, n }: { item: Item; n: Names }) {
+function ItemView({ item, n, game }: { item: Item; n: Names; game: string }) {
   if (item.kind === "mine") return <Mine event={item.event} />;
-  return <Action entry={item.entry} n={n} />;
+  return <Action entry={item.entry} n={n} game={game} />;
 }
 
 function GroupView({
@@ -293,7 +330,7 @@ function GroupView({
   const now = live === g.hand;
   const small = [
     gameShort(g.game),
-    g.modifiers.includes("bomb-pot") ? "bomb pot" : "",
+    g.modifiers.includes("bomb-pot") ? (g.boards > 1 ? "Bomb pot · double board" : "Bomb pot") : "",
     now ? "now" : "",
   ].filter(Boolean);
   return (
@@ -311,6 +348,7 @@ function GroupView({
                 key={item.kind === "event" ? item.entry.seq : `mine-${j}`}
                 item={item}
                 n={n}
+                game={g.game}
               />
             ))}
             {now && youToAct && i === g.rows.length - 1 ? (

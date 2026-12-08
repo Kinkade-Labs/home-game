@@ -101,7 +101,7 @@ export class Bubbles {
   }
 
   private bounds(): Box {
-    const head = this.$(".strip") ?? this.$(".top");
+    const head = this.$(".strip") ?? this.$(".practice") ?? this.$(".top");
     const top = (head ? rect(head).bottom : 0) + 6;
     const bar = this.$(".betbar") ?? this.$(".waitbar");
     let bottom = (bar ? rect(bar).top : innerHeight) - 6;

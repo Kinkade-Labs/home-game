@@ -6,7 +6,7 @@
  * The only cards it carries are the ones the log carries (boards, shown hands, face-up cards) and
  * your own, from `mine` (your private record, which only you are sent), placed where you were dealt.
  */
-import type { LogEvent, PrivateEvent } from "@home-game/dealer";
+import { GAME_TYPES, type LogEvent, type PrivateEvent } from "@home-game/dealer";
 import type { LogEntry } from "@home-game/protocol";
 
 export type Item =
@@ -24,6 +24,8 @@ export interface HandGroup {
   hand: number;
   game: string;
   modifiers: string[];
+  /** One board, or two (a double-board bomb pot). */
+  boards: number;
   rows: Row[];
   /** Other things during the hand (a rat, someone sitting down). */
   events: LogEntry[];
@@ -82,16 +84,17 @@ export function groupLog(
     between.events.push(entry);
   };
 
-  for (const entry of entries) {
+  for (const [index, entry] of entries.entries()) {
     const e = entry.event;
     if (e.type === "hand-start") {
-      const bomb = e.modifiers.includes("bomb-pot");
+      const antes = e.modifiers.includes("bomb-pot") || GAME_TYPES[e.game]?.forced === "antes";
       hand = {
         kind: "hand",
         hand: e.hand,
         game: e.game,
         modifiers: e.modifiers,
-        rows: [{ label: bomb ? "Antes" : "", items: [] }],
+        boards: e.boards,
+        rows: [{ label: antes ? "Antes" : "", items: [] }],
         events: [],
         ended: false,
       };
@@ -139,7 +142,14 @@ export function groupLog(
         continue;
       }
       r.items.push({ kind: "event", entry });
-      if (e.type === "draw" && e.player === you && e.count > 0) {
+      // What you drew, from your own record: after your draw (unless its one replacement came
+      // face up, which the log shows itself), or after you rejected a face-up card.
+      const next = entries[index + 1]?.event;
+      const faceUpNext = next?.type === "face-up" && next.player === you;
+      if (
+        (e.type === "draw" && e.player === you && e.count > 0 && !faceUpNext) ||
+        (e.type === "reject" && e.player === you)
+      ) {
         const drew = (mine[hand.hand] ?? []).filter((m) => m.type === "drew")[drewIndex++];
         if (drew) r.items.push({ kind: "mine", event: drew });
       }

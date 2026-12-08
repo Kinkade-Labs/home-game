@@ -3,7 +3,13 @@
  * here comes from a board, a show, a face-up/keep/reject, or my own record (`mine`), so nothing a
  * player didn't show can reach the page. A muck is only a count of cards, drawn face down.
  */
-import { type Card, handResult, type LoggedHand, type PrivateEvent } from "@home-game/dealer";
+import {
+  type Card,
+  GAME_TYPES,
+  handResult,
+  type LoggedHand,
+  type PrivateEvent,
+} from "@home-game/dealer";
 import { dollars, signed } from "../money";
 
 export interface ReplayAct {
@@ -12,8 +18,14 @@ export interface ReplayAct {
   /** "posts $1", "raises to $7", or the "You" form: "post $1", "raise to $7". */
   text: string;
   fold: boolean;
-  /** A card dealt face up (Celestial), kept or rejected: public. */
-  card?: Card;
+  /**
+   * Cards drawn after the text: a card dealt face up (Celestial), kept or rejected, which
+   * everyone saw; or, on my own lines only, the cards I drew, from my own record.
+   */
+  cards?: Card[];
+  /** More words, and more cards: "drew [9♣ 4♦] for [J♠ 2♥]". */
+  text2?: string;
+  cards2?: Card[];
 }
 
 export interface ReplayShow {
@@ -28,11 +40,15 @@ export interface ReplayShow {
 }
 
 export interface ReplayWin {
+  key: string;
   username: string;
   player: string;
   you: boolean;
   amount: number;
-  net: number;
+  /** Which way, which board: "Omaha high", "own five", "board 2". */
+  label: string | null;
+  /** Their result on the hand, on their last line. */
+  net: number | null;
 }
 
 export interface ReplayRow {
@@ -54,8 +70,10 @@ export interface Replay {
   /** Each board's cards with the row they came on, for stepping. */
   board: { card: Card; at: number }[][];
   rows: ReplayRow[];
-  /** My cards, from my own record; null when I wasn't dealt in. */
+  /** My cards as dealt, from my own record; null when I wasn't dealt in. */
   mine: Card[] | null;
+  /** My cards after the draw, when my record says (null with no draw, or a kept face-up card). */
+  after: Card[] | null;
   /** Whether I was dealt in. */
   dealtIn: boolean;
 }
@@ -103,13 +121,17 @@ export function buildReplay(
     return row;
   };
   const here = (): ReplayRow => current ?? newRow("Preflop");
-  const line = (): ReplayAct[] => {
+  // The draw and the betting after it go on separate lines.
+  const kinds = new Map<ReplayAct[], "draw" | "bet">();
+  const line = (kind: "draw" | "bet" = "bet"): ReplayAct[] => {
     const row = here();
     const last = row.lines.at(-1);
-    if (last && !(withPreamble.has(row) && row.lines.length === 1)) return last;
-    const fresh: ReplayAct[] = [];
-    row.lines.push(fresh);
-    return fresh;
+    const fresh = !last || (withPreamble.has(row) && row.lines.length === 1);
+    if (!fresh && kinds.get(last) === kind) return last;
+    const next: ReplayAct[] = [];
+    row.lines.push(next);
+    kinds.set(next, kind);
+    return next;
   };
   const showdown = (): ReplayRow => {
     const row = here();
@@ -117,8 +139,25 @@ export function buildReplay(
   };
   const amt = (cents: number) => dollars(cents);
   const allIn = (yes: boolean) => (yes ? ", all in" : "");
+  // My own draws, in order, from my own record: matched to my public draw events as they come.
+  const myDraws = (mine ?? []).filter((e) => e.type === "drew");
+  const nextMine = () => myDraws.shift() as Extract<PrivateEvent, { type: "drew" }> | undefined;
+  const events = hand.events;
+  /** The next event for this player after index i: a draw's face-up card follows straight on. */
+  const nextFor = (i: number, player: string) =>
+    events.slice(i + 1).find((x) => "player" in x && x.player === player);
+  const ways = new Set(
+    events.flatMap((e) => (e.type === "award" && e.way !== "uncontested" ? [e.way] : [])),
+  );
+  const label = (way: string, board: number) =>
+    [ways.size > 1 ? wayName(way, hand.game) : null, boardCount > 1 ? `board ${board + 1}` : null]
+      .filter(Boolean)
+      .join(", ") || null;
+  let after: Card[] | null = null;
+  let afterKnown = true;
+  const hole = (mine ?? []).find((e) => e.type === "hole")?.cards ?? null;
 
-  for (const e of hand.events) {
+  for (const [i, e] of events.entries()) {
     switch (e.type) {
       case "hand-start":
         button = e.button;
@@ -182,26 +221,55 @@ export function buildReplay(
           ),
         );
         break;
-      case "draw":
-        line().push(
+      case "draw": {
+        const faceUp = nextFor(i, e.player)?.type === "face-up";
+        if (e.player === me && e.count > 0 && !faceUp) {
+          const drew = nextMine();
+          if (drew) {
+            line("draw").push({
+              ...act(e.player, me, name, "drew", "drew"),
+              cards: drew.received,
+              text2: "for",
+              cards2: drew.discarded,
+            });
+            after = swap(after ?? hole ?? [], drew.discarded, drew.received);
+            break;
+          }
+        }
+        if (e.player === me && faceUp) afterKnown = false;
+        line("draw").push(
           act(
             e.player,
             me,
             name,
-            e.count ? `draws ${e.count}` : "stands pat",
-            e.count ? `draw ${e.count}` : "stand pat",
+            faceUp ? "throws one away" : e.count ? `draws ${e.count}` : "stands pat",
+            faceUp ? "throw one away" : e.count ? `draw ${e.count}` : "stand pat",
           ),
         );
         break;
+      }
       case "face-up":
-        line().push({ ...act(e.player, me, name, "is dealt", "are dealt"), card: e.card });
+        line("draw").push({
+          ...act(e.player, me, name, "gets", "get"),
+          cards: [e.card],
+          text2: "face up",
+        });
         break;
       case "keep":
-        line().push({ ...act(e.player, me, name, "keeps", "keep"), card: e.card });
+        line("draw").push({ ...act(e.player, me, name, "keeps", "keep"), cards: [e.card] });
         break;
-      case "reject":
-        line().push({ ...act(e.player, me, name, "rejects", "reject"), card: e.card });
+      case "reject": {
+        line("draw").push({ ...act(e.player, me, name, "rejects", "reject"), cards: [e.card] });
+        if (nextFor(i, e.player)?.type === "face-up") break;
+        // The replacement comes face down: only its owner's record says what it was.
+        const drew = e.player === me ? nextMine() : undefined;
+        line("draw").push(
+          drew
+            ? { ...act(e.player, me, name, "", "get"), cards: drew.received, text2: "face down" }
+            : act(e.player, me, name, "gets a card face down", "get a card face down"),
+        );
         break;
+      }
       case "return":
         line().push(
           act(e.player, me, name, `gets ${amt(e.amount)} back`, `get ${amt(e.amount)} back`),
@@ -213,7 +281,13 @@ export function buildReplay(
           you: e.player === me,
           cards: e.cards,
           hidden: 0,
-          name: [...new Set(e.hands.map((h) => h.name))].join(" / "),
+          name: e.hands
+            .map((h) => {
+              const l = label(h.way, h.board);
+              return l ? `${h.name.toLowerCase()} (${l})` : h.name.toLowerCase();
+            })
+            .filter((v, n, all) => all.indexOf(v) === n)
+            .join(" · "),
         });
         break;
       case "muck":
@@ -227,15 +301,19 @@ export function buildReplay(
         break;
       case "award": {
         const row = here();
-        const win = row.wins.find((w) => w.username === e.player);
+        const l = e.way === "uncontested" ? null : label(e.way, e.board);
+        const key = `${e.player}|${l ?? ""}`;
+        const win = row.wins.find((w) => w.key === key);
         if (win) win.amount += e.amount;
         else
           row.wins.push({
+            key,
             username: e.player,
             player: e.player === me ? "You" : name(e.player),
             you: e.player === me,
             amount: e.amount,
-            net: result.net[e.player] ?? 0,
+            label: l,
+            net: null,
           });
         break;
       }
@@ -244,6 +322,10 @@ export function buildReplay(
     }
   }
   if (preamble.length) newRow("Preflop");
+  // Each winner's result on the hand goes on their last line.
+  const lastWin = new Map<string, ReplayWin>();
+  for (const row of rows) for (const w of row.wins) lastWin.set(w.username, w);
+  for (const [player, w] of lastWin) w.net = result.net[player] ?? 0;
 
   return {
     number: hand.number,
@@ -254,36 +336,43 @@ export function buildReplay(
     pot: result.pot,
     board: Array.from({ length: Math.max(boardCount, boards.length) }, (_, i) => boards[i] ?? []),
     rows,
-    mine: myCards(mine),
+    mine: hole ? [...hole] : null,
+    after: afterKnown && after ? after : null,
     dealtIn: me in result.net,
   };
 }
 
-/** My hand at the end: the hole cards, with any draws swapped in. Mine only. */
-export function myCards(mine: PrivateEvent[] | undefined): Card[] | null {
-  if (!mine?.length) return null;
-  let cards: Card[] = [];
-  for (const e of mine) {
-    if (e.type === "hole") cards = [...e.cards];
-    else {
-      cards = cards.filter((c) => !e.discarded.includes(c));
-      cards.push(...e.received);
-    }
-  }
-  return cards;
+function swap(cards: Card[], out: Card[], into: Card[]): Card[] {
+  return [...cards.filter((c) => !out.includes(c)), ...into];
 }
 
-/** A hand's line in the list: "Marcus +$96", "Bomb pot · split". */
+/** A way to win, for people: "Omaha high", "own five". */
+export function wayName(way: string, game: string): string {
+  if (way === "hi") return game === "nlhe" ? "high" : "Omaha high";
+  if (way === "own") return "own five";
+  if (way === "lo") return "low";
+  if (way === "lo27") return "2-7 low";
+  return way;
+}
+
+/**
+ * A hand's line in the list: "Marcus +$96", "Bomb pot · split", "PLO bomb pot · Sam +$40", and
+ * in dealer's choice "Celestial · Dev +$12". `tableGame` is the game's fixed game type, if any.
+ */
 export function handLine(
   hand: LoggedHand,
   name: Name,
-): { who: string | null; text: string; bomb: boolean } {
+  tableGame: string | null = null,
+): { label: string | null; who: string | null; text: string } {
   const r = handResult(hand);
   const bomb = hand.modifiers.includes("bomb-pot");
+  const other = hand.game !== tableGame;
+  const short = GAME_TYPES[hand.game]?.short ?? hand.game;
+  const label = bomb ? (other ? `${short} bomb pot` : "Bomb pot") : other ? short : null;
   const winners = Object.entries(r.won).filter(([, amount]) => amount > 0);
   if (winners.length === 1) {
     const [player] = winners[0] as [string, number];
-    return { who: name(player), text: signed(r.net[player] ?? 0), bomb };
+    return { label, who: name(player), text: signed(r.net[player] ?? 0) };
   }
-  return { who: null, text: winners.length ? "split" : "no winner", bomb };
+  return { label, who: null, text: winners.length ? "split" : "no winner" };
 }

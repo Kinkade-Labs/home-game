@@ -156,6 +156,7 @@ export function BetControl({
     <>
       <div className="betbar" id="betbar">
         <div
+          hidden={!spot.canRaise}
           className="presets"
           style={sizes.length !== 4 ? { gridTemplateColumns: columns } : undefined}
         >

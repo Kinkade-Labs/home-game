@@ -426,6 +426,8 @@ export function act(
     const card = draw(state, random, out);
     state.pendingFaceUp = card;
     out.events.push({ type: "face-up", player: p.id, card });
+    // Their own record says what they threw away; the face-up card itself is public.
+    whisper(out, p.id, { type: "drew", hand: state.number, discarded: discard, received: [] });
     return { state, ...out };
   }
   const received = discard.map(() => draw(state, random, out));

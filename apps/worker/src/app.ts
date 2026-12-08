@@ -176,7 +176,13 @@ app.post("/api/games", async (c) => {
   const settings = parseSettings(body.settings);
   const id = gameId(name);
   const stub = c.env.TABLES.get(c.env.TABLES.idFromName(id));
-  await stub.open({ id, name, host: c.get("user"), settings });
+  try {
+    await stub.open({ id, name, host: c.get("user"), settings });
+  } catch (error) {
+    // The table refused the settings: its message (e.g. "Celestial needs an ante.") crosses the
+    // Durable Object boundary as a plain Error.
+    return c.json({ error: (error as Error).message }, 400);
+  }
   await drizzle(c.env.DB)
     .insert(games)
     .values({

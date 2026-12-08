@@ -393,6 +393,20 @@ export function SettingsSheet({
 
 // ---------------------------------------------------------------------------------------------
 
+/** "Every 8 hands: double-board PLO, $5 ante". */
+export function bombLine(bomb: {
+  every: number | null;
+  ante: number;
+  doubleBoard: boolean;
+  gameType?: string | null;
+}): string {
+  const when = bomb.every === null ? "When the host calls one" : `Every ${bomb.every} hands`;
+  const what = bomb.gameType
+    ? (GAME_TYPES[bomb.gameType]?.short ?? bomb.gameType)
+    : "the game in play";
+  return `${when}: ${bomb.doubleBoard ? "double-board " : ""}${what}, ${dollars(bomb.ante)} ante`;
+}
+
 export function InfoSheet({
   view,
   you,
@@ -412,7 +426,8 @@ export function InfoSheet({
   const s = view.settings;
   const host = you === view.host;
   const [confirmEnd, setConfirmEnd] = useState(false);
-  const game = GAME_TYPES[view.game];
+  // The table's game (a bomb pot in play can be another).
+  const game = GAME_TYPES[s.game.mode === "fixed" ? s.game.gameType : view.game];
   const bomb = s.bombPots;
   const name = (id: string) => (id === you ? "You" : firstName(players, id));
   const mine = view.rebuyRequests.find((r) => r.player === you);
@@ -423,7 +438,11 @@ export function InfoSheet({
         <h3>The game</h3>
         <div className="opt">
           <span className="grow">Game</span>
-          <span className="soft">{game?.name ?? (view.game || "Not picked yet")}</span>
+          <span className="soft">
+            {s.game.mode === "dealers-choice"
+              ? "Dealer’s choice"
+              : (game?.name ?? (view.game || "Not picked yet"))}
+          </span>
         </div>
         <div className="opt">
           <span className="grow">Blinds</span>
@@ -462,10 +481,7 @@ export function InfoSheet({
         <div className="opt">
           <span className="grow">
             Bomb pots
-            <small>
-              {bomb.every === null ? "When the host calls one" : `Every ${bomb.every} hands`} ·{" "}
-              {dollars(bomb.ante)} ante{bomb.doubleBoard ? " · two boards" : ""}
-            </small>
+            <small>{bombLine(bomb)}</small>
           </span>
           <span className="soft">
             {view.bombCalled

@@ -2091,6 +2091,22 @@ body:has(.home .scrim) {
   font-size: var(--t-14);
 }
 
+/* hand replay: cards inside an action ("Marcus gets [9♣] face up", "You drew [..] for [..]") */
+.home .acts-line .st-cards.inl {
+  display: inline-flex;
+  vertical-align: middle;
+  margin: 0;
+}
+/* a double board's cards for one street, side by side */
+.home .st-boards {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--s-16);
+}
+.home .win + .win {
+  margin-top: var(--s-4);
+}
+
 /* hand list: a hand with no single winner */
 .home .hand-btn .hw .soft {
   color: inherit;
@@ -2339,5 +2355,112 @@ body:has(.home .scrim) {
   }
   .home .reset-link {
     flex-wrap: wrap;
+  }
+}
+
+/* Practice: the Games tab's way in, and /practice (free play beside the demos) */
+.home .practice-entry {
+  background: transparent;
+}
+.home .practice-entry h4 {
+  font-size: var(--t-16);
+}
+.home .practice .g-head p {
+  max-width: 64ch;
+}
+.home .practice-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-areas: "demos bots";
+  column-gap: var(--s-48);
+  row-gap: var(--s-40);
+  align-items: start;
+}
+.home .pr-bots {
+  grid-area: bots;
+}
+.home .pr-demos {
+  grid-area: demos;
+}
+.home .pr-bots .other:first-of-type {
+  margin-top: 0;
+}
+.home .pr-bots .other h4 {
+  font-size: var(--t-16);
+}
+.home .demos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.home .demo {
+  padding: var(--s-16) 0;
+  border-bottom: 1px solid var(--line);
+}
+.home .demo-top {
+  display: flex;
+  align-items: center;
+  gap: var(--s-16);
+}
+.home .demo-top .info {
+  flex: 1;
+  min-width: 0;
+}
+.home .demo h4 {
+  margin: 0;
+  font-weight: 500;
+  font-size: var(--t-16);
+  line-height: 1.3;
+}
+.home .demo p {
+  margin: 2px 0 0;
+  font-size: var(--t-14);
+  color: var(--text-2);
+}
+.home .demo-acts {
+  display: flex;
+  gap: var(--s-8);
+  flex: none;
+}
+.home .demo-steps {
+  margin-top: var(--s-12);
+  padding: var(--s-16) var(--s-20);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: var(--t-14);
+  color: var(--text-2);
+}
+.home .demo-steps ol {
+  margin: 0;
+  padding-left: var(--s-20);
+}
+.home .demo-steps li + li {
+  margin-top: var(--s-4);
+}
+.home .demo-steps p {
+  margin: var(--s-12) 0 0;
+}
+.home .demo-steps b {
+  color: var(--text);
+  font-weight: 500;
+}
+@media (max-width: 860px) {
+  .home .practice-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "bots" "demos";
+  }
+}
+@media (max-width: 640px) {
+  .home .demo-top {
+    flex-wrap: wrap;
+  }
+  .home .demo-acts {
+    width: 100%;
+  }
+  .home .demo-acts .btn {
+    flex: 1;
+    height: 44px;
   }
 }

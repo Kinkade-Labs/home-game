@@ -15,6 +15,7 @@ import { GamesView } from "./games";
 import { GroupView } from "./group";
 import { NewGameSheet } from "./new-game";
 import { PastGameSheet } from "./past-game";
+import { PracticeView } from "./practice";
 import { ProfileView } from "./profile";
 import { Msg } from "./ui";
 
@@ -33,6 +34,7 @@ function HomeFor({ me }: { me: Me }) {
   const hand = matchPath("/past/:id/hand/:n", pathname);
   const past = hand ?? matchPath("/past/:id", pathname);
   const starting = pathname === "/new";
+  const practicing = pathname === "/practice";
 
   const home = useLoad<Home>("/api/home");
   const group = useLoad<GroupMember[]>(tab !== "games" ? "/api/group" : null);
@@ -98,7 +100,12 @@ function HomeFor({ me }: { me: Me }) {
       </header>
 
       <main>
-        {tab === "games" && (
+        {practicing && (
+          <section className="view" aria-label="Practice">
+            <PracticeView />
+          </section>
+        )}
+        {tab === "games" && !practicing && (
           <section className="view" aria-label="Games">
             {home.data ? (
               <GamesView home={home.data} me={me} people={people} reload={reloadHome} />

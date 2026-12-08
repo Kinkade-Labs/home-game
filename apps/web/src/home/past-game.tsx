@@ -7,9 +7,9 @@ import type { PastGame, PastGameDetail } from "@home-game/protocol";
 import { useEffect, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Av } from "../avatars";
-import { dollars, shortDate, stakes, tone } from "../money";
+import { dollars, shortDate, tone } from "../money";
 import { useLoad } from "./data";
-import { avatarOf, duration, firstName, gameShort, type People, peopleOf, plural } from "./format";
+import { avatarOf, duration, firstName, gameLine, type People, peopleOf, plural } from "./format";
 import { HandReplay } from "./hand-replay";
 import { actionsFor, PaymentActions } from "./payments";
 import { buildReplay, handLine } from "./replay";
@@ -89,7 +89,7 @@ export function PastGameSheet({
   const meta = game
     ? [
         shortDate(game.endedAt ?? game.createdAt),
-        `${gameShort(game.settings)} ${stakes(game.settings.stakes)}`,
+        gameLine(game.settings),
         plural(game.players, "player"),
         plural(game.hands, "hand"),
         game.endedAt ? duration(game.endedAt - game.createdAt) : null,
@@ -99,6 +99,7 @@ export function PastGameSheet({
         .join(" · ")
     : "";
 
+  const tableGame = game?.settings.game.mode === "fixed" ? game.settings.game.gameType : null;
   const shown = hand === null ? null : (hands.find((h) => h.number === hand) ?? null);
 
   return (
@@ -136,7 +137,14 @@ export function PastGameSheet({
             </button>
             {hands.length > 0 && <div className="hl">Hands</div>}
             {hands.map((h) => (
-              <HandButton key={h.number} hand={h} current={h.number === hand} name={name} go={go} />
+              <HandButton
+                key={h.number}
+                hand={h}
+                current={h.number === hand}
+                name={name}
+                go={go}
+                tableGame={tableGame}
+              />
             ))}
           </nav>
           <div className="pane" ref={pane}>
@@ -183,13 +191,15 @@ function HandButton({
   current,
   name,
   go,
+  tableGame,
 }: {
   hand: LoggedHand;
   current: boolean;
   name: (u: string) => string;
   go: (h: number) => void;
+  tableGame: string | null;
 }) {
-  const line = handLine(hand, name);
+  const line = handLine(hand, name, tableGame);
   return (
     <button
       type="button"
@@ -199,7 +209,7 @@ function HandButton({
     >
       <span className="hn">{hand.number}</span>
       <span className="hw">
-        {line.bomb && "Bomb pot · "}
+        {line.label && `${line.label} · `}
         {line.who ? (
           <>
             <b>{line.who}</b> {line.text}

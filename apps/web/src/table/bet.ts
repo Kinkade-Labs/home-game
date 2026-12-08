@@ -28,9 +28,16 @@ export interface Spot {
   opening: boolean;
   /** Amounts round to this (the small blind), except the call, the min and the max. */
   unit: number;
+  /** Pot-limit (PLO, Celestial): the max is the pot, and "Pot" is exactly it. */
+  potLimit: boolean;
 }
 
-export function spotFrom(options: BetOptions, committed: number, smallBlind: number): Spot {
+export function spotFrom(
+  options: BetOptions,
+  committed: number,
+  smallBlind: number,
+  potLimit = false,
+): Spot {
   const call = Math.min(committed + options.toCall, options.allInTo);
   const canRaise = options.canRaise && options.maxTo > call;
   return {
@@ -43,6 +50,7 @@ export function spotFrom(options: BetOptions, committed: number, smallBlind: num
     canRaise,
     opening: options.opening,
     unit: Math.max(1, smallBlind),
+    potLimit,
   };
 }
 
@@ -150,7 +158,8 @@ export function quickSizes(
   const potAfterCall = ctx.potTotal + spot.toCall;
   for (const size of sizes) {
     let raw: number | null = null;
-    if (size === "pot") raw = spot.call + potAfterCall;
+    // Pot-limit: a pot-sized raise is the most you may raise to, exactly the dealer's max.
+    if (size === "pot") raw = spot.potLimit ? spot.max : spot.call + potAfterCall;
     else if (ctx.preflop) {
       const m = size.match(/^(\d+(?:\.\d+)?)x?$/);
       if (m) raw = Number(m[1]) * ctx.bigBlind;
@@ -181,7 +190,7 @@ export interface Typed {
 }
 
 export function rangeHint(spot: Spot): string {
-  const top = spot.max >= spot.allInTo ? "all in" : "the most";
+  const top = spot.max >= spot.allInTo ? "all in" : spot.potLimit ? "pot" : "the most";
   return `Between ${dollars(spot.min)} (min) and ${dollars(spot.max)} (${top})`;
 }
 
@@ -197,7 +206,9 @@ export function checkTyped(spot: Spot, cents: number): Typed {
       ok: true,
       hint: allIn
         ? `You have ${dollars(spot.allInTo)}; that’s all in`
-        : `${dollars(spot.max)} is the most you can raise to`,
+        : spot.potLimit
+          ? `${dollars(spot.max)} is the pot: the most you can raise to`
+          : `${dollars(spot.max)} is the most you can raise to`,
       error: false,
       amount,
     };

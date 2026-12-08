@@ -85,7 +85,91 @@ const mine: Record<number, PrivateEvent[]> = {
 const cardsShown = (container: HTMLElement) =>
   [...container.querySelectorAll(".pc.xs")].map((el) => el.textContent);
 
+const celestial = log(
+  {
+    type: "hand-start",
+    hand: 85,
+    game: "celestial",
+    button: "marcus",
+    players: [],
+    boards: 1,
+    modifiers: [],
+  },
+  { type: "post", player: "dev", blind: "ante", amount: 100, allIn: false },
+  { type: "deal", player: "hunter", count: 5 },
+  { type: "deal", player: "dev", count: 5 },
+  { type: "board", board: 0, street: "Flop", cards: ["Ks", "9h", "4s"] },
+  { type: "street", street: "Flop" },
+  { type: "check", player: "hunter" },
+  { type: "street", street: "Draw" },
+  { type: "draw", player: "dev", count: 1 },
+  { type: "face-up", player: "dev", card: "Qs" },
+  { type: "keep", player: "dev", card: "Qs" },
+  { type: "draw", player: "hunter", count: 2 },
+  { type: "draw", player: "marcus", count: 1 },
+  { type: "face-up", player: "marcus", card: "2c" },
+  { type: "reject", player: "marcus", card: "2c" },
+  {
+    type: "show",
+    player: "dev",
+    cards: ["Qs", "Qd", "Jh", "Jc", "3s"],
+    hands: [
+      { board: 0, way: "hi", name: "Three of a kind, queens" },
+      { board: 0, way: "own", name: "Two pair, queens and jacks" },
+    ],
+  },
+  { type: "award", player: "dev", amount: 12_000, pot: 0, board: 0, way: "hi", hand: null },
+  { type: "award", player: "dev", amount: 12_000, pot: 0, board: 0, way: "own", hand: null },
+  { type: "hand-end", hand: 85, stacks: {} },
+  {
+    type: "hand-start",
+    hand: 86,
+    game: "plo",
+    button: "marcus",
+    players: [],
+    boards: 2,
+    modifiers: ["bomb-pot"],
+  },
+);
+const celestialMine: Record<number, PrivateEvent[]> = {
+  85: [
+    { type: "hole", hand: 85, cards: ["Ah", "Kh", "Js", "2h", "5d"] },
+    { type: "drew", hand: 85, discarded: ["Js", "2h"], received: ["9c", "4d"] },
+  ],
+};
+
 describe("the game log", () => {
+  it("writes a Celestial draw, its face-up cards and its two ways", () => {
+    const { container } = render(
+      <LogBody
+        log={celestial}
+        mine={celestialMine}
+        names={{ you: "hunter", players }}
+        liveHand={null}
+        youToAct={false}
+      />,
+    );
+    const text = container.textContent ?? "";
+    for (const line of [
+      "Dev antes $1",
+      "Dev draws 1",
+      "Dev’s replacement: Q♠, face up",
+      "Dev keeps Q♠",
+      "you draw 2",
+      "You drew 9♣ 4♦ for J♠ 2♥",
+      "Marcus rejects 2♣: the next comes face down",
+      "Omaha high: Three of a kind, queens / own five: Two pair, queens and jacks",
+      "Dev wins $120 (Omaha high)",
+      "Dev wins $120 (own five)",
+    ]) {
+      expect(text).toContain(line);
+    }
+    const heads = [...container.querySelectorAll("h3")].map((h) => h.textContent);
+    expect(heads).toEqual(["Hand 86 PLO · Bomb pot · double board", "Hand 85 Celestial"]);
+    const rows = [...container.querySelectorAll(".street > span")].map((s) => s.textContent);
+    expect(rows).toEqual(["Antes", "Flop", "Draw"]);
+  });
+
   it("writes each event as 2G does", () => {
     const { container } = render(
       <LogBody

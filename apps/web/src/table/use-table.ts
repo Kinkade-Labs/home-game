@@ -12,6 +12,7 @@ import type {
   ClientCommand,
   ClientMessage,
   LogEntry,
+  PracticeInfo,
   PublicPlayer,
   ServerMessage,
 } from "@home-game/protocol";
@@ -28,6 +29,8 @@ export interface TableData {
   mine: Record<number, PrivateEvent[]>;
   /** Server clock minus ours, so timers count down from the server's deadlines. */
   offset: number;
+  /** At a practice table: the demo, what to do and what you should see. */
+  practice?: PracticeInfo;
 }
 
 export interface Live {
@@ -41,7 +44,8 @@ export interface Live {
 
 const BACKOFF = [500, 1000, 2000, 4000, 8000];
 
-export function useTable(gameId: string, live: Live) {
+/** `practice`: a practice table (bots and demos), on its own socket. */
+export function useTable(gameId: string, live: Live, practice = false) {
   const [data, setData] = useState<TableData | null>(null);
   const [connection, setConnection] = useState<Connection>("connecting");
   const [failures, setFailures] = useState(0);
@@ -66,7 +70,7 @@ export function useTable(gameId: string, live: Live) {
     const connect = () => {
       const scheme = location.protocol === "https:" ? "wss" : "ws";
       const socket = new WebSocket(
-        `${scheme}://${location.host}/api/games/${encodeURIComponent(gameId)}/ws`,
+        `${scheme}://${location.host}/api/${practice ? "practice" : "games"}/${encodeURIComponent(gameId)}/ws`,
       );
       ws.current = socket;
       socket.onmessage = (e) => {
@@ -85,6 +89,7 @@ export function useTable(gameId: string, live: Live) {
               chat: m.chat,
               mine: m.mine,
               offset: m.serverTime - Date.now(),
+              practice: m.practice,
             });
             if (m.view.status === "ended") liveRef.current.onEnded?.(m.view.id);
             break;
@@ -172,7 +177,7 @@ export function useTable(gameId: string, live: Live) {
       ws.current?.close();
       ws.current = null;
     };
-  }, [gameId]);
+  }, [gameId, practice]);
 
   const sendRaw = useCallback((message: ClientMessage) => {
     const socket = ws.current;

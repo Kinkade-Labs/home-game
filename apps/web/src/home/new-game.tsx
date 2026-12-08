@@ -26,6 +26,8 @@ const asDollars = (cents: number) =>
   });
 
 const PLAYABLE = Object.values(GAME_TYPES);
+/** Celestial's ante when the host hasn't typed one. */
+const DEFAULT_ANTE = 100;
 
 export function NewGameSheet({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();
@@ -36,6 +38,10 @@ export function NewGameSheet({ onClose }: { onClose: () => void }) {
 
   const [name, setName] = useState("");
   const [mode, setMode] = useState<"fixed" | "dealers-choice">("fixed");
+  const [fixed, setFixed] = useState("nlhe");
+  const [choices, setChoices] = useState<string[]>(PLAYABLE.map((g) => g.id));
+  const [ante, setAnte] = useState(asDollars(DEFAULT_ANTE));
+  const [bombAs, setBombAs] = useState<string | null>(d.bombPots.gameType ?? null);
   const [small, setSmall] = useState(asDollars(d.stakes.smallBlind));
   const [big, setBig] = useState(asDollars(d.stakes.bigBlind));
   const [min, setMin] = useState(asDollars(d.buyIn.min));
@@ -55,6 +61,34 @@ export function NewGameSheet({ onClose }: { onClose: () => void }) {
   const [sdAmount, setSdAmount] = useState(asDollars(sevenDeuce.amount));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // What's chosen decides the rest: an ante for an ante game, at most as many seats as the
+  // smallest game seats, and only the side games that work with these games.
+  const types = (mode === "fixed" ? [fixed] : choices).flatMap((id) => GAME_TYPES[id] ?? []);
+  const anteGame = types.find((t) => t.forced === "antes");
+  const blindGame = types.some((t) => t.forced === "blinds");
+  const seatCap = Math.min(
+    10,
+    ...types.map((t) => t.maxPlayers),
+    ...(bombOn && bombAs ? [GAME_TYPES[bombAs]?.maxPlayers ?? 10] : []),
+  );
+  const tightest = types.find((t) => t.maxPlayers === seatCap);
+  const works = (id: string) => types.some((t) => SIDE_GAMES[id]?.worksWith(t));
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when the cap changes.
+  useEffect(() => {
+    if (Number(seats) > seatCap) setSeats(String(seatCap));
+  }, [seatCap]);
+
+  const preset = () => {
+    setMode("fixed");
+    setFixed("nlhe");
+    setBombOn(true);
+    setBombEvery("8");
+    setBombAs("plo");
+    setTwoBoards(true);
+    setBombAnte("5");
+    if (!name.trim()) setName("Hold'em and bomb pots");
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -77,7 +111,8 @@ export function NewGameSheet({ onClose }: { onClose: () => void }) {
     };
     try {
       const sideGames: TableSettings["sideGames"] = [];
-      if (bountyOn)
+      if (types.length === 0) throw new Error("Pick at least one game for dealer's choice.");
+      if (bountyOn && works("bounty"))
         sideGames.push({
           id: "bounty",
           config: {
@@ -85,26 +120,27 @@ export function NewGameSheet({ onClose }: { onClose: () => void }) {
             amount: money(bountyAmount, "bounty"),
           },
         });
-      if (sbOn)
+      if (sbOn && works("sb-bounty"))
         sideGames.push({ id: "sb-bounty", config: { amount: money(sbAmount, "SB bounty") } });
-      if (sdOn)
+      if (sdOn && works("seven-deuce"))
         sideGames.push({ id: "seven-deuce", config: { amount: money(sdAmount, "7-2 amount") } });
       return {
         stakes: {
           smallBlind: money(small, "small blind"),
           bigBlind: money(big, "big blind"),
-          ante: 0,
+          ante: anteGame ? money(ante, "ante") : 0,
         },
         seats: whole(seats, "seats"),
         buyIn: { min: money(min, "smallest buy-in"), max: money(max, "biggest buy-in") },
         game:
           mode === "fixed"
-            ? { mode: "fixed", gameType: "nlhe" }
-            : { mode: "dealers-choice", gameTypes: PLAYABLE.map((g) => g.id) },
+            ? { mode: "fixed", gameType: fixed }
+            : { mode: "dealers-choice", gameTypes: types.map((t) => t.id) },
         bombPots: {
           every: bombOn ? whole(bombEvery, "bomb pot hands") : null,
           ante: money(bombAnte, "bomb pot ante"),
           doubleBoard: twoBoards,
+          gameType: bombAs,
         },
         sideGames,
         turnSeconds: whole(timer, "turn timer"),
@@ -118,6 +154,8 @@ export function NewGameSheet({ onClose }: { onClose: () => void }) {
     e.preventDefault();
     const s = settings();
     if (typeof s === "string") return setError(s);
+    const problem = checkFirst(s, seatCap, anteGame?.name);
+    if (problem) return setError(problem);
     if (!name.trim()) return setError("Give the game a name.");
     setBusy(true);
     setError(null);
@@ -164,11 +202,17 @@ export function NewGameSheet({ onClose }: { onClose: () => void }) {
             />
           </div>
 
+          <div className="group-field">
+            <button type="button" className="btn outline sm" onClick={preset}>
+              Hold'em with double-board PLO bomb pots
+            </button>
+          </div>
+
           <Choice
             label="Game"
             help={
               mode === "dealers-choice"
-                ? "Each player picks the game for their orbit. Only No-limit Hold'em is playable for now; PLO is next."
+                ? "When the button reaches each player, they pick the game for their orbit from these."
                 : "The same game all night."
             }
           >
@@ -190,23 +234,56 @@ export function NewGameSheet({ onClose }: { onClose: () => void }) {
             </div>{" "}
             <div className="sort">
               {PLAYABLE.map((g) => (
-                <button type="button" key={g.id} aria-pressed="true" disabled>
-                  {g.name}
+                <button
+                  type="button"
+                  key={g.id}
+                  aria-pressed={mode === "fixed" ? fixed === g.id : choices.includes(g.id)}
+                  title={g.name}
+                  onClick={() =>
+                    mode === "fixed"
+                      ? setFixed(g.id)
+                      : setChoices((list) =>
+                          list.includes(g.id) ? list.filter((x) => x !== g.id) : [...list, g.id],
+                        )
+                  }
+                >
+                  {g.short}
                 </button>
               ))}
             </div>
           </Choice>
 
-          <Pair label="Blinds" help="In dollars.">
+          <Pair
+            label="Blinds"
+            help={
+              blindGame
+                ? "In dollars."
+                : "Celestial antes instead of blinds; the big blind is its smallest bet."
+            }
+          >
             <Num label="Small blind" value={small} set={setSmall} money />
             <Num label="Big blind" value={big} set={setBig} money />
           </Pair>
+          {anteGame && (
+            <Pair label="Ante" help={`Everyone antes this each hand of ${anteGame.name}.`}>
+              <Num label="Each player" value={ante} set={setAnte} money />
+            </Pair>
+          )}
           <Pair label="Buy-in" help="Rebuys need your approval, up to the most.">
             <Num label="Least" value={min} set={setMin} money />
             <Num label="Most" value={max} set={setMax} money />
           </Pair>
-          <Pair label="Table">
-            <Num label="Seats (2 to 10)" value={seats} set={setSeats} />
+          <Pair
+            label="Table"
+            help={
+              seatCap < 10 && tightest
+                ? `${tightest.name} seats at most ${seatCap}.`
+                : seatCap < 10 && bombAs
+                  ? `${GAME_TYPES[bombAs]?.name} seats at most ${seatCap}.`
+                  : undefined
+            }
+          >
+            <Num label={`Seats (2 to ${seatCap})`} value={seats} set={setSeats} />
             <Num label="Turn timer, seconds" value={timer} set={setTimer} />
           </Pair>
 
@@ -229,6 +306,28 @@ export function NewGameSheet({ onClose }: { onClose: () => void }) {
                 <Num label="Every N hands" value={bombEvery} set={setBombEvery} />
                 <Num label="Ante" value={bombAnte} set={setBombAnte} money />
               </div>
+              <fieldset className="group-field" style={{ margin: "16px 0 0" }}>
+                <span className="lbl">Play them as</span>
+                <div className="sort">
+                  <button
+                    type="button"
+                    aria-pressed={bombAs === null}
+                    onClick={() => setBombAs(null)}
+                  >
+                    The table's game
+                  </button>
+                  {PLAYABLE.filter((g) => g.id === "plo").map((g) => (
+                    <button
+                      type="button"
+                      key={g.id}
+                      aria-pressed={bombAs === g.id}
+                      onClick={() => setBombAs(g.id)}
+                    >
+                      {g.short}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
               <label className="check" style={{ marginTop: 12 }}>
                 <input
                   type="checkbox"
@@ -243,6 +342,7 @@ export function NewGameSheet({ onClose }: { onClose: () => void }) {
           <div className="group-field">
             <span className="lbl">Side games</span>
             <SideGame
+              works={works("bounty")}
               on={bountyOn}
               set={setBountyOn}
               name="Bounty"
@@ -252,6 +352,7 @@ export function NewGameSheet({ onClose }: { onClose: () => void }) {
               <Num label="Each pays" value={bountyAmount} set={setBountyAmount} money />
             </SideGame>
             <SideGame
+              works={works("sb-bounty")}
               on={sbOn}
               set={setSbOn}
               name="SB bounty"
@@ -260,6 +361,7 @@ export function NewGameSheet({ onClose }: { onClose: () => void }) {
               <Num label="Per button" value={sbAmount} set={setSbAmount} money />
             </SideGame>
             <SideGame
+              works={works("seven-deuce")}
               on={sdOn}
               set={setSdOn}
               name="7-2"
@@ -341,12 +443,14 @@ function Num({
 }
 
 function SideGame({
+  works,
   on,
   set,
   name,
   what,
   children,
 }: {
+  works: boolean;
   on: boolean;
   set: (v: boolean) => void;
   name: string;
@@ -356,10 +460,32 @@ function SideGame({
   return (
     <div className="side-opt">
       <label className="check">
-        <input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} />
-        {name} <small>{what}</small>
+        <input
+          type="checkbox"
+          checked={on && works}
+          disabled={!works}
+          onChange={(e) => set(e.target.checked)}
+        />
+        {name} <small>{works ? what : "Doesn't work with these games."}</small>
       </label>
-      {on && <div className="pair">{children}</div>}
+      {on && works && <div className="pair">{children}</div>}
     </div>
   );
+}
+
+/**
+ * The dealer's own checks, said before asking: the Worker answers a refused game with a bare
+ * "Something went wrong." for now, so the form says what's wrong itself.
+ */
+function checkFirst(s: TableSettings, seatCap: number, anteGame?: string): string | null {
+  if (!(s.stakes.smallBlind > 0 && s.stakes.bigBlind >= s.stakes.smallBlind))
+    return "The big blind must be at least the small blind.";
+  if (anteGame && !(s.stakes.ante > 0)) return `${anteGame} needs an ante.`;
+  if (!(s.buyIn.min > 0 && s.buyIn.max >= s.buyIn.min))
+    return "Check the buy-in: the most must be at least the least.";
+  if (!(s.seats >= 2 && s.seats <= seatCap)) return `2 to ${seatCap} seats.`;
+  if (!(s.turnSeconds >= 5)) return "Give players at least 5 seconds.";
+  if (s.bombPots.every !== null && !(s.bombPots.every >= 2 && s.bombPots.every <= 100))
+    return "Bomb pots every 2 to 100 hands.";
+  return null;
 }

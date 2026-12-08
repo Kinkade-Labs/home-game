@@ -8,7 +8,7 @@
  * Everything shown comes from the table's view (your own cards, nobody else's until shown), its
  * log, and your own private record of cards.
  */
-import type { Action, TableView } from "@home-game/dealer";
+import type { Action, Card, TableView } from "@home-game/dealer";
 import { GAME_TYPES, SIDE_GAMES } from "@home-game/dealer";
 import type { ClientCommand, LogEntry, Me, PlayerSettings } from "@home-game/protocol";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -20,11 +20,14 @@ import "../styles/table-2g.css";
 import { type Ahead, aheadAction, quickSizes, spotFrom } from "./bet";
 import { BetControl } from "./bet-control";
 import { Bubbles } from "./bubbles";
+import { toggleMark } from "./draw";
+import { DrawBar } from "./draw-bar";
 import { Felt } from "./felt";
 import { BackIcon, ChatIcon, InfoIcon, LogIcon, SettingsIcon } from "./icons";
 import { placesFor } from "./layout";
-import { firstName } from "./log-view";
+import { firstName, shownNames } from "./log-view";
 import { AmountDialog, MyMenu, PickDialog, PlayerMenu } from "./menus";
+import { PracticeBanner } from "./practice-banner";
 import { REACTION_EMOJI } from "./reactions";
 import { ChatSheet, InfoSheet, LogSheet, SettingsSheet } from "./sheets";
 import { type TableData, useTable } from "./use-table";
@@ -58,10 +61,13 @@ function handNames(log: LogEntry[], hand: number | null): Record<string, string>
   const out: Record<string, string> = {};
   if (hand === null) return out;
   let inHand = false;
+  let game = "";
   for (const { event: e } of log) {
-    if (e.type === "hand-start") inHand = e.hand === hand;
-    else if (inHand && e.type === "show" && e.hands.length) {
-      out[e.player] = [...new Set(e.hands.map((h) => h.name))].join(" / ");
+    if (e.type === "hand-start") {
+      inHand = e.hand === hand;
+      if (inHand) game = e.game;
+    } else if (inHand && e.type === "show" && e.hands.length) {
+      out[e.player] = shownNames(game, e.hands);
     }
   }
   return out;
@@ -113,7 +119,8 @@ function Strip({ view }: { view: TableView }) {
   );
 }
 
-export function TablePage() {
+/** `practice`: a practice table (/practice/:id): bots and demos, on its own socket. */
+export function TablePage({ practice = false }: { practice?: boolean }) {
   const { id = "" } = useParams();
   const navigate = useNavigate();
   const { me, setMe } = useMe();
@@ -184,12 +191,16 @@ export function TablePage() {
     failures,
     command,
     say: sayChat,
-  } = useTable(id, {
-    onLog,
-    onChat,
-    onError: say,
-    onEnded: (gameId) => navigate(`/past/${gameId}`, { replace: true }),
-  });
+  } = useTable(
+    id,
+    {
+      onLog,
+      onChat,
+      onError: say,
+      onEnded: (gameId) => navigate(practice ? "/practice" : `/past/${gameId}`, { replace: true }),
+    },
+    practice,
+  );
 
   const send = useCallback(
     (cmd: ClientCommand) => {
@@ -232,7 +243,16 @@ export function TablePage() {
   const hand = view?.hand ?? null;
   const live = hand && hand.phase !== "done" ? hand : null;
   const options = live?.options?.kind === "bet" ? live.options : null;
-  const myTurn = !!options && live?.toAct === you;
+  const drawOptions = live?.options?.kind === "draw" ? live.options : null;
+  const myTurn = !!(options || drawOptions) && live?.toAct === you;
+
+  // Your draw: the cards marked to throw away, cleared whenever the draw moves on.
+  const [marked, setMarked] = useState<Card[]>([]);
+  const drawKey = drawOptions ? `${live?.number}:${live?.street}:${drawOptions.pendingFaceUp}` : "";
+  useEffect(() => {
+    void drawKey;
+    setMarked([]);
+  }, [drawKey]);
   const mySeat = view?.seats.find((s) => s?.player === you) ?? null;
 
   // The root's data-state: 2G's states, so its CSS shows the right sheet and moves the table.
@@ -322,7 +342,11 @@ export function TablePage() {
       <div className="room" data-state="theirturn" {...look} ref={rootRef}>
         <div className="app">
           <header className="top">
-            <Link className="ib back" to="/" aria-label="Back to Home">
+            <Link
+              className="ib back"
+              to={practice ? "/practice" : "/"}
+              aria-label={practice ? "Back to Practice" : "Back to Home"}
+            >
               <BackIcon />
             </Link>
             <div className="title">
@@ -343,14 +367,26 @@ export function TablePage() {
   }
 
   const bigBlind = view.settings.stakes.bigBlind;
-  const game = GAME_TYPES[view.game];
-  const short = game?.short ?? (view.game ? view.game.toUpperCase() : "");
+  // The hand's own game (a bomb pot can be another game than the table's).
+  const gameId = hand?.game ?? view.game;
+  const game = GAME_TYPES[gameId];
+  const short = game?.short ?? (gameId ? gameId.toUpperCase() : "");
+  const bomb = !!live?.modifiers.includes("bomb-pot");
+  const drawStep = live
+    ? game?.steps.find((st) => st.kind === "draw" && st.street === live.street)
+    : undefined;
+  const faceUpRule = drawStep?.kind === "draw" ? drawStep.faceUpSingle : undefined;
   const dealersChoice = view.settings.game.mode === "dealers-choice";
   const orbit = dealersChoice ? orbitBy(data.log) : null;
   const myHandSeat = hand?.seats.find((s) => s.id === you);
   const spot =
     options && myHandSeat
-      ? spotFrom(options, myHandSeat.committed, view.settings.stakes.smallBlind)
+      ? spotFrom(
+          options,
+          myHandSeat.committed,
+          view.settings.stakes.smallBlind,
+          game?.betting === "pot-limit",
+        )
       : null;
   const preflop = !!live && live.boards.every((b) => b.length === 0);
   const sizes =
@@ -362,6 +398,7 @@ export function TablePage() {
         })
       : [];
   const host = you === view.host;
+  const hasStrip = view.strip.length > 0 || view.bombCalled || view.handsToBomb !== null;
   const requests = host ? view.rebuyRequests.length : 0;
 
   const tapSeat = (player: string, el: HTMLElement | null) =>
@@ -383,7 +420,11 @@ export function TablePage() {
     >
       <div className="app">
         <header className="top">
-          <Link className="ib back" to="/" aria-label="Back to Home">
+          <Link
+            className="ib back"
+            to={practice ? "/practice" : "/"}
+            aria-label={practice ? "Back to Practice" : "Back to Home"}
+          >
             <BackIcon />
           </Link>
           <button
@@ -394,7 +435,8 @@ export function TablePage() {
             onClick={() => open("info")}
           >
             <span className="nm">
-              {view.name} <InfoIcon />
+              <span className="gn">{view.name}</span> <InfoIcon />
+              {practice ? <span className="tag">Practice</span> : null}
               {requests ? <span className="req">{requests}</span> : null}
             </span>
             <span className="sub">
@@ -403,7 +445,7 @@ export function TablePage() {
               ) : (
                 <>
                   {[
-                    short,
+                    bomb ? `${short} bomb pot` : short,
                     stakes(view.settings.stakes),
                     view.handNumber ? `hand ${view.handNumber}` : "not started",
                   ]
@@ -464,7 +506,13 @@ export function TablePage() {
           </div>
         </header>
 
-        <div className="main">
+        <div
+          className="main"
+          style={
+            data.practice && hasStrip ? { gridTemplateRows: "auto auto minmax(0,1fr)" } : undefined
+          }
+        >
+          {data.practice ? <PracticeBanner info={data.practice} phone={phone} /> : null}
           <Strip view={view} />
           <main className="stage" id="stage">
             <Felt
@@ -482,8 +530,27 @@ export function TablePage() {
               }}
               onEmpty={(seat) => setUi({ kind: "dlg", dlg: { t: "sit", seat } })}
               onMine={() => setUi({ kind: "dlg", dlg: { t: "mine" } })}
+              marked={marked}
+              onCard={
+                drawOptions && myTurn && !drawOptions.pendingFaceUp
+                  ? (c) =>
+                      setMarked((m) =>
+                        toggleMark(m, c, hand?.you?.cards ?? [], drawOptions.maxDiscard),
+                      )
+                  : undefined
+              }
             />
-            {spot && options ? (
+            {drawOptions && myTurn && myHandSeat ? (
+              <DrawBar
+                key={drawKey}
+                options={drawOptions}
+                marked={marked}
+                faceUpSingle={!!faceUpRule}
+                afterReject={faceUpRule?.afterReject ?? null}
+                onClear={() => setMarked([])}
+                onAct={onAct}
+              />
+            ) : spot && options ? (
               <BetControl
                 key={`${live?.number}:${live?.street}:${live?.currentBet}:${myHandSeat?.committed}:${options.toCall}`}
                 spot={spot}

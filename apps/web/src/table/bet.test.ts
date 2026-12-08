@@ -187,6 +187,31 @@ describe("quick sizes", () => {
   });
 });
 
+describe("pot-limit", () => {
+  it("makes Pot the most you may raise to, and says so", () => {
+    // $45 to call into $165: the pot-sized raise is to $255, the dealer's max.
+    const plo = spotFrom(
+      opts({ toCall: 4500, minTo: 9000, maxTo: 25_500, allInTo: 40_000 }),
+      0,
+      100,
+      true,
+    );
+    const sizes = quickSizes(plo, ["1/2", "pot"], {
+      preflop: false,
+      bigBlind: 200,
+      potTotal: 16_500,
+    });
+    expect(sizes.map((s) => [s.label, s.amount])).toEqual([
+      ["Min", 9000],
+      ["½ pot", 15_000],
+      ["Pot", 25_500],
+    ]);
+    expect(buttonFor(plo, 99_999)).toMatchObject({ verb: "Raise to", amount: "$255" });
+    expect(checkTyped(plo, 30_000).hint).toBe("$255 is the pot: the most you can raise to");
+    expect(checkTyped(plo, 10_000).hint).toBe("Between $90 (min) and $255 (pot)");
+  });
+});
+
 describe("typing an amount", () => {
   it("checks it against the min and the max", () => {
     expect(checkTyped(flop, 0)).toMatchObject({ ok: false, error: false });

@@ -111,11 +111,14 @@ export function PlayerMenu({
         ))}
       </div>
       <div className="pm-rows">
-        <Link className="row" to="/group">
-          <ProfileIcon />
-          <span className="grow">Profile</span>
-          <ChevronIcon />
-        </Link>
+        {who.startsWith("bot:") ? null : (
+          // Bots at a practice table aren't accounts: no profile.
+          <Link className="row" to="/group">
+            <ProfileIcon />
+            <span className="grow">Profile</span>
+            <ChevronIcon />
+          </Link>
+        )}
         <label className="row">
           <MuteIcon />
           <span className="grow">Mute their reactions</span>

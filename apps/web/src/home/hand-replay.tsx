@@ -68,6 +68,16 @@ export function HandReplay({ replay, shareUrl }: { replay: Replay; shareUrl: str
             )}
           </div>
         </div>
+        {replay.after && (
+          <div>
+            <div className="lbl">After the draw</div>
+            <div className="cards">
+              {replay.after.map((c) => (
+                <PlayingCard key={c} card={c} />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="steps">
@@ -111,13 +121,17 @@ export function HandReplay({ replay, shareUrl }: { replay: Replay; shareUrl: str
           >
             <div className="sn">{r.name}</div>
             <div>
-              {r.boards.map((b) => (
-                <div className="st-cards" key={b.board}>
-                  {b.cards.map((c) => (
-                    <PlayingCard key={c} card={c} small />
+              {r.boards.length > 0 && (
+                <div className="st-boards">
+                  {r.boards.map((b) => (
+                    <div className="st-cards" key={b.board}>
+                      {b.cards.map((c) => (
+                        <PlayingCard key={c} card={c} small />
+                      ))}
+                    </div>
                   ))}
                 </div>
-              ))}
+              )}
               {r.lines.map((line, j) => (
                 <div
                   // biome-ignore lint/suspicious/noArrayIndexKey: lines in order.
@@ -132,14 +146,9 @@ export function HandReplay({ replay, shareUrl }: { replay: Replay; shareUrl: str
                       className={["a", a.fold && "fold", a.you && "you"].filter(Boolean).join(" ")}
                     >
                       <b>{a.player}</b> {a.text}
-                      {a.card && (
-                        <>
-                          {" "}
-                          <span className="st-cards" style={{ display: "inline-flex", margin: 0 }}>
-                            <PlayingCard card={a.card} small />
-                          </span>
-                        </>
-                      )}
+                      {a.cards && <InlineCards cards={a.cards} />}
+                      {a.text2 && ` ${a.text2}`}
+                      {a.cards2 && <InlineCards cards={a.cards2} />}
                     </span>
                   ))}
                 </div>
@@ -160,17 +169,18 @@ export function HandReplay({ replay, shareUrl }: { replay: Replay; shareUrl: str
                         ))}
                   </span>
                   {s.cards ? (
-                    <span className="soft">{s.name.toLowerCase()}</span>
+                    <span className="soft">{s.name}</span>
                   ) : (
                     <span className="muted">never shown</span>
                   )}
                 </div>
               ))}
               {r.wins.map((w) => (
-                <div className="win" key={w.username}>
+                <div className="win" key={w.key}>
                   {w.you ? "You win" : `${w.player} wins`}{" "}
-                  <span className="up">{dollars(w.amount)}</span>{" "}
-                  <span className="won">{signed(w.net)} on the hand</span>
+                  <span className="up">{dollars(w.amount)}</span>
+                  {w.label && `, ${w.label}`}{" "}
+                  {w.net !== null && <span className="won">{signed(w.net)} on the hand</span>}
                 </div>
               ))}
             </div>
@@ -182,5 +192,18 @@ export function HandReplay({ replay, shareUrl }: { replay: Replay; shareUrl: str
         everyone.
       </p>
     </div>
+  );
+}
+
+function InlineCards({ cards }: { cards: string[] }) {
+  return (
+    <>
+      {" "}
+      <span className="st-cards inl">
+        {cards.map((c) => (
+          <PlayingCard key={c} card={c} small />
+        ))}
+      </span>
+    </>
   );
 }

@@ -2411,3 +2411,381 @@
     animation: room-up var(--enter) var(--ease);
   }
 }
+
+/* ===== more cards: PLO (four), Celestial (five) and its draw ===== */
+/* your four or five cards: 2G's fan, smaller and overlapped, on an arc */
+.room .hole:is(.n3, .n4, .n5) {
+  gap: 0;
+}
+.room .hole:is(.n3, .n4, .n5) .pc + .pc {
+  margin-left: -10px;
+}
+.room .hole:is(.n3, .n4) .pc {
+  width: 62px;
+  height: 88px;
+  font-size: 24px;
+  padding: 6px 0 0 7px;
+}
+.room .hole:is(.n3, .n4) .pc i {
+  font-size: 19px;
+}
+.room .hole:is(.n3, .n4) .pc .big {
+  font-size: 34px;
+  right: 6px;
+  bottom: 6px;
+}
+.room .hole.n5 .pc {
+  width: 56px;
+  height: 80px;
+  font-size: 22px;
+  padding: 5px 0 0 6px;
+}
+.room .hole.n5 .pc i {
+  font-size: 17px;
+}
+.room .hole.n5 .pc .big {
+  font-size: 30px;
+  right: 5px;
+  bottom: 5px;
+}
+.room .hole.n3 .pc:nth-child(1),
+.room .hole.n4 .pc:nth-child(1) {
+  transform: rotate(-6deg) translateY(4px);
+}
+.room .hole.n3 .pc:nth-child(2),
+.room .hole.n4 .pc:nth-child(2) {
+  transform: rotate(-2deg) translateY(0);
+}
+.room .hole.n3 .pc:nth-child(3),
+.room .hole.n4 .pc:nth-child(3) {
+  transform: rotate(2deg) translateY(0);
+}
+.room .hole.n4 .pc:nth-child(4) {
+  transform: rotate(6deg) translateY(4px);
+}
+.room .hole.n5 .pc:nth-child(1) {
+  transform: rotate(-8deg) translateY(6px);
+}
+.room .hole.n5 .pc:nth-child(2) {
+  transform: rotate(-4deg) translateY(1px);
+}
+.room .hole.n5 .pc:nth-child(3) {
+  transform: rotate(0deg) translateY(0);
+}
+.room .hole.n5 .pc:nth-child(4) {
+  transform: rotate(4deg) translateY(1px);
+}
+.room .hole.n5 .pc:nth-child(5) {
+  transform: rotate(8deg) translateY(6px);
+}
+/* a card everyone can see (kept face up): a pale ring */
+.room .hole .pc.up {
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.45),
+    0 0 0 2px rgba(206, 220, 240, 0.5);
+}
+/* drawing: tap a card to throw it away; it lifts and dims */
+.room .hole.picking .pc {
+  border: 0;
+  margin-top: 0;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    translate var(--fast) var(--ease),
+    opacity var(--fast) var(--ease);
+}
+.room .hole.picking .pc.out {
+  translate: 0 -16px;
+  opacity: 0.5;
+}
+/* others' cards: 2G's two small backs, with a count past two */
+.room .backs b {
+  position: absolute;
+  right: -9px;
+  bottom: -5px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: var(--surface-3);
+  box-shadow: 0 0 0 1px var(--line-2);
+  color: var(--text-2);
+  font: 700 10px / 14px var(--mono);
+  text-align: center;
+}
+/* their cards dealt face up (Celestial), opposite the backs; the one they're deciding on, outlined */
+.room .seat .faceup {
+  position: absolute;
+  left: -26px;
+  bottom: -6px;
+  display: flex;
+}
+.room .seat .faceup .pc {
+  width: 24px;
+  height: 34px;
+  padding: 2px 0 0 3px;
+  border-radius: 3px;
+  font-size: var(--t-13);
+  letter-spacing: -0.04em;
+}
+.room .seat .faceup .pc i {
+  font-size: 11px;
+}
+.room .seat .faceup .pc .big {
+  display: none;
+}
+.room .seat .faceup .pc + .pc {
+  margin-left: -6px;
+}
+.room .seat .faceup .pc.pending {
+  outline: 1.5px dashed var(--amber-line);
+  outline-offset: 1px;
+}
+/* four or five shown cards: a small row across the foot of the avatar, every rank readable */
+.room .seat .shown:is(.n3, .n4, .n5) {
+  left: 50%;
+  right: auto;
+  bottom: -4px;
+  transform: translateX(-50%);
+}
+/* at the table's edge the row runs inward, so it stays on the screen */
+.room .seat.edge-w .shown:is(.n3, .n4, .n5) {
+  left: -6px;
+  transform: none;
+}
+.room .seat.edge-e .shown:is(.n3, .n4, .n5) {
+  left: auto;
+  right: -6px;
+  transform: none;
+}
+.room .seat .shown:is(.n3, .n4, .n5) .pc {
+  width: 19px;
+  height: 27px;
+  padding: 2px 0 0 2px;
+  font-size: 11px;
+}
+.room .seat .shown:is(.n3, .n4, .n5) .pc i {
+  font-size: 9px;
+}
+.room .seat .shown:is(.n3, .n4, .n5) .pc + .pc {
+  margin-left: -3px;
+}
+/* the draw bar: in place of the bet bar, in its shapes */
+.room .drawbar .dhint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  font-size: var(--t-13);
+  color: var(--text-3);
+  text-align: center;
+}
+.room .drawbar .dact {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: var(--s-8);
+  align-items: center;
+}
+.room .drawbar .dact .btn {
+  height: 52px;
+}
+.room .drawbar .dact .go {
+  justify-content: center;
+}
+.room .drawbar .dact.pending {
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+}
+.room .drawbar .dcard {
+  width: 58px;
+  height: 82px;
+  font-size: var(--t-24);
+  padding: 6px 0 0 7px;
+}
+.room .drawbar .dcard i {
+  font-size: var(--t-20);
+}
+.room .drawbar .dcard .big {
+  font-size: 32px;
+  right: 6px;
+  bottom: 6px;
+}
+.room .drawbar .reject {
+  flex-direction: column;
+  gap: 0;
+  line-height: 1.2;
+  white-space: normal;
+}
+.room .drawbar .reject small {
+  font-size: var(--t-12);
+  font-weight: 400;
+  color: var(--text-3);
+}
+@media (max-width: 760px) {
+  .room .hole:is(.n3, .n4, .n5) .pc + .pc {
+    margin-left: -8px;
+  }
+  .room .hole:is(.n3, .n4) .pc {
+    width: 52px;
+    height: 73px;
+    font-size: 20px;
+    padding: 5px 0 0 6px;
+  }
+  .room .hole:is(.n3, .n4) .pc i {
+    font-size: 16px;
+  }
+  .room .hole:is(.n3, .n4) .pc .big {
+    font-size: 28px;
+    right: 5px;
+    bottom: 5px;
+  }
+  .room .hole.n5 .pc {
+    width: 48px;
+    height: 67px;
+    font-size: 19px;
+    padding: 4px 0 0 5px;
+  }
+  .room .hole.n5 .pc i {
+    font-size: 15px;
+  }
+  .room .hole.n5 .pc .big {
+    font-size: 25px;
+    right: 4px;
+    bottom: 4px;
+  }
+  .room .backs b {
+    right: -8px;
+    bottom: -4px;
+  }
+  .room .seat .faceup {
+    left: -22px;
+  }
+  .room .drawbar .dact {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+  .room .drawbar .dcard {
+    width: 42px;
+    height: 59px;
+    font-size: var(--t-18);
+    padding: 4px 0 0 5px;
+  }
+  .room .drawbar .dcard i {
+    font-size: var(--t-14);
+  }
+  .room .drawbar .dcard .big {
+    font-size: var(--t-24);
+    right: 4px;
+    bottom: 3px;
+  }
+}
+/* two boards (a double-board bomb pot): the phone's board cards, so the middle keeps clear of the bets */
+.room .center.two {
+  gap: var(--s-8);
+}
+.room .center.two .board {
+  gap: 5px;
+}
+.room .center.two .board .pc {
+  width: 42px;
+  height: 59px;
+  font-size: var(--t-18);
+  padding: 4px 0 0 5px;
+}
+.room .center.two .board .pc i {
+  font-size: var(--t-14);
+}
+.room .center.two .board .pc .big {
+  font-size: var(--t-24);
+  right: 4px;
+  bottom: 3px;
+}
+/* ===== practice tables: the demo's card under the title row, and a tag by the name ===== */
+.room .title .gn {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.room .title .tag {
+  flex: none;
+  font-size: var(--t-12);
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--text-3);
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  padding: 0 6px;
+}
+.room .practice {
+  min-width: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  font-size: var(--t-13);
+  color: var(--text-2);
+}
+.room .practice .ph {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  width: 100%;
+  min-height: 36px;
+  padding: 0 var(--s-24);
+  border: 0;
+  background: none;
+  text-align: left;
+  color: var(--text-2);
+}
+.room .practice .ph b {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.room .practice .ph .more {
+  color: var(--text-3);
+}
+.room .practice .ph:hover .more {
+  color: var(--text);
+}
+.room .practice .pb {
+  padding: 0 var(--s-24) var(--s-12);
+  max-width: 760px;
+  line-height: 1.45;
+}
+.room .practice .pb p {
+  margin: 0 0 var(--s-4);
+}
+.room .practice ol {
+  margin: 0 0 var(--s-4);
+  padding-left: 20px;
+}
+.room .practice li {
+  margin: 2px 0;
+}
+.room .practice .see {
+  color: var(--text);
+}
+.room .practice .see span {
+  color: var(--text-3);
+}
+@media (max-width: 760px) {
+  .room .practice .ph {
+    padding: 0 var(--s-16);
+    min-height: 32px;
+  }
+  .room .practice .pb {
+    padding: 0 var(--s-16) var(--s-8);
+    max-height: 34vh;
+    overflow: auto;
+  }
+}
+/* a long game name or demo line never widens the page: the columns can't outgrow the screen */
+.room .app,
+.room .main {
+  grid-template-columns: minmax(0, 1fr);
+}
+.room .title .nm {
+  min-width: 0;
+}

@@ -7,6 +7,8 @@
  *   /me               Home: My profile       /sign-in      sign in
  *   /past/:id[/hand/:n]  a past game over Home   /reset?token=…  an admin's reset link
  *   /new              Start a game, over Home
+ *   /practice         Practice: demos and free play against bots (Home)
+ *   /practice/:id     a practice table (TablePage with `practice`)
  */
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { JoinPage } from "./auth/join";
@@ -25,6 +27,14 @@ export function App() {
         <Route path="/join" element={<JoinPage />} />
         <Route path="/sign-in" element={<SignInPage />} />
         <Route path="/reset" element={<ResetPage />} />
+        <Route
+          path="/practice/:id"
+          element={
+            <SignedIn>
+              <TablePage practice />
+            </SignedIn>
+          }
+        />
         <Route
           path="/g/:id"
           element={

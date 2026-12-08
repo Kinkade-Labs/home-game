@@ -2,19 +2,21 @@
 import type { Home, LiveGame, Me, PastGame } from "@home-game/protocol";
 import { useNavigate } from "react-router-dom";
 import { Av } from "../avatars";
-import { dollars, shortDate, signed, stakes, tone } from "../money";
+import { dollars, shortDate, signed, tone } from "../money";
 import {
   avatarOf,
   bombText,
   buyInText,
   firstName,
+  gameLine,
   gameLong,
-  gameShort,
   type People,
   plural,
+  stakesText,
   typeShort,
 } from "./format";
 import { Debt } from "./payments";
+import { PracticeEntry } from "./practice";
 import { CopyButton, Icon, Signed } from "./ui";
 
 export function GamesView({
@@ -55,6 +57,7 @@ export function GamesView({
         ) : (
           <EmptyRoom last={home.past[0]} people={people} />
         )}
+        <PracticeEntry />
       </section>
 
       <aside className="a-money" aria-labelledby="h-money">
@@ -114,7 +117,9 @@ export function mainGame(live: LiveGame[], me: string): LiveGame | undefined {
 
 function liveGameType(game: LiveGame): string {
   if (game.settings.game.mode === "dealers-choice")
-    return game.game ? `Dealer's choice, now ${typeShort(game.game)}` : "Dealer's choice";
+    return game.game
+      ? `${gameLong(game.settings)}; now ${typeShort(game.game)}`
+      : gameLong(game.settings);
   return gameLong(game.settings);
 }
 
@@ -138,8 +143,8 @@ function LiveTable({ game, me, people }: { game: LiveGame; me: string; people: P
           <h3>{game.name}</h3>
           <div className="t-meta">
             <b>{liveGameType(game)}</b>
-            {bomb && ` · ${bomb}`} · <b>{stakes(game.settings.stakes)}</b> ·{" "}
-            {buyInText(game.settings)} · hosted by {firstName(people, game.host)}
+            {bomb && ` · ${bomb}`} · <b>{stakesText(game.settings)}</b> · {buyInText(game.settings)}{" "}
+            · hosted by {firstName(people, game.host)}
           </div>
         </div>
         <div className="t-sum">
@@ -202,7 +207,7 @@ function OtherGame({ game, me, people }: { game: LiveGame; me: string; people: P
   const seated = players.includes(me);
   const meta = [
     liveGameType(game),
-    stakes(game.settings.stakes),
+    stakesText(game.settings),
     game.handNumber ? `hand ${game.handNumber}` : "no hands yet",
     `hosted by ${firstName(people, game.host)}`,
     `${players.length} of ${game.seats.length} seats`,
@@ -267,10 +272,7 @@ function EmptyRoom({ last, people }: { last: PastGame | undefined; people: Peopl
 }
 
 export function pastGameMeta(g: PastGame): string {
-  const type = gameShort(g.settings);
-  const double =
-    g.settings.bombPots.every && g.settings.bombPots.doubleBoard ? ", double board" : "";
-  return `${type}${double} · ${stakes(g.settings.stakes)} · ${plural(g.players, "player")}`;
+  return `${gameLine(g.settings)} · ${plural(g.players, "player")}`;
 }
 
 export function settleStatus(g: PastGame) {
