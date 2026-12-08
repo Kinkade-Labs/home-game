@@ -19,8 +19,10 @@ browsers; every rule is here.
   8-or-better lows, 2-7 lows. Every **way** (`Way`) scores so a higher score wins.
 - **Rules packages** (`rules/`): a `GameType` says how many hole cards, the **steps** (deal to
   the board, a betting round, a draw), the betting (no-limit, pot-limit, fixed-limit), what's
-  posted (blinds or antes) and the ways the pot is won. `NLHE` is the one playable game type
-  (`rules/registry.ts`). A **hand modifier** changes one hand's plan: `BOMB_POT`.
+  posted (blinds or antes) and the ways the pot is won. The playable game types are `NLHE`,
+  `PLO` and `CELESTIAL` (`rules/registry.ts`). A **hand modifier** changes one hand's plan:
+  `BOMB_POT`, which can also play as another game (double-board PLO bomb pots in a Hold'em game:
+  `bombPots.gameType`).
 - **The dealer** (`hand.ts`): `startHand`, `options`, `act`, `showCards` run any rules package:
   blinds and antes, betting rounds with full and short raises, draws (Celestial's face-up
   single), side pots, multiple boards, ways and odd chips, runouts and showdowns.
@@ -36,6 +38,9 @@ browsers; every rule is here.
   with transfers: bounty, SB bounty, 7-2.
 - **Worked out from the log** (`settle.ts`, `stats.ts`): the fewest payments that square a game;
   VPIP, PFR, aggression and total bet; each hand's result; the log split into hands for replays.
+- **Practice** (`practice/`, exported as `practice`): bots that decide from their own view, demos
+  that stack the deck so a nuance happens, and the practice table's driver. Only the practice
+  table (`apps/worker/src/practice-room.ts`) and the tests use it; real tables never stack a deck.
 
 ## Adding a game type or a side game
 
@@ -46,10 +51,10 @@ conserved, someone can always act, the pot is fully awarded, play is determinist
 plain JSON, and no card reaches a public event or the wrong view. Nothing else changes. Add a
 game type to `rules/registry.ts` to make it playable.
 
-`test/paper/specs.ts` has paper specs that prove the interfaces: PLO, Omaha Hi-Lo, 2-7 triple
-draw, double-board PLO bomb pots and Celestial. Celestial's rule after a rejected face-up card is
-still open in the design session: the spec takes a face-down card (`afterReject: "face-down"`),
-and the other choice (`"face-up-must-keep"`) passes too.
+`test/paper/specs.ts` has paper specs that prove the interfaces: Omaha Hi-Lo and 2-7 triple
+draw (PLO and Celestial started there and are now playable). Celestial's rule after a rejected
+face-up card is still open in the design session: it takes a face-down card
+(`afterReject: "face-down"`), and the other choice (`"face-up-must-keep"`) passes the suite too.
 
 ## Tests
 

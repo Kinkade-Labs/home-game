@@ -4,7 +4,7 @@ company: personal
 state: building
 patterns: [stack, workers-and-deploys, data, secrets-and-access, testing]
 checked: 2026-12-07
-covers: [package.json, apps/worker/wrangler.jsonc, apps/worker/src/app.ts, apps/worker/src/accounts.ts, apps/worker/src/table-room.ts, apps/web/vite.config.ts, .github/workflows/home-game.yml, .env.example, scripts]
+covers: [package.json, apps/worker/wrangler.jsonc, apps/worker/src/practice-room.ts, apps/worker/src/app.ts, apps/worker/src/accounts.ts, apps/worker/src/table-room.ts, apps/web/vite.config.ts, .github/workflows/home-game.yml, .env.example, scripts]
 ---
 
 # Home Game
@@ -12,7 +12,12 @@ covers: [package.json, apps/worker/wrangler.jsonc, apps/worker/src/app.ts, apps/
 A private poker room for one group of friends: a core crew plus the odd guest. It's a
 scorekeeper, not a gambling site: chips and a ledger, with money settled outside it over Venmo.
 One permanent link: Home shows the live games, your money, past games, the group and your
-profile. Each game has its own permanent link and is played at its table.
+profile. Each game has its own permanent link and is played at its table. The games: No-limit
+Hold'em, PLO (and double-board PLO bomb pots in a Hold'em game) and Celestial, with the bounty,
+SB bounty and 7-2 side games. **Practice** (`/practice`) seats you with bots, or walks through a
+demo of each rule with a stacked deck; it never counts towards stats, money or the settle-up.
+
+**Where:** https://home-game.hhop.workers.dev
 
 - The words: [CONTEXT.md](CONTEXT.md)
 - Rules for agents: [AGENTS.md](AGENTS.md)
@@ -37,7 +42,8 @@ that true, so anyone can check it:
 - The tests play thousands of random games and check every view, log entry and whisper
   (`packages/dealer/test/privacy.test.ts`, `src/conformance.ts`).
 - Shuffles use the Web Crypto API's `crypto.getRandomValues` with an unbiased Fisher-Yates
-  (`packages/dealer/src/shuffle.ts`); only the tests use a seeded shuffle.
+  (`packages/dealer/src/shuffle.ts`). Only the tests and the practice table (a separate Durable
+  Object class, `apps/worker/src/practice-room.ts`, that never holds a real game) stack a deck.
 
 The footer shows the commit the site runs, linked to the code and the GitHub Actions run that
 deployed it.
