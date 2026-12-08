@@ -1,9 +1,12 @@
+import type { PracticeRoom } from "./practice-room";
 import type { TableRoom } from "./table-room";
 
 export interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
   TABLES: DurableObjectNamespace<TableRoom>;
+  /** Practice tables: bots and demos, never a real game (practice-room.ts). */
+  PRACTICE: DurableObjectNamespace<PracticeRoom>;
   /** Admins' usernames, comma-separated (.env.example). */
   ADMINS: string;
   DEPLOY_COMMIT?: string;

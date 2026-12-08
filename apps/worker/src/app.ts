@@ -214,6 +214,39 @@ app.get("/api/games/:id/ws", async (c) => {
   return c.env.TABLES.get(c.env.TABLES.idFromName(id)).fetch(upgrade);
 });
 
+/** Opens a practice table (a demo, or free play at a game) for the signed-in player only. */
+app.post("/api/practice", async (c) => {
+  const body = await json(c);
+  const scenario = typeof body.scenario === "string" ? body.scenario : "";
+  const letters = "abcdefghjkmnpqrstuvwxyz23456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  const id = `practice-${[...bytes].map((b) => letters[b % letters.length]).join("")}`;
+  try {
+    await c.env.PRACTICE.get(c.env.PRACTICE.idFromName(id)).openPractice({
+      id,
+      scenario,
+      owner: c.get("user"),
+    });
+  } catch {
+    return c.json({ error: "No such demo." }, 400);
+  }
+  return c.json({ id });
+});
+
+app.get("/api/practice/:id/ws", async (c) => {
+  if (c.req.header("Upgrade") !== "websocket")
+    return c.json({ error: "Expected a WebSocket." }, 426);
+  const origin = c.req.header("Origin");
+  if (origin && origin !== new URL(c.req.url).origin)
+    return c.json({ error: "Not from this site." }, 403);
+  const id = c.req.param("id");
+  if (!/^practice-[a-z0-9]{8}$/.test(id)) return c.json({ error: "No such practice table." }, 404);
+  const headers = new Headers(c.req.raw.headers);
+  headers.set(PLAYER_HEADER, c.get("user"));
+  const upgrade = new Request(c.req.raw.url, { method: "GET", headers });
+  return c.env.PRACTICE.get(c.env.PRACTICE.idFromName(id)).fetch(upgrade);
+});
+
 app.post("/api/payments/:id/:what", async (c) => {
   const what = c.req.param("what");
   if (what !== "paid" && what !== "received" && what !== "disputed" && what !== "nudge") {

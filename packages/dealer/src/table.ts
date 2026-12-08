@@ -1013,3 +1013,17 @@ function firstChoice(state: TableState): string {
 function sideGamesOf(ctx: Pick<TableContext, "sideGames">): Record<string, AnySideGame> {
   return ctx.sideGames ?? SIDE_GAMES;
 }
+
+/**
+ * Who the next hand would be dealt to and who'd have the button, if it were dealt now (ignoring
+ * side games' chips). The practice table uses it to stack a demo's deck.
+ */
+export function upcomingDeal(state: TableState): { players: string[]; button: string } | null {
+  const ready = dealable(state);
+  if (ready.length < 2) return null;
+  const buttonSeat = nextSeat(state, state.buttonSeat, ready);
+  return {
+    players: ready.map((i) => (state.seats[i] as SeatState).player),
+    button: (state.seats[buttonSeat] as SeatState).player,
+  };
+}

@@ -216,6 +216,8 @@ export type ServerMessage =
       /** My own cards in this game so far, by hand. */
       mine: Record<number, PrivateEvent[]>;
       serverTime: number;
+      /** At a practice table: the demo, what to do and what you should see. */
+      practice?: PracticeInfo;
     }
   /** After every change: the table as you may see it, and what's new in the log. */
   | {
@@ -232,5 +234,14 @@ export type ServerMessage =
   | { t: "pong" }
   /** The host ended the game and the settle-up is ready. */
   | { t: "ended"; gameId: string };
+
+/** A practice table's demo (or free play), for the banner over the table. */
+export interface PracticeInfo {
+  scenario: string;
+  title: string;
+  about: string;
+  steps: string[];
+  expect: string;
+}
 
 export type { Card, Ledger };

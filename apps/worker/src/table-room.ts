@@ -21,6 +21,7 @@ import {
   nextAlarm,
   openTable,
   type PrivateEvent,
+  type Random,
   TableError,
   type TableResult,
   type TableSettings,
@@ -48,8 +49,8 @@ const CHAT_MAX = 300;
 const HELLO_LOG = 400;
 
 export class TableRoom extends DurableObject<Env> {
-  private table: TableState | null = null;
-  private names: Record<string, PublicPlayer> = {};
+  protected table: TableState | null = null;
+  protected names: Record<string, PublicPlayer> = {};
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -161,18 +162,30 @@ export class TableRoom extends DurableObject<Env> {
       await this.finish(Date.now());
       return;
     }
-    await this.commit(wake(this.table, { now: Date.now(), random: cryptoRandom() }));
+    await this.commit(wake(this.table, { now: Date.now(), random: this.random() }));
   }
 
   // -------------------------------------------------------------------------------------------
 
-  private async run(command: Command) {
-    if (!this.table) throw new TableError("No such game.");
-    await this.commit(apply(this.table, command, { now: Date.now(), random: cryptoRandom() }));
+  /**
+   * The shuffle: Web Crypto's secure generator (cryptoRandom), always, at every real table. Only
+   * the practice table (practice-room.ts), a separate class that never holds a real game,
+   * replaces it, to stack its demos' decks.
+   */
+  protected random(): Random {
+    return cryptoRandom();
   }
 
+  protected async run(command: Command) {
+    if (!this.table) throw new TableError("No such game.");
+    await this.commit(apply(this.table, command, { now: Date.now(), random: this.random() }));
+  }
+
+  /** After every change; the practice table moves its bots here. */
+  protected async afterCommit(): Promise<void> {}
+
   /** Stores what happened, sends it out, and sets the clock. */
-  private async commit(result: TableResult) {
+  protected async commit(result: TableResult) {
     const now = Date.now();
     const sql = this.ctx.storage.sql;
     const entries: LogEntry[] = [];
@@ -213,13 +226,14 @@ export class TableRoom extends DurableObject<Env> {
       await this.ctx.storage.put("finishPending", true);
       await this.finish(now);
     }
+    await this.afterCommit();
   }
 
   /**
    * Copies the ended game into the database. If that fails it tries again every 30 seconds, so
    * a game is never left half-ended.
    */
-  private async finish(endedAt: number) {
+  protected async finish(endedAt: number) {
     const table = this.table;
     if (!table) return;
     try {
@@ -253,7 +267,7 @@ export class TableRoom extends DurableObject<Env> {
     }
   }
 
-  private hello(player: string): ServerMessage {
+  protected hello(player: string): ServerMessage {
     const table = this.table as TableState;
     const log = this.ctx.storage.sql
       .exec<{ seq: number; at: number; event: string }>(
@@ -320,18 +334,18 @@ export class TableRoom extends DurableObject<Env> {
     for (const s of this.ctx.getWebSockets()) this.send(s, { t: "chat", message });
   }
 
-  private async learnNames(usernames: string[]) {
+  protected async learnNames(usernames: string[]) {
     const missing = usernames.filter((u) => !this.names[u]);
     if (!missing.length) return;
     Object.assign(this.names, await publicPlayers(this.env, missing));
     await this.ctx.storage.put("names", this.names);
   }
 
-  private seated(): string[] {
+  protected seated(): string[] {
     return (this.table?.seats ?? []).flatMap((s) => (s ? [s.player] : []));
   }
 
-  private playerOf(ws: WebSocket): string {
+  protected playerOf(ws: WebSocket): string {
     return this.ctx.getTags(ws)[0] as string;
   }
 
@@ -367,7 +381,7 @@ export class TableRoom extends DurableObject<Env> {
       .toArray();
   }
 
-  private send(ws: WebSocket, message: ServerMessage) {
+  protected send(ws: WebSocket, message: ServerMessage) {
     try {
       ws.send(JSON.stringify(message));
     } catch {

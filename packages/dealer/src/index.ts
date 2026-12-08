@@ -8,6 +8,8 @@ export * from "./defaults";
 export * from "./evaluate/index";
 export * from "./events";
 export * from "./hand";
+// Practice only: the practice table's bots, demos and stacked decks. Real tables never use them.
+export * as practice from "./practice/index";
 export * from "./rules/celestial";
 export * from "./rules/modifiers";
 export * from "./rules/nlhe";

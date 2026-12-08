@@ -38,9 +38,16 @@
   // One Durable Object per game: the table. It holds the game's live state, its log and the
   // players' sockets (src/table-room.ts).
   "durable_objects": {
-    "bindings": [{ "name": "TABLES", "class_name": "TableRoom" }]
+    "bindings": [
+      { "name": "TABLES", "class_name": "TableRoom" },
+      // Practice tables: bots and demos, a separate class that never holds a real game.
+      { "name": "PRACTICE", "class_name": "PracticeRoom" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TableRoom"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["TableRoom"] },
+    { "tag": "v2", "new_sqlite_classes": ["PracticeRoom"] }
+  ],
   "workers_dev": true,
   // Version preview URLs would be a second address for the same Worker, with its production data.
   "preview_urls": false,
