@@ -44,11 +44,20 @@ export function BetControl({
   amtRef.current = amt;
   const setAmt = useCallback((v: number) => setAmtState(clampAmount(spot, v)), [spot]);
 
+  // The press flash's timer, cleared if the control goes away first.
+  const flash = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (flash.current) clearTimeout(flash.current);
+    },
+    [],
+  );
   const act = useCallback(
     (action: Action, which: "go" | "fold") => {
       if (sent) return;
       setPressed(which);
-      setTimeout(() => setPressed(null), 160);
+      if (flash.current) clearTimeout(flash.current);
+      flash.current = setTimeout(() => setPressed(null), 160);
       setSent(true);
       onAct(action);
     },
