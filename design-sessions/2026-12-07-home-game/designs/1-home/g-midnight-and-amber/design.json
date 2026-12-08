@@ -1,0 +1,14 @@
+{
+ "direction": "Midnight and amber: typewriter-mono numerals, plain technical sans",
+ "designer": "Claude",
+ "model": "claude-opus-5-5",
+ "fidelity": "high",
+ "from": [
+  "1D"
+ ],
+ "minutes": 14,
+ "images": 0,
+ "fonts": "Courier Prime (figures) + IBM Plex Sans (everything else)",
+ "status": "picked",
+ "note": "Hunter: the way to go; locked in"
+}

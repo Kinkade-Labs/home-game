@@ -1,0 +1,9 @@
+{
+ "direction": "One column, live games first, then what you owe, the leaderboard (which doubles as the group) and past games",
+ "designer": "Claude",
+ "model": "claude-opus-5-5",
+ "fidelity": "wireframe",
+ "minutes": 10,
+ "status": "set aside",
+ "note": "1B chosen as the starting point"
+}

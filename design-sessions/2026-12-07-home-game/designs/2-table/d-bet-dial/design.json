@@ -1,0 +1,12 @@
+{
+ "direction": "The bet dial: table on top, your cards big, one round control (Pokerrrr-style, taps only)",
+ "designer": "Claude",
+ "model": "claude-opus-5-5",
+ "fidelity": "wireframe",
+ "from": [
+  "2C"
+ ],
+ "minutes": 15,
+ "status": "set aside",
+ "note": "2E preferred"
+}

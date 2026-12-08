@@ -1,0 +1,13 @@
+{
+ "direction": "Group-chat energy",
+ "designer": "Claude",
+ "model": "claude-opus-5-5",
+ "fidelity": "high",
+ "from": [
+  "1C"
+ ],
+ "minutes": 35,
+ "images": 0,
+ "status": "set aside",
+ "note": "Hunter preferred the clubhouse look (1D)"
+}

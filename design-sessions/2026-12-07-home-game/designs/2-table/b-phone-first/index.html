@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en" data-state="yourturn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Home Game · Table on a phone (wireframe)</title>
+<style>
+:root{--ink:#222;--mid:#666;--soft:#999;--line:#ccc;--fill:#eee;--bg:#e9e9e9;--card:#fff;--r:8px;font-family:system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:14px;display:flex;justify-content:center;gap:40px;padding:24px;flex-wrap:wrap}
+.phone{width:390px;height:844px;background:var(--card);border:1px solid var(--line);border-radius:28px;overflow:hidden;position:relative;display:grid;grid-template-rows:auto 1fr auto auto auto}
+.side{max-width:360px;font-size:13px;color:var(--mid);line-height:1.5}
+.side h1{font-size:16px;color:var(--ink)}
+.note{font-size:12px;color:#8a6d00;background:#fff8d6;border:1px dashed #e0c44c;padding:6px 8px;border-radius:4px;margin:8px 0}
+button{font:inherit;border:1px solid var(--ink);background:var(--card);border-radius:var(--r);cursor:pointer;color:var(--ink);padding:0}
+.primary{background:var(--ink)!important;color:#fff!important}
+.muted{color:var(--mid)}.small{font-size:12px}
+/* top bar */
+.top{display:flex;align-items:center;gap:8px;padding:12px 12px 8px;border-bottom:1px solid var(--fill)}
+.top .grow{flex:1;min-width:0}
+.top b{display:block;font-size:15px}
+.icon{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:16px;flex:none}
+/* table */
+.felt{position:relative;margin:14px 18px 6px;border:2px solid var(--line);border-radius:140px}
+.center{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px}
+.cards{display:flex;gap:4px}
+.c{width:36px;height:50px;border:1px solid var(--ink);border-radius:4px;display:grid;place-items:center;background:#fff;font-weight:600;font-size:14px}
+.c.slot{border-style:dashed;border-color:var(--line);color:transparent}
+.pot{font-weight:700}
+.seat{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:1px;font-size:11px;width:72px;text-align:center}
+.seat .av{width:40px;height:40px;border-radius:50%;background:var(--fill);border:1px solid var(--line);display:grid;place-items:center;font-size:20px}
+.seat.acting .av{border:3px solid var(--ink)}
+.seat.folded{opacity:.4}
+.seat.open .av{border-style:dashed;background:none}
+.seat .bet{font-size:11px;background:var(--fill);border-radius:99px;padding:0 6px}
+.seat .shown{display:flex;gap:1px}.seat .shown .c{width:16px;height:22px;font-size:9px}
+.banner{font-size:11px;background:var(--ink);color:#fff;border-radius:99px;padding:2px 10px;white-space:nowrap}
+/* you */
+.you{display:flex;align-items:flex-end;justify-content:center;gap:6px;padding:4px 12px 8px}
+.you .c{width:62px;height:88px;font-size:20px;border-width:1.5px}
+.you .meta{position:absolute;left:14px;top:-14px;font-size:12px;color:var(--mid)}
+/* chat strip */
+.strip{display:flex;align-items:center;gap:8px;margin:0 12px 8px;padding:8px 10px;border:1px solid var(--line);border-radius:99px;font-size:13px;cursor:pointer}
+.strip .grow{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{background:var(--ink);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px}
+/* action bar */
+.bar{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;padding:8px 12px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--fill)}
+.bar button{height:56px;font-size:16px;font-weight:600}
+.pre{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px 18px;border-top:1px solid var(--fill)}
+.pre button{height:48px;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px}
+.pre button[aria-pressed=true]{background:var(--fill)}
+.waitline{padding:16px 12px 22px;border-top:1px solid var(--fill);text-align:center;color:var(--mid)}
+/* raise tray */
+.tray{padding:10px 12px 0;border-top:1px solid var(--fill);display:grid;gap:10px}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.presets button{height:40px;font-size:13px}
+.presets button[aria-pressed=true]{background:var(--fill);border-width:2px}
+.amount{display:flex;align-items:center;gap:10px}
+.amount .track{flex:1;height:6px;background:var(--line);border-radius:3px;position:relative}.amount .track i{position:absolute;left:42%;top:-9px;width:24px;height:24px;border-radius:50%;background:var(--ink)}
+.amount b{font-size:20px;min-width:70px;text-align:right}
+/* sheets */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.3);display:none}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;border-top:1px solid var(--ink);padding:8px 14px 20px;display:none;max-height:78%;overflow:auto}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sheet h3{margin:0 0 8px;font-size:16px;display:flex;align-items:center}
+.sheet h3 span{flex:1}
+.msg{padding:5px 0}.msg b{margin-right:4px}
+.sys{color:var(--mid);font-size:12px;font-style:italic;padding:4px 0}
+.compose{display:flex;gap:6px;margin-top:10px}.compose div{flex:1;border:1px solid var(--line);border-radius:99px;padding:10px 12px;color:var(--soft)}
+.compose button{padding:0 14px}
+.opt{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--fill);min-height:48px}
+.opt .grow{flex:1}
+.opt button{padding:8px 12px;font-size:13px}
+.sw{width:40px;height:24px;border-radius:99px;border:1px solid var(--ink);position:relative;flex:none}.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--ink)}.sw.on{background:var(--ink)}.sw.on::after{left:19px;background:#fff}
+h4{margin:14px 0 2px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mid)}
+/* states */
+[hidden]{display:none!important}
+html[data-state="chat"] .scrim,html[data-state="host"] .scrim,html[data-state="menu"] .scrim{display:block}
+html[data-state="chat"] #chat,html[data-state="host"] #host,html[data-state="menu"] #menu{display:block}
+.proto{position:fixed;left:12px;bottom:12px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);max-width:260px;z-index:9}
+.proto b{display:block;margin-bottom:4px;color:var(--mid)}
+.proto button{font-size:12px;padding:3px 8px;margin:2px;border-radius:6px}
+.proto button[aria-pressed=true]{background:var(--ink);color:#fff}
+@media(max-width:500px){body{padding:0;background:#fff}.phone{width:100%;height:100dvh;border:0;border-radius:0}.side{display:none}.proto{left:auto;right:8px;bottom:auto;top:60px;max-width:180px}}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="top">
+    <a class="icon" href="../../1-home/c-tabs-game-first/index.html" aria-label="Home">←</a>
+    <div class="grow"><b>Sunday PLO</b><span class="small muted" data-show="yourturn raise theirturn chat host menu">PLO · $1/$2 · next: bomb pot</span><span class="small muted" data-show="showdown">PLO · $1/$2 · hand 84 over</span></div>
+    <button class="icon" onclick="go('menu')" aria-label="More">⋯</button>
+  </div>
+
+  <div style="display:grid;align-content:center;min-height:0">
+    <div class="felt" style="height:440px">
+      <div class="center">
+        <span class="banner" data-show="showdown">Marcus wins $240 · flush</span>
+        <div class="cards"><span class="c">K♠</span><span class="c">9♥</span><span class="c">4♠</span><span class="c">2♦</span><span class="c slot" data-show="yourturn raise theirturn chat host menu">·</span><span class="c" data-show="showdown">J♠</span></div>
+        <div class="pot">Pot $120</div>
+      </div>
+      <div class="seat" style="left:50%;top:2%"><span class="av">🤠</span>Marcus<br><b>$412</b><span class="bet" data-show="yourturn raise theirturn chat host menu">bet $45</span><span class="shown" data-show="showdown"><span class="c">A♠</span><span class="c">Q♠</span><span class="c">8♣</span><span class="c">5♦</span></span></div>
+      <div class="seat" style="left:90%;top:20%"><span class="av">🐟</span>Dev<br><b>$188</b><span class="small muted" data-show="showdown">mucked</span></div>
+      <div class="seat folded" style="left:94%;top:52%"><span class="av">🤖</span>Tyler<br>folded</div>
+      <div class="seat open" style="left:88%;top:84%"><span class="av"></span>Open</div>
+      <div class="seat open" style="left:12%;top:84%"><span class="av"></span>Open</div>
+      <div class="seat" style="left:6%;top:52%" data-show="yourturn raise showdown chat host menu"><span class="av">👻</span>Sam<br><b>$150</b></div>
+      <div class="seat acting" style="left:6%;top:52%" data-show="theirturn"><span class="av">👻</span>Sam<br><b>$150</b><span class="small">thinking…</span></div>
+      <div class="seat" style="left:10%;top:20%"><span class="av">🎩</span>Chris<br><b>$220</b></div>
+    </div>
+  </div>
+
+  <div class="you" style="position:relative">
+    <span class="meta">You · $262</span>
+    <span class="c">A♥</span><span class="c">K♥</span><span class="c">J♦</span><span class="c">10♣</span>
+  </div>
+
+  <div class="strip" onclick="go('chat')"><span class="badge">3</span><span class="grow"><b>Dev:</b> you'll miss me when I'm gone</span><span class="muted">Chat ⌃</span></div>
+
+  <!-- your turn -->
+  <div class="bar" data-show="yourturn chat host menu"><button>Fold</button><button class="primary">Call $45</button><button onclick="go('raise')">Raise</button></div>
+  <!-- raise tray -->
+  <div data-show="raise">
+    <div class="tray">
+      <div class="presets"><button>Min $90</button><button aria-pressed="true">½ pot</button><button>Pot $255</button><button>All in</button></div>
+      <div class="amount"><button style="width:40px;height:40px">−</button><span class="track"><i></i></span><button style="width:40px;height:40px">+</button><b>$135</b></div>
+    </div>
+    <div class="bar"><button onclick="go('yourturn')">Back</button><button class="primary" style="grid-column:span 2">Raise to $135</button></div>
+  </div>
+  <!-- their turn -->
+  <div class="pre" data-show="theirturn"><button aria-pressed="false">☐ Check / fold</button><button aria-pressed="true">☑ Call any</button></div>
+  <!-- showdown -->
+  <div class="pre" data-show="showdown"><button>Show my cards</button><button>Share in chat</button></div>
+
+  <div class="scrim" onclick="go('yourturn')"></div>
+
+  <div class="sheet" id="chat">
+    <div class="grab"></div>
+    <h3><span>Chat</span><button style="padding:6px 10px" onclick="go('yourturn')">Close</button></h3>
+    <div class="msg"><b>Tyler</b>who invited Dev</div>
+    <div class="msg"><b>Dev</b>you'll miss me when I'm gone</div>
+    <div class="sys">Hand 83: Hunter won $86</div>
+    <div class="msg" style="border:1px solid var(--line);border-radius:8px;padding:8px"><b>Marcus shared hand 79</b><br><span class="small">Sam called $190 on the river with two pair.</span> <a href="#">Replay</a></div>
+    <div class="msg"><b>Sam</b>it was a good call at the time</div>
+    <div class="compose"><div>Say something…</div><button>Send</button></div>
+    <div class="note">The sheet covers the top of the table only. If it becomes your turn, it slides down by itself and the buttons are there.</div>
+  </div>
+
+  <div class="sheet" id="menu">
+    <div class="grab"></div>
+    <div class="opt"><span class="grow">Stack $262</span><button>Rebuy</button></div>
+    <div class="opt"><span class="grow">Sit out next hand</span><span class="sw"></span></div>
+    <div class="opt"><span class="grow">This game's hands</span><button>See them</button></div>
+    <div class="opt"><span class="grow">Stand up</span><button>Leave seat</button></div>
+    <div class="opt"><span class="grow"><b>Host</b><div class="small muted">Only Hunter sees this row</div></span><button class="primary" onclick="go('host')">Host controls</button></div>
+  </div>
+
+  <div class="sheet" id="host">
+    <div class="grab"></div>
+    <h3><span>Host</span><button style="padding:6px 10px" onclick="go('yourturn')">Close</button></h3>
+    <p class="small muted" style="margin:0">Changes start on the next hand. No cards here.</p>
+    <h4>Game</h4>
+    <div class="opt"><span class="grow">Playing</span><button>PLO ▾</button></div>
+    <div class="opt"><span class="grow">Dealer's choice</span><span class="sw"></span></div>
+    <div class="opt"><span class="grow">Bomb pots<div class="small muted">every 8 hands · $10 · double board</div></span><span class="sw on"></span></div>
+    <div class="opt"><span class="grow">Bomb pot next hand</span><button>Do it</button></div>
+    <h4>Rebuys</h4>
+    <div class="opt"><span class="grow"><b>Dev</b> wants $200</span><button class="primary">Approve</button><button>No</button></div>
+    <h4>The game</h4>
+    <div class="opt"><span class="grow">Pause after this hand</span><button>Pause</button></div>
+    <div class="opt"><span class="grow">End the game</span><button>End</button></div>
+  </div>
+</div>
+
+<div class="side">
+  <h1>The table, phone-first</h1>
+  <p>Same table as 2A, laid out for one thumb in portrait.</p>
+  <div class="note">Everything you need to act is always on screen: your four cards, then three big buttons at the bottom. Nothing to scroll.</div>
+  <div class="note">Raise opens a tray in place: min, ½ pot, pot, all in, then − / + to adjust. One more tap confirms.</div>
+  <div class="note">When it isn't your turn, the buttons become "Check / fold" and "Call any", so you can act ahead.</div>
+  <div class="note">Chat is a strip showing the latest message and how many are new. Tap it for the sheet.</div>
+  <div class="note">⋯ holds rebuy, sit out, this game's hands, stand up, and (for the host only) Host controls.</div>
+  <div class="note">The table holds 8 seats around a tall oval. Bets sit under each player.</div>
+</div>
+
+<div class="proto"><b>Prototype</b>
+  <button data-s="yourturn">Your turn</button><button data-s="raise">Raising</button><button data-s="theirturn">Their turn</button><button data-s="showdown">Showdown</button><button data-s="chat">Chat open</button><button data-s="menu">⋯ menu</button><button data-s="host">Host</button>
+</div>
+<script>
+const root=document.documentElement,btns=document.querySelectorAll('.proto [data-s]');
+function apply(){const s=root.dataset.state;document.querySelectorAll('[data-show]').forEach(e=>e.hidden=!e.dataset.show.split(' ').includes(s));btns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s))}
+function go(s){root.dataset.state=s}
+new MutationObserver(apply).observe(root,{attributes:true,attributeFilter:['data-state']});
+btns.forEach(b=>b.onclick=()=>go(b.dataset.s));
+document.querySelectorAll('.pre button[aria-pressed]').forEach(b=>b.onclick=()=>document.querySelectorAll('.pre button[aria-pressed]').forEach(x=>x.setAttribute('aria-pressed',x===b)));
+apply();
+</script>
+</body>
+</html>

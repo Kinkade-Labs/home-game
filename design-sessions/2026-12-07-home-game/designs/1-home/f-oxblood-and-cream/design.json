@@ -1,0 +1,17 @@
+{
+ "direction": "Oxblood and cream: tall condensed poster numerals, warm humanist sans",
+ "designer": "Claude",
+ "model": "claude-opus-5-5",
+ "fidelity": "high",
+ "from": [
+  "1D"
+ ],
+ "minutes": 24,
+ "images": 0,
+ "fonts": {
+  "numbers": "Sofia Sans Extra Condensed",
+  "text": "Ysabeau Office"
+ },
+ "status": "set aside",
+ "note": "1G chosen"
+}

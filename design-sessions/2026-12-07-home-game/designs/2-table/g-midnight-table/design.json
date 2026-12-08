@@ -1,0 +1,13 @@
+{
+ "direction": "2F in the Midnight and amber look, phone and desktop",
+ "designer": "Claude",
+ "model": "claude-opus-5-5",
+ "fidelity": "high",
+ "from": [
+  "2F",
+  "1G"
+ ],
+ "minutes": 80,
+ "images": 0,
+ "note": "Reviewed and fixed once; sent to the build thread 2026-12-07. Waiting on Hunter to look."
+}

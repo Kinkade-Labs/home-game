@@ -1,0 +1,1223 @@
+<!doctype html>
+<html lang="en" data-state="games">
+<!--
+HOME GAME · HOME · direction "Group-chat energy" (from wireframe 1C v2)
+
+1. The person and the moment
+- Who: one of a group of friends who know poker cold and don't want to learn an app. Signed in, usually on a phone,
+  opening the one link the group shares. They say "PLO", "bomb pot", "VPIP", "settle up", "Venmo me".
+- Why now: someone posted "game's on" in the group chat, or they just remembered they owe somebody.
+  They want to sit down, check who's in, or square up.
+- Five seconds: "Sunday PLO is live with five seated; you owe Marcus $40."
+
+2. Ranking: as agreed in the brief's "What it holds" (1C v2). Primary: the main live game + Start a game.
+   Secondary: other live game, your money, past games (+ its overlay), the group tab, my profile tab.
+   Rare: admin invite key, password reset note, footer. Cut: badges, roasts, chat.
+
+3. Shape: a workspace with three tabs (Games, The group, My profile) and a past game over the page.
+   Rejected: one long overview (1A); the tabs keep the live game alone on the first screen on a phone.
+   The one idea: the app looks like the group itself. Everyone is a big drawn face; the live game is the one
+   bold blue thing on the page, a row of faces with their stacks under them; money and hand logs read
+   as messages from those faces.
+
+4. Placement: live game = the only saturated panel, biggest type. + Start a game = the only yellow button.
+   Blue = joining and paying (Back to your seat, Pay on Venmo). Your money sits beside it on desktop,
+   straight under the live games on a phone (it's half of the five-second sentence).
+
+5. States (Prototype switcher): games, nogame, past, pasthand (hand 107), group, me (admin).
+
+Data model in use (model mode, nothing invented):
+- Player: username, real name, Venmo, avatar (9 drawn), admin (ADMINS). Group card numbers: net, games, VPIP, PFR.
+- Game: name, link, host, status, blinds, buy-in, game type + options (dealer's choice, bomb pots every N),
+  hands played, start/end (duration), seats (player, stack), buy-ins and cash-outs (results in/out/net).
+- Hand: number, game type, log (actions, board, shown cards), pot, winners.
+- Settle-up: payments from -> to, amount, paid or not.
+- Stats from logs: VPIP, PFR, aggression, total bet.
+- Invite key (admins). Actions: start a game, sit down, watch, pay on Venmo, I've paid, got it, nudge,
+  open past game, step through a hand, share a hand in chat, edit profile, change password, sign out,
+  copy invite link, change the key, make a password reset link.
+Derived only: "You" for the signed-in player, seat counts, durations, sort order, "Marcus won the night".
+Hunter is already seated in Sunday PLO, so its button reads "Back to your seat"; "Late one" shows "Sit down".
+-->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Game · Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* type: one rounded family, heavy weights carry the numbers */
+  --font:"Nunito",ui-rounded,system-ui,sans-serif;
+  --t-12:12px;--t-13:13px;--t-14:14px;--t-15:15px;--t-16:16px;--t-18:18px;--t-20:20px;--t-24:24px;--t-32:32px;--t-40:40px;--t-56:56px;
+
+  /* neutrals: soft off-white, warm ink */
+  --bg:#F6F5F1;
+  --surface:#FFFFFF;
+  --well:#F0EEE8;
+  --line:rgba(27,26,35,.09);
+  --line-2:rgba(27,26,35,.16);
+  --ink:#1B1A23;
+  --ink-2:#5A5865;
+  --ink-3:#86848F;
+
+  /* two bold colours, each with a job */
+  --blue:#2D5BFF;        /* the live game, joining, paying, selection */
+  --blue-press:#1E46E0;
+  --blue-soft:#E6ECFF;
+  --sun:#FFC83D;         /* starting something new */
+  --sun-press:#FFBA14;
+
+  /* money and status, toned to sit with the palette */
+  --up:#128A55;--up-soft:#DDF3E6;
+  --down:#D93B3B;--down-soft:#FDE6E3;
+  --wait:#B7790A;--wait-soft:#FFF1CC;
+  --live:#2BD46B;
+  --heart:#E0403F;
+
+  /* space: 4px grid */
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s8:32px;--s10:40px;--s12:48px;--s16:64px;
+
+  /* shape: generous and round, but not everything a pill */
+  --r-ctl:14px;--r-card:24px;--r-hero:32px;--r-bubble:20px;--r-pc:8px;--r-pill:999px;
+
+  --shadow:0 1px 2px rgba(27,26,35,.05),0 6px 20px rgba(27,26,35,.05);
+  --ease:cubic-bezier(.2,.7,.2,1);--fast:150ms;--slow:260ms;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:var(--t-15);line-height:1.45;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.down{color:var(--down)}
+.muted{color:var(--ink-3)}
+.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.i.sm{width:16px;height:16px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* ---------- avatars: the drawn set ---------- */
+.av{display:inline-block;flex:none;width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 3px var(--surface);background:var(--well);position:relative}
+.av svg{display:block;width:100%;height:100%;border-radius:50%}
+.av.xs{width:28px;height:28px;box-shadow:0 0 0 2px var(--surface)}
+.av.sm{width:34px;height:34px}
+.av.md{width:48px;height:48px}
+.av.lg{width:64px;height:64px}
+.av.xl{width:84px;height:84px;box-shadow:0 0 0 4px var(--surface)}
+.av.xxl{width:112px;height:112px;box-shadow:0 0 0 5px var(--surface)}
+.pile{display:flex}.pile .av+.av{margin-left:-12px}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);height:44px;padding:0 var(--s5);border:0;border-radius:var(--r-ctl);font-size:var(--t-15);font-weight:800;text-decoration:none;white-space:nowrap;transition:background-color var(--fast) var(--ease),transform var(--fast) var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn.big{height:52px;padding:0 var(--s6);font-size:var(--t-16);border-radius:16px}
+.btn.small{height:36px;padding:0 var(--s4);font-size:var(--t-14);border-radius:12px}
+.btn-start{background:var(--sun);color:var(--ink)}
+.btn-start:hover{background:var(--sun-press)}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-blue:hover{background:var(--blue-press)}
+.btn-soft{background:var(--blue-soft);color:var(--blue-press)}
+.btn-soft:hover{background:#D6E0FF}
+.btn-quiet{background:var(--well);color:var(--ink)}
+.btn-quiet:hover{background:#E6E3DB}
+.btn-ghost{background:transparent;color:var(--ink-2)}
+.btn-ghost:hover{background:var(--well)}
+.btn[disabled]{opacity:.4;cursor:default;transform:none}
+
+/* ---------- header and tabs ---------- */
+.top{max-width:1240px;margin:0 auto;padding:var(--s5) var(--s8);display:flex;align-items:center;gap:var(--s8)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:var(--t-20);letter-spacing:-.01em;text-decoration:none}
+.logo svg{width:34px;height:34px}
+.tabs{display:flex;gap:var(--s1);padding:var(--s1);background:var(--surface);border-radius:18px;box-shadow:var(--shadow)}
+.tabs button{border:0;background:none;height:40px;padding:0 var(--s5);border-radius:14px;font-weight:600;font-size:var(--t-15);color:var(--ink-2);transition:background-color var(--fast) var(--ease)}
+.tabs button:hover{background:var(--well);color:var(--ink)}
+.tabs button[aria-current=true]{background:var(--ink);color:#fff}
+.me-chip{margin-left:auto;display:flex;align-items:center;gap:10px;font-weight:600;border:0;background:none;padding:4px 4px 4px 12px;border-radius:999px}
+.me-chip:hover{background:var(--well)}
+.botnav{display:none}
+
+/* ---------- layout ---------- */
+main{max-width:1240px;margin:0 auto;padding:var(--s2) var(--s8) var(--s16)}
+.view{display:none}
+html[data-state=games] #v-games,html[data-state=nogame] #v-games,html[data-state=past] #v-games,html[data-state=pasthand] #v-games,
+html[data-state=group] #v-group,html[data-state=me] #v-me{display:block}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:var(--s8);align-items:start}
+.stack-y{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s8);min-width:0}
+.sec-head{display:flex;align-items:center;gap:var(--s4);margin-bottom:var(--s4);min-height:52px}
+.sec-head h1,.sec-head h2{font-size:var(--t-24);font-weight:900;letter-spacing:-.01em;flex:1}
+.sec-head .count{font-weight:500;color:var(--ink-3);font-size:var(--t-16);margin-left:6px;letter-spacing:0}
+.panel{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow)}
+
+/* ---------- live game hero ---------- */
+.hero{background:var(--blue);color:#fff;border-radius:var(--r-hero);padding:var(--s8);position:relative;overflow:hidden}
+.hero-top{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
+.live-chip{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px 0 10px;border-radius:999px;background:rgba(255,255,255,.16);font-weight:700;font-size:var(--t-13)}
+.live-dot{width:10px;height:10px;border-radius:50%;background:var(--live);box-shadow:0 0 0 0 rgba(43,212,107,.6);animation:live 2s var(--ease) infinite}
+@keyframes live{0%{box-shadow:0 0 0 0 rgba(43,212,107,.55)}70%{box-shadow:0 0 0 8px rgba(43,212,107,0)}100%{box-shadow:0 0 0 0 rgba(43,212,107,0)}}
+.hero-host{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:var(--t-14);font-weight:500;color:rgba(255,255,255,.85)}
+.hero h2{font-size:var(--t-56);line-height:1.02;font-weight:900;letter-spacing:-.025em;margin-top:var(--s4)}
+.hero-meta{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:var(--s3);font-weight:600;font-size:var(--t-15)}
+.hero-meta span{background:rgba(255,255,255,.14);padding:4px 10px;border-radius:10px}
+.seats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--s3);margin:var(--s8) 0 var(--s6);padding:var(--s5) var(--s4);background:rgba(10,24,90,.16);border-radius:var(--r-card)}
+.seat{display:grid;justify-items:center;text-align:center;gap:2px;min-width:0}
+.seat .av{margin-bottom:8px;box-shadow:0 0 0 4px rgba(255,255,255,.95)}
+.seat.you .av{box-shadow:0 0 0 4px var(--sun)}
+.seat-name{font-weight:600;font-size:var(--t-14);color:rgba(255,255,255,.88);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.seat-stack{font-weight:900;font-size:var(--t-24);line-height:1.1;letter-spacing:-.01em}
+.seat.open .ring{width:84px;height:84px;border-radius:50%;border:3px dashed rgba(255,255,255,.45);display:grid;place-items:center;margin-bottom:8px;color:rgba(255,255,255,.7)}
+.seat.open .ring .i{width:26px;height:26px}
+.seat.open .seat-name{color:rgba(255,255,255,.7)}
+.seat.open .seat-stack{font-size:var(--t-14);font-weight:500;color:rgba(255,255,255,.55);line-height:1.6}
+.hero-actions{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
+.btn-seat{background:#fff;color:var(--blue-press)}
+.btn-seat:hover{background:#EEF2FF}
+.btn-watch{background:rgba(255,255,255,.14);color:#fff}
+.btn-watch:hover{background:rgba(255,255,255,.22)}
+.hero-link{margin-left:auto;display:flex;align-items:center;gap:var(--s2);font-size:var(--t-14);font-weight:500;color:rgba(255,255,255,.85);min-width:0}
+.hero-link code{font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.copy{white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:var(--t-14)}
+.copy:hover{background:rgba(255,255,255,.22)}
+
+/* other live game */
+.other{display:flex;align-items:center;gap:var(--s4);padding:var(--s4) var(--s5);margin-top:var(--s3)}
+.other .grow{flex:1;min-width:0}
+.other-name{display:flex;align-items:center;gap:var(--s2);font-weight:900;font-size:var(--t-18)}
+.other-name .live-dot{width:8px;height:8px}
+.tag{font-size:var(--t-12);font-weight:600;color:var(--ink-2);background:var(--well);padding:3px 8px;border-radius:8px}
+.other-meta{font-size:var(--t-14);color:var(--ink-2);font-weight:500;margin-top:2px}
+
+/* no live game */
+.empty{padding:var(--s10) var(--s8);display:grid;justify-items:start;gap:var(--s4);border:3px dashed var(--line-2);border-radius:var(--r-hero);background:transparent}
+.empty .pile .av{width:56px;height:56px;box-shadow:0 0 0 4px var(--bg)}
+.empty .pile .av+.av{margin-left:-14px}
+.empty h2{font-size:var(--t-40);font-weight:900;letter-spacing:-.02em;line-height:1.1;margin-top:var(--s2)}
+.empty p{font-size:var(--t-18);color:var(--ink-2);font-weight:500}
+html[data-state=nogame] .is-live,html:not([data-state=nogame]) .no-live{display:none!important}
+
+/* past games list */
+.past{overflow:hidden}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 64px 170px 56px 120px 20px;align-items:center;gap:var(--s4);width:100%;padding:var(--s4) var(--s6);border:0;background:none;text-align:left;border-top:1px solid var(--line);min-height:76px;transition:background-color var(--fast) var(--ease)}
+.prow:first-child{border-top:0}
+.prow:hover{background:#FBFAF7}
+.prow-name{font-weight:900;font-size:var(--t-16)}
+.prow-sub{font-size:var(--t-13);color:var(--ink-3);font-weight:500}
+.prow-date{font-weight:600;font-size:var(--t-14)}
+.prow-win{display:flex;align-items:center;gap:var(--s2);font-weight:600;font-size:var(--t-14);min-width:0}
+.prow-win b{font-weight:900}
+.prow-hands{text-align:right;font-weight:600;font-size:var(--t-14)}
+.prow-hands small{display:block;font-size:var(--t-12);color:var(--ink-3);font-weight:600}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:var(--t-13);font-weight:700;padding:4px 10px;border-radius:10px;white-space:nowrap}
+.status.done{color:var(--up);background:var(--up-soft)}
+.status.wait{color:var(--wait);background:var(--wait-soft)}
+.prow>.i{color:var(--ink-3)}
+.prow-head{display:grid;grid-template-columns:minmax(0,1fr) 64px 170px 56px 120px 20px;gap:var(--s4);padding:var(--s3) var(--s6) 0;font-size:var(--t-12);font-weight:500;color:var(--ink-3)}
+.prow-head span:nth-child(4){text-align:right}
+
+/* ---------- your money ---------- */
+.money{padding:var(--s6)}
+.nets{display:flex;align-items:flex-end;gap:var(--s6)}
+.nets .lbl{font-size:var(--t-13);font-weight:500;color:var(--ink-3)}
+.net-big{font-size:var(--t-56);font-weight:900;line-height:1;letter-spacing:-.03em}
+.net-sm{font-size:var(--t-24);font-weight:900;line-height:1.1;letter-spacing:-.01em}
+.nets .month{margin-left:auto;text-align:right;padding-bottom:4px}
+.owe{margin-top:var(--s6);padding-top:var(--s6);border-top:1px solid var(--line)}
+.msg-row{display:flex;gap:var(--s3);align-items:flex-end}
+.msg-row .av{margin-bottom:2px}
+.bubble{background:var(--well);border-radius:var(--r-bubble);border-bottom-left-radius:6px;padding:var(--s3) var(--s4);min-width:0}
+.owe-line{font-weight:600;font-size:var(--t-18);line-height:1.25}
+.owe-line .amt{font-weight:900;font-size:var(--t-24)}
+.owe-sub{font-size:var(--t-13);color:var(--ink-2);font-weight:500;margin-top:2px}
+.owe-acts{display:flex;gap:var(--s2);margin-top:var(--s3);padding-left:calc(48px + var(--s3))}
+.owe-acts .btn{flex:1}
+.owe.you-owe .bubble{background:var(--down-soft)}
+.owe.owed .bubble{background:var(--up-soft)}
+.square{margin-top:var(--s5);font-size:var(--t-13);color:var(--ink-3);font-weight:600}
+
+/* footer */
+footer{max-width:1240px;margin:0 auto;padding:0 var(--s8) var(--s10);font-size:var(--t-13);color:var(--ink-3);font-weight:500}
+footer a{color:var(--ink-2);text-decoration-color:var(--line-2);text-underline-offset:3px}
+footer code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+
+/* ---------- the group ---------- */
+.ctrls{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
+.seg{display:flex;gap:2px;padding:3px;background:var(--surface);border-radius:14px;box-shadow:var(--shadow)}
+.seg button{border:0;background:none;height:34px;padding:0 14px;border-radius:11px;font-weight:600;font-size:var(--t-14);color:var(--ink-2)}
+.seg button:hover{background:var(--well)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:700}
+.seg-lbl{font-size:var(--t-14);color:var(--ink-3);font-weight:500}
+.players{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4)}
+.pcard{padding:var(--s5) var(--s5) var(--s4);display:grid;gap:var(--s4);align-content:start}
+.pcard.me{box-shadow:0 0 0 3px var(--blue),var(--shadow)}
+.pc-top{display:flex;align-items:center;gap:var(--s4);min-width:0}
+.pc-top .grow{flex:1;min-width:0}
+.pc-name{font-weight:900;font-size:var(--t-18);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-name small{font-size:var(--t-12);font-weight:800;color:var(--blue);margin-left:4px}
+.pc-handle{font-size:var(--t-13);color:var(--ink-3);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank{font-weight:900;font-size:var(--t-20);color:var(--ink-3);letter-spacing:-.01em}
+.rank.first{color:var(--ink)}
+.pc-nums{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:var(--s2);padding-top:var(--s4);border-top:1px solid var(--line)}
+.pc-nums b{display:block;font-weight:700;font-size:var(--t-18);line-height:1.15}
+.pc-nums b.net{font-weight:900;font-size:var(--t-24);letter-spacing:-.01em}
+.pc-nums span{font-size:var(--t-12);color:var(--ink-3);font-weight:500}
+.pc-nums div{align-self:end}
+.reset{justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:32px;margin:-4px 0 -4px -8px;padding:0 8px;border:0;border-radius:10px;background:none;color:var(--ink-3);font-weight:600;font-size:var(--t-13)}
+.reset:hover{background:var(--well);color:var(--ink)}
+.split-ico{width:34px;height:34px;border-radius:50%;background:var(--well);color:var(--ink-3);display:grid;place-items:center;flex:none}
+.srow-acts{display:flex;gap:var(--s2)}
+.admin-note{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s5);font-size:var(--t-14);color:var(--ink-2);font-weight:600}
+.admin-note .tag{background:var(--ink);color:#fff}
+
+/* ---------- my profile ---------- */
+.prof{padding:var(--s8)}
+.prof-id{display:flex;align-items:center;gap:var(--s5);margin-bottom:var(--s8)}
+.prof-id h1{font-size:var(--t-32);font-weight:900;letter-spacing:-.02em;line-height:1.1}
+.prof-id p{color:var(--ink-3);font-weight:500}
+.field{display:grid;gap:6px;margin-bottom:var(--s5)}
+.field>label,.field>.lab{font-size:var(--t-14);font-weight:700}
+.field .hint{font-size:var(--t-13);color:var(--ink-3);font-weight:500}
+.input{height:48px;border:2px solid var(--line);border-radius:var(--r-ctl);padding:0 var(--s4);font:inherit;font-weight:600;font-size:var(--t-16);background:var(--surface);color:var(--ink);width:100%;transition:border-color var(--fast) var(--ease)}
+.input:focus{outline:0;border-color:var(--blue)}
+.input[disabled]{background:var(--well);color:var(--ink-2);border-color:transparent}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4)}
+.pick{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:var(--s2);margin-bottom:var(--s2)}
+.pick button{display:grid;justify-items:center;gap:6px;padding:10px 2px 8px;border:0;border-radius:18px;background:none;font-size:var(--t-12);font-weight:600;color:var(--ink-2);transition:background-color var(--fast) var(--ease)}
+.pick button:hover{background:var(--well)}
+.pick button .av{width:52px;height:52px;box-shadow:none}
+.pick button[aria-pressed=true]{background:var(--blue-soft);color:var(--blue-press)}
+.pick button[aria-pressed=true] .av{box-shadow:0 0 0 3px var(--blue)}
+.prof-acts{display:flex;gap:var(--s3);margin-top:var(--s8);padding-top:var(--s6);border-top:1px solid var(--line);flex-wrap:wrap}
+.prof-acts .push{margin-left:auto}
+.side-card{padding:var(--s6)}
+.side-card h2{font-size:var(--t-20);font-weight:900;margin-bottom:var(--s1)}
+.side-card .sub{font-size:var(--t-13);color:var(--ink-3);font-weight:500;margin-bottom:var(--s5)}
+.key{display:grid;justify-items:start;gap:var(--s3);padding:var(--s4) var(--s5) var(--s5);border:2px dashed var(--line-2);border-radius:18px}
+.key code{font-family:inherit;font-weight:900;font-size:var(--t-32);letter-spacing:-.02em;white-space:nowrap;line-height:1.1}
+.key-change{display:flex;gap:var(--s3);align-items:flex-start;margin-top:var(--s4)}
+.key-change p{font-size:var(--t-13);color:var(--ink-3);font-weight:500;padding-top:8px}
+.mynums{display:grid;grid-template-columns:1fr 1fr;gap:var(--s5) var(--s4)}
+.mynums b{display:block;font-weight:800;font-size:var(--t-24);line-height:1.1;letter-spacing:-.01em}
+.mynums span{font-size:var(--t-13);color:var(--ink-3);font-weight:500}
+.mynums .wide{grid-column:1/-1}
+.mynums .wide b{font-weight:900;font-size:var(--t-40);letter-spacing:-.02em}
+
+/* ---------- playing cards ---------- */
+.pc{display:inline-grid;align-content:center;justify-items:center;width:36px;height:50px;border-radius:var(--r-pc);background:#fff;box-shadow:0 0 0 1.5px rgba(27,26,35,.14),0 1px 2px rgba(27,26,35,.08);color:var(--ink);font-weight:900;line-height:1;flex:none}
+.pc .r{font-size:16px;letter-spacing:-.04em}
+.pc .s{font-size:16px;margin-top:2px}
+.pc.red{color:var(--heart)}
+.pc.lg{width:64px;height:88px;border-radius:12px}
+.pc.lg .r{font-size:28px}.pc.lg .s{font-size:26px;margin-top:4px}
+.pc.back{background:var(--blue) repeating-linear-gradient(45deg,rgba(255,255,255,.14) 0 4px,transparent 4px 9px);box-shadow:inset 0 0 0 3px #fff,0 0 0 1.5px rgba(27,26,35,.14)}
+.pc.slot{background:transparent;box-shadow:inset 0 0 0 2px var(--line-2)}
+.cards{display:flex;gap:6px}
+
+/* ---------- past game sheet ---------- */
+.scrim{position:fixed;inset:0;background:rgba(27,26,35,.42);display:none;align-items:center;justify-content:center;padding:var(--s6);z-index:20}
+html[data-state=past] .scrim,html[data-state=pasthand] .scrim{display:flex}
+html[data-state=past] body,html[data-state=pasthand] body{overflow:hidden}
+.sheet{width:min(1160px,100%);height:min(820px,100%);background:var(--surface);border-radius:var(--r-hero);display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;animation:rise var(--slow) var(--ease)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sheet-head{display:flex;align-items:center;gap:var(--s4);padding:var(--s5) var(--s6);border-bottom:1px solid var(--line)}
+.sheet-head .grow{flex:1;min-width:0}
+.sheet-head h2{font-size:var(--t-24);font-weight:900;letter-spacing:-.01em;line-height:1.15}
+.sheet-head p{font-size:var(--t-14);color:var(--ink-2);font-weight:500}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--well);display:grid;place-items:center}
+.x:hover{background:#E6E3DB}
+.sheet-body{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:0}
+.hands{background:var(--bg);overflow:auto;padding:var(--s3);display:flex;flex-direction:column;gap:2px}
+.hands-lbl{font-size:var(--t-12);font-weight:600;color:var(--ink-3);padding:var(--s3) var(--s3) var(--s1)}
+.hbtn{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:52px;padding:var(--s2) var(--s3);border:0;border-radius:16px;background:none;text-align:left;transition:background-color var(--fast) var(--ease)}
+.hbtn:hover{background:var(--well)}
+.hbtn[aria-current=true]{background:var(--surface);box-shadow:0 0 0 2px var(--blue)}
+.hbtn .hn{font-weight:800;font-size:var(--t-15);line-height:1.2}
+.hbtn .hw{font-size:var(--t-13);font-weight:500;color:var(--ink-2)}
+.hbtn .res-ico{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;flex:none}
+.hbtn.more{min-height:40px;color:var(--ink-3);font-weight:700;font-size:var(--t-13);justify-content:center}
+.pane{overflow:auto;padding:var(--s8)}
+.p-results,.p-hand,.p-other{display:none}
+html[data-state=past] .p-results{display:block}
+html[data-state=pasthand] .sheet[data-hand="107"] .p-hand{display:block}
+html[data-state=pasthand] .sheet:not([data-hand="107"]) .p-other{display:block}
+
+.answer{display:flex;align-items:center;gap:var(--s4);margin-bottom:var(--s6)}
+.answer .av{width:64px;height:64px}
+.answer h3{font-size:var(--t-32);font-weight:900;letter-spacing:-.02em;line-height:1.1}
+.answer p{font-size:var(--t-16);color:var(--ink-2);font-weight:500}
+.rtable{width:100%;border-collapse:collapse;font-size:var(--t-15)}
+.rtable th{font-size:var(--t-12);font-weight:500;color:var(--ink-3);text-align:right;padding:0 var(--s3) var(--s2);white-space:nowrap}
+.rtable th:first-child{text-align:left;padding-left:0}
+.rtable td{vertical-align:middle;padding:10px var(--s3);border-top:1px solid var(--line);text-align:right;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rtable td:first-child{text-align:left;padding-left:0}
+.rtable td.net{font-weight:900;font-size:var(--t-18)}
+.who{display:flex;align-items:center;gap:var(--s3);font-weight:700}
+.rtable tr.me-row td{background:var(--blue-soft)}
+.rtable tr.me-row td:first-child{border-radius:14px 0 0 14px;padding-left:var(--s2)}
+.rtable tr.me-row td:last-child{border-radius:0 14px 14px 0}
+.defs{font-size:var(--t-13);color:var(--ink-3);font-weight:500;margin-top:var(--s3);line-height:1.5}
+.defs b{color:var(--ink-2);font-weight:700}
+.h3{font-size:var(--t-20);font-weight:900;margin:var(--s8) 0 var(--s3)}
+.settle{display:grid;gap:var(--s2)}
+.srow{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) var(--s3);border-radius:16px;background:var(--bg)}
+.srow .arrow{color:var(--ink-3)}
+.srow .txt{flex:1;font-weight:500;min-width:0}
+.srow .txt b{font-weight:900}
+
+/* hand view */
+.hand-head{display:flex;align-items:center;gap:var(--s4);flex-wrap:wrap}
+.hand-head h3{font-size:var(--t-32);font-weight:900;letter-spacing:-.02em;line-height:1.1}
+.hand-head p{font-size:var(--t-15);color:var(--ink-2);font-weight:500}
+.hand-head .grow{flex:1;min-width:0}
+.hand-sticky{position:sticky;top:calc(-1 * var(--s8));z-index:2;background:var(--surface);margin:0 calc(-1 * var(--s2));padding:var(--s6) var(--s2) var(--s2);border-bottom:1px solid var(--line);margin-bottom:var(--s4)}
+.board-row{display:flex;align-items:center;gap:var(--s6);margin:0 0 var(--s4);padding:var(--s5);background:var(--bg);border-radius:var(--r-card);flex-wrap:wrap}
+.board-row .cards{gap:var(--s2)}
+.pot{margin-left:auto;text-align:right}
+.pot span{display:block;font-size:var(--t-13);font-weight:500;color:var(--ink-3)}
+.pot b{font-size:var(--t-40);font-weight:900;letter-spacing:-.02em;line-height:1}
+.streets{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s2);flex-wrap:wrap}
+.streets .seg{box-shadow:none;background:var(--well)}
+.streets .seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(27,26,35,.12)}
+.step{width:40px;height:40px;border-radius:12px;border:0;background:var(--well);display:grid;place-items:center}
+.step:hover:not([disabled]){background:#E6E3DB}
+.step[disabled]{opacity:.35;cursor:default}
+
+.thread{max-width:640px;display:grid;gap:var(--s2)}
+.divider{display:flex;align-items:center;gap:var(--s3);margin:var(--s4) 0 var(--s1);font-weight:900;font-size:var(--t-14)}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.divider .cards .pc{width:30px;height:42px;border-radius:7px}
+.divider .cards .pc .r,.divider .cards .pc .s{font-size:14px}
+.sys{text-align:center;font-size:var(--t-13);font-weight:500;color:var(--ink-3)}
+.m{display:flex;align-items:flex-end;gap:var(--s2)}
+.m .body{display:grid;gap:2px;justify-items:start}
+.m .from{font-size:var(--t-12);font-weight:600;color:var(--ink-3);padding-left:12px}
+.m .bub{background:var(--well);border-radius:18px;border-bottom-left-radius:6px;padding:8px 14px;font-weight:500;font-size:var(--t-15)}
+.m .bub b{font-weight:900}
+.m.mine{justify-content:flex-end}
+.m.mine .body{justify-items:end}
+.m.mine .bub{background:var(--blue);color:#fff;border-radius:18px;border-bottom-right-radius:6px}
+.m.mine .from{padding:0 12px 0 0}
+.m.fold .bub{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line-2);color:var(--ink-3)}
+.m.mine.fold .bub{background:transparent;color:var(--ink-3)}
+.bub.cardsmsg{display:grid;gap:8px;padding:10px 12px 12px}
+.bub.cardsmsg .lbl{font-size:var(--t-13);font-weight:600}
+.m.mine .bub.cardsmsg{background:var(--blue)}
+.win{display:flex;align-items:center;justify-content:center;gap:var(--s3);margin-top:var(--s4);padding:var(--s4);border-radius:var(--r-card);background:var(--up-soft);color:var(--up);font-weight:900;font-size:var(--t-20)}
+[data-st][hidden]{display:none!important}
+.p-other .bubble{max-width:420px;margin-top:var(--s5)}
+
+/* ---------- prototype switcher ---------- */
+.proto{position:fixed;right:16px;bottom:16px;z-index:40;background:var(--surface);border-radius:16px;box-shadow:0 0 0 1px var(--line),0 8px 24px rgba(27,26,35,.12);font-size:var(--t-12);max-width:300px}
+.proto summary{cursor:pointer;padding:8px 12px;font-weight:800;color:var(--ink-3);list-style:none}
+.proto summary::-webkit-details-marker{display:none}
+.proto .list{display:flex;flex-wrap:wrap;gap:4px;padding:0 8px 8px}
+.proto button{border:0;background:var(--well);border-radius:8px;padding:5px 9px;font-size:var(--t-12);font-weight:700}
+.proto button[aria-pressed=true]{background:var(--ink);color:#fff}
+
+/* ---------- tablet ---------- */
+@media (max-width:1100px){
+  .cols{grid-template-columns:minmax(0,1fr) 320px;gap:var(--s6)}
+  .players{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .seat .av.xl,.seat.open .ring{width:64px;height:64px}
+  .prow,.prow-head{grid-template-columns:minmax(0,1fr) 64px 160px 110px 20px}
+  .prow-hands,.prow-head span:nth-child(4){display:none}
+  .pick{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .owe-acts{padding-left:0}
+  .owe-acts .btn{padding:0 var(--s3)}
+  .wide-only{display:none}
+}
+
+/* ---------- phone ---------- */
+@media (max-width:760px){
+  body{font-size:var(--t-15);padding-bottom:84px}
+  .top{padding:var(--s3) var(--s4);gap:var(--s3)}
+  .top .tabs,.me-chip .nm{display:none}
+  .logo{font-size:var(--t-18)}.logo svg{width:30px;height:30px}
+  .me-chip{padding:0}
+  .me-chip .av{width:36px;height:36px}
+  .botnav{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  .botnav button{border:0;background:none;display:grid;justify-items:center;gap:2px;height:56px;align-content:center;border-radius:14px;font-weight:800;font-size:var(--t-12);color:var(--ink-3)}
+  .botnav button .i{width:22px;height:22px}
+  .botnav button[aria-current=true]{color:var(--ink)}
+  .botnav button[aria-current=true] .pill{background:var(--sun)}
+  .botnav .pill{display:grid;place-items:center;width:52px;height:30px;border-radius:999px;transition:background-color var(--fast) var(--ease)}
+  main{padding:0 var(--s4) var(--s10)}
+  .cols{grid-template-columns:minmax(0,1fr);gap:var(--s8)}
+  .cols.games{display:flex;flex-direction:column}
+  .cols.games>.stack-y{display:contents}
+  .live-sec{order:1}.money-sec{order:2}.past-sec{order:3}
+  .sec-head{min-height:44px;margin-bottom:var(--s3)}
+  .sec-head h1,.sec-head h2{font-size:var(--t-20)}
+  .btn.big{height:44px;padding:0 var(--s4);font-size:var(--t-15);border-radius:14px}
+  .hero{padding:var(--s5);border-radius:var(--r-card)}
+  .hero h2{font-size:var(--t-32);margin-top:var(--s3)}
+  .hero-meta{font-size:var(--t-13);gap:6px}
+  .hero-meta span{padding:3px 8px}
+  .hero-host{font-size:var(--t-13)}
+  .hero-host .av{display:none}
+  .seats{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s3) var(--s2);margin:var(--s4) 0 var(--s4);padding:var(--s4) var(--s2)}
+  .seat .av.xl,.seat.open .ring{width:56px;height:56px}
+  .seat .av{margin-bottom:6px;box-shadow:0 0 0 3px rgba(255,255,255,.95)}
+  .seat.you .av{box-shadow:0 0 0 3px var(--sun)}
+  .seat-name{font-size:var(--t-13)}
+  .seat-stack{font-size:var(--t-18)}
+  .seat.open .seat-stack{font-size:var(--t-12)}
+  .hero-actions .btn{flex:1}
+  .hero-link{margin:var(--s1) 0 0;width:100%;justify-content:space-between;font-size:var(--t-13)}
+  .other{flex-wrap:wrap;padding:var(--s4)}
+  .other .grow{flex:1 1 60%}
+  .other .btn{width:100%}
+  .empty{padding:var(--s8) var(--s5)}
+  .empty h2{font-size:var(--t-32)}
+  .empty .btn{width:100%}
+  .empty .pile .av{width:42px;height:42px;box-shadow:0 0 0 3px var(--bg)}
+  .empty .pile .av+.av{margin-left:-10px}
+  .prow-head{display:none}
+  .prow{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name date" "win status";gap:var(--s2) var(--s3);padding:var(--s4)}
+  .prow>div:nth-child(1){grid-area:name}
+  .prow .prow-date{grid-area:date;text-align:right}
+  .prow .prow-win{grid-area:win}
+  .prow .status-cell{grid-area:status;text-align:right}
+  .prow>.i,.prow-hands{display:none}
+  .money{padding:var(--s5)}
+  .net-big{font-size:var(--t-40)}
+  .owe-acts{padding-left:0}
+  .players{grid-template-columns:minmax(0,1fr)}
+  .ctrls{width:100%}
+  #v-group .sec-head{flex-wrap:wrap}
+  .prof{padding:var(--s5)}
+  .prof-id{gap:var(--s4)}.prof-id .av{width:80px;height:80px}
+  .prof-id h1{font-size:var(--t-24)}
+  .pick{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .two{grid-template-columns:1fr}
+  .prof-acts .btn{flex:1}.prof-acts .push{margin-left:0}
+  .key code{font-size:var(--t-20)}
+  footer{padding:0 var(--s4) var(--s8)}
+
+  /* sheet goes full screen, hands become a horizontal scroller */
+  .scrim{padding:0;z-index:35}
+  .proto{z-index:50}
+  .sheet{width:100%;height:100%;border-radius:0}
+  .sheet-head{padding:var(--s3) var(--s4)}
+  .sheet-head h2{font-size:var(--t-20)}
+  .sheet-head p{font-size:var(--t-13)}
+  .sheet-body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .hands{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:var(--s3) var(--s4);gap:var(--s2);border-bottom:1px solid var(--line);scrollbar-width:none}
+  .hands::-webkit-scrollbar{display:none}
+  .hands-lbl{display:none}
+  .hbtn{width:auto;flex:none;min-height:44px;padding:6px 14px 6px 6px;background:var(--surface);box-shadow:0 0 0 1px var(--line);border-radius:999px;gap:var(--s2)}
+  .hbtn .av{width:28px;height:28px}
+  .hbtn .res-ico{width:28px;height:28px}
+  .hbtn .hn{font-size:var(--t-14)}.hbtn .hw{font-size:var(--t-12)}
+  .hbtn.more{padding:6px 14px}
+  .pane{padding:var(--s5) var(--s4) var(--s16)}
+  .hand-sticky{top:calc(-1 * var(--s5));padding-top:var(--s3)}
+  .board-row .cards{gap:6px}
+  .answer .av{width:48px;height:48px}
+  .answer h3{font-size:var(--t-24)}
+  .answer p{font-size:var(--t-14)}
+  .rtable thead{display:none}
+  .rtable,.rtable tbody{display:block}
+  .rtable tr{display:grid;grid-template-columns:1fr auto;gap:6px var(--s3);padding:var(--s3) 0;border-top:1px solid var(--line)}
+  .rtable td{border:0;padding:0;text-align:left}
+  .rtable td.net{text-align:right}
+  .rtable td.st{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:var(--t-13);color:var(--ink-2);white-space:normal}
+  .rtable tr.me-row{background:var(--blue-soft);border-radius:16px;padding:var(--s3);border-top:0}
+  .rtable tr.me-row td{background:none}
+  .rtable tr.me-row td:first-child{padding-left:0}
+  .hand-head h3{font-size:var(--t-24)}
+  .hand-head .btn{flex:1}
+  .board-row{padding:var(--s4);gap:var(--s3)}
+  .board-row{flex-wrap:nowrap;padding:var(--s3)}
+  .pc.lg{width:44px;height:62px;border-radius:9px}
+  .pc.lg .r{font-size:19px}.pc.lg .s{font-size:18px;margin-top:2px}
+  .pot b{font-size:var(--t-24)}
+  .streets .step{display:none}
+  .streets .seg{flex:1;justify-content:space-between}
+  .streets .seg button{flex:1;padding:0 4px;font-size:var(--t-13)}
+  .proto{bottom:92px;right:10px}
+  .copy{height:44px;padding:0 14px}
+  .seg button{height:44px}
+  .btn.small{height:44px}
+  .reset{min-height:44px}
+  .srow{flex-wrap:wrap}
+  .srow .txt{flex:1 1 40%}
+  .srow-acts{width:100%}
+  .srow-acts .btn{flex:1}
+}
+@media (min-width:761px){
+  .rtable td.st{display:contents}
+  .rtable td.st span{display:table-cell;vertical-align:middle;padding:10px var(--s3);border-top:1px solid var(--line);text-align:right;color:var(--ink-2)}
+  .rtable td.st em{display:none}
+  .rtable tr.me-row td.st span{background:var(--blue-soft)}
+  .rtable tr.me-row td.st span:last-child{border-radius:0 14px 14px 0}
+  .rtable tr.me-row td.net{border-radius:0}
+}
+.rtable td.st em{font-style:normal;color:var(--ink-3)}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- =========== SVG: icons (Lucide style) and the avatar set =========== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <clipPath id="avc"><circle cx="50" cy="50" r="50"/></clipPath>
+  </defs>
+  <symbol id="i-split" viewBox="0 0 24 24"><path d="M16 3h5v5M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.17-2.87L3 3M15 9l6-6"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><path d="M2.59 17.41A2 2 0 0 0 2 18.83V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.17a2 2 0 0 0 1.41-.59l.82-.81a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></symbol>
+  <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3" y="5" width="12" height="16" rx="2"/><path d="M9 3h10a2 2 0 0 1 2 2v12"/><path d="M9 11.5c0-1.2 1-1.8 1-2.8 0 1 1 1.6 1 2.8a1 1 0 0 1-2 0z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.66V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.66"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+
+  <!-- Avatars: one set. Pastel ground, flat chunky shapes, the same ink eyes with a highlight, the same pink cheeks. -->
+  <symbol id="av-shark" viewBox="0 0 100 100"><g clip-path="url(#avc)">
+    <rect width="100" height="100" fill="#CCE0FF"/>
+    <path d="M40 42 Q46 18 64 10 Q58 28 62 42Z" fill="#3E6BC2"/>
+    <ellipse cx="50" cy="74" rx="40" ry="38" fill="#4D7FD6"/>
+    <ellipse cx="50" cy="96" rx="30" ry="22" fill="#EEF4FF"/>
+    <path d="M30 72 Q50 94 70 72 Q50 82 30 72Z" fill="#1B1A23"/>
+    <path d="M33.5 73.6 L36.5 77.2 L39.5 75 L42.5 78.6 L45.5 76.1 L48.5 79.2 L51.5 76.6 L54.5 79 L57.5 75.7 L60.5 78 L63.5 74.8 L66.5 73.6" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M14 66 q4 -3 0 -7 M18 70 q4 -3 0 -7" fill="none" stroke="#3E6BC2" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="38" cy="58" r="5" fill="#1B1A23"/><circle cx="62" cy="58" r="5" fill="#1B1A23"/>
+    <circle cx="39.7" cy="56.3" r="1.7" fill="#fff"/><circle cx="63.7" cy="56.3" r="1.7" fill="#fff"/>
+    <ellipse cx="28" cy="67" rx="5" ry="3" fill="#FF7A8A" opacity=".55"/><ellipse cx="72" cy="67" rx="5" ry="3" fill="#FF7A8A" opacity=".55"/>
+  </g></symbol>
+
+  <symbol id="av-fish" viewBox="0 0 100 100"><g clip-path="url(#avc)">
+    <rect width="100" height="100" fill="#FFE6A0"/>
+    <path d="M34 40 Q48 12 68 34Z" fill="#F0661C"/>
+    <ellipse cx="17" cy="70" rx="9" ry="14" transform="rotate(-28 17 70)" fill="#F0661C"/>
+    <ellipse cx="83" cy="70" rx="9" ry="14" transform="rotate(28 83 70)" fill="#F0661C"/>
+    <circle cx="50" cy="64" r="33" fill="#FF8A3D"/>
+    <ellipse cx="50" cy="84" rx="21" ry="13" fill="#FFB27A"/>
+    <path d="M40 41 q5 5 10 0 q5 5 10 0" fill="none" stroke="#F0661C" stroke-width="2.6" stroke-linecap="round"/>
+    <ellipse cx="50" cy="76" rx="5" ry="5.6" fill="#1B1A23"/>
+    <circle cx="80" cy="22" r="4.5" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="88" cy="11" r="2.6" fill="none" stroke="#fff" stroke-width="2"/>
+    <circle cx="39" cy="60" r="5" fill="#1B1A23"/><circle cx="61" cy="60" r="5" fill="#1B1A23"/>
+    <circle cx="40.7" cy="58.3" r="1.7" fill="#fff"/><circle cx="62.7" cy="58.3" r="1.7" fill="#fff"/>
+    <ellipse cx="29" cy="70" rx="5" ry="3" fill="#FF5A70" opacity=".45"/><ellipse cx="71" cy="70" rx="5" ry="3" fill="#FF5A70" opacity=".45"/>
+  </g></symbol>
+
+  <symbol id="av-cowboy" viewBox="0 0 100 100"><g clip-path="url(#avc)">
+    <rect width="100" height="100" fill="#FFD6C2"/>
+    <ellipse cx="50" cy="114" rx="38" ry="26" fill="#2F8F6B"/>
+    <path d="M36 88 L50 100 L64 88Z" fill="#E0403F"/>
+    <ellipse cx="25" cy="66" rx="4.5" ry="6.5" fill="#DDA07A"/><ellipse cx="75" cy="66" rx="4.5" ry="6.5" fill="#DDA07A"/>
+    <circle cx="50" cy="66" r="25" fill="#E9B58E"/>
+    <path d="M30 46 C30 22 40 14 50 21 C60 14 70 22 70 46Z" fill="#A4653B"/>
+    <rect x="30" y="39" width="40" height="6" fill="#6B3D22"/>
+    <path d="M8 44 Q20 52 50 52 Q80 52 92 44 Q88 40 82 42 Q50 50 18 42 Q12 40 8 44Z" fill="#8A5230"/>
+    <path d="M38 76 Q44 70 50 74 Q56 70 62 76 Q56 77.5 50 75.8 Q44 77.5 38 76Z" fill="#6B3D22"/>
+    <path d="M45 81 Q50 84 55 81" fill="none" stroke="#1B1A23" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="40" cy="63" r="4.6" fill="#1B1A23"/><circle cx="60" cy="63" r="4.6" fill="#1B1A23"/>
+    <circle cx="41.6" cy="61.4" r="1.6" fill="#fff"/><circle cx="61.6" cy="61.4" r="1.6" fill="#fff"/>
+    <ellipse cx="33" cy="71" rx="4.5" ry="2.8" fill="#FF6A7E" opacity=".45"/><ellipse cx="67" cy="71" rx="4.5" ry="2.8" fill="#FF6A7E" opacity=".45"/>
+  </g></symbol>
+
+  <symbol id="av-robot" viewBox="0 0 100 100"><g clip-path="url(#avc)">
+    <rect width="100" height="100" fill="#CFEFD8"/>
+    <rect x="24" y="80" width="52" height="34" rx="12" fill="#8E9DB3"/>
+    <circle cx="42" cy="92" r="3.4" fill="#FFC83D"/><circle cx="52" cy="92" r="3.4" fill="#E0403F"/>
+    <path d="M50 26 V14" stroke="#6B7A8F" stroke-width="3.4" stroke-linecap="round"/>
+    <circle cx="50" cy="12" r="5.4" fill="#E0403F"/>
+    <rect x="12" y="44" width="10" height="20" rx="4" fill="#8E9DB3"/><rect x="78" y="44" width="10" height="20" rx="4" fill="#8E9DB3"/>
+    <rect x="19" y="24" width="62" height="54" rx="16" fill="#B9C6D6"/>
+    <rect x="38" y="64" width="24" height="7" rx="3.5" fill="#6B7A8F"/>
+    <path d="M44 64.5v6M50 64.5v6M56 64.5v6" stroke="#B9C6D6" stroke-width="1.6"/>
+    <circle cx="26" cy="31" r="1.8" fill="#8E9DB3"/><circle cx="74" cy="31" r="1.8" fill="#8E9DB3"/>
+    <circle cx="39" cy="50" r="5.4" fill="#1B1A23"/><circle cx="61" cy="50" r="5.4" fill="#1B1A23"/>
+    <circle cx="40.8" cy="48.2" r="1.8" fill="#fff"/><circle cx="62.8" cy="48.2" r="1.8" fill="#fff"/>
+    <ellipse cx="29" cy="60" rx="5" ry="3" fill="#FF7A8A" opacity=".5"/><ellipse cx="71" cy="60" rx="5" ry="3" fill="#FF7A8A" opacity=".5"/>
+  </g></symbol>
+
+  <symbol id="av-ghost" viewBox="0 0 100 100"><g clip-path="url(#avc)">
+    <rect width="100" height="100" fill="#FFD0DC"/>
+    <ellipse cx="18" cy="70" rx="9" ry="6" transform="rotate(-35 18 70)" fill="#fff"/>
+    <ellipse cx="82" cy="70" rx="9" ry="6" transform="rotate(35 82 70)" fill="#fff"/>
+    <path d="M22 104 V52 C22 30 35 16 50 16 C65 16 78 30 78 52 V104Z" fill="#fff"/>
+    <path d="M70 30 C76 38 78 46 78 56 V104 H70Z" fill="#F1EDF2"/>
+    <ellipse cx="41" cy="50" rx="4.8" ry="6.2" fill="#1B1A23"/><ellipse cx="59" cy="50" rx="4.8" ry="6.2" fill="#1B1A23"/>
+    <circle cx="42.6" cy="48" r="1.7" fill="#fff"/><circle cx="60.6" cy="48" r="1.7" fill="#fff"/>
+    <ellipse cx="50" cy="65" rx="4.6" ry="5.6" fill="#1B1A23"/>
+    <ellipse cx="32" cy="60" rx="5" ry="3" fill="#FF7A8A" opacity=".5"/><ellipse cx="68" cy="60" rx="5" ry="3" fill="#FF7A8A" opacity=".5"/>
+  </g></symbol>
+
+  <symbol id="av-fox" viewBox="0 0 100 100"><g clip-path="url(#avc)">
+    <rect width="100" height="100" fill="#CDEDEC"/>
+    <ellipse cx="50" cy="114" rx="34" ry="26" fill="#F2753A"/>
+    <ellipse cx="50" cy="112" rx="16" ry="20" fill="#FFF6EE"/>
+    <path d="M22 18 L42 40 L18 52Z" fill="#F2753A"/><path d="M78 18 L58 40 L82 52Z" fill="#F2753A"/>
+    <path d="M25 27 L35 39 L23 45Z" fill="#FFD7C2"/><path d="M75 27 L65 39 L77 45Z" fill="#FFD7C2"/>
+    <path d="M16 48 Q50 22 84 48 Q82 74 50 90 Q18 74 16 48Z" fill="#F2753A"/>
+    <path d="M24 60 Q40 61 50 70 Q60 61 76 60 Q68 79 50 90 Q32 79 24 60Z" fill="#FFF6EE"/>
+    <ellipse cx="50" cy="73" rx="4.6" ry="3.4" fill="#1B1A23"/>
+    <circle cx="39" cy="54" r="4.8" fill="#1B1A23"/><circle cx="61" cy="54" r="4.8" fill="#1B1A23"/>
+    <circle cx="40.6" cy="52.4" r="1.6" fill="#fff"/><circle cx="62.6" cy="52.4" r="1.6" fill="#fff"/>
+    <ellipse cx="31" cy="65" rx="4.5" ry="2.8" fill="#FF7A8A" opacity=".5"/><ellipse cx="69" cy="65" rx="4.5" ry="2.8" fill="#FF7A8A" opacity=".5"/>
+  </g></symbol>
+
+  <symbol id="av-tophat" viewBox="0 0 100 100"><g clip-path="url(#avc)">
+    <rect width="100" height="100" fill="#F3E3C3"/>
+    <ellipse cx="50" cy="114" rx="38" ry="26" fill="#2B2A36"/>
+    <path d="M40 90 L50 104 L60 90Z" fill="#fff"/>
+    <path d="M42 94 L50 98 L42 102Z M58 94 L50 98 L58 102Z" fill="#E0403F"/>
+    <ellipse cx="25" cy="68" rx="4.5" ry="6.5" fill="#B57D5A"/><ellipse cx="75" cy="68" rx="4.5" ry="6.5" fill="#B57D5A"/>
+    <circle cx="50" cy="68" r="25" fill="#C48E6A"/>
+    <rect x="31" y="8" width="38" height="36" rx="5" fill="#2B2A36"/>
+    <rect x="31" y="34" width="38" height="6" fill="#E0403F"/>
+    <ellipse cx="50" cy="45" rx="30" ry="5.5" fill="#2B2A36"/>
+    <path d="M36 78 Q41 72 50 76 Q59 72 64 78 Q60 75.5 56 79 Q53 77 50 78 Q47 77 44 79 Q40 75.5 36 78Z" fill="#3A2A20"/>
+    <circle cx="40" cy="65" r="4.6" fill="#1B1A23"/><circle cx="60" cy="65" r="4.6" fill="#1B1A23"/>
+    <circle cx="41.6" cy="63.4" r="1.6" fill="#fff"/><circle cx="61.6" cy="63.4" r="1.6" fill="#fff"/>
+    <circle cx="60" cy="65" r="8.5" fill="none" stroke="#FFC83D" stroke-width="2.6"/>
+    <path d="M68 67 Q75 80 71 94" fill="none" stroke="#FFC83D" stroke-width="1.6"/>
+    <ellipse cx="32" cy="73" rx="4.5" ry="2.8" fill="#FF6A7E" opacity=".45"/>
+  </g></symbol>
+
+  <symbol id="av-octopus" viewBox="0 0 100 100"><g clip-path="url(#avc)">
+    <rect width="100" height="100" fill="#DCEFC2"/>
+    <g fill="none" stroke="#E2628C" stroke-width="10" stroke-linecap="round">
+      <path d="M28 72 Q16 88 26 100"/><path d="M41 78 Q38 92 44 104"/><path d="M59 78 Q62 92 56 104"/><path d="M72 72 Q84 88 74 100"/>
+    </g>
+    <path d="M20 58 C20 30 34 14 50 14 C66 14 80 30 80 58 C80 74 66 82 50 82 C34 82 20 74 20 58Z" fill="#EC6F98"/>
+    <circle cx="35" cy="30" r="3.4" fill="#D4517C"/><circle cx="61" cy="25" r="2.8" fill="#D4517C"/><circle cx="68" cy="37" r="3.8" fill="#D4517C"/>
+    <path d="M44 64 Q50 70 56 64" fill="none" stroke="#1B1A23" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="40" cy="52" r="5" fill="#1B1A23"/><circle cx="60" cy="52" r="5" fill="#1B1A23"/>
+    <circle cx="41.7" cy="50.3" r="1.7" fill="#fff"/><circle cx="61.7" cy="50.3" r="1.7" fill="#fff"/>
+    <ellipse cx="31" cy="62" rx="5" ry="3" fill="#FFB3C6" opacity=".9"/><ellipse cx="69" cy="62" rx="5" ry="3" fill="#FFB3C6" opacity=".9"/>
+  </g></symbol>
+
+  <symbol id="av-alien" viewBox="0 0 100 100"><g clip-path="url(#avc)">
+    <rect width="100" height="100" fill="#E5E0F5"/>
+    <ellipse cx="50" cy="116" rx="32" ry="26" fill="#58B94F"/>
+    <path d="M38 30 L30 12 M62 30 L70 12" stroke="#58B94F" stroke-width="3.4" stroke-linecap="round"/>
+    <circle cx="30" cy="11" r="5" fill="#7ED66F"/><circle cx="70" cy="11" r="5" fill="#7ED66F"/>
+    <path d="M16 54 C16 34 32 24 50 24 C68 24 84 34 84 54 C84 74 66 88 50 88 C34 88 16 74 16 54Z" fill="#7ED66F"/>
+    <ellipse cx="37" cy="55" rx="7.4" ry="9.4" transform="rotate(-12 37 55)" fill="#1B1A23"/>
+    <ellipse cx="63" cy="55" rx="7.4" ry="9.4" transform="rotate(12 63 55)" fill="#1B1A23"/>
+    <circle cx="39.4" cy="51.6" r="2.3" fill="#fff"/><circle cx="65.4" cy="51.6" r="2.3" fill="#fff"/>
+    <path d="M45 74 Q50 78 55 74" fill="none" stroke="#1B1A23" stroke-width="2.4" stroke-linecap="round"/>
+    <ellipse cx="27" cy="68" rx="4.5" ry="2.8" fill="#FF7A8A" opacity=".45"/><ellipse cx="73" cy="68" rx="4.5" ry="2.8" fill="#FF7A8A" opacity=".45"/>
+  </g></symbol>
+</svg>
+
+<!-- =========== header =========== -->
+<header class="top">
+  <a class="logo" href="#" data-go="games" aria-label="Home Game, home">
+    <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M8 3h20a7 7 0 0 1 7 7v11a7 7 0 0 1-7 7H17l-8 6v-6H8a7 7 0 0 1-7-7V10a7 7 0 0 1 7-7z" fill="#2D5BFF"/><path d="M18 8.5c-1.2 2.6-6 5-6 8.4a3 3 0 0 0 5 2.2l-.8 3h3.6l-.8-3a3 3 0 0 0 5-2.2c0-3.4-4.8-5.8-6-8.4z" fill="#fff"/></svg>
+    Home Game
+  </a>
+  <nav class="tabs" aria-label="Sections">
+    <button data-go="games">Games</button>
+    <button data-go="group">The group</button>
+    <button data-go="me">My profile</button>
+  </nav>
+  <button class="me-chip" data-go="me" aria-label="My profile"><span class="nm">Hunter</span><span class="av" data-av="shark"></span></button>
+</header>
+
+<main>
+<!-- =========== GAMES =========== -->
+<section class="view" id="v-games" aria-label="Games">
+  <div class="cols games">
+    <div class="stack-y">
+      <section class="live-sec">
+        <div class="sec-head">
+          <h1>Live now<span class="count is-live">2 games</span></h1>
+          <button class="btn btn-start big is-live"><svg class="i"><use href="#i-plus"/></svg>Start a game</button>
+        </div>
+
+        <!-- the main live game: the most people seated -->
+        <article class="hero is-live" aria-label="Sunday PLO, live">
+          <div class="hero-top">
+            <span class="live-chip"><span class="live-dot"></span>Live · hand 84</span>
+            <span class="hero-host"><span class="av xs" data-av="shark"></span>Hosted by you</span>
+          </div>
+          <h2>Sunday PLO</h2>
+          <div class="hero-meta"><span>PLO</span><span>Bomb pots every 8 hands</span><span>$1/$2</span><span>Buy-in $200</span></div>
+
+          <div class="seats" aria-label="Seats: 5 seated, 2 open of 7">
+            <div class="seat you"><span class="av xl" data-av="shark"></span><span class="seat-name">You</span><span class="seat-stack num">$262</span></div>
+            <div class="seat"><span class="av xl" data-av="cowboy"></span><span class="seat-name">Marcus</span><span class="seat-stack num">$412</span></div>
+            <div class="seat"><span class="av xl" data-av="fish"></span><span class="seat-name">Dev</span><span class="seat-stack num">$188</span></div>
+            <div class="seat"><span class="av xl" data-av="robot"></span><span class="seat-name">Tyler</span><span class="seat-stack num">$305</span></div>
+            <div class="seat"><span class="av xl" data-av="ghost"></span><span class="seat-name">Sam</span><span class="seat-stack num">$150</span></div>
+            <div class="seat open"><span class="ring"><svg class="i"><use href="#i-plus"/></svg></span><span class="seat-name">Open<span class="wide-only"> seat</span></span><span class="seat-stack">&nbsp;</span></div>
+            <div class="seat open"><span class="ring"><svg class="i"><use href="#i-plus"/></svg></span><span class="seat-name">Open<span class="wide-only"> seat</span></span><span class="seat-stack">&nbsp;</span></div>
+          </div>
+
+          <div class="hero-actions">
+            <a class="btn btn-seat big" href="../../2-table/a-table-wireframe/index.html">Back to your seat</a>
+            <button class="btn btn-watch big"><svg class="i"><use href="#i-eye"/></svg>Watch</button>
+            <span class="hero-link"><code>homegame.example/g/sunday-plo</code><button class="copy" data-copy="homegame.example/g/sunday-plo"><svg class="i sm"><use href="#i-copy"/></svg><span>Copy link</span></button></span>
+          </div>
+        </article>
+
+        <!-- other live games, smaller -->
+        <article class="panel other is-live" aria-label="Late one, live">
+          <div class="pile"><span class="av md" data-av="tophat"></span><span class="av md" data-av="fox"></span><span class="av md" data-av="octopus"></span></div>
+          <div class="grow">
+            <div class="other-name"><span class="live-dot"></span>Late one <span class="tag">Dealer's choice</span></div>
+            <div class="other-meta num">$0.50/$1 · hand 12 · hosted by Chris · 3 of 6 seats</div>
+          </div>
+          <a class="btn btn-soft" href="../../2-table/a-table-wireframe/index.html">Sit down</a>
+        </article>
+
+        <!-- nobody's playing -->
+        <article class="empty no-live">
+          <div class="pile" aria-hidden="true">
+            <span class="av" data-av="cowboy"></span><span class="av" data-av="shark"></span><span class="av" data-av="ghost"></span><span class="av" data-av="tophat"></span><span class="av" data-av="fox"></span><span class="av" data-av="octopus"></span><span class="av" data-av="robot"></span><span class="av" data-av="alien"></span><span class="av" data-av="fish"></span>
+          </div>
+          <h2>Nobody's playing</h2>
+          <p>Start a game and the group gets its link.</p>
+          <button class="btn btn-start big"><svg class="i"><use href="#i-plus"/></svg>Start a game</button>
+        </article>
+      </section>
+
+      <section class="past-sec">
+        <div class="sec-head"><h2>Past games</h2></div>
+        <div class="panel past">
+          <div class="prow-head" aria-hidden="true"><span>Game</span><span>Date</span><span>Biggest winner</span><span>Hands</span><span>Settle-up</span><span></span></div>
+          <button class="prow" data-open="past">
+            <div><div class="prow-name">Thursday PLO</div><div class="prow-sub">PLO · $1/$2 · 6 players</div></div>
+            <div class="prow-date">Dec 4</div>
+            <div class="prow-win"><span class="av xs" data-av="cowboy"></span>Marcus <b class="up num">+$310</b></div>
+            <div class="prow-hands num">112</div>
+            <div class="status-cell"><span class="status wait">3 of 4 paid</span></div>
+            <svg class="i"><use href="#i-right"/></svg>
+          </button>
+          <button class="prow" data-open="past">
+            <div><div class="prow-name">Bomb pot night</div><div class="prow-sub">PLO, double board · 7 players</div></div>
+            <div class="prow-date">Nov 30</div>
+            <div class="prow-win"><span class="av xs" data-av="cowboy"></span>Marcus <b class="up num">+$185</b></div>
+            <div class="prow-hands num">96</div>
+            <div class="status-cell"><span class="status wait">5 of 6 paid</span></div>
+            <svg class="i"><use href="#i-right"/></svg>
+          </button>
+          <button class="prow" data-open="past">
+            <div><div class="prow-name">Thursday PLO</div><div class="prow-sub">PLO · $1/$2 · 5 players</div></div>
+            <div class="prow-date">Nov 27</div>
+            <div class="prow-win"><span class="av xs" data-av="ghost"></span>Sam <b class="up num">+$240</b></div>
+            <div class="prow-hands num">88</div>
+            <div class="status-cell"><span class="status done"><svg class="i sm"><use href="#i-check"/></svg>Settled</span></div>
+            <svg class="i"><use href="#i-right"/></svg>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- your money -->
+    <aside class="stack-y">
+      <section class="money-sec">
+        <div class="sec-head"><h2>Your money</h2></div>
+        <div class="panel money">
+          <div class="nets">
+            <div><div class="lbl">All time</div><div class="net-big up num">+$610</div></div>
+            <div class="month"><div class="lbl">This month</div><div class="net-sm up num">+$65</div></div>
+          </div>
+
+          <div class="owe you-owe">
+            <div class="msg-row">
+              <span class="av md" data-av="cowboy"></span>
+              <div class="bubble">
+                <div class="owe-line">You owe Marcus <span class="amt down num">$40</span></div>
+                <div class="owe-sub">Bomb pot night · Nov 30 · <span style="white-space:nowrap">@marcus-bell</span></div>
+              </div>
+            </div>
+            <div class="owe-acts">
+              <button class="btn btn-blue">Pay on Venmo<svg class="i sm"><use href="#i-out"/></svg></button>
+              <button class="btn btn-quiet">I've paid</button>
+            </div>
+          </div>
+
+          <div class="owe owed">
+            <div class="msg-row">
+              <span class="av md" data-av="fox"></span>
+              <div class="bubble">
+                <div class="owe-line">Nate owes you <span class="amt up num">$65</span></div>
+                <div class="owe-sub">Thursday PLO · Dec 4 · 3 days unpaid</div>
+              </div>
+            </div>
+            <div class="owe-acts">
+              <button class="btn btn-quiet"><svg class="i sm"><use href="#i-bell"/></svg>Nudge</button>
+              <button class="btn btn-quiet"><svg class="i sm"><use href="#i-check"/></svg>Got it</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </div>
+</section>
+
+<!-- =========== THE GROUP =========== -->
+<section class="view" id="v-group" aria-label="The group">
+  <div class="sec-head">
+    <h1>The group<span class="count">9 players</span></h1>
+    <div class="ctrls">
+      <span class="seg-lbl">Sort by</span>
+      <div class="seg" role="group" aria-label="Sort by">
+        <button data-sort="net" aria-pressed="true">Net</button><button data-sort="games" aria-pressed="false">Games</button><button data-sort="name" aria-pressed="false">Name</button>
+      </div>
+      <div class="seg" role="group" aria-label="Period">
+        <button aria-pressed="true">All time</button><button aria-pressed="false" title="This month's numbers aren't in the sample data">This month</button>
+      </div>
+    </div>
+  </div>
+  <div class="players" id="players"></div>
+</section>
+
+<!-- =========== MY PROFILE =========== -->
+<section class="view" id="v-me" aria-label="My profile">
+  <div class="cols">
+    <div class="panel prof">
+      <div class="prof-id">
+        <span class="av xxl" id="me-av" data-av="shark"></span>
+        <div><h1>Hunter Hopkins</h1><p>hunter · @hunter-h</p></div>
+      </div>
+
+      <div class="field">
+        <span class="lab">Avatar</span>
+        <div class="pick" id="pick"></div>
+      </div>
+      <div class="two">
+        <div class="field"><label for="f-name">Real name</label><input class="input" id="f-name" value="Hunter Hopkins"></div>
+        <div class="field"><label for="f-venmo">Venmo handle</label><input class="input" id="f-venmo" value="@hunter-h"><span class="hint">Shown on settle-ups so people can pay you</span></div>
+      </div>
+      <div class="field" style="max-width:calc(50% - 8px);min-width:220px"><label for="f-user">Username</label><input class="input" id="f-user" value="hunter" disabled><span class="hint">What you sign in with. It can't be changed.</span></div>
+
+      <div class="prof-acts">
+        <button class="btn btn-blue">Save changes</button>
+        <button class="btn btn-quiet"><svg class="i sm"><use href="#i-lock"/></svg>Change password</button>
+        <button class="btn btn-ghost push"><svg class="i sm"><use href="#i-logout"/></svg>Sign out</button>
+      </div>
+    </div>
+
+    <aside class="stack-y" style="gap:var(--s4)">
+      <section class="panel side-card">
+        <h2>Invite key</h2>
+        <p class="sub">Only admins see this</p>
+        <div class="key"><code>river-rat-42</code><button class="btn btn-blue small" data-copy="homegame.example/join/river-rat-42"><svg class="i sm"><use href="#i-copy"/></svg><span>Copy invite link</span></button></div>
+        <div class="key-change">
+          <button class="btn btn-quiet small"><svg class="i sm"><use href="#i-refresh"/></svg>Change the key</button>
+          <p>Old invite links stop working. Nobody already in is affected.</p>
+        </div>
+      </section>
+      <section class="panel side-card">
+        <h2>Your numbers</h2>
+        <p class="sub">All time, the same as your card in The group</p>
+        <div class="mynums num">
+          <div class="wide"><b class="up">+$610</b><span>net</span></div>
+          <div><b>34</b><span>games</span></div>
+          <div><b>2,914</b><span>hands</span></div>
+          <div><b>33%</b><span>VPIP</span></div>
+          <div><b>21%</b><span>preflop raise</span></div>
+          <div><b>2.4</b><span>aggression</span></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+</section>
+</main>
+
+<footer>Running <a href="#"><code>a1b2c3d</code></a> · deployed by GitHub Actions, Dec 6 · <a href="#">the code</a></footer>
+
+<!-- phone tab bar -->
+<nav class="botnav" aria-label="Sections">
+  <button data-go="games"><span class="pill"><svg class="i"><use href="#i-cards"/></svg></span>Games</button>
+  <button data-go="group"><span class="pill"><svg class="i"><use href="#i-users"/></svg></span>The group</button>
+  <button data-go="me"><span class="pill"><svg class="i"><use href="#i-user"/></svg></span>My profile</button>
+</nav>
+
+<!-- =========== PAST GAME, over the page =========== -->
+<div class="scrim" id="scrim">
+  <div class="sheet" id="sheet" data-hand="107" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet-head">
+      <div class="grow">
+        <h2 id="sheet-title">Thursday PLO</h2>
+        <p class="num">Dec 4 · PLO $1/$2 · 112 hands · 3h 40m · hosted by you</p>
+      </div>
+      <button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <div class="hands" id="hands" aria-label="Hands">
+        <button class="hbtn" data-hand="results"><span class="res-ico"><svg class="i sm"><use href="#i-chart"/></svg></span><span><span class="hn">Results and stats</span></span></button>
+        <div class="hands-lbl">Hands</div>
+        <button class="hbtn" data-hand="112" data-w="Marcus +$96"><span class="av sm" data-av="cowboy"></span><span><span class="hn">Hand 112</span><br><span class="hw">Marcus +$96</span></span></button>
+        <button class="hbtn" data-hand="111" data-w="Sam +$14"><span class="av sm" data-av="ghost"></span><span><span class="hn">Hand 111</span><br><span class="hw">Sam +$14</span></span></button>
+        <button class="hbtn" data-hand="110" data-w="Bomb pot, split"><span class="split-ico" aria-hidden="true"><svg class="i sm"><use href="#i-split"/></svg></span><span><span class="hn">Hand 110</span><br><span class="hw">Bomb pot, split</span></span></button>
+        <button class="hbtn" data-hand="109" data-w="You +$40"><span class="av sm" data-av="shark"></span><span><span class="hn">Hand 109</span><br><span class="hw">You +$40</span></span></button>
+        <button class="hbtn" data-hand="108" data-w="Dev +$6"><span class="av sm" data-av="fish"></span><span><span class="hn">Hand 108</span><br><span class="hw">Dev +$6</span></span></button>
+        <button class="hbtn" data-hand="107" data-w="Marcus +$252"><span class="av sm" data-av="cowboy"></span><span><span class="hn">Hand 107</span><br><span class="hw">Marcus +$252</span></span></button>
+        <button class="hbtn more" data-hand="106">Hands 106 to 1</button>
+      </div>
+
+      <div class="pane" id="pane">
+        <!-- results and stats -->
+        <div class="p-results">
+          <div class="answer">
+            <span class="av" data-av="cowboy"></span>
+            <div><h3>Marcus won the night, <span class="up num">+$310</span></h3><p class="num">You finished +$65 · 6 players · 112 hands</p></div>
+          </div>
+          <table class="rtable">
+            <thead><tr><th>Player</th><th>Net</th><th>In</th><th>Out</th><th>VPIP</th><th>PFR</th><th>Aggression</th><th>Total bet</th></tr></thead>
+            <tbody>
+              <tr><td><span class="who"><span class="av sm" data-av="cowboy"></span>Marcus</span></td><td class="net up">+$310</td><td class="st"><span><em>In</em> $200</span><span><em>Out</em> $510</span><span><em>VPIP</em> 31%</span><span><em>PFR</em> 19%</span><span><em>Aggression</em> 2.8</span><span><em>Total bet</em> $1,840</span></td></tr>
+              <tr class="me-row"><td><span class="who"><span class="av sm" data-av="shark"></span>You</span></td><td class="net up">+$65</td><td class="st"><span><em>In</em> $200</span><span><em>Out</em> $265</span><span><em>VPIP</em> 35%</span><span><em>PFR</em> 22%</span><span><em>Aggression</em> 2.2</span><span><em>Total bet</em> $1,310</span></td></tr>
+              <tr><td><span class="who"><span class="av sm" data-av="ghost"></span>Sam</span></td><td class="net up">+$30</td><td class="st"><span><em>In</em> $200</span><span><em>Out</em> $230</span><span><em>VPIP</em> 44%</span><span><em>PFR</em> 11%</span><span><em>Aggression</em> 1.1</span><span><em>Total bet</em> $990</span></td></tr>
+              <tr><td><span class="who"><span class="av sm" data-av="robot"></span>Tyler</span></td><td class="net down">−$30</td><td class="st"><span><em>In</em> $200</span><span><em>Out</em> $170</span><span><em>VPIP</em> 24%</span><span><em>PFR</em> 16%</span><span><em>Aggression</em> 1.9</span><span><em>Total bet</em> $720</span></td></tr>
+              <tr><td><span class="who"><span class="av sm" data-av="fox"></span>Nate</span></td><td class="net down">−$110</td><td class="st"><span><em>In</em> $200</span><span><em>Out</em> $90</span><span><em>VPIP</em> 38%</span><span><em>PFR</em> 14%</span><span><em>Aggression</em> 1.5</span><span><em>Total bet</em> $860</span></td></tr>
+              <tr><td><span class="who"><span class="av sm" data-av="fish"></span>Dev</span></td><td class="net down">−$265</td><td class="st"><span><em>In</em> $400</span><span><em>Out</em> $135</span><span><em>VPIP</em> 61%</span><span><em>PFR</em> 8%</span><span><em>Aggression</em> 0.9</span><span><em>Total bet</em> $2,050</span></td></tr>
+            </tbody>
+          </table>
+          <p class="defs">All worked out from the hand log. <b>VPIP</b> how often they put money in preflop by choice. <b>PFR</b> how often they raised preflop. <b>Aggression</b> bets and raises per call. <b>Total bet</b> everything they put in the middle.</p>
+
+          <h4 class="h3">Settle-up</h4>
+          <div class="settle num">
+            <div class="srow"><span class="av sm" data-av="fish"></span><svg class="i sm arrow"><use href="#i-arrow"/></svg><span class="av sm" data-av="cowboy"></span><span class="txt">Dev pays Marcus <b>$265</b></span><span class="status done"><svg class="i sm"><use href="#i-check"/></svg>Paid</span></div>
+            <div class="srow"><span class="av sm" data-av="fox"></span><svg class="i sm arrow"><use href="#i-arrow"/></svg><span class="av sm" data-av="cowboy"></span><span class="txt">Nate pays Marcus <b>$45</b></span><span class="status done"><svg class="i sm"><use href="#i-check"/></svg>Paid</span></div>
+            <div class="srow mine-pay"><span class="av sm" data-av="fox"></span><svg class="i sm arrow"><use href="#i-arrow"/></svg><span class="av sm" data-av="shark"></span><span class="txt">Nate pays you <b>$65</b></span><span class="status wait">Not marked paid</span><span class="srow-acts"><button class="btn btn-quiet small"><svg class="i sm"><use href="#i-bell"/></svg>Nudge</button><button class="btn btn-quiet small"><svg class="i sm"><use href="#i-check"/></svg>Got it</button></span></div>
+            <div class="srow"><span class="av sm" data-av="robot"></span><svg class="i sm arrow"><use href="#i-arrow"/></svg><span class="av sm" data-av="ghost"></span><span class="txt">Tyler pays Sam <b>$30</b></span><span class="status done"><svg class="i sm"><use href="#i-check"/></svg>Paid</span></div>
+          </div>
+        </div>
+
+        <!-- hand 107 -->
+        <div class="p-hand" id="hand107" data-step="4">
+          <div class="hand-head">
+            <div class="grow"><h3>Hand 107</h3><p class="num">PLO · Marcus +$252</p></div>
+            <button class="btn btn-soft"><svg class="i sm"><use href="#i-chat"/></svg>Share in chat</button>
+          </div>
+          <div class="hand-sticky">
+          <div class="board-row">
+            <div class="cards" id="board">
+              <span class="pc lg" data-c="KS" data-from="1"></span><span class="pc lg" data-c="9H" data-from="1"></span><span class="pc lg" data-c="4S" data-from="1"></span><span class="pc lg" data-c="2D" data-from="2"></span><span class="pc lg" data-c="JS" data-from="3"></span>
+            </div>
+            <div class="pot"><span>Pot</span><b class="num">$474</b></div>
+          </div>
+          <div class="streets">
+            <button class="step" data-stepby="-1" aria-label="Previous street"><svg class="i"><use href="#i-left"/></svg></button>
+            <div class="seg" role="group" aria-label="Street">
+              <button data-to="0">Preflop</button><button data-to="1">Flop</button><button data-to="2">Turn</button><button data-to="3">River</button><button data-to="4">Showdown</button>
+            </div>
+            <button class="step" data-stepby="1" aria-label="Next street"><svg class="i"><use href="#i-right"/></svg></button>
+          </div>
+          </div>
+
+          <div class="thread num">
+            <div class="divider" data-st="0">Preflop</div>
+            <p class="sys" data-st="0">You're on the button · Sam posts $1 · Tyler posts $2</p>
+            <div class="m mine" data-st="0"><div class="body"><span class="from">Your cards</span><div class="bub cardsmsg"><span class="cards"><span class="pc" data-c="AH"></span><span class="pc" data-c="KH"></span><span class="pc" data-c="JD"></span><span class="pc" data-c="10C"></span></span></div></div><span class="av sm" data-av="shark"></span></div>
+            <div class="m" data-st="0"><span class="av sm" data-av="cowboy"></span><div class="body"><span class="from">Marcus</span><div class="bub">Raises to <b>$7</b></div></div></div>
+            <div class="m" data-st="0"><span class="av sm" data-av="fish"></span><div class="body"><span class="from">Dev</span><div class="bub">Calls <b>$7</b></div></div></div>
+            <div class="m mine" data-st="0"><div class="body"><div class="bub">Call <b>$7</b></div></div><span class="av sm" data-av="shark"></span></div>
+            <p class="sys" data-st="0">Sam and Tyler fold</p>
+
+            <div class="divider" data-st="1">Flop <span class="cards"><span class="pc" data-c="KS"></span><span class="pc" data-c="9H"></span><span class="pc" data-c="4S"></span></span></div>
+            <div class="m" data-st="1"><span class="av sm" data-av="cowboy"></span><div class="body"><span class="from">Marcus</span><div class="bub">Bets <b>$20</b></div></div></div>
+            <div class="m" data-st="1"><span class="av sm" data-av="fish"></span><div class="body"><span class="from">Dev</span><div class="bub">Calls <b>$20</b></div></div></div>
+            <div class="m mine" data-st="1"><div class="body"><div class="bub">Call <b>$20</b></div></div><span class="av sm" data-av="shark"></span></div>
+
+            <div class="divider" data-st="2">Turn <span class="cards"><span class="pc" data-c="2D"></span></span></div>
+            <div class="m" data-st="2"><span class="av sm" data-av="cowboy"></span><div class="body"><span class="from">Marcus</span><div class="bub">Bets <b>$45</b></div></div></div>
+            <div class="m" data-st="2"><span class="av sm" data-av="fish"></span><div class="body"><span class="from">Dev</span><div class="bub">Calls <b>$45</b></div></div></div>
+            <div class="m mine fold" data-st="2"><div class="body"><div class="bub">Fold</div></div><span class="av sm" data-av="shark"></span></div>
+
+            <div class="divider" data-st="3">River <span class="cards"><span class="pc" data-c="JS"></span></span></div>
+            <div class="m" data-st="3"><span class="av sm" data-av="cowboy"></span><div class="body"><span class="from">Marcus</span><div class="bub">Bets <b>$150</b></div></div></div>
+            <div class="m" data-st="3"><span class="av sm" data-av="fish"></span><div class="body"><span class="from">Dev</span><div class="bub">Calls <b>$150</b></div></div></div>
+
+            <div class="divider" data-st="4">Showdown</div>
+            <div class="m" data-st="4"><span class="av sm" data-av="cowboy"></span><div class="body"><span class="from">Marcus shows a flush</span><div class="bub cardsmsg"><span class="cards"><span class="pc" data-c="AS"></span><span class="pc" data-c="QS"></span><span class="pc" data-c="8C"></span><span class="pc" data-c="5D"></span></span></div></div></div>
+            <div class="m fold" data-st="4"><span class="av sm" data-av="fish"></span><div class="body"><span class="from">Dev mucks, never shown</span><div class="bub cardsmsg"><span class="cards"><span class="pc back"></span><span class="pc back"></span><span class="pc back"></span><span class="pc back"></span></span></div></div></div>
+            <div class="win" data-st="4"><span class="av sm" data-av="cowboy"></span>Marcus wins $474</div>
+          </div>
+        </div>
+
+        <!-- any other hand in this prototype -->
+        <div class="p-other">
+          <div class="hand-head"><div class="grow"><h3 id="other-title">Hand 112</h3><p id="other-sub">Marcus +$96</p></div></div>
+          <div class="bubble">Sample: only hand 107's log is written out in this prototype. Every hand opens the same way, street by street.</div>
+          <p style="margin-top:var(--s4)"><button class="btn btn-soft" data-hand="107">Open hand 107</button></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<details class="proto" id="proto" open>
+  <summary>Prototype</summary>
+  <div class="list">
+    <button data-s="games">Games</button><button data-s="nogame">No live game</button><button data-s="past">Past game</button><button data-s="pasthand">Hand 107</button><button data-s="group">The group</button><button data-s="me">My profile (admin)</button>
+  </div>
+</details>
+
+<script>
+const root = document.documentElement;
+const sheet = document.getElementById('sheet');
+const hand = document.getElementById('hand107');
+
+/* avatars: fill every [data-av] with its drawn symbol */
+const AV_NAMES = {shark:'Shark',fish:'Fish',cowboy:'Cowboy',robot:'Robot',ghost:'Ghost',fox:'Fox',tophat:'Top hat',octopus:'Octopus',alien:'Alien'};
+function paintAvatars(scope = document){
+  scope.querySelectorAll('[data-av]').forEach(el => {
+    el.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#av-${el.dataset.av}"/></svg>`;
+  });
+}
+
+/* playing cards: data-c="10C" -> rank + suit */
+const SUITS = {S:'♠︎',H:'♥︎',D:'♦︎',C:'♣︎'};
+const SUIT_NAMES = {S:'spades',H:'hearts',D:'diamonds',C:'clubs'};
+document.querySelectorAll('.pc[data-c]').forEach(el => {
+  const c = el.dataset.c, r = c.slice(0,-1), s = c.slice(-1);
+  if (s === 'H' || s === 'D') el.classList.add('red');
+  el.innerHTML = `<span class="r">${r}</span><span class="s">${SUITS[s]}</span>`;
+  el.setAttribute('aria-label', `${r} of ${SUIT_NAMES[s]}`);
+});
+
+/* the group */
+const players = [
+  {n:'Marcus Bell',u:'marcus',v:'@marcus-bell',a:'cowboy',net:1240,g:31,vpip:29,pfr:18},
+  {n:'Hunter Hopkins',u:'hunter',v:'@hunter-h',a:'shark',net:610,g:34,vpip:33,pfr:21,me:true},
+  {n:'Sam Reyes',u:'sam',v:'@samreyes',a:'ghost',net:95,g:22,vpip:41,pfr:12},
+  {n:'Chris Lane',u:'chris',v:'@chrislane',a:'tophat',net:40,g:12,vpip:30,pfr:17},
+  {n:'Nate Park',u:'nate',v:'@nate-park',a:'fox',net:-60,g:9,vpip:38,pfr:14},
+  {n:'Jordan Ames',u:'jordan',v:'@james22',a:'octopus',net:-75,g:3,vpip:45,pfr:10},
+  {n:'Tyler Kim',u:'tyler',v:'@tkim',a:'robot',net:-380,g:29,vpip:25,pfr:15},
+  {n:'Alex Cho',u:'alex',v:'@alexcho',a:'alien',net:-405,g:18,vpip:36,pfr:20},
+  {n:'Dev Shah',u:'dev',v:'@dev-s',a:'fish',net:-1565,g:30,vpip:58,pfr:9},
+];
+const byNet = [...players].sort((a,b) => b.net - a.net);
+players.forEach(p => p.rank = byNet.indexOf(p) + 1);
+const money = n => (n >= 0 ? '+' : '−') + '$' + Math.abs(n).toLocaleString('en-US');
+function renderPlayers(key){
+  const list = [...players].sort(
+    key === 'games' ? (a,b) => b.g - a.g :
+    key === 'name'  ? (a,b) => a.n.localeCompare(b.n) :
+                      (a,b) => b.net - a.net);
+  document.getElementById('players').innerHTML = list.map(p => `
+    <article class="panel pcard${p.me ? ' me' : ''}">
+      <div class="pc-top">
+        <span class="av lg" data-av="${p.a}"></span>
+        <div class="grow"><div class="pc-name">${p.n}${p.me ? '<small>you</small>' : ''}</div><div class="pc-handle">${p.u} · ${p.v}</div></div>
+        <span class="rank${p.rank === 1 ? ' first' : ''}">#${p.rank}</span>
+      </div>
+      <div class="pc-nums num">
+        <div><b class="net ${p.net >= 0 ? 'up' : 'down'}">${money(p.net)}</b><span>net</span></div>
+        <div><b>${p.g}</b><span>games</span></div>
+        <div><b>${p.vpip}%</b><span>VPIP</span></div>
+        <div><b>${p.pfr}%</b><span>PFR</span></div>
+      </div>
+      ${p.me ? '' : `<button class="reset" data-reset title="Admins only"><svg class="i sm"><use href="#i-key"/></svg><span>Make a password reset link</span></button>`}
+    </article>`).join('');
+  paintAvatars(document.getElementById('players'));
+  document.querySelectorAll('[data-reset]').forEach(b => b.addEventListener('click', () => {
+    const t = b.querySelector('span'); t.textContent = 'Reset link copied';
+    setTimeout(() => t.textContent = 'Make a password reset link', 1600);
+  }));
+}
+document.querySelectorAll('[data-sort]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-sort]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  renderPlayers(b.dataset.sort);
+}));
+renderPlayers('net');
+
+/* avatar picker */
+const pick = document.getElementById('pick');
+pick.innerHTML = Object.entries(AV_NAMES).map(([k,l]) =>
+  `<button data-pick="${k}" aria-pressed="${k === 'shark'}"><span class="av" data-av="${k}"></span>${l}</button>`).join('');
+pick.addEventListener('click', e => {
+  const b = e.target.closest('[data-pick]'); if (!b) return;
+  pick.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const me = document.getElementById('me-av'); me.dataset.av = b.dataset.pick; paintAvatars(me.parentElement);
+});
+
+paintAvatars();
+
+/* hand stepping: 0 preflop … 4 showdown */
+function setStep(n){
+  n = Math.max(0, Math.min(4, n));
+  hand.dataset.step = n;
+  hand.querySelectorAll('[data-st]').forEach(el => el.hidden = +el.dataset.st > n);
+  document.querySelectorAll('#board .pc').forEach(el => el.classList.toggle('slot', +el.dataset.from > n));
+  document.querySelectorAll('#board .pc').forEach(el => { el.style.color = +el.dataset.from > n ? 'transparent' : ''; });
+  hand.querySelectorAll('[data-to]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.to === n));
+  hand.querySelector('[data-stepby="-1"]').disabled = n === 0;
+  hand.querySelector('[data-stepby="1"]').disabled = n === 4;
+}
+hand.querySelectorAll('[data-to]').forEach(b => b.addEventListener('click', () => setStep(+b.dataset.to)));
+hand.querySelectorAll('[data-stepby]').forEach(b => b.addEventListener('click', () => setStep(+hand.dataset.step + +b.dataset.stepby)));
+setStep(4);
+
+/* states */
+const TAB = {games:'games',nogame:'games',past:'games',pasthand:'games',group:'group',me:'me'};
+let base = 'games';
+function openHand(h){
+  if (h === 'results') { root.dataset.state = 'past'; return; }
+  sheet.dataset.hand = h;
+  if (h !== '107') {
+    const b = document.querySelector(`.hbtn[data-hand="${h}"]`);
+    document.getElementById('other-title').textContent = h === '106' ? 'Hands 106 to 1' : `Hand ${h}`;
+    document.getElementById('other-sub').textContent = b && b.dataset.w ? b.dataset.w : 'PLO';
+  } else setStep(4);
+  root.dataset.state = 'pasthand';
+  apply();
+}
+function apply(){
+  const s = root.dataset.state;
+  if (s === 'games' || s === 'nogame') base = s;
+  if (s === 'pasthand' && !sheet.dataset.hand) sheet.dataset.hand = '107';
+  document.querySelectorAll('.proto [data-s]').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s));
+  document.querySelectorAll('.tabs [data-go], .botnav [data-go]').forEach(b => b.setAttribute('aria-current', b.dataset.go === TAB[s]));
+  const cur = s === 'past' ? 'results' : s === 'pasthand' ? sheet.dataset.hand : null;
+  document.querySelectorAll('.hbtn').forEach(b => b.setAttribute('aria-current', b.dataset.hand === cur));
+  if (cur) { const b = document.querySelector(`.hbtn[data-hand="${cur}"]`); b && b.scrollIntoView({block:'nearest', inline:'nearest'}); }
+}
+new MutationObserver(apply).observe(root, {attributes:true, attributeFilter:['data-state']});
+
+document.querySelectorAll('.proto [data-s]').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.s === 'pasthand') sheet.dataset.hand = '107';
+  root.dataset.state = b.dataset.s;
+}));
+document.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click', e => {
+  e.preventDefault();
+  root.dataset.state = el.dataset.go === 'games' ? base : el.dataset.go;
+  window.scrollTo(0, 0);
+}));
+document.querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', () => root.dataset.state = 'past'));
+document.querySelectorAll('[data-hand]').forEach(el => { if (el !== sheet) el.addEventListener('click', () => openHand(el.dataset.hand)); });
+document.querySelector('[data-close]').addEventListener('click', () => root.dataset.state = base);
+document.getElementById('scrim').addEventListener('click', e => { if (e.target.id === 'scrim') root.dataset.state = base; });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && (root.dataset.state === 'past' || root.dataset.state === 'pasthand')) root.dataset.state = base;
+});
+
+/* copy buttons */
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
+  navigator.clipboard && navigator.clipboard.writeText('https://' + b.dataset.copy).catch(() => {});
+  const span = b.querySelector('span'); const was = span.textContent;
+  span.textContent = 'Copied'; setTimeout(() => span.textContent = was, 1400);
+}));
+
+/* prototype switcher folds away on phones */
+if (window.matchMedia('(max-width:760px)').matches) document.getElementById('proto').open = false;
+
+apply();
+</script>
+</body>
+</html>

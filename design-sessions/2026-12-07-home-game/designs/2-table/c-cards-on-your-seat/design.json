@@ -1,0 +1,13 @@
+{
+ "direction": "Cards on your seat, four quick sizes from your settings, side-game strip, game info and reactions",
+ "designer": "Claude",
+ "model": "claude-opus-5-5",
+ "fidelity": "wireframe",
+ "from": [
+  "2A",
+  "2B"
+ ],
+ "minutes": 15,
+ "status": "liked",
+ "note": "Its seat with your cards on it carried into 2F"
+}

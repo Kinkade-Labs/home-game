@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en" data-state="owe">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Game · Home (wireframe, two columns)</title>
+<style>
+:root{--ink:#222;--mid:#666;--soft:#999;--line:#ccc;--fill:#eee;--bg:#fafafa;--card:#fff;--r:6px;--gap:16px;font-family:system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:15px}
+header{display:flex;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+header .logo{font-weight:700}
+header .spacer{flex:1}
+.av{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--fill);border:1px solid var(--line);font-size:11px;color:var(--mid);flex:none}
+.av.lg{width:40px;height:40px;font-size:13px}
+main{max-width:1200px;margin:0 auto;padding:24px 16px 64px;display:grid;grid-template-columns:1fr 340px;gap:28px;align-items:start}.col{display:grid;gap:28px}@media(max-width:900px){main{grid-template-columns:1fr}.rail{order:-1}}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mid);margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.grow{flex:1;min-width:180px}
+.muted{color:var(--mid)}.small{font-size:13px}
+button,.btn{font:inherit;font-size:14px;padding:8px 14px;border:1px solid var(--ink);background:var(--card);border-radius:var(--r);cursor:pointer;color:var(--ink);text-decoration:none}
+button.primary{background:var(--ink);color:#fff}
+.stack{display:flex}.stack .av{margin-left:-6px}.stack .av:first-child{margin-left:0}
+.list{display:grid;gap:8px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--fill);font-size:14px}
+th{font-size:12px;color:var(--mid);font-weight:500}
+.pos{font-variant-numeric:tabular-nums}
+.note{font-size:12px;color:#8a6d00;background:#fff8d6;border:1px dashed #e0c44c;padding:6px 8px;border-radius:4px;margin-top:6px}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--mid)}
+footer{max-width:1200px;margin:0 auto;padding:0 16px 40px;font-size:12px;color:var(--soft)}
+footer a{color:var(--soft)}
+/* states */
+[data-show]{display:none}
+html[data-state="owe"] [data-show~="owe"],html[data-state="clear"] [data-show~="clear"],html[data-state="owed"] [data-show~="owed"],html[data-state="first"] [data-show~="first"],html:not([data-state="first"]) [data-show~="any"]{display:revert}
+html[data-state="first"] [data-hide~="first"]{display:none}
+.proto{position:fixed;right:12px;bottom:12px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:8px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.proto b{display:block;margin-bottom:4px;color:var(--mid)}
+.proto button{font-size:12px;padding:3px 8px;margin:2px}
+.proto button[aria-pressed=true]{background:var(--ink);color:#fff}
+dialog{border:1px solid var(--ink);border-radius:var(--r);max-width:420px;width:calc(100% - 32px)}
+dialog label{display:block;font-size:13px;color:var(--mid);margin:10px 0 4px}
+dialog .field{border:1px solid var(--line);border-radius:4px;padding:8px;background:var(--bg)}
+@media(max-width:600px){header{padding:12px 16px}th:nth-child(4),td:nth-child(4){display:none}}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">Home Game</span>
+  <span class="spacer"></span>
+  <button class="primary" onclick="document.getElementById('start').showModal()">Start a game</button>
+  <a class="av" href="#" title="Your profile">HH</a>
+</header>
+<main>
+  <div class="col">
+  <!-- First visit -->
+  <section data-show="first">
+    <div class="card">
+      <p style="margin-top:0"><b>Welcome, Hunter.</b> Nobody's played yet.</p>
+      <p class="muted">Start a game and send its link to the group. Anyone with the invite key can sign up and sit down.</p>
+      <button class="primary" onclick="document.getElementById('start').showModal()">Start the first game</button>
+    </div>
+  </section>
+
+  <!-- Live games -->
+  <section data-hide="first">
+    <h2>Live now</h2>
+    <div class="list">
+      <div class="card">
+        <div class="row">
+          <div class="grow"><b>Sunday PLO</b> <span class="tag">PLO · bomb pots on</span><div class="small muted">$1/$2 · buy-in $200 · hand 84 · hosted by Hunter</div></div>
+          <div class="stack"><span class="av">HH</span><span class="av">MB</span><span class="av">DS</span><span class="av">TK</span><span class="av">SR</span></div>
+          <span class="small muted">5 of 9 seats</span>
+          <a class="btn primary" style="background:var(--ink);color:#fff" href="../../2-table/a-table-wireframe/index.html">Sit down</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row">
+          <div class="grow"><b>Late one</b> <span class="tag">Dealer's choice</span><div class="small muted">$0.50/$1 · buy-in $100 · hand 12 · hosted by Chris</div></div>
+          <div class="stack"><span class="av">CL</span><span class="av">NP</span><span class="av">JA</span></div>
+          <span class="small muted">3 of 6 seats</span>
+          <button>Watch</button>
+        </div>
+      </div>
+    </div>
+    <div class="note">Sit down shows when there's a free seat; Watch when it's full. Watching shows the board and the chat, never anyone's cards.</div>
+  </section>
+
+  <!-- Past games -->
+  <section data-hide="first">
+    <h2>Past games</h2>
+    <table>
+      <thead><tr><th>Game</th><th>Date</th><th>Biggest winner</th><th>Players</th><th>Settle-up</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>Thursday PLO</b><div class="small muted">PLO · $1/$2</div></td><td>Dec 4</td><td>Marcus +$310</td><td>6</td><td>2 of 3 paid</td><td><a href="#">Replay</a></td></tr>
+        <tr><td><b>Bomb pot night</b><div class="small muted">PLO, double board · $1/$2</div></td><td>Nov 30</td><td>Hunter +$185</td><td>7</td><td>Settled</td><td><a href="#">Replay</a></td></tr>
+        <tr><td><b>Thursday PLO</b><div class="small muted">PLO · $1/$2</div></td><td>Nov 27</td><td>Sam +$240</td><td>5</td><td>Settled</td><td><a href="#">Replay</a></td></tr>
+      </tbody>
+    </table>
+    <div class="note">A row opens the game's settle-up (who paid whom). Replay steps through its hands, public cards only.</div>
+  </section>
+  </div>
+
+  <aside class="rail col">
+    <section>
+      <h2>Your money</h2>
+      <div class="card">
+        <div class="row"><div class="grow"><div class="small muted">All time</div><b style="font-size:22px">+$610</b></div><div class="small muted" style="text-align:right">This month<br><b>−$40</b></div></div>
+        <hr style="border:0;border-top:1px solid var(--fill);margin:12px 0">
+        <div data-show="owe"><div class="row"><span class="av">MB</span><div class="grow"><b>You owe Marcus $40</b><div class="small muted">Thursday PLO · Dec 4</div></div></div><p style="margin:10px 0 0"><button class="primary">Pay on Venmo</button> <button>I've paid</button></p></div>
+        <div data-show="owed"><div class="row"><span class="av">DS</span><div class="grow"><b>Dev owes you $65</b><div class="small muted">Thursday PLO · 3 days unpaid</div></div></div><p style="margin:10px 0 0"><button>Nudge</button> <button>Got it</button></p></div>
+        <div data-show="clear first" class="small muted">You're all square. Nothing owed either way.</div>
+      </div>
+      <div class="note">Always here, so "do I owe anyone?" has one place to look.</div>
+    </section>
+    <section data-hide="first">
+      <h2>Leaderboard</h2>
+      <div class="card list small">
+        <div class="row"><span>1</span><span class="av">MB</span><span class="grow">Marcus</span><b>+$1,240</b></div>
+        <div class="row"><span>2</span><span class="av">HH</span><span class="grow">Hunter</span><b>+$610</b></div>
+        <div class="row"><span>3</span><span class="av">SR</span><span class="grow">Sam</span><b>+$95</b></div>
+        <div class="row"><span>4</span><span class="av">TK</span><span class="grow">Tyler</span><b>−$380</b></div>
+        <div class="row"><span>5</span><span class="av">DS</span><span class="grow">Dev</span><b>−$1,565</b></div>
+        <a href="#" class="small">Everyone, with Venmo handles →</a>
+      </div>
+      <div class="note">"Everyone" opens the group: every player, avatar, name, Venmo, stats.</div>
+    </section>
+  </aside>
+</main>
+<footer>Running <a href="#">a1b2c3d</a> · <a href="#">deployed by GitHub Actions, Dec 6</a> · <a href="#">the code</a></footer>
+
+<dialog id="start">
+  <h3 style="margin-top:0">Start a game</h3>
+  <p class="small muted">Wireframed in its own design (3). The fields it needs:</p>
+  <label>Name</label><div class="field">Sunday PLO</div>
+  <label>Game</label><div class="field">PLO ▾ &nbsp; · Dealer's choice ☐ · Bomb pots ☐</div>
+  <label>Blinds · buy-in</label><div class="field">$1 / $2 · $200</div>
+  <p><button class="primary" onclick="this.closest('dialog').close()">Start and copy link</button> <button onclick="this.closest('dialog').close()">Cancel</button></p>
+</dialog>
+
+<div class="proto"><b>Prototype</b>
+  <button data-s="owe">You owe</button><button data-s="owed">You're owed</button><button data-s="clear">All square</button><button data-s="first">First visit</button>
+</div>
+<script>
+const btns=document.querySelectorAll('.proto [data-s]');
+function set(s){document.documentElement.dataset.state=s;btns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s))}
+btns.forEach(b=>b.onclick=()=>set(b.dataset.s));set(document.documentElement.dataset.state);
+</script>
+</body>
+</html>

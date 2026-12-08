@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en" data-state="games">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Game · Home (wireframe, tabs, game first)</title>
+<style>
+:root{--ink:#222;--mid:#666;--soft:#999;--line:#ccc;--fill:#eee;--bg:#fafafa;--card:#fff;--r:6px;font-family:system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:15px}
+header{display:flex;align-items:center;gap:20px;padding:0 24px;border-bottom:1px solid var(--line);background:var(--card);flex-wrap:wrap}
+.logo{font-weight:700;padding:14px 0}
+nav{display:flex;gap:4px}
+nav button{border:0;border-radius:0;border-bottom:2px solid transparent;padding:16px 10px;background:none}
+nav button[aria-current=true]{border-bottom-color:var(--ink);font-weight:600}
+.spacer{flex:1}
+button,.btn{font:inherit;font-size:14px;padding:8px 14px;border:1px solid var(--ink);background:var(--card);border-radius:var(--r);cursor:pointer;color:var(--ink);text-decoration:none;display:inline-block}
+.primary{background:var(--ink)!important;color:#fff!important}
+.big{font-size:16px;padding:12px 20px}
+.av{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--fill);border:1px solid var(--line);font-size:14px;flex:none}
+.av.lg{width:44px;height:44px;font-size:20px}.av.xl{width:72px;height:72px;font-size:34px}
+main{max-width:1200px;margin:0 auto;padding:24px 16px 64px}
+.cols{display:grid;grid-template-columns:1fr 340px;gap:28px;align-items:start}
+.col{display:grid;gap:28px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mid);margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.grow{flex:1;min-width:160px}
+.muted{color:var(--mid)}.small{font-size:13px}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--mid)}
+.stack{display:flex}.stack .av{margin-left:-6px}.stack .av:first-child{margin-left:0}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--fill);font-size:14px}
+th{font-size:12px;color:var(--mid);font-weight:500}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--bg)}
+.note{font-size:12px;color:#8a6d00;background:#fff8d6;border:1px dashed #e0c44c;padding:6px 8px;border-radius:4px;margin-top:6px}
+.hero{border:2px solid var(--ink);padding:20px}
+.hero h3{font-size:24px;margin:0}
+.seats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.seat{display:grid;justify-items:center;gap:2px;font-size:12px;width:64px}
+.seat.open .av{border-style:dashed;background:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.field{display:grid;gap:4px;margin-bottom:14px}
+.field label{font-size:13px;color:var(--mid)}
+.input{border:1px solid var(--line);border-radius:4px;padding:9px;background:#fff}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.pick button{display:grid;justify-items:center;gap:4px;padding:10px 4px;font-size:12px;border-color:var(--line)}
+.pick button[aria-pressed=true]{border:2px solid var(--ink)}
+.pick .av{width:40px;height:40px;font-size:22px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;background:#fff}.stat b{display:block;font-size:18px}.stat span{font-size:12px;color:var(--mid)}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;place-items:center;padding:24px;z-index:5}
+.sheet{background:#fff;border:1px solid var(--ink);border-radius:var(--r);width:min(1100px,100%);height:min(720px,100%);display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+.sheet header{border-bottom:1px solid var(--line);padding:12px 16px;gap:12px}
+.sheet .body{display:grid;grid-template-columns:220px 1fr;min-height:0}
+.hands{border-right:1px solid var(--line);overflow:auto}
+.hands button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--fill);border-radius:0;padding:9px 12px;font-size:13px}
+.hands button[aria-current=true]{background:var(--fill);font-weight:600}
+.pane{overflow:auto;padding:16px}
+.log{font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.7;border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;background:var(--bg)}
+.log .street{font-weight:700;margin-top:6px}
+.c{display:inline-grid;place-items:center;width:28px;height:38px;border:1px solid var(--ink);border-radius:3px;background:#fff;font-weight:600;font-size:12px;margin-right:3px}
+.c.hid{border-style:dashed;border-color:var(--line);color:var(--soft)}
+/* views */
+.view{display:none}
+html[data-state="games"] #games,html[data-state="nogame"] #games,html[data-state="past"] #games,html[data-state="group"] #group,html[data-state="me"] #me{display:block}
+html[data-state="past"] .modal,html[data-state="pasthand"] .modal{display:grid}
+html[data-state="pasthand"] #games{display:block}
+html[data-state="nogame"] .live,html:not([data-state="nogame"]) .nolive{display:none}
+html[data-state="past"] .handview,html[data-state="pasthand"] .results{display:none}
+.proto{position:fixed;right:12px;bottom:12px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:8px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);z-index:9;max-width:300px}
+.proto b{display:block;margin-bottom:4px;color:var(--mid)}
+.proto button{font-size:12px;padding:3px 8px;margin:2px}
+.proto button[aria-pressed=true]{background:var(--ink);color:#fff}
+@media(max-width:900px){.cols{grid-template-columns:1fr}.sheet .body{grid-template-columns:1fr}.hands{max-height:160px;border-right:0;border-bottom:1px solid var(--line)}.stats{grid-template-columns:repeat(2,1fr)}.hide-sm{display:none}header{padding:0 12px;gap:8px}}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">Home Game</span>
+  <nav>
+    <button data-go="games">Games</button>
+    <button data-go="group">The group</button>
+    <button data-go="me">My profile</button>
+  </nav>
+  <span class="spacer"></span>
+  <span class="av" title="You">🦈</span>
+</header>
+
+<main>
+<!-- ============ GAMES ============ -->
+<section class="view" id="games">
+  <div class="cols">
+    <div class="col">
+      <section>
+        <div class="row" style="margin-bottom:10px"><h2 class="grow" style="margin:0">Live now</h2><button class="primary big">+ Start a game</button></div>
+
+        <div class="card hero live">
+          <div class="row"><div class="grow"><h3>Sunday PLO</h3><div class="muted">PLO · bomb pots every 8 hands · $1/$2 · buy-in $200 · hand 84 · hosted by Hunter</div></div></div>
+          <div class="seats">
+            <span class="seat"><span class="av lg">🦈</span>Hunter<br>$262</span>
+            <span class="seat"><span class="av lg">🤠</span>Marcus<br>$412</span>
+            <span class="seat"><span class="av lg">🐟</span>Dev<br>$188</span>
+            <span class="seat"><span class="av lg">🤖</span>Tyler<br>$305</span>
+            <span class="seat"><span class="av lg">👻</span>Sam<br>$150</span>
+            <span class="seat open"><span class="av lg"></span>Open</span>
+            <span class="seat open"><span class="av lg"></span>Open</span>
+          </div>
+          <div class="row"><a class="btn primary big" href="../../2-table/a-table-wireframe/index.html">Sit down</a><button>Watch</button><span class="small muted">or copy the link: homegame.example/g/sunday-plo</span></div>
+        </div>
+        <div class="card row live" style="margin-top:10px">
+          <div class="grow"><b>Late one</b> <span class="tag">Dealer's choice</span><div class="small muted">$0.50/$1 · hand 12 · hosted by Chris · 3 of 6 seats</div></div>
+          <div class="stack"><span class="av">🎩</span><span class="av">🐙</span><span class="av">🦊</span></div>
+          <button>Sit down</button>
+        </div>
+        <div class="note live">The game with the most people seated leads, big. Any others sit under it, small.</div>
+
+        <div class="card hero nolive" style="text-align:center">
+          <h3>Nobody's playing</h3>
+          <p class="muted">Start a game and the group gets its link.</p>
+          <button class="primary big">+ Start a game</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Past games</h2>
+        <table>
+          <thead><tr><th>Game</th><th>Date</th><th class="hide-sm">Biggest winner</th><th class="n hide-sm">Hands</th><th>Settle-up</th></tr></thead>
+          <tbody>
+            <tr class="click" data-go="past"><td><b>Thursday PLO</b><div class="small muted">PLO · $1/$2 · 6 players</div></td><td>Dec 4</td><td class="hide-sm">Marcus +$310</td><td class="n hide-sm">112</td><td>2 of 3 paid</td></tr>
+            <tr class="click" data-go="past"><td><b>Bomb pot night</b><div class="small muted">PLO, double board · 7 players</div></td><td>Nov 30</td><td class="hide-sm">Hunter +$185</td><td class="n hide-sm">96</td><td>Settled</td></tr>
+            <tr class="click" data-go="past"><td><b>Thursday PLO</b><div class="small muted">PLO · $1/$2 · 5 players</div></td><td>Nov 27</td><td class="hide-sm">Sam +$240</td><td class="n hide-sm">88</td><td>Settled</td></tr>
+          </tbody>
+        </table>
+        <div class="note">A row opens the game over this page: its results and stats, and every hand down the side.</div>
+      </section>
+    </div>
+
+    <aside class="col">
+      <section>
+        <h2>Your money</h2>
+        <div class="card">
+          <div class="row"><div class="grow"><div class="small muted">All time</div><b style="font-size:22px">+$610</b></div><div class="small muted" style="text-align:right">This month<br><b>−$40</b></div></div>
+          <hr style="border:0;border-top:1px solid var(--fill);margin:12px 0">
+          <div class="row"><span class="av">🤠</span><div class="grow"><b>You owe Marcus $40</b><div class="small muted">Thursday PLO · Dec 4 · @marcus-bell</div></div></div>
+          <p style="margin:10px 0 0"><button class="primary">Pay on Venmo</button> <button>I've paid</button></p>
+          <hr style="border:0;border-top:1px solid var(--fill);margin:12px 0">
+          <div class="row"><span class="av">🐟</span><div class="grow"><b>Dev owes you $65</b><div class="small muted">Thursday PLO · 3 days unpaid</div></div></div>
+          <p style="margin:10px 0 0"><button>Nudge</button> <button>Got it</button></p>
+        </div>
+        <div class="note">When nothing's owed either way, this says "You're all square."</div>
+      </section>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ GROUP ============ -->
+<section class="view" id="group">
+  <div class="row" style="margin-bottom:12px"><h2 class="grow" style="margin:0">The group · 9 players</h2><span class="small muted">Sort by</span><button class="small primary">Net</button><button class="small">Games</button><button class="small">Name</button><button class="small">All time ▾</button></div>
+  <div class="grid">
+    <div class="card"><div class="row"><span class="av lg">🤠</span><div class="grow"><b>Marcus Bell</b><div class="small muted">marcus · @marcus-bell</div></div><b>#1</b></div><div class="stats" style="margin-top:10px"><div class="stat"><b>+$1,240</b><span>net</span></div><div class="stat"><b>31</b><span>games</span></div><div class="stat"><b>29%</b><span>VPIP</span></div><div class="stat"><b>18%</b><span>PFR</span></div></div></div>
+    <div class="card"><div class="row"><span class="av lg">🦈</span><div class="grow"><b>Hunter Hopkins</b><div class="small muted">hunter · @hunter-h</div></div><b>#2</b></div><div class="stats" style="margin-top:10px"><div class="stat"><b>+$610</b><span>net</span></div><div class="stat"><b>34</b><span>games</span></div><div class="stat"><b>33%</b><span>VPIP</span></div><div class="stat"><b>21%</b><span>PFR</span></div></div></div>
+    <div class="card"><div class="row"><span class="av lg">👻</span><div class="grow"><b>Sam Reyes</b><div class="small muted">sam · @samreyes</div></div><b>#3</b></div><div class="stats" style="margin-top:10px"><div class="stat"><b>+$95</b><span>net</span></div><div class="stat"><b>22</b><span>games</span></div><div class="stat"><b>41%</b><span>VPIP</span></div><div class="stat"><b>12%</b><span>PFR</span></div></div></div>
+    <div class="card"><div class="row"><span class="av lg">🤖</span><div class="grow"><b>Tyler Kim</b><div class="small muted">tyler · @tkim</div></div><b>#4</b></div><div class="stats" style="margin-top:10px"><div class="stat"><b>−$380</b><span>net</span></div><div class="stat"><b>29</b><span>games</span></div><div class="stat"><b>25%</b><span>VPIP</span></div><div class="stat"><b>15%</b><span>PFR</span></div></div></div>
+    <div class="card"><div class="row"><span class="av lg">🐟</span><div class="grow"><b>Dev Shah</b><div class="small muted">dev · @dev-s</div></div><b>#5</b></div><div class="stats" style="margin-top:10px"><div class="stat"><b>−$1,565</b><span>net</span></div><div class="stat"><b>30</b><span>games</span></div><div class="stat"><b>58%</b><span>VPIP</span></div><div class="stat"><b>9%</b><span>PFR</span></div></div></div>
+  </div>
+  <div class="note">Everyone who's signed up, guests too. Sorted by net, this is the leaderboard. A card opens that player's profile: their stats over time and their past games.</div>
+</section>
+
+<!-- ============ MY PROFILE ============ -->
+<section class="view" id="me">
+  <div class="cols">
+    <div class="card">
+      <h2>My profile</h2>
+      <div class="field"><label>Avatar</label>
+        <div class="pick">
+          <button aria-pressed="true"><span class="av">🦈</span>Shark</button>
+          <button><span class="av">🐟</span>Fish</button>
+          <button><span class="av">🤠</span>Cowboy</button>
+          <button><span class="av">🤖</span>Robot</button>
+          <button><span class="av">👻</span>Ghost</button>
+          <button><span class="av">🦊</span>Fox</button>
+          <button><span class="av">🎩</span>Top hat</button>
+          <button><span class="av">🐙</span>Octopus</button>
+        </div>
+        <div class="note">A set of fun drawn avatars to pick from. No photo uploads in the first version.</div>
+      </div>
+      <div class="field"><label>Real name</label><div class="input">Hunter Hopkins</div></div>
+      <div class="field"><label>Venmo handle</label><div class="input">@hunter-h</div><span class="small muted">Shown on settle-ups so people can pay you. <a href="#">Check it on Venmo</a></span></div>
+      <div class="field"><label>Username</label><div class="input" style="background:var(--bg)">hunter</div><span class="small muted">What you sign in with. Can't be changed.</span></div>
+      <div class="row"><button class="primary">Save</button><button>Change password</button><span class="spacer"></span><button>Sign out</button></div>
+    </div>
+    <aside class="col">
+      <section>
+        <h2>Your numbers · all time</h2>
+        <div class="stats" style="grid-template-columns:repeat(2,1fr)">
+          <div class="stat"><b>+$610</b><span>net</span></div><div class="stat"><b>34</b><span>games</span></div>
+          <div class="stat"><b>2,914</b><span>hands</span></div><div class="stat"><b>33%</b><span>VPIP</span></div>
+          <div class="stat"><b>21%</b><span>preflop raise</span></div><div class="stat"><b>2.4</b><span>aggression</span></div>
+        </div>
+        <div class="note">The same numbers everyone sees on your card in The group.</div>
+      </section>
+    </aside>
+  </div>
+</section>
+</main>
+
+<!-- ============ PAST GAME MODAL ============ -->
+<div class="modal">
+  <div class="sheet">
+    <header>
+      <div class="grow"><b>Thursday PLO</b> <span class="small muted">Dec 4 · PLO $1/$2 · 112 hands · 3h 40m · hosted by Hunter</span></div>
+      <button data-go="games">Close</button>
+    </header>
+    <div class="body">
+      <div class="hands">
+        <button data-go="past" class="res-btn">Results and stats</button>
+        <button data-go="pasthand" class="hand-btn">Hand 112 · Marcus +$96</button>
+        <button data-go="pasthand">Hand 111 · Sam +$14</button>
+        <button data-go="pasthand">Hand 110 · bomb pot · split</button>
+        <button data-go="pasthand">Hand 109 · Hunter +$40</button>
+        <button data-go="pasthand">Hand 108 · Dev +$6</button>
+        <button data-go="pasthand">Hand 107 · Marcus +$210</button>
+        <button data-go="pasthand">…</button>
+      </div>
+      <div class="pane">
+        <div class="results">
+          <h2>Results</h2>
+          <table>
+            <thead><tr><th>Player</th><th class="n">In</th><th class="n">Out</th><th class="n">Net</th><th class="n">VPIP</th><th class="n">PFR</th><th class="n">Aggr.</th><th class="n">Total bet</th></tr></thead>
+            <tbody>
+              <tr><td>🤠 Marcus</td><td class="n">$200</td><td class="n">$510</td><td class="n"><b>+$310</b></td><td class="n">31%</td><td class="n">19%</td><td class="n">2.8</td><td class="n">$1,840</td></tr>
+              <tr><td>🦈 Hunter</td><td class="n">$200</td><td class="n">$265</td><td class="n">+$65</td><td class="n">35%</td><td class="n">22%</td><td class="n">2.2</td><td class="n">$1,310</td></tr>
+              <tr><td>👻 Sam</td><td class="n">$200</td><td class="n">$230</td><td class="n">+$30</td><td class="n">44%</td><td class="n">11%</td><td class="n">1.1</td><td class="n">$990</td></tr>
+              <tr><td>🤖 Tyler</td><td class="n">$200</td><td class="n">$170</td><td class="n">−$30</td><td class="n">24%</td><td class="n">16%</td><td class="n">1.9</td><td class="n">$720</td></tr>
+              <tr><td>🦊 Nate</td><td class="n">$200</td><td class="n">$90</td><td class="n">−$110</td><td class="n">38%</td><td class="n">14%</td><td class="n">1.5</td><td class="n">$860</td></tr>
+              <tr><td>🐟 Dev</td><td class="n">$400</td><td class="n">$135</td><td class="n">−$265</td><td class="n">61%</td><td class="n">8%</td><td class="n">0.9</td><td class="n">$2,050</td></tr>
+            </tbody>
+          </table>
+          <div class="note">All worked out from the log. VPIP: how often they put money in preflop by choice. PFR: how often they raised preflop. Aggression: bets and raises per call. Total bet: everything they put in the middle.</div>
+          <h2 style="margin-top:22px">Settle-up</h2>
+          <div class="card small">
+            <div class="row"><span class="grow">Dev pays Marcus <b>$265</b></span><span>Paid ✓</span></div>
+            <div class="row" style="margin-top:6px"><span class="grow">Nate pays Hunter <b>$65</b></span><span>Paid ✓</span></div>
+            <div class="row" style="margin-top:6px"><span class="grow">Nate pays Marcus <b>$45</b> · Tyler pays Sam <b>$30</b></span><span class="muted">Tyler's not marked paid</span></div>
+          </div>
+        </div>
+        <div class="handview">
+          <div class="row"><h2 class="grow" style="margin:0">Hand 107 · PLO · pot $420</h2><button class="small">◀ Step</button><button class="small">Step ▶</button><button class="small">Share in chat</button></div>
+          <div class="row" style="margin:14px 0"><span class="small muted">Board</span><span><span class="c">K♠</span><span class="c">9♥</span><span class="c">4♠</span><span class="c">2♦</span><span class="c">J♠</span></span></div>
+          <div class="log">
+            <div class="street">Preflop</div>
+            Hunter (button) · Sam posts $1 · Tyler posts $2<br>
+            Your cards: <span class="c">A♥</span><span class="c">K♥</span><span class="c">J♦</span><span class="c">10♣</span><br>
+            Marcus raises to $7 · Dev calls $7 · Hunter calls $7 · Sam folds · Tyler folds
+            <div class="street">Flop · K♠ 9♥ 4♠</div>
+            Marcus bets $20 · Dev calls · Hunter calls
+            <div class="street">Turn · 2♦</div>
+            Marcus bets $45 · Dev calls · Hunter folds
+            <div class="street">River · J♠</div>
+            Marcus bets $150 · Dev calls
+            <div class="street">Showdown</div>
+            Marcus shows <span class="c">A♠</span><span class="c">Q♠</span><span class="c">8♣</span><span class="c">5♦</span> flush · Dev mucks <span class="c hid">?</span><span class="c hid">?</span><span class="c hid">?</span><span class="c hid">?</span><br>
+            Marcus wins $420
+          </div>
+          <div class="note">You see your own cards (you were in this hand) and anything shown. Dev mucked, so nobody ever sees his.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="proto"><b>Prototype</b>
+  <button data-s="games">Games</button><button data-s="nogame">No live game</button><button data-s="past">Past game</button><button data-s="pasthand">A past hand</button><button data-s="group">The group</button><button data-s="me">My profile</button>
+</div>
+<script>
+const root=document.documentElement, btns=document.querySelectorAll('.proto [data-s]');
+function apply(){const s=root.dataset.state;btns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));
+  const tab={games:'games',nogame:'games',past:'games',pasthand:'games',group:'group',me:'me'}[s];
+  document.querySelectorAll('nav [data-go]').forEach(b=>b.setAttribute('aria-current',b.dataset.go===tab));
+  document.querySelectorAll('.hands button').forEach(b=>b.setAttribute('aria-current',(s==='past'&&b.classList.contains('res-btn'))||(s==='pasthand'&&b.textContent.startsWith('Hand 107'))))}
+new MutationObserver(apply).observe(root,{attributes:true,attributeFilter:['data-state']});
+btns.forEach(b=>b.onclick=()=>root.dataset.state=b.dataset.s);
+document.querySelectorAll('[data-go]').forEach(e=>e.addEventListener('click',()=>root.dataset.state=e.dataset.go));
+document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>document.querySelectorAll('.pick button').forEach(x=>x.setAttribute('aria-pressed',x===b)));
+apply();
+</script>
+</body>
+</html>

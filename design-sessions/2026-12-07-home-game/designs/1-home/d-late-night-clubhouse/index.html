@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="en" data-state="games" data-theme="dark">
+<!--
+HOME GAME · HOME · direction: late-night clubhouse (dark by design)
+
+1. The person and the moment
+- Who: one of nine friends who play PLO together. Knows poker cold (VPIP, PFR, bomb pots), doesn't want to learn an app. Signed in, often on a phone.
+- Why now: someone posted the link in the group chat, or it's Sunday night and they want to know if a game is running. Sometimes they're here to settle up or look back at a hand.
+- Five-second job: "Sunday PLO is live with five seated; you owe Marcus $40."
+
+2. Ranking: settled in the brief ("What it holds") and wireframe 1C v2. Kept as given:
+- Primary: the main live game (name, type and options, stakes, every seat with avatar, name and stack, open seats, Sit down, Watch, its link). Primary action: + Start a game.
+- Secondary: other live games (smaller), your money, past games, a past game over the page (results and stats, or one hand), the group, my profile.
+- Rare: admin (invite key; password reset link on a player's profile), footer trust line.
+- Cut: badges, roasts, chat. Also cut from the wireframe: its yellow annotation notes.
+
+3. Shape: a workspace with three tabs (Games, The group, My profile); a past game opens over the page as a list-and-detail sheet. Rejected: one long stacked page (1A), which buries the game below money and history on a phone.
+One idea: the live game is a table under a lamp. It's the only lit thing in a dark room; everything else (money, history, the group) sits back in the shadows until you look for it. Stacks, nets and the pot are set in a serif like numbers chalked on a slate; everything you read or press is a plain sans.
+
+4. Where things go
+- Games: hero table (lit panel, seats in a row with stacks in serif, the one filled brass button; it reads "Back to your seat" because Hunter is seated). + Start a game sits on the "Live now" line, outlined in brass: it's the primary action of the product, but while a game is live most people want Sit down, so Sit down gets the one filled brass button. With no game live, Start a game becomes the filled one.
+- Your money on the right (below the live games on a phone): all-time net as the big serif figure, then each debt as a sentence ("You owe Marcus $40") with its buttons.
+- Past games below the live games: rows open the sheet.
+- Brass is used only for: the filled action, the live dot, the selection (tab underline, picked avatar, current hand). Wins and losses use a muted sage and clay so money reads at a glance.
+
+5. States (Prototype switcher): games, nogame, past, pasthand (hand 107), group, me (admin). Plus: hand list clicks through, the hand steps street by street, the group sorts.
+
+Data model in use (model mode)
+- Player: username, real name, Venmo, avatar, admin. Game: name, link, host, status, blinds, buy-in, type and options, hands played, start/end (duration), seats (player, stack), buy-ins and cash-out (in, out, net).
+- Hand: number, type, log (actions, board, cards shown), pot, winners. Settle-up: payments (from, to, amount, paid). Stats: VPIP, PFR, aggression, total bet; per game and all time. Invite key.
+- Derived only: "$1,317 on the table" (sum of the five stacks), "5 of 7 seats", "Marcus took the night" (biggest winner), leaderboard rank (sort by net).
+- Hunter's all-time hands (2,914) and aggression (2.4) are from the brief.
+-->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Home Game · Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* type */
+  --serif:"Gloock", "Iowan Old Style", Georgia, serif;
+  --sans:"Schibsted Grotesk", system-ui, -apple-system, sans-serif;
+  --t-12:12px; --t-13:13px; --t-14:14px; --t-15:15px; --t-16:16px; --t-18:18px; --t-20:20px; --t-24:24px; --t-32:32px; --t-40:40px; --t-48:48px;
+
+  /* the room: green-black walls, warm charcoal furniture */
+  --bg:#0b110e;
+  --bg-sunk:#080c0a;
+  --surface:#161713;
+  --surface-2:#1e1f1a;
+  --surface-3:#272822;
+  --line:rgba(236,224,200,.09);
+  --line-2:rgba(236,224,200,.16);
+
+  /* text roles */
+  --text:#efe7d6;
+  --text-2:#b8af9c;
+  --text-3:#8a8475;
+
+  /* the one accent: brass, sparingly */
+  --brass:#d6a65e;
+  --brass-hover:#e2b673;
+  --brass-ink:#1b1409;
+  --brass-soft:rgba(214,166,94,.14);
+  --brass-line:rgba(214,166,94,.55);
+
+  /* money */
+  --up:#9dc596;
+  --down:#e3967e;
+
+  /* playing cards */
+  --card-face:#f1e9d8;
+  --card-red:#b23a2a;
+  --card-black:#1b1814;
+
+  /* space (4px grid) */
+  --s-4:4px; --s-8:8px; --s-12:12px; --s-16:16px; --s-20:20px; --s-24:24px; --s-32:32px; --s-40:40px; --s-48:48px; --s-64:64px;
+
+  /* shape */
+  --r-ctl:7px; --r-panel:12px; --r-sheet:16px;
+
+  /* motion */
+  --ease:cubic-bezier(.2,.7,.2,1); --fast:150ms; --enter:260ms;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font:400 var(--t-15)/1.5 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.sg{font-family:var(--sans);font-weight:300;margin-right:.02em;position:relative;top:-.04em}
+.serif{font-family:var(--serif);font-weight:400;letter-spacing:0;font-variant-numeric:tabular-nums}
+.up{color:var(--up)} .down{color:var(--down)}
+.muted{color:var(--text-3)} .soft{color:var(--text-2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-8);height:36px;padding:0 var(--s-16);border-radius:var(--r-ctl);border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font-size:var(--t-14);font-weight:500;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background-color var(--fast) var(--ease),border-color var(--fast) var(--ease),transform var(--fast) var(--ease)}
+.btn:hover{background:var(--surface-3)}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible,.tab:focus-visible,.row-link:focus-visible,.hand-btn:focus-visible,.pick button:focus-visible,.sort button:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.btn.lg{height:44px;padding:0 var(--s-20);font-size:var(--t-15)}
+.btn.primary{background:var(--brass);border-color:var(--brass);color:var(--brass-ink)}
+.btn.primary:hover{background:var(--brass-hover);border-color:var(--brass-hover)}
+.btn.outline{background:transparent;border-color:var(--brass-line);color:var(--brass)}
+.btn.outline:hover{background:var(--brass-soft)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--text-2)}
+.btn.ghost:hover{background:var(--surface-2);color:var(--text)}
+.btn.sm{height:32px;padding:0 var(--s-12);font-size:var(--t-13)}
+
+/* ---------- avatars ---------- */
+.av{display:inline-block;width:32px;height:32px;border-radius:50%;flex:none;box-shadow:0 0 0 1px var(--line-2);overflow:hidden;background:var(--surface-3)}
+.av svg{display:block;width:100%;height:100%}
+.av.s{width:24px;height:24px}
+.av.m{width:40px;height:40px}
+.av.l{width:56px;height:56px}
+.av.xl{width:64px;height:64px}
+
+/* ---------- header ---------- */
+.top{position:sticky;top:0;z-index:4;background:rgba(11,17,14,.92);backdrop-filter:saturate(1.2) blur(8px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1240px;margin:0 auto;padding:0 var(--s-32);display:flex;align-items:center;gap:var(--s-40);height:64px}
+.mark{font-family:var(--serif);font-size:var(--t-24);line-height:1;color:var(--text);text-decoration:none;white-space:nowrap}
+.mark span{color:var(--brass)}
+.tabs{display:flex;gap:var(--s-4);align-self:stretch}
+.tab{appearance:none;border:0;background:none;padding:0 var(--s-12);font-size:var(--t-15);font-weight:500;color:var(--text-3);cursor:pointer;position:relative;transition:color var(--fast) var(--ease)}
+.tab:hover{color:var(--text)}
+.tab[aria-selected=true]{color:var(--text)}
+.tab[aria-selected=true]::after{content:"";position:absolute;left:var(--s-12);right:var(--s-12);bottom:-1px;height:2px;background:var(--brass);border-radius:2px}
+.me-chip{margin-left:auto;display:flex;align-items:center;gap:var(--s-12);font-size:var(--t-14);color:var(--text-2);background:none;border:0;cursor:pointer;padding:0}
+.me-chip:hover{color:var(--text)}
+
+/* ---------- layout ---------- */
+main{max-width:1240px;margin:0 auto;padding:var(--s-32) var(--s-32) var(--s-64)}
+.view{display:none}
+html[data-state=games] #v-games,html[data-state=nogame] #v-games,html[data-state=past] #v-games,html[data-state=pasthand] #v-games,
+html[data-state=group] #v-group,html[data-state=me] #v-me{display:block}
+.games{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-areas:"live money" "past money";column-gap:var(--s-48);row-gap:var(--s-48);align-items:start}
+.a-live{grid-area:live}.a-money{grid-area:money}.a-past{grid-area:past}
+.sec-head{display:flex;align-items:center;gap:var(--s-12);min-height:44px;margin-bottom:var(--s-12)}
+.sec-head h2{margin:0;font-size:var(--t-16);font-weight:500;color:var(--text)}
+.sec-head .count{font-size:var(--t-14);color:var(--text-3)}
+.sec-head .btn{margin-left:auto}
+
+/* ---------- the lit table ---------- */
+.table{position:relative;border-radius:var(--r-panel);padding:var(--s-32);
+  background:
+    radial-gradient(90% 70% at 38% -8%, rgba(214,166,94,.10), rgba(214,166,94,0) 62%),
+    linear-gradient(180deg,#1b1c17 0%,#151612 100%);
+  border:1px solid var(--line)}
+.t-head{display:flex;align-items:flex-start;gap:var(--s-24)}
+.t-title{flex:1;min-width:0}
+.live-line{display:flex;align-items:center;gap:var(--s-8);font-size:var(--t-13);color:var(--text-2);margin-bottom:var(--s-8)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--brass);flex:none}
+.t-title h3{margin:0;font-family:var(--serif);font-weight:400;font-size:var(--t-48);line-height:1.05;letter-spacing:-.01em}
+.t-meta{margin-top:var(--s-8);color:var(--text-2);font-size:var(--t-15)}
+.t-meta b{font-weight:500;color:var(--text)}
+.t-sum{text-align:right;flex:none}
+.t-sum .serif{font-size:var(--t-32);line-height:1.1;display:block}
+.t-sum span{font-size:var(--t-13);color:var(--text-3)}
+
+.seats{list-style:none;margin:var(--s-32) 0 0;padding:var(--s-24) 0 var(--s-20);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--s-8);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.seat{display:grid;justify-items:center;text-align:center;gap:2px;min-width:0}
+.seat .av{margin-bottom:var(--s-8)}
+.seat .who{font-size:var(--t-14);color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.seat .who em{font-style:normal;color:var(--text-3)}
+.seat .stack{font-family:var(--serif);font-size:var(--t-24);line-height:1.15;color:var(--text)}
+.seat.you .av{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--brass-line)}
+.seat.open .empty{width:56px;height:56px;border-radius:50%;border:1px dashed var(--line-2);margin-bottom:var(--s-8);display:grid;place-items:center;color:var(--text-3)}
+.seat.open .who{color:var(--text-3)}
+.seat.open .stack{color:var(--text-3);font-family:var(--sans);font-size:var(--t-13);line-height:28px}
+
+.t-actions{display:flex;align-items:center;gap:var(--s-12);margin-top:var(--s-24);flex-wrap:wrap}
+.link{margin-left:auto;display:flex;align-items:center;gap:var(--s-8);font-size:var(--t-13);color:var(--text-3);min-width:0}
+.link code{font-family:var(--sans);color:var(--text-2);font-size:var(--t-13);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.other{display:flex;align-items:center;gap:var(--s-16);margin-top:var(--s-12);padding:var(--s-16) var(--s-20);border-radius:var(--r-panel);background:var(--surface);border:1px solid var(--line)}
+.other .info{flex:1;min-width:0}
+.other h4{margin:0;font-family:var(--serif);font-weight:400;font-size:var(--t-20);line-height:1.2;display:flex;align-items:center;gap:var(--s-8)}
+.other h4 .dot{width:6px;height:6px}
+.other p{margin:2px 0 0;font-size:var(--t-13);color:var(--text-2)}
+.pile{display:flex}
+.pile .av{box-shadow:0 0 0 2px var(--surface)}
+.pile .av+.av{margin-left:-8px}
+
+.empty-room{border-radius:var(--r-panel);border:1px solid var(--line);background:linear-gradient(180deg,#171813,#131410);padding:var(--s-48) var(--s-40)}
+.empty-room h3{margin:0;font-family:var(--serif);font-weight:400;font-size:var(--t-48);line-height:1.05;letter-spacing:-.01em}
+.empty-room p{margin:var(--s-12) 0 var(--s-24);color:var(--text-2);max-width:44ch}
+.chairs{display:flex;gap:var(--s-12);margin-bottom:var(--s-32)}
+.chairs i{width:40px;height:40px;border-radius:50%;border:1px dashed var(--line-2)}
+.empty-room .last{margin-top:var(--s-24);font-size:var(--t-13);color:var(--text-3)}
+.empty-room .last a{color:var(--text-2);text-decoration-color:var(--line-2);text-underline-offset:3px;cursor:pointer}
+
+html[data-state=nogame] .live-only{display:none!important}
+html:not([data-state=nogame]) .nogame-only{display:none!important}
+
+/* ---------- money ---------- */
+.money{border-radius:var(--r-panel);background:var(--surface);border:1px solid var(--line);padding:var(--s-24)}
+.net-all{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s-16)}
+.net-all .big{font-family:var(--serif);font-size:var(--t-48);line-height:1;letter-spacing:-.01em}
+.net-all small,.net-month small{display:block;font-size:var(--t-13);color:var(--text-3);margin-bottom:var(--s-4)}
+.net-month{text-align:right}
+.net-month .serif{font-size:var(--t-24);line-height:1}
+.debt{padding-top:var(--s-20);margin-top:var(--s-20);border-top:1px solid var(--line)}
+.debt .who{display:flex;gap:var(--s-12);align-items:center}
+.debt .say{font-size:var(--t-16);font-weight:500;line-height:1.3}
+.debt .say .serif{font-weight:400;font-size:var(--t-18)}
+.debt .sub{font-size:var(--t-13);color:var(--text-3)}
+.debt .acts{display:flex;gap:var(--s-8);margin-top:var(--s-12);padding-left:52px}
+
+/* ---------- past games ---------- */
+.past{width:100%;border-collapse:collapse}
+.past th{font-size:var(--t-13);font-weight:400;color:var(--text-3);text-align:left;padding:0 var(--s-12) var(--s-8);border-bottom:1px solid var(--line)}
+.past td{padding:var(--s-16) var(--s-12);border-bottom:1px solid var(--line);vertical-align:middle;font-size:var(--t-14);color:var(--text-2)}
+.past th:first-child,.past td:first-child{padding-left:var(--s-16)}
+.past .n{text-align:right}
+.row-link{cursor:pointer;transition:background-color var(--fast) var(--ease)}
+.row-link:hover{background:var(--surface)}
+.past .g{font-family:var(--serif);font-size:var(--t-20);color:var(--text);line-height:1.2}
+.past .gm{font-size:var(--t-13);color:var(--text-3);margin-top:2px}
+.past .w{display:flex;align-items:center;gap:var(--s-8);white-space:nowrap}
+.past .w b{font-weight:500}
+.status{display:inline-flex;align-items:center;gap:var(--s-8);white-space:nowrap}
+.status .dot{background:var(--brass);width:7px;height:7px}
+.status.done{color:var(--text-3)}
+.status.done svg{color:var(--up)}
+.past .go{width:32px;color:var(--text-3);padding-right:var(--s-16)}
+.phone-only{display:none}
+
+/* ---------- footer ---------- */
+.foot{max-width:1240px;margin:0 auto;padding:var(--s-24) var(--s-32) var(--s-48);font-size:var(--t-13);color:var(--text-3);border-top:1px solid var(--line)}
+.foot a{color:var(--text-2);text-underline-offset:3px;text-decoration-color:var(--line-2)}
+.foot code{font-family:var(--sans);color:var(--text-2)}
+
+/* ---------- the group ---------- */
+.g-head{display:flex;align-items:flex-end;gap:var(--s-24);margin-bottom:var(--s-24);flex-wrap:wrap}
+.g-head h2{margin:0;font-family:var(--serif);font-weight:400;font-size:var(--t-40);line-height:1.1;letter-spacing:-.01em}
+.g-head p{margin:var(--s-4) 0 0;color:var(--text-3);font-size:var(--t-14)}
+.g-tools{margin-left:auto;display:flex;align-items:center;gap:var(--s-16);flex-wrap:wrap}
+.sort{display:inline-flex;padding:3px;border-radius:9px;background:var(--surface);border:1px solid var(--line)}
+.sort button{border:0;background:none;height:30px;padding:0 var(--s-12);border-radius:6px;font-size:var(--t-13);font-weight:500;color:var(--text-3);cursor:pointer}
+.sort button:hover{color:var(--text)}
+.sort button[aria-pressed=true]{background:var(--surface-3);color:var(--text)}
+.sort-label{font-size:var(--t-13);color:var(--text-3)}
+.players{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-16)}
+.player{border-radius:var(--r-panel);background:var(--surface);border:1px solid var(--line);padding:var(--s-20) var(--s-24) var(--s-20)}
+.player.you{border-color:var(--brass-line)}
+.p-top{display:flex;align-items:center;gap:var(--s-12)}
+.p-name{flex:1;min-width:0}
+.p-name b{display:block;font-weight:500;font-size:var(--t-16);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-name b em{font-style:normal;font-weight:400;color:var(--brass);font-size:var(--t-13);margin-left:var(--s-4)}
+.p-name span{font-size:var(--t-13);color:var(--text-3)}
+.rank{font-family:var(--serif);font-size:var(--t-24);color:var(--text-3);line-height:1}
+.players[data-sort]:not([data-sort=net]) .rank{visibility:hidden}
+.p-net{margin-top:var(--s-20);display:flex;align-items:baseline;justify-content:space-between}
+.p-net .serif{font-size:var(--t-40);line-height:1;letter-spacing:-.01em}
+.p-stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:var(--s-16);padding-top:var(--s-12);border-top:1px solid var(--line)}
+.p-stats div{font-size:var(--t-12);color:var(--text-3)}
+.p-stats b{display:block;font-weight:500;font-size:var(--t-15);color:var(--text)}
+.admin-line{margin-top:var(--s-24);display:flex;align-items:center;gap:var(--s-12);font-size:var(--t-14);color:var(--text-2)}
+.admin-line svg{color:var(--brass)}
+
+/* ---------- my profile ---------- */
+.profile{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:var(--s-48);align-items:start}
+.prof-head{display:flex;align-items:center;gap:var(--s-20);margin-bottom:var(--s-32)}
+.prof-head h2{margin:0;font-family:var(--serif);font-weight:400;font-size:var(--t-40);line-height:1.1;letter-spacing:-.01em}
+.prof-head p{margin:2px 0 0;color:var(--text-3);font-size:var(--t-14)}
+.field{display:grid;gap:var(--s-8);margin-bottom:var(--s-24)}
+.field label,.field .lbl{font-size:var(--t-14);color:var(--text-2);font-weight:500}
+.field .help{font-size:var(--t-13);color:var(--text-3)}
+.field .help a{color:var(--text-2);text-underline-offset:3px}
+input.in{height:44px;border-radius:var(--r-ctl);border:1px solid var(--line-2);background:var(--bg-sunk);color:var(--text);padding:0 var(--s-12);font:400 var(--t-15) var(--sans);width:100%;max-width:440px}
+input.in[readonly]{background:transparent;color:var(--text-3);border-style:dashed}
+.pick{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:var(--s-8);max-width:640px}
+.pick button{display:grid;justify-items:center;gap:var(--s-8);padding:var(--s-12) var(--s-4) var(--s-8);border-radius:var(--r-ctl);border:1px solid transparent;background:none;cursor:pointer;font-size:var(--t-12);color:var(--text-3);transition:background-color var(--fast) var(--ease)}
+.pick button:hover{background:var(--surface-2);color:var(--text-2)}
+.pick button[aria-pressed=true]{border-color:var(--brass-line);background:var(--brass-soft);color:var(--text)}
+.form-acts{display:flex;gap:var(--s-12);align-items:center;padding-top:var(--s-24);border-top:1px solid var(--line);max-width:640px}
+.form-acts .ghost{margin-left:auto}
+.side-block{border-radius:var(--r-panel);background:var(--surface);border:1px solid var(--line);padding:var(--s-24)}
+.side-block+.side-block{margin-top:var(--s-16)}
+.side-block h3{margin:0 0 var(--s-4);font-size:var(--t-16);font-weight:500}
+.side-block .lead{margin:0 0 var(--s-16);font-size:var(--t-13);color:var(--text-3)}
+.key{display:flex;align-items:center;gap:var(--s-12);padding:var(--s-12) var(--s-12) var(--s-12) var(--s-16);border-radius:var(--r-ctl);background:var(--bg-sunk);border:1px solid var(--line)}
+.key code{flex:1;font-family:var(--serif);font-size:var(--t-24);color:var(--brass);letter-spacing:.01em}
+.key-change{display:flex;gap:var(--s-12);align-items:flex-start;margin-top:var(--s-16)}
+.key-change span{font-size:var(--t-13);color:var(--text-3)}
+.mine{display:grid;grid-template-columns:1fr 1fr;margin:0}
+.mine div{padding:var(--s-12) 0;border-top:1px solid var(--line)}
+.mine div:nth-child(-n+2){border-top:0;padding-top:0}
+.mine dt{font-size:var(--t-13);color:var(--text-3)}
+.mine dd{margin:2px 0 0;font-family:var(--serif);font-size:var(--t-24);line-height:1.2}
+.mine dd small{font-family:var(--sans);font-size:var(--t-12);color:var(--text-3);margin-left:var(--s-4)}
+
+/* ---------- past game sheet ---------- */
+.scrim{position:fixed;inset:0;z-index:6;background:rgba(4,7,5,.74);display:none;place-items:center;padding:var(--s-32)}
+html[data-state=past] .scrim,html[data-state=pasthand] .scrim{display:grid}
+html[data-state=past] body,html[data-state=pasthand] body{overflow:hidden}
+.sheet{width:min(1160px,100%);height:min(780px,100%);border-radius:var(--r-sheet);background:var(--surface);border:1px solid var(--line-2);display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;animation:rise var(--enter) var(--ease)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sh-head{display:flex;align-items:center;gap:var(--s-16);padding:var(--s-20) var(--s-24);border-bottom:1px solid var(--line)}
+.sh-head .t{flex:1;min-width:0}
+.sh-head h2{margin:0;font-family:var(--serif);font-weight:400;font-size:var(--t-32);line-height:1.1}
+.sh-head p{margin:2px 0 0;font-size:var(--t-14);color:var(--text-2)}
+.sh-body{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:0}
+.hands{position:relative;border-right:1px solid var(--line);overflow:auto;padding:var(--s-12);background:#131410}
+.hands .hl{font-size:var(--t-12);color:var(--text-3);padding:var(--s-16) var(--s-12) var(--s-8)}
+.hand-btn{display:flex;align-items:center;gap:var(--s-12);width:100%;height:44px;padding:0 var(--s-12);border:0;border-radius:var(--r-ctl);background:none;text-align:left;cursor:pointer;color:var(--text-2);font-size:var(--t-14);transition:background-color var(--fast) var(--ease)}
+.hand-btn:hover{background:var(--surface-2);color:var(--text)}
+.hand-btn[aria-current=true]{background:var(--surface-3);color:var(--text);box-shadow:inset 0 0 0 1px var(--brass-line)}
+.hand-btn .hn{font-family:var(--serif);font-size:var(--t-18);color:var(--text);width:32px;flex:none}
+.hand-btn .hw{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hand-btn .hw b{font-weight:500}
+.hands .more{font-size:var(--t-13);color:var(--text-3);padding:var(--s-8) var(--s-12)}
+.pane{overflow:auto;padding:var(--s-32) var(--s-40) var(--s-40)}
+.sheet[data-game]:not([data-game=thu4]) .full-only{display:none!important}
+.sheet[data-game=thu4] .nodata{display:none}
+.nodata{color:var(--text-2);max-width:52ch}
+.nodata h3{font-family:var(--serif);font-weight:400;font-size:var(--t-32);margin:0 0 var(--s-8);color:var(--text)}
+html[data-state=past] .handview,html[data-state=pasthand] .results{display:none}
+html[data-state=pasthand] .sheet[data-game]:not([data-game=thu4]) .nodata{display:none}
+
+.verdict{display:flex;align-items:center;gap:var(--s-16);margin-bottom:var(--s-32)}
+.verdict p{margin:0;font-family:var(--serif);font-size:var(--t-32);line-height:1.15;letter-spacing:-.01em}
+.res{width:100%;border-collapse:collapse}
+.res th{font-size:var(--t-13);font-weight:400;color:var(--text-3);text-align:right;padding:0 var(--s-12) var(--s-8);border-bottom:1px solid var(--line);white-space:nowrap}
+.res th:first-child{text-align:left;padding-left:0}
+.res td{padding:0 var(--s-12);height:52px;border-bottom:1px solid var(--line);text-align:right;font-size:var(--t-14);color:var(--text-2);white-space:nowrap}
+.res td:first-child{text-align:left;padding-left:0;color:var(--text)}
+.res .pl{display:flex;align-items:center;gap:var(--s-12)}
+.res .pl b{font-weight:500}
+.res .net{font-family:var(--serif);font-size:var(--t-20)}
+.res .sub{display:none}
+.key-legend{margin:var(--s-16) 0 0;font-size:var(--t-13);color:var(--text-3);line-height:1.6;max-width:80ch}
+.key-legend b{color:var(--text-2);font-weight:500}
+.settle{margin-top:var(--s-40)}
+.settle h3{margin:0 0 var(--s-8);font-size:var(--t-16);font-weight:500}
+.pay{display:flex;align-items:center;gap:var(--s-12);height:48px;border-bottom:1px solid var(--line);font-size:var(--t-14)}
+.pay .what{flex:1;min-width:0;color:var(--text-2)}
+.pay .what b{color:var(--text);font-weight:500}
+.pay .amt{font-family:var(--serif);font-size:var(--t-18);color:var(--text);width:64px;text-align:right}
+.pay .st{width:148px;text-align:right;color:var(--text-3);display:flex;justify-content:flex-end;align-items:center;gap:var(--s-8)}
+.pay .st svg{color:var(--up)}
+.pay .st.open{color:var(--text-2)}
+.pay .st.open .dot{width:7px;height:7px}
+
+/* hand */
+.hv-head{display:flex;align-items:flex-end;gap:var(--s-24)}
+.hv-head h3{margin:0;font-family:var(--serif);font-weight:400;font-size:var(--t-40);line-height:1}
+.hv-head .meta{font-size:var(--t-14);color:var(--text-2);margin-top:var(--s-8)}
+.hv-head .pot{margin-left:auto;text-align:right}
+.hv-head .pot small{display:block;font-size:var(--t-13);color:var(--text-3)}
+.hv-head .pot .serif{font-size:var(--t-40);line-height:1}
+.felt{display:flex;gap:var(--s-48);align-items:flex-end;margin:var(--s-32) 0 var(--s-16);padding:var(--s-24);border-radius:var(--r-panel);background:var(--bg-sunk);border:1px solid var(--line);flex-wrap:wrap}
+.felt .lbl{font-size:var(--t-13);color:var(--text-3);margin-bottom:var(--s-8)}
+.cards{display:flex;gap:6px}
+.pc{width:44px;height:62px;border-radius:5px;background:var(--card-face);color:var(--card-black);display:grid;grid-template-rows:auto 1fr;padding:4px 0 0 6px;font-family:var(--serif);font-size:var(--t-18);line-height:1;position:relative;box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.pc i{font-style:normal;font-family:var(--sans);font-size:var(--t-16);line-height:1}
+.pc .big{position:absolute;right:5px;bottom:4px;font-family:var(--sans);font-size:var(--t-24);line-height:1}
+.pc.r{color:var(--card-red)}
+.pc.sm{width:32px;height:44px;font-size:var(--t-14);padding:3px 0 0 4px;border-radius:4px}
+.pc.sm i{font-size:var(--t-13)}
+.pc.sm .big{font-size:var(--t-16);right:3px;bottom:2px}
+.pc.back{background:#24251f;border:1px solid var(--line-2);color:transparent;box-shadow:inset 0 0 0 3px #24251f,inset 0 0 0 4px rgba(214,166,94,.28)}
+.pc.back *{display:none}
+.pc.back.sm{box-shadow:inset 0 0 0 2px #24251f,inset 0 0 0 3px rgba(214,166,94,.28)}
+.steps{display:flex;align-items:center;gap:var(--s-8);margin:0 0 var(--s-16)}
+.steps .share{margin-left:auto}
+.steps .where{font-size:var(--t-14);color:var(--text-2);margin-left:var(--s-8);min-width:140px}
+.btn[disabled]{opacity:.4;cursor:default}
+
+.log{list-style:none;margin:0;padding:0}
+.st-row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:var(--s-24);padding:var(--s-16) 0;border-top:1px solid var(--line);transition:opacity var(--enter) var(--ease)}
+.st-row.later{opacity:.28}
+.st-row .sn{font-family:var(--serif);font-size:var(--t-20);line-height:1.2}
+.st-row .sn small{display:block;font-family:var(--sans);font-size:var(--t-12);color:var(--text-3);margin-top:2px}
+.acts-line{display:flex;flex-wrap:wrap;gap:var(--s-4) var(--s-16);align-items:center;color:var(--text-2);font-size:var(--t-15)}
+.acts-line .a b{color:var(--text);font-weight:500}
+.acts-line .a.you b{color:var(--brass)}
+.acts-line .a.fold{color:var(--text-3)}
+.acts-line .a.fold b{color:var(--text-3);font-weight:400}
+.st-cards{display:flex;gap:4px;margin-bottom:var(--s-8)}
+.show{display:flex;align-items:center;gap:var(--s-12);flex-wrap:wrap;margin-top:var(--s-4)}
+.show + .show{margin-top:var(--s-12)}
+.show .who{min-width:96px;color:var(--text-2)}
+.show .who b{color:var(--text);font-weight:500}
+.win{margin-top:var(--s-16);font-family:var(--serif);font-size:var(--t-24);color:var(--text)}
+.win .up{color:var(--up)}
+.hv-foot{margin-top:var(--s-16);font-size:var(--t-13);color:var(--text-3)}
+.missing{display:none;color:var(--text-2)}
+.sheet[data-hand]:not([data-hand="107"]) .h107{display:none}
+.sheet[data-hand]:not([data-hand="107"]) .missing{display:block}
+.missing h3{font-family:var(--serif);font-weight:400;font-size:var(--t-40);margin:0 0 var(--s-8);color:var(--text)}
+
+/* ---------- prototype switcher ---------- */
+.proto{position:fixed;right:16px;bottom:16px;z-index:9;background:#1a1b17;border:1px solid var(--line-2);border-radius:10px;padding:var(--s-8);font-size:var(--t-12);color:var(--text-3);max-width:300px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.proto summary{cursor:pointer;padding:2px 4px;list-style:none;color:var(--text-2)}
+.proto summary::-webkit-details-marker{display:none}
+.proto .list{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.proto button{border:1px solid var(--line);background:none;color:var(--text-2);border-radius:6px;padding:3px 7px;font-size:var(--t-12);cursor:pointer}
+.proto button:hover{color:var(--text)}
+.proto button[aria-pressed=true]{background:var(--surface-3);color:var(--text);border-color:var(--brass-line)}
+
+/* ---------- tablet ---------- */
+@media (max-width:1080px){
+  .games{grid-template-columns:minmax(0,1fr) 320px;column-gap:var(--s-32)}
+  .players{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .profile{grid-template-columns:1fr}
+  .pick{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media (max-width:860px){
+  .games{grid-template-columns:minmax(0,1fr);grid-template-areas:"live" "money" "past";row-gap:var(--s-40)}
+  .top-in{gap:var(--s-24)}
+}
+
+/* ---------- phone ---------- */
+@media (max-width:640px){
+  body{font-size:var(--t-15)}
+  .top-in{padding:0 var(--s-16);height:auto;flex-wrap:wrap;gap:0}
+  .mark{height:52px;display:flex;align-items:center;font-size:var(--t-20)}
+  .me-chip .nm{display:none}
+  .tabs{order:3;width:100%;height:44px;margin:0 calc(-1 * var(--s-8))}
+  .tab{flex:1;padding:0 var(--s-8);font-size:var(--t-14)}
+  .tab[aria-selected=true]::after{left:var(--s-8);right:var(--s-8)}
+  main{padding:var(--s-16) var(--s-16) var(--s-48)}
+  .sec-head{margin-bottom:var(--s-8)}
+  .sec-head .btn{height:40px}
+  .table{padding:var(--s-20) var(--s-16) var(--s-16)}
+  .t-head{gap:var(--s-12)}
+  .t-title h3{font-size:var(--t-32)}
+  .t-meta{font-size:var(--t-14);margin-top:var(--s-4)}
+  .t-sum .serif{font-size:var(--t-20)}
+  .t-sum span{font-size:var(--t-12)}
+  .seats{grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:var(--s-16);padding:var(--s-16) 0 var(--s-12)}
+  .seat .av.l,.seat.open .empty{width:40px;height:40px}
+  .seat .av{margin-bottom:var(--s-4)}
+  .seat .who{font-size:var(--t-12)}
+  .seat .who em{display:none}
+  .seat .stack{font-size:var(--t-16)}
+  .seat.open .stack{font-size:var(--t-12);line-height:20px}
+  .t-actions{margin-top:var(--s-16);gap:var(--s-8)}
+  .t-actions .btn.primary{flex:1}
+  .t-actions .btn{height:44px}
+  .link{margin-left:0;width:100%;justify-content:space-between}
+  .other{padding:var(--s-12) var(--s-16);gap:var(--s-12)}
+  .other .pile{display:none}
+  .empty-room{padding:var(--s-32) var(--s-20)}
+  .empty-room h3{font-size:var(--t-40)}
+  .money{padding:var(--s-20)}
+  .net-all .big{font-size:var(--t-40)}
+  .debt .acts{padding-left:0}
+  .debt .acts .btn{flex:1;height:44px}
+  .past thead,.past .desk{display:none}
+  .past td{padding:var(--s-12) var(--s-8)}
+  .past td:first-child{padding-left:var(--s-4)}
+  .phone-only{display:block}
+  .phone-only.inl{display:inline}
+  .past .pm{margin-top:var(--s-4);font-size:var(--t-13);color:var(--text-2);display:flex;gap:var(--s-8);align-items:center;flex-wrap:wrap}
+  .foot{padding:var(--s-20) var(--s-16) 96px}
+  .g-head h2,.prof-head h2{font-size:var(--t-32)}
+  .g-tools{margin-left:0;width:100%}
+  .players{grid-template-columns:1fr;gap:var(--s-12)}
+  .player{padding:var(--s-16)}
+  .p-net .serif{font-size:var(--t-32)}
+  .pick{grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s-4)}
+  .pick .av.l{width:48px;height:48px}
+  .form-acts{flex-wrap:wrap}
+  .form-acts .ghost{margin-left:0}
+  /* sheet becomes full screen */
+  .scrim{padding:0}
+  .sheet{width:100%;height:100%;border-radius:0;border:0}
+  .sh-head{padding:var(--s-12) var(--s-16)}
+  .sh-head h2{font-size:var(--t-24)}
+  .sh-head p{font-size:var(--t-13)}
+  .sh-head .btn .lbl{display:none}
+  .sh-head .btn{width:44px;height:44px;padding:0}
+  .sh-body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  .hands{display:flex;gap:var(--s-8);overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--line);padding:var(--s-12) var(--s-16);scrollbar-width:none}
+  .hands::-webkit-scrollbar{display:none}
+  .hands .hl,.hands .more{display:none}
+  .hand-btn{width:auto;flex:none;height:40px;border:1px solid var(--line);white-space:nowrap}
+  .hand-btn .hw{overflow:visible}
+  .pane{padding:var(--s-20) var(--s-16) 96px}
+  .verdict p{font-size:var(--t-24)}
+  .res .hide-s{display:none}
+  .res th,.res td{padding:0 var(--s-8)}
+  .res td{height:auto;padding-top:var(--s-12);padding-bottom:var(--s-12);vertical-align:top}
+  .res .sub{display:block;font-size:var(--t-12);color:var(--text-3);white-space:normal;margin-top:2px}
+  .res .pl{align-items:flex-start}
+  .pay .st{width:auto}
+  .pay .amt{width:auto}
+  .hv-head h3,.hv-head .pot .serif{font-size:var(--t-32)}
+  .felt{gap:var(--s-20);padding:var(--s-16);margin:var(--s-20) 0 var(--s-16)}
+  .pc{width:40px;height:56px}
+  .steps .where{min-width:0}
+  .hv-head{gap:var(--s-12)}
+  .hv-head .meta{font-size:var(--t-13)}
+  .st-row{grid-template-columns:1fr;gap:var(--s-8)}
+  .st-row .sn small{display:inline;margin-left:var(--s-8)}
+  .proto{right:8px;bottom:8px;max-width:calc(100% - 16px)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* figures: tabular everywhere numbers line up or change */
+.res td,.past td.n,.pay .amt,.hand-btn .hn,.seat .stack,.mine dd,.p-stats b,.p-net,.net-all,.t-sum,.hv-head .pot{font-variant-numeric:tabular-nums}
+.res td .sub{font-variant-numeric:normal}
+.res td .net{display:inline-block;min-width:64px;text-align:right}
+.won{font-family:var(--sans);font-size:var(--t-15);color:var(--text-3);margin-left:var(--s-8)}
+@media (max-width:640px){
+  .other .btn,.steps .btn,.sort button{height:44px}
+  .steps .btn.sm{min-width:44px}
+  .steps{flex-wrap:wrap}
+  .steps .where{width:100%;margin:0 0 var(--s-4)}
+  .sort button{padding:0 var(--s-16)}
+  .pay{height:auto;min-height:52px;padding:var(--s-8) 0;flex-wrap:nowrap}
+  .pay .st{font-size:var(--t-13);white-space:nowrap}
+}
+.pay .short{display:none}
+@media (max-width:640px){.pay .long{display:none}.pay .short{display:inline}}
+</style>
+</head>
+<body>
+
+<!-- avatar set: one drawn style (flat cream/tan/rust figures, dark ink outline, on a muted lamp-lit disc) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <clipPath id="disc"><circle cx="32" cy="32" r="32"/></clipPath>
+    <symbol id="av-shark" viewBox="0 0 64 64"><g clip-path="url(#disc)"><circle cx="32" cy="32" r="32" fill="#2f4b57"/>
+      <g stroke="#17130f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M27 29 L33 13 L40 28Z" fill="#a9b8bb"/>
+        <path d="M9 41 L1 31 L4 41 L1 52Z" fill="#a9b8bb"/>
+        <path d="M8 41 C16 29 34 23 50 28 C56 30 60 34 62 39 C54 47 28 49 8 41Z" fill="#a9b8bb"/>
+        <path d="M20 43 C32 46 50 45 61 40 C52 47 30 49 20 43Z" fill="#efe4cc"/>
+        <path d="M37 33 v6 M41 32 v6" fill="none"/>
+        <path d="M48 39.5 l2 2.2 l2 -2.2 l2 2.2 l2 -2.2" fill="none" stroke-width="1.6"/>
+      </g><circle cx="49" cy="33" r="2.2" fill="#17130f"/></g></symbol>
+
+    <symbol id="av-fish" viewBox="0 0 64 64"><g clip-path="url(#disc)"><circle cx="32" cy="32" r="32" fill="#2c5850"/>
+      <g stroke="#17130f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M44 34 L58 22 L55 34 L58 46Z" fill="#d07845"/>
+        <path d="M23 24 Q31 13 40 24Z" fill="#d07845"/>
+        <ellipse cx="30" cy="35" rx="17" ry="12.5" fill="#d07845"/>
+        <path d="M34 28 q3 3 0 6 M39 29 q3 3 0 6 M34 37 q3 3 0 6" fill="none" stroke-width="1.6"/>
+        <circle cx="21" cy="32" r="5" fill="#efe4cc"/>
+        <path d="M13 38.5 q2.5 2 5 0" fill="none"/>
+        <circle cx="10" cy="20" r="2.6" fill="none" stroke="#efe4cc" stroke-width="1.6"/>
+        <circle cx="15" cy="12" r="1.7" fill="none" stroke="#efe4cc" stroke-width="1.4"/>
+      </g><circle cx="20" cy="32.5" r="2.3" fill="#17130f"/></g></symbol>
+
+    <symbol id="av-cowboy" viewBox="0 0 64 64"><g clip-path="url(#disc)"><circle cx="32" cy="32" r="32" fill="#6a3a2a"/>
+      <g stroke="#17130f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M16 64 Q16 52 32 51 Q48 52 48 64Z" fill="#c79a5e"/>
+        <circle cx="32" cy="39" r="13" fill="#efd8b6"/>
+        <path d="M19 29 C18 16 24 11 28 14 Q32 17 36 14 C40 11 46 16 45 29Z" fill="#c79a5e"/>
+        <path d="M6 30 Q14 25 20 28 L44 28 Q50 25 58 30 Q46 36 32 35 Q18 36 6 30Z" fill="#c79a5e"/>
+        <path d="M23 45.5 Q27.5 42.5 32 45 Q36.5 42.5 41 45.5 Q37 48.5 32 47 Q27 48.5 23 45.5Z" fill="#3a2418"/>
+      </g>
+      <path d="M20 25.5 H44" stroke="#3a2418" stroke-width="3"/>
+      <circle cx="27" cy="39.5" r="1.7" fill="#17130f"/><circle cx="37" cy="39.5" r="1.7" fill="#17130f"/></g></symbol>
+
+    <symbol id="av-robot" viewBox="0 0 64 64"><g clip-path="url(#disc)"><circle cx="32" cy="32" r="32" fill="#3a4150"/>
+      <g stroke="#17130f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M32 18 V12" fill="none"/>
+        <circle cx="32" cy="10" r="3.2" fill="#d07845"/>
+        <path d="M14 64 Q14 52 32 52 Q50 52 50 64Z" fill="#a9b8bb"/>
+        <rect x="27" y="45" width="10" height="7" fill="#6f7b80"/>
+        <rect x="10.5" y="27" width="5" height="11" rx="2" fill="#6f7b80"/>
+        <rect x="48.5" y="27" width="5" height="11" rx="2" fill="#6f7b80"/>
+        <rect x="15" y="18" width="34" height="28" rx="7" fill="#a9b8bb"/>
+        <rect x="21" y="25" width="8" height="8" rx="2" fill="#efe4cc"/>
+        <rect x="35" y="25" width="8" height="8" rx="2" fill="#efe4cc"/>
+        <rect x="23" y="37" width="18" height="4.5" rx="1.5" fill="#17130f"/>
+      </g>
+      <circle cx="25" cy="29" r="2" fill="#17130f"/><circle cx="39" cy="29" r="2" fill="#17130f"/>
+      <path d="M27.5 37.5v3.5M32 37.5v3.5M36.5 37.5v3.5" stroke="#a9b8bb" stroke-width="1.4"/></g></symbol>
+
+    <symbol id="av-ghost" viewBox="0 0 64 64"><g clip-path="url(#disc)"><circle cx="32" cy="32" r="32" fill="#4a3a58"/>
+      <g stroke="#17130f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M17 31 A15 15 0 0 1 47 31 V53 Q44 49 41 53 Q38.5 57 35.5 53 Q32 49 29 53 Q26 57 23 53 Q20 49 17 53Z" fill="#efe4cc"/>
+        <path d="M17 38 Q12 37 11 32" fill="none"/>
+        <path d="M47 38 Q52 37 53 32" fill="none"/>
+      </g>
+      <ellipse cx="26.5" cy="31" rx="2.6" ry="3.6" fill="#17130f"/><ellipse cx="37.5" cy="31" rx="2.6" ry="3.6" fill="#17130f"/>
+      <ellipse cx="32" cy="40.5" rx="2.6" ry="3.2" fill="#17130f"/></g></symbol>
+
+    <symbol id="av-fox" viewBox="0 0 64 64"><g clip-path="url(#disc)"><circle cx="32" cy="32" r="32" fill="#2b463b"/>
+      <g stroke="#17130f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M11 14 L25 27 L39 27 L53 14 L51 35 Q47 47 32 54 Q17 47 13 35Z" fill="#d07845"/>
+        <path d="M15 20 L22 27 L16 30Z" fill="#3a2418"/>
+        <path d="M49 20 L42 27 L48 30Z" fill="#3a2418"/>
+        <path d="M14 36 Q24 37 32 45 Q40 37 50 36 Q46 47 32 54 Q18 47 14 36Z" fill="#efe4cc"/>
+      </g>
+      <path d="M21 33 l6 1.6 M43 33 l-6 1.6" stroke="#17130f" stroke-width="2.6" stroke-linecap="round"/>
+      <ellipse cx="32" cy="47" rx="3" ry="2.2" fill="#17130f"/></g></symbol>
+
+    <symbol id="av-tophat" viewBox="0 0 64 64"><g clip-path="url(#disc)"><circle cx="32" cy="32" r="32" fill="#5a2f37"/>
+      <g stroke="#17130f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M17 64 Q17 53 32 52 Q47 53 47 64Z" fill="#26221e"/>
+        <path d="M27 52 L32 58 L37 52" fill="#efe4cc"/>
+        <rect x="20" y="8" width="24" height="26" rx="2" fill="#2b2622"/>
+        <rect x="20" y="26" width="24" height="5" fill="#c79a5e"/>
+        <ellipse cx="32" cy="34" rx="18" ry="4.5" fill="#2b2622"/>
+        <path d="M17 47 Q21 40 27 43 Q31 45 32 43.5 Q33 45 37 43 Q43 40 47 47 Q43 44.5 39 48 Q35 50.5 32 48.5 Q29 50.5 25 48 Q21 44.5 17 47Z" fill="#efe4cc"/>
+      </g>
+      <path d="M24 12 V22" stroke="#efe4cc" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/></g></symbol>
+
+    <symbol id="av-octopus" viewBox="0 0 64 64"><g clip-path="url(#disc)"><circle cx="32" cy="32" r="32" fill="#373d5c"/>
+      <g fill="none" stroke-linecap="round">
+        <g stroke="#17130f" stroke-width="7.5">
+          <path d="M20 36 Q13 46 19 51 Q24 53 22 47"/><path d="M27 38 Q25 50 30 55"/><path d="M37 38 Q39 50 34 55"/><path d="M44 36 Q51 46 45 51 Q40 53 42 47"/>
+        </g>
+        <g stroke="#d98f86" stroke-width="4">
+          <path d="M20 36 Q13 46 19 51 Q24 53 22 47"/><path d="M27 38 Q25 50 30 55"/><path d="M37 38 Q39 50 34 55"/><path d="M44 36 Q51 46 45 51 Q40 53 42 47"/>
+        </g>
+      </g>
+      <path d="M15 37 C15 16 49 16 49 37 Q32 42 15 37Z" fill="#d98f86" stroke="#17130f" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="25.5" cy="30" r="2.6" fill="#17130f"/><circle cx="38.5" cy="30" r="2.6" fill="#17130f"/>
+      <path d="M29 35 q3 2 6 0" stroke="#17130f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <circle cx="36" cy="21" r="1.6" fill="#efe4cc" opacity=".55"/><circle cx="41" cy="24" r="1.1" fill="#efe4cc" opacity=".55"/></g></symbol>
+
+    <symbol id="av-alien" viewBox="0 0 64 64"><g clip-path="url(#disc)"><circle cx="32" cy="32" r="32" fill="#3d4a2c"/>
+      <g stroke="#17130f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M24 15 L19 7 M40 15 L45 7" fill="none"/>
+        <circle cx="19" cy="7" r="2.4" fill="#a9c48f"/><circle cx="45" cy="7" r="2.4" fill="#a9c48f"/>
+        <path d="M32 12 C48 12 53 24 51 32 C49 42 41 52 32 55 C23 52 15 42 13 32 C11 24 16 12 32 12Z" fill="#a9c48f"/>
+        <path d="M18 31 Q24 25 30 33 Q24 37.5 18 31Z" fill="#17130f"/>
+        <path d="M46 31 Q40 25 34 33 Q40 37.5 46 31Z" fill="#17130f"/>
+        <path d="M29 45 q3 1.6 6 0" fill="none"/>
+      </g>
+      <circle cx="23" cy="30.5" r="1.2" fill="#efe4cc"/><circle cx="41" cy="30.5" r="1.2" fill="#efe4cc"/></g></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="top-in">
+    <a class="mark" href="#" data-go="games">Home Game</a>
+    <nav class="tabs" role="tablist" aria-label="Home">
+      <button class="tab" role="tab" data-go="games">Games</button>
+      <button class="tab" role="tab" data-go="group">The group</button>
+      <button class="tab" role="tab" data-go="me">My profile</button>
+    </nav>
+    <button class="me-chip" data-go="me" aria-label="My profile"><span class="nm">Hunter</span><span class="av" data-av="shark" id="my-av"></span></button>
+  </div>
+</header>
+
+<main>
+<!-- ================= GAMES ================= -->
+<section class="view" id="v-games" aria-label="Games">
+  <div class="games">
+
+    <section class="a-live" aria-labelledby="h-live">
+      <div class="sec-head">
+        <h2 id="h-live">Live now</h2>
+        <span class="count live-only">2 games</span>
+        <span class="count nogame-only">Nobody</span>
+        <button class="btn outline live-only"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Start a game</button>
+      </div>
+
+      <article class="table live-only" aria-label="Sunday PLO">
+        <div class="t-head">
+          <div class="t-title">
+            <div class="live-line"><span class="dot"></span>Live · hand 84</div>
+            <h3>Sunday PLO</h3>
+            <div class="t-meta"><b>PLO</b> · bomb pots every 8 hands · <b>$1/$2</b> · buy-in $200 · hosted by Hunter</div>
+          </div>
+          <div class="t-sum">
+            <span class="serif num">$1,317</span>
+            <span>on the table</span>
+          </div>
+        </div>
+
+        <ol class="seats" aria-label="Seats, 5 of 7 taken">
+          <li class="seat you"><span class="av l" data-av="shark"></span><span class="who">Hunter <em>· you</em></span><span class="stack num">$262</span></li>
+          <li class="seat"><span class="av l" data-av="cowboy"></span><span class="who">Marcus</span><span class="stack num">$412</span></li>
+          <li class="seat"><span class="av l" data-av="fish"></span><span class="who">Dev</span><span class="stack num">$188</span></li>
+          <li class="seat"><span class="av l" data-av="robot"></span><span class="who">Tyler</span><span class="stack num">$305</span></li>
+          <li class="seat"><span class="av l" data-av="ghost"></span><span class="who">Sam</span><span class="stack num">$150</span></li>
+          <li class="seat open"><span class="empty"></span><span class="who">Open</span><span class="stack">seat 6</span></li>
+          <li class="seat open"><span class="empty"></span><span class="who">Open</span><span class="stack">seat 7</span></li>
+        </ol>
+
+        <div class="t-actions">
+          <a class="btn primary lg" href="../../2-table/a-table-wireframe/index.html">Back to your seat</a>
+          <button class="btn lg"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Watch</button>
+          <div class="link"><code>homegame.example/g/sunday-plo</code><button class="btn ghost sm copy" data-done="Copied"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="lbl">Copy link</span></button></div>
+        </div>
+      </article>
+
+      <article class="other live-only" aria-label="Late one">
+        <div class="pile"><span class="av m" data-av="tophat"></span><span class="av m" data-av="fox"></span><span class="av m" data-av="octopus"></span></div>
+        <div class="info">
+          <h4><span class="dot"></span>Late one</h4>
+          <p>Dealer's choice · $0.50/$1 · hand 12 · hosted by Chris · 3 of 6 seats</p>
+        </div>
+        <button class="btn">Sit down</button>
+      </article>
+
+      <article class="empty-room nogame-only">
+        <div class="chairs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <h3>Nobody's playing</h3>
+        <p>Start a game and the group gets its link.</p>
+        <button class="btn primary lg"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Start a game</button>
+        <div class="last">Last game: <a data-open="thu4">Thursday PLO, Dec 4</a> · Marcus +$310</div>
+      </article>
+    </section>
+
+    <aside class="a-money" aria-labelledby="h-money">
+      <div class="sec-head"><h2 id="h-money">Your money</h2></div>
+      <div class="money">
+        <div class="net-all">
+          <div><small>All time</small><span class="big up num"><span class="sg">+</span>$610</span></div>
+          <div class="net-month"><small>This month</small><span class="serif up num"><span class="sg">+</span>$65</span></div>
+        </div>
+
+        <div class="debt">
+          <div class="who"><span class="av m" data-av="cowboy"></span>
+            <div><div class="say">You owe Marcus <span class="serif">$40</span></div><div class="sub">Bomb pot night · Nov 30 · @marcus-bell</div></div>
+          </div>
+          <div class="acts"><button class="btn outline">Pay on Venmo</button><button class="btn">I've paid</button></div>
+        </div>
+
+        <div class="debt">
+          <div class="who"><span class="av m" data-av="fox"></span>
+            <div><div class="say">Nate owes you <span class="serif">$65</span></div><div class="sub">Thursday PLO · Dec 4 · 3 days unpaid</div></div>
+          </div>
+          <div class="acts"><button class="btn">Nudge</button><button class="btn">Got it</button></div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="a-past" aria-labelledby="h-past">
+      <div class="sec-head"><h2 id="h-past">Past games</h2></div>
+      <table class="past">
+        <thead><tr><th>Game</th><th>Date</th><th>Biggest winner</th><th class="n">Hands</th><th>Settle-up</th><th></th></tr></thead>
+        <tbody>
+          <tr class="row-link" tabindex="0" data-open="thu4">
+            <td><div class="g">Thursday PLO</div><div class="gm">PLO · $1/$2 · 6 players<span class="phone-only inl"> · Dec 4</span></div>
+              <div class="pm phone-only"><span class="w"><span class="av s" data-av="cowboy"></span>Marcus <span class="up">+$310</span></span><span class="muted">· 112 hands</span></div></td>
+            <td class="desk">Dec 4</td>
+            <td class="desk"><span class="w"><span class="av s" data-av="cowboy"></span><b>Marcus</b> <span class="up num">+$310</span></span></td>
+            <td class="n desk">112</td>
+            <td><span class="status"><span class="dot"></span>3 of 4 paid</span></td>
+            <td class="go desk"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></td>
+          </tr>
+          <tr class="row-link" tabindex="0" data-open="bomb30">
+            <td><div class="g">Bomb pot night</div><div class="gm">PLO, double board · 7 players<span class="phone-only inl"> · Nov 30</span></div>
+              <div class="pm phone-only"><span class="w"><span class="av s" data-av="cowboy"></span>Marcus <span class="up">+$185</span></span><span class="muted">· 96 hands</span></div></td>
+            <td class="desk">Nov 30</td>
+            <td class="desk"><span class="w"><span class="av s" data-av="cowboy"></span><b>Marcus</b> <span class="up num">+$185</span></span></td>
+            <td class="n desk">96</td>
+            <td><span class="status"><span class="dot"></span>5 of 6 paid</span></td>
+            <td class="go desk"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></td>
+          </tr>
+          <tr class="row-link" tabindex="0" data-open="thu27">
+            <td><div class="g">Thursday PLO</div><div class="gm">PLO · $1/$2 · 5 players<span class="phone-only inl"> · Nov 27</span></div>
+              <div class="pm phone-only"><span class="w"><span class="av s" data-av="ghost"></span>Sam <span class="up">+$240</span></span><span class="muted">· 88 hands</span></div></td>
+            <td class="desk">Nov 27</td>
+            <td class="desk"><span class="w"><span class="av s" data-av="ghost"></span><b>Sam</b> <span class="up num">+$240</span></span></td>
+            <td class="n desk">88</td>
+            <td><span class="status done"><svg class="i" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Settled</span></td>
+            <td class="go desk"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</section>
+
+<!-- ================= THE GROUP ================= -->
+<section class="view" id="v-group" aria-label="The group">
+  <div class="g-head">
+    <div><h2>The group</h2><p>9 players · sorted by net, this is the leaderboard</p></div>
+    <div class="g-tools">
+      <span class="sort-label">Sort by</span>
+      <div class="sort" id="sort-by"><button aria-pressed="true" data-sort="net">Net</button><button aria-pressed="false" data-sort="games">Games</button><button aria-pressed="false" data-sort="name">Name</button></div>
+      <div class="sort" id="period"><button aria-pressed="true">All time</button><button aria-pressed="false">This month</button></div>
+    </div>
+  </div>
+
+  <div class="players" id="players" data-sort="net">
+    <article class="player" data-net="1240" data-games="31" data-name="Marcus Bell"><div class="p-top"><span class="av m" data-av="cowboy"></span><div class="p-name"><b>Marcus Bell</b><span>marcus · @marcus-bell</span></div><span class="rank">1</span></div><div class="p-net"><span class="serif up num"><span class="sg">+</span>$1,240</span></div><div class="p-stats"><div><b>31</b>games</div><div><b>29%</b>VPIP</div><div><b>18%</b>PFR</div></div></article>
+    <article class="player you" data-net="610" data-games="34" data-name="Hunter Hopkins"><div class="p-top"><span class="av m" data-av="shark"></span><div class="p-name"><b>Hunter Hopkins<em>you</em></b><span>hunter · @hunter-h</span></div><span class="rank">2</span></div><div class="p-net"><span class="serif up num"><span class="sg">+</span>$610</span></div><div class="p-stats"><div><b>34</b>games</div><div><b>33%</b>VPIP</div><div><b>21%</b>PFR</div></div></article>
+    <article class="player" data-net="95" data-games="22" data-name="Sam Reyes"><div class="p-top"><span class="av m" data-av="ghost"></span><div class="p-name"><b>Sam Reyes</b><span>sam · @samreyes</span></div><span class="rank">3</span></div><div class="p-net"><span class="serif up num"><span class="sg">+</span>$95</span></div><div class="p-stats"><div><b>22</b>games</div><div><b>41%</b>VPIP</div><div><b>12%</b>PFR</div></div></article>
+    <article class="player" data-net="40" data-games="12" data-name="Chris Lane"><div class="p-top"><span class="av m" data-av="tophat"></span><div class="p-name"><b>Chris Lane</b><span>chris · @chrislane</span></div><span class="rank">4</span></div><div class="p-net"><span class="serif up num"><span class="sg">+</span>$40</span></div><div class="p-stats"><div><b>12</b>games</div><div><b>30%</b>VPIP</div><div><b>17%</b>PFR</div></div></article>
+    <article class="player" data-net="-60" data-games="9" data-name="Nate Park"><div class="p-top"><span class="av m" data-av="fox"></span><div class="p-name"><b>Nate Park</b><span>nate · @nate-park</span></div><span class="rank">5</span></div><div class="p-net"><span class="serif down num"><span class="sg">−</span>$60</span></div><div class="p-stats"><div><b>9</b>games</div><div><b>38%</b>VPIP</div><div><b>14%</b>PFR</div></div></article>
+    <article class="player" data-net="-75" data-games="3" data-name="Jordan Ames"><div class="p-top"><span class="av m" data-av="octopus"></span><div class="p-name"><b>Jordan Ames</b><span>jordan · @james22</span></div><span class="rank">6</span></div><div class="p-net"><span class="serif down num"><span class="sg">−</span>$75</span></div><div class="p-stats"><div><b>3</b>games</div><div><b>45%</b>VPIP</div><div><b>10%</b>PFR</div></div></article>
+    <article class="player" data-net="-380" data-games="29" data-name="Tyler Kim"><div class="p-top"><span class="av m" data-av="robot"></span><div class="p-name"><b>Tyler Kim</b><span>tyler · @tkim</span></div><span class="rank">7</span></div><div class="p-net"><span class="serif down num"><span class="sg">−</span>$380</span></div><div class="p-stats"><div><b>29</b>games</div><div><b>25%</b>VPIP</div><div><b>15%</b>PFR</div></div></article>
+    <article class="player" data-net="-405" data-games="18" data-name="Alex Cho"><div class="p-top"><span class="av m" data-av="alien"></span><div class="p-name"><b>Alex Cho</b><span>alex · @alexcho</span></div><span class="rank">8</span></div><div class="p-net"><span class="serif down num"><span class="sg">−</span>$405</span></div><div class="p-stats"><div><b>18</b>games</div><div><b>36%</b>VPIP</div><div><b>20%</b>PFR</div></div></article>
+    <article class="player" data-net="-1565" data-games="30" data-name="Dev Shah"><div class="p-top"><span class="av m" data-av="fish"></span><div class="p-name"><b>Dev Shah</b><span>dev · @dev-s</span></div><span class="rank">9</span></div><div class="p-net"><span class="serif down num"><span class="sg">−</span>$1,565</span></div><div class="p-stats"><div><b>30</b>games</div><div><b>58%</b>VPIP</div><div><b>9%</b>PFR</div></div></article>
+  </div>
+
+  <p class="admin-line"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>You're an admin: open a player's profile to make a password reset link for them.</p>
+</section>
+
+<!-- ================= MY PROFILE ================= -->
+<section class="view" id="v-me" aria-label="My profile">
+  <div class="profile">
+    <form onsubmit="return false">
+      <div class="prof-head"><span class="av xl" data-av="shark" id="prof-av"></span><div><h2>Hunter Hopkins</h2><p>hunter · admin</p></div></div>
+
+      <div class="field"><span class="lbl">Avatar</span>
+        <div class="pick" id="pick">
+          <button type="button" aria-pressed="true" data-pick="shark"><span class="av l" data-av="shark"></span>Shark</button>
+          <button type="button" aria-pressed="false" data-pick="fish"><span class="av l" data-av="fish"></span>Fish</button>
+          <button type="button" aria-pressed="false" data-pick="cowboy"><span class="av l" data-av="cowboy"></span>Cowboy</button>
+          <button type="button" aria-pressed="false" data-pick="robot"><span class="av l" data-av="robot"></span>Robot</button>
+          <button type="button" aria-pressed="false" data-pick="ghost"><span class="av l" data-av="ghost"></span>Ghost</button>
+          <button type="button" aria-pressed="false" data-pick="fox"><span class="av l" data-av="fox"></span>Fox</button>
+          <button type="button" aria-pressed="false" data-pick="tophat"><span class="av l" data-av="tophat"></span>Top hat</button>
+          <button type="button" aria-pressed="false" data-pick="octopus"><span class="av l" data-av="octopus"></span>Octopus</button>
+          <button type="button" aria-pressed="false" data-pick="alien"><span class="av l" data-av="alien"></span>Alien</button>
+        </div>
+      </div>
+      <div class="field"><label for="f-name">Real name</label><input class="in" id="f-name" value="Hunter Hopkins"></div>
+      <div class="field"><label for="f-venmo">Venmo handle</label><input class="in" id="f-venmo" value="@hunter-h"><span class="help">Shown on settle-ups so people can pay you. <a href="#">Check it on Venmo</a></span></div>
+      <div class="field"><label for="f-user">Username</label><input class="in" id="f-user" value="hunter" readonly><span class="help">What you sign in with. It can't be changed.</span></div>
+      <div class="form-acts"><button class="btn primary">Save</button><button type="button" class="btn">Change password</button><button type="button" class="btn ghost">Sign out</button></div>
+    </form>
+
+    <aside>
+      <section class="side-block" aria-labelledby="h-admin">
+        <h3 id="h-admin">Invite key</h3>
+        <p class="lead">Only admins see this.</p>
+        <div class="key"><code>river-rat-42</code><button class="btn sm copy" data-done="Copied"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="lbl">Copy invite link</span></button></div>
+        <div class="key-change"><button class="btn sm">Change the key</button><span>Old invite links stop working. Nobody already in is affected.</span></div>
+      </section>
+      <section class="side-block" aria-labelledby="h-mine">
+        <h3 id="h-mine">Your numbers</h3>
+        <p class="lead">All time · the same numbers everyone sees on your card in The group</p>
+        <dl class="mine">
+          <div><dt>Net</dt><dd class="up num"><span class="sg">+</span>$610</dd></div>
+          <div><dt>Games</dt><dd class="num">34</dd></div>
+          <div><dt>Hands</dt><dd class="num">2,914</dd></div>
+          <div><dt>VPIP</dt><dd class="num">33%</dd></div>
+          <div><dt>Preflop raise</dt><dd class="num">21%</dd></div>
+          <div><dt>Aggression</dt><dd class="num">2.4</dd></div>
+        </dl>
+      </section>
+    </aside>
+  </div>
+</section>
+</main>
+
+<footer class="foot">Running <a href="#"><code>a1b2c3d</code></a> · deployed by GitHub Actions, Dec 6 · <a href="#">the code</a></footer>
+
+<!-- ================= PAST GAME, OVER THE PAGE ================= -->
+<div class="scrim" id="scrim">
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title" data-game="thu4" data-hand="107">
+    <header class="sh-head">
+      <div class="t"><h2 id="sh-title">Thursday PLO</h2><p id="sh-meta">Dec 4 · PLO $1/$2 · 6 players · 112 hands · 3h 40m · hosted by Hunter</p></div>
+      <button class="btn" data-go="games" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg><span class="lbl">Close</span></button>
+    </header>
+    <div class="sh-body">
+      <nav class="hands" aria-label="Results and hands">
+        <button class="hand-btn" data-hand="results"><span class="hw">Results and stats</span></button>
+        <div class="hl full-only">Hands</div>
+        <button class="hand-btn full-only" data-hand="112"><span class="hn">112</span><span class="hw"><b>Marcus</b> +$96</span></button>
+        <button class="hand-btn full-only" data-hand="111"><span class="hn">111</span><span class="hw"><b>Sam</b> +$14</span></button>
+        <button class="hand-btn full-only" data-hand="110"><span class="hn">110</span><span class="hw">Bomb pot · split</span></button>
+        <button class="hand-btn full-only" data-hand="109"><span class="hn">109</span><span class="hw"><b>Hunter</b> +$40</span></button>
+        <button class="hand-btn full-only" data-hand="108"><span class="hn">108</span><span class="hw"><b>Dev</b> +$6</span></button>
+        <button class="hand-btn full-only" data-hand="107"><span class="hn">107</span><span class="hw"><b>Marcus</b> +$252</span></button>
+        <div class="more full-only">Hands 106 to 1</div>
+      </nav>
+
+      <div class="pane">
+        <div class="nodata">
+          <h3 id="nd-title">Bomb pot night</h3>
+          <p>This prototype's sample only has the results and hands of Thursday PLO, Dec 4. In the app this shows the same results, stats, settle-up and hands for every game.</p>
+        </div>
+
+        <!-- results and stats -->
+        <div class="results full-only">
+          <div class="verdict"><span class="av m" data-av="cowboy"></span><p>Marcus took the night, <span class="up"><span class="sg">+</span>$310</span></p></div>
+          <table class="res">
+            <thead><tr><th>Player</th><th class="hide-s">In</th><th class="hide-s">Out</th><th>Net</th><th class="hide-s">VPIP</th><th class="hide-s">PFR</th><th class="hide-s">Aggression</th><th class="hide-s">Total bet</th></tr></thead>
+            <tbody>
+              <tr><td><span class="pl"><span class="av" data-av="cowboy"></span><span><b>Marcus</b><span class="sub">In $200 · out $510 · VPIP 31% · PFR 19% · aggression 2.8 · total bet $1,840</span></span></span></td><td class="hide-s">$200</td><td class="hide-s">$510</td><td><span class="net up"><span class="sg">+</span>$310</span></td><td class="hide-s">31%</td><td class="hide-s">19%</td><td class="hide-s">2.8</td><td class="hide-s">$1,840</td></tr>
+              <tr><td><span class="pl"><span class="av" data-av="shark"></span><span><b>Hunter</b><span class="sub">In $200 · out $265 · VPIP 35% · PFR 22% · aggression 2.2 · total bet $1,310</span></span></span></td><td class="hide-s">$200</td><td class="hide-s">$265</td><td><span class="net up"><span class="sg">+</span>$65</span></td><td class="hide-s">35%</td><td class="hide-s">22%</td><td class="hide-s">2.2</td><td class="hide-s">$1,310</td></tr>
+              <tr><td><span class="pl"><span class="av" data-av="ghost"></span><span><b>Sam</b><span class="sub">In $200 · out $230 · VPIP 44% · PFR 11% · aggression 1.1 · total bet $990</span></span></span></td><td class="hide-s">$200</td><td class="hide-s">$230</td><td><span class="net up"><span class="sg">+</span>$30</span></td><td class="hide-s">44%</td><td class="hide-s">11%</td><td class="hide-s">1.1</td><td class="hide-s">$990</td></tr>
+              <tr><td><span class="pl"><span class="av" data-av="robot"></span><span><b>Tyler</b><span class="sub">In $200 · out $170 · VPIP 24% · PFR 16% · aggression 1.9 · total bet $720</span></span></span></td><td class="hide-s">$200</td><td class="hide-s">$170</td><td><span class="net down"><span class="sg">−</span>$30</span></td><td class="hide-s">24%</td><td class="hide-s">16%</td><td class="hide-s">1.9</td><td class="hide-s">$720</td></tr>
+              <tr><td><span class="pl"><span class="av" data-av="fox"></span><span><b>Nate</b><span class="sub">In $200 · out $90 · VPIP 38% · PFR 14% · aggression 1.5 · total bet $860</span></span></span></td><td class="hide-s">$200</td><td class="hide-s">$90</td><td><span class="net down"><span class="sg">−</span>$110</span></td><td class="hide-s">38%</td><td class="hide-s">14%</td><td class="hide-s">1.5</td><td class="hide-s">$860</td></tr>
+              <tr><td><span class="pl"><span class="av" data-av="fish"></span><span><b>Dev</b><span class="sub">In $400 · out $135 · VPIP 61% · PFR 8% · aggression 0.9 · total bet $2,050</span></span></span></td><td class="hide-s">$400</td><td class="hide-s">$135</td><td><span class="net down"><span class="sg">−</span>$265</span></td><td class="hide-s">61%</td><td class="hide-s">8%</td><td class="hide-s">0.9</td><td class="hide-s">$2,050</td></tr>
+            </tbody>
+          </table>
+          <p class="key-legend">All worked out from the hand log. <b>VPIP</b>: how often they put money in preflop by choice. <b>PFR</b>: how often they raised preflop. <b>Aggression</b>: bets and raises per call. <b>Total bet</b>: everything they put in the middle.</p>
+
+          <section class="settle">
+            <h3>Settle-up</h3>
+            <div class="pay"><span class="av s" data-av="fish"></span><span class="what"><b>Dev</b> pays <b>Marcus</b></span><span class="amt num">$265</span><span class="st"><svg class="i" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg><span class="lbl">Paid</span></span></div>
+            <div class="pay"><span class="av s" data-av="fox"></span><span class="what"><b>Nate</b> pays <b>Marcus</b></span><span class="amt num">$45</span><span class="st"><svg class="i" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg><span class="lbl">Paid</span></span></div>
+            <div class="pay"><span class="av s" data-av="fox"></span><span class="what"><b>Nate</b> pays <b>Hunter</b></span><span class="amt num">$65</span><span class="st open"><span class="dot"></span><span class="lbl"><span class="long">Not marked paid</span><span class="short">Not paid</span></span></span></div>
+            <div class="pay"><span class="av s" data-av="robot"></span><span class="what"><b>Tyler</b> pays <b>Sam</b></span><span class="amt num">$30</span><span class="st"><svg class="i" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg><span class="lbl">Paid</span></span></div>
+          </section>
+        </div>
+
+        <!-- one hand -->
+        <div class="handview full-only">
+          <div class="missing">
+            <h3 id="miss-title">Hand 112</h3>
+            <p>Only hand 107's log is in this prototype's sample. Every hand opens the same way: the board, your cards, what was shown, street by street.</p>
+          </div>
+
+          <div class="h107" id="hand" data-step="4">
+            <div class="hv-head">
+              <div><h3>Hand 107</h3><div class="meta">PLO · you on the button</div></div>
+              <div class="pot"><small>Pot</small><span class="serif num">$474</span></div>
+            </div>
+
+            <div class="felt">
+              <div><div class="lbl">Board</div>
+                <div class="cards" id="board">
+                  <span class="pc" data-at="1">K<i>♠</i><span class="big">♠</span></span>
+                  <span class="pc r" data-at="1">9<i>♥</i><span class="big">♥</span></span>
+                  <span class="pc" data-at="1">4<i>♠</i><span class="big">♠</span></span>
+                  <span class="pc r" data-at="2">2<i>♦</i><span class="big">♦</span></span>
+                  <span class="pc" data-at="3">J<i>♠</i><span class="big">♠</span></span>
+                </div>
+              </div>
+              <div><div class="lbl">Your cards</div>
+                <div class="cards">
+                  <span class="pc r">A<i>♥</i><span class="big">♥</span></span>
+                  <span class="pc r">K<i>♥</i><span class="big">♥</span></span>
+                  <span class="pc r">J<i>♦</i><span class="big">♦</span></span>
+                  <span class="pc">10<i>♣</i><span class="big">♣</span></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="steps">
+                <span class="where" id="where">Showdown</span>
+                <button class="btn sm" id="back" aria-label="Step back"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+                <button class="btn sm" id="fwd" aria-label="Step forward"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+                <button class="btn sm share"><svg class="i" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="lbl">Share in chat</span></button>
+            </div>
+
+            <ol class="log">
+              <li class="st-row" data-i="0">
+                <div class="sn">Preflop</div>
+                <div>
+                  <div class="acts-line"><span class="a you"><b>You</b> on the button</span><span class="a"><b>Sam</b> posts $1</span><span class="a"><b>Tyler</b> posts $2</span></div>
+                  <div class="acts-line" style="margin-top:6px"><span class="a"><b>Marcus</b> raises to $7</span><span class="a"><b>Dev</b> calls</span><span class="a you"><b>You</b> call</span><span class="a fold"><b>Sam</b> folds</span><span class="a fold"><b>Tyler</b> folds</span></div>
+                </div>
+              </li>
+              <li class="st-row" data-i="1">
+                <div class="sn">Flop</div>
+                <div>
+                  <div class="st-cards"><span class="pc sm">K<i>♠</i><span class="big">♠</span></span><span class="pc sm r">9<i>♥</i><span class="big">♥</span></span><span class="pc sm">4<i>♠</i><span class="big">♠</span></span></div>
+                  <div class="acts-line"><span class="a"><b>Marcus</b> bets $20</span><span class="a"><b>Dev</b> calls</span><span class="a you"><b>You</b> call</span></div>
+                </div>
+              </li>
+              <li class="st-row" data-i="2">
+                <div class="sn">Turn</div>
+                <div>
+                  <div class="st-cards"><span class="pc sm r">2<i>♦</i><span class="big">♦</span></span></div>
+                  <div class="acts-line"><span class="a"><b>Marcus</b> bets $45</span><span class="a"><b>Dev</b> calls</span><span class="a fold you"><b>You</b> fold</span></div>
+                </div>
+              </li>
+              <li class="st-row" data-i="3">
+                <div class="sn">River</div>
+                <div>
+                  <div class="st-cards"><span class="pc sm">J<i>♠</i><span class="big">♠</span></span></div>
+                  <div class="acts-line"><span class="a"><b>Marcus</b> bets $150</span><span class="a"><b>Dev</b> calls</span></div>
+                </div>
+              </li>
+              <li class="st-row" data-i="4">
+                <div class="sn">Showdown</div>
+                <div>
+                  <div class="show"><span class="who"><b>Marcus</b> shows</span><span class="st-cards" style="margin:0"><span class="pc sm">A<i>♠</i><span class="big">♠</span></span><span class="pc sm">Q<i>♠</i><span class="big">♠</span></span><span class="pc sm">8<i>♣</i><span class="big">♣</span></span><span class="pc sm r">5<i>♦</i><span class="big">♦</span></span></span><span class="soft">flush</span></div>
+                  <div class="show"><span class="who"><b>Dev</b> mucks</span><span class="st-cards" style="margin:0"><span class="pc sm back"></span><span class="pc sm back"></span><span class="pc sm back"></span><span class="pc sm back"></span></span><span class="muted">never shown</span></div>
+                  <div class="win">Marcus wins <span class="up">$474</span> <span class="won">+$252 on the hand</span></div>
+                </div>
+              </li>
+            </ol>
+            <p class="hv-foot">You see your own cards and anything that was shown. Mucked cards stay face down for everyone.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<details class="proto" id="proto" open>
+  <summary>Prototype</summary>
+  <div class="list">
+    <button data-s="games">Games</button><button data-s="nogame">No live game</button><button data-s="past">Past game</button><button data-s="pasthand">Hand 107</button><button data-s="group">The group</button><button data-s="me">My profile (admin)</button>
+  </div>
+</details>
+
+<script>
+// avatars: fill every [data-av] from the sprite
+function paintAv(el){el.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><use href="#av-'+el.dataset.av+'"/></svg>'}
+document.querySelectorAll('[data-av]').forEach(paintAv);
+
+const root=document.documentElement, sheet=document.getElementById('sheet');
+const GAMES={
+  thu4:{t:'Thursday PLO',m:'Dec 4 · PLO $1/$2 · 6 players · 112 hands · 3h 40m · hosted by Hunter'},
+  bomb30:{t:'Bomb pot night',m:'Nov 30 · PLO, double board · 7 players · 96 hands · 5 of 6 paid'},
+  thu27:{t:'Thursday PLO',m:'Nov 27 · PLO $1/$2 · 5 players · 88 hands · settled'}
+};
+function openGame(id){
+  sheet.dataset.game=id; sheet.dataset.hand='results';
+  document.getElementById('sh-title').textContent=GAMES[id].t;
+  document.getElementById('sh-meta').textContent=GAMES[id].m;
+  document.getElementById('nd-title').textContent=GAMES[id].t+', '+GAMES[id].m.split(' · ')[0];
+  root.dataset.state='past';
+}
+function pickHand(h){
+  sheet.dataset.hand=h;
+  if(h==='results'){root.dataset.state='past';}
+  else{document.getElementById('miss-title').textContent='Hand '+h; if(h==='107')setStep(4); root.dataset.state='pasthand';}
+  apply();
+}
+
+function apply(){
+  const s=root.dataset.state;
+  document.querySelectorAll('.proto [data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));
+  const tab={games:'games',nogame:'games',past:'games',pasthand:'games',group:'group',me:'me'}[s];
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.go===tab));
+  const cur=s==='past'?'results':sheet.dataset.hand;
+  document.querySelectorAll('.hand-btn').forEach(b=>{const on=b.dataset.hand===cur;b.setAttribute('aria-current',on);
+    if(on&&/past/.test(s)){const h=b.parentElement;if(h.scrollWidth>h.clientWidth)h.scrollLeft=b.offsetLeft-16;}});
+}
+new MutationObserver(apply).observe(root,{attributes:true,attributeFilter:['data-state']});
+
+// prototype switcher
+document.querySelectorAll('.proto [data-s]').forEach(b=>b.onclick=()=>{
+  const s=b.dataset.s;
+  if(s==='past'||s==='pasthand'){openGame('thu4'); if(s==='pasthand')pickHand('107');}
+  else root.dataset.state=s;
+});
+// tabs, close, logo
+document.querySelectorAll('[data-go]').forEach(e=>e.addEventListener('click',ev=>{ev.preventDefault();root.dataset.state=e.dataset.go;scrollTo(0,0)}));
+// past game rows
+document.querySelectorAll('[data-open]').forEach(r=>{
+  r.addEventListener('click',()=>openGame(r.dataset.open));
+  r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openGame(r.dataset.open)}});
+});
+document.querySelectorAll('.hand-btn').forEach(b=>b.onclick=()=>pickHand(b.dataset.hand));
+document.getElementById('scrim').addEventListener('click',e=>{if(e.target.id==='scrim')root.dataset.state='games'});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&/past/.test(root.dataset.state))root.dataset.state='games'});
+
+// stepping through hand 107, street by street
+const STREETS=['Preflop','Flop','Turn','River','Showdown'];
+let step=4;
+function setStep(n){
+  step=Math.max(0,Math.min(4,n));
+  document.querySelectorAll('#hand .st-row').forEach(r=>r.classList.toggle('later',+r.dataset.i>step));
+  document.querySelectorAll('#board .pc').forEach(c=>c.classList.toggle('back',+c.dataset.at>step));
+  document.getElementById('where').textContent=STREETS[step]+' · '+(step+1)+' of 5';
+  document.getElementById('back').disabled=step===0;
+  document.getElementById('fwd').disabled=step===4;
+}
+document.getElementById('back').onclick=()=>setStep(step-1);
+document.getElementById('fwd').onclick=()=>setStep(step+1);
+setStep(4);
+
+// the group: sort
+const grid=document.getElementById('players');
+document.querySelectorAll('#sort-by button').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.sort; grid.dataset.sort=k;
+  document.querySelectorAll('#sort-by button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  [...grid.children].sort((a,c)=>k==='name'?a.dataset.name.localeCompare(c.dataset.name):(+c.dataset[k])-(+a.dataset[k])).forEach(el=>grid.appendChild(el));
+});
+document.querySelectorAll('#period button').forEach(b=>b.onclick=()=>document.querySelectorAll('#period button').forEach(x=>x.setAttribute('aria-pressed',x===b)));
+
+// avatar picker updates you everywhere on this page
+document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#pick button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  ['my-av','prof-av'].forEach(id=>{const el=document.getElementById(id);el.dataset.av=b.dataset.pick;paintAv(el)});
+});
+
+// copy buttons
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{
+  const l=b.querySelector('.lbl'),was=l.textContent;l.textContent=b.dataset.done;setTimeout(()=>l.textContent=was,1500);
+}));
+
+// switcher starts folded on phones
+if(matchMedia('(max-width:640px)').matches)document.getElementById('proto').open=false;
+apply();
+</script>
+</body>
+</html>

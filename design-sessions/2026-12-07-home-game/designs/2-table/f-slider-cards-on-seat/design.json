@@ -1,0 +1,13 @@
+{
+ "direction": "2E's slider with 2C's cards on your seat; chat bubbles at the speaker; chat, log and settings sheets",
+ "designer": "Claude",
+ "model": "claude-opus-5-5",
+ "fidelity": "wireframe",
+ "from": [
+  "2E",
+  "2C"
+ ],
+ "minutes": 15,
+ "status": "picked",
+ "note": "Hunter: upscale it, with a desktop version too"
+}

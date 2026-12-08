@@ -1,0 +1,12 @@
+{
+ "direction": "From 1B: tabs for Games, The group and My profile; Start a game and the main live game up front; past games open over the page with results, stats and every hand",
+ "designer": "Claude",
+ "model": "claude-opus-5-5",
+ "fidelity": "wireframe",
+ "from": [
+  "1B"
+ ],
+ "minutes": 15,
+ "status": "picked",
+ "note": "Hunter likes it; the structure to take to high fidelity. v2 adds the admin bits."
+}

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en" data-state="yourturn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Home Game · Table (wireframe, bet dial)</title>
+<style>
+:root{--ink:#222;--mid:#666;--soft:#999;--line:#ccc;--fill:#eee;--bg:#e9e9e9;--card:#fff;--r:8px;font-family:system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:14px;display:flex;justify-content:center;gap:40px;padding:24px;flex-wrap:wrap}
+.phone{width:390px;height:844px;background:var(--card);border:1px solid var(--line);border-radius:28px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.side{max-width:380px;font-size:13px;color:var(--mid);line-height:1.5}
+.side h1{font-size:16px;color:var(--ink)}
+.note{font-size:12px;color:#8a6d00;background:#fff8d6;border:1px dashed #e0c44c;padding:6px 8px;border-radius:4px;margin:8px 0}
+button{font:inherit;border:1px solid var(--ink);background:var(--card);border-radius:var(--r);cursor:pointer;color:var(--ink);padding:0}
+.primary{background:var(--ink)!important;color:#fff!important}
+.muted{color:var(--mid)}.small{font-size:12px}
+.top{display:flex;align-items:center;gap:8px;padding:10px 12px 4px}
+.top .grow{flex:1;min-width:0;text-align:left;border:0;padding:0}
+.top b{display:block;font-size:15px}
+.icon{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:15px;flex:none;text-decoration:none;color:var(--ink);background:#fff}
+.games{display:flex;gap:6px;overflow-x:auto;padding:2px 12px 6px;scrollbar-width:none}
+.chip{flex:none;font-size:11px;border:1px solid var(--line);border-radius:99px;padding:4px 9px;background:#fff;white-space:nowrap}
+.chip.hot{border:2px solid var(--ink)}
+/* table: compact */
+.tablewrap{position:relative;flex:none}
+.felt{position:relative;margin:6px 26px 0;border:2px solid var(--line);border-radius:120px;height:360px}
+.center{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:4px}
+.cards{display:flex;gap:3px}
+.c{width:30px;height:42px;border:1px solid var(--ink);border-radius:4px;display:grid;place-items:center;background:#fff;font-weight:600;font-size:13px}
+.c.slot{border-style:dashed;border-color:var(--line);color:transparent}
+.pot{font-weight:700;font-size:13px}
+.seat{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;font-size:11px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:2px 8px 2px 2px;white-space:nowrap}
+.seat .av{width:26px;height:26px;border-radius:50%;background:var(--fill);display:grid;place-items:center;font-size:14px}
+.seat b{font-size:12px}
+.seat.acting{border:2px solid var(--ink)}
+.seat.folded{opacity:.4}
+.bet{position:absolute;transform:translate(-50%,-50%);font-size:11px;background:var(--fill);border-radius:99px;padding:0 6px}
+.d{position:absolute;transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;border:1px solid var(--ink);background:#fff;font-size:10px;font-weight:700;display:grid;place-items:center}
+/* floating chat */
+.float{position:absolute;left:70px;right:70px;display:grid;justify-items:center;gap:4px;z-index:8;pointer-events:none}
+.bub{max-width:100%;background:rgba(34,34,34,.88);color:#fff;font-size:12px;border-radius:12px;padding:5px 10px;animation:life 8s forwards}
+.bub.sys{background:rgba(255,255,255,.95);color:var(--ink);border:1px solid var(--line);font-style:italic}
+@keyframes life{0%{opacity:0;transform:translateY(6px)}5%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
+.chatbtn{position:absolute;right:12px;z-index:8}
+.chatbtn .badge{position:absolute;top:-4px;right:-4px;background:var(--ink);color:#fff;border-radius:99px;font-size:10px;padding:0 5px}
+/* rat */
+.rat{position:absolute;font-size:30px;display:none;z-index:9;left:50%;top:60%}
+html[data-state="rat"] .rat{display:block;animation:fly 1.1s ease-in forwards}
+@keyframes fly{0%{transform:translate(-50%,0) rotate(0)}75%{transform:translate(-50%,-360px) rotate(540deg)}100%{transform:translate(-50%,-380px) scale(1.3) rotate(620deg)}}
+/* sheets */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.3);display:none;z-index:6}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;border-top:1px solid var(--ink);padding:8px 14px 20px;display:none;max-height:70%;overflow:auto;z-index:7}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sheet h3{margin:0 0 6px;font-size:16px;display:flex;align-items:center}.sheet h3 span{flex:1}.sheet h3 button{padding:6px 10px}
+.opt{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--fill);min-height:46px}.opt .grow{flex:1}
+.field{border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-width:56px;text-align:center}
+h4{margin:12px 0 2px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mid)}
+html[data-state="sizes"] .scrim,html[data-state="type"] .scrim,html[data-state="chat"] .scrim{display:block}
+html[data-state="sizes"] #s-sizes,html[data-state="type"] #s-type,html[data-state="chat"] #s-chat{display:block}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.keys button{height:48px;font-size:18px}
+[hidden]{display:none!important}
+.proto{position:fixed;left:12px;bottom:12px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);max-width:270px;z-index:20}
+.proto b{display:block;margin-bottom:4px;color:var(--mid)}
+.proto button{font-size:12px;padding:3px 8px;margin:2px;border-radius:6px}
+.proto button[aria-pressed=true]{background:var(--ink);color:#fff}
+@media(max-width:500px){body{padding:0;background:#fff}.phone{width:100%;height:100dvh;border:0;border-radius:0}.side{display:none}.proto{left:auto;right:8px;bottom:auto;top:90px;max-width:170px}}
+
+.hand{flex:1;position:relative;min-height:0}
+.hole{position:absolute;left:12px;bottom:80px;display:flex;gap:6px}
+.hole .c{width:92px;height:132px;font-size:36px;border-width:2px;border-radius:10px}
+.hole .c:nth-child(1){transform:rotate(-5deg)}.hole .c:nth-child(2){transform:rotate(4deg) translateY(-6px)}
+.me{position:absolute;left:14px;top:8px;font-size:12px;color:var(--mid)}
+.dial{position:absolute;right:12px;bottom:50px;width:210px;height:210px;border-radius:50%;border:2px solid var(--ink);background:#fff;display:grid;place-items:center}
+.dial .go{width:118px;height:118px;border-radius:50%;display:grid;place-content:center;justify-items:center;gap:2px;font-size:15px;font-weight:600}
+.dial .go [data-amt]{font-size:24px;font-weight:800}
+.dial .minus,.dial .plus{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:56px;font-size:22px;border-color:var(--line)}
+.dial .minus{left:4px;border-radius:20px 8px 8px 20px}.dial .plus{right:4px;border-radius:8px 20px 20px 8px}
+.dial .pre{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);display:flex;gap:4px}
+.dial .pre button{width:42px;height:34px;font-size:11px;border-color:var(--line)}
+.dial .pre button[aria-pressed=true]{border:2px solid var(--ink);font-weight:700}
+.dial .type{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:44px;height:30px;font-size:13px;border-color:var(--line)}
+.fold{position:absolute;left:14px;bottom:236px;width:64px;height:44px;border-radius:22px}
+.waitbar{position:absolute;right:12px;bottom:40px;display:grid;gap:8px;width:190px}
+.waitbar button{height:46px}
+.waitbar button[aria-pressed=true]{background:var(--fill)}
+
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="top">
+    <a class="icon" href="../../1-home/g-midnight-and-amber/index.html" aria-label="Home">←</a>
+    <button class="grow"><b>Sunday Hold'em ⓘ</b><span class="small muted">NLHE · $1/$2 · hand 84 · Marcus's orbit</span></button>
+    <button class="icon" onclick="go('sizes')" aria-label="Your settings">⚙︎</button>
+  </div>
+  <div class="games">
+    <span class="chip hot">🎯 Marcus 2 in a row</span><span class="chip">🔘 SB bounty $3.50</span><span class="chip">🐢 Nit · 3 left</span><span class="chip">7-2 · $2</span><span class="chip">💣 in 4</span>
+  </div>
+  <div class="tablewrap">
+    <div class="felt">
+      <div class="center"><div class="cards"><span class="c">K♠</span><span class="c">9♥</span><span class="c">4♠</span><span class="c slot">·</span><span class="c slot">·</span></div><div class="pot">Pot $120</div></div>
+      <div class="seat" style="left:50%;top:0%"><span class="av">🤠</span>Marcus <b>$412</b></div><span class="bet" style="left:50%;top:20%">$45</span><span class="d" style="left:64%;top:14%">D</span>
+      <div class="seat" style="left:88%;top:20%"><span class="av">🐟</span>Dev <b>$188</b></div>
+      <div class="seat folded" style="left:96%;top:55%"><span class="av">🤖</span>Tyler</div>
+      <div class="seat" style="left:84%;top:92%"><span class="av">🦊</span>Nate <b>$140</b></div>
+      <div class="seat" style="left:16%;top:92%"><span class="av">🎩</span>Chris <b>$220</b></div>
+      <div class="seat" style="left:4%;top:55%"><span class="av">👻</span>Sam <b>$150</b></div>
+      <div class="seat" style="left:12%;top:20%"><span class="av">👽</span>Alex <b>$305</b></div>
+    </div>
+    <div class="float" style="top:236px" id="float"></div>
+    <button class="icon chatbtn" style="top:4px" onclick="go('chat')" aria-label="Chat">💬<span class="badge">3</span></button>
+    <div class="rat">🐀</div>
+  </div>
+  <div class="hand">
+    <span class="me">You · 🦈 $262 · <span data-show="yourturn type sizes chat rat">your turn · 0:14</span><span data-show="theirturn">Sam to act</span></span>
+    <div class="hole"><span class="c">A♥</span><span class="c">K♥</span></div>
+    <button class="fold" data-show="yourturn type sizes chat rat">Fold</button>
+    <div class="dial" data-show="yourturn type sizes chat rat">
+      <button class="type" onclick="go('type')" aria-label="Type an amount">123</button>
+      <button class="minus" onclick="step(-1)" aria-label="Less">−</button>
+      <button class="go primary"><span data-verb>Call</span><span data-amt>$45</span></button>
+      <button class="plus" onclick="step(1)" aria-label="More">+</button>
+      <div class="pre"><button data-p="half">½</button><button data-p="twothirds">⅔</button><button data-p="pot">Pot</button></div>
+    </div>
+    <div class="waitbar" data-show="theirturn"><button aria-pressed="false" onclick="this.setAttribute('aria-pressed',this.getAttribute('aria-pressed')!=='true')">Check / fold</button><button aria-pressed="true" onclick="this.setAttribute('aria-pressed',this.getAttribute('aria-pressed')!=='true')">Call any</button></div>
+  </div>
+
+  <div class="scrim" onclick="go('yourturn')"></div>
+  <div class="sheet" id="s-sizes">
+    <div class="grab"></div>
+    <h3><span>Your bet sizes</span><button onclick="go('yourturn')">Done</button></h3>
+    <div class="small muted">The quick sizes on your bet control. Saved to your profile; they follow you to every game.</div>
+    <h4>Preflop</h4><div class="opt"><span class="grow">Sizes</span><span class="field">2.5×</span><span class="field">3×</span><span class="field">Pot</span></div>
+    <h4>After the flop</h4><div class="opt"><span class="grow">Sizes</span><span class="field">½</span><span class="field">⅔</span><span class="field">Pot</span></div>
+    <div class="opt"><span class="grow">− / + step</span><span class="field">1 big blind</span></div>
+    <div class="opt"><span class="grow">Hide chat bubbles</span><span class="field">Off</span></div>
+  </div>
+  <div class="sheet" id="s-type">
+    <div class="grab"></div>
+    <h3><span>Raise to</span><button onclick="go('yourturn')">Cancel</button></h3>
+    <div style="font-size:32px;font-weight:700;text-align:center">$<span id="typed">120</span></div>
+    <div class="small muted" style="text-align:center">Between $90 (min) and $262 (all in)</div>
+    <div class="keys"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button>⌫</button><button>0</button><button class="primary" onclick="setAmt(120);go('yourturn')">Set</button></div>
+  </div>
+  <div class="sheet" id="s-chat">
+    <div class="grab"></div>
+    <h3><span>Chat</span><button onclick="go('yourturn')">Close</button></h3>
+    <div style="display:grid;gap:6px;font-size:13px"><div><b>Tyler</b> who invited Dev</div><div><b>Dev</b> you'll miss me when I'm gone</div><div class="small muted"><i>Hand 83: Hunter won $86</i></div><div><b>Sam</b> it was a good call at the time</div><div><b>Dev</b> rat behaviour</div></div>
+    <div style="display:flex;gap:6px;margin-top:10px"><div style="flex:1;border:1px solid var(--line);border-radius:99px;padding:10px 12px;color:var(--soft)">Say something…</div><button style="padding:0 14px">Send</button></div>
+    <div class="note">New bubbles keep floating in above this sheet, so a sheet never hides what's happening.</div>
+  </div>
+</div>
+<div class="side">
+  <h1>2D · The bet dial</h1>
+  <p>From your Pokerrrr screenshot (R1): the table up top, your cards big in the bottom half, and one round control over them.</p>
+  <div class="note">The table takes the top half: small nameplates, bets, the board and the pot. Tap a player for reactions (throw a rat).</div>
+  <div class="note">Chat floats over the table: the last few messages and game events as bubbles that fade after 8 seconds. 💬 opens the full chat; bubbles keep coming in over any sheet.</div>
+  <div class="note">One amount, one button. The button always says what it will do: Call $45, Raise to $120, All in $262. − and + move by your step (5 big blinds here); below the call, − goes back to Call.</div>
+  <div class="note">No gestures beyond a tap and a standard slider. 123 types an exact amount.</div>
+  <div class="note">The dial: the big centre button acts; − and + on its sides; your three quick sizes along the bottom; 123 at the top. Fold sits just outside it, so it's never pressed by accident.</div>
+  <div class="note">No arc to drag (fiddly in a browser): sizing is taps only.</div>
+</div>
+<div class="proto"><b>Prototype</b>
+  <button data-s="yourturn">Your turn</button><button data-s="theirturn">Their turn</button><button data-s="type">Type an amount</button><button data-s="sizes">Your sizes</button><button data-s="chat">Chat open</button><button data-s="rat">Rat!</button>
+</div>
+<script>
+const root=document.documentElement,btns=document.querySelectorAll('.proto [data-s]');
+function apply(){const s=root.dataset.state;document.querySelectorAll('[data-show]').forEach(e=>e.hidden=!e.dataset.show.split(' ').includes(s));btns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s))}
+function go(s){root.dataset.state=s}
+new MutationObserver(apply).observe(root,{attributes:true,attributeFilter:['data-state']});
+btns.forEach(b=>b.onclick=()=>go(b.dataset.s));
+// the bet: one amount, one button
+const CALL=45,MIN=90,ALL=262,BB=2;let amt=CALL;
+const presets={half:150,twothirds:185,pot:255,min:MIN,all:ALL};
+function label(){if(amt<=CALL)return['Call','$'+CALL];if(amt>=ALL)return['All in','$'+ALL];return['Raise to','$'+amt]}
+function render(){const[a,b]=label();document.querySelectorAll('[data-verb]').forEach(e=>e.textContent=a);document.querySelectorAll('[data-amt]').forEach(e=>e.textContent=b);
+  const r=document.getElementById('range');if(r)r.value=amt;
+  document.querySelectorAll('[data-p]').forEach(e=>e.setAttribute('aria-pressed',presets[e.dataset.p]===amt));
+  document.querySelectorAll('[data-hint]').forEach(e=>e.textContent=amt<=CALL?'+ to raise':(amt>=ALL?'everything':'min $'+MIN+' · all in $'+ALL))}
+function setAmt(v){v=Math.round(v);if(v<=CALL)amt=CALL;else if(v<MIN)amt=(v<(CALL+MIN)/2?CALL:MIN);else amt=Math.min(ALL,v);render()}
+function step(d){if(d>0)setAmt(amt<=CALL?MIN:amt+BB*5);else setAmt(amt<=MIN?CALL:amt-BB*5)}
+document.querySelectorAll('[data-p]').forEach(e=>e.onclick=()=>setAmt(presets[e.dataset.p]));
+const r=document.getElementById('range');if(r){r.min=CALL;r.max=ALL;r.oninput=()=>setAmt(+r.value)}
+render();apply();
+// floating chat demo
+const msgs=[['Tyler','who invited Dev'],['','Hand 83: Hunter won $86'],['Dev','you\'ll miss me when I\'m gone'],['Sam','it was a good call at the time'],['','🎯 Marcus has 2 in a row'],['Dev','rat behaviour']];let i=0;
+function bubble(){const[w,t]=msgs[i++%msgs.length];const b=document.createElement('div');b.className='bub'+(w?'':' sys');b.innerHTML=w?'<b>'+w+'</b> '+t:t;const f=document.getElementById('float');f.appendChild(b);while(f.children.length>3)f.firstChild.remove();setTimeout(()=>b.remove(),8000)}
+bubble();bubble();setInterval(bubble,3000);
+</script>
+</body>
+</html>

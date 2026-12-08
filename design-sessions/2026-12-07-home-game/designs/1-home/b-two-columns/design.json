@@ -1,0 +1,9 @@
+{
+ "direction": "Two columns: live and past games on the left; your money (always shown) and the leaderboard in a right rail",
+ "designer": "Claude",
+ "model": "claude-opus-5-5",
+ "fidelity": "wireframe",
+ "minutes": 5,
+ "status": "picked",
+ "note": "The starting point; carried into 1C"
+}

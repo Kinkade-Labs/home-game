@@ -1,0 +1,17 @@
+{
+ "direction": "1D green-black kept; a softer, rounder serif for numbers, geometric sans",
+ "designer": "Claude",
+ "model": "claude-opus-5-5",
+ "fidelity": "high",
+ "from": [
+  "1D"
+ ],
+ "minutes": 22,
+ "images": 0,
+ "fonts": {
+  "figures": "Young Serif",
+  "interface": "Figtree"
+ },
+ "status": "set aside",
+ "note": "1G chosen"
+}
