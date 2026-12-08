@@ -17,10 +17,11 @@ import {
   type Me,
   type PlayerSettings,
 } from "@home-game/protocol";
-import { and, count, eq, gt, isNull } from "drizzle-orm";
+import { and, count, eq, gt, isNull, ne, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { admins, type Env } from "./env";
 import { checkPassword, hashPassword, newToken, passwordProblem, sha256 } from "./passwords";
+import { displayNameOf } from "./players";
 
 export type Db = DrizzleD1Database<Record<string, never>>;
 
@@ -173,6 +174,7 @@ export async function me(db: Db, env: Pick<Env, "ADMINS">, username: string): Pr
   return {
     username: p.username,
     name: p.name,
+    displayName: displayNameOf(p),
     venmo: p.venmo,
     avatar: (AVATARS as readonly string[]).includes(p.avatar)
       ? (p.avatar as Me["avatar"])
@@ -189,7 +191,13 @@ export async function me(db: Db, env: Pick<Env, "ADMINS">, username: string): Pr
 export async function updateProfile(
   db: Db,
   username: string,
-  input: { name?: unknown; venmo?: unknown; avatar?: unknown; settings?: unknown },
+  input: {
+    name?: unknown;
+    displayName?: unknown;
+    venmo?: unknown;
+    avatar?: unknown;
+    settings?: unknown;
+  },
 ) {
   const set: Partial<typeof players.$inferInsert> = {};
   if (input.name !== undefined) {
@@ -197,6 +205,21 @@ export async function updateProfile(
       throw new AccountError("Put your real name in, so the group knows who you are.");
     }
     set.name = input.name.trim();
+  }
+  if (input.displayName !== undefined) {
+    const shown = typeof input.displayName === "string" ? input.displayName.trim() : "";
+    if (shown.length < 1 || shown.length > 16) {
+      throw new AccountError("Display names are 1 to 16 characters.");
+    }
+    const taken = await db
+      .select({ u: players.username })
+      .from(players)
+      .where(
+        and(sql`lower(${players.displayName}) = lower(${shown})`, ne(players.username, username)),
+      )
+      .get();
+    if (taken) throw new AccountError(`Someone's already called ${shown}. Pick another.`, 409);
+    set.displayName = shown;
   }
   if (input.venmo !== undefined) {
     if (typeof input.venmo !== "string" || input.venmo.length > 40) {

@@ -11,8 +11,13 @@ import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlit
 /** A player: anyone with an account, made with the invite key. The username never changes. */
 export const players = sqliteTable("players", {
   username: text("username").primaryKey(),
-  /** Real name; empty until they finish signing up. */
+  /** Real name; empty until they finish signing up. Shown on the settle-up and their card. */
   name: text("name").notNull().default(""),
+  /**
+   * What everyone sees at the table, in chat, the log and on Home: their own pick, unique
+   * (ignoring case). Empty for accounts from before it existed: their first name is used.
+   */
+  displayName: text("display_name").notNull().default(""),
   venmo: text("venmo").notNull().default(""),
   avatar: text("avatar").notNull().default("shark"),
   /** `pbkdf2-sha256$<iterations>$<salt>$<hash>` (apps/worker/src/passwords.ts). */

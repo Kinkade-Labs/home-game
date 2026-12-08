@@ -107,7 +107,9 @@ export class TableRoom extends DurableObject<Env> {
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair) as [WebSocket, WebSocket];
     this.ctx.acceptWebSocket(server, [player]);
-    await this.learnNames([player, ...this.seated()]);
+    // Their own name fresh (they may have changed it), everyone seated's if missing.
+    await this.learnNames([player], true);
+    await this.learnNames(this.seated());
     this.send(server, this.hello(player));
     if (this.seated().includes(player))
       await this.run({ type: "connected", player, connected: true });
@@ -259,7 +261,7 @@ export class TableRoom extends DurableObject<Env> {
       const player = this.playerOf(ws);
       this.send(ws, {
         t: "update",
-        view: tableView(table, player, { name: (id) => this.names[id]?.name.split(" ")[0] || id }),
+        view: tableView(table, player, { name: (id) => this.names[id]?.displayName || id }),
         log: entries,
         players: this.names,
         serverTime: Date.now(),
@@ -286,7 +288,7 @@ export class TableRoom extends DurableObject<Env> {
     return {
       t: "hello",
       you: player,
-      view: tableView(table, player, { name: (id) => this.names[id]?.name.split(" ")[0] || id }),
+      view: tableView(table, player, { name: (id) => this.names[id]?.displayName || id }),
       players: this.names,
       log,
       chat,
@@ -334,8 +336,8 @@ export class TableRoom extends DurableObject<Env> {
     for (const s of this.ctx.getWebSockets()) this.send(s, { t: "chat", message });
   }
 
-  protected async learnNames(usernames: string[]) {
-    const missing = usernames.filter((u) => !this.names[u]);
+  protected async learnNames(usernames: string[], refresh = false) {
+    const missing = usernames.filter((u) => refresh || !this.names[u]);
     if (!missing.length) return;
     Object.assign(this.names, await publicPlayers(this.env, missing));
     await this.ctx.storage.put("names", this.names);

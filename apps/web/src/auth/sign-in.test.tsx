@@ -7,6 +7,7 @@ import { SignInPage } from "./sign-in";
 const hunter = {
   username: "hunter",
   name: "Hunter Hopkins",
+  displayName: "Hunter",
   venmo: "@hunter-h",
   avatar: "shark",
   admin: true,

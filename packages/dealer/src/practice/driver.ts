@@ -147,7 +147,13 @@ export function botPlayers(scenario: Scenario) {
         const bot = BOTS.find((b) => b.id === s.who);
         return [
           s.who,
-          { username: s.who, name: bot?.name ?? s.who, venmo: "", avatar: bot?.avatar ?? "robot" },
+          {
+            username: s.who,
+            name: bot?.name ?? s.who,
+            displayName: bot?.name ?? s.who,
+            venmo: "",
+            avatar: bot?.avatar ?? "robot",
+          },
         ];
       }),
   );

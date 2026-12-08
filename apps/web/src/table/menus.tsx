@@ -97,7 +97,7 @@ export function PlayerMenu({
     addEventListener("resize", place);
     return () => removeEventListener("resize", place);
   }, [anchor, phone]);
-  const name = player?.name.split(" ")[0] || who;
+  const name = player?.displayName || who;
   return (
     <div className="pop" id="pm" role="dialog" aria-label={name} ref={ref}>
       <div className="grab" />

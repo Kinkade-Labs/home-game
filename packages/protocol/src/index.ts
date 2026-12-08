@@ -63,7 +63,11 @@ export const DEFAULT_PLAYER_SETTINGS: PlayerSettings = {
 };
 
 export interface PublicPlayer {
+  /** What they sign in with. Never changes. */
   username: string;
+  /** What everyone sees at the table, in chat and on Home. Their own pick. */
+  displayName: string;
+  /** Their real name, for the settle-up and their card. */
   name: string;
   venmo: string;
   avatar: Avatar;

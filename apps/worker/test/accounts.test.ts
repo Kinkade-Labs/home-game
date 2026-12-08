@@ -180,3 +180,26 @@ describe("the API's guards", () => {
     });
   });
 });
+
+describe("display names", () => {
+  test("start as the first name, can be changed, and are unique", async () => {
+    const t = testApp();
+    await signUp(t, "hunter");
+    const key = (await t.call("GET", "/api/admin/invite")).data.key as string;
+    expect((await t.call("PUT", "/api/me", { name: "Hunter Hopkins" })).data.displayName).toBe(
+      "Hunter",
+    );
+    expect((await t.call("PUT", "/api/me", { displayName: "  Shark " })).data.displayName).toBe(
+      "Shark",
+    );
+    expect((await t.call("PUT", "/api/me", { displayName: "" })).status).toBe(400);
+    expect((await t.call("PUT", "/api/me", { displayName: "x".repeat(17) })).status).toBe(400);
+    t.signOutLocally();
+    await signUp(t, "marcus", key);
+    const clash = await t.call("PUT", "/api/me", { displayName: "shark" });
+    expect(clash.status).toBe(409);
+    expect((await t.call("PUT", "/api/me", { displayName: "Marcus" })).status).toBe(200);
+    const me = (await t.call("GET", "/api/me")).data;
+    expect([me.username, me.displayName]).toEqual(["marcus", "Marcus"]);
+  });
+});

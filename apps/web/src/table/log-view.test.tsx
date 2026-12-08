@@ -7,6 +7,7 @@ import { LogBody } from "./log-view";
 const person = (username: string, name: string): PublicPlayer => ({
   username,
   name,
+  displayName: name.split(" ")[0] ?? name,
   venmo: "",
   avatar: "shark",
 });

@@ -14,6 +14,7 @@ export async function publicPlayers(
     .select({
       username: players.username,
       name: players.name,
+      displayName: players.displayName,
       venmo: players.venmo,
       avatar: players.avatar,
     })
@@ -29,8 +30,14 @@ export async function publicPlayers(
       {
         ...r,
         name: r.name || r.username,
+        displayName: displayNameOf(r),
         avatar: (AVATARS as readonly string[]).includes(r.avatar) ? (r.avatar as Avatar) : "shark",
       },
     ]),
   );
+}
+
+/** A player's display name: their pick, or (for accounts from before it existed) their first name. */
+export function displayNameOf(p: { username: string; name: string; displayName: string }): string {
+  return p.displayName.trim() || p.name.trim().split(/\s+/)[0] || p.username;
 }

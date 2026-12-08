@@ -132,6 +132,9 @@ function ProfileStep({ me, next }: { me: Me; next: string }) {
   const { setMe } = useMe();
   const navigate = useNavigate();
   const [name, setName] = useState(me.name);
+  // Starts as their first name as they type it, until they change it themselves.
+  const [displayName, setDisplayName] = useState(me.name ? me.displayName : "");
+  const [displayTouched, setDisplayTouched] = useState(false);
   const [venmo, setVenmo] = useState(me.venmo);
   const [avatar, setAvatar] = useState<Avatar>(me.avatar);
   const [busy, setBusy] = useState(false);
@@ -142,7 +145,8 @@ function ProfileStep({ me, next }: { me: Me; next: string }) {
     setBusy(true);
     setError(null);
     try {
-      setMe(await put<Me>("/api/me", { name, venmo, avatar }));
+      const shown = displayName.trim() || name.trim().split(/\s+/)[0] || me.username;
+      setMe(await put<Me>("/api/me", { name, displayName: shown, venmo, avatar }));
       navigate(next, { replace: true });
     } catch (err) {
       setError(errorText(err));
@@ -164,9 +168,31 @@ function ProfileStep({ me, next }: { me: Me; next: string }) {
             id="p-name"
             autoComplete="name"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => {
+              setName(e.target.value);
+              if (!displayTouched) setDisplayName(e.target.value.trim().split(/\s+/)[0] ?? "");
+            }}
             required
           />
+          <span className="help">On settle-ups, so people know who they're paying.</span>
+        </div>
+        <div className="field">
+          <label htmlFor="p-display">Display name</label>
+          <input
+            className="in"
+            id="p-display"
+            autoComplete="nickname"
+            maxLength={16}
+            value={displayName}
+            onChange={(e) => {
+              setDisplayTouched(true);
+              setDisplayName(e.target.value);
+            }}
+            required
+          />
+          <span className="help">
+            What everyone sees at the table and on Home. Change it any time.
+          </span>
         </div>
         <div className="field">
           <label htmlFor="p-venmo">Venmo handle</label>

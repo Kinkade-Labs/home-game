@@ -17,8 +17,9 @@ export interface Names {
   players: Record<string, PublicPlayer>;
 }
 
+/** The name everyone sees: their display name. */
 export function firstName(players: Record<string, PublicPlayer>, id: string): string {
-  return players[id]?.name.split(" ")[0] || id;
+  return players[id]?.displayName?.trim() || id;
 }
 
 function gameShort(id: string): string {

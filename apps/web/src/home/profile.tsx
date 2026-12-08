@@ -17,6 +17,7 @@ export function ProfileView({ me, mine }: { me: Me; mine: GroupMember | undefine
   const { setMe } = useMe();
   const navigate = useNavigate();
   const [avatar, setAvatar] = useState<Avatar>(me.avatar);
+  const [displayName, setDisplayName] = useState(me.displayName);
   const [name, setName] = useState(me.name);
   const [venmo, setVenmo] = useState(me.venmo);
   const [saving, setSaving] = useState(false);
@@ -28,7 +29,7 @@ export function ProfileView({ me, mine }: { me: Me; mine: GroupMember | undefine
     setSaving(true);
     setMsg({});
     try {
-      setMe(await put<Me>("/api/me", { name, venmo, avatar }));
+      setMe(await put<Me>("/api/me", { displayName, name, venmo, avatar }));
       setMsg({ ok: "Saved." });
     } catch (error) {
       setMsg({ error: errorText(error) });
@@ -54,15 +55,27 @@ export function ProfileView({ me, mine }: { me: Me; mine: GroupMember | undefine
           <div className="prof-head">
             <Av name={avatar} size="xl" />
             <div>
-              <h2>{name.trim() || me.name}</h2>
+              <h2>{displayName.trim() || me.displayName}</h2>
               <p>
-                {me.username}
+                {name.trim() || me.name} · {me.username}
                 {me.admin && " · admin"}
               </p>
             </div>
           </div>
 
           <AvatarPick value={avatar} onChange={setAvatar} />
+          <div className="field">
+            <label htmlFor="f-display">Display name</label>
+            <input
+              className="in"
+              id="f-display"
+              value={displayName}
+              maxLength={16}
+              autoComplete="nickname"
+              onChange={(e) => setDisplayName(e.target.value)}
+            />
+            <span className="help">What everyone sees at the table, in chat and on Home.</span>
+          </div>
           <div className="field">
             <label htmlFor="f-name">Real name</label>
             <input
@@ -72,6 +85,9 @@ export function ProfileView({ me, mine }: { me: Me; mine: GroupMember | undefine
               autoComplete="name"
               onChange={(e) => setName(e.target.value)}
             />
+            <span className="help">
+              On settle-ups and your card, so people know who they're paying.
+            </span>
           </div>
           <div className="field">
             <label htmlFor="f-venmo">Venmo handle</label>

@@ -63,7 +63,7 @@ function HomeFor({ me }: { me: Me }) {
     scrollTo(0, 0);
   };
   const close = useCallback(() => navigate("/"), [navigate]);
-  const firstName = me.name.split(/\s+/)[0] || me.username;
+  const firstName = me.displayName || me.username;
 
   return (
     <div className="home">

@@ -48,7 +48,7 @@ export function GroupView({
     .map((m) => ({ m, n: numbersOf(m, period) }))
     .sort((a, b) =>
       sort === "name"
-        ? a.m.name.localeCompare(b.m.name)
+        ? a.m.displayName.localeCompare(b.m.displayName)
         : sort === "games"
           ? b.n.games - a.n.games || b.n.net - a.n.net
           : b.n.net - a.n.net || b.n.games - a.n.games,
@@ -119,11 +119,11 @@ export function GroupView({
                 <Av name={m.avatar} size="m" />
                 <div className="p-name">
                   <b>
-                    {m.name}
+                    {m.displayName}
                     {you && <em>you</em>}
                   </b>
                   <span>
-                    {m.username}
+                    {m.name}
                     {m.venmo && ` · ${m.venmo}`}
                   </span>
                 </div>
@@ -146,7 +146,7 @@ export function GroupView({
                   <b>{n.pfr}</b>PFR
                 </div>
               </div>
-              {isOpen && <ResetLink username={m.username} name={m.name} />}
+              {isOpen && <ResetLink username={m.username} name={m.displayName} />}
             </article>
           );
         })}

@@ -1,0 +1,1 @@
+ALTER TABLE `players` ADD `display_name` text DEFAULT '' NOT NULL;

@@ -11,10 +11,9 @@ export function peopleOf(...lists: (PublicPlayer[] | undefined)[]): People {
   return out;
 }
 
-/** "Marcus" from "Marcus Bell"; the username when there's no name. */
+/** The name everyone sees: their display name (the username if we don't know them). */
 export function firstName(people: People, username: string): string {
-  const name = people[username]?.name?.trim();
-  return name ? (name.split(/\s+/)[0] ?? name) : username;
+  return people[username]?.displayName?.trim() || username;
 }
 
 export function avatarOf(people: People, username: string): string {

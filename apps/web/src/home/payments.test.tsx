@@ -6,16 +6,24 @@ const people = {
   hunter: {
     username: "hunter",
     name: "Hunter Hopkins",
+    displayName: "Hunter",
     venmo: "@hunter-h",
     avatar: "shark" as const,
   },
   marcus: {
     username: "marcus",
     name: "Marcus Bell",
+    displayName: "Marcus",
     venmo: "@marcus-bell",
     avatar: "cowboy" as const,
   },
-  nate: { username: "nate", name: "Nate Park", venmo: "@nate-park", avatar: "fox" as const },
+  nate: {
+    username: "nate",
+    name: "Nate Park",
+    displayName: "Nate",
+    venmo: "@nate-park",
+    avatar: "fox" as const,
+  },
 };
 const DAY = 86_400_000;
 const now = Date.UTC(2026, 11, 7, 20);
