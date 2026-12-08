@@ -1,0 +1,99 @@
+# Checks every pull request and push to main that touches Home Game.
+# Deploys only when someone starts it: "Run workflow" on main (or `gh workflow run home-game.yml
+# --ref main`), applying its D1 migrations first. A push never deploys.
+name: Home Game
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # The deploy: the checks, then (on main) production.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to a pull request cancels its older run. Checks and deploys (started by hand) queue
+# apart, so a push never replaces a deploy waiting its turn; in each queue a later run waits for the
+# running one and a newer queued run replaces an older queued one, so the latest main deploys.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref }}-${{ github.event_name == 'workflow_dispatch' && 'deploy' || 'check' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      # Vite, Vitest, TypeScript and Wrangler run under Node; use the version in .nvmrc.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      # Install from the lockfile.
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun run typecheck
+      - run: bun run test
+      - run: bun run build
+
+  deploy:
+    name: Deploy production
+    needs: check
+    # Only when started by hand, from main, and while DEPLOY_HOME_GAME is `on` (a repository
+    # variable: the off switch). The app's deploy secrets come from its .prod.env: `bun run
+    # secrets:push` in its folder sets them in its environment.
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && vars.DEPLOY_HOME_GAME == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: home-game
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      # Vite, Vitest, TypeScript and Wrangler run under Node; use the version in .nvmrc.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      # Install from the lockfile.
+      - run: bun install --frozen-lockfile
+      # Fail before migrating if a deploy secret is missing, so production is never migrated
+      # without the Worker that expects the new schema being deployed.
+      - name: Require deploy secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          missing=0
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            if [ -z "$(printenv "$name")" ]; then
+              echo "::error::$name is not set; fill it in the app's .prod.env and run bun run secrets:push in its folder."
+              missing=1
+            fi
+          done
+          exit "$missing"
+      - name: Migrate production database
+        run: bun run db:migrate
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # The footer's trust line: the commit this deploy runs and the run that deployed it, so
+      # anyone can open the code the site is running (apps/worker/src/build-info.ts).
+      - name: Deploy
+        run: bun run deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DEPLOY_COMMIT: ${{ github.sha }}
+          DEPLOY_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          DEPLOY_REPO_URL: ${{ github.server_url }}/${{ github.repository }}

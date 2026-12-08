@@ -1,0 +1,91 @@
+/**
+ * What one person at the table is allowed to see of a hand. This is the only way a hand's state
+ * leaves the dealer for a screen: the table sends each player `handView(state, theirId)` and
+ * watchers `handView(state, null)`.
+ *
+ * The rule, in one place: a player's hole cards appear only in their own view (`you.cards`), and
+ * in everyone's once shown (at showdown, at an all-in runout, or by choice after the hand). Cards
+ * dealt face up (Celestial's kept replacement) are public. The deck and the discards never leave.
+ * The privacy tests (test/privacy.test.ts) play thousands of hands and check every view against it.
+ */
+import type { Card } from "./cards";
+import { type HandState, type Options, options } from "./hand";
+import type { GameType } from "./rules/types";
+
+export interface SeatInHand {
+  id: string;
+  stack: number;
+  /** In front of them this betting round. */
+  committed: number;
+  folded: boolean;
+  allIn: boolean;
+  /** How many cards they hold: drawn as backs for everyone but them. */
+  cardCount: number;
+  /** Their cards, once shown. */
+  shown: Card[] | null;
+  /** Their cards dealt face up (Celestial). */
+  faceUp: Card[];
+}
+
+export interface HandView {
+  number: number;
+  game: string;
+  modifiers: string[];
+  street: string;
+  phase: HandState["phase"];
+  button: string;
+  boards: Card[][];
+  toAct: string | null;
+  currentBet: number;
+  /** Collected from earlier rounds. */
+  pot: number;
+  /** Everything in the middle, this round's bets included. */
+  potTotal: number;
+  seats: SeatInHand[];
+  /** The viewer's own cards, or null for a watcher or someone not in the hand. */
+  you: { id: string; cards: Card[] } | null;
+  /** What the viewer may do, when it's their turn. */
+  options: Options | null;
+  /** The face-up card the player to act is deciding on (Celestial). Public. */
+  pendingFaceUp: Card | null;
+  /** After the hand: chips each player took from the pots. */
+  won: Record<string, number>;
+}
+
+export function handView(state: HandState, viewer: string | null, gameType: GameType): HandView {
+  const seats: SeatInHand[] = state.order.map((id) => {
+    const p = state.players[id];
+    if (!p) throw new Error(`No player ${id}`);
+    const shown = state.shown[id];
+    return {
+      id,
+      stack: p.stack,
+      committed: p.committed,
+      folded: p.folded,
+      allIn: p.allIn,
+      cardCount: p.hole.length,
+      shown: shown ? [...shown] : null,
+      faceUp: [...p.faceUp],
+    };
+  });
+  const own = viewer ? state.players[viewer] : undefined;
+  const potTotal = seats.reduce((sum, s) => sum + (state.players[s.id]?.total ?? 0), 0);
+  return {
+    number: state.number,
+    game: state.plan.gameTypeId,
+    modifiers: [...state.plan.modifiers],
+    street: state.street,
+    phase: state.phase,
+    button: state.order[0] as string,
+    boards: state.boards.map((b) => [...b]),
+    toAct: state.toAct,
+    currentBet: state.currentBet,
+    pot: potTotal - seats.reduce((sum, s) => sum + s.committed, 0),
+    potTotal,
+    seats,
+    you: own ? { id: own.id, cards: [...own.hole] } : null,
+    options: viewer && state.toAct === viewer ? options(state, gameType) : null,
+    pendingFaceUp: state.pendingFaceUp,
+    won: { ...state.won },
+  };
+}

@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(wrangler deploy:*)",
+      "Bash(npx wrangler deploy:*)",
+      "Bash(bunx wrangler deploy:*)",
+      "Bash(wrangler versions deploy:*)",
+      "Bash(npx wrangler versions deploy:*)",
+      "Bash(bunx wrangler versions deploy:*)",
+      "Bash(wrangler rollback:*)",
+      "Bash(npx wrangler rollback:*)",
+      "Bash(bunx wrangler rollback:*)",
+      "Bash(bun run deploy:*)",
+      "Bash(bun run --cwd apps/worker deploy:*)",
+      "Bash(wrangler d1 migrations apply home-game --remote:*)",
+      "Bash(npx wrangler d1 migrations apply home-game --remote:*)",
+      "Bash(bunx wrangler d1 migrations apply home-game --remote:*)"
+    ]
+  }
+}

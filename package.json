@@ -1,0 +1,31 @@
+{
+  "name": "home-game",
+  "private": true,
+  "packageManager": "bun@1.3.13",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "version": "0.0.0",
+  "scripts": {
+    "dev": "bun scripts/require-settings.ts && bun run db:migrate:dev && turbo run dev --filter='./apps/*' --filter='./packages/*' --ui=tui",
+    "build": "turbo run build --filter='./apps/*' --filter='./packages/*'",
+    "test": "turbo run test --filter='./apps/*' --filter='./packages/*'",
+    "typecheck": "turbo run typecheck --filter='./apps/*' --filter='./packages/*'",
+    "lint": "biome ci .",
+    "format": "biome check --write .",
+    "deploy": "bun scripts/require-ci.ts && bun scripts/secrets-push.ts --verify && bun run build && bun run --cwd apps/worker deploy",
+    "db:generate": "bun run --cwd packages/db generate",
+    "db:migrate": "bun scripts/require-ci.ts && bun run --cwd apps/worker db:migrate:production",
+    "db:migrate:dev": "bun run --cwd apps/worker db:migrate:local",
+    "secrets:push": "bun scripts/secrets-push.ts",
+    "home-game": "bun scripts/home-game.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.15",
+    "@clack/prompts": "^1.8.1",
+    "@types/bun": "^1.4.3",
+    "turbo": "^2.11.7",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,30 @@
+import { describe, expect, test } from "bun:test";
+import { checkRulesPackage, checkSideGame } from "../src/conformance";
+import { GAME_TYPES } from "../src/rules/registry";
+import { SIDE_GAMES } from "../src/side-games/games";
+
+const soak = Number(process.env.DEALER_SOAK_HANDS ?? 0);
+
+describe("every playable rules package passes conformance", () => {
+  for (const gameType of Object.values(GAME_TYPES)) {
+    test(gameType.name, () => {
+      expect(checkRulesPackage(gameType, { hands: soak || 300 })).toEqual([]);
+    });
+    test(`${gameType.name} bomb pots, one board and two`, () => {
+      expect(
+        checkRulesPackage(gameType, { hands: 80, bombPot: { ante: 500, doubleBoard: false } }),
+      ).toEqual([]);
+      expect(
+        checkRulesPackage(gameType, { hands: 80, bombPot: { ante: 500, doubleBoard: true } }),
+      ).toEqual([]);
+    });
+  }
+});
+
+describe("every side game passes conformance", () => {
+  for (const game of Object.values(SIDE_GAMES)) {
+    test(game.name, () => {
+      expect(checkSideGame(game, GAME_TYPES, { games: 20, handsPerGame: 40 })).toEqual([]);
+    });
+  }
+});

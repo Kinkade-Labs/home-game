@@ -1,0 +1,21 @@
+/**
+ * Home Game's dealer: pure poker, no I/O. Cards and the shuffle, hand evaluation, the rules
+ * packages, the dealer that runs a hand, the table that runs a game, side games, and what's worked
+ * out from a game's log (the settle-up, stats, replays). README.md says how it fits together.
+ */
+export * from "./cards";
+export * from "./defaults";
+export * from "./evaluate/index";
+export * from "./events";
+export * from "./hand";
+export * from "./rules/modifiers";
+export * from "./rules/nlhe";
+export * from "./rules/registry";
+export * from "./rules/types";
+export * from "./settle";
+export * from "./shuffle";
+export * from "./side-games/games";
+export * from "./side-games/types";
+export * from "./stats";
+export * from "./table";
+export * from "./view";

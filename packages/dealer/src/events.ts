@@ -1,0 +1,83 @@
+/**
+ * What the dealer says happened. Two kinds, kept apart by type so it's plain which is which:
+ *
+ * - `HandEvent`: public. Everyone at the table sees it, and it goes in the game log. No public
+ *   event carries a hole card, except `show` (cards a player showed, or that reached showdown) and
+ *   `face-up` (Celestial's replacement card, dealt face up for everyone to see).
+ * - `Whisper`: private, for one player: their own hole cards and what they drew. It is sent only
+ *   to that player and stored only in their own record (hole_cards), never in the game log.
+ */
+import type { Card } from "./cards";
+
+export type HandEvent =
+  | {
+      type: "hand-start";
+      hand: number;
+      game: string;
+      button: string;
+      players: { player: string; stack: number }[];
+      boards: number;
+      modifiers: string[];
+    }
+  | {
+      type: "post";
+      player: string;
+      blind: "small" | "big" | "ante";
+      amount: number;
+      allIn: boolean;
+    }
+  /** `count` cards dealt face down to a player. Which cards: only their whisper says. */
+  | { type: "deal"; player: string; count: number }
+  | { type: "street"; street: string }
+  | { type: "fold"; player: string }
+  | { type: "check"; player: string }
+  /** `amount` is what they put in to call. */
+  | { type: "call"; player: string; amount: number; allIn: boolean }
+  /** `to` is their total bet this round. */
+  | { type: "bet"; player: string; to: number; allIn: boolean }
+  | { type: "raise"; player: string; to: number; allIn: boolean }
+  | { type: "board"; board: number; street: string; cards: Card[] }
+  /** They threw away `count` cards and were dealt as many (face down). */
+  | { type: "draw"; player: string; count: number }
+  | { type: "face-up"; player: string; card: Card }
+  | { type: "keep"; player: string; card: Card }
+  | { type: "reject"; player: string; card: Card }
+  | { type: "reshuffle"; count: number }
+  /** A bet nobody called, handed back. */
+  | { type: "return"; player: string; amount: number }
+  | { type: "show"; player: string; cards: Card[]; hands: ShownHand[] }
+  | { type: "muck"; player: string }
+  | {
+      type: "award";
+      player: string;
+      amount: number;
+      /** 0 is the main pot, then the side pots. */
+      pot: number;
+      board: number;
+      way: string;
+      hand: string | null;
+    }
+  | { type: "hand-end"; hand: number; stacks: Record<string, number> };
+
+/** A shown hand's name, one way on one board: "Flush, ace high". */
+export interface ShownHand {
+  board: number;
+  way: string;
+  name: string;
+}
+
+/** A private event: one player's own cards. */
+export type PrivateEvent =
+  | { type: "hole"; hand: number; cards: Card[] }
+  | { type: "drew"; hand: number; discarded: Card[]; received: Card[] };
+
+export interface Whisper {
+  to: string;
+  event: PrivateEvent;
+}
+
+/** What one step of the dealer produced: public events for everyone, whispers for one each. */
+export interface Output {
+  events: HandEvent[];
+  whispers: Whisper[];
+}

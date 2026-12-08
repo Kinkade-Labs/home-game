@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.turbo/
+.wrangler/
+.env
+.env.*
+!.env.example
+.dev.env
+.dev.vars
+.dev.vars.*
+coverage/
+*.log
+.DS_Store
+.wrangler.preview.jsonc
+.claude/settings.local.json
+*.env
+.claude/worktrees/

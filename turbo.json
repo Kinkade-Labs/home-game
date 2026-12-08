@@ -1,0 +1,37 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalPassThroughEnv": [
+    "CLOUDFLARE_ACCOUNT_ID",
+    "CLOUDFLARE_API_TOKEN",
+    "GITHUB_ACTIONS",
+    "DEPLOY_COMMIT",
+    "DEPLOY_RUN_URL",
+    "DEPLOY_REPO_URL",
+    "DEALER_SOAK_HANDS"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"]
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "outputs": []
+    },
+    "typecheck": {
+      "dependsOn": ["^typecheck"],
+      "outputs": []
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "@home-game/web#build": {
+      "outputs": ["dist/**"]
+    },
+    "@home-game/worker#build": {
+      "dependsOn": ["@home-game/web#build", "^build"],
+      "outputs": ["dist/**"]
+    }
+  }
+}

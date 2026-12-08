@@ -1,0 +1,3 @@
+# Loads .dev.env, the local settings file, for every Bun script run from this app's folder
+# (scripts/dev-env.ts, which calls scripts/deploy/'s loadDevEnv; .env.example explains each setting).
+preload = ["./scripts/dev-env.ts"]
