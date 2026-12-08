@@ -1,0 +1,259 @@
+/**
+ * The Worker's routes. Pages are open (they show the sign-in when you're signed out); everything
+ * under /api needs a signed-in player except signing up, signing in and the reset link. Writes
+ * must come from this site (the Origin check) as JSON, besides the SameSite session cookie.
+ */
+
+import { games, players } from "@home-game/db";
+import { TableError } from "@home-game/dealer";
+import type { BuildInfo } from "@home-game/protocol";
+import { eq } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/d1";
+import { Hono } from "hono";
+import { deleteCookie, getCookie, setCookie } from "hono/cookie";
+import {
+  AccountError,
+  changePassword,
+  currentKey,
+  endSession,
+  makeKey,
+  makeResetLink,
+  me,
+  resetLinkUser,
+  SESSION_COOKIE,
+  SESSION_DAYS,
+  sessionUser,
+  setKey,
+  signIn,
+  signUp,
+  startSession,
+  updateProfile,
+  useResetLink,
+} from "./accounts";
+import { admins, type Env } from "./env";
+import { group, home, markPayment, pastGame } from "./home";
+import { gameId, parseSettings } from "./settings";
+import { PLAYER_HEADER } from "./table-room";
+
+type Vars = { user: string };
+export const app = new Hono<{ Bindings: Env; Variables: Vars }>();
+
+const now = () => Date.now();
+const json = async (c: { req: { json: () => Promise<unknown> } }) =>
+  ((await c.req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
+
+app.use("*", async (c, next) => {
+  await next();
+  c.header("X-Content-Type-Options", "nosniff");
+  c.header("Referrer-Policy", "same-origin");
+  c.header("X-Frame-Options", "DENY");
+});
+
+// Writes only from this site.
+app.use("/api/*", async (c, next) => {
+  if (c.req.method !== "GET" && c.req.method !== "HEAD") {
+    const origin = c.req.header("Origin");
+    if (origin && origin !== new URL(c.req.url).origin) {
+      return c.json({ error: "Not from this site." }, 403);
+    }
+    if (!c.req.header("Content-Type")?.includes("application/json")) {
+      return c.json({ error: "Send JSON." }, 415);
+    }
+  }
+  await next();
+});
+
+app.onError((error, c) => {
+  if (error instanceof AccountError) return c.json({ error: error.message }, error.status);
+  if (error instanceof TableError) return c.json({ error: error.message }, 400);
+  console.error("request failed", c.req.method, new URL(c.req.url).pathname, error.message);
+  return c.json({ error: "Something went wrong." }, 500);
+});
+
+function startCookie(c: Parameters<typeof setCookie>[0], token: string) {
+  setCookie(c, SESSION_COOKIE, token, {
+    httpOnly: true,
+    sameSite: "Lax",
+    secure: new URL(c.req.url).protocol === "https:",
+    path: "/",
+    maxAge: SESSION_DAYS * 86_400,
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Open routes
+// ---------------------------------------------------------------------------------------------
+
+app.get("/api/build", (c) => {
+  const info: BuildInfo = {
+    commit: c.env.DEPLOY_COMMIT || null,
+    runUrl: c.env.DEPLOY_RUN_URL || null,
+    repoUrl: c.env.DEPLOY_REPO_URL || null,
+    deployedAt: c.env.DEPLOYED_AT || null,
+  };
+  return c.json(info);
+});
+
+/** Whether an invite link works, and whether this is the very first account. */
+app.get("/api/auth/invite", async (c) => {
+  const db = drizzle(c.env.DB);
+  const anyone = await db.select({ u: players.username }).from(players).limit(1).get();
+  if (!anyone) return c.json({ ok: true, firstAccount: true });
+  const key = await currentKey(db);
+  return c.json({ ok: !!key && c.req.query("key") === key, firstAccount: false });
+});
+
+app.post("/api/auth/sign-up", async (c) => {
+  const db = drizzle(c.env.DB);
+  const username = await signUp(db, c.env, await json(c), now());
+  startCookie(c, await startSession(db, username, now()));
+  return c.json({ me: await me(db, c.env, username) });
+});
+
+app.post("/api/auth/sign-in", async (c) => {
+  const db = drizzle(c.env.DB);
+  const username = await signIn(db, await json(c), now());
+  startCookie(c, await startSession(db, username, now()));
+  return c.json({ me: await me(db, c.env, username) });
+});
+
+app.post("/api/auth/sign-out", async (c) => {
+  const token = getCookie(c, SESSION_COOKIE);
+  if (token) await endSession(drizzle(c.env.DB), token);
+  deleteCookie(c, SESSION_COOKIE, { path: "/" });
+  return c.json({ ok: true });
+});
+
+app.get("/api/auth/reset", async (c) => {
+  const username = await resetLinkUser(drizzle(c.env.DB), c.req.query("token"), now());
+  return c.json({ username });
+});
+
+app.post("/api/auth/reset", async (c) => {
+  const db = drizzle(c.env.DB);
+  const body = await json(c);
+  const username = await useResetLink(db, body.token, body.password, now());
+  startCookie(c, await startSession(db, username, now()));
+  return c.json({ me: await me(db, c.env, username) });
+});
+
+// ---------------------------------------------------------------------------------------------
+// Signed in
+// ---------------------------------------------------------------------------------------------
+
+app.use("/api/*", async (c, next) => {
+  const user = await sessionUser(drizzle(c.env.DB), getCookie(c, SESSION_COOKIE), now());
+  if (!user) return c.json({ error: "Sign in first." }, 401);
+  c.set("user", user);
+  await next();
+});
+
+function requireAdmin(c: { env: Env; get: (k: "user") => string }) {
+  if (!admins(c.env).has(c.get("user"))) throw new AccountError("Admins only.", 403);
+}
+
+app.get("/api/me", async (c) => c.json(await me(drizzle(c.env.DB), c.env, c.get("user"))));
+
+app.put("/api/me", async (c) => {
+  const db = drizzle(c.env.DB);
+  await updateProfile(db, c.get("user"), await json(c));
+  return c.json(await me(db, c.env, c.get("user")));
+});
+
+app.post("/api/me/password", async (c) => {
+  await changePassword(drizzle(c.env.DB), c.get("user"), await json(c));
+  return c.json({ ok: true });
+});
+
+app.get("/api/home", async (c) => c.json(await home(c.env, c.get("user"), now())));
+
+app.get("/api/group", async (c) => c.json(await group(c.env, now())));
+
+app.post("/api/games", async (c) => {
+  const body = await json(c);
+  const name = typeof body.name === "string" ? body.name.trim().slice(0, 60) : "";
+  if (!name) throw new AccountError("Give the game a name.");
+  const settings = parseSettings(body.settings);
+  const id = gameId(name);
+  const stub = c.env.TABLES.get(c.env.TABLES.idFromName(id));
+  await stub.open({ id, name, host: c.get("user"), settings });
+  await drizzle(c.env.DB)
+    .insert(games)
+    .values({
+      id,
+      name,
+      host: c.get("user"),
+      status: "live",
+      settings: JSON.stringify(settings),
+      createdAt: now(),
+    });
+  return c.json({ id });
+});
+
+app.get("/api/games/:id", async (c) => {
+  const id = c.req.param("id");
+  const row = await drizzle(c.env.DB).select().from(games).where(eq(games.id, id)).get();
+  if (!row) return c.json({ error: "No such game." }, 404);
+  if (row.status === "live") return c.json({ id, name: row.name, live: true });
+  return c.json(await pastGame(c.env, id, c.get("user")));
+});
+
+/** The table's socket. The player is the session's; the table trusts only this header. */
+app.get("/api/games/:id/ws", async (c) => {
+  if (c.req.header("Upgrade") !== "websocket")
+    return c.json({ error: "Expected a WebSocket." }, 426);
+  const origin = c.req.header("Origin");
+  if (origin && origin !== new URL(c.req.url).origin)
+    return c.json({ error: "Not from this site." }, 403);
+  const id = c.req.param("id");
+  const row = await drizzle(c.env.DB).select().from(games).where(eq(games.id, id)).get();
+  if (!row) return c.json({ error: "No such game." }, 404);
+  const headers = new Headers(c.req.raw.headers);
+  headers.set(PLAYER_HEADER, c.get("user"));
+  const upgrade = new Request(c.req.raw.url, { method: "GET", headers });
+  return c.env.TABLES.get(c.env.TABLES.idFromName(id)).fetch(upgrade);
+});
+
+app.post("/api/payments/:id/:what", async (c) => {
+  const what = c.req.param("what");
+  if (what !== "paid" && what !== "received" && what !== "disputed" && what !== "nudge") {
+    return c.json({ error: "Not a payment action." }, 404);
+  }
+  const problem = await markPayment(c.env, c.req.param("id"), c.get("user"), what, now());
+  if (problem) return c.json({ error: problem }, 403);
+  return c.json({ ok: true });
+});
+
+// Admins: the invite key and password reset links.
+
+app.get("/api/admin/invite", async (c) => {
+  requireAdmin(c);
+  const db = drizzle(c.env.DB);
+  const key = (await currentKey(db)) ?? (await setKey(db, makeKey(), c.get("user"), now()));
+  return c.json({ key });
+});
+
+app.post("/api/admin/invite", async (c) => {
+  requireAdmin(c);
+  const body = await json(c);
+  const key = await setKey(
+    drizzle(c.env.DB),
+    typeof body.key === "string" && body.key.trim() ? body.key : makeKey(),
+    c.get("user"),
+    now(),
+  );
+  return c.json({ key });
+});
+
+app.post("/api/admin/reset-links", async (c) => {
+  requireAdmin(c);
+  const body = await json(c);
+  if (typeof body.username !== "string") throw new AccountError("Whose password?");
+  const token = await makeResetLink(drizzle(c.env.DB), body.username, c.get("user"), now());
+  return c.json({ path: `/reset?token=${token}` });
+});
+
+app.all("/api/*", (c) => c.json({ error: "Not found." }, 404));
+
+// Everything else is the front end.
+app.all("*", (c) => c.env.ASSETS.fetch(c.req.raw));

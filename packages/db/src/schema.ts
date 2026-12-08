@@ -1,0 +1,167 @@
+/**
+ * Home Game's database (D1): players and their sign-in, the invite key, games once they're
+ * opened, each finished game's log and results, each player's own hole cards, and the settle-ups.
+ * A game being played lives in its table's Durable Object; when the host ends it, the table copies
+ * its log, results and settle-up here.
+ *
+ * Times are milliseconds since the epoch. Amounts are cents.
+ */
+import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
+
+/** A player: anyone with an account, made with the invite key. The username never changes. */
+export const players = sqliteTable("players", {
+  username: text("username").primaryKey(),
+  /** Real name; empty until they finish signing up. */
+  name: text("name").notNull().default(""),
+  venmo: text("venmo").notNull().default(""),
+  avatar: text("avatar").notNull().default("shark"),
+  /** `pbkdf2-sha256$<iterations>$<salt>$<hash>` (apps/worker/src/passwords.ts). */
+  passwordHash: text("password_hash").notNull(),
+  /** Their table settings (bet sizes, deck, felt, bubbles, reactions, who they've muted), JSON. */
+  settings: text("settings").notNull().default("{}"),
+  failedSignIns: integer("failed_sign_ins").notNull().default(0),
+  lockedUntil: integer("locked_until"),
+  createdAt: integer("created_at").notNull(),
+});
+
+/** A signed-in browser. Only the token's SHA-256 is stored; the cookie holds the token. */
+export const sessions = sqliteTable(
+  "sessions",
+  {
+    tokenHash: text("token_hash").primaryKey(),
+    username: text("username")
+      .notNull()
+      .references(() => players.username, { onDelete: "cascade" }),
+    createdAt: integer("created_at").notNull(),
+    expiresAt: integer("expires_at").notNull(),
+  },
+  (t) => [index("sessions_username").on(t.username)],
+);
+
+/** The one invite key (id 1). Changing it stops old invite links. Admins only. */
+export const invite = sqliteTable("invite", {
+  id: integer("id").primaryKey(),
+  key: text("key").notNull(),
+  changedBy: text("changed_by").notNull(),
+  changedAt: integer("changed_at").notNull(),
+});
+
+/** One-time password reset links an admin makes. Only the token's SHA-256 is stored. */
+export const resetLinks = sqliteTable("reset_links", {
+  tokenHash: text("token_hash").primaryKey(),
+  username: text("username")
+    .notNull()
+    .references(() => players.username, { onDelete: "cascade" }),
+  createdBy: text("created_by").notNull(),
+  createdAt: integer("created_at").notNull(),
+  expiresAt: integer("expires_at").notNull(),
+  usedAt: integer("used_at"),
+});
+
+/** A game: opened by its host, played at its table, ended by the host. Its id is its link. */
+export const games = sqliteTable(
+  "games",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    host: text("host").notNull(),
+    /** live, then ended once the host ends it and the table has copied everything here. */
+    status: text("status", { enum: ["live", "ended"] }).notNull(),
+    /** The settings it opened with (the log has every change), JSON. */
+    settings: text("settings").notNull(),
+    hands: integer("hands").notNull().default(0),
+    createdAt: integer("created_at").notNull(),
+    endedAt: integer("ended_at"),
+  },
+  (t) => [index("games_status").on(t.status, t.createdAt)],
+);
+
+/** A finished game's log: everything the table saw, in order. Public to every player. */
+export const gameLog = sqliteTable(
+  "game_log",
+  {
+    gameId: text("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    seq: integer("seq").notNull(),
+    at: integer("at").notNull(),
+    event: text("event").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.gameId, t.seq] })],
+);
+
+/** A finished game's chat, kept beside its log. */
+export const gameChat = sqliteTable(
+  "game_chat",
+  {
+    gameId: text("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    seq: integer("seq").notNull(),
+    at: integer("at").notNull(),
+    username: text("username").notNull(),
+    text: text("text").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.gameId, t.seq] })],
+);
+
+/**
+ * A player's own hole cards, one row per hand they were dealt (what they were dealt and drew,
+ * mucked hands included). Only ever read back for that same player (apps/worker/src/history.ts).
+ */
+export const holeCards = sqliteTable(
+  "hole_cards",
+  {
+    gameId: text("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    hand: integer("hand").notNull(),
+    username: text("username").notNull(),
+    /** The private events for that hand, JSON: [{type:"hole",cards}, {type:"drew",…}]. */
+    events: text("events").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.gameId, t.username, t.hand] })],
+);
+
+/** Each player's result in a finished game, with their stats for it. */
+export const gameResults = sqliteTable(
+  "game_results",
+  {
+    gameId: text("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    username: text("username").notNull(),
+    boughtIn: integer("bought_in").notNull(),
+    cashedOut: integer("cashed_out").notNull(),
+    net: integer("net").notNull(),
+    /** PlayerStats from the dealer's statsOf, JSON. */
+    stats: text("stats").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.gameId, t.username] }), index("results_user").on(t.username)],
+);
+
+/** The settle-up: the fewest payments that square a game. Money moves on Venmo, not here. */
+export const payments = sqliteTable(
+  "payments",
+  {
+    id: text("id").primaryKey(),
+    gameId: text("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    fromUser: text("from_user").notNull(),
+    toUser: text("to_user").notNull(),
+    amount: integer("amount").notNull(),
+    /** The payer said "I've paid". */
+    paidAt: integer("paid_at"),
+    /** The receiver said it didn't arrive (clears paidAt). */
+    disputedAt: integer("disputed_at"),
+    /** The receiver said "Got it". */
+    receivedAt: integer("received_at"),
+    nudgedAt: integer("nudged_at"),
+  },
+  (t) => [
+    index("payments_game").on(t.gameId),
+    index("payments_from").on(t.fromUser),
+    index("payments_to").on(t.toUser),
+  ],
+);

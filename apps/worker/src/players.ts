@@ -1,0 +1,36 @@
+import { players } from "@home-game/db";
+import { AVATARS, type Avatar, type PublicPlayer } from "@home-game/protocol";
+import { inArray } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/d1";
+import type { Env } from "./env";
+
+/** What everyone may see of players: name, username, Venmo handle and avatar. */
+export async function publicPlayers(
+  env: Pick<Env, "DB">,
+  usernames?: string[],
+): Promise<Record<string, PublicPlayer>> {
+  const db = drizzle(env.DB);
+  const query = db
+    .select({
+      username: players.username,
+      name: players.name,
+      venmo: players.venmo,
+      avatar: players.avatar,
+    })
+    .from(players);
+  const rows = usernames
+    ? usernames.length
+      ? await query.where(inArray(players.username, usernames)).all()
+      : []
+    : await query.all();
+  return Object.fromEntries(
+    rows.map((r) => [
+      r.username,
+      {
+        ...r,
+        name: r.name || r.username,
+        avatar: (AVATARS as readonly string[]).includes(r.avatar) ? (r.avatar as Avatar) : "shark",
+      },
+    ]),
+  );
+}

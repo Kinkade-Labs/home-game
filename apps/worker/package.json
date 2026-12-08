@@ -1,0 +1,26 @@
+{
+  "name": "@home-game/worker",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "WRANGLER_WRITE_LOGS=false wrangler dev --env-file ../../.dev.env",
+    "build": "WRANGLER_WRITE_LOGS=false wrangler deploy --dry-run --outdir dist",
+    "deploy": "bun ../../scripts/require-ci.ts && wrangler deploy --var DEPLOY_COMMIT:$DEPLOY_COMMIT --var DEPLOY_RUN_URL:$DEPLOY_RUN_URL --var DEPLOY_REPO_URL:$DEPLOY_REPO_URL --var DEPLOYED_AT:$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+    "db:migrate:local": "wrangler d1 migrations apply home-game --local",
+    "db:migrate:production": "bun ../../scripts/require-ci.ts && wrangler d1 migrations apply home-game --remote",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261013.1",
+    "wrangler": "^4.149.0"
+  },
+  "dependencies": {
+    "@home-game/db": "workspace:*",
+    "@home-game/dealer": "workspace:*",
+    "@home-game/protocol": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^4.13.13"
+  }
+}

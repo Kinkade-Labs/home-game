@@ -1,0 +1,236 @@
+/**
+ * What the Worker and the browser say to each other: the API's shapes and the table's WebSocket
+ * messages. Types only.
+ */
+import type {
+  Action,
+  Card,
+  Ledger,
+  LogEvent,
+  PlayerStats,
+  PrivateEvent,
+  Reaction,
+  TableSettings,
+  TableView,
+} from "@home-game/dealer";
+
+export const AVATARS = [
+  "shark",
+  "fish",
+  "cowboy",
+  "robot",
+  "ghost",
+  "fox",
+  "tophat",
+  "octopus",
+  "alien",
+] as const;
+export type Avatar = (typeof AVATARS)[number];
+
+export const CARD_BACKS = ["midnight", "red", "green", "slate"] as const;
+export const FELTS = ["midnight", "green", "red", "slate"] as const;
+
+/**
+ * A player's own table settings. They change only how the table looks and behaves for them, and
+ * follow them to every game.
+ */
+export interface PlayerSettings {
+  /** Quick bet sizes before the flop: multiples of the big blind ("2.5x") or "pot". */
+  preflopSizes: string[];
+  /** After the flop: fractions of the pot ("1/2", "2/3") or "pot". */
+  postflopSizes: string[];
+  /** The − / + step, in big blinds. */
+  stepBigBlinds: number;
+  bubbles: boolean;
+  reactions: boolean;
+  fourColour: boolean;
+  cardBack: (typeof CARD_BACKS)[number];
+  felt: (typeof FELTS)[number];
+  /** Players whose reactions they don't want to see. */
+  muted: string[];
+}
+
+export const DEFAULT_PLAYER_SETTINGS: PlayerSettings = {
+  preflopSizes: ["2.5x", "3x", "pot"],
+  postflopSizes: ["1/2", "2/3", "pot"],
+  stepBigBlinds: 5,
+  bubbles: true,
+  reactions: true,
+  fourColour: false,
+  cardBack: "midnight",
+  felt: "midnight",
+  muted: [],
+};
+
+export interface PublicPlayer {
+  username: string;
+  name: string;
+  venmo: string;
+  avatar: Avatar;
+}
+
+export interface Me extends PublicPlayer {
+  admin: boolean;
+  /** Signed up but hasn't set a name yet: show the profile step. */
+  needsProfile: boolean;
+  settings: PlayerSettings;
+}
+
+export interface BuildInfo {
+  commit: string | null;
+  runUrl: string | null;
+  repoUrl: string | null;
+  deployedAt: string | null;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Home
+// ---------------------------------------------------------------------------------------------
+
+export interface LiveGame {
+  id: string;
+  name: string;
+  host: string;
+  game: string;
+  settings: TableSettings;
+  handNumber: number;
+  seats: ({ player: string; stack: number } | null)[];
+  status: "open" | "ending" | "ended";
+}
+
+export interface Payment {
+  id: string;
+  gameId: string;
+  gameName: string;
+  gameDate: number;
+  from: string;
+  to: string;
+  amount: number;
+  paidAt: number | null;
+  disputedAt: number | null;
+  receivedAt: number | null;
+  nudgedAt: number | null;
+}
+
+export interface PastGame {
+  id: string;
+  name: string;
+  host: string;
+  game: string;
+  settings: TableSettings;
+  createdAt: number;
+  endedAt: number | null;
+  hands: number;
+  players: number;
+  winner: { username: string; net: number } | null;
+  payments: { total: number; settled: number };
+}
+
+export interface Home {
+  live: LiveGame[];
+  past: PastGame[];
+  money: {
+    allTime: number;
+    thisMonth: number;
+    /** Payments involving me that aren't squared yet. */
+    open: Payment[];
+  };
+  players: PublicPlayer[];
+}
+
+export interface GroupMember extends PublicPlayer {
+  net: number;
+  games: number;
+  stats: PlayerStats;
+  monthNet: number;
+  monthGames: number;
+  monthStats: PlayerStats;
+}
+
+export interface PastGameDetail extends PastGame {
+  results: {
+    username: string;
+    boughtIn: number;
+    cashedOut: number;
+    net: number;
+    stats: PlayerStats;
+  }[];
+  settleUp: Payment[];
+  log: { seq: number; at: number; event: LogEvent }[];
+  /** My own cards in this game, by hand: only ever mine. */
+  myCards: Record<number, PrivateEvent[]>;
+  people: PublicPlayer[];
+}
+
+// ---------------------------------------------------------------------------------------------
+// The table's WebSocket
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * What a browser may ask the table. The table fills in who's asking from the signed-in session;
+ * nothing here names the player.
+ */
+export type ClientCommand =
+  | { type: "sit"; seat: number; buyIn: number }
+  | { type: "stand" }
+  | { type: "sit-out" }
+  | { type: "sit-in" }
+  | { type: "rebuy"; amount: number }
+  | { type: "approve-rebuy"; player: string }
+  | { type: "deny-rebuy"; player: string }
+  | { type: "act"; action: Action }
+  | { type: "show" }
+  | { type: "pick-game"; game: string }
+  | { type: "react"; to: string; kind: Reaction }
+  | { type: "settings"; settings: TableSettings }
+  | { type: "call-bomb-pot" }
+  | { type: "end" };
+
+export type ClientMessage =
+  | { t: "cmd"; id?: number; cmd: ClientCommand }
+  | { t: "chat"; text: string }
+  | { t: "ping" };
+
+export interface LogEntry {
+  seq: number;
+  at: number;
+  event: LogEvent;
+}
+
+export interface ChatMessage {
+  seq: number;
+  at: number;
+  username: string;
+  text: string;
+}
+
+export type ServerMessage =
+  /** On connect: everything to draw the table and its sheets. */
+  | {
+      t: "hello";
+      you: string | null;
+      view: TableView;
+      players: Record<string, PublicPlayer>;
+      log: LogEntry[];
+      chat: ChatMessage[];
+      /** My own cards in this game so far, by hand. */
+      mine: Record<number, PrivateEvent[]>;
+      serverTime: number;
+    }
+  /** After every change: the table as you may see it, and what's new in the log. */
+  | {
+      t: "update";
+      view: TableView;
+      log: LogEntry[];
+      players?: Record<string, PublicPlayer>;
+      serverTime: number;
+    }
+  | { t: "mine"; hand: number; event: PrivateEvent }
+  | { t: "chat"; message: ChatMessage }
+  | { t: "ok"; id?: number }
+  | { t: "error"; id?: number; message: string }
+  | { t: "pong" }
+  /** The host ended the game and the settle-up is ready. */
+  | { t: "ended"; gameId: string };
+
+export type { Card, Ledger };

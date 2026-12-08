@@ -1,0 +1,51 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "home-game",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "dev": {
+    "ip": "127.0.0.1",
+    "port": 6210,
+    "inspector_ip": "127.0.0.1",
+    "inspector_port": 9630
+  },
+  // The front end (apps/web) builds into this folder. Every request reaches the Worker first
+  // (src/app.ts): the pages are open, everything under /api needs a signed-in player.
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  },
+  "vars": {
+    // The footer's trust line. The deploy sets these from the GitHub Actions run
+    // (.github/workflows/home-game.yml); on the laptop they stay empty.
+    "DEPLOY_COMMIT": "",
+    "DEPLOY_RUN_URL": "",
+    "DEPLOY_REPO_URL": "",
+    "DEPLOYED_AT": ""
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "home-game",
+      // Set when the production database is made (`bunx wrangler d1 create home-game`, by Hunter).
+      // The laptop's local D1 ignores it.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "../../packages/db/migrations"
+    }
+  ],
+  // One Durable Object per game: the table. It holds the game's live state, its log and the
+  // players' sockets (src/table-room.ts).
+  "durable_objects": {
+    "bindings": [{ "name": "TABLES", "class_name": "TableRoom" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TableRoom"] }],
+  "workers_dev": true,
+  // Version preview URLs would be a second address for the same Worker, with its production data.
+  "preview_urls": false,
+  "observability": {
+    "enabled": true
+  }
+}

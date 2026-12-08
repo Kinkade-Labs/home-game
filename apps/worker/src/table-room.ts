@@ -1,0 +1,388 @@
+/**
+ * The table: one Durable Object per game. It keeps the game's state (the dealer's TableState),
+ * the game log, each player's private card record and the chat in its own SQLite storage, runs
+ * the clock with alarms, and talks to the players' browsers over WebSockets (hibernating, so an
+ * idle table costs nothing). Every rule is the dealer's (packages/dealer); this only stores,
+ * times and sends.
+ *
+ * Who sees what: each socket belongs to one signed-in player (the Worker checked the session and
+ * names them in the upgrade request). A socket is sent only `tableView(state, thatPlayer)`, the
+ * dealer's view with that player's own cards and nobody else's, and only that player's own
+ * private record. The full state, with every hole card and the deck, stays in this object's
+ * storage and no route returns it.
+ */
+
+import { DurableObject } from "cloudflare:workers";
+import {
+  apply,
+  type Command,
+  cryptoRandom,
+  type LogEvent,
+  nextAlarm,
+  openTable,
+  type PrivateEvent,
+  TableError,
+  type TableResult,
+  type TableSettings,
+  type TableState,
+  tableView,
+  wake,
+} from "@home-game/dealer";
+import type {
+  ChatMessage,
+  ClientCommand,
+  ClientMessage,
+  LiveGame,
+  LogEntry,
+  PublicPlayer,
+  ServerMessage,
+} from "@home-game/protocol";
+import type { Env } from "./env";
+import { finishGame } from "./finish";
+import { publicPlayers } from "./players";
+
+/** Set by the Worker on the upgrade request: the signed-in player. Browsers can't set it. */
+export const PLAYER_HEADER = "X-Home-Game-Player";
+
+const CHAT_MAX = 300;
+const HELLO_LOG = 400;
+
+export class TableRoom extends DurableObject<Env> {
+  private table: TableState | null = null;
+  private names: Record<string, PublicPlayer> = {};
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    ctx.blockConcurrencyWhile(async () => {
+      const sql = ctx.storage.sql;
+      sql.exec(
+        `CREATE TABLE IF NOT EXISTS log (seq INTEGER PRIMARY KEY, at INTEGER NOT NULL, event TEXT NOT NULL)`,
+      );
+      // Each player's own cards. Read back only for that player (`mine`).
+      sql.exec(
+        `CREATE TABLE IF NOT EXISTS private (seq INTEGER PRIMARY KEY AUTOINCREMENT, player TEXT NOT NULL, hand INTEGER NOT NULL, event TEXT NOT NULL)`,
+      );
+      sql.exec(
+        `CREATE TABLE IF NOT EXISTS chat (seq INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, username TEXT NOT NULL, text TEXT NOT NULL)`,
+      );
+      this.table = (await ctx.storage.get<TableState>("table")) ?? null;
+      this.names = (await ctx.storage.get<Record<string, PublicPlayer>>("names")) ?? {};
+    });
+  }
+
+  // -------------------------------------------------------------------------------------------
+  // Requests from the Worker
+  // -------------------------------------------------------------------------------------------
+
+  /** The host opens the game. */
+  async open(input: { id: string; name: string; host: string; settings: TableSettings }) {
+    if (this.table) throw new TableError("This game is already open.");
+    const result = openTable(input.id, input.name, input.host, input.settings);
+    await this.commit(result);
+  }
+
+  /** What Home shows of a live game. */
+  summary(): LiveGame | null {
+    const t = this.table;
+    if (!t) return null;
+    const view = tableView(t, null);
+    return {
+      id: t.id,
+      name: t.name,
+      host: t.host,
+      game: view.game,
+      settings: t.settings,
+      handNumber: t.handNumber,
+      seats: view.seats.map((s) => (s ? { player: s.player, stack: s.stack } : null)),
+      status: t.status,
+    };
+  }
+
+  async fetch(request: Request): Promise<Response> {
+    if (request.headers.get("Upgrade") !== "websocket")
+      return new Response("Not found", { status: 404 });
+    const player = request.headers.get(PLAYER_HEADER);
+    if (!player || !this.table) return new Response("No such game", { status: 404 });
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair) as [WebSocket, WebSocket];
+    this.ctx.acceptWebSocket(server, [player]);
+    await this.learnNames([player, ...this.seated()]);
+    this.send(server, this.hello(player));
+    if (this.seated().includes(player))
+      await this.run({ type: "connected", player, connected: true });
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  // -------------------------------------------------------------------------------------------
+  // Sockets
+  // -------------------------------------------------------------------------------------------
+
+  async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer) {
+    const player = this.playerOf(ws);
+    let message: ClientMessage;
+    try {
+      message = JSON.parse(typeof raw === "string" ? raw : new TextDecoder().decode(raw));
+    } catch {
+      return this.send(ws, { t: "error", message: "That message didn't make sense." });
+    }
+    if (message.t === "ping") return this.send(ws, { t: "pong" });
+    if (message.t === "chat") return this.chat(ws, player, message.text);
+    if (message.t !== "cmd") return;
+    try {
+      const command = toCommand(player, message.cmd);
+      if (command.type === "sit") await this.learnNames([player]);
+      await this.run(command);
+      this.send(ws, { t: "ok", id: message.id });
+    } catch (error) {
+      const text = error instanceof TableError ? error.message : "Something went wrong.";
+      if (!(error instanceof TableError))
+        console.error("table command failed", (error as Error).message);
+      this.send(ws, { t: "error", id: message.id, message: text });
+    }
+  }
+
+  async webSocketClose(ws: WebSocket) {
+    const player = this.playerOf(ws);
+    const still = this.ctx
+      .getWebSockets(player)
+      .some((s) => s !== ws && s.readyState === WebSocket.OPEN);
+    if (!still && this.seated().includes(player) && this.table?.status !== "ended") {
+      await this.run({ type: "connected", player, connected: false });
+    }
+  }
+
+  async webSocketError(ws: WebSocket) {
+    await this.webSocketClose(ws);
+  }
+
+  async alarm() {
+    if (!this.table) return;
+    await this.commit(wake(this.table, { now: Date.now(), random: cryptoRandom() }));
+  }
+
+  // -------------------------------------------------------------------------------------------
+
+  private async run(command: Command) {
+    if (!this.table) throw new TableError("No such game.");
+    await this.commit(apply(this.table, command, { now: Date.now(), random: cryptoRandom() }));
+  }
+
+  /** Stores what happened, sends it out, and sets the clock. */
+  private async commit(result: TableResult) {
+    const now = Date.now();
+    const sql = this.ctx.storage.sql;
+    const entries: LogEntry[] = [];
+    let seq = this.lastSeq();
+    for (const event of result.events) {
+      seq += 1;
+      sql.exec(
+        "INSERT INTO log (seq, at, event) VALUES (?, ?, ?)",
+        seq,
+        now,
+        JSON.stringify(event),
+      );
+      entries.push({ seq, at: now, event });
+    }
+    for (const w of result.whispers) {
+      sql.exec(
+        "INSERT INTO private (player, hand, event) VALUES (?, ?, ?)",
+        w.to,
+        w.event.hand,
+        JSON.stringify(w.event),
+      );
+    }
+    this.table = result.state;
+    await this.ctx.storage.put("table", result.state);
+    const alarm = nextAlarm(result.state);
+    if (alarm !== null) await this.ctx.storage.setAlarm(alarm);
+    else await this.ctx.storage.deleteAlarm();
+
+    // Each player's own cards go only to that player's sockets.
+    for (const w of result.whispers) {
+      for (const ws of this.ctx.getWebSockets(w.to)) {
+        this.send(ws, { t: "mine", hand: w.event.hand, event: w.event });
+      }
+    }
+    this.broadcast(entries);
+
+    if (result.events.some((e) => e.type === "game-end")) {
+      await finishGame(this.env, {
+        state: result.state,
+        log: this.allLog(),
+        privateRecords: this.allPrivate(),
+        chat: this.allChat(),
+        endedAt: now,
+      });
+      for (const ws of this.ctx.getWebSockets())
+        this.send(ws, { t: "ended", gameId: result.state.id });
+    }
+  }
+
+  private broadcast(entries: LogEntry[]) {
+    const table = this.table;
+    if (!table) return;
+    for (const ws of this.ctx.getWebSockets()) {
+      const player = this.playerOf(ws);
+      this.send(ws, {
+        t: "update",
+        view: tableView(table, player, { name: (id) => this.names[id]?.name.split(" ")[0] || id }),
+        log: entries,
+        players: this.names,
+        serverTime: Date.now(),
+      });
+    }
+  }
+
+  private hello(player: string): ServerMessage {
+    const table = this.table as TableState;
+    const log = this.ctx.storage.sql
+      .exec<{ seq: number; at: number; event: string }>(
+        "SELECT seq, at, event FROM log ORDER BY seq DESC LIMIT ?",
+        HELLO_LOG,
+      )
+      .toArray()
+      .reverse()
+      .map((r) => ({ seq: r.seq, at: r.at, event: JSON.parse(r.event) as LogEvent }));
+    const chat = this.ctx.storage.sql
+      .exec<{ seq: number; at: number; username: string; text: string }>(
+        "SELECT seq, at, username, text FROM chat ORDER BY seq DESC LIMIT 100",
+      )
+      .toArray()
+      .reverse();
+    return {
+      t: "hello",
+      you: player,
+      view: tableView(table, player, { name: (id) => this.names[id]?.name.split(" ")[0] || id }),
+      players: this.names,
+      log,
+      chat,
+      mine: this.mine(player),
+      serverTime: Date.now(),
+    };
+  }
+
+  /** This player's own cards, by hand. Only ever called with the socket's own player. */
+  private mine(player: string): Record<number, PrivateEvent[]> {
+    const out: Record<number, PrivateEvent[]> = {};
+    for (const row of this.ctx.storage.sql
+      .exec<{ hand: number; event: string }>(
+        "SELECT hand, event FROM private WHERE player = ? ORDER BY seq",
+        player,
+      )
+      .toArray()) {
+      const list = out[row.hand] ?? [];
+      list.push(JSON.parse(row.event) as PrivateEvent);
+      out[row.hand] = list;
+    }
+    return out;
+  }
+
+  private chat(ws: WebSocket, username: string, text: unknown) {
+    if (typeof text !== "string" || !text.trim()) return;
+    const clean = text.trim().slice(0, CHAT_MAX);
+    const at = Date.now();
+    const last = this.ctx.storage.sql
+      .exec<{ at: number }>(
+        "SELECT at FROM chat WHERE username = ? ORDER BY seq DESC LIMIT 1",
+        username,
+      )
+      .toArray()[0];
+    if (last && at - last.at < 400) return this.send(ws, { t: "error", message: "Slow down." });
+    const row = this.ctx.storage.sql
+      .exec<{ seq: number }>(
+        "INSERT INTO chat (at, username, text) VALUES (?, ?, ?) RETURNING seq",
+        at,
+        username,
+        clean,
+      )
+      .one();
+    const message: ChatMessage = { seq: row.seq, at, username, text: clean };
+    for (const s of this.ctx.getWebSockets()) this.send(s, { t: "chat", message });
+  }
+
+  private async learnNames(usernames: string[]) {
+    const missing = usernames.filter((u) => !this.names[u]);
+    if (!missing.length) return;
+    Object.assign(this.names, await publicPlayers(this.env, missing));
+    await this.ctx.storage.put("names", this.names);
+  }
+
+  private seated(): string[] {
+    return (this.table?.seats ?? []).flatMap((s) => (s ? [s.player] : []));
+  }
+
+  private playerOf(ws: WebSocket): string {
+    return this.ctx.getTags(ws)[0] as string;
+  }
+
+  private lastSeq(): number {
+    return (
+      this.ctx.storage.sql.exec<{ m: number | null }>("SELECT MAX(seq) AS m FROM log").one().m ?? 0
+    );
+  }
+
+  private allLog(): LogEntry[] {
+    return this.ctx.storage.sql
+      .exec<{ seq: number; at: number; event: string }>(
+        "SELECT seq, at, event FROM log ORDER BY seq",
+      )
+      .toArray()
+      .map((r) => ({ seq: r.seq, at: r.at, event: JSON.parse(r.event) as LogEvent }));
+  }
+
+  private allPrivate(): { player: string; hand: number; event: PrivateEvent }[] {
+    return this.ctx.storage.sql
+      .exec<{ player: string; hand: number; event: string }>(
+        "SELECT player, hand, event FROM private ORDER BY seq",
+      )
+      .toArray()
+      .map((r) => ({ player: r.player, hand: r.hand, event: JSON.parse(r.event) as PrivateEvent }));
+  }
+
+  private allChat(): ChatMessage[] {
+    return this.ctx.storage.sql
+      .exec<{ seq: number; at: number; username: string; text: string }>(
+        "SELECT seq, at, username, text FROM chat ORDER BY seq",
+      )
+      .toArray();
+  }
+
+  private send(ws: WebSocket, message: ServerMessage) {
+    try {
+      ws.send(JSON.stringify(message));
+    } catch {
+      // A socket that closed mid-send; its close handler tidies up.
+    }
+  }
+}
+
+/** A browser's command, with the player filled in from the session (never from the browser). */
+export function toCommand(player: string, cmd: ClientCommand): Command {
+  switch (cmd.type) {
+    case "sit":
+      return { type: "sit", player, seat: cmd.seat, buyIn: cmd.buyIn };
+    case "stand":
+    case "sit-out":
+    case "sit-in":
+    case "show":
+      return { type: cmd.type, player };
+    case "rebuy":
+      return { type: "rebuy", player, amount: cmd.amount };
+    case "approve-rebuy":
+    case "deny-rebuy":
+      return { type: cmd.type, by: player, player: cmd.player };
+    case "act":
+      return { type: "act", player, action: cmd.action };
+    case "pick-game":
+      return { type: "pick-game", player, game: cmd.game };
+    case "react":
+      return { type: "react", from: player, to: cmd.to, kind: cmd.kind };
+    case "settings":
+      return { type: "settings", by: player, settings: cmd.settings };
+    case "call-bomb-pot":
+    case "end":
+      return { type: cmd.type, by: player };
+    default:
+      throw new TableError("Unknown command.");
+  }
+}
