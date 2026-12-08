@@ -19,7 +19,8 @@
     "db:migrate": "bun scripts/require-ci.ts && bun run --cwd apps/worker db:migrate:production",
     "db:migrate:dev": "bun run --cwd apps/worker db:migrate:local",
     "secrets:push": "bun scripts/secrets-push.ts",
-    "home-game": "bun scripts/home-game.ts"
+    "home-game": "bun scripts/home-game.ts",
+    "seed:dev": "bun scripts/seed-dev.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.15",

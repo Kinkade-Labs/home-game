@@ -1,0 +1,564 @@
+/**
+ * The table, a game at a time: seating, the button, the clock, rebuys, bomb pots, dealer's choice,
+ * the host's powers and the end. Hands are played through commands, as the app will.
+ */
+import { describe, expect, test } from "bun:test";
+import { BETWEEN_HANDS_MS, PICK_SECONDS } from "../src/defaults";
+import { NLHE } from "../src/rules/nlhe";
+import type { GameType } from "../src/rules/types";
+import { nets } from "../src/settle";
+import {
+  defaultSettings,
+  nextAlarm,
+  TableError,
+  type TableSettings,
+  tableView,
+} from "../src/table";
+import { dealing, stackedRandom, Table } from "./helpers";
+
+const PLHE: GameType = {
+  ...NLHE,
+  id: "plhe",
+  name: "Pot-limit Hold'em",
+  short: "PLHE",
+  betting: "pot-limit",
+};
+const TYPES = { nlhe: NLHE, plhe: PLHE };
+
+/** A table with these players seated in seats 0, 1, 2…, nothing dealt yet. */
+function seated(players: string[], settings: Partial<TableSettings> = {}, table?: Table) {
+  const t = table ?? new Table(defaultSettings(settings));
+  players.forEach((p, i) => {
+    t.sit(p, i);
+  });
+  return t;
+}
+
+const handStarts = (t: Table) => t.of("hand-start");
+
+describe("dealing", () => {
+  test("a hand is dealt as soon as two players are sitting", () => {
+    const t = new Table(defaultSettings());
+    t.sit("hunter", 0);
+    t.wake();
+    expect(t.state.hand).toBeNull();
+    expect(t.state.nextDealAt).toBeNull();
+    t.sit("ann", 3);
+    expect(t.state.nextDealAt).toBe(t.now);
+    expect(nextAlarm(t.state)).toBe(t.now);
+    t.wake();
+    expect(handStarts(t)).toHaveLength(1);
+    expect(handStarts(t)[0]).toMatchObject({
+      hand: 1,
+      game: "nlhe",
+      button: "hunter",
+      players: [
+        { player: "hunter", stack: 10_000 },
+        { player: "ann", stack: 10_000 },
+      ],
+    });
+    // Each player is whispered their own two cards, and the clock runs for the first to act.
+    expect(t.whispers.map((w) => [w.to, w.event.type])).toEqual([
+      ["ann", "hole"],
+      ["hunter", "hole"],
+    ]);
+    expect(t.state.deadline).toBe(t.now + 30_000);
+    expect(nextAlarm(t.state)).toBe(t.now + 30_000);
+  });
+
+  test("the button moves each hand", () => {
+    const t = seated(["hunter", "ann", "bob"]);
+    const buttons: (number | null)[] = [];
+    for (let i = 0; i < 4; i++) {
+      t.deal();
+      buttons.push(t.state.buttonSeat);
+      t.foldTo(t.toAct);
+    }
+    expect(buttons).toEqual([0, 1, 2, 0]);
+    expect(handStarts(t).map((h) => h.button)).toEqual(["hunter", "ann", "bob", "hunter"]);
+  });
+
+  test("the next hand deals after the pause between hands", () => {
+    const t = seated(["hunter", "ann"]);
+    t.deal();
+    t.fold("hunter");
+    const ended = t.now;
+    expect(t.state.nextDealAt).toBe(ended + BETWEEN_HANDS_MS);
+    t.wake(BETWEEN_HANDS_MS - 1);
+    expect(handStarts(t)).toHaveLength(1);
+    t.wake(1);
+    expect(handStarts(t)).toHaveLength(2);
+  });
+
+  test("a player who sits down mid-hand is dealt in the next hand", () => {
+    const t = seated(["hunter", "ann"]);
+    t.deal();
+    t.sit("bob", 5);
+    expect(t.state.nextDealAt).toBeNull();
+    expect(t.hand.order).toEqual(["hunter", "ann"]);
+    t.fold("hunter");
+    t.deal();
+    expect(t.hand.order).toEqual(["ann", "bob", "hunter"]);
+  });
+
+  test("sitting down between hands doesn't cut the pause short", () => {
+    const t = seated(["hunter", "ann"]);
+    t.deal();
+    t.fold("hunter");
+    const dealAt = t.state.nextDealAt;
+    t.wake(1_000);
+    t.sit("bob", 5);
+    expect(t.state.nextDealAt).toBe(dealAt);
+    t.wake(0);
+    expect(handStarts(t)).toHaveLength(1);
+  });
+});
+
+describe("the turn timer", () => {
+  test("when time runs out a player who can't check folds, with a timeout in the log", () => {
+    const t = seated(["hunter", "ann"]);
+    t.deal();
+    expect(t.toAct).toBe("hunter");
+    expect(t.wake(29_999)).toEqual([]);
+    const events = t.wake(1);
+    expect(events[0]).toEqual({ type: "timeout", player: "hunter", action: "fold" });
+    expect(events[1]).toEqual({ type: "fold", player: "hunter" });
+    expect(t.hand.phase).toBe("done");
+  });
+
+  test("when time runs out a player who can check checks", () => {
+    const t = seated(["hunter", "ann"]);
+    t.deal();
+    t.call("hunter");
+    expect(t.toAct).toBe("ann");
+    const events = t.wake(30_000);
+    expect(events.slice(0, 2)).toEqual([
+      { type: "timeout", player: "ann", action: "check" },
+      { type: "check", player: "ann" },
+    ]);
+    expect(t.hand.street).toBe("Flop");
+    expect(t.state.deadline).toBe(t.now + 30_000);
+  });
+
+  test("the timer restarts with each action", () => {
+    const t = seated(["hunter", "ann"]);
+    t.deal();
+    t.wake(20_000);
+    t.call("hunter");
+    expect(t.wake(20_000)).toEqual([]);
+    expect(t.wake(10_000)[0]).toMatchObject({ type: "timeout", player: "ann" });
+  });
+});
+
+describe("leaving and losing connection", () => {
+  test("a player who stands mid-hand is folded on their turn and stood up after the hand with what they had left", () => {
+    const t = seated(["hunter", "ann", "bob"]);
+    t.deal(); // hunter on the button, ann small blind, bob big blind
+    t.do({ type: "stand", player: "bob" });
+    expect(t.seat("bob")?.leaving).toBe(true);
+    expect(t.of("stand")).toEqual([]);
+    t.call("hunter");
+    const events = t.call("ann");
+    expect(events).toContainEqual({ type: "fold", player: "bob" });
+    expect(t.hand.players.bob?.folded).toBe(true);
+    t.checkDown();
+    t.deal();
+    expect(t.of("stand")).toEqual([{ type: "stand", player: "bob", stack: 9_800 }]);
+    expect(t.seat("bob")).toBeNull();
+    expect(t.state.ledger.bob).toEqual({ boughtIn: 10_000, cashedOut: 9_800 });
+    expect(t.hand.order).toEqual(["ann", "hunter"]);
+  });
+
+  test("a player who stands on their turn folds at once", () => {
+    const t = seated(["hunter", "ann", "bob"]);
+    t.deal();
+    const events = t.do({ type: "stand", player: "hunter" });
+    expect(events[0]).toEqual({ type: "fold", player: "hunter" });
+    expect(t.toAct).toBe("ann");
+  });
+
+  test("a player who has folded stands up at once, leaving their bets in the pot", () => {
+    const t = seated(["hunter", "ann", "bob"]);
+    t.deal();
+    t.call("hunter");
+    t.fold("ann");
+    const events = t.do({ type: "stand", player: "ann" });
+    expect(events).toEqual([{ type: "stand", player: "ann", stack: 9_900 }]);
+    expect(t.state.ledger.ann).toEqual({ boughtIn: 10_000, cashedOut: 9_900 });
+    t.check("bob");
+    expect(t.hand.street).toBe("Flop");
+  });
+
+  test("a player who stood up mid-hand can sit back down once the hand is over, with the new buy-in", () => {
+    const t = seated(["hunter", "ann", "bob"]);
+    t.deal();
+    t.fold("hunter");
+    t.do({ type: "stand", player: "hunter" });
+    expect(() => t.sit("hunter", 5, 4_000)).toThrow("Sit back down once this hand is over.");
+    t.call("ann");
+    t.check("bob");
+    t.checkDown();
+    t.sit("hunter", 5, 4_000);
+    expect(t.stack("hunter")).toBe(4_000);
+    expect(t.state.ledger.hunter).toEqual({ boughtIn: 14_000, cashedOut: 10_000 });
+    t.deal();
+    expect(handStarts(t)[1]?.players).toContainEqual({ player: "hunter", stack: 4_000 });
+  });
+
+  test("a disconnected player plays on (the timer acts for them) and is sat out after the hand", () => {
+    const t = seated(["hunter", "ann", "bob"]);
+    t.deal();
+    t.do({ type: "connected", player: "bob", connected: false });
+    expect(t.seat("bob")?.away).toBe(true);
+    expect(t.hand.players.bob).toBeDefined();
+    t.call("hunter");
+    t.call("ann");
+    t.wake(30_000); // bob's time runs out: he checks his option
+    expect(t.hand.street).toBe("Flop");
+    t.foldTo("hunter");
+    t.deal();
+    expect(t.of("sit-out")).toEqual([{ type: "sit-out", player: "bob", reason: "away" }]);
+    expect(t.hand.order).toEqual(["ann", "hunter"]);
+    // Coming back doesn't sit you in by itself.
+    t.do({ type: "connected", player: "bob", connected: true });
+    expect(t.seat("bob")).toMatchObject({ away: false, sittingOut: true });
+    t.do({ type: "sit-in", player: "bob" });
+    t.foldTo("hunter");
+    t.deal();
+    expect(t.hand.order).toContain("bob");
+  });
+});
+
+describe("buy-ins and rebuys", () => {
+  test("buy-ins must be within the table's limits", () => {
+    const t = new Table(defaultSettings());
+    expect(() => t.sit("hunter", 0, 3_999)).toThrow(TableError);
+    expect(() => t.sit("hunter", 0, 20_001)).toThrow(TableError);
+    expect(() => t.sit("hunter", 9)).toThrow("No such seat.");
+    t.sit("hunter", 0, 4_000);
+    expect(() => t.sit("ann", 0)).toThrow("That seat is taken.");
+    expect(() => t.sit("hunter", 1)).toThrow("You're already seated.");
+    expect(() => t.do({ type: "rebuy", player: "hunter", amount: 100 })).toThrow(TableError);
+    expect(t.state.ledger).toEqual({ hunter: { boughtIn: 4_000, cashedOut: 0 } });
+  });
+
+  test("the host's own rebuy is approved at once", () => {
+    const t = seated(["hunter"]);
+    const events = t.do({ type: "rebuy", player: "hunter", amount: 5_000 });
+    expect(events).toEqual([
+      { type: "rebuy", player: "hunter", amount: 5_000, approvedBy: "hunter" },
+    ]);
+    expect(t.stack("hunter")).toBe(15_000);
+    expect(t.state.ledger.hunter).toEqual({ boughtIn: 15_000, cashedOut: 0 });
+  });
+
+  test("anyone else's rebuy waits for the host to approve it", () => {
+    const t = seated(["hunter", "ann", "bob"]);
+    const events = t.do({ type: "rebuy", player: "ann", amount: 5_000 });
+    expect(events).toEqual([{ type: "rebuy-request", player: "ann", amount: 5_000 }]);
+    expect(t.stack("ann")).toBe(10_000);
+    expect(tableView(t.state, "hunter").rebuyRequests).toEqual([{ player: "ann", amount: 5_000 }]);
+    expect(tableView(t.state, "ann").rebuyRequests).toEqual([{ player: "ann", amount: 5_000 }]);
+    expect(tableView(t.state, "bob").rebuyRequests).toEqual([]);
+    expect(() => t.do({ type: "approve-rebuy", by: "bob", player: "ann" })).toThrow(
+      "Only the host can do that.",
+    );
+    t.do({ type: "approve-rebuy", by: "hunter", player: "ann" });
+    expect(t.stack("ann")).toBe(15_000);
+    expect(t.state.ledger.ann).toEqual({ boughtIn: 15_000, cashedOut: 0 });
+    expect(t.state.rebuyRequests).toEqual([]);
+    expect(() => t.do({ type: "approve-rebuy", by: "hunter", player: "ann" })).toThrow(
+      "No rebuy waiting from them.",
+    );
+  });
+
+  test("a denied rebuy adds nothing", () => {
+    const t = seated(["hunter", "ann"]);
+    t.do({ type: "rebuy", player: "ann", amount: 5_000 });
+    const events = t.do({ type: "deny-rebuy", by: "hunter", player: "ann" });
+    expect(events).toEqual([{ type: "rebuy-denied", player: "ann", by: "hunter" }]);
+    expect(t.stack("ann")).toBe(10_000);
+    expect(t.state.ledger.ann).toEqual({ boughtIn: 10_000, cashedOut: 0 });
+    expect(t.state.rebuyRequests).toEqual([]);
+  });
+
+  test("a rebuy approved mid-hand for a player in the hand is added at the next deal", () => {
+    const t = seated(["hunter", "ann"]);
+    t.deal();
+    t.do({ type: "rebuy", player: "ann", amount: 5_000 });
+    t.do({ type: "approve-rebuy", by: "hunter", player: "ann" });
+    expect(t.seat("ann")?.queuedRebuy).toBe(5_000);
+    expect(t.hand.players.ann?.stack).toBe(9_800);
+    expect(t.state.ledger.ann?.boughtIn).toBe(15_000);
+    t.fold("hunter"); // ann wins 100 of hunter's
+    expect(t.stack("ann")).toBe(10_100);
+    t.deal();
+    expect(t.seat("ann")?.queuedRebuy).toBe(0);
+    expect(handStarts(t)[1]?.players).toContainEqual({ player: "ann", stack: 15_100 });
+  });
+
+  test("a broke player is sat out, and comes back in on a rebuy", () => {
+    const decks = [
+      dealing(
+        ["hunter", "ann", "bob"],
+        "hunter",
+        { hunter: "Ah Ad", ann: "Kh Kd", bob: "7c 2d" },
+        "3c 4d 9h Js Qc",
+      ),
+    ];
+    const t = new Table(defaultSettings(), { random: stackedRandom(...decks) });
+    t.sit("hunter", 0, 10_000);
+    t.sit("ann", 1, 10_000);
+    t.sit("bob", 2, 4_000);
+    t.deal();
+    t.raise("hunter", 4_000);
+    t.fold("ann");
+    t.call("bob"); // all-in, and loses
+    expect(t.hand.phase).toBe("done");
+    expect(t.stack("bob")).toBe(0);
+    t.deal();
+    expect(t.of("sit-out")).toEqual([{ type: "sit-out", player: "bob", reason: "broke" }]);
+    expect(t.hand.order).toEqual(["ann", "hunter"]);
+    t.do({ type: "rebuy", player: "bob", amount: 4_000 });
+    const events = t.do({ type: "approve-rebuy", by: "hunter", player: "bob" });
+    expect(events.map((e) => e.type)).toEqual(["sit-in", "rebuy"]);
+    t.foldTo("hunter");
+    t.deal();
+    expect(t.hand.order).toContain("bob");
+    expect(handStarts(t)[2]?.players).toContainEqual({ player: "bob", stack: 4_000 });
+  });
+});
+
+describe("bomb pots", () => {
+  test("a bomb pot comes every N hands", () => {
+    const t = seated(["hunter", "ann", "bob"], {
+      bombPots: { every: 3, ante: 500, doubleBoard: false },
+    });
+    expect(tableView(t.state, null).handsToBomb).toBe(2);
+    for (let i = 0; i < 6; i++) {
+      t.deal();
+      if (t.hand.phase !== "done") t.foldTo(t.toAct);
+    }
+    expect(handStarts(t).map((h) => h.modifiers)).toEqual([
+      [],
+      [],
+      ["bomb-pot"],
+      [],
+      [],
+      ["bomb-pot"],
+    ]);
+    const starts = handStarts(t).map((h) => t.log.indexOf(h));
+    const third = t.log.slice(starts[2], starts[3]);
+    const posts = third.flatMap((e) => (e.type === "post" ? [[e.player, e.blind, e.amount]] : []));
+    expect(posts).toEqual([
+      ["bob", "ante", 500],
+      ["hunter", "ante", 500],
+      ["ann", "ante", 500],
+    ]);
+    expect(third.some((e) => e.type === "street" && e.street === "Preflop")).toBe(false);
+  });
+
+  test("the host can call a bomb pot for the next hand", () => {
+    const t = seated(["hunter", "ann"]);
+    expect(() => t.do({ type: "call-bomb-pot", by: "ann" })).toThrow(TableError);
+    t.deal();
+    t.do({ type: "call-bomb-pot", by: "hunter" });
+    expect(t.hand.plan.modifiers).toEqual([]);
+    expect(tableView(t.state, "ann").bombCalled).toBe(true);
+    t.fold("hunter");
+    t.deal();
+    expect(t.hand.plan.modifiers).toEqual(["bomb-pot"]);
+    expect(t.state.bombCalled).toBe(false);
+    t.checkDown();
+    t.deal();
+    expect(t.hand.plan.modifiers).toEqual([]);
+  });
+});
+
+describe("dealer's choice", () => {
+  const settings = defaultSettings({
+    game: { mode: "dealers-choice", gameTypes: ["nlhe", "plhe"] },
+  });
+
+  test("the button picks before the first hand and the pick lasts an orbit; then the next hand's button picks", () => {
+    const t = seated(["hunter", "ann", "bob"], {}, new Table(settings, { gameTypes: TYPES }));
+    t.wake();
+    expect(t.of("pick-due")).toEqual([
+      { type: "pick-due", player: "hunter", gameTypes: ["nlhe", "plhe"] },
+    ]);
+    expect(t.state.hand).toBeNull();
+    expect(t.state.deadline).toBe(t.now + PICK_SECONDS * 1000);
+    expect(() => t.do({ type: "pick-game", player: "ann", game: "plhe" })).toThrow(
+      "It isn't your pick.",
+    );
+    expect(() => t.do({ type: "pick-game", player: "hunter", game: "stud" })).toThrow(TableError);
+    t.do({ type: "pick-game", player: "hunter", game: "plhe" });
+    expect(t.of("game-pick")).toEqual([
+      { type: "game-pick", player: "hunter", game: "plhe", auto: false },
+    ]);
+    for (let i = 0; i < 4; i++) {
+      t.deal();
+      t.foldTo(t.toAct);
+    }
+    expect(handStarts(t).map((h) => [h.game, h.button])).toEqual([
+      ["plhe", "hunter"],
+      ["plhe", "ann"],
+      ["plhe", "bob"],
+      ["plhe", "hunter"],
+    ]);
+    // An orbit is one hand more than the players, so the pick passes to the left.
+    t.deal();
+    expect(t.of("pick-due").map((p) => p.player)).toEqual(["hunter", "ann"]);
+    expect(handStarts(t)).toHaveLength(4);
+  });
+
+  test("a picker who runs out of time keeps the last game", () => {
+    const t = seated(["hunter", "ann"], {}, new Table(settings, { gameTypes: TYPES }));
+    t.wake();
+    t.do({ type: "pick-game", player: "hunter", game: "plhe" });
+    for (let i = 0; i < 3; i++) {
+      t.deal();
+      t.foldTo(t.toAct);
+    }
+    t.deal();
+    expect(t.of("pick-due").at(-1)?.player).toBe("ann");
+    t.wake(PICK_SECONDS * 1000);
+    expect(t.of("game-pick").at(-1)).toEqual({
+      type: "game-pick",
+      player: "ann",
+      game: "plhe",
+      auto: true,
+    });
+    expect(handStarts(t).at(-1)?.game).toBe("plhe");
+  });
+
+  test("a first picker who runs out of time gets the first game on the list", () => {
+    const t = seated(["hunter", "ann"], {}, new Table(settings, { gameTypes: TYPES }));
+    t.wake();
+    t.wake(PICK_SECONDS * 1000);
+    expect(t.of("game-pick")).toEqual([
+      { type: "game-pick", player: "hunter", game: "nlhe", auto: true },
+    ]);
+    expect(handStarts(t)[0]?.game).toBe("nlhe");
+  });
+});
+
+describe("the host", () => {
+  test("host-only commands are refused for everyone else", () => {
+    const t = seated(["hunter", "ann"]);
+    t.do({ type: "rebuy", player: "ann", amount: 5_000 });
+    const refused = [
+      { type: "approve-rebuy", by: "ann", player: "ann" },
+      { type: "deny-rebuy", by: "ann", player: "ann" },
+      { type: "settings", by: "ann", settings: defaultSettings() },
+      { type: "call-bomb-pot", by: "ann" },
+      { type: "end", by: "ann" },
+    ] as const;
+    for (const command of refused) {
+      expect(() => t.do(command)).toThrow("Only the host can do that.");
+    }
+    expect(t.state.status).toBe("open");
+  });
+
+  test("settings changes take effect from the next hand", () => {
+    const t = seated(["hunter", "ann"]);
+    t.deal();
+    const bigger = defaultSettings({ stakes: { smallBlind: 200, bigBlind: 400, ante: 0 } });
+    const events = t.do({ type: "settings", by: "hunter", settings: bigger });
+    expect(events).toEqual([{ type: "settings", by: "hunter", settings: bigger }]);
+    expect(t.hand.plan.blinds).toEqual({ small: 100, big: 200 });
+    t.fold("hunter");
+    t.deal();
+    expect(t.hand.plan.blinds).toEqual({ small: 200, big: 400 });
+    const posts = t.of("post").slice(-2);
+    expect(posts.map((p) => p.amount)).toEqual([200, 400]);
+  });
+
+  test("bad settings are refused", () => {
+    const t = seated(["hunter", "ann"]);
+    const bad = defaultSettings({ stakes: { smallBlind: 200, bigBlind: 100, ante: 0 } });
+    expect(() => t.do({ type: "settings", by: "hunter", settings: bad })).toThrow(TableError);
+    const fewer = defaultSettings({ seats: 1 });
+    expect(() => t.do({ type: "settings", by: "hunter", settings: fewer })).toThrow(TableError);
+  });
+
+  test("ending mid-hand lets the hand finish, then the game ends with the ledger, which nets to zero", () => {
+    const t = seated(["hunter", "ann", "bob"]);
+    t.do({ type: "rebuy", player: "hunter", amount: 5_000 });
+    t.deal();
+    t.foldTo("bob");
+    t.deal();
+    const events = t.do({ type: "end", by: "hunter" });
+    expect(events).toEqual([{ type: "ending", by: "hunter" }]);
+    expect(t.state.status).toBe("ending");
+    expect(() => t.sit("dee", 5)).toThrow(TableError);
+    expect(() => t.do({ type: "rebuy", player: "ann", amount: 5_000 })).toThrow(TableError);
+    t.checkDown();
+    expect(t.state.status).toBe("ending");
+    t.deal();
+    expect(t.state.status).toBe("ended");
+    const end = t.of("game-end");
+    expect(end).toHaveLength(1);
+    const stacks = end[0]?.stacks ?? {};
+    const after = t.hand.players;
+    expect(stacks).toEqual({
+      hunter: after.hunter?.stack ?? -1,
+      ann: after.ann?.stack ?? -1,
+      bob: after.bob?.stack ?? -1,
+    });
+    expect(end[0]?.ledger).toEqual(t.state.ledger);
+    expect(t.state.ledger.hunter?.boughtIn).toBe(15_000);
+    const net = Object.values(nets(t.state.ledger)).reduce((a, b) => a + b, 0);
+    expect(net).toBe(0);
+    expect(handStarts(t)).toHaveLength(2);
+    expect(t.state.seats.every((s) => s === null)).toBe(true);
+    expect(nextAlarm(t.state)).toBeNull();
+    expect(() => t.sit("dee", 5)).toThrow("This game is over.");
+    expect(t.wake(60_000)).toEqual([]);
+  });
+
+  test("ending between hands ends the game at once", () => {
+    const t = seated(["hunter", "ann"]);
+    t.deal();
+    t.fold("hunter");
+    const events = t.do({ type: "end", by: "hunter" });
+    expect(events.map((e) => e.type)).toEqual(["ending", "game-end"]);
+    expect(t.state.ledger).toEqual({
+      hunter: { boughtIn: 10_000, cashedOut: 9_900 },
+      ann: { boughtIn: 10_000, cashedOut: 10_100 },
+    });
+  });
+});
+
+describe("reactions and showing", () => {
+  test("reactions are logged and checked", () => {
+    const t = seated(["hunter", "ann"]);
+    expect(t.do({ type: "react", from: "ann", to: "hunter", kind: "clown" })).toEqual([
+      { type: "reaction", from: "ann", to: "hunter", kind: "clown" },
+    ]);
+    expect(() => t.do({ type: "react", from: "ann", to: "hunter", kind: "poop" as never })).toThrow(
+      "No such reaction.",
+    );
+    expect(() => t.do({ type: "react", from: "ann", to: "ann", kind: "rat" })).toThrow(
+      "Aim it at someone else.",
+    );
+    expect(() => t.do({ type: "react", from: "ann", to: "zed", kind: "rat" })).toThrow(
+      "They aren't at the table.",
+    );
+  });
+
+  test("cards can be shown only between hands, by someone who was in the hand", () => {
+    const t = seated(["hunter", "ann"]);
+    t.deal();
+    expect(() => t.do({ type: "show", player: "hunter" })).toThrow(TableError);
+    t.fold("hunter");
+    t.sit("bob", 4);
+    expect(() => t.do({ type: "show", player: "bob" })).toThrow(TableError);
+    const events = t.do({ type: "show", player: "hunter" });
+    expect(events).toEqual([
+      { type: "show", player: "hunter", cards: t.hand.players.hunter?.hole ?? [], hands: [] },
+    ]);
+    t.deal();
+    expect(() => t.do({ type: "show", player: "hunter" })).toThrow(TableError);
+  });
+});

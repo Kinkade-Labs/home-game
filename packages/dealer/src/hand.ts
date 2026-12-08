@@ -215,7 +215,8 @@ export function startHand(
       p.allIn = p.stack === 0;
       out.events.push({ type: "post", player: id, blind, amount: paid, allIn: p.allIn });
     }
-    state.currentBet = Math.max(...order.map((id) => player(state, id).committed));
+    // A big blind all-in for less doesn't lower the bet: the others still call the full blind.
+    state.currentBet = Math.max(plan.blinds.big, ...order.map((id) => player(state, id).committed));
   }
 
   // Hole cards, one at a time round the table from the left of the button.
@@ -557,7 +558,13 @@ function canStillBet(state: HandState, id: string): boolean {
   const p = player(state, id);
   const live = inHand(state).filter((o) => !o.allIn);
   if (live.length >= 2) return true;
-  return p.committed < state.currentBet;
+  // Alone with chips, there's only something to answer if someone put in more than they have (a
+  // short big blind leaves the bet at the full blind, but there's nothing to call).
+  const most = Math.max(
+    0,
+    ...state.order.filter((o) => o !== id).map((o) => player(state, o).committed),
+  );
+  return p.committed < most;
 }
 
 function needsToAct(state: HandState, p: HandPlayer): boolean {
@@ -676,7 +683,26 @@ function showdown(state: HandState, gameType: GameType, out: Output) {
   const awards: HandEvent[] = [];
   const named: Record<string, ShownHand[]> = {};
 
+  /** Players who won (part of) a pot someone else could have won: they show. */
+  const contested = new Set<string>();
+
   pots(state).forEach((pot, potIndex) => {
+    const [only] = pot.eligible;
+    if (pot.eligible.length === 1 && only) {
+      // Nobody else can win this pot (chips left by players who folded): it goes to the one
+      // player in it without a showdown, so it shows nothing about their hand.
+      won[only] = (won[only] ?? 0) + pot.amount;
+      awards.push({
+        type: "award",
+        player: only,
+        amount: pot.amount,
+        pot: potIndex,
+        board: 0,
+        way: "uncontested",
+        hand: null,
+      });
+      return;
+    }
     const perBoard = split(pot.amount, state.boards.length);
     state.boards.forEach((board, boardIndex) => {
       const share = perBoard[boardIndex] ?? 0;
@@ -698,6 +724,7 @@ function showdown(state: HandState, gameType: GameType, out: Output) {
           const amount = amounts[i] ?? 0;
           const value = r.values.get(id);
           won[id] = (won[id] ?? 0) + amount;
+          contested.add(id);
           awards.push({
             type: "award",
             player: id,
@@ -721,7 +748,7 @@ function showdown(state: HandState, gameType: GameType, out: Output) {
   for (const id of order) {
     const p = player(state, id);
     if (!live.includes(p)) continue;
-    if (won[id] !== undefined) {
+    if (contested.has(id)) {
       if (!state.shown[id]) state.shown[id] = [...p.hole];
       out.events.push({ type: "show", player: id, cards: [...p.hole], hands: named[id] ?? [] });
     } else if (!state.shown[id]) {

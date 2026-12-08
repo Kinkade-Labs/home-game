@@ -132,7 +132,7 @@ export type TableEvent =
   | { type: "game-pick"; player: string; game: string; auto: boolean }
   | { type: "settings"; by: string; settings: TableSettings }
   | { type: "bomb-pot-called"; by: string }
-  | { type: "timeout"; player: string; action: "check" | "fold" }
+  | { type: "timeout"; player: string; action: "check" | "fold" | "stand pat" }
   | { type: "ending"; by: string }
   | { type: "game-end"; stacks: Record<string, number>; ledger: Record<string, Ledger> };
 
@@ -225,6 +225,10 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
     case "sit": {
       if (seatOf(state, command.player) !== null) throw new TableError("You're already seated.");
       if (state.status !== "open") throw new TableError("This game is ending.");
+      // Stood up from this hand: the hand still holds their old stack and would write it back.
+      if (handInPlay(state) && state.hand?.players[command.player]) {
+        throw new TableError("Sit back down once this hand is over.");
+      }
       const seat = command.seat;
       if (!Number.isInteger(seat) || seat < 0 || seat >= state.seats.length) {
         throw new TableError("No such seat.");
@@ -302,10 +306,15 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
       break;
     }
     case "show": {
-      if (!state.hand || state.hand.phase !== "done" || state.handClosed) {
+      if (state.hand?.phase !== "done" || state.handClosed) {
         throw new TableError("Show your cards between hands.");
       }
-      const out = showCards(state.hand, command.player);
+      let out: ReturnType<typeof showCards>;
+      try {
+        out = showCards(state.hand, command.player);
+      } catch (error) {
+        throw new TableError((error as Error).message);
+      }
       state.hand = out.state;
       r.events.push(...out.events);
       break;
@@ -374,9 +383,10 @@ export function wake(previous: TableState, ctx: TableContext): TableResult {
     if (state.hand && state.hand.phase !== "done" && state.hand.toAct) {
       const gameType = gameTypeOf(state, ctx);
       const opts = options(state.hand, gameType);
-      const action = opts?.kind === "bet" && opts.canCheck ? "check" : "fold";
+      const want = opts?.kind === "bet" && opts.canCheck ? "check" : "fold";
+      const action = opts?.kind === "draw" ? "stand pat" : want;
       r.events.push({ type: "timeout", player: state.hand.toAct, action });
-      autoAct(state, r, ctx, action);
+      autoAct(state, r, ctx, want);
     } else if (state.choice.picker) {
       const game = state.choice.game || firstChoice(state);
       pick(state, r, state.choice.picker, game, true, ctx);
@@ -566,7 +576,7 @@ function closeHand(state: TableState, r: TableResult, ctx: TableContext) {
   const summary = summarize(hand);
   for (const entry of state.settings.sideGames) {
     const game = sideGames[entry.id];
-    if (!game || !game.worksWith(gameType)) continue;
+    if (!game?.worksWith(gameType)) continue;
     const result = game.afterHand({
       config: entry.config,
       state: state.sideGames[entry.id],
@@ -645,10 +655,12 @@ function approveRebuy(
   ctx: TableContext,
 ) {
   const seat = requireSeat(state, player);
+  const broke = seat.stack + seat.queuedRebuy === 0;
   ledgerOf(state, player).boughtIn += amount;
   if (liveInHand(state, player) || (state.hand && !state.handClosed)) seat.queuedRebuy += amount;
   else seat.stack += amount;
-  if (seat.sittingOut && seat.stack + seat.queuedRebuy > 0) {
+  // A player sat out for going broke is dealt back in; one who chose to sit out stays out.
+  if (seat.sittingOut && broke) {
     seat.sittingOut = false;
     r.events.push({ type: "sit-in", player });
   }
@@ -725,7 +737,9 @@ function pick(
   auto: boolean,
   ctx: TableContext,
 ) {
-  state.choice = { game, handsLeft: dealable(state).length, picker: null };
+  // An orbit is one hand more than there are players, so the button ends it one seat further on
+  // and the pick passes to the left: everyone gets a turn.
+  state.choice = { game, handsLeft: dealable(state).length + 1, picker: null };
   state.deadline = null;
   r.events.push({ type: "game-pick", player, game, auto });
   scheduleDeal(state, ctx.now, 0);
@@ -911,7 +925,9 @@ function stacksNow(state: TableState): Record<string, number> {
 function scheduleDeal(state: TableState, now: number, delay: number) {
   if (state.status !== "open" || handInPlay(state)) return;
   if (state.choice.picker) return;
-  if (state.nextDealAt === null || state.nextDealAt > now + delay) state.nextDealAt = now + delay;
+  // A deal already scheduled stays put: the pause after a hand is for seeing it and showing cards,
+  // and someone sitting down or rebuying shouldn't cut it short.
+  state.nextDealAt ??= now + delay;
 }
 
 function checkBuyIn(state: TableState, amount: number) {
