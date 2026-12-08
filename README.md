@@ -1,0 +1,78 @@
+---
+kind: app
+company: personal
+state: building
+patterns: [stack, workers-and-deploys, data, secrets-and-access, testing]
+checked: 2026-12-07
+covers: [package.json, apps/worker/wrangler.jsonc, apps/worker/src/app.ts, apps/worker/src/accounts.ts, apps/worker/src/table-room.ts, apps/web/vite.config.ts, .github/workflows/home-game.yml, .env.example, scripts]
+---
+
+# Home Game
+
+A private poker room for one group of friends: a core crew plus the odd guest. It's a
+scorekeeper, not a gambling site: chips and a ledger, with money settled outside it over Venmo.
+One permanent link: Home shows the live games, your money, past games, the group and your
+profile. Each game has its own permanent link and is played at its table.
+
+- The words: [CONTEXT.md](CONTEXT.md)
+- Rules for agents: [AGENTS.md](AGENTS.md)
+- The dealer (game types, the table, side games, the settle-up, stats): [packages/dealer/README.md](packages/dealer/README.md)
+- The design session it's built from: [design-sessions/2026-12-07-home-game/session.md](design-sessions/2026-12-07-home-game/session.md)
+- Open work: the [workspace tracker](../../tracker/README.md), area `home-game`
+
+## The rule about cards
+
+Nobody, the host and admins included, ever sees another player's hole cards unless they were
+shown or reached showdown. There's no admin view and no debug route for them. How the code makes
+that true, so anyone can check it:
+
+- The dealer's state, with every hole card and the deck, lives only in the table's Durable
+  Object storage (`apps/worker/src/table-room.ts`). No route returns it.
+- A socket is sent only `tableView(state, thatPlayer)` (`packages/dealer/src/view.ts`): the one
+  function that turns a hand into what a screen may show, with that player's own cards only.
+- The dealer's output is split by type (`packages/dealer/src/events.ts`): public events go in
+  the game log; a player's own cards are a `Whisper` sent only to them and stored only in their
+  own record (`hole_cards`), read back only for them (`apps/worker/src/home.ts`, `pastGame`).
+- Side games see only a public summary of each hand: to claim a 7-2, show it.
+- The tests play thousands of random games and check every view, log entry and whisper
+  (`packages/dealer/test/privacy.test.ts`, `src/conformance.ts`).
+- Shuffles use the Web Crypto API's `crypto.getRandomValues` with an unbiased Fisher-Yates
+  (`packages/dealer/src/shuffle.ts`); only the tests use a seeded shuffle.
+
+The footer shows the commit the site runs, linked to the code and the GitHub Actions run that
+deployed it.
+
+## Commands
+
+Home Game is its own repository, cloned into the projects folder at `applications/home-game`.
+Install and run everything from this folder (Bun, and Node 22 for Wrangler and Vite).
+
+```bash
+bun install
+bun run dev              # the Worker on 6210 (wrangler dev, local D1) and the front end on 6200
+bun run seed:dev         # the sample group (password "password123") and a played game
+bun run home-game        # the app's CLI: seed, soak the dealer, migrate, check
+bun run test             # every package's tests
+bun run lint && bun run typecheck && bun run build
+```
+
+`bun run dev` needs `ADMINS` in `.dev.env` (your username: the first account must be an admin's).
+
+## How it's built
+
+One Cloudflare Worker (`apps/worker`, Hono) serves the front end (`apps/web`, Vite and React,
+with Home Game's own CSS lifted from the agreed designs), the API and the tables. Each game is one
+Durable Object, `TableRoom`: its live state, its WebSockets (hibernating), its log, chat and
+each player's private card record, and the clock (alarms). D1 (`packages/db`, Drizzle) holds
+players, sessions, the invite key, reset links, games, and each finished game's log, results,
+chat, private card records and settle-up. Every rule of the game is in the dealer
+(`packages/dealer`), pure TypeScript with no I/O; the Worker only stores, times and sends.
+
+Sign-in is Home Game's own: username and password (PBKDF2-SHA256, 100,000 iterations, a salt
+each), a random session token in an HttpOnly SameSite=Lax cookie (only its SHA-256 stored), an
+invite key for sign-up, and admins (`ADMINS`) who see the key and make one-time reset links.
+There's no email.
+
+Production deploys only from [the workflow](.github/workflows/home-game.yml), started by hand on
+`main` while `DEPLOY_HOME_GAME` is `on`. It applies the D1 migrations, then deploys with the
+commit and run for the footer.
