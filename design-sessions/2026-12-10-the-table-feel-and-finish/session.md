@@ -37,6 +37,7 @@ Sound and motion are designed here as working pages: each variant plays its soun
 - 2026-12-10: Starting a game (2B) is agreed.
 - 2026-12-10: Stud at the table (3A) and triple draw and straddles (4A) are agreed.
 - 2026-12-10: The progressive nit game's rules are agreed (Notes).
+- 2026-12-10: Destino (5A) is agreed.
 - 2026-12-10: Tank time becomes a stat, per game and lifetime, worked out from the log.
 - 2026-12-10: Each seat shows hands won this session (a trophy and a number) and a 🔥 streak from 2 in a row, worked out from the log.
 - 2026-12-10: The room's background stays subtle: close to the navy room, a gentle shift toward the edges (v4's first gradient was too much).
@@ -57,7 +58,7 @@ Sound and motion are designed here as working pages: each variant plays its soun
 - [x] Design 2, choosing the game (2A the lineup and 2B starting a game, both agreed; built from the wireframes in the app's look): the game types to add, the new side game, and how a game is set up and steered (bomb pot next hand or every N, a round of another game, dealer's choice)
 - [x] Design 3, stud at the table: 3A agreed
 - [x] Design 4, triple draw and straddles: 4A agreed (v2 fixes the straddle pill overlapping the next bet)
-- [~] Build design 2: the lineup, starting a game, straddles, stakes per game, tank time (1C shipped 2026-12-10)
-- [ ] Build stud and triple draw (rules packages) once 3 and 4 are agreed
+- [x] Build design 2: the lineup, starting a game, straddles, stakes per game, tank time (1C shipped 2026-12-10)
+- [ ] Build stud, triple draw and Destino (rules packages and their tables, from 3A, 4A v2 and 5A), after the nit game
 - [ ] Build the nit game (rules agreed, in Notes): button counts at each seat, "Nit: 3 left" in the strip, the show-to-take prompt, the settle-up as transfers; after the design 2 build
-- [~] Design 5, Destino: rules agreed (design 2's brief); 5A being designed, from 1C
+- [x] Design 5, Destino: 5A agreed (a tie keeps the leader; after a lead change the flip carries on from the new leader's left)

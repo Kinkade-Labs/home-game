@@ -1,0 +1,17 @@
+{
+ "direction": "Destino in 1C, with a fiesta",
+ "designer": "Claude",
+ "model": "claude-opus-5-5",
+ "fidelity": "high",
+ "from": [
+  "1C"
+ ],
+ "minutes": 13,
+ "summary": "1C's Midnight-and-amber table turned into five lanes of ten cards for Destino. The offer bursts in with papel picado, marigold petals, a Shrikhand '\u00a1Destino!' and a strum-and-brass sting. The banner stays strung through the hand while a marigold 'Leads' ribbon jumps lanes card by card, and the fiesta flares again for the winner.",
+ "assumptions": [
+  "Cards adjusted from the brief so every hand is possible and each card is used once (you chase with K\u2665, not K\u2666; Dev's, Nate's and Sam's later cards chosen; A\u2660 4\u2660 undealt).",
+  "The flip goes round Nate, Sam, Dev, Marcus, you. Lead changes stay Nate, Sam, Marcus, you, but Nate now chases after you (tens full, short of four nines) rather than before Marcus. The brief's own order can't be squared with 'from the left of the leader', and two pair plus T\u2660 is a full house, not three tens.",
+  "Ties keep the leader (a chaser has to beat the hand). In Play, if you pass the offer the demo stops there."
+ ],
+ "status": "picked"
+}

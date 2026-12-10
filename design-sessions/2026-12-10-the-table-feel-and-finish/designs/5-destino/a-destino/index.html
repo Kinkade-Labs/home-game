@@ -1,0 +1,1270 @@
+<!doctype html>
+<html lang="en" data-layout="phone" data-state="table" data-turn="none" data-phase="hand" data-destino="on" data-theme="dark" data-suits="two">
+<!--
+HOME GAME · DESTINO · built on 1C v5 (Snappy, Midnight and amber)
+Kept from 1C: the :root system (Midnight and amber, Barlow figures, IBM Plex), the header, avatars, cards, flips and their timings,
+the Web Audio engine and TUNE, the sound board, Moments, Play, the speed slider and the Phone / Desktop switch.
+Changed, and why:
+- The oval and the bet control are gone for this one hand: Destino has no board and no betting, so the table becomes five lanes,
+  one per player in, ten cards in a row (3A's rows at a seat, stretched to ten). Lanes go in the order the flip goes round,
+  yours last, at the bottom, under your thumb.
+- A fiesta palette (marigold, magenta, turquoise, lime) joins the room only for Destino: papel picado strung under the header
+  (replaces the side-games strip for the hand), confetti of marigold petals and paper, and one display face (Shrikhand) for
+  "¡Destino!" alone. Marigold sits next to the room's amber, so the colour left behind after the burst still belongs to the room.
+- New sounds: the fiesta sting (a strum, a brass stab and a long chord, a small whoop), opt in, pass, lead change, out,
+  and the winner's fiesta. Flip, deal, your turn and the count-up are 1C's.
+
+1. Person and moment
+- Who: five friends at the end of a Sunday night, phones out, half joking. Someone said "flip for $20?" in chat; the host set it up.
+- Why now: the last hand of the night. They came for the sweat and the noise, not for decisions.
+- Five-second job: "am I in?" then, for the rest of it, "who's leading, with what, and is it my flip?"
+
+2. Ranking (the brief's)
+- Primary: the fiesta and the offer (I'm in / Pass, countdown, who's in, the pot); each lane of cards, flipped and face down,
+  best five lifted; who leads and with what; whose flip it is; your flip (tap your next card, or the big button) and its timer.
+- Secondary: out players greyed; the host's set-up (one lineup sheet).
+
+3. One idea: a row of ten cards per player, and a marigold "Leads" ribbon that jumps from lane to lane. Everything else
+   (the flip, the timer, the hand names) serves the question "does this card take the ribbon?"
+
+4. Where things go (phone 390×844)
+- Header as 1C; sub reads "¡Destino! · $20 each · winner takes all".
+- Papel picado banner under the header for the whole hand.
+- A line with the pot and what to beat; then the five lanes; then the dock: who is flipping and what they need, or on your flip
+  "Flip your next card" with its 8s timer. On the offer the dock holds Pass / I'm in $20.
+- The offer is a title card over the stage: "¡Destino!", the stake, the eight seats deciding, the pot counting up, a 15s bar.
+  It settles to the lanes after the deal; the banner stays.
+
+5. States: set-up (host's lineup sheet), the offer (deciding / you're in / you passed), the deal, the opening flip,
+   someone's flip, your flip (timer, last 3s urgent, at 0 it flips for you), lead change, a player out, the win (yours: the fiesta again).
+   Reduced motion: fades at the destination, no travel; sound unchanged.
+
+Rules as played (explore mode; not in the dealer yet). Cards adjusted from the brief so every hand is possible and each card is used once,
+keeping the lead changes in order (Nate, Sam, Marcus, you). The flip goes round Nate, Sam, Dev, Marcus, you; after a lead change it goes on
+from the new leader's left. So Dev chases Sam and is out, Marcus takes it with queens full, you take it with four nines, then Nate
+(tens full, not enough), Sam and Marcus run out. Two cards are left undealt (A♠ 4♠). Hand names and the best five are worked out on the page.
+-->
+
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Home Game · ¡Destino! (Snappy, with a fiesta)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Shrikhand&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* type */
+  --fig:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif; /* figures: stacks, pot, bets, card ranks */
+  --sans:"IBM Plex Sans",system-ui,-apple-system,sans-serif;          /* everything you read or press */
+  --t-12:12px; --t-13:13px; --t-14:14px; --t-15:15px; --t-16:16px; --t-18:18px; --t-20:20px; --t-24:24px; --t-32:32px;
+
+  /* the room at 2am (2G, unchanged) */
+  --bg:#0a0f18; --bg-sunk:#070b12; --surface:#121926; --surface-2:#19212f; --surface-3:#222b3b;
+  --line:rgba(206,220,240,.09); --line-2:rgba(206,220,240,.16);
+  --text:#e9eef5; --text-2:#aab5c5; --text-3:#8592a6;
+  --amber:#f2a73e; --amber-hover:#f8b85d; --amber-ink:#1a1104; --amber-soft:rgba(242,167,62,.13); --amber-line:rgba(242,167,62,.55); --lamp:rgba(242,167,62,.09);
+  --up:#86cfa0; --down:#f2937f;
+  --card-face:#eef1f5; --card-red:#b3302a; --card-black:#121822; --card-back:#1c2535; --card-blue:#2a5fb8; --card-green:#237a4b;
+  --felt-1:#182233; --felt-2:#0f1626; --back:var(--card-back); --back-line:rgba(242,167,62,.28);
+  --chip:#d9dee6; --chip-edge:#6f7c90;
+
+  --s-4:4px; --s-8:8px; --s-12:12px; --s-16:16px; --s-20:20px; --s-24:24px; --s-32:32px; --s-48:48px;
+  --r-ctl:7px; --r-panel:12px; --r-sheet:16px;
+  --head-h:64px;
+
+  /* ===== TUNE: motion (JS mirrors these in TUNE.ms) ===== */
+  --k:1;                                   /* duration factor = 1 / speed; the panel's speed slider sets it */
+  --d-tap:120ms;                           /* press feedback */
+  --d-pop:200ms;                           /* labels and bubbles spring in */
+  --d-spring:300ms;                        /* bet control arrives */
+  --d-out:140ms;                           /* anything leaving */
+  --spring:cubic-bezier(.34,1.56,.64,1);   /* arrives with ~8% overshoot */
+  --snap:cubic-bezier(.2,.9,.25,1);        /* lands fast, no overshoot: chips, cards */
+  --ease-in:cubic-bezier(.4,0,1,1);        /* leaves */
+  --lift:-6px;                             /* your cards rise on your turn */
+  /* light at the seats (JS mirrors these in TUNE.light) */
+  --pool-rgb:150,178,214;                  /* still in: cool moonlight blue */
+  --pool-a:.15;                            /* its strength at the centre */
+  --pool-size:150px;
+  --spot-rgb:242,167,62;                   /* acting: amber */
+  --spot-a:.24;
+  --spot-size:190px;
+  --room-tint:2;                           /* the room's edge shift and lamp warmth: 0 = flat 2G navy, 2 = as designed, 4 = strong */
+  --ease:var(--snap); --fast:var(--d-tap); --enter:var(--d-spring);
+}
+html[data-felt=green]{--felt-1:#1d3a2f;--felt-2:#11251d}
+html[data-felt=red]{--felt-1:#3a1d24;--felt-2:#251217}
+html[data-felt=slate]{--felt-1:#2a2f38;--felt-2:#1a1e25}
+html[data-back=red]{--back:#4f1d24;--back-line:rgba(239,228,204,.34)}
+html[data-back=green]{--back:#1d4034;--back-line:rgba(239,228,204,.34)}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#05080d}
+body{margin:0;background:#05080d;color:var(--text);font:400 var(--t-15)/1.5 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh;
+  display:flex;justify-content:center;align-items:flex-start;gap:48px;padding:28px 24px}
+button{font:inherit;color:inherit;cursor:pointer}
+.fig{font-family:var(--fig);font-weight:500;font-variant-numeric:tabular-nums lining-nums;letter-spacing:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+/* ===== the phone ===== */
+.phone{width:390px;height:844px;flex:none;position:relative;overflow:hidden;transform:translateZ(0);background:var(--bg);border-radius:40px;
+  box-shadow:0 0 0 9px #121a27,0 0 0 10px var(--line-2),0 40px 90px rgba(0,0,0,.6)}
+.app{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-8);height:44px;padding:0 var(--s-16);border-radius:var(--r-ctl);border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font-size:var(--t-14);font-weight:500;white-space:nowrap;
+  transition:background-color var(--d-tap) var(--snap),border-color var(--d-tap) var(--snap),transform var(--d-tap) var(--snap)}
+.btn:hover{background:var(--surface-3)}
+.btn:active,.btn.pressed{transform:scale(.96)}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
+.btn.primary:hover{background:var(--amber-hover);border-color:var(--amber-hover)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--text-2)}
+.btn[disabled]{opacity:.4;cursor:default}
+
+/* avatars */
+.av{display:inline-block;width:32px;height:32px;border-radius:50%;flex:none;box-shadow:0 0 0 1px var(--line-2);overflow:hidden;background:var(--surface-3)}
+.av svg{display:block;width:100%;height:100%}
+
+/* playing cards: ranks now in the figures face */
+.pc{width:44px;height:62px;border-radius:5px;background:var(--card-face);color:var(--card-black);display:grid;grid-template-rows:auto 1fr;padding:4px 0 0 5px;font-family:var(--fig);font-weight:700;font-size:var(--t-18);line-height:1;position:relative;box-shadow:0 1px 0 rgba(0,0,0,.4);flex:none;backface-visibility:hidden}
+.pc i{font-style:normal;font-family:var(--sans);font-size:var(--t-16);line-height:1}
+.pc .big{position:absolute;right:5px;bottom:4px;font-family:var(--sans);font-size:var(--t-24);line-height:1}
+.pc[data-s=h],.pc[data-s=d]{color:var(--card-red)}
+html[data-suits=four] .pc[data-s=d]{color:var(--card-blue)}
+html[data-suits=four] .pc[data-s=c]{color:var(--card-green)}
+.pc.slot{background:transparent;border:1px dashed var(--line-2);box-shadow:none}
+.pc.back,.backs i,.fly-card{background:var(--back);box-shadow:inset 0 0 0 2px var(--back),inset 0 0 0 3px var(--back-line);border:1px solid var(--line-2)}
+.pc.back > *{display:none}
+.pc.xs{display:inline-flex;align-items:center;gap:1px;width:auto;height:22px;padding:0 4px;border-radius:3px;font-size:var(--t-13);vertical-align:middle;box-shadow:none}
+.pc.xs i{font-size:var(--t-12)}
+.pc.mini{width:26px;height:36px;padding:2px 0 0 3px;font-size:var(--t-14);border-radius:3px}
+.pc.mini i{font-size:11px}
+.pc.mini .big{display:none}
+
+/* ===== header and strip (2G) ===== */
+.top{display:flex;align-items:center;gap:var(--s-8);height:var(--head-h);padding:0 var(--s-8);border-bottom:1px solid var(--line);position:relative;z-index:5;background:var(--bg)}
+.ib{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--text-2);display:grid;place-items:center;flex:none;position:relative;transition:background-color var(--d-tap) var(--snap),color var(--d-tap) var(--snap)}
+.ib:hover{background:var(--surface-2);color:var(--text)}
+.ib[aria-pressed=true]{background:var(--surface-3);color:var(--text)}
+.ib .badge{position:absolute;top:2px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--amber);color:var(--amber-ink);font:700 12px/18px var(--fig);text-align:center}
+.title{flex:1;min-width:0;border:0;background:none;padding:0;text-align:left;display:grid;color:var(--text)}
+.title .nm{display:flex;align-items:center;gap:6px;font-size:var(--t-16);font-weight:500;line-height:1.25}
+.title .nm svg{width:16px;height:16px;color:var(--text-3)}
+.title .sub{font-size:var(--t-12);color:var(--text-3);line-height:1.35}
+.tools{display:flex}
+.strip{position:relative;z-index:4;display:flex;gap:var(--s-16);overflow-x:auto;scrollbar-width:none;font-size:var(--t-12);color:var(--text-3);white-space:nowrap;padding:0 var(--s-16);height:30px;align-items:center;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
+.strip::-webkit-scrollbar{display:none}
+.strip > span:last-child{padding-right:24px}
+.strip b{font-weight:400;color:var(--text-2)}
+.strip .fig{font-size:var(--t-13)}
+/* the clock ring (seats and your plate) */
+.ring{position:absolute;inset:-4px;border-radius:50%;display:none;--p:1;--rc:var(--amber);
+  --rt:rgba(242,167,62,.25);background:conic-gradient(var(--rc) calc(var(--p) * 1turn),var(--rt) 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px))}
+.seat .clock{display:none;font:600 var(--t-12)/1.2 var(--fig);color:var(--amber);font-variant-numeric:tabular-nums}
+.seat.acting .ring,.seat.acting .clock,.aw-me.acting .ring{display:block}
+.seat.acting .nm{color:var(--amber)}
+.hurry .ring,.hurry.ring{--rc:var(--down);--rt:rgba(242,147,127,.25)}
+.seat.acting.hurry .clock,.seat.acting.hurry .nm{color:var(--down)}
+/* ===== sheets (2G phone) ===== */
+.sheet{position:fixed;z-index:20;background:var(--surface);display:none;flex-direction:column;min-height:0;left:0;right:0;bottom:0;max-height:66%;border-top:1px solid var(--line-2);border-radius:var(--r-sheet) var(--r-sheet) 0 0;box-shadow:0 -12px 32px rgba(0,0,0,.4)}
+html[data-state=chat] #sh-chat,html[data-state=info] #sh-info,html[data-state=log] #sh-log,html[data-state=settings] #sh-settings{display:flex;animation:up calc(var(--d-spring) * var(--k)) var(--spring)}
+#sh-settings{max-height:76%}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--line-2);margin:8px auto 0;flex:none}
+.sheet .sh-h{display:flex;align-items:center;gap:var(--s-12);padding:var(--s-8) var(--s-8) var(--s-8) var(--s-20);flex:none}
+.sheet .sh-h h2{flex:1;margin:0;font-size:var(--t-18);font-weight:500}
+.sheet .sh-b{overflow:auto;padding:0 var(--s-20) var(--s-20);min-height:0;flex:1}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.msgs{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-16)}
+.msgs li{display:grid;grid-template-columns:28px 1fr;gap:var(--s-12);align-items:start;font-size:var(--t-15);line-height:1.4}
+.msgs .av{width:28px;height:28px}
+.msgs b{display:block;font-weight:500;font-size:var(--t-13);color:var(--text-2)}
+.msgs li.ev{grid-template-columns:1fr;color:var(--text-3);font-size:var(--t-13);padding-left:40px}
+.msgs li.mine b{color:var(--amber)}
+.say-form{display:flex;gap:var(--s-8);padding:var(--s-12) var(--s-16) var(--s-16);border-top:1px solid var(--line);flex:none}
+.say-form input{flex:1;min-width:0;height:44px;border-radius:22px;border:1px solid var(--line-2);background:var(--bg-sunk);color:var(--text);padding:0 var(--s-16);font:400 var(--t-15) var(--sans)}
+.say-form .btn{width:44px;padding:0;border-radius:50%}
+.lg{font-size:var(--t-14);line-height:1.55;color:var(--text-2)}
+.lg .lead{margin:0 0 var(--s-8);font-size:var(--t-13);color:var(--text-3)}
+.lg .ev{color:var(--text-3);font-size:var(--t-13);padding:var(--s-4) 0}
+.lg .ev b,.lg .a b{color:var(--text);font-weight:500}
+.lg .a{display:block}
+.set h3{margin:var(--s-24) 0 var(--s-4);font-size:var(--t-13);font-weight:500;color:var(--text-3)}
+.set h3:first-child{margin-top:0}
+.opt{display:flex;align-items:center;gap:var(--s-8);min-height:48px;border-bottom:1px solid var(--line);font-size:var(--t-14)}
+.opt .grow{flex:1}
+.sw{width:40px;height:24px;border-radius:12px;border:0;background:var(--surface-3);position:relative;padding:0;transition:background-color var(--d-tap) var(--snap)}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--text-2);transition:transform calc(var(--d-pop) * var(--k)) var(--spring),background-color var(--d-tap) var(--snap)}
+.sw[aria-checked=true]{background:var(--amber)}
+.sw[aria-checked=true]::after{transform:translateX(16px);background:var(--amber-ink)}
+.scrim{position:fixed;inset:0;z-index:19;display:none;background:rgba(3,6,12,.5)}
+html:is([data-state=chat],[data-state=info],[data-state=log],[data-state=settings]) .scrim{display:block}
+/* ===== moments layer: labels, chips, flying cards, bubbles, thrown things ===== */
+.fx{position:absolute;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.say{position:absolute;left:0;top:0;padding:3px 10px;border-radius:99px;background:var(--surface-3);border:1px solid var(--line-2);color:var(--text);font:600 var(--t-13)/18px var(--sans);white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.say b{font-family:var(--fig);font-weight:600;font-size:var(--t-15)}
+.say[data-k=fold]{color:var(--text-3)}
+.say[data-k=bet],.say[data-k=raise]{border-color:var(--amber-line)}
+.say[data-k=allin]{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
+.say[data-k=win]{background:var(--bg-sunk);border-color:rgba(134,207,160,.6);color:var(--up)}
+.say[data-k=hand]{background:var(--bg-sunk);color:var(--text-2);font-weight:500}
+.say[data-k=back]{color:var(--text-2);font-weight:500}
+.chip{position:absolute;left:0;top:0;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--chip);box-shadow:inset 0 0 0 2.5px var(--chip-edge),0 1px 2px rgba(0,0,0,.5)}
+.fly-card{position:absolute;left:0;top:0;width:14px;height:20px;margin:-10px 0 0 -7px;border-radius:2px}
+.bub{position:absolute;max-width:150px;padding:6px 12px;border-radius:12px;background:var(--surface-3);border:1px solid var(--line-2);color:var(--text);font-size:var(--t-12);line-height:1.35;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.bub.mine{border-color:var(--amber-line)}
+.bub::after{content:"";position:absolute;left:var(--tail,50%);bottom:-6px;width:10px;height:10px;background:var(--surface-3);border-right:1px solid var(--line-2);border-bottom:1px solid var(--line-2);transform:translateX(-50%) rotate(45deg)}
+.bub.mine::after{border-color:var(--amber-line)}
+.bub.below::after{bottom:auto;top:-6px;transform:translateX(-50%) rotate(225deg)}
+.bub.tl::after{left:auto;right:-6px;top:var(--tailY,50%);bottom:auto;transform:translateY(-50%) rotate(-45deg)}
+.bub.tr::after{left:-6px;top:var(--tailY,50%);bottom:auto;transform:translateY(-50%) rotate(135deg)}
+.bub.ev{background:var(--bg-sunk);border-color:var(--amber-line);color:var(--text-2)}
+.bub.ev::after{background:var(--bg-sunk);border-color:var(--amber-line)}
+.thrown{position:absolute;left:0;top:0;font-size:34px;line-height:1;will-change:transform}
+/* ===== the designer's panel (not part of the product) ===== */
+.desk{width:440px;flex:none;font-size:var(--t-14);color:var(--text-2);display:grid;gap:var(--s-24);padding-top:4px}
+.desk h1{margin:0;font-size:var(--t-20);font-weight:500;color:var(--text);line-height:1.3}
+.desk h2{margin:0 0 var(--s-8);font-size:var(--t-14);font-weight:500;color:var(--text)}
+.desk p{margin:0}
+.desk .note{font-size:var(--t-13);color:var(--text-3);line-height:1.45}
+.desk section{border-top:1px solid var(--line);padding-top:var(--s-16)}
+.row{display:flex;align-items:center;gap:var(--s-12);flex-wrap:wrap}
+.desk .btn{height:36px;font-size:var(--t-13)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{height:32px;padding:0 12px;border-radius:var(--r-ctl);border:1px solid var(--line);background:var(--surface);color:var(--text-2);font-size:var(--t-13);transition:background-color var(--d-tap) var(--snap),transform var(--d-tap) var(--snap)}
+.chips button:hover{background:var(--surface-2);color:var(--text)}
+.chips button:active{transform:scale(.95)}
+.chips button.on{border-color:var(--amber-line);color:var(--text)}
+.chips .grp{width:100%;font-size:var(--t-12);color:var(--text-3);margin-top:6px}
+.chips .grp:first-child{margin-top:0}
+label.tg{display:inline-flex;align-items:center;gap:8px;font-size:var(--t-13);cursor:pointer}
+.slide{display:grid;grid-template-columns:120px 1fr 48px;align-items:center;gap:var(--s-12);font-size:var(--t-13)}
+.slide input{height:28px}
+.slide output{font:600 var(--t-14) var(--fig);color:var(--text);text-align:right}
+.sounds{list-style:none;margin:var(--s-8) 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 var(--s-16)}
+.sounds li{display:grid;grid-template-columns:28px 1fr;gap:var(--s-8);align-items:center;min-height:40px;border-bottom:1px solid var(--line)}
+.sounds button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line-2);background:var(--surface-2);display:grid;place-items:center;padding:0;color:var(--text-2);transition:transform var(--d-tap) var(--snap),background-color var(--d-tap) var(--snap)}
+.sounds button:active{transform:scale(.9)}
+.sounds button.on{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
+.sounds button svg{width:12px;height:12px;fill:currentColor;stroke:none}
+.sounds span{font-size:var(--t-13);color:var(--text);line-height:1.25}
+.sounds small{display:block;color:var(--text-3);font-size:var(--t-12)}
+.status{font-size:var(--t-13);color:var(--amber);min-height:20px}
+
+
+/* ===== desktop (1440): 2G's own desktop layout, chosen with the panel's Phone / Desktop switch =====
+   The 1440×900 screen is drawn to scale beside the panel (--kv); everything inside is laid out at full size. */
+kbd,.go .keys{display:none}
+.go .what{display:flex;align-items:baseline;gap:var(--s-8)}
+html[data-layout=desktop] body{gap:24px;padding:28px 24px}
+html[data-layout=desktop] .phone{width:1440px;height:900px;border-radius:10px;transform:scale(var(--kv,.67));transform-origin:0 0;
+  margin:0 calc(1440px * (var(--kv,.67) - 1)) calc(900px * (var(--kv,.67) - 1)) 0;box-shadow:0 0 0 1px var(--line-2),0 30px 80px rgba(0,0,0,.55)}
+html[data-layout=desktop] .desk{width:400px}
+html[data-layout=desktop] kbd{display:inline-block;font:500 12px/1 var(--fig);padding:3px 5px 2px;border-radius:4px;border:1px solid currentColor;opacity:.5}
+html[data-layout=desktop] .top{padding:0 var(--s-24);gap:var(--s-12)}
+html[data-layout=desktop] .tools{gap:var(--s-8)}
+html[data-layout=desktop] .tools .ib{width:40px;height:40px;border:1px solid var(--line)}
+html[data-layout=desktop] .title .nm{font-size:var(--t-18)}
+html[data-layout=desktop] .title .sub{font-size:var(--t-13)}
+html[data-layout=desktop] .strip{height:36px;padding:0 var(--s-24);gap:var(--s-20);font-size:var(--t-13);border-bottom:1px solid var(--line)}
+/* chat, log and settings: a 380px right panel; the table moves over */
+html[data-layout=desktop] :is(#sh-chat,#sh-info,#sh-log,#sh-settings){top:var(--head-h);left:auto;right:0;bottom:0;width:380px;max-height:none;border-radius:0;border-top:0;border-left:1px solid var(--line);box-shadow:none;animation-name:inR}
+html[data-layout=desktop] .grab{display:none}
+html[data-layout=desktop] .scrim{display:none!important}
+@keyframes inR{from{opacity:0;transform:translateX(16px)}}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:var(--r-ctl);overflow:hidden}
+.seg button{height:32px;padding:0 14px;border:0;background:none;color:var(--text-2);font-size:var(--t-13)}
+.seg button[aria-pressed=true]{background:var(--surface-3);color:var(--text)}
+.app{background:
+  radial-gradient(62% 44% at 50% 42%, rgba(242,167,62,calc(.045 * var(--room-tint))), rgba(242,167,62,0) 72%),
+  radial-gradient(120% 90% at 50% 45%, rgba(10,15,24,0) 35%, rgba(26,38,74,calc(.34 * var(--room-tint))) 100%),
+  var(--bg)}
+.stage,html[data-layout=desktop] .stage{background:none}
+.betbar,.waitbar{background:rgba(9,12,28,.94)}
+
+/* ===================== DESTINO ===================== */
+:root{
+  --display:"Shrikhand",Georgia,serif;                /* "¡Destino!" only */
+  /* the fiesta: only while Destino is on */
+  --f-mari:#f7a81b; --f-orange:#f26a2e; --f-magenta:#e8357f; --f-turq:#1eb7b0; --f-lime:#a2d23c; --f-violet:#8c5ad8;
+  --mari-soft:rgba(247,168,27,.12); --mari-line:rgba(247,168,27,.6);
+  --fiesta:0;                                        /* 0..1: how much fiesta is in the room (JS animates it) */
+  --flip-clock:8;                                    /* your flip's seconds (TUNE.clock.flip mirrors it) */
+}
+/* papel picado under the header (replaces the side-games strip while Destino is on) */
+.picado{position:relative;z-index:4;height:40px;pointer-events:none;display:none}
+html[data-destino=on] .picado{display:block}
+html[data-destino=on] .strip{display:none}
+.picado svg.string{position:absolute;left:0;top:0;width:100%;height:14px;overflow:visible}
+.picado .flags{position:absolute;inset:0;display:flex;justify-content:space-between;padding:0 4px}
+.flag{width:34px;height:40px;flex:none;transform-origin:50% 0;position:relative}
+.flag svg{display:block;width:100%;height:100%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.flag.sway{animation:sway calc(3.2s * var(--k)) ease-in-out infinite alternate}
+@keyframes sway{from{transform:translateY(var(--sag)) rotate(-3deg)}to{transform:translateY(var(--sag)) rotate(3deg)}}
+
+/* the room warms with the fiesta */
+.app{position:relative}
+.glow{position:absolute;inset:0;pointer-events:none;z-index:0;opacity:var(--fiesta);
+  background:
+   radial-gradient(40% 26% at 12% 30%, rgba(232,53,127,.28), transparent 70%),
+   radial-gradient(42% 28% at 88% 36%, rgba(30,183,176,.24), transparent 70%),
+   radial-gradient(60% 34% at 50% 62%, rgba(247,168,27,.22), transparent 72%)}
+.app > *{position:relative;z-index:1}
+.app > .glow{position:absolute;z-index:0}
+
+.stage{position:relative;padding-top:10px;display:flex;flex-direction:column;min-height:0}
+/* pot line */
+.dline{display:flex;align-items:center;gap:var(--s-8);padding:0 var(--s-16);height:40px;font-size:var(--t-13);color:var(--text-3)}
+.dline .potv{font:600 22px var(--fig);color:var(--text);font-variant-numeric:tabular-nums;min-width:3ch}
+.dline .wta{margin-left:auto;display:flex;align-items:center;gap:6px}
+.dline .wta b{font-weight:500;color:var(--f-mari)}
+html[data-phase=pre] .dline,html[data-phase=offer] .dline{visibility:hidden}
+
+/* the lanes: one per player in */
+.lanes{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:4px var(--s-12) var(--s-12)}
+.lane{position:relative;display:grid;gap:6px;padding:7px 10px 9px;border-radius:var(--r-panel);background:rgba(18,25,38,.72);border:1px solid var(--line);
+  transition:background-color calc(var(--d-spring) * var(--k)) var(--snap),border-color calc(var(--d-spring) * var(--k)) var(--snap),opacity calc(var(--d-spring) * var(--k)) var(--snap)}
+.lane .lh{display:flex;align-items:center;gap:var(--s-8);height:28px;min-width:0}
+.lane .aw{position:relative;flex:none}
+.lane .av{width:28px;height:28px;display:block;transition:filter var(--d-spring) var(--snap)}
+.lane .ring{inset:-4px}
+.lane.turn .ring{display:block}
+.lane .nm{font-size:var(--t-14);font-weight:500;color:var(--text);white-space:nowrap}
+.lane .hn{font-size:var(--t-13);color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lane .hn:empty{display:none}
+.lane .tag{margin-left:auto;flex:none;font:600 12px/20px var(--sans);padding:0 8px;border-radius:99px;white-space:nowrap}
+.lane .tag:empty{display:none}
+.lane .cards{display:flex;gap:2px;perspective:500px}
+.lane .pc{width:32px;height:45px;padding:3px 0 0 4px;font-size:15px;border-radius:4px;transition:transform calc(var(--d-pop) * var(--k)) var(--spring),opacity calc(var(--d-pop) * var(--k)) var(--snap),box-shadow calc(var(--d-pop) * var(--k)) var(--snap)}
+.lane .pc i{font-size:11px}
+.lane .pc .big{display:block;font-size:15px;right:3px;bottom:3px}
+.lane .pc.back{border-color:rgba(206,220,240,.14)}
+.lane .pc.dim{opacity:.42}
+.lane .pc.best{transform:translateY(-2px);box-shadow:0 0 0 1.5px var(--f-mari),0 4px 10px rgba(0,0,0,.4)}
+.lane .pc.empty{visibility:hidden}
+/* leading: the marigold ribbon */
+.lane.leading{background:linear-gradient(90deg,rgba(247,168,27,.14),rgba(247,168,27,.04));border-color:var(--mari-line)}
+.lane.leading .tag{background:var(--f-mari);color:#1d1203}
+.lane.leading .hn{color:var(--text)}
+.lane.leading::before{content:"";position:absolute;left:-1px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--f-mari)}
+/* flipping now */
+.lane.turn{border-color:var(--amber-line);background:rgba(25,33,47,.92)}
+.lane.turn .nm{color:var(--amber)}
+.lane.turn .tag{background:transparent;color:var(--amber);border:1px solid var(--amber-line);font-weight:500}
+.lane.turn.hurry .tag,.lane.turn.hurry .nm{color:var(--down);border-color:rgba(242,147,127,.6)}
+/* out */
+.lane.out{opacity:.45}
+.lane.out .av{filter:grayscale(1) brightness(.55)}
+.lane.out .tag{background:var(--surface-3);color:var(--text-3)}
+.lane.out .pc.best{box-shadow:none;transform:none}
+/* your lane: your next card is the button */
+.lane.you .nm::after{content:" (you)";color:var(--text-3);font-weight:400}
+.pc.next{cursor:pointer;border:0;padding:0}
+html[data-turn=you] .pc.next{box-shadow:0 0 0 2px var(--amber),0 0 18px rgba(242,167,62,.55);animation:nudge calc(1.1s * var(--k)) ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateY(-4px)}50%{transform:translateY(-7px)}}
+.pc.next::after{content:"Tap";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:600 11px/1 var(--sans);color:var(--amber);letter-spacing:.02em;display:none}
+html[data-turn=you] .pc.next::after{display:block}
+html[data-phase=offer] .lanes,html[data-phase=pre] .lanes{visibility:hidden}
+
+/* the dock */
+.dock{flex:none;display:grid;position:relative;z-index:3}
+.dbar{grid-area:1/1;width:100%;padding:var(--s-12) var(--s-12) var(--s-16);border-top:1px solid var(--line);background:rgba(9,12,28,.94);display:grid;gap:var(--s-8);
+  transform:translateY(calc(100% + 16px));opacity:0;pointer-events:none;transition:transform calc(var(--d-out) * var(--k)) var(--ease-in),opacity calc(var(--d-out) * var(--k)) var(--ease-in)}
+.dbar.on{transform:none;opacity:1;pointer-events:auto;transition:transform calc(var(--d-spring) * var(--k)) var(--spring),opacity calc(var(--d-pop) * var(--k)) var(--snap)}
+.dbar{align-self:end}
+.dbar .who{display:flex;align-items:center;gap:var(--s-8);font-size:var(--t-14);color:var(--text-2);min-height:24px}
+.dbar .who b{color:var(--text);font-weight:500}
+.dbar .who .av{width:22px;height:22px}
+.dbar .need{display:flex;align-items:center;gap:var(--s-8);font-size:var(--t-13);color:var(--text-3)}
+.dbar .need b{font-weight:500;color:var(--f-mari)}
+.clockbar{height:4px;border-radius:2px;background:var(--surface-3);overflow:hidden}
+.clockbar i{display:block;height:100%;background:var(--amber);transform-origin:left}
+.clockbar.hurry i{background:var(--down)}
+.two{display:grid;grid-template-columns:1fr 1.4fr;gap:var(--s-8)}
+.two .btn,.flipbtn{height:56px;font-size:var(--t-16)}
+.btn.in{background:var(--f-mari);border-color:var(--f-mari);color:#1d1203;font-weight:600}
+.btn.in b{font:700 var(--t-20) var(--fig)}
+.btn.in[aria-pressed=true]{background:transparent;color:var(--f-mari);border-color:var(--mari-line)}
+.btn.pass[aria-pressed=true]{background:var(--surface-3);color:var(--text)}
+.flipbtn{width:100%;justify-content:space-between;padding:0 var(--s-16) 0 var(--s-20)}
+.flipbtn small{font:500 var(--t-13) var(--sans);opacity:.75}
+.secs{font:600 var(--t-14) var(--fig);color:var(--amber);font-variant-numeric:tabular-nums;margin-left:auto}
+.secs.hurry{color:var(--down)}
+
+/* the offer: a title card over the stage */
+.offer{position:absolute;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-16);padding:0 var(--s-20) 40px;text-align:center}
+html[data-phase=offer] .offer{display:flex}
+.title-card{display:grid;justify-items:center;gap:4px}
+.dest{font:400 64px/1 var(--display);color:var(--f-mari);letter-spacing:.01em;margin:0;
+  text-shadow:3px 3px 0 var(--f-magenta),6px 6px 0 var(--f-turq),0 10px 30px rgba(0,0,0,.5)}
+.dest.sm{font-size:40px;text-shadow:2px 2px 0 var(--f-magenta),4px 4px 0 var(--f-turq),0 8px 20px rgba(0,0,0,.5)}
+.stake{font:600 30px/1.1 var(--fig);color:var(--text);font-variant-numeric:tabular-nums}
+.stake span{font:400 var(--t-15) var(--sans);color:var(--text-2);margin-left:6px}
+.offer .by{font-size:var(--t-13);color:var(--text-3);max-width:300px}
+.deciders{display:grid;grid-template-columns:repeat(4,64px);gap:12px 10px;justify-content:center}
+.dc{display:grid;justify-items:center;gap:3px;font-size:var(--t-12);color:var(--text-2)}
+.dc .aw{position:relative}
+.dc .av{width:40px;height:40px;display:block;transition:filter var(--d-spring) var(--snap)}
+.dc .mk{position:absolute;right:-4px;bottom:-3px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:700 11px/1 var(--sans);background:var(--surface-3);color:var(--text-3);border:1.5px solid var(--bg)}
+.dc[data-s=wait] .av{box-shadow:0 0 0 1.5px var(--line-2)}
+.dc[data-s=wait] .mk::after{content:"…"}
+.dc[data-s=in] .av{box-shadow:0 0 0 2px var(--f-mari)}
+.dc[data-s=in] .mk{background:var(--f-mari);color:#1d1203}
+.dc[data-s=in] .mk::after{content:"✓"}
+.dc[data-s=in]{color:var(--text)}
+.dc[data-s=out] .av{filter:grayscale(1) brightness(.5)}
+.dc[data-s=out]{color:var(--text-3)}
+.dc[data-s=out] .mk::after{content:"–"}
+.opot{display:flex;align-items:baseline;gap:8px;font-size:var(--t-14);color:var(--text-2)}
+.opot b{font:600 26px var(--fig);color:var(--text);font-variant-numeric:tabular-nums}
+.ocl{width:220px}
+
+/* the win */
+.winner{position:absolute;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;pointer-events:none;text-align:center;
+  background:radial-gradient(60% 40% at 50% 46%, rgba(7,11,18,.88), rgba(7,11,18,.55) 70%, rgba(7,11,18,0))}
+html[data-phase=won] .winner{display:flex}
+.winner .wn{font:500 var(--t-20)/1.3 var(--sans);color:var(--text);display:flex;align-items:center;gap:10px}
+.winner .wn .av{width:36px;height:36px}
+.winner .wamt{font:700 56px/1 var(--fig);color:var(--f-mari);font-variant-numeric:tabular-nums}
+.winner .wh{font-size:var(--t-14);color:var(--text-2)}
+
+/* confetti and petals */
+.bit{position:absolute;left:0;top:0;width:7px;height:10px;border-radius:1px;will-change:transform}
+.bit.petal{width:9px;height:13px;border-radius:50% 50% 50% 50% / 62% 62% 38% 38%}
+.say[data-k=lead]{background:var(--f-mari);border-color:var(--f-mari);color:#1d1203}
+.say[data-k=out]{color:var(--text-3)}
+.say[data-k=flip]{background:var(--bg-sunk);color:var(--text-2);font-weight:500}
+
+/* the host's set-up: the lineup sheet */
+html[data-state=lineup] #sh-lineup{display:flex;animation:up calc(var(--d-spring) * var(--k)) var(--spring)}
+html[data-state=lineup] .scrim{display:block}
+#sh-lineup{max-height:72%}
+.lu{list-style:none;margin:0;padding:0}
+.lu li{display:flex;align-items:center;gap:var(--s-12);min-height:52px;border-bottom:1px solid var(--line);font-size:var(--t-15)}
+.lu li .grow{flex:1}
+.lu li small{display:block;font-size:var(--t-12);color:var(--text-3)}
+.lu li.pick{border:1px solid var(--mari-line);background:var(--mari-soft);border-radius:var(--r-ctl);padding:var(--s-8) var(--s-12);margin:var(--s-8) 0}
+.lu .dmark{font:400 18px/1 var(--display);color:var(--f-mari);text-shadow:1px 1px 0 var(--f-magenta)}
+.stakes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:var(--s-8) 0 var(--s-16)}
+.stakes button{height:44px;border-radius:var(--r-ctl);border:1px solid var(--line);background:var(--surface-2);font:600 var(--t-16) var(--fig);color:var(--text)}
+.stakes button[aria-pressed=true]{border-color:var(--f-mari);background:var(--mari-soft);color:var(--f-mari)}
+.lu-note{font-size:var(--t-13);color:var(--text-3);margin:0 0 var(--s-16)}
+
+/* desktop: the lanes centred, cards larger */
+html[data-layout=desktop] .picado{height:52px}
+html[data-layout=desktop] .flag{width:46px;height:54px}
+html[data-layout=desktop] .stage{align-items:center;padding:var(--s-16) var(--s-24) var(--s-20)}
+html[data-layout=desktop] .dline,html[data-layout=desktop] .lanes{width:760px}
+html[data-layout=desktop] .dline{font-size:var(--t-15);height:52px}
+html[data-layout=desktop] .dline .potv{font-size:var(--t-32)}
+html[data-layout=desktop] .lanes{gap:6px;flex:none}
+html[data-layout=desktop] .lane .tag{position:absolute;right:12px;top:-9px;margin:0}
+html[data-layout=desktop] .lane{grid-template-columns:200px 1fr;align-items:center;padding:7px 12px}
+html[data-layout=desktop] .lane .lh{display:grid;grid-template-columns:36px 1fr;grid-template-rows:auto auto auto;column-gap:10px;height:auto;align-items:center}
+html[data-layout=desktop] .lane .aw{grid-row:1/3}
+html[data-layout=desktop] .lane .av{width:36px;height:36px}
+html[data-layout=desktop] .lane .hn{grid-column:1/-1;margin-top:4px}
+html[data-layout=desktop] .lane .pc{width:48px;height:66px;font-size:20px;padding:5px 0 0 6px;border-radius:6px}
+html[data-layout=desktop] .lane .pc i{font-size:16px}
+html[data-layout=desktop] .lane .pc .big{font-size:24px;right:5px;bottom:5px}
+html[data-layout=desktop] .lane .cards{gap:4px}
+html[data-layout=desktop] .dock{width:560px}
+html[data-layout=desktop] .dbar{border:1px solid var(--line);border-radius:var(--r-panel)}
+html[data-layout=desktop] .dest{font-size:96px}
+html[data-layout=desktop] .offer{padding-bottom:190px}
+html[data-layout=desktop] .deciders{grid-template-columns:repeat(8,72px)}
+html[data-layout=desktop] .winner .wamt{font-size:80px}
+html[data-layout=desktop] #sh-lineup{top:var(--head-h);left:auto;right:0;bottom:0;width:380px;max-height:none;border-radius:0;border-top:0;border-left:1px solid var(--line);box-shadow:none;animation-name:inR}
+
+@media (max-width:860px){
+  body{flex-direction:column;align-items:center;padding:0 0 32px;gap:24px}
+  .phone{width:100%;max-width:390px;border-radius:0;box-shadow:none}
+  .desk{width:100%;max-width:390px;padding:0 16px}
+  .sounds{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition-duration:1ms!important}
+  html[data-turn=you] .hole{transform:none}
+}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+<!-- avatar set: one drawn style (flat cream/tan/rust figures, dark ink outline, on a muted disc) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <clipPath id="disc"><circle cx="32" cy="32" r="32"/></clipPath>
+    <symbol id="av-shark" viewBox="0 0 64 64"><g clip-path="url(#disc)"><circle cx="32" cy="32" r="32" fill="#2f4b57"/>
+      <g stroke="#17130f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M27 29 L33 13 L40 28Z" fill="#a9b8bb"/>
+        <path d="M9 41 L1 31 L4 41 L1 52Z" fill="#a9b8bb"/>
+        <path d="M8 41 C16 29 34 23 50 28 C56 30 60 34 62 39 C54 47 28 49 8 41Z" fill="#a9b8bb"/>
+        <path d="M20 43 C32 46 50 45 61 40 C52 47 30 49 20 43Z" fill="#efe4cc"/>
+        <path d="M37 33 v6 M41 32 v6" fill="none"/>
+        <path d="M48 39.5 l2 2.2 l2 -2.2 l2 2.2 l2 -2.2" fill="none" stroke-width="1.6"/>
+      </g><circle cx="49" cy="33" r="2.2" fill="#17130f"/></g></symbol>
+
+    <symbol id="av-fish" viewBox="0 0 64 64"><g clip-path="url(#disc)"><circle cx="32" cy="32" r="32" fill="#2c5850"/>
+      <g stroke="#17130f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M44 34 L58 22 L55 34 L58 46Z" fill="#d07845"/>
+        <path d="M23 24 Q31 13 40 24Z" fill="#d07845"/>
+        <ellipse cx="30" cy="35" rx="17" ry="12.5" fill="#d07845"/>
+        <path d="M34 28 q3 3 0 6 M39 29 q3 3 0 6 M34 37 q3 3 0 6" fill="none" stroke-width="1.6"/>
+        <circle cx="21" cy="32" r="5" fill="#efe4cc"/>
+        <path d="M13 38.5 q2.5 2 5 0" fill="none"/>
+        <circle cx="10" cy="20" r="2.6" fill="none" stroke="#efe4cc" stroke-width="1.6"/>
+        <circle cx="15" cy="12" r="1.7" fill="none" stroke="#efe4cc" stroke-width="1.4"/>
+      </g><circle cx="20" cy="32.5" r="2.3" fill="#17130f"/></g></symbol>
+
+    <symbol id="av-cowboy" viewBox="0 0 64 64"><g clip-path="url(#disc)"><circle cx="32" cy="32" r="32" fill="#6a3a2a"/>
+      <g stroke="#17130f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M16 64 Q16 52 32 51 Q48 52 48 64Z" fill="#c79a5e"/>
+        <circle cx="32" cy="39" r="13" fill="#efd8b6"/>
+        <path d="M19 29 C18 16 24 11 28 14 Q32 17 36 14 C40 11 46 16 45 29Z" fill="#c79a5e"/>
+        <path d="M6 30 Q14 25 20 28 L44 28 Q50 25 58 30 Q46 36 32 35 Q18 36 6 30Z" fill="#c79a5e"/>
+        <path d="M23 45.5 Q27.5 42.5 32 45 Q36.5 42.5 41 45.5 Q37 48.5 32 47 Q27 48.5 23 45.5Z" fill="#3a2418"/>
+      </g>
+      <path d="M20 25.5 H44" stroke="#3a2418" stroke-width="3"/>
+      <circle cx="27" cy="39.5" r="1.7" fill="#17130f"/><circle cx="37" cy="39.5" r="1.7" fill="#17130f"/></g></symbol>
+
+    <symbol id="av-robot" viewBox="0 0 64 64"><g clip-path="url(#disc)"><circle cx="32" cy="32" r="32" fill="#3a4150"/>
+      <g stroke="#17130f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M32 18 V12" fill="none"/>
+        <circle cx="32" cy="10" r="3.2" fill="#d07845"/>
+        <path d="M14 64 Q14 52 32 52 Q50 52 50 64Z" fill="#a9b8bb"/>
+        <rect x="27" y="45" width="10" height="7" fill="#6f7b80"/>
+        <rect x="10.5" y="27" width="5" height="11" rx="2" fill="#6f7b80"/>
+        <rect x="48.5" y="27" width="5" height="11" rx="2" fill="#6f7b80"/>
+        <rect x="15" y="18" width="34" height="28" rx="7" fill="#a9b8bb"/>
+        <rect x="21" y="25" width="8" height="8" rx="2" fill="#efe4cc"/>
+        <rect x="35" y="25" width="8" height="8" rx="2" fill="#efe4cc"/>
+        <rect x="23" y="37" width="18" height="4.5" rx="1.5" fill="#17130f"/>
+      </g>
+      <circle cx="25" cy="29" r="2" fill="#17130f"/><circle cx="39" cy="29" r="2" fill="#17130f"/>
+      <path d="M27.5 37.5v3.5M32 37.5v3.5M36.5 37.5v3.5" stroke="#a9b8bb" stroke-width="1.4"/></g></symbol>
+
+    <symbol id="av-ghost" viewBox="0 0 64 64"><g clip-path="url(#disc)"><circle cx="32" cy="32" r="32" fill="#4a3a58"/>
+      <g stroke="#17130f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M17 31 A15 15 0 0 1 47 31 V53 Q44 49 41 53 Q38.5 57 35.5 53 Q32 49 29 53 Q26 57 23 53 Q20 49 17 53Z" fill="#efe4cc"/>
+        <path d="M17 38 Q12 37 11 32" fill="none"/>
+        <path d="M47 38 Q52 37 53 32" fill="none"/>
+      </g>
+      <ellipse cx="26.5" cy="31" rx="2.6" ry="3.6" fill="#17130f"/><ellipse cx="37.5" cy="31" rx="2.6" ry="3.6" fill="#17130f"/>
+      <ellipse cx="32" cy="40.5" rx="2.6" ry="3.2" fill="#17130f"/></g></symbol>
+
+    <symbol id="av-fox" viewBox="0 0 64 64"><g clip-path="url(#disc)"><circle cx="32" cy="32" r="32" fill="#2b463b"/>
+      <g stroke="#17130f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M11 14 L25 27 L39 27 L53 14 L51 35 Q47 47 32 54 Q17 47 13 35Z" fill="#d07845"/>
+        <path d="M15 20 L22 27 L16 30Z" fill="#3a2418"/>
+        <path d="M49 20 L42 27 L48 30Z" fill="#3a2418"/>
+        <path d="M14 36 Q24 37 32 45 Q40 37 50 36 Q46 47 32 54 Q18 47 14 36Z" fill="#efe4cc"/>
+      </g>
+      <path d="M21 33 l6 1.6 M43 33 l-6 1.6" stroke="#17130f" stroke-width="2.6" stroke-linecap="round"/>
+      <ellipse cx="32" cy="47" rx="3" ry="2.2" fill="#17130f"/></g></symbol>
+
+    <symbol id="av-tophat" viewBox="0 0 64 64"><g clip-path="url(#disc)"><circle cx="32" cy="32" r="32" fill="#5a2f37"/>
+      <g stroke="#17130f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M17 64 Q17 53 32 52 Q47 53 47 64Z" fill="#26221e"/>
+        <path d="M27 52 L32 58 L37 52" fill="#efe4cc"/>
+        <rect x="20" y="8" width="24" height="26" rx="2" fill="#2b2622"/>
+        <rect x="20" y="26" width="24" height="5" fill="#c79a5e"/>
+        <ellipse cx="32" cy="34" rx="18" ry="4.5" fill="#2b2622"/>
+        <path d="M17 47 Q21 40 27 43 Q31 45 32 43.5 Q33 45 37 43 Q43 40 47 47 Q43 44.5 39 48 Q35 50.5 32 48.5 Q29 50.5 25 48 Q21 44.5 17 47Z" fill="#efe4cc"/>
+      </g>
+      <path d="M24 12 V22" stroke="#efe4cc" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/></g></symbol>
+
+    <symbol id="av-octopus" viewBox="0 0 64 64"><g clip-path="url(#disc)"><circle cx="32" cy="32" r="32" fill="#373d5c"/>
+      <g fill="none" stroke-linecap="round">
+        <g stroke="#17130f" stroke-width="7.5">
+          <path d="M20 36 Q13 46 19 51 Q24 53 22 47"/><path d="M27 38 Q25 50 30 55"/><path d="M37 38 Q39 50 34 55"/><path d="M44 36 Q51 46 45 51 Q40 53 42 47"/>
+        </g>
+        <g stroke="#d98f86" stroke-width="4">
+          <path d="M20 36 Q13 46 19 51 Q24 53 22 47"/><path d="M27 38 Q25 50 30 55"/><path d="M37 38 Q39 50 34 55"/><path d="M44 36 Q51 46 45 51 Q40 53 42 47"/>
+        </g>
+      </g>
+      <path d="M15 37 C15 16 49 16 49 37 Q32 42 15 37Z" fill="#d98f86" stroke="#17130f" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="25.5" cy="30" r="2.6" fill="#17130f"/><circle cx="38.5" cy="30" r="2.6" fill="#17130f"/>
+      <path d="M29 35 q3 2 6 0" stroke="#17130f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <circle cx="36" cy="21" r="1.6" fill="#efe4cc" opacity=".55"/><circle cx="41" cy="24" r="1.1" fill="#efe4cc" opacity=".55"/></g></symbol>
+
+    <symbol id="av-alien" viewBox="0 0 64 64"><g clip-path="url(#disc)"><circle cx="32" cy="32" r="32" fill="#3d4a2c"/>
+      <g stroke="#17130f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M24 15 L19 7 M40 15 L45 7" fill="none"/>
+        <circle cx="19" cy="7" r="2.4" fill="#a9c48f"/><circle cx="45" cy="7" r="2.4" fill="#a9c48f"/>
+        <path d="M32 12 C48 12 53 24 51 32 C49 42 41 52 32 55 C23 52 15 42 13 32 C11 24 16 12 32 12Z" fill="#a9c48f"/>
+        <path d="M18 31 Q24 25 30 33 Q24 37.5 18 31Z" fill="#17130f"/>
+        <path d="M46 31 Q40 25 34 33 Q40 37.5 46 31Z" fill="#17130f"/>
+        <path d="M29 45 q3 1.6 6 0" fill="none"/>
+      </g>
+      <circle cx="23" cy="30.5" r="1.2" fill="#efe4cc"/><circle cx="41" cy="30.5" r="1.2" fill="#efe4cc"/></g></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <div class="glow" aria-hidden="true"></div>
+  <header class="top">
+    <a class="ib" href="#" aria-label="Back to Home"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <button class="title" aria-label="Game info">
+      <span class="nm">Sunday Hold'em <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+      <span class="sub" id="sub">NLHE · $1/$2 · hand 91 · ¡Destino! next</span>
+    </button>
+    <div class="tools">
+      <button class="ib" data-open="chat" aria-label="Chat" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+      <button class="ib" data-open="log" aria-label="Game log" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button>
+      <button class="ib" data-open="lineup" aria-label="Lineup (host)" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button>
+    </div>
+  </header>
+
+  <div class="strip" aria-label="Side games">
+    <span>🎯 Bounty: <b>Hunter 1 in a row</b></span>
+    <span>7-2: <b class="fig">$2</b></span>
+    <span>Next hand: <b>¡Destino! $20</b></span>
+  </div>
+  <div class="picado" id="picado" aria-hidden="true"><svg class="string" viewBox="0 0 390 14" preserveAspectRatio="none"><path id="string" d="M0 3 Q195 16 390 3" fill="none" stroke="rgba(239,228,204,.45)" stroke-width="1"/></svg><div class="flags" id="flags"></div></div>
+
+  <main class="stage" id="stage">
+    <div class="dline"><span>Pot</span><span class="potv" id="potv">$0</span><span class="wta" id="wta">Winner takes all</span></div>
+    <div class="lanes" id="lanes" aria-label="Everyone's cards"></div>
+
+    <section class="offer" id="offer" aria-label="Destino offer">
+      <div class="title-card"><h2 class="dest" id="dest">¡Destino!</h2><div class="stake fig">$20<span>· winner takes all</span></div></div>
+      <p class="by">Hunter set it up. Everyone in puts in $20; ten cards each, flipped one at a time, and the best hand left standing takes the pot.</p>
+      <div class="deciders" id="deciders"></div>
+      <div class="opot">Pot <b id="opot">$0</b></div>
+      <div class="clockbar ocl"><i id="obar"></i></div>
+    </section>
+
+    <section class="winner" id="winner" aria-live="polite">
+      <h2 class="dest sm">¡Destino!</h2>
+      <div class="wn" id="wn"></div>
+      <div class="wamt" id="wamt">$100</div>
+      <div class="wh" id="wh"></div>
+    </section>
+
+    <div class="dock">
+      <div class="dbar" id="bar-offer" role="dialog" aria-label="¡Destino! $20">
+        <div class="who"><span>Are you in? <b>$20</b>, winner takes all</span><span class="secs" id="osecs">15s</span></div>
+        <div class="two"><button class="btn pass" id="pass" aria-pressed="false">Pass</button><button class="btn in" id="in" aria-pressed="false"><span id="in-t">I'm in</span> <b>$20</b></button></div>
+      </div>
+      <div class="dbar" id="bar-wait">
+        <div class="who" id="wait-who"></div>
+        <div class="need" id="wait-need"></div>
+      </div>
+      <div class="dbar" id="bar-you">
+        <div class="who"><b>Your flip</b><span id="you-need"></span><span class="secs" id="ysecs">8s</span></div>
+        <div class="clockbar" id="ybarw"><i id="ybar"></i></div>
+        <button class="btn primary flipbtn" id="flipbtn"><span>Flip your next card</span><small id="left">5 left</small></button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+
+<section class="sheet" id="sh-chat" aria-label="Chat">
+  <div class="grab"></div>
+  <div class="sh-h"><h2>Chat</h2><button class="ib" data-close aria-label="Close chat"><svg class="i" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+  <div class="sh-b"><ul class="msgs" id="msgs"></ul></div>
+  <form class="say-form" id="sayform" autocomplete="off">
+    <input id="sayin" placeholder="Say something" aria-label="Message" value="vamos">
+    <button class="btn" aria-label="Send"><svg class="i" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
+  </form>
+</section>
+
+<section class="sheet" id="sh-log" aria-label="Game log">
+  <div class="grab"></div>
+  <div class="sh-h"><h2>Game log</h2><button class="ib" data-close aria-label="Close game log"><svg class="i" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+  <div class="sh-b lg"><p class="lead">Hand 92, ¡Destino!, newest first.</p><div id="log"></div></div>
+</section>
+
+<section class="sheet" id="sh-lineup" aria-label="Lineup">
+  <div class="grab"></div>
+  <div class="sh-h"><h2>Lineup</h2><button class="btn ghost" data-close>Done</button></div>
+  <div class="sh-b">
+    <ul class="lu">
+      <li><span class="grow">Hand 91 · NLHE <span class="fig">$1/$2</span><small>Now</small></span></li>
+      <li class="pick"><span class="dmark">¡Destino!</span><span class="grow">Next hand<small>One hand. Everyone has to opt in; winner takes all.</small></span></li>
+    </ul>
+    <div class="set"><h3>Stake each</h3></div>
+    <div class="stakes" id="stakes"><button>$10</button><button aria-pressed="true">$20</button><button>$50</button><button>$100</button></div>
+    <p class="lu-note">Agreed in chat. Ten cards each with five in (52 ÷ players, at most 10). Then back to NLHE, or end the night.</p>
+    <button class="btn primary" id="setup-go" style="width:100%;height:52px">Set ¡Destino! $20 for next hand</button>
+  </div>
+</section>
+
+<div class="fx" id="fx" aria-live="polite"></div>
+</div><!-- /phone -->
+
+<!-- ===== the designer's panel: tools for watching and tuning, not part of the product ===== -->
+<aside class="desk" aria-label="Prototype controls">
+  <div>
+    <h1>¡Destino! · Snappy, with a fiesta</h1>
+    <p class="note" style="margin-top:6px">1C's table, carried to the end-of-night flip. The fiesta bursts when the offer pops up, settles back to Midnight and amber with the papel picado left strung, and flares again for the winner. In between it is the sweat: one card at a time, and a marigold "Leads" ribbon that jumps lanes.</p>
+    <p class="status" id="status" style="margin-top:8px">Sound starts after your first tap (a browser rule). An iPhone on silent plays nothing.</p>
+  </div>
+
+  <section>
+    <h2>Layout</h2>
+    <div class="seg" role="group" aria-label="Layout"><button id="lay-phone" aria-pressed="true">Phone</button><button id="lay-desktop" aria-pressed="false">Desktop</button></div>
+  </section>
+
+  <section>
+    <h2>Play the hand</h2>
+    <div class="row">
+      <button class="btn primary" id="play">Play ¡Destino!</button>
+      <button class="btn" id="stop">Stop</button>
+      <label class="tg"><button class="sw" role="switch" aria-checked="false" id="auto"></button>Tap for me after 2s</label>
+    </div>
+    <p class="note" style="margin-top:8px">From the offer to the win at real speed. It waits for you twice: tap I'm in, and flip your cards (tap your next card or the amber button; the 8s timer flips it if you don't).</p>
+    <div class="slide" style="margin-top:12px"><span>Animation speed</span><input type="range" id="speed" min="0.5" max="2" step="0.25" value="1"><output id="speedv" class="fig">×1</output></div>
+  </section>
+
+  <section>
+    <h2>Moments</h2>
+    <div class="chips" id="moments">
+      <span class="grp">Set-up and the offer</span>
+      <button data-m="setup">Host sets it up</button><button data-m="offer">¡Destino! pops up</button><button data-m="imin">You're in</button><button data-m="close">Offer closes</button>
+      <span class="grp">The deal</span>
+      <button data-m="deal">Ten cards each</button><button data-m="opening">Opening flip of five</button>
+      <span class="grp">The sweat</span>
+      <button data-m="chase">Sam chases</button><button data-m="samleads">Sam takes the lead</button><button data-m="devout">Dev is out</button><button data-m="marcusleads">Marcus takes the lead</button>
+      <button data-m="yourflip">Your flip</button><button data-m="hurry">Your flip, 3s left</button><button data-m="youlead">You take the lead</button>
+      <span class="grp">The end</span>
+      <button data-m="win">Marcus misses, you win</button><button data-m="chat">Chat before it</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Sound board</h2>
+    <div class="row">
+      <label class="tg"><button class="sw" role="switch" aria-checked="true" id="snd"></button>Sound</label>
+      <div class="slide" style="flex:1;grid-template-columns:56px 1fr 40px"><span>Volume</span><input type="range" id="vol" min="0" max="1" step="0.05" value="0.8"><output id="volv" class="fig">80</output></div>
+    </div>
+    <ul class="sounds" id="sounds"></ul>
+    <p class="note" style="margin-top:12px">All synthesized in the page (Web Audio): the strum is filtered saw plucks a few ms apart, the brass is three detuned saws through an opening low-pass, the whoop a sine glide with vibrato. No files.</p>
+  </section>
+
+  <section>
+    <h2>Tune</h2>
+    <p class="note">Durations and easings are 1C's <code>--d-*</code>, <code>--spring</code>, <code>--snap</code>; the fiesta colours are <code>--f-*</code>. In <code>TUNE</code>: every sound's volume and pitch, the offer's 15s and your flip's 8s (hurry at 3), the pace of others' flips, how much confetti, and how long the fiesta glow holds.</p>
+  </section>
+</aside>
+
+<script>
+/* ===================== TUNE: every timing and level in one place ===================== */
+const TUNE={
+  speed:1,                         // the panel's slider, ×0.5 to ×2 (2 = twice as fast)
+  ms:{tap:120,pop:200,spring:300,out:140,chip:220,card:200,flip:160,dealGap:55,winChip:300,count:900,hold:1100},
+  ease:{spring:'cubic-bezier(.34,1.56,.64,1)',snap:'cubic-bezier(.2,.9,.25,1)',in:'cubic-bezier(.4,0,1,1)'},
+  clock:{offer:15,flip:8,hurry:3},            // the offer's seconds (default: pass), your flip's seconds (then it flips for you)
+  play:{think:520,between:420,openGap:70,autoAct:2000},  // others' flips: a beat before each, a beat after a lead change
+  fiesta:{burst:1,hold:2600,settle:.18,confetti:46,winConfetti:80},   // glow strength, how long it holds, what's left during the hand
+  vibrate:{yourTurn:[35,45,35],lead:[30,40,60],youWin:[40,40,40,40,120]},
+  master:.8,
+  sounds:{
+    fiesta:{vol:.7,pitch:1}, optIn:{vol:.55,pitch:1}, pass:{vol:.35,pitch:1}, tick:{vol:.35,pitch:1}, deal:{vol:.35,pitch:1},
+    flip:{vol:.45,pitch:1}, opening:{vol:.5,pitch:1}, yourTurn:{vol:.85,pitch:1}, hurry:{vol:.5,pitch:1}, lead:{vol:.6,pitch:1},
+    youLead:{vol:.7,pitch:1}, out:{vol:.45,pitch:1}, gather:{vol:.5,pitch:1}, winFiesta:{vol:.75,pitch:1}, count:{vol:.25,pitch:1}, ui:{vol:.25,pitch:1}
+  }
+};
+
+const root=document.documentElement, $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const T=ms=>ms/TUNE.speed;
+$$('[data-av]').forEach(el=>el.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><use href="#av-'+el.dataset.av+'"/></svg>');
+
+/* ===================== sound: Web Audio, made in the page ===================== */
+let AC=null, master=null, NOISE=null, soundOn=true;
+function audio(){
+  if(!AC){
+    const C=window.AudioContext||window.webkitAudioContext; if(!C) return null;
+    AC=new C(); master=AC.createGain(); master.gain.value=TUNE.master;
+    const comp=AC.createDynamicsCompressor(); comp.threshold.value=-12; comp.ratio.value=4;
+    master.connect(comp).connect(AC.destination);
+    NOISE=AC.createBuffer(1,AC.sampleRate,AC.sampleRate); const d=NOISE.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+    $('#status').textContent='Sound is on.';
+  }
+  if(AC.state==='suspended') AC.resume();
+  return AC;
+}
+addEventListener('pointerdown',audio,true); addEventListener('keydown',audio,true);
+function tone(out,t,f,dur,o={}){
+  const osc=AC.createOscillator(), g=AC.createGain();
+  osc.type=o.type||'sine'; osc.frequency.setValueAtTime(f,t);
+  if(o.to) osc.frequency.exponentialRampToValueAtTime(o.to,t+(o.glide||dur*.6));
+  const v=o.vol??.3, a=o.attack??.004;
+  g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(v,t+a); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  osc.connect(g).connect(out); osc.start(t); osc.stop(t+dur+.03);
+}
+function noise(out,t,dur,o={}){
+  const src=AC.createBufferSource(), f=AC.createBiquadFilter(), g=AC.createGain();
+  src.buffer=NOISE; f.type=o.type||'bandpass'; f.frequency.setValueAtTime(o.f||2000,t); if(o.to) f.frequency.exponentialRampToValueAtTime(o.to,t+dur); f.Q.value=o.q??1;
+  const v=o.vol??.3, a=o.attack??.002;
+  g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(v,t+a); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  src.connect(f).connect(g).connect(out); src.start(t,Math.random()*.5); src.stop(t+dur+.03);
+}
+const click=(o,t,p,v=.5,f=3600)=>{ noise(o,t,.028,{f:f*p*(.92+Math.random()*.16),q:4,vol:v}); tone(o,t,2600*p,.035,{vol:v*.18,type:'triangle'}); };
+/* fiesta voices: a nylon-string pluck, a brass section, a whoop */
+function pluck(o,t,f,dur,v){
+  const osc=AC.createOscillator(), fl=AC.createBiquadFilter(), g=AC.createGain();
+  osc.type='sawtooth'; osc.frequency.value=f; fl.type='lowpass'; fl.Q.value=.7;
+  fl.frequency.setValueAtTime(Math.min(12000,f*9),t); fl.frequency.exponentialRampToValueAtTime(f*1.3,t+dur*.45);
+  g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(v,t+.003); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  osc.connect(fl).connect(g).connect(o); osc.start(t); osc.stop(t+dur+.05);
+}
+function strum(o,t,notes,v,gap=.016){ notes.forEach((f,i)=>pluck(o,t+i*gap,f,.85,v*(1-i*.05))); noise(o,t,.05,{f:5000,q:.8,vol:v*.25}); }
+function brass(o,t,freqs,dur,v,vib=0){
+  freqs.forEach(f=>[-8,0,8].forEach(dt=>{
+    const osc=AC.createOscillator(), fl=AC.createBiquadFilter(), g=AC.createGain();
+    osc.type='sawtooth'; osc.frequency.value=f; osc.detune.value=dt;
+    if(vib){ const l=AC.createOscillator(), lg=AC.createGain(); l.frequency.value=5.5; lg.gain.value=vib; l.connect(lg).connect(osc.detune); l.start(t+.15); l.stop(t+dur+.05); }
+    fl.type='lowpass'; fl.Q.value=1.2; fl.frequency.setValueAtTime(f*1.2,t); fl.frequency.linearRampToValueAtTime(f*5,t+.05); fl.frequency.exponentialRampToValueAtTime(f*2.2,t+dur);
+    const a=v/(3*freqs.length)*1.6;
+    g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(a,t+.03); g.gain.setValueAtTime(a*.8,t+Math.max(.04,dur-.08)); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    osc.connect(fl).connect(g).connect(o); osc.start(t); osc.stop(t+dur+.05);
+  }));
+}
+function whoop(o,t,p,v){
+  const osc=AC.createOscillator(), g=AC.createGain(), l=AC.createOscillator(), lg=AC.createGain();
+  osc.type='triangle'; osc.frequency.setValueAtTime(520*p,t); osc.frequency.exponentialRampToValueAtTime(1250*p,t+.22); osc.frequency.exponentialRampToValueAtTime(1050*p,t+.5);
+  l.frequency.value=9; lg.gain.value=30; l.connect(lg).connect(osc.frequency); l.start(t); l.stop(t+.6);
+  g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(v,t+.06); g.gain.setValueAtTime(v*.8,t+.36); g.gain.exponentialRampToValueAtTime(.0001,t+.56);
+  osc.connect(g).connect(o); osc.start(t); osc.stop(t+.6);
+}
+const G=[98,146.8,196,246.9,293.7,392], D=[146.8,220,293.7,370,440];
+const SOUNDS={
+  fiesta:{label:'¡Destino! pops up',note:'Strum, strum, brass stab, long chord, a whoop',fn:(o,t,p)=>{
+    strum(o,t,G.map(f=>f*p),.32); strum(o,t+.2,G.slice().reverse().map(f=>f*p),.24,.01);
+    brass(o,t+.36,[293.7*p,370*p,440*p],.13,.5); brass(o,t+.52,[392*p,493.9*p,587.3*p],.75,.6,14);
+    whoop(o,t+.82,p,.14); }},
+  optIn:{label:'Someone is in',note:'A chip and a high pluck',fn:(o,t,p)=>{ click(o,t,p,.5); click(o,t+.05,p,.4); pluck(o,t+.04,784*p,.35,.3); pluck(o,t+.09,1175*p,.4,.22); }},
+  pass:{label:'Someone passes',note:'A soft swish',fn:(o,t,p)=>{ noise(o,t,.15,{f:1800*p,to:600*p,q:1.2,vol:.4,attack:.02}); }},
+  tick:{label:'Offer closing',note:'A tick each of the last 5s',fn:(o,t,p)=>{ tone(o,t,1500*p,.05,{to:1000*p,vol:.5}); }},
+  deal:{label:'Ten cards each',note:'A long riffle',fn:(o,t,p)=>{ noise(o,t,.5,{type:'bandpass',f:3400*p,to:2000*p,q:.9,vol:.4,attack:.04}); for(let i=0;i<14;i++) noise(o,t+.02+i*.03,.02,{type:'highpass',f:3000*p,q:.7,vol:.3-i*.012}); }},
+  flip:{label:'A card turns over',note:'1C\'s snap',fn:(o,t,p)=>{ noise(o,t,.03,{f:1800*p,q:1.5,vol:.6}); tone(o,t,880*p,.04,{vol:.15}); }},
+  opening:{label:'Opening flip of five',note:'Five snaps rolling round the table',fn:(o,t,p)=>{ for(let i=0;i<10;i++){ noise(o,t+i*.05,.03,{f:(1600+i*60)*p,q:1.5,vol:.45}); } pluck(o,t+.5,392*p,.5,.25); pluck(o,t+.52,587*p,.5,.2); }},
+  yourTurn:{label:'Your flip',note:'1C\'s rising two-note pop',fn:(o,t,p)=>{
+    noise(o,t,.02,{f:4000,q:2,vol:.3}); tone(o,t,784*p,.16,{type:'triangle',vol:.55}); tone(o,t,392*p,.14,{vol:.25});
+    tone(o,t+.1,1175*p,.34,{type:'triangle',vol:.6}); tone(o,t+.1,587*p,.3,{vol:.25}); }},
+  hurry:{label:'Your flip, last 3s',note:'Lub-dub each second',fn:(o,t,p)=>{ tone(o,t,240*p,.12,{to:150*p,type:'triangle',vol:.7}); tone(o,t+.16,210*p,.1,{to:140*p,type:'triangle',vol:.45}); }},
+  lead:{label:'The lead changes',note:'Brass "ta-da", up a fourth',fn:(o,t,p)=>{ brass(o,t,[587.3*p,740*p],.1,.5); brass(o,t+.12,[784*p,987.8*p],.38,.55,10); pluck(o,t+.12,392*p,.5,.25); }},
+  youLead:{label:'You take the lead',note:'The ta-da with a strum under it',fn:(o,t,p)=>{ strum(o,t,G.map(f=>f*p*2),.22,.012); brass(o,t+.04,[587.3*p,740*p],.1,.5); brass(o,t+.16,[784*p,987.8*p,1175*p],.48,.6,12); }},
+  out:{label:'A player is out',note:'Two muted plucks, falling',fn:(o,t,p)=>{ pluck(o,t,330*p,.22,.35); pluck(o,t+.13,247*p,.4,.3); noise(o,t+.13,.08,{type:'lowpass',f:500*p,vol:.3}); }},
+  gather:{label:'$20s to the pot',note:'1C\'s slide and settle',fn:(o,t,p)=>{ noise(o,t,.16,{f:3200*p,q:2,vol:.25,attack:.04}); for(let i=0;i<4;i++) click(o,t+.14+i*.03,p,.4-i*.05); }},
+  winFiesta:{label:'The winner\'s fiesta',note:'Strum, a brass fanfare up the chord, a whoop',fn:(o,t,p)=>{
+    strum(o,t,G.map(f=>f*p),.32); strum(o,t+.16,G.slice().reverse().map(f=>f*p),.24,.01); strum(o,t+.32,G.map(f=>f*p),.28);
+    [[392,0],[493.9,.12],[587.3,.24]].forEach(([f,d])=>brass(o,t+.4+d,[f*p],.12,.45));
+    brass(o,t+.76,[392*p,493.9*p,587.3*p,784*p],.95,.65,16); whoop(o,t+1.0,p,.16); }},
+  count:{label:'Pot counting up',note:'Fine ticks, rising',fn:(o,t,p)=>{ for(let i=0;i<10;i++) tone(o,t+i*.075,(1800+i*90)*p,.02,{vol:.25}); }},
+  ui:{label:'Button tick',note:'Stakes, sheets',fn:(o,t,p)=>{ tone(o,t,1600*p,.018,{vol:.5}); }}
+};
+function play(name,when=0){
+  if(!soundOn) return; const a=audio(); if(!a) return;
+  const cfg=TUNE.sounds[name]; const out=a.createGain(); out.gain.value=cfg.vol; out.connect(master);
+  SOUNDS[name].fn(out,a.currentTime+.005+when,cfg.pitch);
+}
+function buzz(k){ if(navigator.vibrate) try{navigator.vibrate(TUNE.vibrate[k])}catch(e){} }
+
+/* ===================== geometry inside the phone (1C) ===================== */
+const phoneEl=$('#phone'), fx=$('#fx');
+function rect(el){ const r=el.getBoundingClientRect(), P=phoneEl.getBoundingClientRect(), k=P.width/phoneEl.offsetWidth||1; // undo the desktop preview's scale
+  return {left:(r.left-P.left)/k,top:(r.top-P.top)/k,right:(r.right-P.left)/k,bottom:(r.bottom-P.top)/k,width:r.width/k,height:r.height/k}; }
+function mid(el){ const r=rect(el); return [r.left+r.width/2,r.top+r.height/2]; }
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* fly an element from a to b (travel); with reduced motion it fades in at b */
+function fly(el,a,b,ms,ease=TUNE.ease.snap,o={}){
+  fx.appendChild(el);
+  const kf=RM?[{transform:`translate(${b[0]}px,${b[1]}px)`,opacity:0},{transform:`translate(${b[0]}px,${b[1]}px)`,opacity:1}]
+    :[{transform:`translate(${a[0]}px,${a[1]}px) scale(${o.s0??1})`,opacity:o.o0??1},{transform:`translate(${b[0]}px,${b[1]}px) scale(${o.s1??1})`,opacity:o.o1??1}];
+  const an=el.animate(kf,{duration:T(ms),easing:ease,fill:'forwards'});
+  return an.finished.catch(()=>{}).then(()=>{ if(!o.keep) el.remove(); });
+}
+function bumpEl(el,s=1.08,ms=TUNE.ms.pop){ if(RM||!el) return; el.animate([{transform:'scale(1)'},{transform:`scale(${s})`,offset:.4},{transform:'scale(1)'}],{duration:T(ms),easing:'ease-out'}); }
+const money=v=>'$'+Math.round(v);
+function countTo(el,from,to,ms){
+  if(el._ct) cancelAnimationFrame(el._ct);
+  const t0=performance.now(), d=RM?1:T(ms);
+  const stepF=now=>{ const k=Math.min(1,(now-t0)/d), e=1-Math.pow(1-k,3); el.textContent=money(from+(to-from)*e); if(k<1) el._ct=requestAnimationFrame(stepF); };
+  el._ct=requestAnimationFrame(stepF);
+}
+
+/* ===================== Destino: the players, the cards, the rules ===================== */
+const NAMES={marcus:'Marcus',alex:'Alex',dev:'Dev',sam:'Sam',tyler:'Tyler',chris:'Chris',nate:'Nate',you:'You'};
+const AVS={marcus:'cowboy',alex:'alien',dev:'fish',sam:'ghost',tyler:'robot',chris:'tophat',nate:'fox',you:'shark'};
+const SEATED=['marcus','alex','dev','tyler','nate','you','chris','sam'];
+const ORDER=['nate','sam','dev','marcus','you'];          // the way the flip goes round (you last, at the bottom)
+const STAKE=20;
+/* ten each, in the order they turn over (first five = the opening flip). Undealt: A♠ 4♠ */
+const HANDS={
+  nate:  ['Tc','Th','6d','6c','3h', 'Ts','2h','Ad','8d','Ks'],
+  sam:   ['Kd','8s','7d','5s','4c', '3d','6h','Js','Ah','2c'],
+  dev:   ['Ac','Jd','8h','6s','2d', '3s','Jc','Td','5c','Qc'],
+  marcus:['Qs','Qh','7c','5d','3c', 'Qd','7h','8c','4d','Jh'],
+  you:   ['9s','9d','Kc','4h','2s', '9h','Kh','9c','7s','5h']
+};
+const OFFER={marcus:[1.1,'in'],dev:[1.8,'in'],chris:[2.5,'out'],nate:[3.0,'in'],sam:[3.6,'in'],tyler:[4.3,'out'],alex:[5.1,'out']};
+
+/* ---- hand ranking: best five of what's flipped ---- */
+const RV={2:2,3:3,4:4,5:5,6:6,7:7,8:8,9:9,T:10,J:11,Q:12,K:13,A:14};
+const RN={2:'two',3:'three',4:'four',5:'five',6:'six',7:'seven',8:'eight',9:'nine',10:'ten',11:'jack',12:'queen',13:'king',14:'ace'};
+const pl=v=>v===6?'sixes':RN[v]+'s', cap=s=>s[0].toUpperCase()+s.slice(1);
+function rank5(cs){
+  const r=cs.map(c=>RV[c[0]]).sort((a,b)=>b-a), s=cs.map(c=>c[1]), flush=s.every(x=>x===s[0]);
+  let straight=0; if(new Set(r).size===5){ if(r[0]-r[4]===4) straight=r[0]; else if(r[0]===14&&r[1]===5) straight=5; }
+  const cnt={}; r.forEach(x=>cnt[x]=(cnt[x]||0)+1);
+  const gs=Object.entries(cnt).map(([v,n])=>[n,+v]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]), g=gs.map(x=>x[0]).join('');
+  const cat=straight&&flush?8:g==='41'?7:g==='32'?6:flush?5:straight?4:g==='311'?3:g==='221'?2:g==='2111'?1:0;
+  return [cat,...(straight?[straight]:gs.map(x=>x[1]))];
+}
+const cmp=(a,b)=>{ for(let i=0;i<Math.max(a.length,b.length);i++){ const d=(a[i]||0)-(b[i]||0); if(d) return d; } return 0; };
+function bestOf(cards){
+  if(cards.length<5) return null; let B=null;
+  const go=(start,pick)=>{ if(pick.length===5){ const sc=rank5(pick.map(i=>cards[i])); if(!B||cmp(sc,B.score)>0) B={score:sc,idx:pick.slice()}; return; }
+    for(let i=start;i<cards.length;i++){ pick.push(i); go(i+1,pick); pick.pop(); } };
+  go(0,[]); B.name=handName(B.score); B.short=shortName(B.score); return B;
+}
+function handName([c,a,b]){ return [cap(RN[a])+' high','Pair of '+pl(a),'Two pair, '+pl(a)+' and '+pl(b),'Three '+pl(a),'Straight, '+RN[a]+' high','Flush, '+RN[a]+' high','Full house, '+pl(a)+' full of '+pl(b),'Four '+pl(a),'Straight flush'][c]; }
+function shortName([c,a,b]){ return [RN[a]+' high','a pair of '+pl(a),pl(a)+' and '+pl(b),'three '+pl(a),'a straight','a flush',pl(a)+' full','four '+pl(a),'a straight flush'][c]; }
+
+/* ---- the rules, played out: a list of events the page replays ---- */
+function simulate(){
+  const n={}, out={}; ORDER.forEach(p=>n[p]=5);
+  const sc=p=>bestOf(HANDS[p].slice(0,n[p])).score, ev=[{t:'open'}];
+  let leader=ORDER.reduce((a,p)=>cmp(sc(p),sc(a))>0?p:a,ORDER[0]); ev.push({t:'lead',who:leader,first:true});
+  let pos=ORDER.indexOf(leader); const left=p=>!out[p]&&n[p]<10;
+  while(ORDER.some(p=>p!==leader&&left(p))){
+    pos=(pos+1)%ORDER.length; const p=ORDER[pos]; if(p===leader||!left(p)) continue;
+    ev.push({t:'turn',who:p});
+    for(;;){ n[p]++; ev.push({t:'flip',who:p});
+      if(cmp(sc(p),sc(leader))>0){ leader=p; ev.push({t:'lead',who:p}); break; }
+      if(n[p]>=10){ out[p]=true; ev.push({t:'out',who:p}); break; } }
+  }
+  ev.push({t:'win',who:leader}); return ev;
+}
+const EV=simulate();
+
+/* ===================== the page's state ===================== */
+let ST;
+function fresh(){ ST={n:{},out:{},leader:null,turn:null,dealt:false,pot:0}; ORDER.forEach(p=>ST.n[p]=0); }
+const lane=p=>$(`.lane[data-p="${p}"]`);
+const laneAv=p=>lane(p).querySelector('.av');
+function buildLanes(){
+  $('#lanes').innerHTML=ORDER.map(p=>`<div class="lane${p==='you'?' you':''}" data-p="${p}"><div class="lh"><span class="aw"><span class="av"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#av-${AVS[p]}"/></svg></span><span class="ring"></span></span><span class="nm">${NAMES[p]==='You'?'Hunter':NAMES[p]}</span><span class="hn"></span><span class="tag"></span></div><div class="cards">${Array.from({length:10},(_,i)=>p==='you'?`<button class="pc back" aria-label="Card ${i+1}"></button>`:'<span class="pc back"></span>').join('')}</div></div>`).join('');
+  $$('.lane.you .cards .pc').forEach((b,i)=>b.onclick=()=>{ if(b.classList.contains('next')) youTap(); });
+}
+function paintLane(p,opts={}){
+  const L=lane(p), n=ST.n[p], cards=[...L.querySelectorAll('.cards .pc')], B=bestOf(HANDS[p].slice(0,n));
+  cards.forEach((c,i)=>{
+    if(!opts.keepFaces){ if(i<n) setFace(c,HANDS[p][i]); else setFace(c,null); }
+    c.classList.toggle('empty',!ST.dealt); c.classList.toggle('best',!!B&&i<n&&B.idx.includes(i)); c.classList.toggle('dim',!!B&&i<n&&!B.idx.includes(i));
+    c.classList.toggle('next',p==='you'&&ST.turn==='you'&&i===n);
+  });
+  L.querySelector('.hn').textContent=B?B.name:'';
+  L.classList.toggle('leading',ST.leader===p); L.classList.toggle('out',!!ST.out[p]); L.classList.toggle('turn',ST.turn===p);
+  L.querySelector('.tag').textContent=ST.leader===p?'Leads':ST.out[p]?'Out':ST.turn===p?(p==='you'?'Your flip':'Flipping'):'';
+}
+function paintAll(){ ORDER.forEach(p=>paintLane(p)); $('#potv').textContent=money(ST.pot); paintDock(); }
+function setFace(el,c){ const keep=['empty','next'].filter(k=>el.classList.contains(k)); if(!c){ el.className='pc back'; el.innerHTML=''; el.removeAttribute('data-s'); } else { const r=c[0]==='T'?'10':c[0], s=c[1]; el.className='pc'; el.dataset.s=s; el.innerHTML=`${r}<i>${SYM[s]}</i><span class="big">${SYM[s]}</span>`; } keep.forEach(k=>el.classList.add(k)); }
+const SYM={h:'♥',d:'♦',s:'♠',c:'♣'};
+function applyQuick(e){
+  if(e.t==='open') ORDER.forEach(p=>ST.n[p]=5);
+  else if(e.t==='lead'){ ST.leader=e.who; }
+  else if(e.t==='turn') ST.turn=e.who;
+  else if(e.t==='flip') ST.n[e.who]++;
+  else if(e.t==='out'){ ST.out[e.who]=true; ST.turn=null; }
+  else if(e.t==='win'){ ST.turn=null; }
+  if(e.t==='lead'&&!e.first) ST.turn=null;
+}
+/* a snapshot: the hand dealt, events 0..k-1 played */
+function snap(k){ fresh(); ST.dealt=true; ST.pot=STAKE*ORDER.length; for(let i=0;i<k;i++) applyQuick(EV[i]); setPhase('hand'); setFiesta(TUNE.fiesta.settle); paintAll(); }
+const idx=(f,nth=0)=>{ let c=0; for(let i=0;i<EV.length;i++) if(f(EV[i])&&c++===nth) return i; return -1; };
+
+/* ===================== phases, the fiesta, the dock ===================== */
+function setPhase(ph){ root.dataset.phase=ph; root.dataset.destino=ph==='pre'?'off':'on'; $('#sub').textContent=ph==='pre'?"NLHE · $1/$2 · hand 91 · ¡Destino! next":'¡Destino! · $20 each · hand 92'; if(ph!=='pre') buildFlags(); }
+let fiestaV=0, fiestaRaf=0;
+function setFiesta(v){ cancelAnimationFrame(fiestaRaf); fiestaV=v; root.style.setProperty('--fiesta',v); }
+function fiestaTo(v,ms){ cancelAnimationFrame(fiestaRaf); if(RM) return setFiesta(v); const a=fiestaV, t0=performance.now(), d=T(ms);
+  const f=now=>{ const k=Math.min(1,(now-t0)/d), e=1-Math.pow(1-k,3); fiestaV=a+(v-a)*e; root.style.setProperty('--fiesta',fiestaV); if(k<1) fiestaRaf=requestAnimationFrame(f); }; fiestaRaf=requestAnimationFrame(f); }
+function bars(which){ ['offer','wait','you'].forEach(b=>$('#bar-'+b).classList.toggle('on',b===which)); }
+function paintDock(){
+  if(root.dataset.phase==='offer') return bars('offer');
+  if(root.dataset.phase!=='hand'||!ST.dealt){ bars(null); return; }
+  const t=ST.turn, ld=ST.leader, LB=ld&&bestOf(HANDS[ld].slice(0,ST.n[ld]));
+  if(t==='you'){ root.dataset.turn='you'; bars('you'); $('#you-need').innerHTML=` · beat ${NAMES[ld]}'s ${LB.short}`; $('#left').textContent=(10-ST.n.you)+' left'; return; }
+  root.dataset.turn=t?'other':'none'; bars('wait');
+  if(t){ $('#wait-who').innerHTML=`<span class="av"><svg viewBox="0 0 64 64"><use href="#av-${AVS[t]}"/></svg></span><span><b>${NAMES[t]}</b> is flipping · ${10-ST.n[t]} left</span>`;
+    $('#wait-need').innerHTML=`To take the lead, beat <b>${LB.name}</b> (${ld==='you'?'yours':NAMES[ld]})`; }
+  else if(ld){ $('#wait-who').innerHTML=`<span class="av"><svg viewBox="0 0 64 64"><use href="#av-${AVS[ld]}"/></svg></span><span><b>${ld==='you'?'You':NAMES[ld]}</b> ${ld==='you'?'lead':'leads'} · ${LB.name}</span>`; $('#wait-need').innerHTML='Going round from the left of the leader'; }
+  else { $('#wait-who').innerHTML='<span>Dealing ten each</span>'; $('#wait-need').innerHTML='Everyone flips five, then the sweat'; }
+}
+
+/* ===================== papel picado ===================== */
+const FC=['--f-magenta','--f-turq','--f-mari','--f-lime','--f-orange','--f-violet'];
+function flagSVG(i){
+  const id='m'+i+Math.random().toString(36).slice(2,6); let bottom=''; for(let x=40;x>0;x-=5) bottom+=`L${x-2.5} 46 L${x-5} 42 `;
+  let holes=''; for(let y=9;y<=37;y+=6) holes+=`<circle cx="4" cy="${y}" r="1.1"/><circle cx="36" cy="${y}" r="1.1"/>`;
+  const v=i%3;
+  if(v===0) for(let a=0;a<6;a++){ const r=a*Math.PI/3; holes+=`<circle cx="${20+7*Math.cos(r)}" cy="${23+7*Math.sin(r)}" r="3"/>`; }
+  if(v===0) holes+='<circle cx="20" cy="23" r="2.4"/>';
+  if(v===1) [[20,14],[13,23],[27,23],[20,32]].forEach(([x,y])=>holes+=`<path d="M${x} ${y-4.5}l4 4.5-4 4.5-4-4.5z"/>`);
+  if(v===2){ holes+='<circle cx="20" cy="23" r="5"/>'; for(let a=0;a<8;a++){ const r=a*Math.PI/4; const x=20+10*Math.cos(r), y=23+10*Math.sin(r); holes+=`<circle cx="${x}" cy="${y}" r="1.7"/>`; } }
+  holes+='<path d="M8 40h24" stroke="#000" stroke-width="1.2" stroke-dasharray="2 2"/>';
+  const col=`var(${FC[i%FC.length]})`;
+  return `<svg viewBox="0 0 40 48"><defs><mask id="${id}"><path d="M0 0H40V42 ${bottom}Z" fill="#fff"/><g fill="#000">${holes}</g></mask></defs><rect width="40" height="48" fill="${col}" mask="url(#${id})" opacity=".94"/><rect width="40" height="4" fill="rgba(0,0,0,.22)"/></svg>`;
+}
+let flagsFor='';
+function buildFlags(){
+  const key=root.dataset.layout; if(flagsFor===key) return; flagsFor=key;
+  const n=key==='desktop'?26:10, box=$('#flags'); box.innerHTML='';
+  for(let i=0;i<n;i++){ const f=document.createElement('div'); f.className='flag sway'; const u=(2*i/(n-1))-1; f.style.setProperty('--sag',(key==='desktop'?9:8)*(1-u*u)+'px'); f.style.animationDelay=(-i*.37)+'s'; f.innerHTML=flagSVG(i); box.append(f); }
+}
+function dropFlags(){ $$('.flag').forEach((f,i)=>{ if(RM) return; f.animate([{transform:`translateY(-60px) rotate(${i%2?8:-8}deg)`,opacity:0},{transform:'translateY(4px) rotate(0)',opacity:1,offset:.7},{transform:'translateY(0)',opacity:1}],{duration:T(520),delay:T(i*35),easing:'ease-out',fill:'backwards'}); }); }
+function shakeFlags(){ $$('.flag').forEach((f,i)=>{ if(RM) return; f.animate([{transform:'rotate(0)'},{transform:`rotate(${i%2?10:-10}deg) translateY(3px)`,offset:.3},{transform:`rotate(${i%2?-6:6}deg)`,offset:.6},{transform:'rotate(0)'}],{duration:T(700),delay:T(i*25),easing:'ease-out'}); }); }
+
+/* ===================== confetti: marigold petals and paper ===================== */
+const PC=['#f7a81b','#f26a2e','#e8357f','#1eb7b0','#a2d23c','#f7a81b','#8c5ad8'];
+function confetti(n,x,y,o={}){
+  if(RM) return; const W=phoneEl.clientWidth, H=phoneEl.clientHeight;
+  for(let i=0;i<n;i++){
+    const b=document.createElement('div'), petal=Math.random()<.45; b.className='bit'+(petal?' petal':''); b.style.background=petal?(Math.random()<.7?'#f7a81b':'#f26a2e'):PC[i%PC.length]; fx.appendChild(b);
+    const a=(o.up?-Math.PI/2:Math.PI/2)+(Math.random()-.5)*(o.spread??2.4), v=(o.v??150)*(.5+Math.random()*.8);
+    const x1=x+Math.cos(a)*v, y1=y+Math.sin(a)*v, x2=x1+(Math.random()-.5)*120, y2=Math.min(H+20,y1+(o.fall??380)*(.6+Math.random()*.6)), r=(Math.random()-.5)*900;
+    b.animate([{transform:`translate(${x}px,${y}px) rotate(0) scale(.4)`,opacity:1},{transform:`translate(${x1}px,${y1}px) rotate(${r*.3}deg) scale(1)`,opacity:1,offset:.28},{transform:`translate(${x2}px,${y2}px) rotate(${r}deg) scale(.9)`,opacity:0}],
+      {duration:T(1500+Math.random()*1300),delay:T(Math.random()*160),easing:'cubic-bezier(.15,.6,.35,1)',fill:'both'}).finished.then(()=>b.remove()).catch(()=>b.remove());
+  }
+}
+function confettiTop(n){ const W=phoneEl.clientWidth, y=rect($('#picado')).top+20; for(let k=0;k<5;k++) confetti(Math.round(n/5),W*(.1+.2*k),y,{spread:1.6,v:70,fall:520+k%2*120}); }
+
+/* ===================== labels at a lane (1C's say, placed at the lane) ===================== */
+function say(p,kind,html,hold=TUNE.ms.hold){
+  const old=fx.querySelector(`.say[data-who="${p}"]`); if(old) old.remove();
+  const el=document.createElement('div'); el.className='say'; el.dataset.k=kind; el.dataset.who=p; el.innerHTML=html; fx.appendChild(el);
+  const L=rect(lane(p)), w=el.offsetWidth, h=el.offsetHeight, x=Math.max(6,L.right-w-8), y=L.top-h/2+2, at=s=>`translate(${x}px,${y}px) scale(${s})`;
+  el.animate(RM?[{opacity:0,transform:at(1)},{opacity:1,transform:at(1)}]:[{opacity:0,transform:at(.5)},{opacity:1,transform:at(1.1),offset:.6},{opacity:1,transform:at(1)}],{duration:T(TUNE.ms.pop),easing:'ease-out',fill:'forwards'});
+  setTimeout(()=>{ if(!el.isConnected) return; el.animate([{opacity:1,transform:at(1)},{opacity:0,transform:`translate(${x}px,${y-8}px)`}],{duration:T(180),easing:TUNE.ease.in,fill:'forwards'}).finished.then(()=>el.remove()).catch(()=>{}); },T(hold));
+}
+function chip(){ const c=document.createElement('div'); c.className='chip'; return c; }
+function log(html,cls='a'){ const d=document.createElement('div'); d.className=cls; d.innerHTML=html; $('#log').prepend(d); }
+const cardTxt=c=>(c[0]==='T'?'10':c[0])+SYM[c[1]];
+
+/* ===================== the clock (your flip, and the ring of whoever's flipping) ===================== */
+let clock={on:false};
+function startClock(total,left=total){ clock={on:true,total,end:performance.now()+left*1000,sec:null}; }
+function stopClock(){ clock.on=false; $('#ybarw').classList.remove('hurry'); $('#ysecs').classList.remove('hurry'); $$('.lane').forEach(l=>l.classList.remove('hurry')); }
+function frame(now){
+  if(clock.on){
+    const rem=Math.max(0,(clock.end-now)/1000), p=rem/clock.total, who=ST&&ST.turn;
+    if(who){ lane(who).querySelector('.ring').style.setProperty('--p',p); }
+    if(clock.offer){ $('#obar').style.transform=`scaleX(${p})`; const s=Math.ceil(rem); if(s!==clock.sec){ clock.sec=s; $('#osecs').textContent=s+'s'; if(s<=5&&s>0) play('tick'); if(s===0) clock.onEnd?.(); } }
+    else if(who==='you'){ $('#ybar').style.transform=`scaleX(${p})`; const s=Math.ceil(rem);
+      if(s!==clock.sec){ clock.sec=s; $('#ysecs').textContent=s+'s';
+        if(s<=TUNE.clock.hurry&&s>0){ $('#ybarw').classList.add('hurry'); $('#ysecs').classList.add('hurry'); lane('you').classList.add('hurry'); play('hurry'); bumpEl(lane('you').querySelector('.pc.next'),1.12,260); }
+        if(s===0){ clock.on=false; youTap(true); } } }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ===================== the moments, animated ===================== */
+let RUN=0; const live=r=>r===RUN;
+async function flipCard(p,i,quiet){
+  const el=lane(p).querySelectorAll('.cards .pc')[i];
+  if(RM){ setFace(el,HANDS[p][i]); if(!quiet) play('flip'); return; }
+  await el.animate([{transform:'scaleX(1)'},{transform:'scaleX(0) translateY(-3px)'}],{duration:T(TUNE.ms.flip/2),easing:TUNE.ease.in}).finished.catch(()=>{});
+  setFace(el,HANDS[p][i]); if(!quiet) play('flip');
+  await el.animate([{transform:'scaleX(0) translateY(-6px)'},{transform:'scaleX(1.08) translateY(-4px)',offset:.6},{transform:'none'}],{duration:T(TUNE.ms.flip),easing:'ease-out'}).finished.catch(()=>{});
+}
+async function dealCards(run){
+  ST.dealt=true; paintAll(); const from=mid($('#potv')); play('deal');
+  const all=[]; ORDER.forEach((p,li)=>lane(p).querySelectorAll('.cards .pc').forEach((c,i)=>all.push([c,li,i])));
+  if(!RM) all.forEach(([c,li,i])=>{ const r=mid(c); c.animate([{transform:`translate(${from[0]-r[0]}px,${from[1]-r[1]}px) scale(.5)`,opacity:0},{opacity:1,offset:.2},{transform:'none',opacity:1}],{duration:T(TUNE.ms.card+120),delay:T(i*28+li*9),easing:TUNE.ease.snap,fill:'backwards'}); });
+  await sleep(T(9*28+4*9+TUNE.ms.card+200));
+}
+let youWait=null;
+function youTap(byClock){ if(!youWait) return; const r=youWait; youWait=null; stopClock(); press($('#flipbtn')); r(byClock?'clock':'tap'); }
+function press(el){ el.classList.add('pressed'); setTimeout(()=>el.classList.remove('pressed'),T(140)); }
+$('#flipbtn').onclick=()=>youTap();
+async function step(e,run,o={}){
+  if(e.t==='open'){
+    play('opening');
+    await Promise.all(ORDER.map((p,li)=>(async()=>{ for(let i=0;i<5;i++){ await sleep(T(li*40+i*TUNE.play.openGap)); flipCard(p,i,true); } })()));
+    await sleep(T(TUNE.ms.flip*1.6)); if(!live(run)) return;
+    ORDER.forEach(p=>ST.n[p]=5); ORDER.forEach(p=>paintLane(p,{keepFaces:true}));
+    ORDER.forEach(p=>bumpEl(lane(p).querySelector('.hn'),1.08)); log('Everyone flipped five','ev'); await sleep(T(500));
+  }
+  else if(e.t==='lead'){
+    const B=bestOf(HANDS[e.who].slice(0,ST.n[e.who])), prev=ST.leader; ST.leader=e.who; if(!e.first) ST.turn=null; stopClock();
+    ORDER.forEach(p=>paintLane(p,{keepFaces:true})); paintDock();
+    say(e.who,'lead',(e.who==='you'?'You lead':`${NAMES[e.who]} leads`)+' · '+B.name.split(',')[0],1800);
+    bumpEl(lane(e.who),1.03,260); const L=rect(lane(e.who));
+    if(e.first){ play('lead'); }
+    else { play(e.who==='you'?'youLead':'lead'); confetti(e.who==='you'?26:14,L.left+L.width-40,L.top+10,{up:true,v:110,fall:240,spread:1.8}); if(e.who==='you') buzz('lead'); fiestaTo(.5,160); setTimeout(()=>{ if(live(run)&&root.dataset.phase==='hand') fiestaTo(TUNE.fiesta.settle,900); },T(700)); }
+    log(`<b>${NAMES[e.who]}</b> ${e.first?'leads':'takes the lead'} · ${B.name}${prev&&!e.first?' (over '+NAMES[prev]+')':''}`);
+    await sleep(T(e.first?700:1100)+(e.first?0:T(TUNE.play.between)));
+  }
+  else if(e.t==='turn'){
+    ST.turn=e.who; ORDER.forEach(p=>paintLane(p,{keepFaces:true})); paintDock();
+    const r=lane(e.who).querySelector('.ring'); if(!RM) r.animate([{opacity:0,transform:'scale(1.3)'},{opacity:1,transform:'scale(1)'}],{duration:T(TUNE.ms.pop),easing:TUNE.ease.spring});
+    bumpEl(laneAv(e.who),1.12);
+    if(e.who==='you'){ play('yourTurn'); buzz('yourTurn'); } else { startClock(TUNE.clock.flip); }
+    await sleep(T(160));
+  }
+  else if(e.t==='flip'){
+    const p=e.who, i=ST.n[p];
+    if(p==='you'){
+      root.dataset.turn='you'; paintLane('you',{keepFaces:true}); paintDock();
+      if(o.interactive){ startClock(TUNE.clock.flip,o.left??TUNE.clock.flip); const auto=$('#auto').getAttribute('aria-checked')==='true'?setTimeout(()=>youTap(),TUNE.play.autoAct):0; await new Promise(r=>youWait=r); clearTimeout(auto); }
+      else { startClock(TUNE.clock.flip); await sleep(T(700)); stopClock(); press($('#flipbtn')); }
+      if(!live(run)) return;
+    } else { if(!clock.on) startClock(TUNE.clock.flip); await sleep(T(TUNE.play.think)); if(!live(run)) return; }
+    lane(p).querySelectorAll('.cards .pc')[i].classList.remove('next');
+    await flipCard(p,i); if(!live(run)) return; ST.n[p]++;
+    const before=bestOf(HANDS[p].slice(0,i)), B=bestOf(HANDS[p].slice(0,ST.n[p]));
+    paintLane(p,{keepFaces:true}); paintDock();
+    if(before&&B.score[0]>before.score[0]){ bumpEl(lane(p).querySelector('.hn'),1.1); if(!EV.some((x,k)=>false)) say(p,'flip',B.name,900); }
+    log(`<b>${NAMES[p]}</b> flips ${cardTxt(HANDS[p][i])} · ${B.name}`);
+    if(p!=='you') startClock(TUNE.clock.flip);
+    await sleep(T(160));
+  }
+  else if(e.t==='out'){
+    stopClock(); ST.out[e.who]=true; ST.turn=null; play('out'); say(e.who,'out',`${NAMES[e.who]} is out`,1200);
+    ORDER.forEach(p=>paintLane(p,{keepFaces:true})); paintDock(); log(`<b>${NAMES[e.who]}</b> is out of cards`,'ev'); await sleep(T(900));
+  }
+  else if(e.t==='win'){ await winFiesta(e.who,run); }
+}
+async function runEvents(a,b,run,o={}){ for(let k=a;k<b&&k<EV.length;k++){ if(!live(run)) return; await step(EV[k],run,{interactive:o.interactive&&EV[k].who==='you',left:o.left}); o.left=undefined; } }
+
+async function winFiesta(who,run){
+  stopClock(); ST.turn=null; ORDER.forEach(p=>paintLane(p,{keepFaces:true})); bars(null); root.dataset.turn='none';
+  const B=bestOf(HANDS[who].slice(0,ST.n[who]));
+  const pot=mid($('#potv')), dest=mid(laneAv(who)); play('gather');
+  for(let i=0;i<7;i++) setTimeout(()=>fly(chip(),[pot[0]+(i%3-1)*6,pot[1]],dest,TUNE.ms.winChip,TUNE.ease.snap,{s1:.8,o1:.3}),T(i*40));
+  countTo($('#potv'),ST.pot,0,TUNE.ms.winChip+280); await sleep(T(TUNE.ms.winChip+80)); if(!live(run)) return;
+  root.dataset.phase='won';
+  $('#wn').innerHTML=`<span class="av"><svg viewBox="0 0 64 64"><use href="#av-${AVS[who]}"/></svg></span>${who==='you'?'You win':NAMES[who]+' wins'}`;
+  $('#wh').textContent=B.name+' · '+ORDER.length+' in at $'+STAKE;
+  countTo($('#wamt'),0,ST.pot,TUNE.ms.count); play('winFiesta'); play('count',.3); if(who==='you') buzz('youWin');
+  fiestaTo(TUNE.fiesta.burst,220); shakeFlags(); confettiTop(TUNE.fiesta.confetti); const W=rect($('#winner'));
+  confetti(TUNE.fiesta.winConfetti/2,W.left+W.width/2,W.top+W.height*.45,{up:true,v:220,fall:460,spread:2.6});
+  if(!RM) $('#winner').animate([{opacity:0,transform:'scale(.7)'},{opacity:1,transform:'scale(1.06)',offset:.6},{opacity:1,transform:'scale(1)'}],{duration:T(420),easing:'ease-out'});
+  log(`<b>${NAMES[who]}</b> ${who==='you'?'win':'wins'} <b>$${ST.pot}</b> · ${B.name}`,'a'); ST.pot=0;
+  setTimeout(()=>{ if(live(run)) confetti(30,W.left+W.width*.2,W.top+W.height*.3,{up:true,v:160,spread:1.4}); },T(700));
+  setTimeout(()=>{ if(live(run)) confetti(30,W.left+W.width*.8,W.top+W.height*.3,{up:true,v:160,spread:1.4}); },T(1100));
+  await sleep(T(TUNE.fiesta.hold)); if(!live(run)) return; fiestaTo(.35,1400);
+}
+
+/* ---- the offer ---- */
+let offerState={};
+function paintDeciders(){ $('#deciders').innerHTML=SEATED.map(p=>`<div class="dc" data-p="${p}" data-s="${offerState[p]||'wait'}"><span class="aw"><span class="av"><svg viewBox="0 0 64 64"><use href="#av-${AVS[p]}"/></svg></span><span class="mk"></span></span>${p==='you'?'You':NAMES[p]}</div>`).join(''); }
+function decide(p,s){
+  offerState[p]=s; const d=$(`.dc[data-p="${p}"]`); d.dataset.s=s; bumpEl(d.querySelector('.av'),1.15,240);
+  if(s==='in'){ play('optIn'); const from=mid(d.querySelector('.av')), to=mid($('#opot')); for(let j=0;j<3;j++) setTimeout(()=>fly(chip(),from,to,TUNE.ms.chip+80,TUNE.ease.snap,{s1:.7,o1:.3}),T(j*40));
+    const was=ST.pot; ST.pot+=STAKE; setTimeout(()=>{ countTo($('#opot'),was,ST.pot,240); bumpEl($('#opot'),1.12); },T(TUNE.ms.chip)); log(`<b>${NAMES[p]}</b> is in · $${STAKE}`); }
+  else { play('pass'); log(`<b>${NAMES[p]}</b> passes`,'ev'); }
+}
+function paintOfferButtons(){ const y=offerState.you; $('#in').setAttribute('aria-pressed',y==='in'); $('#pass').setAttribute('aria-pressed',y==='out'); $('#in-t').textContent=y==='in'?"You're in":"I'm in"; }
+let offerResolve=null;
+$('#in').onclick=()=>{ if(root.dataset.phase!=='offer'||offerState.you) return; press($('#in')); decide('you','in'); paintOfferButtons(); offerResolve?.(); };
+$('#pass').onclick=()=>{ if(root.dataset.phase!=='offer'||offerState.you) return; press($('#pass')); decide('you','out'); paintOfferButtons(); offerResolve?.(); };
+async function offer(run,o={}){
+  fresh(); offerState={}; setPhase('offer'); paintAll(); paintDeciders(); paintOfferButtons(); $('#opot').textContent='$0'; bars('offer');
+  play('fiesta'); buzz('yourTurn'); dropFlags(); fiestaTo(TUNE.fiesta.burst,240); confettiTop(TUNE.fiesta.confetti);
+  if(!RM){ $('#dest').animate([{transform:'scale(.3) rotate(-8deg)',opacity:0},{transform:'scale(1.12) rotate(2deg)',opacity:1,offset:.55},{transform:'scale(.97) rotate(-1deg)',offset:.8},{transform:'none',opacity:1}],{duration:T(620),easing:'ease-out'});
+    $$('.offer > :not(.title-card)').forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:T(300),delay:T(260+i*70),easing:TUNE.ease.snap,fill:'backwards'})); }
+  log('<b>¡Destino!</b> $20 · winner takes all','ev');
+  setTimeout(()=>{ if(live(run)&&root.dataset.phase==='offer') fiestaTo(.55,1400); },T(TUNE.fiesta.hold));
+  const done=new Promise(r=>offerResolve=r);
+  clock={on:true,offer:true,total:TUNE.clock.offer,end:performance.now()+TUNE.clock.offer*1000,sec:null,onEnd:()=>{ if(!offerState.you){ decide('you','out'); paintOfferButtons(); } offerResolve?.(); }};
+  Object.entries(OFFER).forEach(([p,[t,s]])=>setTimeout(()=>{ if(live(run)&&root.dataset.phase==='offer') decide(p,s); },T(t*1000)));
+  let auto; if(o.autoIn!=null) auto=setTimeout(()=>{ if(live(run)) $('#in').click(); },T(o.autoIn)); else if($('#auto').getAttribute('aria-checked')==='true') auto=setTimeout(()=>{ if(live(run)) $('#in').click(); },TUNE.play.autoAct);
+  await done; clearTimeout(auto); if(!live(run)) return false;
+  // wait for the rest to decide
+  const last=Math.max(...Object.values(OFFER).map(x=>x[0]))*1000; while(live(run)&&Object.keys(offerState).length<SEATED.length) await sleep(120);
+  clock.on=false; if(!live(run)) return false;
+  await sleep(T(600)); return offerState.you==='in';
+}
+async function closeOffer(run){
+  $('#osecs').textContent='Five in';
+  if(!RM){ await $('.offer').animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.9) translateY(-20px)'}],{duration:T(260),easing:TUNE.ease.in}).finished.catch(()=>{}); }
+  if(!live(run)) return; setPhase('hand'); fiestaTo(TUNE.fiesta.settle,900); ST.pot=STAKE*ORDER.length; $('#potv').textContent=money(ST.pot); bumpEl($('#potv'),1.15); paintAll();
+  await dealCards(run);
+}
+
+/* ===================== Play, Moments ===================== */
+function stopAll(){ RUN++; youWait=null; offerResolve=null; stopClock(); clock={on:false}; fx.innerHTML=''; root.dataset.turn='none'; openState('table'); $$('.offer,#winner').forEach(e=>e.getAnimations().forEach(a=>a.cancel())); }
+async function playAll(){
+  stopAll(); const run=RUN; const inn=await offer(run); if(!live(run)) return;
+  if(!inn){ setFiesta(.2); $('#osecs').textContent='You passed'; return; }
+  await closeOffer(run); if(!live(run)) return;
+  await runEvents(0,EV.length,run,{interactive:true});
+}
+$('#play').onclick=()=>{ $$('[data-m]').forEach(x=>x.classList.remove('on')); playAll(); };
+$('#stop').onclick=()=>stopAll();
+const turnYou=idx(e=>e.t==='turn'&&e.who==='you'), lastYou=idx(e=>e.t==='lead'&&e.who==='you')-1, winK=EV.length-1;
+const flipBeforeLead=who=>idx(e=>e.t==='lead'&&e.who===who)-1;
+const M={
+  setup:async()=>{ fresh(); setPhase('pre'); setFiesta(0); paintAll(); bars(null); await sleep(200); openState('lineup'); },
+  offer:async r=>{ const inn=await offer(r); if(inn&&live(r)){ await closeOffer(r); } },
+  imin:async r=>{ const inn=await offer(r,{autoIn:1400}); if(inn&&live(r)) await closeOffer(r); },
+  close:async r=>{ fresh(); offerState={}; SEATED.forEach(p=>offerState[p]=OFFER[p]?.[1]||'in'); setPhase('offer'); setFiesta(.55); paintDeciders(); paintOfferButtons(); ST.pot=100; $('#opot').textContent='$100'; bars('offer'); $('#obar').style.transform='scaleX(.4)'; await sleep(T(700)); if(live(r)) await closeOffer(r); },
+  deal:async r=>{ fresh(); setPhase('hand'); setFiesta(TUNE.fiesta.settle); ST.pot=100; paintAll(); await sleep(T(300)); await dealCards(r); paintDock(); },
+  opening:async r=>{ snap(0); paintDock(); await sleep(T(400)); await runEvents(0,2,r); },
+  chase:async r=>{ const k=idx(e=>e.t==='turn'&&e.who==='sam'); snap(k); await sleep(T(300)); await runEvents(k,k+2,r); },
+  samleads:async r=>{ const k=flipBeforeLead('sam'); snap(k); startClock(TUNE.clock.flip,6); await sleep(T(300)); await runEvents(k,k+3,r); },
+  devout:async r=>{ const k=idx(e=>e.t==='out'&&e.who==='dev')-1; snap(k); startClock(TUNE.clock.flip,6); await sleep(T(300)); await runEvents(k,k+3,r); },
+  marcusleads:async r=>{ const k=flipBeforeLead('marcus'); snap(k); startClock(TUNE.clock.flip,6); await sleep(T(300)); await runEvents(k,k+3,r); },
+  yourflip:async r=>{ snap(turnYou); await sleep(T(300)); await runEvents(turnYou,lastYou+2,r,{interactive:true}); },
+  hurry:async r=>{ snap(turnYou+1); ST.turn='you'; paintAll(); await runEvents(turnYou+1,lastYou+2,r,{interactive:true,left:3.6}); },
+  youlead:async r=>{ snap(lastYou); ST.turn='you'; paintAll(); await sleep(T(300)); await runEvents(lastYou,lastYou+2,r); },
+  win:async r=>{ const k=idx(e=>e.t==='out'&&e.who==='marcus')-2; snap(k); ST.turn='marcus'; paintAll(); startClock(TUNE.clock.flip,6); await sleep(T(300)); await runEvents(k,EV.length,r); },
+  chat:async()=>{ openState('chat'); }
+};
+$$('[data-m]').forEach(b=>b.onclick=()=>{ $$('[data-m]').forEach(x=>x.classList.toggle('on',x===b)); stopAll(); const r=RUN; M[b.dataset.m](r).catch(()=>{}); });
+
+/* ===================== sheets ===================== */
+function openState(s){ root.dataset.state=s; $$('[data-open]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.open===s)); }
+$$('[data-open]').forEach(b=>b.onclick=()=>{ play('ui'); openState(root.dataset.state===b.dataset.open?'table':b.dataset.open); });
+$$('[data-close]').forEach(b=>b.onclick=()=>openState('table'));
+$('#scrim').onclick=()=>openState('table');
+$$('#stakes button').forEach(b=>b.onclick=()=>{ play('ui'); $$('#stakes button').forEach(x=>x.setAttribute('aria-pressed',x===b)); $('#setup-go').textContent='Set ¡Destino! '+b.textContent+' for next hand'; });
+$('#setup-go').onclick=()=>{ play('ui'); openState('table'); $('#sub').textContent='NLHE · $1/$2 · hand 91 · ¡Destino! next'; };
+$('#sayform').onsubmit=e=>{ e.preventDefault(); const t=$('#sayin').value.trim(); if(!t) return; $('#sayin').value=''; addMsg('you',t); };
+function addMsg(p,t){ const li=document.createElement('li'); if(p==='you') li.className='mine'; li.innerHTML='<span class="av"><svg viewBox="0 0 64 64"><use href="#av-'+AVS[p]+'"/></svg></span><div><b>'+(p==='you'?'You':NAMES[p])+'</b></div>'; li.querySelector('div').append(t); $('#msgs').append(li); }
+[['marcus','last hand. are we gonna flip for $20?'],['dev','$50'],['nate','20. I have a babysitter to pay'],['sam','destino destino'],['you','setting it up, $20, next hand']].forEach(([p,t])=>addMsg(p,t));
+$$('.desk .sw').forEach(s=>s.addEventListener('click',()=>{ s.setAttribute('aria-checked',s.getAttribute('aria-checked')!=='true'); }));
+
+/* ===================== the designer's panel: sound board, speed, volume ===================== */
+const ul=$('#sounds');
+Object.entries(SOUNDS).forEach(([k,s])=>{
+  const li=document.createElement('li');
+  li.innerHTML=`<button aria-label="Play ${s.label}"><svg viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z"/></svg></button><span>${s.label}<small>${s.note}</small></span>`;
+  li.querySelector('button').onclick=e=>{ const b=e.currentTarget; audio(); play(k); b.classList.add('on'); setTimeout(()=>b.classList.remove('on'),300); };
+  ul.append(li);
+});
+$('#snd').addEventListener('click',()=>{ soundOn=$('#snd').getAttribute('aria-checked')==='true'; });
+$('#vol').oninput=e=>{ TUNE.master=+e.target.value; $('#volv').textContent=Math.round(TUNE.master*100); if(master) master.gain.value=TUNE.master; };
+$('#speed').oninput=e=>{ TUNE.speed=+e.target.value; root.style.setProperty('--k',1/TUNE.speed); $('#speedv').textContent='×'+TUNE.speed; };
+
+/* layout: phone or desktop (drawn to scale beside the panel) */
+function fitDesk(){ const kv=Math.min(1,(innerWidth-48-24-400)/1440); root.style.setProperty('--kv',Math.max(.3,kv)); }
+function setLayout(l){ root.dataset.layout=l; $('#lay-phone').setAttribute('aria-pressed',l==='phone'); $('#lay-desktop').setAttribute('aria-pressed',l==='desktop'); fitDesk(); $$('.say').forEach(e=>e.remove()); if(root.dataset.destino==='on') buildFlags(); }
+$('#lay-phone').onclick=()=>setLayout('phone'); $('#lay-desktop').onclick=()=>setLayout('desktop');
+addEventListener('resize',()=>{ if(root.dataset.layout==='desktop') fitDesk(); });
+const Q=new URLSearchParams(location.search);
+if(location.hash==='#desktop'||Q.get('layout')==='desktop') setLayout('desktop');
+
+/* opens mid-sweat on your flip: Marcus leads with queens full, you've flipped three nines (no sound until a tap) */
+buildLanes();
+snap(turnYou+2); ST.turn='you'; paintAll(); startClock(TUNE.clock.flip,6.4);
+(async()=>{ const r=RUN; await runEvents(turnYou+2,lastYou+2,r,{interactive:true}); })();
+const st=Q.get('m'); if(st&&M[st]) setTimeout(()=>{ $(`[data-m="${st}"]`)?.click(); },300);
+
+</script>
+</body>
+</html>
