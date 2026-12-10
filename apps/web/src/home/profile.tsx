@@ -182,6 +182,14 @@ function MyNumbers({ mine }: { mine: GroupMember | undefined }) {
         <dt>Aggression</dt>
         <dd className="num">{n.aggression}</dd>
       </div>
+      <div>
+        <dt>Tank time</dt>
+        <dd className="num">{n.tank.total}</dd>
+      </div>
+      <div>
+        <dt>Per decision</dt>
+        <dd className="num">{n.tank.average}</dd>
+      </div>
     </dl>
   );
 }

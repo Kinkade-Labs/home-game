@@ -1,6 +1,8 @@
 /**
  * The table: one game, from the host opening it to the host ending it. Seats, buy-ins and rebuys,
- * the button, dealer's choice, bomb pots, side games, the turn timer and the pause between hands.
+ * the button, the lineup (the main game, dealer's choice, lined-up games and bomb pots, repeating
+ * bomb pots; lineup.ts), "sit this one out", straddles, each game type's stakes, side games, the
+ * turn timer and the pause between hands.
  * Pure like the dealer: `apply` takes the table's state and a command and returns the new state
  * with what happened. The table's Durable Object only stores it, runs the clock and talks to
  * browsers; every rule lives here.
@@ -13,6 +15,7 @@ import type { Card } from "./cards";
 import {
   BETWEEN_HANDS_MS,
   DEFAULT_SETTINGS,
+  LINEUP_MAX,
   PICK_SECONDS,
   REACTIONS,
   type Reaction,
@@ -20,6 +23,10 @@ import {
   RUN_TWICE_SECONDS,
   type RunItTwice,
   SIT_OUT_AWAY_AFTER_HAND,
+  SIT_OUT_SECONDS,
+  STRADDLE_LIMITS,
+  STRADDLE_SECONDS,
+  type StraddleLimit,
 } from "./defaults";
 import type { HandEvent, Whisper } from "./events";
 import {
@@ -32,32 +39,61 @@ import {
   showCards,
   startHand,
 } from "./hand";
+import {
+  type BombPot,
+  describePlay,
+  type GameChoice,
+  insertEntry,
+  type LineupEntry,
+  type LineupLength,
+  type LineupPlay,
+  type LineupSource,
+  type LineupStart,
+  type LineupView,
+  lengthOf,
+  lineupEntries,
+  moveEntry,
+  type NextHand,
+  type RepeatingBombPot,
+} from "./lineup";
 import { BOMB_POT } from "./rules/modifiers";
 import { GAME_TYPES } from "./rules/registry";
 import { type GameType, planFor, type Stakes } from "./rules/types";
 import type { Random } from "./shuffle";
 import { SIDE_GAMES } from "./side-games/games";
 import type { AnySideGame, HandSummary, Transfer } from "./side-games/types";
+import { type GameStakes, gameStakes, type StakesOverride, stakesProblem } from "./stakes";
 import { type BadgeTally, emptyBadges, type GameBadge, tallyBadges } from "./stats";
 import { type HandView, handView } from "./view";
 
-export type GameChoice =
-  | { mode: "fixed"; gameType: string }
-  /** Each player, when the button reaches them, picks the game for the next orbit. */
-  | { mode: "dealers-choice"; gameTypes: string[] };
+export type { GameChoice } from "./lineup";
 
 export interface TableSettings {
+  /**
+   * The blinds (and the table's ante, for ante games). Every game type's stakes are worked out
+   * from them (stakes.ts); `stakesByGame` holds the host's overrides.
+   */
   stakes: Stakes;
+  /** The host's overrides of a game type's worked-out stakes, by game type id. Usually empty. */
+  stakesByGame: Record<string, StakesOverride>;
   seats: number;
   /** Each buy-in and rebuy, in cents. Rebuys also need the host's approval. */
   buyIn: { min: number; max: number };
+  /** The main game: what's played when the lineup is empty. */
   game: GameChoice;
   /**
-   * Every N hands (null: only when the host calls one), the ante, two boards or one, and the game
-   * a bomb pot plays as (null: whatever the table is playing; "plo" for double-board PLO bomb pots
-   * in a Hold'em game).
+   * The bomb pot the host calls (`call-bomb-pot` lines it up for the next hand), and the one a
+   * new bomb pot starts from: its game (null: whatever the main game is playing), boards, ante.
    */
-  bombPots: { every: number | null; ante: number; doubleBoard: boolean; gameType?: string | null };
+  bombPot: BombPot;
+  /** Bomb pots that come back every N hands, joining the lineup when due. Empty: none. */
+  repeatingBombPots: RepeatingBombPot[];
+  /**
+   * The most straddles in one hand (Hold'em and PLO): 0 off, 1 single, 2 double, 3 triple.
+   * The player left of the big blind may straddle twice the big blind, then the next may
+   * re-straddle twice that, up to this.
+   */
+  straddles: StraddleLimit;
   sideGames: { id: string; config: unknown }[];
   turnSeconds: number;
   /**
@@ -67,17 +103,50 @@ export interface TableSettings {
   runItTwice: RunItTwice;
 }
 
-export function defaultSettings(overrides: Partial<TableSettings> = {}): TableSettings {
+/**
+ * Settings as games opened before the lineup stored them: one `bombPots` (every N hands or
+ * null, its ante, two boards or one, the game it plays as). `normalizeSettings` turns them into
+ * today's (`bombPot` and `repeatingBombPots`).
+ */
+export interface LegacyBombPots {
+  every: number | null;
+  ante: number;
+  doubleBoard: boolean;
+  gameType?: string | null;
+}
+
+/** Settings as given: today's, any part missing, or a stored game's older shape. */
+export type SettingsInput = Partial<TableSettings> & { bombPots?: LegacyBombPots };
+
+export function defaultSettings(overrides: SettingsInput = {}): TableSettings {
+  return normalizeSettings(overrides);
+}
+
+/**
+ * Settings with every field filled: a missing one takes its default, and an older game's
+ * `bombPots` becomes the bomb pot the host calls plus (when it had `every`) one repeating bomb
+ * pot. Safe to run on settings that are already current.
+ */
+export function normalizeSettings(input: SettingsInput): TableSettings {
+  const { bombPots: legacy, ...given } = input;
+  const legacyBomb: BombPot | null = legacy
+    ? { gameType: legacy.gameType ?? null, boards: legacy.doubleBoard ? 2 : 1, ante: legacy.ante }
+    : null;
   return {
-    stakes: { ...DEFAULT_SETTINGS.stakes },
-    seats: DEFAULT_SETTINGS.seats,
-    buyIn: { ...DEFAULT_SETTINGS.buyIn },
-    game: { mode: "fixed", gameType: "nlhe" },
-    bombPots: { ...DEFAULT_SETTINGS.bombPots },
-    sideGames: [],
-    turnSeconds: DEFAULT_SETTINGS.turnSeconds,
-    runItTwice: DEFAULT_SETTINGS.runItTwice,
-    ...overrides,
+    stakes: { ...DEFAULT_SETTINGS.stakes, ...given.stakes },
+    stakesByGame: structuredClone(given.stakesByGame ?? {}),
+    seats: given.seats ?? DEFAULT_SETTINGS.seats,
+    buyIn: { ...DEFAULT_SETTINGS.buyIn, ...given.buyIn },
+    game: structuredClone(given.game ?? { mode: "fixed", gameType: "nlhe" }),
+    bombPot: structuredClone(given.bombPot ?? legacyBomb ?? DEFAULT_SETTINGS.bombPot),
+    repeatingBombPots: structuredClone(
+      given.repeatingBombPots ??
+        (legacy && legacyBomb && legacy.every ? [{ ...legacyBomb, every: legacy.every }] : []),
+    ),
+    straddles: given.straddles ?? DEFAULT_SETTINGS.straddles,
+    sideGames: structuredClone(given.sideGames ?? []),
+    turnSeconds: given.turnSeconds ?? DEFAULT_SETTINGS.turnSeconds,
+    runItTwice: given.runItTwice ?? DEFAULT_SETTINGS.runItTwice,
   };
 }
 
@@ -119,9 +188,19 @@ export interface TableState {
   /** When the player to act (or the dealer's-choice picker) runs out of time. */
   deadline: number | null;
   sideGames: Record<string, unknown>;
-  handsSinceBomb: number;
-  bombCalled: boolean;
-  choice: { game: string; handsLeft: number; picker: string | null };
+  /** What's lined up for the coming hands, in order (lineup.ts). */
+  lineup: LineupEntry[];
+  /** The number in the next lineup entry's id ("e1", "e2", …). */
+  nextEntry: number;
+  /** For each repeating bomb pot (by index): hands dealt since it last played. */
+  handsSinceBombs: number[];
+  /**
+   * The game the main game is playing (dealer's choice: the last pick), who's picking, and the
+   * seat that picked last (the pick passes to the next seat from there).
+   */
+  choice: { game: string; picker: string | null; lastPickSeat?: number | null };
+  /** Before a hand that isn't the main game: who's asked to sit it out, and their answers. */
+  sitOut: SitOutAsk | null;
   rebuyRequests: { player: string; amount: number }[];
   /** Every player's buy-ins and cash-outs this game: the settle-up starts from it. */
   ledger: Record<string, Ledger>;
@@ -130,6 +209,21 @@ export interface TableState {
    * before badges: the table's Durable Object tallies its log once to fill it in.
    */
   badges?: BadgeTally;
+}
+
+/**
+ * "Sit this one out?": before a hand that isn't the main game, everyone who'd be dealt in is
+ * asked. Unanswered is in. It deals at `deadline`, or as soon as everyone has answered.
+ */
+export interface SitOutAsk {
+  /** The hand it's for. */
+  hand: number;
+  /** What that hand plays (always from the lineup: `next.entryId` is set). */
+  next: NextHand;
+  asked: string[];
+  /** true: sitting this one out; false: in. */
+  answers: Record<string, boolean>;
+  deadline: number;
 }
 
 export type TableEvent =
@@ -152,8 +246,28 @@ export type TableEvent =
   | { type: "pick-due"; player: string; gameTypes: string[] }
   | { type: "game-pick"; player: string; game: string; auto: boolean }
   | { type: "settings"; by: string; settings: TableSettings }
+  /** Only in logs from before the lineup: the host called a bomb pot. Now a `lineup-add`. */
   | { type: "bomb-pot-called"; by: string }
-  | { type: "timeout"; player: string; action: "check" | "fold" | "stand pat" }
+  /**
+   * Something joined the lineup: the host's (`by`), or a repeating bomb pot that fell due (`by`
+   * null). Dealer's-choice picks are logged as `game-pick`.
+   */
+  | { type: "lineup-add"; by: string | null; entry: LineupEntry; text: string }
+  | { type: "lineup-move"; by: string; id: string; to: number }
+  | { type: "lineup-remove"; by: string; id: string }
+  /** Nobody (or one player) was left in for a lineup hand: that hand of the entry is skipped. */
+  | { type: "lineup-skip"; id: string; hand: number }
+  /** The main game changed: the host (`by`), or a "from now on" lineup entry reached (null). */
+  | { type: "main-game"; by: string | null; game: GameChoice }
+  /** "Sit this one out?" asked of everyone who'd be dealt in to a hand that isn't the main game. */
+  | { type: "sit-out-ask"; hand: number; players: string[]; next: NextHand; text: string }
+  /** A player's answer: sitting the coming hand out (`out`), or in after all. */
+  | { type: "sit-this-out"; player: string; hand: number; out: boolean }
+  | {
+      type: "timeout";
+      player: string;
+      action: "check" | "fold" | "stand pat" | "no straddle";
+    }
   | { type: "ending"; by: string }
   | { type: "game-end"; stacks: Record<string, number>; ledger: Record<string, Ledger> };
 
@@ -174,7 +288,17 @@ export type Command =
   | { type: "pick-game"; player: string; game: string }
   | { type: "react"; from: string; to: string; kind: Reaction }
   | { type: "settings"; by: string; settings: TableSettings }
+  /** The host lines up their bomb pot (`settings.bombPot`) for the next hand. */
   | { type: "call-bomb-pot"; by: string }
+  /** The host adds to the lineup. */
+  | { type: "lineup-add"; by: string; play: LineupPlay; start: LineupStart }
+  /** The host moves an entry to index `to`. */
+  | { type: "lineup-move"; by: string; id: string; to: number }
+  | { type: "lineup-remove"; by: string; id: string }
+  /** The host changes the main game. */
+  | { type: "main-game"; by: string; game: GameChoice }
+  /** Before a hand that isn't the main game: sit it out, or (out false) play after all. */
+  | { type: "sit-this-out"; player: string; out: boolean }
   | { type: "connected"; player: string; connected: boolean }
   | { type: "end"; by: string };
 
@@ -202,6 +326,7 @@ export function openTable(
   settings: TableSettings,
   ctx: Pick<TableContext, "gameTypes" | "sideGames"> = {},
 ): TableResult {
+  settings = normalizeSettings(settings);
   checkSettings(settings, ctx);
   const sideGames = sideGamesOf(ctx);
   const state: TableState = {
@@ -220,13 +345,11 @@ export function openTable(
     sideGames: Object.fromEntries(
       settings.sideGames.map((s) => [s.id, sideGames[s.id]?.initial(s.config)]),
     ),
-    handsSinceBomb: 0,
-    bombCalled: false,
-    choice: {
-      game: settings.game.mode === "fixed" ? settings.game.gameType : "",
-      handsLeft: 0,
-      picker: null,
-    },
+    lineup: [],
+    nextEntry: 1,
+    handsSinceBombs: settings.repeatingBombPots.map(() => 0),
+    choice: { game: settings.game.mode === "fixed" ? settings.game.gameType : "", picker: null },
+    sitOut: null,
     rebuyRequests: [],
     ledger: {},
     badges: emptyBadges(),
@@ -240,7 +363,7 @@ export function openTable(
 
 /** Applies one command. Throws TableError when it isn't allowed. */
 export function apply(previous: TableState, command: Command, ctx: TableContext): TableResult {
-  const state = structuredClone(previous);
+  const state = upgradeTable(structuredClone(previous));
   const r: TableResult = { state, events: [], whispers: [] };
   if (state.status === "ended") throw new TableError("This game is over.");
 
@@ -371,8 +494,48 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
     }
     case "call-bomb-pot": {
       requireHost(state, command.by);
-      state.bombCalled = true;
-      r.events.push({ type: "bomb-pot-called", by: command.by });
+      const play: LineupPlay = { kind: "bomb-pot", bomb: { ...state.settings.bombPot } };
+      addToLineup(state, r, ctx, command.by, play, { kind: "next" });
+      break;
+    }
+    case "lineup-add": {
+      requireHost(state, command.by);
+      addToLineup(state, r, ctx, command.by, command.play, command.start);
+      break;
+    }
+    case "lineup-move": {
+      requireHost(state, command.by);
+      if (!state.lineup.some((e) => e.id === command.id)) throw new TableError("No such entry.");
+      if (!Number.isInteger(command.to)) throw new TableError("Move it to a place in the lineup.");
+      state.lineup = moveEntry(state.lineup, command.id, command.to);
+      const to = state.lineup.findIndex((e) => e.id === command.id);
+      r.events.push({ type: "lineup-move", by: command.by, id: command.id, to });
+      lineupChanged(state, ctx);
+      break;
+    }
+    case "lineup-remove": {
+      requireHost(state, command.by);
+      if (!state.lineup.some((e) => e.id === command.id)) throw new TableError("No such entry.");
+      state.lineup = state.lineup.filter((e) => e.id !== command.id);
+      r.events.push({ type: "lineup-remove", by: command.by, id: command.id });
+      lineupChanged(state, ctx);
+      break;
+    }
+    case "main-game": {
+      requireHost(state, command.by);
+      checkSettings({ ...state.settings, game: command.game }, ctx);
+      setMainGame(state, r, ctx, command.by, cleanChoice(command.game));
+      break;
+    }
+    case "sit-this-out": {
+      const ask = state.sitOut;
+      if (!ask) throw new TableError("Nobody's being asked to sit out.");
+      if (!ask.asked.includes(command.player)) throw new TableError("You aren't in this hand.");
+      const out = command.out === true;
+      ask.answers[command.player] = out;
+      r.events.push({ type: "sit-this-out", player: command.player, hand: ask.hand, out });
+      // Everyone's answered: no need to wait out the clock.
+      if (ask.asked.every((p) => p in ask.answers)) deal(state, r, ctx);
       break;
     }
     case "connected": {
@@ -382,6 +545,10 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
       seat.away = !command.connected;
       if (command.connected && seat.sittingOut && !seat.leaving) {
         // Coming back doesn't sit you in by itself; the player taps "I'm back".
+      }
+      // Gone while offered a straddle: that's a no, now.
+      if (seat.away && state.hand?.phase === "straddle" && state.hand.toAct === command.player) {
+        autoAct(state, r, ctx, "fold");
       }
       break;
     }
@@ -410,7 +577,7 @@ function tallied(r: TableResult): TableResult {
  * scheduled deal deals.
  */
 export function wake(previous: TableState, ctx: TableContext): TableResult {
-  const state = structuredClone(previous);
+  const state = upgradeTable(structuredClone(previous));
   const r: TableResult = { state, events: [], whispers: [] };
   if (state.status === "ended") return r;
   if (state.deadline !== null && ctx.now >= state.deadline) {
@@ -425,9 +592,13 @@ export function wake(previous: TableState, ctx: TableContext): TableResult {
       const gameType = gameTypeOf(state, ctx);
       const opts = options(state.hand, gameType);
       const want = opts?.kind === "bet" && opts.canCheck ? "check" : "fold";
-      const action = opts?.kind === "draw" ? "stand pat" : want;
+      const action =
+        opts?.kind === "draw" ? "stand pat" : opts?.kind === "straddle" ? "no straddle" : want;
       r.events.push({ type: "timeout", player: state.hand.toAct, action });
       autoAct(state, r, ctx, want);
+    } else if (state.sitOut) {
+      // The "sit this one out?" window closed: deal, without whoever said they're out.
+      deal(state, r, ctx);
     } else if (state.choice.picker) {
       const game = state.choice.game || firstChoice(state);
       pick(state, r, state.choice.picker, game, true, ctx);
@@ -471,40 +642,105 @@ function deal(state: TableState, r: TableResult, ctx: TableContext) {
   }
 
   const ready = dealable(state);
-  if (ready.length < 2) return;
+  if (ready.length < 2) {
+    closeAsk(state);
+    return;
+  }
 
   const buttonSeat = nextSeat(state, state.buttonSeat, ready);
   const button = (state.seats[buttonSeat] as SeatState).player;
 
-  // Dealer's choice: the button picks when an orbit is done (or before the first hand).
-  if (state.settings.game.mode === "dealers-choice" && state.choice.handsLeft <= 0) {
-    if (state.choice.picker !== button) {
-      state.choice.picker = button;
+  // What's next: repeating bomb pots that fell due join the lineup, a "from now on" entry
+  // becomes the main game, then the lineup's next entry or the main game.
+  const next = prepareNext(state, r);
+
+  // Dealer's choice with nothing lined up: the next player picks an orbit. That's the button
+  // (an orbit and one passes it on), unless lineup hands moved the button in between: the pick
+  // still passes to the seat after the last picker.
+  if (!next) {
+    closeAsk(state);
+    const last = state.choice.lastPickSeat;
+    const picker =
+      last === null || last === undefined
+        ? button
+        : (state.seats[nextSeat(state, last, ready)] as SeatState).player;
+    if (state.choice.picker !== picker) {
+      state.choice.picker = picker;
       state.deadline = ctx.now + PICK_SECONDS * 1000;
-      r.events.push({
-        type: "pick-due",
-        player: button,
-        gameTypes: state.settings.game.gameTypes,
-      });
+      const menu =
+        state.settings.game.mode === "dealers-choice" ? state.settings.game.gameTypes : [];
+      r.events.push({ type: "pick-due", player: picker, gameTypes: menu });
     }
     return;
   }
 
-  // A bomb pot this hand? It may play as another game (double-board PLO in a Hold'em game).
-  const bombs = state.settings.bombPots;
-  const every = bombs.every;
-  const bombDue = state.bombCalled || (every !== null && state.handsSinceBomb + 1 >= every);
-  const bombGame = bombDue ? gameTypeById(state, ctx, bombs.gameType || nextGame(state)) : null;
-  const bomb = bombGame !== null && BOMB_POT.appliesTo(bombGame);
-  const gameType = bomb ? (bombGame as GameType) : gameTypeById(state, ctx, nextGame(state));
-  if (bomb) {
-    state.handsSinceBomb = 0;
-    state.bombCalled = false;
-  } else {
-    state.handsSinceBomb += 1;
+  // Not the main game: everyone who'd be dealt in may sit this one out.
+  const hand = state.handNumber + 1;
+  let sittingOut: string[] = [];
+  if (!next.main) {
+    const ask = state.sitOut;
+    if (!ask || ask.hand !== hand || ask.next.entryId !== next.entryId) {
+      const players = ready.map((i) => (state.seats[i] as SeatState).player);
+      state.sitOut = {
+        hand,
+        next,
+        asked: players,
+        answers: {},
+        deadline: ctx.now + SIT_OUT_SECONDS * 1000,
+      };
+      state.deadline = state.sitOut.deadline;
+      r.events.push({
+        type: "sit-out-ask",
+        hand,
+        players,
+        next: structuredClone(next),
+        text: describeNext(state, ctx, next),
+      });
+      return;
+    }
+    if (ctx.now < ask.deadline && !ask.asked.every((p) => p in ask.answers)) return;
+    sittingOut = ask.asked.filter((p) => ask.answers[p] === true);
   }
+  closeAsk(state);
+
+  const entry = next.entryId ? state.lineup.find((e) => e.id === next.entryId) : undefined;
+  const bombGame = next.bomb ? gameTypeById(state, ctx, next.gameType) : null;
+  const bomb = bombGame !== null && BOMB_POT.appliesTo(bombGame);
+  const gameType = gameTypeById(state, ctx, next.gameType);
+  const players = ready
+    .map((i) => state.seats[i] as SeatState)
+    .filter((p) => !sittingOut.includes(p.player));
+  if (players.filter((p) => p.stack > 0).length < 2) {
+    // Too few in for this lineup hand: it's skipped (the hand counts towards the entry).
+    if (entry) {
+      playedHand(state, entry, ready.length);
+      r.events.push({ type: "lineup-skip", id: entry.id, hand });
+    }
+    scheduleDeal(state, ctx.now, 0);
+    return;
+  }
+  if (entry) playedHand(state, entry, ready.length);
+  else {
+    // A main-game hand: the lineup's first entry is a hand nearer.
+    const head = state.lineup[0];
+    if (head && head.wait > 0) head.wait -= 1;
+  }
+  state.handsSinceBombs = state.settings.repeatingBombPots.map((_, i) =>
+    entry?.source.kind === "repeating" && entry.source.index === i
+      ? 0
+      : (state.handsSinceBombs[i] ?? 0) + 1,
+  );
+  state.choice.game = gameType.id;
   state.buttonSeat = buttonSeat;
-  const players = ready.map((i) => state.seats[i] as SeatState);
+
+  // A player who sat this one out (or ran out of chips) can't have the button: it goes to the
+  // nearest player dealt in on its right, so the blinds fall where they would have.
+  const buttonAt = (p: SeatState[]) =>
+    p.some((x) => x.player === button)
+      ? button
+      : ((p.filter((x) => (seatOf(state, x.player) ?? 0) < buttonSeat).at(-1) ?? p.at(-1))
+          ?.player as string);
+  const sideButton = buttonAt(players);
 
   // Side games before the deal (the button feeding the small-blind bounty).
   const sideGames = sideGamesOf(ctx);
@@ -515,23 +751,22 @@ function deal(state: TableState, r: TableResult, ctx: TableContext) {
       config: entry.config,
       state: state.sideGames[entry.id],
       stacks: stacksNow(state),
-      button,
+      button: sideButton,
       dealtIn: players.map((p) => p.player),
     });
     state.sideGames[entry.id] = result.state;
     payOut(state, r, entry.id, result.transfers, result.notes);
   }
 
-  let plan = planFor(gameType, state.settings.stakes);
-  if (bomb) plan = BOMB_POT.apply(plan, { ante: bombs.ante, doubleBoard: bombs.doubleBoard });
+  let plan = planFor(gameType, stakesOf(state.settings, gameType));
+  if (bomb && next.bomb) {
+    plan = BOMB_POT.apply(plan, { ante: next.bomb.ante, doubleBoard: next.bomb.boards === 2 });
+  }
 
   const inHand = players.filter((p) => p.stack > 0);
   if (inHand.length < 2) return;
   // A side game can't knock the button out of the hand, but if chips ran out, move it on.
-  const dealtButton = inHand.some((p) => p.player === button)
-    ? button
-    : ((inHand.find((p) => (seatOf(state, p.player) ?? 0) > buttonSeat) ?? inHand[0])
-        ?.player as string);
+  const dealtButton = buttonAt(inHand);
   state.handNumber += 1;
   const out = startHand(
     {
@@ -540,16 +775,256 @@ function deal(state: TableState, r: TableResult, ctx: TableContext) {
       players: inHand.map((p) => ({ id: p.player, stack: p.stack })),
       button: dealtButton,
       runItTwice: state.settings.runItTwice === "ask",
+      straddles: bomb ? 0 : state.settings.straddles,
     },
     gameType,
     ctx.random,
   );
   state.hand = out.state;
   state.handClosed = false;
-  if (state.settings.game.mode === "dealers-choice") state.choice.handsLeft -= 1;
   r.events.push(...out.events);
   r.whispers.push(...out.whispers);
   afterHandStep(state, r, ctx);
+}
+
+/** Closes the "sit this one out?" window. */
+function closeAsk(state: TableState) {
+  if (!state.sitOut) return;
+  if (state.deadline === state.sitOut.deadline) state.deadline = null;
+  state.sitOut = null;
+}
+
+/** A hand of a lineup entry was dealt (or skipped): it starts, counts down, and ends. */
+function playedHand(state: TableState, entry: LineupEntry, players: number) {
+  if (entry.handsLeft === null) entry.handsLeft = lengthOf(entry, players);
+  entry.handsLeft -= 1;
+  if (entry.handsLeft <= 0) state.lineup = state.lineup.filter((e) => e.id !== entry.id);
+}
+
+/**
+ * Gets the lineup ready for the next hand and says what it plays: repeating bomb pots that have
+ * fallen due join it, "from now on" entries at its front become the main game. Null: dealer's
+ * choice needs a pick first.
+ */
+function prepareNext(
+  state: Pick<TableState, "settings" | "lineup" | "nextEntry" | "handsSinceBombs" | "choice">,
+  r: TableResult | null,
+): NextHand | null {
+  state.settings.repeatingBombPots.forEach((repeating, index) => {
+    const since = state.handsSinceBombs[index] ?? 0;
+    const queued = state.lineup.some(
+      (e) => e.source.kind === "repeating" && e.source.index === index,
+    );
+    if (since + 1 < repeating.every || queued) return;
+    const { every: _, ...bomb } = repeating;
+    const entry = newEntry(state, { kind: "bomb-pot", bomb }, { kind: "repeating", index });
+    // It joins after what's queued to play straight away (so it waits out an orbit), but not
+    // behind something lined up for later: it takes one of the main-game hands before that.
+    const at = state.lineup.findIndex((e) => e.wait > 0);
+    if (at < 0) state.lineup.push(entry);
+    else {
+      (state.lineup[at] as LineupEntry).wait -= 1;
+      state.lineup.splice(at, 0, entry);
+    }
+    r?.events.push({ type: "lineup-add", by: null, entry: structuredClone(entry), text: "" });
+  });
+
+  for (let head = state.lineup[0]; head && head.wait === 0; head = state.lineup[0]) {
+    const play = head.play;
+    if (play.kind !== "game" || play.length.kind !== "from-now-on") break;
+    state.lineup = state.lineup.slice(1);
+    const game: GameChoice = { mode: "fixed", gameType: play.gameType };
+    state.settings = { ...state.settings, game };
+    // Dealer's choice is over: its picks go.
+    state.lineup = state.lineup.filter((e) => e.source.kind !== "pick");
+    state.choice = { game: play.gameType, picker: null };
+    r?.events.push({ type: "main-game", by: null, game });
+  }
+
+  const head = state.lineup[0];
+  if (head && head.wait === 0) {
+    const play = head.play;
+    if (play.kind === "bomb-pot") {
+      return {
+        gameType: play.bomb.gameType ?? mainGameNow(state),
+        bomb: { boards: play.bomb.boards, ante: play.bomb.ante },
+        main: false,
+        entryId: head.id,
+      };
+    }
+    return {
+      gameType: play.gameType,
+      bomb: null,
+      main: head.source.kind === "pick",
+      entryId: head.id,
+    };
+  }
+  const main = state.settings.game;
+  if (main.mode === "fixed")
+    return { gameType: main.gameType, bomb: null, main: true, entryId: null };
+  return null;
+}
+
+/** The game the main game is playing now: the fixed game, or dealer's choice's last pick. */
+function mainGameNow(state: Pick<TableState, "settings" | "choice">): string {
+  const main = state.settings.game;
+  if (main.mode === "fixed") return main.gameType;
+  return state.choice.game || (main.gameTypes[0] as string);
+}
+
+function newEntry(
+  state: Pick<TableState, "nextEntry">,
+  play: LineupPlay,
+  source: LineupSource,
+): LineupEntry {
+  const id = `e${state.nextEntry}`;
+  state.nextEntry += 1;
+  return { id, play: structuredClone(play), wait: 0, source, handsLeft: null };
+}
+
+/** "PLO bomb pot · two boards", for the log. */
+function describeNext(state: TableState, ctx: Pick<TableContext, "gameTypes">, next: NextHand) {
+  const name = (id: string | null) =>
+    (ctx.gameTypes ?? GAME_TYPES)[id ?? next.gameType]?.short ?? id ?? "";
+  if (next.bomb) {
+    return describePlay(
+      { kind: "bomb-pot", bomb: { gameType: next.gameType, ...next.bomb } },
+      name,
+    );
+  }
+  const entry = state.lineup.find((e) => e.id === next.entryId);
+  return entry ? describePlay(entry.play, name) : name(next.gameType);
+}
+
+/** The host adds to the lineup. */
+function addToLineup(
+  state: TableState,
+  r: TableResult,
+  ctx: TableContext,
+  by: string,
+  play: LineupPlay,
+  start: LineupStart,
+) {
+  if (state.status !== "open") throw new TableError("This game is ending.");
+  checkPlay(state, play, ctx);
+  play = cleanPlay(play);
+  if (start?.kind === "in") {
+    if (!(Number.isInteger(start.hands) && start.hands >= 0 && start.hands <= 100)) {
+      throw new TableError("Start it in 0 to 100 hands.");
+    }
+  } else if (start?.kind !== "next" && start?.kind !== "after") {
+    throw new TableError("Say when it starts.");
+  }
+  if (state.lineup.length >= LINEUP_MAX) throw new TableError("The lineup is full.");
+  const entry = newEntry(state, play, { kind: "host" });
+  state.lineup = insertEntry(state.lineup, entry, start, Math.max(2, dealable(state).length));
+  const placed = state.lineup.find((e) => e.id === entry.id) as LineupEntry;
+  const name = (id: string | null) =>
+    (ctx.gameTypes ?? GAME_TYPES)[id ?? mainGameNow(state)]?.short ?? id ?? "";
+  r.events.push({
+    type: "lineup-add",
+    by,
+    entry: structuredClone(placed),
+    text: describePlay(play, name),
+  });
+  lineupChanged(state, ctx);
+}
+
+/** A checked play, rebuilt with only its own fields (it came from a browser). */
+function cleanPlay(play: LineupPlay): LineupPlay {
+  if (play.kind === "bomb-pot") {
+    const { gameType, boards, ante } = play.bomb;
+    return { kind: "bomb-pot", bomb: { gameType, boards, ante } };
+  }
+  const length: LineupLength =
+    play.length.kind === "hands"
+      ? { kind: "hands", hands: play.length.hands }
+      : { kind: play.length.kind };
+  return { kind: "game", gameType: play.gameType, length };
+}
+
+/** A main game with only its own fields. */
+function cleanChoice(game: GameChoice): GameChoice {
+  return game.mode === "fixed"
+    ? { mode: "fixed", gameType: game.gameType }
+    : { mode: "dealers-choice", gameTypes: [...game.gameTypes] };
+}
+
+/** Whether a lineup entry can be played here; throws TableError when not. */
+function checkPlay(state: TableState, play: LineupPlay, ctx: Pick<TableContext, "gameTypes">) {
+  const gameTypes = ctx.gameTypes ?? GAME_TYPES;
+  if (play?.kind === "bomb-pot") {
+    checkBomb(play.bomb, state.settings.seats, gameTypes);
+    return;
+  }
+  if (play?.kind !== "game") throw new TableError("Line up a game or a bomb pot.");
+  const gameType = gameTypes[play.gameType];
+  if (!gameType) throw new TableError(`No game type ${play.gameType}.`);
+  if (state.settings.seats > gameType.maxPlayers) {
+    throw new TableError(`${gameType.name} seats at most ${gameType.maxPlayers}.`);
+  }
+  const problem = stakesProblem(gameType, stakesOf(state.settings, gameType));
+  if (problem) throw new TableError(problem);
+  const length = play.length;
+  if (length?.kind === "hands") {
+    if (!(Number.isInteger(length.hands) && length.hands >= 1 && length.hands <= 100)) {
+      throw new TableError("Play 1 to 100 hands.");
+    }
+  } else if (length?.kind !== "orbit" && length?.kind !== "from-now-on") {
+    throw new TableError("Say how long it plays.");
+  }
+}
+
+function checkBomb(bomb: BombPot, seats: number, gameTypes: Record<string, GameType>) {
+  if (!bomb || (bomb.boards !== 1 && bomb.boards !== 2)) throw new TableError("One board or two.");
+  if (!(Number.isInteger(bomb.ante) && bomb.ante > 0))
+    throw new TableError("A bomb pot needs an ante.");
+  if (bomb.gameType === null) return;
+  const g = gameTypes[bomb.gameType];
+  if (!g) throw new TableError(`No game type ${bomb.gameType}.`);
+  if (!BOMB_POT.appliesTo(g)) throw new TableError(`${g.name} can't be a bomb pot.`);
+  if (seats > g.maxPlayers) throw new TableError(`${g.name} seats at most ${g.maxPlayers}.`);
+}
+
+/**
+ * After the host changes the lineup: if the "sit this one out?" window is open for a hand that's
+ * no longer next, close it and work out the next hand again.
+ */
+function lineupChanged(state: TableState, ctx: TableContext) {
+  const ask = state.sitOut;
+  if (!ask) return;
+  const head = state.lineup[0];
+  if (head && head.wait === 0 && head.id === ask.next.entryId) return;
+  closeAsk(state);
+  scheduleDeal(state, ctx.now, 0);
+}
+
+/** The main game changes: dealer's choice picks go, and the next hand plays the new one. */
+function setMainGame(
+  state: TableState,
+  r: TableResult,
+  ctx: TableContext,
+  by: string | null,
+  game: GameChoice,
+) {
+  state.settings = { ...state.settings, game };
+  state.lineup = state.lineup.filter((e) => e.source.kind !== "pick");
+  const picking = state.choice.picker !== null;
+  state.choice = {
+    game: game.mode === "fixed" ? game.gameType : state.choice.game,
+    picker: null,
+  };
+  if (picking) {
+    state.deadline = null;
+    scheduleDeal(state, ctx.now, 0);
+  }
+  if (by !== null) r.events.push({ type: "main-game", by, game: structuredClone(game) });
+  lineupChanged(state, ctx);
+}
+
+/** A game type's stakes at this table: worked out from the blinds, with the host's overrides. */
+export function stakesOf(settings: TableSettings, gameType: GameType): GameStakes {
+  return gameStakes(gameType, settings.stakes, settings.stakesByGame?.[gameType.id]);
 }
 
 function handAct(
@@ -616,11 +1091,13 @@ function afterHandStep(state: TableState, r: TableResult, ctx: TableContext) {
   const toAct = hand.toAct;
   if (hand.phase !== "done" && toAct) {
     const seat = state.seats[seatOf(state, toAct) ?? -1];
-    if (seat?.leaving) {
+    // Someone leaving folds; someone away doesn't straddle.
+    if (seat?.leaving || (hand.phase === "straddle" && seat?.away)) {
       autoAct(state, r, ctx, "fold");
       return;
     }
-    state.deadline = ctx.now + state.settings.turnSeconds * 1000;
+    const seconds = hand.phase === "straddle" ? STRADDLE_SECONDS : state.settings.turnSeconds;
+    state.deadline = ctx.now + seconds * 1000;
     return;
   }
   state.deadline = null;
@@ -642,6 +1119,7 @@ function autoAct(state: TableState, r: TableResult, ctx: TableContext, want: "ch
   let action: Action;
   if (opts?.kind === "draw")
     action = opts.pendingFaceUp ? { type: "keep" } : { type: "draw", discard: [] };
+  else if (opts?.kind === "straddle") action = { type: "no-straddle" };
   else action = want === "check" && opts?.canCheck ? { type: "check" } : { type: "fold" };
   handAct(state, r, ctx, hand.toAct, action);
 }
@@ -771,6 +1249,7 @@ function changeSettings(
   settings: TableSettings,
   ctx: TableContext,
 ) {
+  settings = normalizeSettings(settings);
   checkSettings(settings, ctx);
   if (settings.seats < state.seats.length) {
     if (state.seats.slice(settings.seats).some((s) => s)) {
@@ -801,13 +1280,15 @@ function changeSettings(
     }
   }
   const choiceChanged = JSON.stringify(settings.game) !== JSON.stringify(state.settings.game);
-  state.settings = settings;
-  if (choiceChanged) {
-    state.choice =
-      settings.game.mode === "fixed"
-        ? { game: settings.game.gameType, handsLeft: 0, picker: null }
-        : { game: state.choice.game, handsLeft: 0, picker: null };
+  // Repeating bomb pots keep their count by place; one removed leaves its queued bomb pot as the
+  // host's own (they can take it out).
+  const repeating = settings.repeatingBombPots.length;
+  state.handsSinceBombs = settings.repeatingBombPots.map((_, i) => state.handsSinceBombs[i] ?? 0);
+  for (const e of state.lineup) {
+    if (e.source.kind === "repeating" && e.source.index >= repeating) e.source = { kind: "host" };
   }
+  state.settings = settings;
+  if (choiceChanged) setMainGame(state, r, ctx, null, settings.game);
   r.events.push({ type: "settings", by, settings });
 }
 
@@ -819,9 +1300,19 @@ function pick(
   auto: boolean,
   ctx: TableContext,
 ) {
-  // An orbit is one hand more than there are players, so the button ends it one seat further on
-  // and the pick passes to the left: everyone gets a turn.
-  state.choice = { game, handsLeft: dealable(state).length + 1, picker: null };
+  // The pick joins the lineup as an orbit and one more hand (lineup.ts, lengthOf), so the button
+  // ends it one seat further on and the pick passes to the left: everyone gets a turn.
+  const entry = newEntry(
+    state,
+    { kind: "game", gameType: game, length: { kind: "orbit" } },
+    { kind: "pick", player },
+  );
+  state.lineup = insertEntry(state.lineup, entry, { kind: "next" }, dealable(state).length);
+  state.choice = {
+    game,
+    picker: null,
+    lastPickSeat: seatOf(state, player) ?? state.choice.lastPickSeat ?? null,
+  };
   state.deadline = null;
   r.events.push({ type: "game-pick", player, game, auto });
   scheduleDeal(state, ctx.now, 0);
@@ -852,6 +1343,7 @@ function endGame(state: TableState, r: TableResult, ctx: TableContext) {
   state.status = "ended";
   state.deadline = null;
   state.nextDealAt = null;
+  state.sitOut = null;
   state.rebuyRequests = [];
   r.events.push({ type: "game-end", stacks, ledger: structuredClone(state.ledger) });
 }
@@ -886,8 +1378,29 @@ export interface TableView {
   picker: string | null;
   /** The live state of each side game, for the strip. */
   strip: { id: string; icon: string; text: string }[];
-  handsToBomb: number | null;
-  bombCalled: boolean;
+  /**
+   * The lineup, for everyone: the main game, what's coming with the hands each covers, the
+   * repeating bomb pots, and what the next hand plays ("Next: PLO bomb pot · two boards"). Only
+   * the host may change it.
+   */
+  lineup: LineupView;
+  /**
+   * "Sit this one out?": open before a hand that isn't the main game. Everyone in `asked` may
+   * answer with the `sit-this-out` command until `deadline` (ms since epoch); unanswered is in.
+   * `answers[player]` is true for out, false for in. Null when nobody's being asked.
+   */
+  sitOut: {
+    hand: number;
+    next: NextHand;
+    asked: string[];
+    answers: Record<string, boolean>;
+    deadline: number;
+  } | null;
+  /**
+   * Every playable game type's stakes at this table, by id: worked out from the blinds, with
+   * the host's overrides (`settings.stakesByGame`).
+   */
+  stakesByGame: Record<string, GameStakes>;
   /** Rebuys waiting: the host sees all of them, a player only their own. */
   rebuyRequests: { player: string; amount: number }[];
   ledger: Record<string, Ledger>;
@@ -908,7 +1421,6 @@ export function tableView(
   const hand = state.hand;
   const live = hand && hand.phase !== "done" ? hand : null;
   const gameType = gameTypes[hand?.plan.gameTypeId ?? state.choice.game];
-  const every = state.settings.bombPots.every;
   return {
     id: state.id,
     name: state.name,
@@ -945,8 +1457,11 @@ export function tableView(
       );
       return text ? [{ id: entry.id, icon: game.icon, text }] : [];
     }),
-    handsToBomb: every === null ? null : Math.max(0, every - state.handsSinceBomb - 1),
-    bombCalled: state.bombCalled,
+    lineup: lineupView(state),
+    sitOut: state.sitOut ? structuredClone(state.sitOut) : null,
+    stakesByGame: Object.fromEntries(
+      Object.values(gameTypes).map((g) => [g.id, stakesOf(state.settings, g)]),
+    ),
     rebuyRequests: state.rebuyRequests.filter((q) => viewer === state.host || q.player === viewer),
     ledger: structuredClone(state.ledger),
     stats: structuredClone(state.badges?.players ?? {}),
@@ -1012,7 +1527,8 @@ function stacksNow(state: TableState): Record<string, number> {
 
 function scheduleDeal(state: TableState, now: number, delay: number) {
   if (state.status !== "open" || handInPlay(state)) return;
-  if (state.choice.picker) return;
+  // A pick or a "sit this one out?" window deals when it's done.
+  if (state.choice.picker || state.sitOut) return;
   // A deal already scheduled stays put: the pause after a hand is for seeing it and showing cards,
   // and someone sitting down or rebuying shouldn't cut it short.
   state.nextDealAt ??= now + delay;
@@ -1041,25 +1557,38 @@ function checkSettings(
   if (settings.runItTwice !== undefined && !RUN_IT_TWICE.includes(settings.runItTwice)) {
     throw new TableError("Run it twice is off or ask.");
   }
-  const types = settings.game.mode === "fixed" ? [settings.game.gameType] : settings.game.gameTypes;
+  if (!STRADDLE_LIMITS.includes(settings.straddles)) {
+    throw new TableError("Straddles: off, single, double or triple.");
+  }
+  const game = settings.game;
+  const types =
+    game?.mode === "fixed"
+      ? [game.gameType]
+      : game?.mode === "dealers-choice" && Array.isArray(game.gameTypes)
+        ? game.gameTypes
+        : [];
   if (types.length === 0) throw new TableError("Pick at least one game.");
   for (const t of types) if (!gameTypes[t]) throw new TableError(`No game type ${t}.`);
-  const bombType = settings.bombPots.gameType;
-  if (bombType) {
-    const g = gameTypes[bombType];
-    if (!g) throw new TableError(`No game type ${bombType}.`);
-    if (!BOMB_POT.appliesTo(g)) throw new TableError(`${g.name} can't be a bomb pot.`);
-    if (settings.seats > g.maxPlayers) {
-      throw new TableError(`${g.name} seats at most ${g.maxPlayers}.`);
+  checkBomb(settings.bombPot, settings.seats, gameTypes);
+  if (!Array.isArray(settings.repeatingBombPots)) throw new TableError("Check the bomb pots.");
+  for (const repeating of settings.repeatingBombPots) {
+    checkBomb(repeating, settings.seats, gameTypes);
+    if (!(Number.isInteger(repeating.every) && repeating.every >= 1 && repeating.every <= 100)) {
+      throw new TableError("A bomb pot comes round every 1 to 100 hands.");
     }
+  }
+  for (const id of Object.keys(settings.stakesByGame ?? {})) {
+    if (!gameTypes[id]) throw new TableError(`No game type ${id}.`);
+  }
+  for (const gameType of Object.values(gameTypes)) {
+    if (!types.includes(gameType.id) && !settings.stakesByGame?.[gameType.id]) continue;
+    const problem = stakesProblem(gameType, stakesOf(settings, gameType));
+    if (problem) throw new TableError(problem);
   }
   for (const t of types) {
     const gameType = gameTypes[t] as GameType;
     if (settings.seats > gameType.maxPlayers) {
       throw new TableError(`${gameType.name} seats at most ${gameType.maxPlayers}.`);
-    }
-    if (gameType.forced === "antes" && !(stakes.ante > 0)) {
-      throw new TableError(`${gameType.name} needs an ante.`);
     }
   }
   for (const s of settings.sideGames) {
@@ -1086,14 +1615,102 @@ function gameTypeById(
   return gameType;
 }
 
-/** The game the next hand is: the fixed game, or this orbit's pick. */
+/** The game the next hand is, near enough: the lineup's next game or the main game's. */
 function nextGame(state: TableState): string {
-  return state.choice.game || firstChoice(state);
+  const head = state.lineup[0];
+  if (head && head.wait === 0) {
+    if (head.play.kind === "game") return head.play.gameType;
+    return head.play.bomb.gameType ?? mainGameNow(state);
+  }
+  return mainGameNow(state);
 }
 
 function firstChoice(state: TableState): string {
   const g = state.settings.game;
   return g.mode === "fixed" ? g.gameType : (g.gameTypes[0] as string);
+}
+
+/** The lineup as everyone sees it (lineup.ts, LineupView). */
+function lineupView(state: TableState): LineupView {
+  const players = Math.max(2, dealable(state).length);
+  const firstHand = state.handNumber + 1;
+  // What the next hand plays, worked out on a copy (the real feeding happens at the deal).
+  const copy = structuredClone({
+    settings: state.settings,
+    lineup: state.lineup,
+    nextEntry: state.nextEntry,
+    handsSinceBombs: state.handsSinceBombs,
+    choice: state.choice,
+  });
+  const next = dealable(state).length >= 2 ? prepareNext(copy, null) : null;
+  const entries = lineupEntries(state.lineup, firstHand, players);
+  return {
+    main: structuredClone(state.settings.game),
+    entries,
+    repeating: state.settings.repeatingBombPots.map((repeating, index) => {
+      const handsSince = state.handsSinceBombs[index] ?? 0;
+      const dueHand = state.handNumber + Math.max(1, repeating.every - handsSince);
+      const queued = entries.find((e) => e.source.kind === "repeating" && e.source.index === index);
+      // When due it joins after whatever's playing then, and anything right behind it.
+      let playsAt = dueHand;
+      for (const e of entries) {
+        if (e.fromHand <= playsAt && e.toHand !== null && e.toHand >= playsAt)
+          playsAt = e.toHand + 1;
+      }
+      return {
+        ...structuredClone(repeating),
+        index,
+        handsSince,
+        dueHand: queued ? Math.min(dueHand, queued.fromHand) : dueHand,
+        playsAt: queued ? queued.fromHand : playsAt,
+        queued: !!queued,
+      };
+    }),
+    next,
+  };
+}
+
+/**
+ * A table stored before the lineup, brought up to date: its settings normalized
+ * (`normalizeSettings`), a called bomb pot and a dealer's-choice orbit in progress moved into the
+ * lineup, and the bomb pot count carried over. Safe to run on a current table (it's run on every
+ * command and wake).
+ */
+export function upgradeTable(state: TableState): TableState {
+  const old = state as TableState & {
+    handsSinceBomb?: number;
+    bombCalled?: boolean;
+    choice: TableState["choice"] & { handsLeft?: number };
+    settings: TableSettings & { bombPots?: LegacyBombPots };
+  };
+  if (Array.isArray(old.lineup) && !old.settings.bombPots && old.settings.stakesByGame)
+    return state;
+  old.settings = normalizeSettings(old.settings);
+  if (!Array.isArray(old.lineup)) {
+    old.lineup = [];
+    old.nextEntry = 1;
+    old.sitOut = null;
+    old.handsSinceBombs = old.settings.repeatingBombPots.map(() => old.handsSinceBomb ?? 0);
+    const handsLeft = old.choice?.handsLeft ?? 0;
+    if (old.settings.game.mode === "dealers-choice" && handsLeft > 0 && old.choice.game) {
+      const entry = newEntry(
+        old,
+        { kind: "game", gameType: old.choice.game, length: { kind: "orbit" } },
+        { kind: "pick", player: "" },
+      );
+      entry.handsLeft = handsLeft;
+      old.lineup.push(entry);
+    }
+    if (old.bombCalled) {
+      old.lineup.unshift(
+        newEntry(old, { kind: "bomb-pot", bomb: { ...old.settings.bombPot } }, { kind: "host" }),
+      );
+    }
+    old.choice = { game: old.choice?.game ?? "", picker: old.choice?.picker ?? null };
+  }
+  delete old.handsSinceBomb;
+  delete old.bombCalled;
+  return old;
 }
 
 function sideGamesOf(ctx: Pick<TableContext, "sideGames">): Record<string, AnySideGame> {

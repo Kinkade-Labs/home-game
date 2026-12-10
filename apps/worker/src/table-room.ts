@@ -29,6 +29,7 @@ import {
   type TableState,
   tableView,
   tallyBadges,
+  upgradeTable,
   wake,
 } from "@home-game/dealer";
 import type {
@@ -43,6 +44,7 @@ import type {
 import type { Env } from "./env";
 import { finishGame } from "./finish";
 import { publicPlayers } from "./players";
+import { parseSettings } from "./settings";
 
 /** Set by the Worker on the upgrade request: the signed-in player. Browsers can't set it. */
 export const PLAYER_HEADER = "X-Home-Game-Player";
@@ -68,7 +70,10 @@ export class TableRoom extends DurableObject<Env> {
       sql.exec(
         `CREATE TABLE IF NOT EXISTS chat (seq INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, username TEXT NOT NULL, text TEXT NOT NULL)`,
       );
-      this.table = (await ctx.storage.get<TableState>("table")) ?? null;
+      const stored = (await ctx.storage.get<TableState>("table")) ?? null;
+      // A table stored before the lineup (settings' old bombPots, a called bomb pot, a dealer's
+      // choice orbit): brought up to date once, so every view and command sees today's shape.
+      this.table = stored ? upgradeTable(stored) : null;
       // A table opened before badges: tally its log once (the dealer keeps it up from here).
       if (this.table && !this.table.badges) {
         this.table.badges = tallyBadges(
@@ -421,12 +426,28 @@ export function toCommand(player: string, cmd: ClientCommand): Command {
       return { type: "act", player, action: cmd.action };
     case "run-twice":
       return { type: "run-twice", player, yes: cmd.yes === true };
+    case "straddle":
+      return {
+        type: "act",
+        player,
+        action: { type: cmd.yes === true ? "straddle" : "no-straddle" },
+      };
+    case "sit-this-out":
+      return { type: "sit-this-out", player, out: cmd.out === true };
+    case "lineup-add":
+      return { type: "lineup-add", by: player, play: cmd.play, start: cmd.start };
+    case "lineup-move":
+      return { type: "lineup-move", by: player, id: String(cmd.id), to: Number(cmd.to) };
+    case "lineup-remove":
+      return { type: "lineup-remove", by: player, id: String(cmd.id) };
+    case "main-game":
+      return { type: "main-game", by: player, game: cmd.game };
     case "pick-game":
       return { type: "pick-game", player, game: cmd.game };
     case "react":
       return { type: "react", from: player, to: cmd.to, kind: cmd.kind };
     case "settings":
-      return { type: "settings", by: player, settings: cmd.settings };
+      return { type: "settings", by: player, settings: parseSettings(cmd.settings) };
     case "call-bomb-pot":
     case "end":
       return { type: cmd.type, by: player };

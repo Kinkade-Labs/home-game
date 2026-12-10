@@ -1,95 +1,57 @@
 /**
- * Start a game: a plain form over Home with every setting, in 1G's look. The design session will
- * design a step-by-step modal later. Defaults come from the dealer (defaultSettings, and each side
- * game's defaultConfig); amounts are typed in dollars and sent in cents.
+ * Start a game (2B, agreed): six steps on a phone (the game; stakes, with the other games' amounts
+ * worked out from the blinds; the table; bomb pots; side games; the review, each line with an
+ * Edit), then Start the game. Full screen on a phone, a centred dialog on desktop, in 1G's look.
+ * The draft and what each step checks live in new-game-model.ts.
  */
-import {
-  type BountyConfig,
-  defaultSettings,
-  GAME_TYPES,
-  type SevenDeuceConfig,
-  SIDE_GAMES,
-  type SmallBlindBountyConfig,
-  type TableSettings,
-} from "@home-game/dealer";
-import { type FormEvent, type ReactNode, useEffect, useId, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { post } from "../api";
-import { toCents } from "../money";
+import {
+  asDollars,
+  BOMB_GAMES,
+  type Draft,
+  derivedOf,
+  fieldsOf,
+  firstProblem,
+  gameStakes,
+  gamesOf,
+  initialDraft,
+  PLAYABLE,
+  reviewLines,
+  STEPS,
+  type Step,
+  type Straddles,
+  seatCap,
+  sideWorks,
+  stepProblem,
+  straddleGame,
+  straddleWord,
+  toSettings,
+} from "./new-game-model";
 import { errorText, Icon, Msg } from "./ui";
-
-const asDollars = (cents: number) =>
-  (cents / 100).toLocaleString("en-US", {
-    minimumFractionDigits: cents % 100 ? 2 : 0,
-    maximumFractionDigits: 2,
-    useGrouping: false,
-  });
-
-const PLAYABLE = Object.values(GAME_TYPES);
-/** Celestial's ante when the host hasn't typed one. */
-const DEFAULT_ANTE = 100;
 
 export function NewGameSheet({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();
-  const d = defaultSettings();
-  const bounty = SIDE_GAMES.bounty?.defaultConfig as BountyConfig;
-  const sb = SIDE_GAMES["sb-bounty"]?.defaultConfig as SmallBlindBountyConfig;
-  const sevenDeuce = SIDE_GAMES["seven-deuce"]?.defaultConfig as SevenDeuceConfig;
-
-  const [name, setName] = useState("");
-  const [mode, setMode] = useState<"fixed" | "dealers-choice">("fixed");
-  const [fixed, setFixed] = useState("nlhe");
-  const [choices, setChoices] = useState<string[]>(PLAYABLE.map((g) => g.id));
-  const [ante, setAnte] = useState(asDollars(DEFAULT_ANTE));
-  const [bombAs, setBombAs] = useState<string | null>(d.bombPots.gameType ?? null);
-  const [small, setSmall] = useState(asDollars(d.stakes.smallBlind));
-  const [big, setBig] = useState(asDollars(d.stakes.bigBlind));
-  const [min, setMin] = useState(asDollars(d.buyIn.min));
-  const [max, setMax] = useState(asDollars(d.buyIn.max));
-  const [seats, setSeats] = useState(String(d.seats));
-  const [timer, setTimer] = useState(String(d.turnSeconds));
-  const [bombOn, setBombOn] = useState(d.bombPots.every !== null);
-  const [bombEvery, setBombEvery] = useState(String(d.bombPots.every ?? 8));
-  const [bombAnte, setBombAnte] = useState(asDollars(d.bombPots.ante));
-  const [twoBoards, setTwoBoards] = useState(d.bombPots.doubleBoard);
-  const [runTwice, setRunTwice] = useState<TableSettings["runItTwice"]>(d.runItTwice);
-  const [bountyOn, setBountyOn] = useState(false);
-  const [bountyStreak, setBountyStreak] = useState(String(bounty.streak));
-  const [bountyAmount, setBountyAmount] = useState(asDollars(bounty.amount));
-  const [sbOn, setSbOn] = useState(false);
-  const [sbAmount, setSbAmount] = useState(asDollars(sb.amount));
-  const [sdOn, setSdOn] = useState(false);
-  const [sdAmount, setSdAmount] = useState(asDollars(sevenDeuce.amount));
+  const [d, setD] = useState<Draft>(initialDraft);
+  const [step, setStep] = useState<Step>(0);
+  // Which way the steps moved, for the slide.
+  const [dir, setDir] = useState<1 | -1>(1);
+  // Came to a step from the review's Edit: Next goes back to the review.
+  const [fromReview, setFromReview] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // What's chosen decides the rest: an ante for an ante game, at most as many seats as the
-  // smallest game seats, and only the side games that work with these games.
-  const types = (mode === "fixed" ? [fixed] : choices).flatMap((id) => GAME_TYPES[id] ?? []);
-  const anteGame = types.find((t) => t.forced === "antes");
-  const blindGame = types.some((t) => t.forced === "blinds");
-  const seatCap = Math.min(
-    10,
-    ...types.map((t) => t.maxPlayers),
-    ...(bombOn && bombAs ? [GAME_TYPES[bombAs]?.maxPlayers ?? 10] : []),
-  );
-  const tightest = types.find((t) => t.maxPlayers === seatCap);
-  const works = (id: string) => types.some((t) => SIDE_GAMES[id]?.worksWith(t));
-  // biome-ignore lint/correctness/useExhaustiveDependencies: only when the cap changes.
-  useEffect(() => {
-    if (Number(seats) > seatCap) setSeats(String(seatCap));
-  }, [seatCap]);
-
-  const preset = () => {
-    setMode("fixed");
-    setFixed("nlhe");
-    setBombOn(true);
-    setBombEvery("8");
-    setBombAs("plo");
-    setTwoBoards(true);
-    setBombAnte("5");
-    if (!name.trim()) setName("Hold'em and bomb pots");
+  const body = useRef<HTMLDivElement>(null);
+  const set = (changes: Partial<Draft>) => {
+    setError(null);
+    setD((x) => ({ ...x, ...changes }));
   };
+
+  // The seats never go past what the games allow.
+  const cap = seatCap(d);
+  useEffect(() => {
+    if (d.seats > cap) setD((x) => ({ ...x, seats: cap }));
+  }, [cap, d.seats]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -99,70 +61,42 @@ export function NewGameSheet({ onClose }: { onClose: () => void }) {
     return () => removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const settings = (): TableSettings | string => {
-    const money = (text: string, what: string) => {
-      const cents = toCents(text);
-      if (cents === null) throw new Error(`Check the ${what}: dollars, like 2 or 0.50.`);
-      return cents;
-    };
-    const whole = (text: string, what: string) => {
-      const n = Number(text);
-      if (!Number.isInteger(n)) throw new Error(`Check the ${what}: a whole number.`);
-      return n;
-    };
-    try {
-      const sideGames: TableSettings["sideGames"] = [];
-      if (types.length === 0) throw new Error("Pick at least one game for dealer's choice.");
-      if (bountyOn && works("bounty"))
-        sideGames.push({
-          id: "bounty",
-          config: {
-            streak: whole(bountyStreak, "bounty's hands in a row"),
-            amount: money(bountyAmount, "bounty"),
-          },
-        });
-      if (sbOn && works("sb-bounty"))
-        sideGames.push({ id: "sb-bounty", config: { amount: money(sbAmount, "SB bounty") } });
-      if (sdOn && works("seven-deuce"))
-        sideGames.push({ id: "seven-deuce", config: { amount: money(sdAmount, "7-2 amount") } });
-      return {
-        stakes: {
-          smallBlind: money(small, "small blind"),
-          bigBlind: money(big, "big blind"),
-          ante: anteGame ? money(ante, "ante") : 0,
-        },
-        seats: whole(seats, "seats"),
-        buyIn: { min: money(min, "smallest buy-in"), max: money(max, "biggest buy-in") },
-        game:
-          mode === "fixed"
-            ? { mode: "fixed", gameType: fixed }
-            : { mode: "dealers-choice", gameTypes: types.map((t) => t.id) },
-        bombPots: {
-          every: bombOn ? whole(bombEvery, "bomb pot hands") : null,
-          ante: money(bombAnte, "bomb pot ante"),
-          doubleBoard: twoBoards,
-          gameType: bombAs,
-        },
-        sideGames,
-        turnSeconds: whole(timer, "turn timer"),
-        runItTwice: runTwice,
-      };
-    } catch (e) {
-      return errorText(e);
-    }
+  const go = (to: Step) => {
+    setError(null);
+    setDir(to > step ? 1 : -1);
+    setStep(to);
+    if (body.current) body.current.scrollTop = 0;
   };
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    const s = settings();
-    if (typeof s === "string") return setError(s);
-    const problem = checkFirst(s, seatCap, anteGame?.name);
+  const next = () => {
+    const problem = stepProblem(d, step);
     if (problem) return setError(problem);
-    if (!name.trim()) return setError("Give the game a name.");
+    if (fromReview) {
+      setFromReview(false);
+      return go(5);
+    }
+    if (step < 5) go((step + 1) as Step);
+  };
+  const back = () => {
+    if (step === 0) return onClose();
+    setFromReview(false);
+    go((step - 1) as Step);
+  };
+
+  const start = async () => {
+    const problem = firstProblem(d);
+    if (problem) {
+      go(problem.step);
+      setError(problem.problem);
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
-      const { id } = await post<{ id: string }>("/api/games", { name: name.trim(), settings: s });
+      const { id } = await post<{ id: string }>("/api/games", {
+        name: d.name.trim(),
+        settings: toSettings(d),
+      });
       navigate(`/g/${id}`);
     } catch (err) {
       setError(errorText(err));
@@ -170,6 +104,7 @@ export function NewGameSheet({ onClose }: { onClose: () => void }) {
     }
   };
 
+  const last = step === 5;
   return (
     // Escape closes too (the keydown listener above); a click on the dimmed page is a shortcut.
     // biome-ignore lint/a11y/noStaticElementInteractions: see above.
@@ -180,238 +115,444 @@ export function NewGameSheet({ onClose }: { onClose: () => void }) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="sheet form-sheet" role="dialog" aria-modal="true" aria-labelledby="ng-title">
-        <header className="sh-head">
-          <div className="t">
+      <div className="sheet ng" role="dialog" aria-modal="true" aria-labelledby="ng-title">
+        <header className="ng-head">
+          <div className="ng-row">
             <h2 id="ng-title">Start a game</h2>
-            <p>The group gets its link as soon as it's open.</p>
+            <button type="button" className="btn ghost sm" onClick={onClose}>
+              Close
+            </button>
           </div>
-          <button type="button" className="btn" aria-label="Close" onClick={onClose}>
-            <Icon name="close" />
-            <span className="lbl">Close</span>
-          </button>
+          <div className="ng-bar" aria-hidden="true">
+            {STEPS.map((s, i) => (
+              <span key={s} className={i <= step ? "on" : undefined} />
+            ))}
+          </div>
+          <p className="ng-step" aria-live="polite">
+            <span className="fig">{step + 1}</span> of <span className="fig">6</span> ·{" "}
+            {STEPS[step]}
+          </p>
         </header>
-        <form className="pane" onSubmit={submit} noValidate>
-          <div className="field">
-            <label htmlFor="ng-name">Name</label>
-            <input
-              className="in"
-              id="ng-name"
-              value={name}
-              maxLength={60}
-              placeholder="Sunday Hold'em"
-              onChange={(e) => setName(e.target.value)}
-            />
+
+        <div className="ng-body" ref={body}>
+          <div className="ng-pane" key={step} data-dir={dir}>
+            {step === 0 ? <GameStep d={d} set={set} /> : null}
+            {step === 1 ? <StakesStep d={d} set={set} /> : null}
+            {step === 2 ? <TableStep d={d} set={set} cap={cap} /> : null}
+            {step === 3 ? <BombStep d={d} set={set} /> : null}
+            {step === 4 ? <SideStep d={d} set={set} /> : null}
+            {step === 5 ? (
+              <ReviewStep
+                d={d}
+                onEdit={(s) => {
+                  setFromReview(true);
+                  go(s);
+                }}
+              />
+            ) : null}
           </div>
+        </div>
 
-          <div className="group-field">
-            <button type="button" className="btn outline sm" onClick={preset}>
-              Hold'em with double-board PLO bomb pots
-            </button>
-          </div>
-
-          <Choice
-            label="Game"
-            help={
-              mode === "dealers-choice"
-                ? "When the button reaches each player, they pick the game for their orbit from these."
-                : "The same game all night."
-            }
-          >
-            <div className="sort">
-              <button
-                type="button"
-                aria-pressed={mode === "fixed"}
-                onClick={() => setMode("fixed")}
-              >
-                One game
-              </button>
-              <button
-                type="button"
-                aria-pressed={mode === "dealers-choice"}
-                onClick={() => setMode("dealers-choice")}
-              >
-                Dealer's choice
-              </button>
-            </div>{" "}
-            <div className="sort">
-              {PLAYABLE.map((g) => (
-                <button
-                  type="button"
-                  key={g.id}
-                  aria-pressed={mode === "fixed" ? fixed === g.id : choices.includes(g.id)}
-                  title={g.name}
-                  onClick={() =>
-                    mode === "fixed"
-                      ? setFixed(g.id)
-                      : setChoices((list) =>
-                          list.includes(g.id) ? list.filter((x) => x !== g.id) : [...list, g.id],
-                        )
-                  }
-                >
-                  {g.short}
-                </button>
-              ))}
-            </div>
-          </Choice>
-
-          <Pair
-            label="Blinds"
-            help={
-              blindGame
-                ? "In dollars."
-                : "Celestial antes instead of blinds; the big blind is its smallest bet."
-            }
-          >
-            <Num label="Small blind" value={small} set={setSmall} money />
-            <Num label="Big blind" value={big} set={setBig} money />
-          </Pair>
-          {anteGame && (
-            <Pair label="Ante" help={`Everyone antes this each hand of ${anteGame.name}.`}>
-              <Num label="Each player" value={ante} set={setAnte} money />
-            </Pair>
-          )}
-          <Pair label="Buy-in" help="Rebuys need your approval, up to the most.">
-            <Num label="Least" value={min} set={setMin} money />
-            <Num label="Most" value={max} set={setMax} money />
-          </Pair>
-          <Pair
-            label="Table"
-            help={
-              seatCap < 10 && tightest
-                ? `${tightest.name} seats at most ${seatCap}.`
-                : seatCap < 10 && bombAs
-                  ? `${GAME_TYPES[bombAs]?.name} seats at most ${seatCap}.`
-                  : undefined
-            }
-          >
-            <Num label={`Seats (2 to ${seatCap})`} value={seats} set={setSeats} />
-            <Num label="Turn timer, seconds" value={timer} set={setTimer} />
-          </Pair>
-
-          <Choice
-            label="Run it twice"
-            help="At an all-in with cards to come, everyone in the pot is asked; all must agree. Each run is half the pot; the first run counts for side games, hands won and streaks."
-          >
-            <div className="sort">
-              <button
-                type="button"
-                aria-pressed={runTwice === "off"}
-                onClick={() => setRunTwice("off")}
-              >
-                Off
-              </button>
-              <button
-                type="button"
-                aria-pressed={runTwice === "ask"}
-                onClick={() => setRunTwice("ask")}
-              >
-                Ask at an all-in
-              </button>
-            </div>
-          </Choice>
-
-          <Choice
-            label="Bomb pots"
-            help="Everyone antes, no betting before the flop. The host can also call one any time."
-          >
-            <div className="sort">
-              <button type="button" aria-pressed={!bombOn} onClick={() => setBombOn(false)}>
-                Off
-              </button>
-              <button type="button" aria-pressed={bombOn} onClick={() => setBombOn(true)}>
-                Every few hands
-              </button>
-            </div>
-          </Choice>
-          {bombOn && (
-            <div className="group-field">
-              <div className="pair">
-                <Num label="Every N hands" value={bombEvery} set={setBombEvery} />
-                <Num label="Ante" value={bombAnte} set={setBombAnte} money />
-              </div>
-              <fieldset className="group-field" style={{ margin: "16px 0 0" }}>
-                <span className="lbl">Play them as</span>
-                <div className="sort">
-                  <button
-                    type="button"
-                    aria-pressed={bombAs === null}
-                    onClick={() => setBombAs(null)}
-                  >
-                    The table's game
-                  </button>
-                  {PLAYABLE.filter((g) => g.id === "plo").map((g) => (
-                    <button
-                      type="button"
-                      key={g.id}
-                      aria-pressed={bombAs === g.id}
-                      onClick={() => setBombAs(g.id)}
-                    >
-                      {g.short}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-              <label className="check" style={{ marginTop: 12 }}>
-                <input
-                  type="checkbox"
-                  checked={twoBoards}
-                  onChange={(e) => setTwoBoards(e.target.checked)}
-                />
-                Two boards <small>the pot splits between them</small>
-              </label>
-            </div>
-          )}
-
-          <div className="group-field">
-            <span className="lbl">Side games</span>
-            <SideGame
-              works={works("bounty")}
-              on={bountyOn}
-              set={setBountyOn}
-              name="Bounty"
-              what="Win so many hands in a row and everyone in the hand pays you."
-            >
-              <Num label="Hands in a row" value={bountyStreak} set={setBountyStreak} />
-              <Num label="Each pays" value={bountyAmount} set={setBountyAmount} money />
-            </SideGame>
-            <SideGame
-              works={works("sb-bounty")}
-              on={sbOn}
-              set={setSbOn}
-              name="SB bounty"
-              what="Each button adds to a pot; win a hand from the small blind to take it."
-            >
-              <Num label="Per button" value={sbAmount} set={setSbAmount} money />
-            </SideGame>
-            <SideGame
-              works={works("seven-deuce")}
-              on={sdOn}
-              set={setSdOn}
-              name="7-2"
-              what="Win a hand with 7-2 and show it: everyone in the hand pays you."
-            >
-              <Num label="Each pays" value={sdAmount} set={setSdAmount} money />
-            </SideGame>
-          </div>
-
-          <div className="form-acts">
-            <button type="submit" className="btn primary lg" disabled={busy}>
-              <Icon name="plus" />
-              Start the game
-            </button>
-            <button type="button" className="btn ghost" onClick={onClose}>
-              Cancel
-            </button>
-          </div>
+        <footer className="ng-foot">
           <Msg error={error} />
-        </form>
+          <div className="ng-acts">
+            <button type="button" className="btn lg" onClick={back}>
+              {step === 0 ? "Cancel" : "Back"}
+            </button>
+            <button
+              type="button"
+              className="btn primary lg"
+              disabled={busy}
+              onClick={last ? start : next}
+            >
+              {last ? (
+                <>
+                  <Icon name="plus" />
+                  Start the game
+                </>
+              ) : fromReview ? (
+                "Back to review"
+              ) : (
+                "Next"
+              )}
+            </button>
+          </div>
+        </footer>
       </div>
     </div>
   );
 }
 
-function Choice({ label, help, children }: { label: string; help?: string; children: ReactNode }) {
+type StepProps = { d: Draft; set: (changes: Partial<Draft>) => void };
+
+// ---- 1 · the game ---------------------------------------------------------------------------
+
+function GameStep({ d, set }: StepProps) {
+  const id = useId();
+  return (
+    <>
+      <div className="field">
+        <label htmlFor={`${id}-name`}>Name</label>
+        <input
+          className="in"
+          id={`${id}-name`}
+          value={d.name}
+          maxLength={60}
+          placeholder="Sunday Hold'em"
+          onChange={(e) => set({ name: e.target.value })}
+        />
+      </div>
+      <Group label="Main game" help="What's played when nothing else is lined up.">
+        <div className="opts">
+          {PLAYABLE.map((g) => (
+            <Opt
+              key={g.id}
+              on={d.mode === "fixed" && d.game === g.id}
+              onClick={() => set({ mode: "fixed", game: g.id })}
+            >
+              {g.name}
+            </Opt>
+          ))}
+          <Opt
+            on={d.mode === "dealers-choice"}
+            onClick={() => set({ mode: "dealers-choice" })}
+            small="the button picks an orbit"
+          >
+            Dealer's choice
+          </Opt>
+        </div>
+      </Group>
+      {d.mode === "dealers-choice" ? (
+        <Group label="On the menu for dealer's choice">
+          <div className="opts three">
+            {PLAYABLE.map((g) => (
+              <Opt
+                key={g.id}
+                on={d.menu.includes(g.id)}
+                onClick={() =>
+                  set({
+                    menu: d.menu.includes(g.id)
+                      ? d.menu.filter((x) => x !== g.id)
+                      : PLAYABLE.map((p) => p.id).filter((x) => x === g.id || d.menu.includes(x)),
+                  })
+                }
+              >
+                {g.short}
+              </Opt>
+            ))}
+          </div>
+        </Group>
+      ) : null}
+      <p className="ng-help">
+        You can line up other games, bomb pots and orbits from the table once the game's running.
+      </p>
+    </>
+  );
+}
+
+// ---- 2 · stakes -----------------------------------------------------------------------------
+
+function StakesStep({ d, set }: StepProps) {
+  const lines = gameStakes(d);
+  return (
+    <>
+      <Group label="Blinds">
+        <div className="ng-pair">
+          <Money label="Small" value={d.smallBlind} set={(v) => set({ smallBlind: v })} />
+          <Money label="Big" value={d.bigBlind} set={(v) => set({ bigBlind: v })} />
+        </div>
+      </Group>
+      <Group label="Buy-in" help="Rebuys need your approval, up to the most.">
+        <div className="ng-pair">
+          <Money label="Least" value={d.buyMin} set={(v) => set({ buyMin: v })} />
+          <Money label="Most" value={d.buyMax} set={(v) => set({ buyMax: v })} />
+        </div>
+      </Group>
+      <Group label="The other games, worked out from the blinds">
+        <div className="derived">
+          {lines.map((l) => {
+            const derived = derivedOf(d, l.game);
+            if (!d.editAmounts || !derived)
+              return (
+                <div key={l.game.id} className="d-row">
+                  <span>{l.game.name}</span>
+                  <span className="fig">{l.text}</span>
+                </div>
+              );
+            return (
+              <div key={l.game.id} className="d-row edit">
+                <span>{l.game.name}</span>
+                <div className="d-fields">
+                  {fieldsOf(l.game, derived).map((f) => (
+                    <Money
+                      key={f.field}
+                      label={`${l.game.name}: ${f.label.toLowerCase()}`}
+                      shortLabel={f.label}
+                      small
+                      value={d.amounts[l.game.id]?.[f.field] ?? ""}
+                      placeholder={asDollars(f.cents)}
+                      set={(v) =>
+                        set({
+                          amounts: {
+                            ...d.amounts,
+                            [l.game.id]: { ...d.amounts[l.game.id], [f.field]: v },
+                          },
+                        })
+                      }
+                    />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <span className="help">
+          {d.editAmounts ? (
+            <>
+              Blank goes back to the worked-out amount.{" "}
+              <button type="button" className="linkish" onClick={() => set({ editAmounts: false })}>
+                Done
+              </button>
+            </>
+          ) : (
+            <>
+              <button type="button" className="linkish" onClick={() => set({ editAmounts: true })}>
+                Change them by hand
+              </button>{" "}
+              if you want to.
+            </>
+          )}
+        </span>
+      </Group>
+    </>
+  );
+}
+
+// ---- 3 · the table --------------------------------------------------------------------------
+
+function TableStep({ d, set, cap }: StepProps & { cap: number }) {
+  const canStraddle = gamesOf(d).some(straddleGame);
+  const tightest = gamesOf(d).find((g) => g.maxPlayers === cap);
+  return (
+    <>
+      <Group
+        label="Seats and clock"
+        help={cap < 10 && tightest ? `${tightest.name} seats at most ${cap}.` : undefined}
+      >
+        <div className="ng-pair">
+          <Stepper
+            label="Seats"
+            value={d.seats}
+            min={2}
+            max={cap}
+            set={(seats) => set({ seats })}
+          />
+          <Stepper
+            label="Turn timer"
+            value={d.turnSeconds}
+            min={5}
+            max={120}
+            by={5}
+            unit="s"
+            set={(turnSeconds) => set({ turnSeconds })}
+          />
+        </div>
+      </Group>
+      <Group label="Betting">
+        <SwitchRow
+          on={canStraddle && d.straddles > 0}
+          disabled={!canStraddle}
+          title="Straddles"
+          what={
+            canStraddle ? "Before the deal, left of the big blind first" : "Hold'em and PLO only"
+          }
+          onChange={(on) => set({ straddles: on ? 1 : 0 })}
+        />
+        {canStraddle && d.straddles > 0 ? (
+          <div className="sub">
+            <div className="opts three">
+              {([1, 2, 3] as Straddles[]).map((n) => (
+                <Opt key={n} on={d.straddles === n} onClick={() => set({ straddles: n })}>
+                  {straddleWord(n)}
+                </Opt>
+              ))}
+            </div>
+            <span className="help">The most straddles in one hand. Hold'em and PLO only.</span>
+          </div>
+        ) : null}
+        <SwitchRow
+          on={d.runItTwice}
+          title="Run it twice"
+          what="Ask everyone in the pot at an all-in"
+          onChange={(runItTwice) => set({ runItTwice })}
+        />
+      </Group>
+    </>
+  );
+}
+
+// ---- 4 · bomb pots --------------------------------------------------------------------------
+
+function BombStep({ d, set }: StepProps) {
+  const b = d.bomb;
+  const bomb = (changes: Partial<Draft["bomb"]>) => set({ bomb: { ...b, ...changes } });
+  return (
+    <>
+      <Group label="Bomb pots" help="Everyone antes, no betting before the flop.">
+        <div className="opts three">
+          <Opt on={b.mode === "off"} onClick={() => bomb({ mode: "off" })}>
+            Off
+          </Opt>
+          <Opt on={b.mode === "called"} onClick={() => bomb({ mode: "called" })}>
+            When I call one
+          </Opt>
+          <Opt on={b.mode === "every"} onClick={() => bomb({ mode: "every" })}>
+            Every N hands
+          </Opt>
+        </div>
+      </Group>
+      {b.mode === "every" ? (
+        <Group label="How often">
+          <Stepper
+            label="Every"
+            value={b.every}
+            min={2}
+            max={100}
+            unit=" hands"
+            set={(every) => bomb({ every })}
+          />
+        </Group>
+      ) : null}
+      {b.mode !== "off" ? (
+        <Group label="The bomb pot">
+          <div className="opts">
+            <Opt on={b.game === null} onClick={() => bomb({ game: null })} small="whatever's on">
+              The game in play
+            </Opt>
+            {BOMB_GAMES.map((g) => (
+              <Opt key={g.id} on={b.game === g.id} onClick={() => bomb({ game: g.id })}>
+                {g.name}
+              </Opt>
+            ))}
+          </div>
+          <div className="opts" style={{ marginTop: 8 }}>
+            <Opt on={!b.twoBoards} onClick={() => bomb({ twoBoards: false })}>
+              One board
+            </Opt>
+            <Opt on={b.twoBoards} onClick={() => bomb({ twoBoards: true })} small="the pot splits">
+              Two boards
+            </Opt>
+          </div>
+          <div className="ng-pair" style={{ marginTop: 8 }}>
+            <Money label="Ante" value={b.ante} set={(ante) => bomb({ ante })} />
+          </div>
+        </Group>
+      ) : null}
+      <p className="ng-help">You can call one any time, or line one up, from the table.</p>
+    </>
+  );
+}
+
+// ---- 5 · side games -------------------------------------------------------------------------
+
+function SideStep({ d, set }: StepProps) {
+  const off = (id: string) => (sideWorks(d, id) ? undefined : "Doesn't work with these games");
+  return (
+    <Group
+      label="Side games"
+      help="Money on top, moved between stacks as it happens. Side games count the first run only."
+    >
+      <SwitchRow
+        on={d.bounty.on && sideWorks(d, "bounty")}
+        disabled={!sideWorks(d, "bounty")}
+        title="Bounty"
+        what={off("bounty") ?? "Win hands in a row and everyone pays you"}
+        onChange={(on) => set({ bounty: { ...d.bounty, on } })}
+      />
+      {d.bounty.on && sideWorks(d, "bounty") ? (
+        <div className="sub ng-pair">
+          <Stepper
+            label="In a row"
+            value={d.bounty.streak}
+            min={2}
+            max={10}
+            set={(streak) => set({ bounty: { ...d.bounty, streak } })}
+          />
+          <Money
+            label="Each pays"
+            value={d.bounty.amount}
+            set={(amount) => set({ bounty: { ...d.bounty, amount } })}
+          />
+        </div>
+      ) : null}
+      <SwitchRow
+        on={d.sbBounty.on && sideWorks(d, "sb-bounty")}
+        disabled={!sideWorks(d, "sb-bounty")}
+        title="SB bounty"
+        what={off("sb-bounty") ?? "The button feeds it; win from the small blind to take it"}
+        onChange={(on) => set({ sbBounty: { ...d.sbBounty, on } })}
+      />
+      {d.sbBounty.on && sideWorks(d, "sb-bounty") ? (
+        <div className="sub ng-pair">
+          <Money
+            label="Per button"
+            value={d.sbBounty.amount}
+            set={(amount) => set({ sbBounty: { ...d.sbBounty, amount } })}
+          />
+        </div>
+      ) : null}
+      <SwitchRow
+        on={d.sevenDeuce.on && sideWorks(d, "seven-deuce")}
+        disabled={!sideWorks(d, "seven-deuce")}
+        title="7-2"
+        what={off("seven-deuce") ?? "Win with seven-deuce, show it, everyone pays"}
+        onChange={(on) => set({ sevenDeuce: { ...d.sevenDeuce, on } })}
+      />
+      {d.sevenDeuce.on && sideWorks(d, "seven-deuce") ? (
+        <div className="sub ng-pair">
+          <Money
+            label="Each pays"
+            value={d.sevenDeuce.amount}
+            set={(amount) => set({ sevenDeuce: { ...d.sevenDeuce, amount } })}
+          />
+        </div>
+      ) : null}
+    </Group>
+  );
+}
+
+// ---- 6 · review -----------------------------------------------------------------------------
+
+function ReviewStep({ d, onEdit }: { d: Draft; onEdit: (step: Step) => void }) {
+  return (
+    <>
+      <h3 className="ng-name">{d.name.trim() || "Untitled game"}</h3>
+      <dl className="review">
+        {reviewLines(d).map((l) => (
+          <div key={l.label}>
+            <dt>{l.label}</dt>
+            <dd>{l.value}</dd>
+            <button
+              type="button"
+              className="btn ghost sm"
+              aria-label={`Edit ${l.label.toLowerCase()}`}
+              onClick={() => onEdit(l.step)}
+            >
+              Edit
+            </button>
+          </div>
+        ))}
+      </dl>
+      <p className="ng-help">
+        You'll get the game's link to send round. Everything here can be changed from the table.
+      </p>
+    </>
+  );
+}
+
+// ---- pieces ---------------------------------------------------------------------------------
+
+function Group({ label, help, children }: { label: string; help?: string; children: ReactNode }) {
   const id = useId();
   return (
     <fieldset className="group-field" aria-labelledby={id}>
@@ -419,97 +560,147 @@ function Choice({ label, help, children }: { label: string; help?: string; child
         {label}
       </span>
       {children}
-      {help && <span className="help">{help}</span>}
+      {help ? <span className="help">{help}</span> : null}
     </fieldset>
   );
 }
 
-function Pair({ label, help, children }: { label: string; help?: string; children: ReactNode }) {
-  const id = useId();
-  return (
-    <fieldset className="group-field" aria-labelledby={id}>
-      <span className="lbl" id={id}>
-        {label}
-      </span>
-      <div className="pair">{children}</div>
-      {help && <span className="help">{help}</span>}
-    </fieldset>
-  );
-}
-
-function Num({
-  label,
-  value,
-  set,
-  money,
-}: {
-  label: string;
-  value: string;
-  set: (v: string) => void;
-  money?: boolean;
-}) {
-  const id = useId();
-  return (
-    <div className="field">
-      <label htmlFor={id}>
-        {label}
-        {money ? " ($)" : ""}
-      </label>
-      <input
-        className="in"
-        id={id}
-        inputMode={money ? "decimal" : "numeric"}
-        value={value}
-        onChange={(e) => set(e.target.value)}
-      />
-    </div>
-  );
-}
-
-function SideGame({
-  works,
+function Opt({
   on,
-  set,
-  name,
-  what,
+  onClick,
+  small,
   children,
 }: {
-  works: boolean;
   on: boolean;
-  set: (v: boolean) => void;
-  name: string;
-  what: string;
+  onClick: () => void;
+  small?: string;
   children: ReactNode;
 }) {
   return (
-    <div className="side-opt">
-      <label className="check">
+    <button type="button" className="opt" aria-pressed={on} onClick={onClick}>
+      {children}
+      {small ? <small>{small}</small> : null}
+    </button>
+  );
+}
+
+function Money({
+  label,
+  shortLabel,
+  value,
+  set,
+  small,
+  placeholder,
+}: {
+  label: string;
+  /** A shorter label shown (the full one is for screen readers). */
+  shortLabel?: string;
+  value: string;
+  set: (v: string) => void;
+  small?: boolean;
+  placeholder?: string;
+}) {
+  const id = useId();
+  return (
+    <label className={small ? "ng-num small" : "ng-num"} htmlFor={id}>
+      {shortLabel ? (
+        <>
+          <small aria-hidden="true">{shortLabel}</small>
+          <span className="sr">{label}</span>
+        </>
+      ) : (
+        <small>{label}</small>
+      )}
+      <span className="num-in">
+        <span aria-hidden="true">$</span>
         <input
-          type="checkbox"
-          checked={on && works}
-          disabled={!works}
-          onChange={(e) => set(e.target.checked)}
+          id={id}
+          className="fig"
+          inputMode="decimal"
+          value={value}
+          placeholder={placeholder}
+          onChange={(e) => set(e.target.value)}
         />
-        {name} <small>{works ? what : "Doesn't work with these games."}</small>
-      </label>
-      {on && works && <div className="pair">{children}</div>}
+      </span>
+    </label>
+  );
+}
+
+function Stepper({
+  label,
+  value,
+  min,
+  max,
+  by = 1,
+  unit = "",
+  set,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  by?: number;
+  unit?: string;
+  set: (v: number) => void;
+}) {
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: a stepper's group of buttons and its figure.
+    <div className="ng-num stepper" role="group" aria-label={label}>
+      <small>{label}</small>
+      <span className="num-step">
+        <button
+          type="button"
+          aria-label={`Fewer: ${label.toLowerCase()}`}
+          disabled={value <= min}
+          onClick={() => set(Math.max(min, value - by))}
+        >
+          −
+        </button>
+        <b className="fig" aria-live="polite">
+          {value}
+          {unit}
+        </b>
+        <button
+          type="button"
+          aria-label={`More: ${label.toLowerCase()}`}
+          disabled={value >= max}
+          onClick={() => set(Math.min(max, value + by))}
+        >
+          +
+        </button>
+      </span>
     </div>
   );
 }
 
-/**
- * The dealer's own checks, said before asking: the Worker answers a refused game with a bare
- * "Something went wrong." for now, so the form says what's wrong itself.
- */
-function checkFirst(s: TableSettings, seatCap: number, anteGame?: string): string | null {
-  if (!(s.stakes.smallBlind > 0 && s.stakes.bigBlind >= s.stakes.smallBlind))
-    return "The big blind must be at least the small blind.";
-  if (anteGame && !(s.stakes.ante > 0)) return `${anteGame} needs an ante.`;
-  if (!(s.buyIn.min > 0 && s.buyIn.max >= s.buyIn.min))
-    return "Check the buy-in: the most must be at least the least.";
-  if (!(s.seats >= 2 && s.seats <= seatCap)) return `2 to ${seatCap} seats.`;
-  if (!(s.turnSeconds >= 5)) return "Give players at least 5 seconds.";
-  if (s.bombPots.every !== null && !(s.bombPots.every >= 2 && s.bombPots.every <= 100))
-    return "Bomb pots every 2 to 100 hands.";
-  return null;
+function SwitchRow({
+  on,
+  title,
+  what,
+  disabled,
+  onChange,
+}: {
+  on: boolean;
+  title: string;
+  what: string;
+  disabled?: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  return (
+    <div className={disabled ? "sw-row off" : "sw-row"}>
+      <span className="grow">
+        {title}
+        <small>{what}</small>
+      </span>
+      <button
+        type="button"
+        className="switch"
+        role="switch"
+        aria-checked={on}
+        aria-label={title}
+        disabled={disabled}
+        onClick={() => onChange(!on)}
+      />
+    </div>
+  );
 }

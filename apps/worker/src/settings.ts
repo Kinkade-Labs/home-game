@@ -1,15 +1,23 @@
 import {
+  type BombPot,
   defaultSettings,
   GAME_TYPES,
+  type GameStakes,
+  type RepeatingBombPot,
   RUN_IT_TWICE,
   type RunItTwice,
   SIDE_GAMES,
+  STRADDLE_LIMITS,
+  type StakesOverride,
+  type StraddleLimit,
   type TableSettings,
 } from "@home-game/dealer";
 
 /**
  * A game's settings from a browser, checked for shape. The dealer then checks they make sense
  * (openTable and the settings command), so this only refuses what isn't the right kind of thing.
+ * An older browser's `bombPots` (every N hands, ante, two boards, game) still works: it becomes
+ * the bomb pot the host calls and, with `every`, one repeating bomb pot.
  */
 export function parseSettings(raw: unknown): TableSettings {
   const s = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
@@ -18,7 +26,7 @@ export function parseSettings(raw: unknown): TableSettings {
     typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 100_000_000 ? v : fallback;
   const stakes = (s.stakes ?? {}) as Record<string, unknown>;
   const buyIn = (s.buyIn ?? {}) as Record<string, unknown>;
-  const bomb = (s.bombPots ?? {}) as Record<string, unknown>;
+  const legacyBomb = (s.bombPots ?? null) as Record<string, unknown> | null;
   const game = (s.game ?? {}) as Record<string, unknown>;
   const ids = (v: unknown) =>
     Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x in GAME_TYPES) : [];
@@ -51,22 +59,65 @@ export function parseSettings(raw: unknown): TableSettings {
             mode: "fixed",
             gameType: typeof game.gameType === "string" ? game.gameType : "nlhe",
           },
-    bombPots: {
-      every:
-        typeof bomb.every === "number" && bomb.every >= 2 && bomb.every <= 100
-          ? Math.round(bomb.every)
-          : null,
-      ante: cents(bomb.ante, d.bombPots.ante),
-      doubleBoard: bomb.doubleBoard === true,
-      gameType:
-        typeof bomb.gameType === "string" && bomb.gameType in GAME_TYPES ? bomb.gameType : null,
-    },
+    stakesByGame: stakesByGame(s.stakesByGame, cents),
+    bombPot: legacyBomb
+      ? bombPot({ ...legacyBomb, boards: legacyBomb.doubleBoard === true ? 2 : 1 }, d.bombPot)
+      : bombPot(s.bombPot, d.bombPot),
+    repeatingBombPots: Array.isArray(s.repeatingBombPots)
+      ? s.repeatingBombPots.slice(0, 10).flatMap((r) => repeating(r, d.bombPot))
+      : legacyBomb
+        ? repeating({ ...legacyBomb, boards: legacyBomb.doubleBoard === true ? 2 : 1 }, d.bombPot)
+        : [],
+    straddles: STRADDLE_LIMITS.includes(s.straddles as StraddleLimit)
+      ? (s.straddles as StraddleLimit)
+      : d.straddles,
     sideGames,
     turnSeconds: typeof s.turnSeconds === "number" ? Math.round(s.turnSeconds) : d.turnSeconds,
     runItTwice: RUN_IT_TWICE.includes(s.runItTwice as RunItTwice)
       ? (s.runItTwice as RunItTwice)
       : d.runItTwice,
   };
+}
+
+const whole = (v: unknown): v is number =>
+  typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 100_000_000;
+
+function bombPot(raw: unknown, fallback: BombPot): BombPot {
+  const b = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  return {
+    gameType: typeof b.gameType === "string" && b.gameType in GAME_TYPES ? b.gameType : null,
+    boards: b.boards === 2 ? 2 : 1,
+    ante: whole(b.ante) ? b.ante : fallback.ante,
+  };
+}
+
+function repeating(raw: unknown, fallback: BombPot): RepeatingBombPot[] {
+  const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  if (!(typeof r.every === "number" && r.every >= 1 && r.every <= 100)) return [];
+  return [{ ...bombPot(r, fallback), every: Math.round(r.every) }];
+}
+
+/** The host's per-game stakes overrides: only known game types and whole amounts. */
+function stakesByGame(
+  raw: unknown,
+  cents: (v: unknown, fallback: number) => number,
+): Record<string, StakesOverride> {
+  if (!raw || typeof raw !== "object") return {};
+  const out: Record<string, StakesOverride> = {};
+  for (const [id, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (!(id in GAME_TYPES) || !value || typeof value !== "object") continue;
+    const v = value as Record<string, unknown>;
+    const o: StakesOverride = {};
+    for (const key of ["ante", "bringIn", "smallBet", "bigBet"] as const) {
+      if (whole(v[key])) o[key] = v[key] as GameStakes[typeof key];
+    }
+    const blinds = v.blinds as Record<string, unknown> | undefined;
+    if (blinds && whole(blinds.small) && whole(blinds.big)) {
+      o.blinds = { small: cents(blinds.small, 0), big: cents(blinds.big, 0) };
+    }
+    if (Object.keys(o).length) out[id] = o;
+  }
+  return out;
 }
 
 /** A game's link: its name in lowercase words, and four random characters. */

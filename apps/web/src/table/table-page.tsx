@@ -20,6 +20,7 @@ import { put } from "../api";
 import { useMe } from "../me";
 import { dollars, stakes } from "../money";
 import "../styles/table-2g.css";
+import { SitOutBar, StraddleBar } from "./asks";
 import { type Ahead, aheadAction, type QuickSize, quickSizes, type Spot, spotFrom } from "./bet";
 import { BetControl } from "./bet-control";
 import { Bubbles } from "./bubbles";
@@ -28,8 +29,10 @@ import { bumpEl, Director } from "./director";
 import { toggleMark } from "./draw";
 import { DrawBar } from "./draw-bar";
 import { Felt } from "./felt";
-import { BackIcon, ChatIcon, InfoIcon, LogIcon, SettingsIcon } from "./icons";
+import { BackIcon, ChatIcon, InfoIcon, LineupIcon, LogIcon, SettingsIcon } from "./icons";
 import { placesFor } from "./layout";
+import { LineupSheet, NextStrip } from "./lineup";
+import { commandFor, nextText, showOf, stakesLine, withoutRepeat } from "./lineup-model";
 import { firstName, shownNames } from "./log-view";
 import { AmountDialog, MyMenu, PickDialog, PlayerMenu } from "./menus";
 import { PracticeBanner } from "./practice-banner";
@@ -41,7 +44,7 @@ import { useTurnClock } from "./turn-clock";
 import { type TableData, useTable } from "./use-table";
 import { WaitBar } from "./wait-bar";
 
-type Panel = "chat" | "log" | "settings" | "info";
+type Panel = "chat" | "log" | "settings" | "info" | "lineup";
 type Dlg = { t: "sit"; seat: number } | { t: "rebuy" } | { t: "mine" } | { t: "pick" };
 /** What's open over the table: a player's menu or a small dialog (the panel stays as it is). */
 type Overlay =
@@ -86,6 +89,15 @@ function usePhone() {
   return phone;
 }
 
+/** Who said they're sitting this hand out ("Sit this one out?"): each player's last answer. */
+function skippingHand(log: LogEntry[], hand: number | null): string[] {
+  if (hand === null) return [];
+  const out = new Map<string, boolean>();
+  for (const { event: e } of log)
+    if (e.type === "sit-this-out" && e.hand === hand) out.set(e.player, e.out);
+  return [...out].flatMap(([p, o]) => (o ? [p] : []));
+}
+
 /** Who picked this orbit's game (dealer's choice): the log's last pick. */
 function orbitBy(log: LogEntry[]): string | null {
   for (let i = log.length - 1; i >= 0; i--) {
@@ -93,6 +105,14 @@ function orbitBy(log: LogEntry[]): string | null {
     if (e?.type === "game-pick") return e.player;
   }
   return null;
+}
+
+/** The next repeating bomb pot, when it isn't already in the lineup: hands until it plays. */
+function bombIn(view: TableView): number | null {
+  const soon = view.lineup.repeating
+    .filter((r) => !r.queued)
+    .map((r) => r.playsAt - (view.handNumber + 1));
+  return soon.length ? Math.max(0, Math.min(...soon)) : null;
 }
 
 function Strip({ view }: { view: TableView }) {
@@ -110,17 +130,13 @@ function Strip({ view }: { view: TableView }) {
       </span>
     );
   });
-  if (view.bombCalled) {
+  // A repeating bomb pot on its way (once it's due it's in the lineup, and the Next strip says so).
+  const bomb = bombIn(view);
+  if (bomb !== null) {
     items.push(
       <span key="bomb">
-        💣 <b>Bomb pot next hand</b>
-      </span>,
-    );
-  } else if (view.handsToBomb !== null) {
-    items.push(
-      <span key="bomb">
-        💣 <span className="lbl">Bomb pot {view.handsToBomb === 0 ? "" : "in"}</span>{" "}
-        <b>{view.handsToBomb === 0 ? "next hand" : view.handsToBomb + 1}</b>
+        💣 <span className="lbl">Bomb pot {bomb === 0 ? "" : "in"}</span>{" "}
+        <b>{bomb === 0 ? "next hand" : `${bomb + 1} hands`}</b>
       </span>,
     );
   }
@@ -310,6 +326,10 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
   const upNow = myTurn && turn === you;
   const ask = live?.runTwice ?? null;
   const asked = !!ask && !!you && ask.asked.includes(you);
+  // Before the cards: may you straddle? And before a hand that isn't the main game: sit it out?
+  const straddleOffer =
+    live?.phase === "straddle" && live.straddle?.player === you ? live.straddle : null;
+  const sitOut = view?.sitOut && you && view.sitOut.asked.includes(you) ? view.sitOut : null;
 
   // Your draw: the cards marked to throw away, cleared whenever the draw moves on.
   const [marked, setMarked] = useState<Card[]>([]);
@@ -491,7 +511,12 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
   }
   const bar = rest.current;
   const host = you === view.host;
-  const hasStrip = view.strip.length > 0 || view.bombCalled || view.handsToBomb !== null;
+  const hasStrip = view.strip.length > 0 || bombIn(view) !== null;
+  const nameOf = (p: string) => (p === you ? "you" : firstName(data.players, p));
+  const lineup = showOf(view, nameOf);
+  const hasNext = lineup.rows.length > 0;
+  // The rows above the table: the practice banner, the Next strip, the side-game strip.
+  const topRows = (data.practice ? 1 : 0) + (hasNext ? 1 : 0) + (hasStrip ? 1 : 0);
   const requests = host ? view.rebuyRequests.length : 0;
 
   const tapSeat = (player: string, el: HTMLElement | null) =>
@@ -502,7 +527,15 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
   };
 
   const dlg = overlay?.kind === "dlg" ? overlay.dlg : null;
-  const dataTurn = asked ? "rit" : turn === null ? "none" : turn === you ? "you" : "other";
+  const straddling = live?.phase === "straddle";
+  const dataTurn = asked
+    ? "rit"
+    : turn === null
+      ? "none"
+      : turn === you && !straddling
+        ? "you"
+        : "other";
+  const dataAsk = straddleOffer ? "straddle" : sitOut ? "sit" : undefined;
 
   return (
     <PlansContext.Provider value={plans}>
@@ -511,6 +544,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
         data-state={overlay?.kind ?? "table"}
         data-panel={panel ?? undefined}
         data-turn={dataTurn}
+        data-ask={dataAsk}
         {...look}
         ref={rootRef}
       >
@@ -567,6 +601,17 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
               </span>
             </button>
             <div className="tools">
+              {host ? (
+                <button
+                  type="button"
+                  className="ib"
+                  aria-label="Lineup"
+                  aria-pressed={panel === "lineup"}
+                  onClick={() => open("lineup")}
+                >
+                  <LineupIcon />
+                </button>
+              ) : null}
               <button
                 type="button"
                 className="ib"
@@ -605,12 +650,13 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
           <div
             className="main"
             style={
-              data.practice && hasStrip
-                ? { gridTemplateRows: "auto auto minmax(0,1fr)" }
+              topRows > 1
+                ? { gridTemplateRows: `${"auto ".repeat(topRows)}minmax(0,1fr)` }
                 : undefined
             }
           >
             {data.practice ? <PracticeBanner info={data.practice} phone={phone} /> : null}
+            <NextStrip show={lineup} host={host} onOpen={() => open("lineup")} />
             <Strip view={view} />
             <main className="stage" id="stage">
               <Felt
@@ -632,6 +678,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
                 onEmpty={(seat) => setOverlay({ kind: "dlg", dlg: { t: "sit", seat } })}
                 onMine={() => setOverlay({ kind: "dlg", dlg: { t: "mine" } })}
                 marked={marked}
+                skipping={skippingHand(data.log, live?.number ?? null)}
                 onCard={
                   drawOptions && myTurn && !drawOptions.pendingFaceUp
                     ? (c) =>
@@ -664,6 +711,32 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
                     onAct={onAct}
                   />
                 ) : null}
+                <SitOutBar
+                  ask={
+                    sitOut
+                      ? {
+                          what: nextText(view, sitOut.next),
+                          deadline: sitOut.deadline,
+                          out: you ? sitOut.answers[you] === true : false,
+                        }
+                      : null
+                  }
+                  offset={data.offset}
+                  onAnswer={(out) => send({ type: "sit-this-out", out })}
+                />
+                <StraddleBar
+                  offer={
+                    straddleOffer
+                      ? {
+                          amount: straddleOffer.amount,
+                          level: (live?.straddles.length ?? 0) + 1,
+                          deadline: straddleOffer.deadline,
+                        }
+                      : null
+                  }
+                  offset={data.offset}
+                  onAnswer={(yes) => send({ type: "straddle", yes })}
+                />
                 <RunTwiceBar
                   ask={ask}
                   you={you}
@@ -721,6 +794,27 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
           onChange={changeSettings}
           onClose={closePanel}
         />
+        {host ? (
+          <LineupSheet
+            show={lineup}
+            games={Object.values(GAME_TYPES)}
+            bombGames={Object.values(GAME_TYPES).filter((g) =>
+              g.steps.some((st) => st.kind === "deal-board"),
+            )}
+            mainChoice={view.lineup.main}
+            bigBlind={bigBlind}
+            bombAnte={view.settings.bombPot.ante}
+            stakesLine={stakesLine(view)}
+            onAdd={(spec, replace) => send(commandFor(spec, view, replace))}
+            onMove={(entry, to) => send({ type: "lineup-move", id: entry, to })}
+            onRemove={(entry) => send({ type: "lineup-remove", id: entry })}
+            onRemoveRepeat={(index) =>
+              send({ type: "settings", settings: withoutRepeat(view, Number(index)) })
+            }
+            onMain={(game) => send({ type: "main-game", game })}
+            onClose={closePanel}
+          />
+        ) : null}
         <InfoSheet
           view={view}
           you={you}

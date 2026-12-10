@@ -2051,7 +2051,8 @@
   color: var(--text-3);
 }
 .room .say[data-k="bet"],
-.room .say[data-k="raise"] {
+.room .say[data-k="raise"],
+.room .say[data-k="straddle"] {
   border-color: var(--amber-line);
 }
 .room .say[data-k="allin"] {
@@ -3131,4 +3132,395 @@
 }
 .room .title .nm {
   min-width: 0;
+}
+
+/* ===== choosing the game (2A, agreed): the lineup, the Next strip, sitting a hand out, straddles ===== */
+/* the lineup sheet: the right panel on desktop (like chat), a bottom sheet on the phone */
+.room[data-panel="lineup"] #sh-lineup {
+  display: flex;
+  animation: room-inR var(--d-spring) var(--spring);
+}
+.room .lu {
+  animation: room-rise var(--d-pop) var(--snap);
+}
+.room .lu h3 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-8);
+  margin: var(--s-20) 0 var(--s-8);
+}
+.room .lu h3:first-child {
+  margin-top: var(--s-4);
+}
+.room .lu-note {
+  font-weight: 400;
+  color: var(--text-3);
+}
+.room .lu-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.room .lu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-12);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--s-8) var(--s-8) var(--s-8) var(--s-12);
+  border-radius: var(--r-ctl);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  text-align: left;
+  font-size: var(--t-14);
+}
+.room .lu-item + .lu-item {
+  margin-top: 6px;
+}
+.room .lu-list .lu-item + .lu-item {
+  margin-top: 0;
+}
+.room .lu-item.main {
+  background: var(--bg-sunk);
+  border-color: var(--line-2);
+  transition: border-color var(--fast) var(--ease);
+}
+.room .lu-item.main:hover {
+  border-color: var(--amber-line);
+}
+.room .lu-item.bomb {
+  border-color: var(--amber-line);
+}
+.room .lu-item.rule {
+  border-style: dashed;
+  border-color: var(--line-2);
+  background: none;
+}
+.room .lu-when {
+  flex: none;
+  width: 64px;
+  display: grid;
+  font-size: var(--t-12);
+  color: var(--text-3);
+  line-height: 1.25;
+}
+.room .lu-when b {
+  font-size: var(--t-16);
+  font-weight: 600;
+  color: var(--text-2);
+}
+.room .lu-what {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.room .lu-what b {
+  font-weight: 500;
+}
+.room .lu-what small {
+  font-size: var(--t-12);
+  color: var(--text-3);
+}
+.room .lu-ante .lu-what b {
+  font-size: var(--t-20);
+  font-weight: 600;
+}
+.room .lu-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--t-13);
+  color: var(--text-3);
+}
+.room .lu-go svg {
+  width: 16px;
+  height: 16px;
+}
+.room .lu-ctl {
+  display: flex;
+  gap: 2px;
+  flex: none;
+}
+.room .lu-ctl button {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  display: grid;
+  place-items: center;
+  font: 500 var(--t-18) var(--sans);
+  transition:
+    background-color var(--d-tap) var(--snap),
+    transform var(--d-tap) var(--snap);
+}
+.room .lu-ctl button svg {
+  width: 18px;
+  height: 18px;
+}
+.room .lu-ctl button:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+.room .lu-ctl button:active {
+  transform: scale(0.92);
+}
+.room .lu-ctl button[disabled] {
+  opacity: 0.3;
+  pointer-events: none;
+}
+.room .lu-ctl button.txt {
+  width: auto;
+  padding: 0 var(--s-12);
+  font-size: var(--t-13);
+}
+.room .lu-empty {
+  margin: 0 0 var(--s-8);
+  font-size: var(--t-13);
+  color: var(--text-3);
+}
+.room .lu-add {
+  width: 100%;
+  margin-top: var(--s-8);
+}
+.room .lu-add.sm {
+  height: 40px;
+  color: var(--text-2);
+}
+.room .lu-opts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-8);
+}
+.room .lu-pick {
+  justify-items: start;
+  align-content: center;
+  gap: 2px;
+  min-height: 52px;
+  padding: var(--s-8) var(--s-12);
+  font-size: var(--t-14);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease),
+    transform var(--d-tap) var(--snap);
+}
+.room .lu-pick:active {
+  transform: scale(0.98);
+}
+.room .lu-pick small {
+  font-size: var(--t-12);
+  color: var(--text-3);
+  line-height: 1.3;
+}
+.room .lu-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-8);
+  margin-top: 4px;
+}
+.room .lu-steps b {
+  min-width: 18px;
+  text-align: center;
+  font-size: var(--t-16);
+  font-weight: 600;
+}
+.room .lu-steps button {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid var(--line-2);
+  background: var(--surface-3);
+  color: var(--text);
+  font-size: var(--t-16);
+  line-height: 1;
+  padding: 0;
+}
+.room .lu-steps button[disabled] {
+  opacity: 0.3;
+}
+.room .lu-sum {
+  margin: var(--s-16) 0 0;
+  padding: var(--s-12);
+  border-radius: var(--r-ctl);
+  border: 1px solid var(--amber-line);
+  background: var(--amber-soft);
+  font-size: var(--t-14);
+  line-height: 1.4;
+}
+.room .lu-fine {
+  margin: var(--s-8) 0 0;
+  font-size: var(--t-12);
+  color: var(--text-3);
+}
+.room .lu-go-btn {
+  width: 100%;
+  height: 48px;
+  margin-top: var(--s-12);
+  font-size: var(--t-15);
+}
+
+/* the Next strip under the title: for everyone; the host taps it to open the lineup */
+.room .nextup {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  width: 100%;
+  height: 36px;
+  padding: 0 var(--s-24);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(90deg, var(--amber-soft), transparent 70%);
+  color: var(--text-2);
+  font-size: var(--t-13);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  animation: room-rise var(--d-spring) var(--snap);
+}
+button.nextup:hover {
+  color: var(--text);
+}
+.room .nextup .nx-lbl {
+  flex: none;
+  font: 600 var(--t-12) var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.room .nextup b {
+  flex: none;
+  max-width: 72%;
+  font-weight: 500;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.room .nextup .nx-then {
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.room .nextup svg {
+  flex: none;
+  margin-left: auto;
+  width: 16px;
+  height: 16px;
+  color: var(--text-3);
+}
+.room[data-panel] .nextup {
+  padding-right: calc(var(--panel-w) + var(--s-24));
+}
+
+/* before a hand: "Sit this one out?" and "Straddle?", in the run-it-twice bar's shape */
+.room .askbar {
+  border-top-color: var(--amber-line);
+}
+.room[data-ask="sit"] #sitbar,
+.room[data-ask="straddle"] #straddlebar {
+  transform: none;
+  pointer-events: auto;
+  transition: transform var(--d-spring) var(--spring);
+}
+.room[data-ask] .waitbar {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--d-out) var(--ease-in);
+}
+.room #sitbar .rit-q {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.room .ask-what {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.room .ask-what b {
+  font-size: var(--t-15);
+  font-weight: 500;
+}
+.room #sitbar .rit-q .btn {
+  flex: none;
+  height: 44px;
+  padding: 0 var(--s-16);
+}
+.room #sitbar[data-out] .rit-clock i {
+  background: var(--text-3);
+}
+.room .ask-fine {
+  margin: 0;
+  font-size: var(--t-12);
+  color: var(--text-3);
+}
+.room .ask-fine .fig {
+  color: var(--text-2);
+  font-size: var(--t-13);
+}
+.room #straddlebar .rit-q > b .fig {
+  font-size: var(--t-18);
+}
+.room #straddlebar .rit-them {
+  color: var(--text-2);
+  font-size: var(--t-15);
+}
+
+/* a straddle at the seat: the bet pill, labelled */
+.room .bet .tagged {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 2px);
+  transform: translateX(-50%);
+  font: 600 10px / 1 var(--sans);
+  font-style: normal;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--amber);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  animation: room-rise var(--d-pop) var(--snap);
+}
+.room .bet.straddle b {
+  box-shadow:
+    0 0 0 1.5px var(--amber),
+    0 2px 6px rgba(0, 0, 0, 0.45);
+}
+/* a seat sitting this hand out (the lineup's other game): quiet, like sitting out */
+.room .seat.skip .nm em {
+  color: var(--text-3);
+}
+
+@media (max-width: 760px) {
+  .room[data-panel="lineup"] #sh-lineup {
+    animation: room-up var(--d-spring) var(--spring);
+  }
+  .room #sh-lineup {
+    max-height: 86%;
+  }
+  .room .nextup {
+    height: 32px;
+    padding: 0 var(--s-16);
+    font-size: var(--t-12);
+  }
+  .room[data-panel] .nextup {
+    padding-right: var(--s-16);
+  }
+  .room .lu-when {
+    width: 64px;
+  }
+  .room .lu-ctl button {
+    width: 34px;
+    height: 40px;
+  }
+  .room .bet .tagged {
+    font-size: 8px;
+  }
 }

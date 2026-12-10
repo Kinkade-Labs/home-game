@@ -5,7 +5,9 @@
  *
  * The moments are 1C's: the deal, blinds, each action (check, call, bet, raise, fold, all in), a
  * bet handed back, the bets gathered to the pot, board cards, shown cards and the hands they made,
- * a pot won, the turn moving on, and running it twice (asked, answered, the second run). They come
+ * a pot won, the turn moving on, running it twice (asked, answered, the second run), straddles
+ * (offered, posted or passed), and the lineup's moments between hands (the game changing, a player
+ * sitting a hand out or coming back in). They come
  * out in the order they're shown, which isn't always the log's: the deal before the blinds, the
  * cards turned over before the pot is pushed, and with two runs, the first run (and its half of the
  * pot) before the second.
@@ -18,10 +20,19 @@ import type { Card, HandView, LogEvent, ShownHand, TableView } from "@home-game/
 export type ActKind = "check" | "call" | "bet" | "raise" | "allin" | "fold";
 
 export type Moment =
-  /** A new hand: the button moves (from where it was), and cards go out to each player dealt in. */
-  | { k: "deal"; button: string; from: string | null; to: string[] }
+  /**
+   * A new hand: the button moves (from where it was), and cards go out to each player dealt in.
+   * `more`: the cards of a hand that started in an earlier update (after the straddles), so the
+   * button stays and the labels at the seats stay.
+   */
+  | { k: "deal"; button: string; from: string | null; to: string[]; more?: true }
   /** A blind or an ante. */
   | { k: "post"; player: string; amount: number; ante: boolean }
+  /** Before the cards: someone may straddle (`player`, for `amount`). */
+  | { k: "offer"; player: string; amount: number }
+  /** A straddle posted (`amount` is their whole straddle), or passed. */
+  | { k: "straddle"; player: string; amount: number }
+  | { k: "no-straddle"; player: string }
   /** `figure` is what the label shows; `to` is their bet in front of them after it. */
   | { k: "act"; player: string; kind: ActKind; figure: number; to: number }
   /** A bet nobody called, handed back. */
@@ -41,9 +52,18 @@ export type Moment =
   | { k: "answer"; player: string; yes: boolean }
   | { k: "runs"; runs: 1 | 2 }
   /** It's someone's turn now (maybe yours). */
-  | { k: "turn"; player: string };
+  | { k: "turn"; player: string }
+  /** A new hand plays another game than the last (the lineup moved on, or back to the main game). */
+  | { k: "game"; game: string; bomb: boolean }
+  /** "Sit this one out?" asked of `players` before a hand that isn't the main game. */
+  | { k: "sit-ask"; players: string[] }
+  /** A player sits the coming hand out (`out`), or says they're in after all. */
+  | { k: "sit-out"; player: string; out: boolean }
+  /** The host changed the lineup or the main game. */
+  | { k: "lineup" };
 
 const handOf = (v: TableView | null): HandView | null => v?.hand ?? null;
+const bombOf = (modifiers: string[]) => modifiers.includes("bomb-pot");
 
 /** The moments between two views of the table, given the public log entries in between. */
 export function momentsFor(
@@ -65,15 +85,18 @@ export function momentsFor(
   const faceUp = new Set<string>();
   if (sameHand && before) for (const s of before.seats) if (s.shown) faceUp.add(s.id);
 
-  let deal: { button: string; to: string[] } | null = null;
+  let deal: { button: string; to: string[]; more?: true } | null = null;
+  // The first betting round after the cards keeps the blinds (and straddles) in front.
+  let blindRound = false;
   let posts: Moment[] = [];
   const flushDeal = () => {
     if (deal) {
       out.push({
         k: "deal",
         button: deal.button,
-        from: before?.button ?? null,
+        from: deal.more ? deal.button : (before?.button ?? null),
         to: deal.to,
+        ...(deal.more ? { more: true as const } : {}),
       });
       deal = null;
     }
@@ -98,17 +121,36 @@ export function momentsFor(
     if (e.type !== "post" && e.type !== "deal" && e.type !== "hand-start") flushDeal();
     switch (e.type) {
       case "hand-start":
+        // Another game than the hand before (a lineup hand, or back to the main game).
+        if (before && (before.game !== e.game || bombOf(before.modifiers) !== bombOf(e.modifiers)))
+          out.push({ k: "game", game: e.game, bomb: bombOf(e.modifiers) });
         deal = { button: e.button, to: [] };
         game = e.game;
         for (const p of Object.keys(committed)) delete committed[p];
         faceUp.clear();
         break;
       case "deal":
-        if (deal) deal.to.push(e.player);
+        // A straddle hand's cards come in a later update than its start.
+        if (!deal) {
+          const button = after?.button ?? before?.button;
+          if (!button) break;
+          deal = { button, to: [], more: true };
+        }
+        deal.to.push(e.player);
+        blindRound = true;
         break;
       case "post":
         committed[e.player] = (committed[e.player] ?? 0) + e.amount;
+        if (e.blind === "straddle") {
+          // A choice, before the cards: shown as it happens, like an action.
+          flushDeal();
+          out.push({ k: "straddle", player: e.player, amount: e.amount });
+          break;
+        }
         posts.push({ k: "post", player: e.player, amount: e.amount, ante: e.blind === "ante" });
+        break;
+      case "no-straddle":
+        out.push({ k: "no-straddle", player: e.player });
         break;
       case "fold":
         out.push({
@@ -158,7 +200,8 @@ export function momentsFor(
         out.push({ k: "return", player: e.player, amount: e.amount });
         break;
       case "street":
-        gather();
+        if (blindRound) blindRound = false;
+        else gather();
         break;
       case "board": {
         gather();
@@ -192,6 +235,18 @@ export function momentsFor(
         break;
       case "runs":
         out.push({ k: "runs", runs: e.runs });
+        break;
+      case "sit-out-ask":
+        out.push({ k: "sit-ask", players: e.players });
+        break;
+      case "sit-this-out":
+        out.push({ k: "sit-out", player: e.player, out: e.out });
+        break;
+      case "lineup-add":
+      case "lineup-move":
+      case "lineup-remove":
+      case "main-game":
+        if (!out.some((m) => m.k === "lineup")) out.push({ k: "lineup" });
         break;
       default:
         break;
@@ -228,6 +283,15 @@ export function momentsFor(
   }
   if (!boards.length && second.length) out.push(...second);
 
+  // Before the cards: the straddle offer moves on (it isn't a turn to bet).
+  if (after?.phase === "straddle") {
+    const offer = after.straddle;
+    if (offer && (offer.player !== before?.straddle?.player || before?.number !== after.number)) {
+      out.push({ k: "offer", player: offer.player, amount: offer.amount });
+    }
+    return out;
+  }
+
   // The turn moving on: someone new to act, or a new decision for the same player.
   const toAct = after && after.phase !== "done" ? after.toAct : null;
   const was = before && before.phase !== "done" ? before.toAct : null;
@@ -262,9 +326,16 @@ const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 export function lengthOf(m: Moment, nextIsBoard: boolean): number {
   switch (m.k) {
     case "deal":
-      return 760;
+      // No cards yet (straddles first): only the button moves.
+      return m.to.length ? 760 : 320;
     case "post":
       return m.ante ? 60 : 150;
+    case "straddle":
+      return 300;
+    case "no-straddle":
+      return 200;
+    case "offer":
+      return 0;
     case "act":
       return 300;
     case "return":
@@ -284,6 +355,10 @@ export function lengthOf(m: Moment, nextIsBoard: boolean): number {
     case "answer":
     case "runs":
     case "turn":
+    case "game":
+    case "sit-ask":
+    case "sit-out":
+    case "lineup":
       return 0;
   }
 }

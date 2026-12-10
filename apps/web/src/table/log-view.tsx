@@ -3,7 +3,7 @@
  * calls", boards and shown hands as small cards, "🐀 Marcus threw a rat at Dev", "Dev rebought $200,
  * approved by Hunter". Your own cards ("You: A♥ K♥") come from your private record only.
  */
-import type { LogEvent, PrivateEvent } from "@home-game/dealer";
+import type { GameChoice, LogEvent, PrivateEvent } from "@home-game/dealer";
 import { GAME_TYPES, SIDE_GAMES } from "@home-game/dealer";
 import type { LogEntry, PublicPlayer } from "@home-game/protocol";
 import type { ReactNode } from "react";
@@ -24,6 +24,15 @@ export function firstName(players: Record<string, PublicPlayer>, id: string): st
 
 function gameShort(id: string): string {
   return GAME_TYPES[id]?.short ?? id.toUpperCase();
+}
+
+const capital = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** "PLO", "dealer’s choice (NLHE, PLO)". */
+function choiceText(g: GameChoice): string {
+  return g.mode === "fixed"
+    ? (GAME_TYPES[g.gameType]?.name ?? gameShort(g.gameType))
+    : `dealer’s choice (${g.gameTypes.map(gameShort).join(", ")})`;
 }
 
 /** One action in a street's row: `<span class="a">`. */
@@ -75,7 +84,13 @@ function Action({
       body =
         e.blind === "ante"
           ? `${verb("antes", "ante")} ${dollars(e.amount)}${allIn}`
-          : `${verb("posts", "post")} ${dollars(e.amount)}${allIn}`;
+          : e.blind === "straddle"
+            ? `${verb("straddles", "straddle")} ${dollars(e.amount)}${allIn}`
+            : `${verb("posts", "post")} ${dollars(e.amount)}${allIn}`;
+      break;
+    case "no-straddle":
+      cls = "a fold";
+      body = verb("doesn’t straddle", "don’t straddle");
       break;
     case "fold":
       cls = "a fold";
@@ -317,6 +332,46 @@ export function eventText(e: LogEvent, n: Names): ReactNode {
       return <>{nm(e.by)} changed the game’s settings</>;
     case "bomb-pot-called":
       return <>💣 {nm(e.by)} called a bomb pot</>;
+    case "lineup-add": {
+      const bomb = e.entry.play.kind === "bomb-pot" ? "💣 " : "";
+      return e.by === null ? (
+        <>
+          {bomb}
+          {capital(e.text)} is due: it joins the lineup
+        </>
+      ) : (
+        <>
+          {bomb}
+          {nm(e.by)} lined up {e.text}
+        </>
+      );
+    }
+    case "lineup-move":
+      return <>{nm(e.by)} changed the lineup’s order</>;
+    case "lineup-remove":
+      return <>{nm(e.by)} took one out of the lineup</>;
+    case "lineup-skip":
+      return <>Too few in for hand {e.hand}: it’s skipped</>;
+    case "main-game":
+      return e.by === null ? (
+        <>The main game is now {choiceText(e.game)}</>
+      ) : (
+        <>
+          {nm(e.by)} made {choiceText(e.game)} the main game
+        </>
+      );
+    case "sit-out-ask":
+      return <>Next hand: {e.text}. Sit this one out?</>;
+    case "sit-this-out":
+      return e.out ? (
+        <>
+          {nm(e.player)} {is(e.player, "sits", "sit")} hand {e.hand} out
+        </>
+      ) : (
+        <>
+          {nm(e.player)} {is(e.player, "is", "are")} in for hand {e.hand}
+        </>
+      );
     case "timeout":
       return (
         <>

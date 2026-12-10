@@ -6,6 +6,7 @@
  * passes the conformance suite (conformance.ts); nothing else changes.
  */
 import type { Way } from "../evaluate/types";
+import { type GameStakes, gameStakes } from "../stakes";
 
 export type Betting = "no-limit" | "pot-limit" | "fixed-limit";
 
@@ -51,13 +52,26 @@ export interface GameType {
   ways: Way[];
   /** The most players one deck serves for this game. */
   maxPlayers: number;
+  /**
+   * Straddles are offered when the table allows them (`TableSettings.straddles`): Hold'em and
+   * PLO. Needs blinds and no fixed limit.
+   */
+  straddles?: boolean;
+  /**
+   * This game's stakes from the table's blinds, when the general sums (stakes.ts) don't fit it.
+   * Must be pure.
+   */
+  stakesFromBlinds?: (table: Stakes) => GameStakes;
 }
 
 /** The game's stakes, in cents. */
 export interface Stakes {
   smallBlind: number;
   bigBlind: number;
-  /** The ante for a game that antes (Celestial). Blind games leave it 0. */
+  /**
+   * The ante for a game that antes (Celestial). Blind games leave it 0; an ante game with none
+   * antes the small blind (stakes.ts).
+   */
   ante: number;
 }
 
@@ -74,22 +88,28 @@ export interface HandPlan {
   blinds: { small: number; big: number } | null;
   /** The ante each player posts this hand (0 for none). */
   ante: number;
-  /** The smallest bet, and the fixed-limit small bet: the big blind. */
+  /** The smallest bet, and the fixed-limit small bet (usually the big blind). */
   minBet: number;
+  /** The fixed-limit big bet. Missing: twice `minBet`. */
+  bigBet?: number;
   /** Set by modifiers, for the log: ["bomb-pot"]. */
   modifiers: string[];
 }
 
-/** The plan for an ordinary hand of a game type at these stakes. */
-export function planFor(gameType: GameType, stakes: Stakes): HandPlan {
+/**
+ * The plan for an ordinary hand of a game type: at the table's stakes (worked out for this game
+ * type, stakes.ts), or at a game type's own stakes as `GameStakes`.
+ */
+export function planFor(gameType: GameType, stakes: Stakes | GameStakes): HandPlan {
+  const s = "smallBet" in stakes ? stakes : gameStakes(gameType, stakes);
   return {
     gameTypeId: gameType.id,
     steps: gameType.steps,
     boards: 1,
-    blinds:
-      gameType.forced === "blinds" ? { small: stakes.smallBlind, big: stakes.bigBlind } : null,
-    ante: gameType.forced === "antes" ? stakes.ante : 0,
-    minBet: stakes.bigBlind,
+    blinds: gameType.forced === "blinds" && s.blinds ? { ...s.blinds } : null,
+    ante: s.ante,
+    minBet: s.smallBet,
+    bigBet: s.bigBet,
     modifiers: [],
   };
 }

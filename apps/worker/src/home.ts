@@ -4,7 +4,13 @@
  */
 
 import { gameLog, gameResults, games, holeCards, payments } from "@home-game/db";
-import { addStats, emptyStats, type PlayerStats, type TableSettings } from "@home-game/dealer";
+import {
+  addStats,
+  emptyStats,
+  normalizeSettings,
+  type PlayerStats,
+  type SettingsInput,
+} from "@home-game/dealer";
 import type {
   GroupMember,
   Home,
@@ -17,6 +23,11 @@ import { and, desc, eq, inArray, isNull, or } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import type { Env } from "./env";
 import { publicPlayers } from "./players";
+
+/** A game's stored stats; ones stored before tank time read it as 0. */
+function storedStats(json: string): PlayerStats {
+  return { ...emptyStats(), ...(JSON.parse(json) as Partial<PlayerStats>) };
+}
 
 function monthStart(now: number): number {
   const d = new Date(now);
@@ -83,7 +94,8 @@ async function pastGames(env: Env, limit: number): Promise<PastGame[]> {
     const mine = results.filter((r) => r.gameId === g.id);
     const top = [...mine].sort((a, b) => b.net - a.net)[0];
     const gp = pays.filter((p) => p.gameId === g.id);
-    const settings = JSON.parse(g.settings) as TableSettings;
+    // Games stored before the lineup kept `bombPots`: read them as today's settings.
+    const settings = normalizeSettings(JSON.parse(g.settings) as SettingsInput);
     return {
       id: g.id,
       name: g.name,
@@ -167,10 +179,7 @@ export async function group(env: Env, now: number): Promise<GroupMember[]> {
     const mine = rows.filter((r) => r.username === p.username);
     const month = mine.filter((r) => (r.endedAt ?? 0) >= since);
     const sum = (list: typeof mine) =>
-      list.reduce<PlayerStats>(
-        (s, r) => addStats(s, JSON.parse(r.stats) as PlayerStats),
-        emptyStats(),
-      );
+      list.reduce<PlayerStats>((s, r) => addStats(s, storedStats(r.stats)), emptyStats());
     return {
       ...p,
       net: mine.reduce((s, r) => s + r.net, 0),
@@ -219,7 +228,7 @@ export async function pastGame(
         boughtIn: r.boughtIn,
         cashedOut: r.cashedOut,
         net: r.net,
-        stats: JSON.parse(r.stats) as PlayerStats,
+        stats: storedStats(r.stats),
       }))
       .sort((a, b) => b.net - a.net),
     settleUp: pays.map((p) => toPayment(p, game)),

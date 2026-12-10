@@ -22,10 +22,13 @@ export type HandEvent =
   | {
       type: "post";
       player: string;
-      blind: "small" | "big" | "ante";
+      /** "straddle": a straddle posted before the cards (a choice, unlike the blinds). */
+      blind: "small" | "big" | "ante" | "straddle";
       amount: number;
       allIn: boolean;
     }
+  /** Offered a straddle before the cards, they didn't (straddling stops there). */
+  | { type: "no-straddle"; player: string }
   /** `count` cards dealt face down to a player. Which cards: only their whisper says. */
   | { type: "deal"; player: string; count: number }
   | { type: "street"; street: string }

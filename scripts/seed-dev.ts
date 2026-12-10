@@ -108,6 +108,10 @@ async function play(gameId: string, seats: Seat[], hands: number, chat: [string,
     if (hand && hand.phase !== "done" && hand.toAct) {
       const seat = seats.find((s) => s.client.username === hand.toAct);
       const opts = seat?.last?.view.hand?.options;
+      if (seat && opts?.kind === "straddle") {
+        seat.send({ t: "cmd", cmd: { type: "straddle", yes: Math.random() < 0.3 } });
+        continue;
+      }
       if (!seat || !opts || opts.kind !== "bet") continue;
       const roll = Math.random();
       const action =
@@ -158,7 +162,7 @@ const thursday = await clients.hunter.call<{ id: string }>("POST", "/api/games",
       { id: "seven-deuce", config: { amount: 200 } },
       { id: "sb-bounty", config: { amount: 50 } },
     ],
-    bombPots: { every: 8, ante: 500, doubleBoard: false },
+    repeatingBombPots: [{ every: 8, gameType: null, boards: 1, ante: 500 }],
   },
 });
 const players = ["hunter", "marcus", "sam", "tyler", "nate", "dev"];
@@ -202,7 +206,8 @@ const sunday = await clients.hunter.call<{ id: string }>("POST", "/api/games", {
     buyIn: { min: 10_000, max: 40_000 },
     seats: 7,
     sideGames: [{ id: "bounty", config: { streak: 3, amount: 500 } }],
-    bombPots: { every: 8, ante: 500, doubleBoard: true },
+    repeatingBombPots: [{ every: 8, gameType: null, boards: 2, ante: 500 }],
+    straddles: 1,
   },
 });
 const live = ["hunter", "marcus", "dev", "tyler", "sam"].map((u) => new Seat(clients[u] as Client));

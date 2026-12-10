@@ -18,6 +18,18 @@ export const PICK_SECONDS = 30;
  */
 export const RUN_TWICE_SECONDS = 10;
 
+/**
+ * Seconds everyone dealt in has to say "sit this one out" before a hand that isn't the main game
+ * (a lineup game or a bomb pot). Silence is "I'm in"; once everyone has answered it deals at once.
+ */
+export const SIT_OUT_SECONDS = 6;
+
+/** Seconds the player who may straddle has to say so before the cards. Silence is no. */
+export const STRADDLE_SECONDS = 6;
+
+/** The most entries the lineup holds. */
+export const LINEUP_MAX = 20;
+
 /** Hands a disconnected player stays dealt in: they're sat out once the hand they're in ends. */
 export const SIT_OUT_AWAY_AFTER_HAND = true;
 
@@ -26,11 +38,18 @@ export const DEFAULT_SETTINGS = {
   stakes: { smallBlind: 100, bigBlind: 200, ante: 0 },
   seats: 9,
   buyIn: { min: 4_000, max: 20_000 },
-  bombPots: { every: null as number | null, ante: 500, doubleBoard: false },
+  /** The bomb pot the host calls: the table's own game, one board, $5 each. */
+  bombPot: { gameType: null as string | null, boards: 1 as 1 | 2, ante: 500 },
+  /** Straddles: off. */
+  straddles: 0 as StraddleLimit,
   turnSeconds: TURN_SECONDS,
   /** Run it twice: "off", or "ask" everyone still in at an all-in. */
   runItTwice: "off" as RunItTwice,
 };
+
+/** The most straddles in one hand: off, single, double or triple. */
+export const STRADDLE_LIMITS = [0, 1, 2, 3] as const;
+export type StraddleLimit = (typeof STRADDLE_LIMITS)[number];
 
 /** The game setting for running it twice. */
 export const RUN_IT_TWICE = ["off", "ask"] as const;

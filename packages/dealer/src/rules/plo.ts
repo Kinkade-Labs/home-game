@@ -20,4 +20,5 @@ export const PLO: GameType = {
   ],
   ways: [OMAHA_HIGH],
   maxPlayers: 10,
+  straddles: true,
 };

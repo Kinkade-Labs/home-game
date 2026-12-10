@@ -4,12 +4,27 @@
  */
 import type {
   Action,
+  BombPot,
   Card,
+  GameChoice,
+  GameStakes,
   Ledger,
+  LineupEntry,
+  LineupEntryView,
+  LineupLength,
+  LineupPlay,
+  LineupSource,
+  LineupStart,
+  LineupView,
   LogEvent,
+  NextHand,
   PlayerStats,
   PrivateEvent,
   Reaction,
+  RepeatingBombPot,
+  RepeatingBombPotView,
+  StakesOverride,
+  StraddleLimit,
   TableSettings,
   TableView,
 } from "@home-game/dealer";
@@ -196,14 +211,47 @@ export type ClientCommand =
   | { type: "rebuy"; amount: number }
   | { type: "approve-rebuy"; player: string }
   | { type: "deny-rebuy"; player: string }
+  /**
+   * Your turn (HandView.options). Betting and drawing, and before the cards a straddle:
+   * `{ type: "straddle" }` or `{ type: "no-straddle" }` (same as the `straddle` command).
+   */
   | { type: "act"; action: Action }
   /** Run it twice? Asked of everyone still in the pot at an all-in (HandView.runTwice). */
   | { type: "run-twice"; yes: boolean }
+  /**
+   * Straddle (yes) or not, when HandView.straddle names you: before the cards, for
+   * HandView.straddle.amount. Silence until its deadline is no.
+   */
+  | { type: "straddle"; yes: boolean }
+  /**
+   * "Sit this one out?" (TableView.sitOut, before a hand that isn't the main game): out true sits
+   * the coming hand out (no blinds or antes; dealt back in next hand), out false is "I'm in".
+   * Unanswered is in. Once everyone asked has answered, it deals.
+   */
+  | { type: "sit-this-out"; out: boolean }
   | { type: "show" }
   | { type: "pick-game"; game: string }
   | { type: "react"; to: string; kind: Reaction }
+  /**
+   * Host only. The whole settings: stakes and `stakesByGame` overrides, the main game, the bomb
+   * pot they call (`bombPot`), `repeatingBombPots`, `straddles`, side games and the rest.
+   */
   | { type: "settings"; settings: TableSettings }
+  /** Host only: lines up `settings.bombPot` for the next hand (a lineup entry). */
   | { type: "call-bomb-pot" }
+  /**
+   * Host only: adds to the lineup. `play` is a game for some hands (`{ kind: "game", gameType,
+   * length: { kind: "hands", hands } | { kind: "orbit" } | { kind: "from-now-on" } }`) or a bomb
+   * pot (`{ kind: "bomb-pot", bomb: { gameType, boards, ante } }`); `start` is
+   * `{ kind: "next" }`, `{ kind: "in", hands }` or `{ kind: "after" }` (after what's queued).
+   */
+  | { type: "lineup-add"; play: LineupPlay; start: LineupStart }
+  /** Host only: moves entry `id` to index `to` in the lineup (0 is next). */
+  | { type: "lineup-move"; id: string; to: number }
+  /** Host only: takes entry `id` out of the lineup. */
+  | { type: "lineup-remove"; id: string }
+  /** Host only: changes the main game (a fixed game type, or dealer's choice and its menu). */
+  | { type: "main-game"; game: GameChoice }
   | { type: "end" };
 
 export type ClientMessage =
@@ -264,4 +312,22 @@ export interface PracticeInfo {
   expect: string;
 }
 
-export type { Card, Ledger };
+export type {
+  BombPot,
+  Card,
+  GameChoice,
+  GameStakes,
+  Ledger,
+  LineupEntry,
+  LineupEntryView,
+  LineupLength,
+  LineupPlay,
+  LineupSource,
+  LineupStart,
+  LineupView,
+  NextHand,
+  RepeatingBombPot,
+  RepeatingBombPotView,
+  StakesOverride,
+  StraddleLimit,
+};

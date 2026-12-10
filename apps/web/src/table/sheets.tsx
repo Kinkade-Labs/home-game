@@ -496,18 +496,18 @@ export function SettingsSheet({
 
 // ---------------------------------------------------------------------------------------------
 
-/** "Every 8 hands: double-board PLO, $5 ante". */
+/** "Every 8 hands: double-board PLO, $5 ante"; "When the host calls one: …". */
 export function bombLine(bomb: {
-  every: number | null;
+  every?: number | null;
   ante: number;
-  doubleBoard: boolean;
-  gameType?: string | null;
+  boards: 1 | 2;
+  gameType: string | null;
 }): string {
-  const when = bomb.every === null ? "When the host calls one" : `Every ${bomb.every} hands`;
+  const when = bomb.every ? `Every ${bomb.every} hands` : "When the host calls one";
   const what = bomb.gameType
     ? (GAME_TYPES[bomb.gameType]?.short ?? bomb.gameType)
     : "the game in play";
-  return `${when}: ${bomb.doubleBoard ? "double-board " : ""}${what}, ${dollars(bomb.ante)} ante`;
+  return `${when}: ${bomb.boards === 2 ? "double-board " : ""}${what}, ${dollars(bomb.ante)} ante`;
 }
 
 export function InfoSheet({
@@ -531,7 +531,13 @@ export function InfoSheet({
   const [confirmEnd, setConfirmEnd] = useState(false);
   // The table's game (a bomb pot in play can be another).
   const game = GAME_TYPES[s.game.mode === "fixed" ? s.game.gameType : view.game];
-  const bomb = s.bombPots;
+  const bomb = s.bombPot;
+  // A bomb pot is next (called, lined up, or a repeating one due).
+  const bombNext = !!view.lineup.next?.bomb;
+  const repeating = view.lineup.repeating.filter((r) => !r.queued);
+  const bombSoon = repeating.length
+    ? Math.min(...repeating.map((r) => r.playsAt)) - (view.handNumber + 1)
+    : null;
   const name = (id: string) => (id === you ? "You" : firstName(players, id));
   const mine = view.rebuyRequests.find((r) => r.player === you);
   return (
@@ -584,16 +590,32 @@ export function InfoSheet({
         <div className="opt">
           <span className="grow">
             Bomb pots
-            <small>{bombLine(bomb)}</small>
+            {s.repeatingBombPots.length ? (
+              s.repeatingBombPots.map((r, i) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: the host's list, in order.
+                <small key={i}>{bombLine(r)}</small>
+              ))
+            ) : (
+              <small>{bombLine(bomb)}</small>
+            )}
           </span>
           <span className="soft">
-            {view.bombCalled
+            {bombNext
               ? "Next hand"
-              : view.handsToBomb !== null
-                ? view.handsToBomb === 0
+              : bombSoon !== null
+                ? bombSoon <= 0
                   ? "Next hand"
-                  : `In ${view.handsToBomb + 1}`
+                  : `In ${bombSoon + 1}`
                 : ""}
+          </span>
+        </div>
+        <div className="opt">
+          <span className="grow">
+            Straddles
+            <small>Left of the big blind first; Hold'em and PLO only</small>
+          </span>
+          <span className="soft">
+            {["Off", "Up to one", "Up to double", "Up to triple"][s.straddles] ?? "Off"}
           </span>
         </div>
 
@@ -678,10 +700,10 @@ export function InfoSheet({
               <button
                 type="button"
                 className="btn"
-                disabled={view.bombCalled || view.status !== "open"}
+                disabled={bombNext || view.status !== "open"}
                 onClick={() => onCommand({ type: "call-bomb-pot" })}
               >
-                {view.bombCalled ? "Called" : "Call one"}
+                {bombNext ? "Next hand" : "Call one"}
               </button>
             </div>
             {confirmEnd ? (

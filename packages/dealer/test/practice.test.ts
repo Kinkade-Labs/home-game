@@ -91,6 +91,7 @@ const callDown: You = (state) => {
     return o.pendingFaceUp
       ? { type: "reject" }
       : { type: "draw", discard: view.you?.cards.slice(0, 1) ?? [] };
+  if (o?.kind === "straddle") return { type: "no-straddle" };
   return o?.canCheck ? { type: "check" } : { type: "call" };
 };
 

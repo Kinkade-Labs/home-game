@@ -33,6 +33,8 @@ const hand = (o: Partial<HandView> = {}): HandView => ({
   won: {},
   runTwice: null,
   runs: 1,
+  straddle: null,
+  straddles: [],
   ...o,
 });
 
@@ -352,6 +354,188 @@ describe("the moments of an update", () => {
   it("nothing at the table changed (someone sat down, a chat): no moments", () => {
     const v = hand({ toAct: "dev" });
     expect(momentsFor(view(v), view(v), [])).toEqual([]);
+  });
+});
+
+describe("straddles", () => {
+  const start: LogEvent = {
+    type: "hand-start",
+    hand: 85,
+    game: "nlhe",
+    button: "marcus",
+    players: [],
+    boards: 1,
+    modifiers: [],
+  };
+  const seats4 = () => [seat("marcus"), seat("dev"), seat("hunter"), seat("tyler")];
+
+  it("a hand that offers a straddle: the button and the blinds, then the offer (no cards yet)", () => {
+    const prev = view(hand({ phase: "done", button: "alex" }), { betweenHands: true });
+    const next = view(
+      hand({
+        number: 85,
+        phase: "straddle",
+        street: "Preflop",
+        boards: [[]],
+        toAct: "tyler",
+        seats: seats4(),
+        straddle: { player: "tyler", amount: 400, deadline: 9 },
+      }),
+    );
+    const out = momentsFor(prev, next, [
+      start,
+      { type: "post", player: "dev", blind: "small", amount: 100, allIn: false },
+      { type: "post", player: "hunter", blind: "big", amount: 200, allIn: false },
+    ]);
+    expect(out).toEqual([
+      { k: "deal", button: "marcus", from: "alex", to: [] },
+      { k: "post", player: "dev", amount: 100, ante: false },
+      { k: "post", player: "hunter", amount: 200, ante: false },
+      { k: "offer", player: "tyler", amount: 400 },
+    ]);
+  });
+
+  it("a straddle, a pass, then the cards and the first to act after the straddler", () => {
+    const before = hand({
+      number: 85,
+      phase: "straddle",
+      street: "Preflop",
+      boards: [[]],
+      toAct: "tyler",
+      seats: [
+        seat("marcus"),
+        seat("dev", { committed: 100 }),
+        seat("hunter", { committed: 200 }),
+        seat("tyler"),
+      ],
+      straddle: { player: "tyler", amount: 400, deadline: 9 },
+    });
+    const after = hand({
+      number: 85,
+      street: "Preflop",
+      boards: [[]],
+      toAct: "marcus",
+      seats: [
+        seat("marcus"),
+        seat("dev", { committed: 100 }),
+        seat("hunter", { committed: 200 }),
+        seat("tyler", { committed: 400 }),
+      ],
+      straddles: [{ player: "tyler", amount: 400 }],
+    });
+    const out = momentsFor(view(before), view(after, { deadline: 2000 }), [
+      { type: "post", player: "tyler", blind: "straddle", amount: 400, allIn: false },
+      { type: "no-straddle", player: "marcus" },
+      { type: "deal", player: "dev", count: 2 },
+      { type: "deal", player: "hunter", count: 2 },
+      { type: "deal", player: "tyler", count: 2 },
+      { type: "deal", player: "marcus", count: 2 },
+      { type: "street", street: "Preflop" },
+    ]);
+    expect(out).toEqual([
+      { k: "straddle", player: "tyler", amount: 400 },
+      { k: "no-straddle", player: "marcus" },
+      // The cards, without moving the button or clearing the labels again.
+      {
+        k: "deal",
+        button: "marcus",
+        from: "marcus",
+        to: ["dev", "hunter", "tyler", "marcus"],
+        more: true,
+      },
+      // The blinds and the straddle stay in front: nothing's gathered before the flop.
+      { k: "turn", player: "marcus" },
+    ]);
+  });
+
+  it("a re-straddle offer moves the offer on", () => {
+    const offer = (player: string, amount: number) =>
+      hand({ phase: "straddle", toAct: player, straddle: { player, amount, deadline: 9 } });
+    const out = momentsFor(view(offer("tyler", 400)), view(offer("marcus", 800)), [
+      { type: "post", player: "tyler", blind: "straddle", amount: 400, allIn: false },
+    ]);
+    expect(out).toEqual([
+      { k: "straddle", player: "tyler", amount: 400 },
+      { k: "offer", player: "marcus", amount: 800 },
+    ]);
+  });
+});
+
+describe("the lineup's moments", () => {
+  const between = view(hand({ phase: "done", button: "alex" }), { betweenHands: true });
+  const start = (game: string, modifiers: string[] = []): LogEvent => ({
+    type: "hand-start",
+    hand: 85,
+    game,
+    button: "marcus",
+    players: [],
+    boards: modifiers.length ? 2 : 1,
+    modifiers,
+  });
+
+  it("a hand of another game: the game changing, then the deal", () => {
+    const next = view(hand({ number: 85, game: "plo", phase: "bet", toAct: "dev" }));
+    const out = momentsFor(between, next, [start("plo")]);
+    expect(out.slice(0, 2)).toEqual([
+      { k: "game", game: "plo", bomb: false },
+      { k: "deal", button: "marcus", from: "alex", to: [] },
+    ]);
+  });
+
+  it("a bomb pot of the same game is a change too; the same game again isn't", () => {
+    const next = view(hand({ number: 85, phase: "bet", toAct: "dev" }));
+    expect(momentsFor(between, next, [start("nlhe", ["bomb-pot"])])[0]).toEqual({
+      k: "game",
+      game: "nlhe",
+      bomb: true,
+    });
+    expect(momentsFor(between, next, [start("nlhe")]).some((m) => m.k === "game")).toBe(false);
+  });
+
+  it("sit this one out: asked, then each answer", () => {
+    const out = momentsFor(between, between, [
+      {
+        type: "sit-out-ask",
+        hand: 85,
+        players: ["marcus", "dev", "hunter"],
+        next: { gameType: "plo", bomb: { boards: 2, ante: 500 }, main: false, entryId: "e1" },
+        text: "PLO bomb pot · two boards",
+      },
+      { type: "sit-this-out", player: "dev", hand: 85, out: true },
+      { type: "sit-this-out", player: "dev", hand: 85, out: false },
+    ]);
+    expect(out).toEqual([
+      { k: "sit-ask", players: ["marcus", "dev", "hunter"] },
+      { k: "sit-out", player: "dev", out: true },
+      { k: "sit-out", player: "dev", out: false },
+    ]);
+  });
+
+  it("the host's changes to the lineup: one quiet moment", () => {
+    const entry = {
+      id: "e1",
+      play: { kind: "bomb-pot", bomb: { gameType: "plo", boards: 2, ante: 500 } },
+      wait: 0,
+      source: { kind: "host" },
+      handsLeft: null,
+    } as const;
+    const out = momentsFor(between, between, [
+      { type: "lineup-add", by: "hunter", entry, text: "PLO bomb pot · two boards" },
+      { type: "lineup-move", by: "hunter", id: "e1", to: 0 },
+      { type: "main-game", by: "hunter", game: { mode: "fixed", gameType: "plo" } },
+    ]);
+    expect(out).toEqual([{ k: "lineup" }]);
+  });
+
+  it("every new event of the log is handled without a moment going wrong", () => {
+    const events: LogEvent[] = [
+      { type: "lineup-remove", by: "hunter", id: "e1" },
+      { type: "lineup-skip", id: "e2", hand: 86 },
+      { type: "main-game", by: null, game: { mode: "dealers-choice", gameTypes: ["nlhe", "plo"] } },
+      { type: "timeout", player: "dev", action: "no straddle" },
+      { type: "no-straddle", player: "dev" },
+    ];
+    expect(() => timeline(momentsFor(between, between, events))).not.toThrow();
   });
 });
 

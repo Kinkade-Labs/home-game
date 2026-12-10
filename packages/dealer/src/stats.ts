@@ -13,6 +13,8 @@
  *   each winner.
  * - Streak (the table's badge): hands won in a row this game. A hand they're dealt and don't win
  *   resets it to 0; hands they sit out don't count either way (as the bounty counts).
+ * - Tank time: how long they take to decide, as a total and an average per decision, from the
+ *   log's timestamps (`tankTimes` says exactly how). Only from a timed log (`TimedLogEvent`).
  */
 import type { HandEvent } from "./events";
 import type { LogEvent } from "./table";
@@ -27,6 +29,12 @@ export interface PlayerStats {
   calls: number;
   totalBet: number;
   handsWon: number;
+  /**
+   * Tank time: milliseconds spent deciding, over `decisions` timed decisions (how it's measured:
+   * `tankTimes`). Stats stored before tank time lack both; read them as 0 (`addStats`).
+   */
+  tankMs: number;
+  decisions: number;
 }
 
 export function emptyStats(): PlayerStats {
@@ -39,16 +47,23 @@ export function emptyStats(): PlayerStats {
     calls: 0,
     totalBet: 0,
     handsWon: 0,
+    tankMs: 0,
+    decisions: 0,
   };
 }
 
-/** VPIP and PFR as whole percentages; aggression to one decimal (null with no calls). */
+/**
+ * VPIP and PFR as whole percentages; aggression to one decimal (null with no calls); tank time's
+ * average per decision in whole milliseconds (null with no timed decisions).
+ */
 export function rates(s: PlayerStats) {
   const pct = (n: number) => (s.choiceHands ? Math.round((100 * n) / s.choiceHands) : 0);
+  const decisions = s.decisions ?? 0;
   return {
     vpip: pct(s.vpipHands),
     pfr: pct(s.pfrHands),
     aggression: s.calls ? Math.round((10 * s.betsAndRaises) / s.calls) / 10 : null,
+    tankAverageMs: decisions ? Math.round((s.tankMs ?? 0) / decisions) : null,
   };
 }
 
@@ -62,6 +77,8 @@ export function addStats(a: PlayerStats, b: PlayerStats): PlayerStats {
     calls: a.calls + b.calls,
     totalBet: a.totalBet + b.totalBet,
     handsWon: a.handsWon + b.handsWon,
+    tankMs: (a.tankMs ?? 0) + (b.tankMs ?? 0),
+    decisions: (a.decisions ?? 0) + (b.decisions ?? 0),
   };
 }
 
@@ -114,6 +131,7 @@ const HAND_EVENT_TYPES = new Set<string>([
   "run-twice-ask",
   "run-twice-answer",
   "runs",
+  "no-straddle",
   "hand-end",
 ]);
 
@@ -186,14 +204,76 @@ export function handResult(hand: LoggedHand): HandResult {
   };
 }
 
-/** Each player's stats over a log. */
-export function statsOf(log: LogEvent[]): Record<string, PlayerStats> {
+/** A log entry with when the table wrote it (ms since epoch), as the table and D1 keep it. */
+export interface TimedLogEvent {
+  at: number;
+  event: LogEvent;
+}
+
+/** The decisions tank time counts: betting and drawing. */
+const DECISIONS = new Set<string>([
+  "fold",
+  "check",
+  "call",
+  "bet",
+  "raise",
+  "draw",
+  "keep",
+  "reject",
+]);
+
+/**
+ * Tank time, per player: the total milliseconds spent deciding and how many decisions were timed.
+ *
+ * How it's measured, from the timed log alone: each decision (a fold, check, call, bet, raise,
+ * draw, or keeping or rejecting a face-up card) is timed from the hand event just before it in
+ * the same hand to the decision's own `at`. That earlier event is what put the turn on them: the
+ * previous player's action, the street's cards, or the deal and blinds. The table writes every
+ * event a command or the clock produces with one `at`, so this is the time between the turn
+ * reaching them and them acting. Table events in between (a reaction, someone sitting down, a
+ * rebuy) don't restart it. When the clock acts for them (a `timeout`), the whole wait counts.
+ * Straddles, "sit this one out" and run-it-twice answers aren't counted.
+ */
+export function tankTimes(
+  log: TimedLogEvent[],
+): Record<string, { tankMs: number; decisions: number }> {
+  const out: Record<string, { tankMs: number; decisions: number }> = {};
+  let since: number | null = null;
+  for (const { at, event } of log) {
+    if (!isHandEvent(event)) continue;
+    if (event.type === "hand-start") {
+      since = at;
+      continue;
+    }
+    if (since === null) continue;
+    if (DECISIONS.has(event.type) && "player" in event) {
+      out[event.player] ??= { tankMs: 0, decisions: 0 };
+      const t = out[event.player] as { tankMs: number; decisions: number };
+      t.tankMs += Math.max(0, at - since);
+      t.decisions += 1;
+    }
+    since = event.type === "hand-end" ? null : at;
+  }
+  return out;
+}
+
+function isTimed(e: LogEvent | TimedLogEvent): e is TimedLogEvent {
+  return "event" in e && typeof (e as TimedLogEvent).at === "number";
+}
+
+/**
+ * Each player's stats over a log. Given the timed log (each event with its `at`), tank time too;
+ * given the bare events, tank time stays 0.
+ */
+export function statsOf(log: LogEvent[] | TimedLogEvent[]): Record<string, PlayerStats> {
+  const timed = log.length > 0 && isTimed(log[0] as LogEvent | TimedLogEvent);
+  const events = timed ? (log as TimedLogEvent[]).map((e) => e.event) : (log as LogEvent[]);
   const stats: Record<string, PlayerStats> = {};
   const of = (p: string) => {
     stats[p] ??= emptyStats();
     return stats[p];
   };
-  for (const hand of handsOf(log)) {
+  for (const hand of handsOf(events)) {
     const result = handResult(hand);
     const bomb = hand.modifiers.includes("bomb-pot");
     const firstRound = new Set<string>();
@@ -226,6 +306,12 @@ export function statsOf(log: LogEvent[]): Record<string, PlayerStats> {
     for (const p of firstRunWinners(hand.events)) of(p).handsWon += 1;
     for (const p of Object.keys(result.net)) {
       of(p).totalBet += (result.won[p] ?? 0) - (result.net[p] ?? 0);
+    }
+  }
+  if (timed) {
+    for (const [p, t] of Object.entries(tankTimes(log as TimedLogEvent[]))) {
+      of(p).tankMs += t.tankMs;
+      of(p).decisions += t.decisions;
     }
   }
   return stats;

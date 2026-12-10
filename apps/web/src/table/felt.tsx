@@ -133,6 +133,8 @@ export interface FeltProps {
   /** Your draw: the cards you've marked to throw away, and tapping one to mark it. */
   marked?: Card[];
   onCard?: (card: Card) => void;
+  /** Players sitting this hand out (a lineup hand they said no to). */
+  skipping?: string[];
 }
 
 export function Felt({
@@ -149,6 +151,7 @@ export function Felt({
   onMine,
   marked = [],
   onCard,
+  skipping = [],
 }: FeltProps) {
   const hand = view.hand;
   const live = hand && hand.phase !== "done" ? hand : null;
@@ -169,6 +172,8 @@ export function Felt({
   // Five places on a board (every game with a board in this build is a Hold'em).
   const slots = 5;
   const twice = hand?.runs === 2;
+  // Before the flop (the blinds' round): straddles are still labelled.
+  const preflop = !!live && live.boards.every((b) => b.length === 0);
   const boards = hand?.boards.length ? hand.boards : [[]];
   // With two runs, the cards both share are the ones the second board started with.
   const shared = twice ? countShared(boards[0] ?? [], boards[1] ?? []) : 0;
@@ -186,15 +191,17 @@ export function Felt({
       ? s.away
         ? "Away"
         : "Out"
-      : h?.allIn
-        ? "All in"
-        : isActing && live?.phase === "draw"
-          ? "drawing…"
-          : s.player === smallBlind
-            ? "SB"
-            : s.away
-              ? "Away"
-              : null;
+      : live && !h && skipping.includes(s.player)
+        ? "Sits out"
+        : h?.allIn
+          ? "All in"
+          : isActing && live?.phase === "draw"
+            ? "drawing…"
+            : s.player === smallBlind
+              ? "SB"
+              : s.away
+                ? "Away"
+                : null;
     // Face-down cards: two small backs, with a count when there are more than two.
     const down = h && !h.folded && !h.shown && live ? h.cardCount - h.faceUp.length : 0;
     // Face up for everyone: cards they kept (Celestial), and the replacement they're deciding on.
@@ -345,20 +352,24 @@ export function Felt({
         );
       })}
 
-      {/* Every bet in front of a seat: a chip and a pale pill (always there, hidden at none). */}
+      {/* Every bet in front of a seat: a chip and a pale pill (always there, hidden at none). A
+          straddle, until its straddler acts again, is labelled. */}
       {(hand?.seats ?? []).map((h) => {
         const s = view.seats.find((x) => x?.player === h.id);
         const place = s ? places[s.seat] : undefined;
         if (!place) return null;
         const v = live ? h.committed : 0;
+        const straddle =
+          v > 0 && preflop && hand?.straddles.some((st) => st.player === h.id && st.amount === v);
         return (
           <span
-            className={v > 0 ? "bet" : "bet off"}
+            className={v > 0 ? (straddle ? "bet straddle" : "bet") : "bet off"}
             key={`b-${h.id}`}
             data-p={h.id}
             style={at(place.bet)}
           >
             {v > 0 ? <b>{dollars(v)}</b> : null}
+            {straddle ? <i className="tagged">Straddle</i> : null}
           </span>
         );
       })}
@@ -427,6 +438,8 @@ export function Felt({
             {mine ? <Badges won={mine.handsWon} streak={mine.streak} /> : null}
             {mySeat.sittingOut ? (
               <em>{mySeat.stack === 0 ? "Out of chips" : "Sitting out"}</em>
+            ) : live && !myHand && skipping.includes(you) ? (
+              <em>Sitting this one out</em>
             ) : null}
           </button>
           <div

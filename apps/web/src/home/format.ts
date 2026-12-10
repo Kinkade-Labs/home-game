@@ -1,5 +1,5 @@
 /** How Home writes games and people: names, game types, buy-ins, durations. */
-import { GAME_TYPES, type TableSettings } from "@home-game/dealer";
+import { GAME_TYPES, normalizeSettings, type TableSettings } from "@home-game/dealer";
 import type { PublicPlayer } from "@home-game/protocol";
 import { dollars, stakes } from "../money";
 
@@ -37,16 +37,23 @@ export function typeShort(id: string): string {
   return GAME_TYPES[id]?.short ?? id;
 }
 
+/** The game's repeating bomb pot (the first, when there are more), from any game's settings. */
+function repeating(settings: TableSettings) {
+  // A game stored before the lineup has the older `bombPots`: normalizeSettings reads either.
+  return normalizeSettings(settings).repeatingBombPots[0] ?? null;
+}
+
 /**
  * "bomb pots every 8 hands, two boards", "bomb pots every 8: double-board PLO", or null when
- * they're off.
+ * none come back by themselves.
  */
 export function bombText(settings: TableSettings): string | null {
-  const b = settings.bombPots;
-  if (!b.every) return null;
+  const b = repeating(settings);
+  if (!b) return null;
+  const two = b.boards === 2;
   if (b.gameType)
-    return `bomb pots every ${b.every}: ${b.doubleBoard ? "double-board " : ""}${typeShort(b.gameType)}`;
-  return `bomb pots every ${b.every} hands${b.doubleBoard ? ", two boards" : ""}`;
+    return `bomb pots every ${b.every}: ${two ? "double-board " : ""}${typeShort(b.gameType)}`;
+  return `bomb pots every ${b.every} hands${two ? ", two boards" : ""}`;
 }
 
 /** The games a table plays. */
@@ -66,12 +73,12 @@ export function stakesText(settings: TableSettings): string {
 
 /** A past game's line: "NLHE + double-board PLO bomb pots · $1/$2 · 6 players". */
 export function gameLine(settings: TableSettings): string {
-  const b = settings.bombPots;
-  const bomb = !b.every
+  const b = repeating(settings);
+  const bomb = !b
     ? ""
     : b.gameType
-      ? ` + ${b.doubleBoard ? "double-board " : ""}${typeShort(b.gameType)} bomb pots`
-      : b.doubleBoard
+      ? ` + ${b.boards === 2 ? "double-board " : ""}${typeShort(b.gameType)} bomb pots`
+      : b.boards === 2
         ? ", double board"
         : "";
   return `${gameShort(settings)}${bomb} · ${stakesText(settings)}`;
@@ -84,6 +91,32 @@ export function buyInText(settings: TableSettings): string {
   return min === max
     ? `buy-in ${dollars(min)}`
     : `buy-in ${dollars(min)}\u2060–\u2060${dollars(max)}`;
+}
+
+/** A stretch of thinking: "8.4s", "42s", "4m 12s", "1h 03m". */
+export function tankClock(ms: number): string {
+  const s = ms / 1000;
+  if (s < 10) return `${s.toFixed(1)}s`;
+  if (s < 60) return `${Math.round(s)}s`;
+  const total = Math.round(s);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const sec = total % 60;
+  return h ? `${h}h ${String(m).padStart(2, "0")}m` : `${m}m ${String(sec).padStart(2, "0")}s`;
+}
+
+/**
+ * Tank time, as the stats show it: the total and the average per decision ("—" when no decision
+ * was timed, as in a game logged before tank time).
+ */
+export function tankText(s: { tankMs?: number; decisions?: number }): {
+  total: string;
+  average: string;
+} {
+  const decisions = s.decisions ?? 0;
+  if (!decisions) return { total: "—", average: "—" };
+  const ms = s.tankMs ?? 0;
+  return { total: tankClock(ms), average: tankClock(ms / decisions) };
 }
 
 /** "3h 40m", "25m". */

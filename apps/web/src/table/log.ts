@@ -64,6 +64,7 @@ const ACTIONS = new Set<LogEvent["type"]>([
   "run-twice-ask",
   "run-twice-answer",
   "runs",
+  "no-straddle",
 ]);
 
 /** After a hand ends: showing (by choice) and what the pots paid still belong to it. */

@@ -9,7 +9,7 @@
  * The privacy tests (test/privacy.test.ts) play thousands of hands and check every view against it.
  */
 import type { Card } from "./cards";
-import { type HandState, type Options, options } from "./hand";
+import { type HandState, type Options, options, type Straddle } from "./hand";
 import type { GameType } from "./rules/types";
 
 export interface SeatInHand {
@@ -57,6 +57,15 @@ export interface HandView {
   runTwice: { asked: string[]; answers: Record<string, boolean>; deadline: number } | null;
   /** How many times the board ran (or is running): with 2, `boards` holds both runs. */
   runs: 1 | 2;
+  /**
+   * Before the cards (phase "straddle"): who may straddle now, for how much (their whole blind
+   * bet), and when the offer runs out (ms since epoch; silence is no). Null otherwise. The player
+   * themself also gets `options` of kind "straddle" and answers with the act command's
+   * `{ type: "straddle" }` or `{ type: "no-straddle" }`.
+   */
+  straddle: { player: string; amount: number; deadline: number } | null;
+  /** The straddles posted this hand, in order (each also a `post` with blind "straddle"). */
+  straddles: Straddle[];
 }
 
 export function handView(
@@ -108,5 +117,18 @@ export function handView(
         }
       : null,
     runs: state.runs ?? 1,
+    straddle: straddleOffer(state, gameType, deadline),
+    straddles: state.straddles ? state.straddles.posted.map((s) => ({ ...s })) : [],
   };
+}
+
+function straddleOffer(
+  state: HandState,
+  gameType: GameType,
+  deadline: number | null,
+): HandView["straddle"] {
+  if (state.phase !== "straddle") return null;
+  const opts = options(state, gameType);
+  if (opts?.kind !== "straddle") return null;
+  return { player: opts.player, amount: opts.amount, deadline: deadline ?? 0 };
 }

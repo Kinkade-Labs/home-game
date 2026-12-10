@@ -5,7 +5,7 @@ import { useState } from "react";
 import { post } from "../api";
 import { Av } from "../avatars";
 import { tone } from "../money";
-import { plural } from "./format";
+import { plural, tankText } from "./format";
 import { CopyButton, errorText, Icon, Msg, Signed } from "./ui";
 
 type Sort = "net" | "games" | "name";
@@ -29,6 +29,7 @@ export function numbersOf(m: GroupMember, period: Period) {
     vpip: counted ? `${r.vpip}%` : "—",
     pfr: counted ? `${r.pfr}%` : "—",
     aggression: r.aggression === null ? "—" : r.aggression.toFixed(1),
+    tank: tankText(stats),
   };
 }
 
@@ -144,6 +145,9 @@ export function GroupView({
                 </div>
                 <div>
                   <b>{n.pfr}</b>PFR
+                </div>
+                <div title={`Tank time: ${n.tank.total} in all`}>
+                  <b>{n.tank.average}</b>tank avg
                 </div>
               </div>
               {isOpen && <ResetLink username={m.username} name={m.displayName} />}

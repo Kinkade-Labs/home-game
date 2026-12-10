@@ -4,7 +4,8 @@
  * problems it found; the tests (test/conformance.test.ts, test/paper/) expect none.
  *
  * A rules package must: describe a sane game; deal and play to the end from any position with any
- * stacks, 2 players up to its maximum; never lose, duplicate or invent a card or a chip; always
+ * stacks, 2 players up to its maximum, with straddles offered (single to triple) where it allows
+ * them; never lose, duplicate or invent a card or a chip; always
  * have someone to act (or a run-it-twice question to answer) until the hand ends; award exactly
  * the pot, on both runs when it runs twice; play the same way twice from
  * the same seed and actions; keep its state plain JSON; and never let a hole card into a public
@@ -12,7 +13,9 @@
  *
  * A side game must: describe itself; keep plain-JSON state; never take more chips than a player
  * has; conserve chips (stacks plus what it holds); give back what it holds when the game ends;
- * and behave the same from the same seed.
+ * and behave the same from the same seed. Its random games run through the whole table: the
+ * host's lineup (games for some hands, orbits, bomb pots, "from now on"), repeating bomb pots,
+ * players sitting lineup hands out, and straddles.
  */
 import { type Card, freshDeck, isCard } from "./cards";
 import type { HandEvent } from "./events";
@@ -124,9 +127,15 @@ function playRandomHand(
   const chips = players.reduce((s, p) => s + p.stack, 0);
   // Half the hands offer to run it twice at an all-in (the dealer offers only on one board).
   const runItTwice = seed % 2 === 0;
+  // Straddles, off to triple, where the game type allows them.
+  const straddles = seed % 4;
   let out: ReturnType<typeof startHand>;
   try {
-    out = startHand({ number: seed, plan, players, button, runItTwice }, gameType, deckRandom);
+    out = startHand(
+      { number: seed, plan, players, button, runItTwice, straddles },
+      gameType,
+      deckRandom,
+    );
   } catch (error) {
     note(`couldn't start a hand of ${count}: ${(error as Error).message}`);
     return null;
@@ -203,6 +212,10 @@ function playRandomHand(
     }
     if (one?.length !== two?.length) note(`hand ${seed}: the two runs have different boards`);
   }
+  const straddled = events.filter((e) => e.type === "post" && e.blind === "straddle");
+  if (straddled.length > straddles || (straddled.length && !gameType.straddles)) {
+    note(`hand ${seed}: ${straddled.length} straddles with ${straddles} allowed`);
+  }
   if (events[0]?.type !== "hand-start" || events.at(-1)?.type !== "hand-end") {
     note(`hand ${seed}: the log must start with hand-start and end with hand-end`);
   }
@@ -220,6 +233,10 @@ function randomAction(state: HandState, gameType: GameType, r: Random): Action {
     const hole = state.players[opts.player]?.hole ?? [];
     const n = randomBelow(r, opts.maxDiscard + 1);
     return { type: "draw", discard: hole.slice(0, n) };
+  }
+  // Straddle about half the time, so single, double and triple straddles all get played.
+  if (opts.kind === "straddle") {
+    return randomBelow(r, 2) ? { type: "straddle" } : { type: "no-straddle" };
   }
   const roll = randomBelow(r, 100);
   if (roll < 12 && !opts.canCheck) return { type: "fold" };
@@ -368,8 +385,11 @@ function playRandomGame(
     stakes: { smallBlind: 100, bigBlind: 200, ante: gameType.forced === "antes" ? 100 : 0 },
     seats: Math.min(6, gameType.maxPlayers),
     sideGames: [{ id: game.id, config: game.defaultConfig }],
-    bombPots: { every: 5, ante: 300, doubleBoard: randomBelow(choices, 2) === 1 },
+    repeatingBombPots: [
+      { every: 5, gameType: null, boards: randomBelow(choices, 2) === 1 ? 2 : 1, ante: 300 },
+    ],
     runItTwice: randomBelow(choices, 2) === 1 ? "ask" : "off",
+    straddles: randomBelow(choices, 4) as 0 | 1 | 2 | 3,
   });
   let { state } = openTable("t", "Test", "p0", settings, { gameTypes });
   const log: LogEvent[] = [];
@@ -392,10 +412,33 @@ function playRandomGame(
       buyIn: settings.buyIn.min + randomBelow(choices, 10_000),
     });
   }
+  const lineupTypes = Object.values(gameTypes)
+    .filter((g) => g.maxPlayers >= seats)
+    .map((g) => g.id);
+  const typeOf = (hand: TableState["hand"]) =>
+    (hand && gameTypes[hand.plan.gameTypeId]) || gameType;
   for (let guard = 0; guard < handsWanted * 60 && state.handNumber < handsWanted; guard++) {
     now += 1_000;
     const hand = state.hand;
-    if (hand?.phase === "run-twice") {
+    // The host steers the lineup now and then.
+    if (randomBelow(choices, 25) === 0) step(randomLineupCommand(state, lineupTypes, choices));
+    if (state.sitOut) {
+      // Before a lineup hand: some sit it out, some say they're in, or the clock runs out.
+      const ask = state.sitOut;
+      const waiting = ask.asked.filter((p) => !(p in ask.answers));
+      if (waiting.length && randomBelow(choices, 3) > 0) {
+        step({
+          type: "sit-this-out",
+          player: waiting[randomBelow(choices, waiting.length)] as string,
+          out: randomBelow(choices, 3) === 0,
+        });
+      } else {
+        now = Math.max(now, ask.deadline);
+        const r = wake(state, ctx(now));
+        state = r.state;
+        log.push(...r.events);
+      }
+    } else if (hand?.phase === "run-twice") {
       const waiting = hand.runTwice?.asked.find((id) => !(id in (hand.runTwice?.answers ?? {})));
       if (!waiting || randomBelow(choices, 8) === 0) {
         now = (state.deadline ?? now) + 1;
@@ -410,7 +453,11 @@ function playRandomGame(
         state = r.state;
         log.push(...r.events);
       } else {
-        step({ type: "act", player: hand.toAct, action: randomAction(hand, gameType, choices) });
+        step({
+          type: "act",
+          player: hand.toAct,
+          action: randomAction(hand, typeOf(hand), choices),
+        });
       }
     } else if (hand?.phase === "done" && randomBelow(choices, 3) === 0) {
       step({ type: "show", player: hand.order[randomBelow(choices, hand.order.length)] as string });
@@ -436,13 +483,13 @@ function playRandomGame(
   step({ type: "end", by: "p0" });
   for (let i = 0; i < 400 && state.status !== "ended"; i++) {
     const hand = state.hand;
-    if (hand?.phase === "run-twice") {
+    if (hand?.phase === "run-twice" || state.sitOut) {
       now = (state.deadline ?? now) + 1;
       const r = wake(state, ctx(now));
       state = r.state;
       log.push(...r.events);
     } else if (hand && hand.phase !== "done" && hand.toAct) {
-      step({ type: "act", player: hand.toAct, action: randomAction(hand, gameType, choices) });
+      step({ type: "act", player: hand.toAct, action: randomAction(hand, typeOf(hand), choices) });
     } else {
       now = Math.max(now + 1, state.nextDealAt ?? now);
       const r = wake(state, ctx(now));
@@ -457,6 +504,59 @@ function playRandomGame(
   const net = ledger.reduce((s, l) => s + l.cashedOut - l.boughtIn, 0);
   if (state.status === "ended" && net !== 0) note(`game ${seed}: the nets add up to ${net}, not 0`);
   return JSON.stringify(log);
+}
+
+/**
+ * A random host command for the lineup: add a game (some hands, an orbit, from now on) or a bomb
+ * pot, starting next, in a few hands or after the queue; move or remove an entry; or change the
+ * main game. For the random games here and in the privacy tests.
+ */
+export function randomLineupCommand(
+  state: TableState,
+  gameTypes: string[],
+  r: Random,
+): Parameters<typeof apply>[1] {
+  const by = state.host;
+  const roll = randomBelow(r, 10);
+  const entry = state.lineup[randomBelow(r, Math.max(1, state.lineup.length))];
+  const game = gameTypes[randomBelow(r, gameTypes.length)] as string;
+  if (roll === 0 && entry) return { type: "lineup-remove", by, id: entry.id };
+  if (roll === 1 && entry) {
+    return { type: "lineup-move", by, id: entry.id, to: randomBelow(r, state.lineup.length) };
+  }
+  if (roll === 2) return { type: "main-game", by, game: { mode: "fixed", gameType: game } };
+  const start =
+    randomBelow(r, 3) === 0
+      ? ({ kind: "next" } as const)
+      : randomBelow(r, 2) === 0
+        ? ({ kind: "in", hands: randomBelow(r, 4) } as const)
+        : ({ kind: "after" } as const);
+  if (roll < 6) {
+    return {
+      type: "lineup-add",
+      by,
+      play: {
+        kind: "bomb-pot",
+        bomb: {
+          gameType: null,
+          boards: randomBelow(r, 2) ? 2 : 1,
+          ante: 100 + randomBelow(r, 400),
+        },
+      },
+      start,
+    };
+  }
+  const lengths = [
+    { kind: "hands", hands: 1 + randomBelow(r, 3) },
+    { kind: "orbit" },
+    { kind: "from-now-on" },
+  ] as const;
+  return {
+    type: "lineup-add",
+    by,
+    play: { kind: "game", gameType: game, length: lengths[randomBelow(r, 3)] as never },
+    start,
+  };
 }
 
 /** Chips at the table: stacks (live in a hand), the pot, the side games' kitties and cash-outs. */

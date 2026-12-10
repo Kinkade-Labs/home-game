@@ -20,4 +20,5 @@ export const NLHE: GameType = {
   ],
   ways: [HOLDEM_HIGH],
   maxPlayers: 10,
+  straddles: true,
 };

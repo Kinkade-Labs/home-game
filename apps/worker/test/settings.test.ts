@@ -31,6 +31,64 @@ describe("settings", () => {
     expect(cleanSettings({ volume: -1 }).volume).toBe(0);
   });
 
+  test("an older browser's bombPots still works; new settings are kept with sane values", () => {
+    expect(
+      parseSettings({ bombPots: { every: 6, ante: 300, doubleBoard: true, gameType: "plo" } }),
+    ).toMatchObject({
+      bombPot: { gameType: "plo", boards: 2, ante: 300 },
+      repeatingBombPots: [{ every: 6, gameType: "plo", boards: 2, ante: 300 }],
+    });
+    const s = parseSettings({
+      straddles: 2,
+      bombPot: { gameType: "plo", boards: 2, ante: 700 },
+      repeatingBombPots: [{ every: 10, gameType: "nlhe", boards: 1, ante: 500 }, { every: "x" }],
+      stakesByGame: { plo: { blinds: { small: 200, big: 400 } }, stud: { ante: 50 }, nlhe: 3 },
+    });
+    expect(s).toMatchObject({
+      straddles: 2,
+      bombPot: { gameType: "plo", boards: 2, ante: 700 },
+      repeatingBombPots: [{ every: 10, gameType: "nlhe", boards: 1, ante: 500 }],
+      stakesByGame: { plo: { blinds: { small: 200, big: 400 } } },
+    });
+    expect(parseSettings({ straddles: 5 }).straddles).toBe(0);
+  });
+
+  test("straddles, sitting out and the lineup are the signed-in player's", () => {
+    expect(toCommand("ann", { type: "straddle", yes: true })).toEqual({
+      type: "act",
+      player: "ann",
+      action: { type: "straddle" },
+    });
+    expect(toCommand("ann", { type: "straddle", yes: false })).toEqual({
+      type: "act",
+      player: "ann",
+      action: { type: "no-straddle" },
+    });
+    expect(toCommand("ann", { type: "sit-this-out", out: true })).toEqual({
+      type: "sit-this-out",
+      player: "ann",
+      out: true,
+    });
+    const play = { kind: "bomb-pot", bomb: { gameType: "plo", boards: 2, ante: 500 } } as const;
+    expect(toCommand("hunter", { type: "lineup-add", play, start: { kind: "next" } })).toEqual({
+      type: "lineup-add",
+      by: "hunter",
+      play,
+      start: { kind: "next" },
+    });
+    expect(toCommand("hunter", { type: "lineup-move", id: "e2", to: 0 })).toEqual({
+      type: "lineup-move",
+      by: "hunter",
+      id: "e2",
+      to: 0,
+    });
+    expect(toCommand("hunter", { type: "lineup-remove", id: "e2" })).toEqual({
+      type: "lineup-remove",
+      by: "hunter",
+      id: "e2",
+    });
+  });
+
   test("a browser's run-it-twice answer is the signed-in player's", () => {
     expect(toCommand("ann", { type: "run-twice", yes: true })).toEqual({
       type: "run-twice",

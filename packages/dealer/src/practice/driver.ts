@@ -123,6 +123,7 @@ function fits(action: Action | undefined, opts: ReturnType<typeof handView>["opt
   if (!action || !opts) return false;
   if (opts.kind === "draw")
     return action.type === "draw" || action.type === "keep" || action.type === "reject";
+  if (opts.kind === "straddle") return action.type === "straddle" || action.type === "no-straddle";
   if (action.type === "check") return opts.canCheck;
   if (action.type === "call") return !opts.canCheck;
   if (action.type === "fold") return true;

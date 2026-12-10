@@ -38,8 +38,18 @@ export interface HandPlayer {
   drew: boolean;
 }
 
-/** "run-twice": nobody can bet any more and the table is waiting to hear whether to run it twice. */
-export type Phase = "bet" | "draw" | "run-twice" | "done";
+/**
+ * "straddle": before the hole cards, the player to act may straddle (Hold'em and PLO, when the
+ * table allows it). "run-twice": nobody can bet any more and the table is waiting to hear
+ * whether to run it twice.
+ */
+export type Phase = "straddle" | "bet" | "draw" | "run-twice" | "done";
+
+/** A straddle posted before the deal: a blind bet of twice the one before it. */
+export interface Straddle {
+  player: string;
+  amount: number;
+}
 
 export interface HandState {
   number: number;
@@ -83,6 +93,11 @@ export interface HandState {
    * Side games, hands won and streaks see only this; the second run only moves chips.
    */
   firstRunWon?: Record<string, number>;
+  /**
+   * Straddles this hand: the most allowed (single 1, double 2, triple 3; never more than the
+   * seats after the big blind) and those posted so far, in order. Unset: none offered.
+   */
+  straddles?: { limit: number; posted: Straddle[] };
 }
 
 export interface HandSetup {
@@ -94,6 +109,11 @@ export interface HandSetup {
   button: string;
   /** Ask everyone still in to run it twice when the hand reaches an all-in runout. */
   runItTwice?: boolean;
+  /**
+   * The most straddles the table allows (0 or unset: none). Offered only in a game type that
+   * allows them (`GameType.straddles`), with blinds, and three players or more.
+   */
+  straddles?: number;
 }
 
 export type BetAction =
@@ -106,7 +126,10 @@ export type BetAction =
 
 export type DrawAction = { type: "draw"; discard: Card[] } | { type: "keep" } | { type: "reject" };
 
-export type Action = BetAction | DrawAction;
+/** Before the deal: straddle (twice the last blind or straddle), or don't. */
+export type StraddleAction = { type: "straddle" } | { type: "no-straddle" };
+
+export type Action = BetAction | DrawAction | StraddleAction;
 
 /** What the player to act may do. */
 export type Options =
@@ -131,6 +154,12 @@ export type Options =
       maxDiscard: number;
       /** Celestial: a face-up replacement waiting for keep or reject. */
       pendingFaceUp: Card | null;
+    }
+  | {
+      /** Before the deal: they may straddle `amount` (their whole blind bet), or not. */
+      kind: "straddle";
+      player: string;
+      amount: number;
     };
 
 export class DealerError extends Error {}
@@ -237,7 +266,34 @@ export function startHand(
     state.currentBet = Math.max(plan.blinds.big, ...order.map((id) => player(state, id).committed));
   }
 
+  // Straddles, before the cards: the player left of the big blind first.
+  const limit = Math.min(setup.straddles ?? 0, order.length - 2);
+  if (
+    limit > 0 &&
+    gameType.straddles === true &&
+    gameType.betting !== "fixed-limit" &&
+    plan.blinds !== null &&
+    order.length >= 3
+  ) {
+    state.straddles = { limit, posted: [] };
+    const first = nextStraddler(state);
+    if (first) {
+      state.phase = "straddle";
+      state.toAct = first.player;
+      return { state, ...out };
+    }
+  }
+
+  dealAndPlay(state, gameType, random, out);
+  return { state, ...out };
+}
+
+/** Deals the hole cards and plays on until someone has to act. */
+function dealAndPlay(state: HandState, gameType: GameType, random: Random, out: Output) {
+  state.phase = "bet";
+  state.toAct = null;
   // Hole cards, one at a time round the table from the left of the button.
+  const order = state.order;
   const dealOrder = [...order.slice(1), order[0] as string];
   for (let round = 0; round < gameType.holeCards; round++) {
     for (const id of dealOrder) player(state, id).hole.push(draw(state, random, out));
@@ -246,9 +302,30 @@ export function startHand(
     out.events.push({ type: "deal", player: id, count: gameType.holeCards });
     whisper(out, id, { type: "hole", hand: state.number, cards: [...player(state, id).hole] });
   }
-
   advance(state, gameType, random, out, true);
-  return { state, ...out };
+}
+
+/**
+ * Who may straddle next, and for how much, or null when straddling is over: the seats after the
+ * big blind in turn (the button last), each twice the one before, up to the limit. Someone who
+ * couldn't post it and still have chips behind isn't asked, and that ends it.
+ */
+function nextStraddler(state: HandState): Straddle | null {
+  const s = state.straddles;
+  const big = state.plan.blinds?.big;
+  if (!s || !big || s.posted.length >= s.limit) return null;
+  const seats = [...state.order.slice(3), state.order[0] as string];
+  const id = seats[s.posted.length];
+  if (!id) return null;
+  const amount = (s.posted.at(-1)?.amount ?? big) * 2;
+  const p = player(state, id);
+  if (p.allIn || p.stack <= amount) return null;
+  return { player: id, amount };
+}
+
+/** The last seat to post before the cards: the last straddler, or the big blind. */
+function lastForcedSeat(state: HandState): string {
+  return state.straddles?.posted.at(-1)?.player ?? blindSeats(state)[1];
 }
 
 /** Small and big blind: the two seats after the button; heads-up, the button is the small blind. */
@@ -266,6 +343,10 @@ function blindSeats(state: HandState): [string, string] {
 export function options(state: HandState, gameType: GameType): Options | null {
   if (state.phase === "done" || !state.toAct) return null;
   const p = player(state, state.toAct);
+  if (state.phase === "straddle") {
+    const next = nextStraddler(state);
+    return next ? { kind: "straddle", player: next.player, amount: next.amount } : null;
+  }
   if (state.phase === "draw") {
     const step = currentStep(state);
     if (step?.kind !== "draw") return null;
@@ -325,6 +406,34 @@ export function act(
   const opts = options(state, gameType);
   if (!opts) throw new DealerError("Nobody is to act.");
   const p = player(state, playerId);
+
+  if (opts.kind === "straddle") {
+    if (action.type === "straddle") {
+      p.stack -= opts.amount;
+      p.committed += opts.amount;
+      p.total += opts.amount;
+      state.currentBet = Math.max(state.currentBet, opts.amount);
+      state.straddles?.posted.push({ player: p.id, amount: opts.amount });
+      out.events.push({
+        type: "post",
+        player: p.id,
+        blind: "straddle",
+        amount: opts.amount,
+        allIn: false,
+      });
+      const next = nextStraddler(state);
+      if (next) {
+        state.toAct = next.player;
+        return { state, ...out };
+      }
+    } else if (action.type === "no-straddle") {
+      out.events.push({ type: "no-straddle", player: p.id });
+    } else {
+      throw new DealerError("Straddle, or don't.");
+    }
+    dealAndPlay(state, gameType, random, out);
+    return { state, ...out };
+  }
 
   if (opts.kind === "bet") {
     switch (action.type) {
@@ -658,6 +767,9 @@ function advance(
       for (const id of state.order) player(state, id).committed = 0;
     }
     state.lastRaise = gameType.betting === "fixed-limit" ? roundSize(state) : state.plan.minBet;
+    // After a straddle, a raise must add at least the last straddle (raise to twice it).
+    const straddled = blindRound ? state.straddles?.posted.at(-1)?.amount : undefined;
+    if (straddled) state.lastRaise = Math.max(state.lastRaise, straddled);
     state.bets = blindRound && state.currentBet > 0 ? 1 : 0;
     for (const id of state.order) {
       const p = player(state, id);
@@ -665,7 +777,8 @@ function advance(
       p.mayRaise = true;
     }
     out.events.push({ type: "street", street: step.street });
-    const after = blindRound ? blindSeats(state)[1] : (state.order[0] as string);
+    // Preflop starts after the big blind, or after the last straddler (who then acts last).
+    const after = blindRound ? lastForcedSeat(state) : (state.order[0] as string);
     blindRound = false;
     state.toAct = null;
     const next = afterInOrder(state, after, (p) => needsToAct(state, p));
@@ -940,7 +1053,7 @@ function currentStep(state: HandState): Step | undefined {
 function roundSize(state: HandState): number {
   const step = currentStep(state);
   const big = step?.kind === "bet" && step.size === "big";
-  return big ? state.plan.minBet * 2 : state.plan.minBet;
+  return big ? (state.plan.bigBet ?? state.plan.minBet * 2) : state.plan.minBet;
 }
 
 /** Everything in the middle: collected pots plus this round's bets. */

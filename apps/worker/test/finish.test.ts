@@ -26,12 +26,13 @@ function playGame() {
     "hunter",
     defaultSettings(),
   );
-  const log: LogEvent[] = [...events];
+  // Timed as the table writes it: every event with the clock's time.
+  const log: { at: number; event: LogEvent }[] = events.map((event) => ({ at: now, event }));
   const privateRecords: { player: string; hand: number; event: PrivateEvent }[] = [];
   const run = (cmd: Command | "wake") => {
     const r = cmd === "wake" ? wake(state, { now, random }) : apply(state, cmd, { now, random });
     state = r.state;
-    log.push(...r.events);
+    log.push(...r.events.map((event) => ({ at: now, event })));
     for (const w of r.whispers)
       privateRecords.push({ player: w.to, hand: w.event.hand, event: w.event });
   };
@@ -105,12 +106,20 @@ describe("a finished game in the database", () => {
       .run(
         "thursday-abcd",
         "Thursday Hold'em",
-        JSON.stringify(defaultSettings()),
+        // Stored as games were before the lineup: one bombPots, no straddles or per-game stakes.
+        JSON.stringify({
+          ...defaultSettings(),
+          bombPot: undefined,
+          repeatingBombPots: undefined,
+          straddles: undefined,
+          stakesByGame: undefined,
+          bombPots: { every: 8, ante: 500, doubleBoard: true, gameType: "plo" },
+        }),
         game.now - 3_600_000,
       );
     const finish = {
       state: game.state,
-      log: game.log.map((event, i) => ({ seq: i + 1, at: game.now, event })),
+      log: game.log.map((e, i) => ({ seq: i + 1, at: e.at, event: e.event })),
       privateRecords: game.privateRecords,
       chat: [{ seq: 1, at: game.now, username: "dev", text: "you'll miss me when I'm gone" }],
       endedAt: game.now,
@@ -146,13 +155,33 @@ describe("a finished game in the database", () => {
       }
     }
 
+    // Tank time from the log's timestamps: most decisions here took a second (the last hand's,
+    // played out as the game ends, none).
+    for (const r of past?.results ?? []) {
+      expect(r.stats.decisions).toBeGreaterThan(0);
+      expect(r.stats.tankMs).toBeGreaterThan(0);
+      expect(r.stats.tankMs).toBeLessThanOrEqual(r.stats.decisions * 1_000);
+    }
+
     const h = await home(t.env as never, "dev", game.now);
     expect(h.past[0]?.id).toBe("thursday-abcd");
+    // The old settings read as today's.
+    expect(h.past[0]?.settings).toMatchObject({
+      bombPot: { gameType: "plo", boards: 2, ante: 500 },
+      repeatingBombPots: [{ every: 8, gameType: "plo", boards: 2, ante: 500 }],
+      straddles: 0,
+    });
     expect(h.money.allTime).toBe(
       nets.find((r) => (r as { username?: string }).username === "dev")?.net ?? h.money.allTime,
     );
     const g = await group(t.env as never, game.now);
     expect(g.find((m) => m.username === "hunter")?.games).toBe(1);
     expect(g.find((m) => m.username === "hunter")?.stats.hands).toBeGreaterThan(0);
+    // Lifetime tank time adds up each game's.
+    const hunter = past?.results.find((r) => r.username === "hunter")?.stats;
+    expect(g.find((m) => m.username === "hunter")?.stats).toMatchObject({
+      tankMs: hunter?.tankMs,
+      decisions: hunter?.decisions,
+    });
   });
 });

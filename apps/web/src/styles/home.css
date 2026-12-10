@@ -892,7 +892,7 @@ body {
 }
 .home .p-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   margin-top: var(--s-16);
   padding-top: var(--s-12);
   border-top: 1px solid var(--line);
@@ -1981,6 +1981,12 @@ body:has(.home .scrim) {
 .home .res td .sub {
   font-variant-numeric: normal;
 }
+/* tank time: the total, and under it the average per decision */
+.home .res .tank-avg {
+  display: block;
+  font-size: var(--t-12);
+  color: var(--text-3);
+}
 .home .res td .net {
   display: inline-block;
   min-width: 64px;
@@ -2191,28 +2197,372 @@ body:has(.home .scrim) {
   flex-wrap: wrap;
 }
 
-/* Start a game: a plain form in a sheet over Home (the step-by-step modal is designed later) */
-.home .sheet.form-sheet {
-  grid-template-rows: auto minmax(0, 1fr);
-  width: min(760px, 100%);
+/* Start a game (2B): six steps; full screen on a phone, a centred dialog on desktop */
+.home .sheet.ng {
+  width: min(560px, 100%);
+  height: min(760px, 100%);
+  grid-template-rows: auto minmax(0, 1fr) auto;
 }
-.home .form-sheet .pane {
-  padding: var(--s-32) var(--s-40) var(--s-40);
+.home .ng-head {
+  padding: var(--s-20) var(--s-24) var(--s-12);
+  border-bottom: 1px solid var(--line);
 }
-.home .pair {
+.home .ng-row {
   display: flex;
+  align-items: center;
   gap: var(--s-12);
-  max-width: 440px;
 }
-.home .pair .field {
+.home .ng-row h2 {
   flex: 1;
-  min-width: 0;
-  margin-bottom: 0;
+  margin: 0;
+  font-weight: 500;
+  font-size: var(--t-24);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
 }
-.home .pair .field label {
+.home .ng-bar {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--s-4);
+  margin-top: var(--s-16);
+}
+.home .ng-bar span {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-3);
+  transition: background-color var(--enter) var(--ease);
+}
+.home .ng-bar span.on {
+  background: var(--amber);
+}
+.home .ng-step {
+  margin: var(--s-8) 0 0;
+  font-size: var(--t-13);
+  color: var(--text-3);
+}
+.home .ng-step .fig {
+  color: var(--text-2);
+}
+.home .ng-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.home .ng-pane {
+  padding: var(--s-20) var(--s-24) var(--s-24);
+  animation: ng-in var(--enter) var(--ease);
+}
+.home .ng-pane[data-dir="-1"] {
+  animation-name: ng-back;
+}
+@keyframes ng-in {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+@keyframes ng-back {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+.home .ng-foot {
+  padding: var(--s-12) var(--s-24) var(--s-20);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.home .ng-foot .form-msg {
+  margin: 0 0 var(--s-12);
+}
+.home .ng-acts {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--s-8);
+}
+.home .ng-help {
+  margin: var(--s-16) 0 0;
+  font-size: var(--t-13);
+  color: var(--text-3);
+}
+.home .ng-pane .field {
+  margin-bottom: var(--s-20);
+}
+.home .ng-pane input.in {
+  max-width: none;
+}
+/* the choices: two (or three) across, the picked one in amber */
+.home .opts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-8);
+}
+.home .opts.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+.home .opt {
+  min-height: 48px;
+  padding: var(--s-8) var(--s-12);
+  border-radius: var(--r-ctl);
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  color: var(--text);
+  font: 500 var(--t-14) / 1.3 var(--sans);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease),
+    transform var(--fast) var(--ease);
+}
+.home .opt small {
+  display: block;
+  font-size: var(--t-12);
   font-weight: 400;
   color: var(--text-3);
+}
+.home .opt:hover {
+  background: var(--surface-3);
+}
+.home .opt:active {
+  transform: scale(0.98);
+}
+.home .opt[aria-pressed="true"] {
+  border-color: var(--amber-line);
+  background: var(--amber-soft);
+  box-shadow: inset 0 0 0 1px var(--amber-line);
+}
+.home .opt:focus-visible,
+.home .num-step button:focus-visible,
+.home .switch:focus-visible,
+.home .linkish:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+/* amounts and counts: a small label over a big figure */
+.home .ng-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-8);
+}
+.home .ng-num {
+  display: grid;
+  gap: 2px;
+  padding: var(--s-8) var(--s-12);
+  border-radius: var(--r-ctl);
+  border: 1px solid var(--line-2);
+  background: var(--bg-sunk);
+  cursor: text;
+}
+.home .ng-num:focus-within {
+  border-color: var(--amber-line);
+}
+.home .ng-num small {
+  font-size: var(--t-12);
+  color: var(--text-3);
+}
+.home .num-in {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  font: 400 var(--t-20) var(--mono);
+  color: var(--text-2);
+}
+.home .num-in input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--text);
+  font: 400 var(--t-20) var(--mono);
+  outline: none;
+}
+.home .ng-num.small {
+  padding: 4px var(--s-8);
+  width: 96px;
+}
+.home .ng-num.small small {
+  font-size: 11px;
+}
+.home .ng-num.small .num-in,
+.home .ng-num.small .num-in input {
+  font-size: var(--t-15);
+}
+.home .num-in input::placeholder {
+  color: var(--text-3);
+}
+.home .derived .d-row.edit {
+  flex-wrap: wrap;
+  padding: var(--s-8) 0;
+}
+.home .d-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-8);
+}
+.home .ng-num.stepper {
+  cursor: default;
+}
+.home .num-step {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+}
+.home .num-step b {
+  flex: 1;
+  font-size: var(--t-20);
+  font-weight: 400;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.home .num-step button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--t-18);
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color var(--fast) var(--ease),
+    transform var(--fast) var(--ease);
+}
+.home .num-step button:active {
+  transform: scale(0.92);
+}
+.home .num-step button[disabled] {
+  opacity: 0.35;
+  cursor: default;
+}
+/* the other games' amounts, worked out from the blinds */
+.home .derived {
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-ctl);
+  padding: var(--s-4) var(--s-12);
+  background: var(--surface-2);
+}
+.home .derived .d-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-12);
+  min-height: 36px;
+  font-size: var(--t-14);
+}
+.home .derived .d-row + .d-row {
+  border-top: 1px solid var(--line);
+}
+.home .derived .d-row > .fig {
+  color: var(--text-2);
   font-size: var(--t-13);
+  text-align: right;
+}
+.home .linkish {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--text-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+/* switches: a row with what it does, and a sub-group under it when it's on */
+.home .sw-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-12);
+  min-height: 56px;
+  padding: var(--s-8) 0;
+  border-bottom: 1px solid var(--line);
+}
+.home .sw-row .grow {
+  flex: 1;
+  font-size: var(--t-15);
+  color: var(--text);
+}
+.home .sw-row .grow small {
+  display: block;
+  font-size: var(--t-13);
+  color: var(--text-3);
+}
+.home .sw-row.off .grow {
+  color: var(--text-3);
+}
+.home .switch {
+  flex: none;
+  width: 44px;
+  height: 26px;
+  border-radius: 13px;
+  border: 0;
+  padding: 0;
+  background: var(--surface-3);
+  position: relative;
+  cursor: pointer;
+  transition: background-color var(--fast) var(--ease);
+}
+.home .switch::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--text-2);
+  transition:
+    transform var(--fast) var(--ease),
+    background-color var(--fast) var(--ease);
+}
+.home .switch[aria-checked="true"] {
+  background: var(--amber);
+}
+.home .switch[aria-checked="true"]::after {
+  transform: translateX(18px);
+  background: var(--amber-ink);
+}
+.home .switch[disabled] {
+  opacity: 0.4;
+  cursor: default;
+}
+.home .ng .sub {
+  margin: var(--s-12) 0 var(--s-4) var(--s-4);
+  padding-left: var(--s-12);
+  border-left: 2px solid var(--surface-3);
+  animation: ng-open var(--enter) var(--ease);
+}
+@keyframes ng-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+/* the review: a line per step, each with its Edit */
+.home .ng-name {
+  margin: 0 0 var(--s-8);
+  font-size: var(--t-18);
+  font-weight: 500;
+}
+.home .review {
+  margin: 0;
+}
+.home .review div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  gap: var(--s-12);
+  align-items: center;
+  padding: var(--s-8) 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--t-14);
+}
+.home .review dt {
+  color: var(--text-3);
+}
+.home .review dd {
+  margin: 0;
+  color: var(--text);
 }
 /* fieldsets (the avatar picker, the form's groups) drop the browser's frame */
 .home fieldset.pick,
@@ -2231,9 +2581,11 @@ body:has(.home .scrim) {
 }
 .home .group-field > .lbl {
   display: block;
-  font-size: var(--t-14);
-  color: var(--text-2);
+  font-size: var(--t-12);
+  color: var(--text-3);
   font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   margin-bottom: var(--s-8);
 }
 .home .group-field .help {
@@ -2241,32 +2593,6 @@ body:has(.home .scrim) {
   font-size: var(--t-13);
   color: var(--text-3);
   margin-top: var(--s-8);
-}
-.home .side-opt {
-  padding: var(--s-16) 0;
-  border-top: 1px solid var(--line);
-  max-width: 640px;
-}
-.home .side-opt .pair {
-  margin-top: var(--s-12);
-}
-.home .check {
-  display: flex;
-  align-items: center;
-  gap: var(--s-12);
-  font-size: var(--t-15);
-  color: var(--text);
-  cursor: pointer;
-}
-.home .check input {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--amber);
-}
-.home .check small {
-  font-size: var(--t-13);
-  color: var(--text-3);
 }
 .home .sort button[disabled] {
   cursor: default;
@@ -2344,8 +2670,27 @@ body:has(.home .scrim) {
 }
 
 @media (max-width: 640px) {
-  .home .form-sheet .pane {
-    padding: var(--s-20) var(--s-16) 96px;
+  .home .sheet.ng {
+    height: 100%;
+  }
+  .home .ng-head {
+    padding: var(--s-12) var(--s-16) var(--s-12);
+  }
+  .home .ng-row h2 {
+    font-size: var(--t-20);
+  }
+  .home .ng-pane {
+    padding: var(--s-16) var(--s-16) var(--s-24);
+  }
+  .home .ng-foot {
+    padding: var(--s-12) var(--s-16) calc(var(--s-16) + env(safe-area-inset-bottom));
+  }
+  .home .opt {
+    min-height: 52px;
+  }
+  .home .ng-pane input.in,
+  .home .num-in input {
+    font-size: 16px;
   }
   .home .auth-panel {
     padding: var(--s-24) var(--s-20);

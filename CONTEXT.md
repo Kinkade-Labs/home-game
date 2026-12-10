@@ -1,12 +1,13 @@
 ---
-checked: 2026-12-07
-covers: [packages/dealer/src/table.ts, packages/dealer/src/hand.ts, packages/dealer/src/rules/types.ts, packages/dealer/src/side-games/types.ts]
+checked: 2026-12-09
+covers: [packages/dealer/src/table.ts, packages/dealer/src/hand.ts, packages/dealer/src/lineup.ts, packages/dealer/src/stakes.ts, packages/dealer/src/stats.ts, packages/dealer/src/rules/types.ts, packages/dealer/src/side-games/types.ts]
 ---
 
 # Home Game: the words
 
-The design session's terms ([session.md](design-sessions/2026-12-07-home-game/session.md),
-Terms), as the code uses them.
+The design sessions' terms ([session.md](design-sessions/2026-12-07-home-game/session.md),
+Terms; [choosing the game](design-sessions/2026-12-10-the-table-feel-and-finish/designs/2-choosing-the-game/brief.md)),
+as the code uses them.
 
 - **Player**: anyone with an account, made with the invite key. Their username never changes.
 - **Crew** and **guest**: the core friends, and someone who plays now and then. Same account,
@@ -18,14 +19,36 @@ Terms), as the code uses them.
 - **Game**: one night's play, with its own permanent link (`/g/<id>`), opened by its **host**
   and ended by them. Played at its **table** (`TableRoom`, a Durable Object; `TableState` in the
   dealer).
-- **Host**: whoever opened the game. Approves rebuys, changes the settings, calls bomb pots, ends
-  the game.
+- **Host**: whoever opened the game. Approves rebuys, changes the settings, steers the lineup
+  (and calls bomb pots), ends the game.
 - **Hand**: one deal. The **dealer** (`packages/dealer/src/hand.ts`) runs it from a **hand plan**.
 - **Game type**: the poker itself (NLHE, PLO, …), written as a **rules package** (`GameType`).
-- **Dealer's choice**: each player, when the pick comes to them on the button, picks the game
-  type for the next **orbit** (one hand more than there are players, so the pick passes left).
+- **Stakes**: the table's blinds. Each game type's stakes are worked out from them
+  (`stakesFromBlinds`: at $1/$2, Hold'em, PLO and Celestial play the blinds, 2-7 triple draw
+  adds a $2/$4 limit, seven-card stud a $0.50 ante, $1 bring-in and $2/$4 limit); the host
+  overrides a game type's only if they want (`stakesByGame`).
+- **Main game**: what's played when the lineup is empty: one game type, or dealer's choice.
+- **Lineup**: what's played in the coming hands, in order, and only the host changes it
+  (`LineupEntry`): a game type for one hand, N hands, an orbit, or **from now on** (it becomes
+  the main game), or a bomb pot. Each starts next hand, in N hands, or after what's queued.
+  Everyone sees it ("Next: PLO bomb pot · two boards").
+- **Orbit**: one time round with the button: as many hands as players dealt in when it starts,
+  however many then sit a hand out.
+- **Dealer's choice**: a main game with a menu. When the lineup runs out, the next player picks a
+  game type, and an orbit of it (and one more hand, so the pick passes left) joins the lineup.
+  Those hands count as the main game.
 - **Hand modifier**: changes one hand's plan. The **bomb pot**: everyone antes, no preflop
-  betting, optionally two boards; every N hands or when the host calls one.
+  betting, one board or two, playing Hold'em or PLO. The host calls one (it joins the lineup for
+  the next hand) or lines one up; a **repeating bomb pot** comes back every N hands, joining the
+  end of what's queued when it falls due (so one due mid-orbit waits for the orbit).
+- **Sit this one out**: before each hand that isn't the main game, everyone dealt in has a few
+  seconds to sit it out (`SIT_OUT_SECONDS`); in by default. Sitting out skips that hand (no
+  blinds or antes); they're dealt back in the next hand they don't sit out. Different from
+  **sitting out** (the seat's own switch, until they're back).
+- **Straddle**: a game setting (off, or up to single, double or triple; Hold'em and PLO). Before
+  the cards, the player left of the big blind may post twice the big blind, then the next may
+  re-straddle twice that, up to the limit, each in a short window (`STRADDLE_SECONDS`). Preflop
+  starts after the last straddler, who acts last.
 - **Run it twice**: a game setting (`runItTwice`: off, or ask). At an all-in with board cards
   still to come (one board only), everyone still in the pot is asked; if all say yes in time, the
   rest of the board is dealt twice and every pot splits half per **run**. The **first run** is the
@@ -45,4 +68,7 @@ Terms), as the code uses them.
 - **Settle-up**: at the end of a game, the fewest payments that square the nets, each paid on
   Venmo, then marked: "I've paid" by the payer, "Got it" or "It didn't arrive" by the receiver.
 - **Stats**: worked out from the log. **VPIP**, **PFR** (preflop raise), **aggression** (bets
-  and raises per call), **total bet**.
+  and raises per call), **total bet**, **tank time**.
+- **Tank time**: how long a player takes to decide, as a total and an average per decision, per
+  game and lifetime. Each betting or drawing decision is timed from the hand event before it (what
+  put the turn on them) to the decision's own time in the log (`tankTimes`).

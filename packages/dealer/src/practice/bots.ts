@@ -47,6 +47,10 @@ export function botAction(view: HandView, style: BotStyle, random: Random): Acti
     const count = Math.min(opts.maxDiscard, roll < 80 ? 1 : 2);
     return { type: "draw", discard: lowest.slice(0, count) };
   }
+  // A loose bot straddles now and then; the others never do.
+  if (opts.kind === "straddle") {
+    return style === "loose" && roll < 25 ? { type: "straddle" } : { type: "no-straddle" };
+  }
   const facing = !opts.canCheck;
   if (style === "fold-to-bets") return facing ? { type: "fold" } : { type: "check" };
   if (style === "check-call") return facing ? { type: "call" } : { type: "check" };

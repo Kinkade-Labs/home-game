@@ -107,6 +107,8 @@ export interface HandSpec {
   bomb?: { ante: number; doubleBoard: boolean };
   /** Offer to run it twice at an all-in. */
   runItTwice?: boolean;
+  /** The most straddles allowed. */
+  straddles?: number;
 }
 
 /** One hand, played a step at a time, keeping every event and whisper. */
@@ -133,6 +135,7 @@ export class Play {
         players: spec.players.map(([id, stack]) => ({ id, stack })),
         button,
         runItTwice: spec.runItTwice,
+        straddles: spec.straddles,
       },
       this.game,
       this.random,
@@ -251,11 +254,17 @@ export class Table {
     return out.events;
   }
 
-  /** Jumps to the next deal and deals. */
+  /**
+   * Jumps to the next deal and deals. A "sit this one out?" window (a lineup hand) is waited
+   * out with nobody answering, so everyone's in; `wake` stops at it instead.
+   */
   deal(): LogEvent[] {
     const at = this.state.nextDealAt;
     if (at === null) throw new Error("No deal scheduled.");
-    return this.wake(Math.max(0, at - this.now));
+    const events = this.wake(Math.max(0, at - this.now));
+    const ask = this.state.sitOut;
+    if (ask) events.push(...this.wake(Math.max(0, ask.deadline - this.now)));
+    return events;
   }
 
   sit(player: string, seat: number, buyIn = 10_000): LogEvent[] {

@@ -211,9 +211,24 @@ describe("player stats", () => {
     expect(stats.a).toMatchObject({ betsAndRaises: 2, calls: 1 });
     expect(stats.b).toMatchObject({ betsAndRaises: 2, calls: 3 });
     expect(stats.c).toMatchObject({ betsAndRaises: 3, calls: 1 });
-    expect(rates(stats.a ?? ({} as never))).toEqual({ vpip: 100, pfr: 50, aggression: 2 });
-    expect(rates(stats.b ?? ({} as never))).toEqual({ vpip: 50, pfr: 0, aggression: 0.7 });
-    expect(rates(stats.c ?? ({} as never))).toEqual({ vpip: 50, pfr: 0, aggression: 3 });
+    expect(rates(stats.a ?? ({} as never))).toEqual({
+      vpip: 100,
+      pfr: 50,
+      aggression: 2,
+      tankAverageMs: null,
+    });
+    expect(rates(stats.b ?? ({} as never))).toEqual({
+      vpip: 50,
+      pfr: 0,
+      aggression: 0.7,
+      tankAverageMs: null,
+    });
+    expect(rates(stats.c ?? ({} as never))).toEqual({
+      vpip: 50,
+      pfr: 0,
+      aggression: 3,
+      tankAverageMs: null,
+    });
   });
 
   test("total bet includes blinds and antes and leaves out bets handed back", () => {

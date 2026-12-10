@@ -2,12 +2,12 @@
  * The product's first rule: nobody, the host included, ever sees another player's cards unless
  * they were shown, reached showdown, or were dealt face up. Plays many random games through the
  * table (every game type, bomb pots, side games, running it twice, shows, timeouts, standing up,
- * rebuys) and checks
+ * rebuys, the host's lineup, sitting lineup hands out, straddles) and checks
  * every step: the log, every seat's view and a watcher's, and where each whisper goes.
  */
 import { describe, expect, test } from "bun:test";
 import type { Card } from "../src/cards";
-import { cardsIn, tableChipProblem } from "../src/conformance";
+import { cardsIn, randomLineupCommand, tableChipProblem } from "../src/conformance";
 import type { Whisper } from "../src/events";
 import { type Action, type HandState, options } from "../src/hand";
 import { NLHE } from "../src/rules/nlhe";
@@ -45,6 +45,10 @@ interface Checked {
   games: Set<string>;
   bombs: number;
   twice: number;
+  /** Straddles posted, players who sat a lineup hand out, and lineup entries the host added. */
+  straddles: number;
+  satOut: number;
+  lineup: number;
   problems: string[];
 }
 
@@ -60,8 +64,9 @@ function playAndCheck(seed: number, handsWanted: number): Checked {
     game: fixed
       ? { mode: "fixed", gameType: "nlhe" }
       : { mode: "dealers-choice", gameTypes: Object.keys(GAME_TYPES) },
-    bombPots: { every: 4, ante: 300, doubleBoard: seed % 2 === 0 },
+    repeatingBombPots: [{ every: 4, gameType: null, boards: seed % 2 === 0 ? 2 : 1, ante: 300 }],
     runItTwice: seed % 4 === 3 ? "off" : "ask",
+    straddles: (seed % 4) as 0 | 1 | 2 | 3,
     sideGames: [
       { id: "bounty", config: { streak: 2, amount: 100 } },
       { id: "sb-bounty", config: { amount: 50 } },
@@ -74,6 +79,9 @@ function playAndCheck(seed: number, handsWanted: number): Checked {
   let steps = 0;
   let bombs = 0;
   let twice = 0;
+  let straddles = 0;
+  let satOut = 0;
+  let lineup = 0;
   const games = new Set<string>();
   const problems: string[] = [];
   const note = (p: string) => {
@@ -90,6 +98,9 @@ function playAndCheck(seed: number, handsWanted: number): Checked {
         if (e.modifiers.includes("bomb-pot")) bombs += 1;
       }
       if (e.type === "runs" && e.runs === 2) twice += 1;
+      if (e.type === "post" && e.blind === "straddle") straddles += 1;
+      if (e.type === "sit-this-out" && e.out) satOut += 1;
+      if (e.type === "lineup-add" && e.by) lineup += 1;
       const found = cardsIn(e);
       if (!CARD_EVENTS.has(e.type)) {
         if (found.length) note(`a ${e.type} event carries ${found.join(" ")}`);
@@ -161,7 +172,19 @@ function playAndCheck(seed: number, handsWanted: number): Checked {
     const hand = state.hand;
     const someone = pick(PLAYERS);
     if (chance(60)) run({ type: "react", from: someone, to: pick(PLAYERS), kind: "clown" });
-    if (state.choice.picker) {
+    // The host steers the lineup now and then (and someone else tries to).
+    if (chance(20)) run(randomLineupCommand(state, Object.keys(GAME_TYPES), r));
+    if (chance(200))
+      run({ ...randomLineupCommand(state, Object.keys(GAME_TYPES), r), by: someone } as Command);
+    if (state.sitOut) {
+      // "Sit this one out?": answers from those asked (and from someone who isn't), or the clock.
+      const asked = state.sitOut.asked;
+      const roll = randomBelow(r, 10);
+      if (roll < 2) tick(state.sitOut.deadline);
+      else if (roll < 3) run({ type: "sit-this-out", player: someone, out: true });
+      else if (roll < 4) run({ type: "stand", player: pick(asked) });
+      else run({ type: "sit-this-out", player: pick(asked), out: roll < 7 });
+    } else if (state.choice.picker) {
       if (chance(4)) tick(state.deadline ?? now);
       else
         run({
@@ -218,13 +241,23 @@ function playAndCheck(seed: number, handsWanted: number): Checked {
   run({ type: "end", by: "host" });
   for (let i = 0; i < 500 && state.status !== "ended"; i++) {
     const hand = state.hand;
-    if (hand?.phase === "run-twice") tick(state.deadline ?? now + 1);
+    if (hand?.phase === "run-twice" || state.sitOut) tick(state.deadline ?? now + 1);
     else if (hand && hand.phase !== "done" && hand.toAct) {
       run({ type: "act", player: hand.toAct, action: randomAction(hand, r) });
     } else tick(state.nextDealAt ?? now + 1);
   }
   if (state.status !== "ended") note("the game didn't end");
-  return { steps, hands: state.handNumber, games, bombs, twice, problems };
+  return {
+    steps,
+    hands: state.handNumber,
+    games,
+    bombs,
+    twice,
+    straddles,
+    satOut,
+    lineup,
+    problems,
+  };
 }
 
 /** Everything on the table face up: boards, shown cards, face-up cards. */
@@ -246,6 +279,9 @@ function randomAction(hand: HandState, r: Random): Action {
     const hole = hand.players[opts.player]?.hole ?? [];
     return { type: "draw", discard: hole.slice(0, randomBelow(r, opts.maxDiscard + 1)) };
   }
+  if (opts.kind === "straddle") {
+    return randomBelow(r, 2) ? { type: "straddle" } : { type: "no-straddle" };
+  }
   const roll = randomBelow(r, 100);
   if (roll < 15 && !opts.canCheck) return { type: "fold" };
   if (roll < 60 || !opts.canRaise) return opts.canCheck ? { type: "check" } : { type: "call" };
@@ -259,6 +295,9 @@ describe("privacy", () => {
     let hands = 0;
     let bombs = 0;
     let twice = 0;
+    let straddles = 0;
+    let satOut = 0;
+    let lineup = 0;
     const games = new Set<string>();
     const problems: string[] = [];
     for (let seed = 1; seed <= 14; seed++) {
@@ -267,6 +306,9 @@ describe("privacy", () => {
       hands += result.hands;
       bombs += result.bombs;
       twice += result.twice;
+      straddles += result.straddles;
+      satOut += result.satOut;
+      lineup += result.lineup;
       for (const g of result.games) games.add(g);
       problems.push(...result.problems);
     }
@@ -277,6 +319,9 @@ describe("privacy", () => {
     expect([...games].sort()).toEqual(Object.keys(GAME_TYPES).sort());
     expect(bombs).toBeGreaterThan(50);
     expect(twice).toBeGreaterThan(5);
+    expect(straddles).toBeGreaterThan(20);
+    expect(satOut).toBeGreaterThan(20);
+    expect(lineup).toBeGreaterThan(20);
   }, 60_000);
 
   test("a hand's view shows the viewer their own cards and nobody else's", () => {

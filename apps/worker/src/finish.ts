@@ -41,7 +41,8 @@ export async function finishGame(
   const db = drizzle(env.DB);
   const id = game.state.id;
   const ledger = game.state.ledger;
-  const stats = statsOf(game.log.map((e) => e.event));
+  // The timed log, so stats include tank time.
+  const stats = statsOf(game.log);
   const balance = nets(ledger);
 
   const cards = new Map<

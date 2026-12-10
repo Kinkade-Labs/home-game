@@ -9,7 +9,16 @@ import { useNavigate } from "react-router-dom";
 import { Av } from "../avatars";
 import { dollars, shortDate, tone } from "../money";
 import { useLoad } from "./data";
-import { avatarOf, duration, firstName, gameLine, type People, peopleOf, plural } from "./format";
+import {
+  avatarOf,
+  duration,
+  firstName,
+  gameLine,
+  type People,
+  peopleOf,
+  plural,
+  tankText,
+} from "./format";
 import { HandReplay } from "./hand-replay";
 import { actionsFor, PaymentActions } from "./payments";
 import { buildReplay, handLine } from "./replay";
@@ -263,6 +272,7 @@ function Results({
             <th className="hide-s">PFR</th>
             <th className="hide-s">Aggression</th>
             <th className="hide-s">Total bet</th>
+            <th className="hide-s">Tank time</th>
           </tr>
         </thead>
         <tbody>
@@ -271,6 +281,7 @@ function Results({
             const agg = rate.aggression === null ? "—" : rate.aggression.toFixed(1);
             const vpip = r.stats.choiceHands ? `${rate.vpip}%` : "—";
             const pfr = r.stats.choiceHands ? `${rate.pfr}%` : "—";
+            const tank = tankText(r.stats);
             return (
               <tr key={r.username}>
                 <td>
@@ -280,7 +291,8 @@ function Results({
                       <b>{name(r.username)}</b>
                       <span className="sub">
                         In {dollars(r.boughtIn)} · out {dollars(r.cashedOut)} · VPIP {vpip} · PFR{" "}
-                        {pfr} · aggression {agg} · total bet {dollars(r.stats.totalBet)}
+                        {pfr} · aggression {agg} · total bet {dollars(r.stats.totalBet)} · tank{" "}
+                        {tank.total}, {tank.average} a decision
                       </span>
                     </span>
                   </span>
@@ -296,6 +308,10 @@ function Results({
                 <td className="hide-s">{pfr}</td>
                 <td className="hide-s">{agg}</td>
                 <td className="hide-s">{dollars(r.stats.totalBet)}</td>
+                <td className="hide-s">
+                  {tank.total}
+                  <small className="tank-avg">{tank.average} a decision</small>
+                </td>
               </tr>
             );
           })}
@@ -304,7 +320,8 @@ function Results({
       <p className="key-legend">
         All worked out from the hand log. <b>VPIP</b>: how often they put money in preflop by
         choice. <b>PFR</b>: how often they raised preflop. <b>Aggression</b>: bets and raises per
-        call. <b>Total bet</b>: everything they put in the middle.
+        call. <b>Total bet</b>: everything they put in the middle. <b>Tank time</b>: how long they
+        took to act, in all and per decision.
       </p>
 
       <section className="settle">

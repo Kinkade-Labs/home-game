@@ -90,3 +90,21 @@ export const ChipsIcon = () => (
     <path d="M12 8v8M8 12h8" />
   </I>
 );
+/** The lineup: what's coming, in order. */
+export const LineupIcon = () => (
+  <I>
+    <path d="M10 6h10M10 12h10M10 18h10" />
+    <path d="M4 4.5l3 1.5-3 1.5z" />
+    <path d="M4 12h2M4 18h2" />
+  </I>
+);
+export const UpIcon = () => (
+  <I>
+    <path d="M6 15l6-6 6 6" />
+  </I>
+);
+export const DownIcon = () => (
+  <I>
+    <path d="M6 9l6 6 6-6" />
+  </I>
+);

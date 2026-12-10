@@ -8,6 +8,7 @@ export * from "./defaults";
 export * from "./evaluate/index";
 export * from "./events";
 export * from "./hand";
+export * from "./lineup";
 // Practice only: the practice table's bots, demos and stacked decks. Real tables never use them.
 export * as practice from "./practice/index";
 export * from "./rules/celestial";
@@ -20,6 +21,7 @@ export * from "./settle";
 export * from "./shuffle";
 export * from "./side-games/games";
 export * from "./side-games/types";
+export * from "./stakes";
 export * from "./stats";
 export * from "./table";
 export * from "./view";

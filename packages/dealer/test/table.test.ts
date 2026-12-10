@@ -10,8 +10,8 @@ import { nets } from "../src/settle";
 import {
   defaultSettings,
   nextAlarm,
+  type SettingsInput,
   TableError,
-  type TableSettings,
   tableView,
 } from "../src/table";
 import { dealing, stackedRandom, Table } from "./helpers";
@@ -26,7 +26,7 @@ const PLHE: GameType = {
 const TYPES = { nlhe: NLHE, plhe: PLHE };
 
 /** A table with these players seated in seats 0, 1, 2…, nothing dealt yet. */
-function seated(players: string[], settings: Partial<TableSettings> = {}, table?: Table) {
+function seated(players: string[], settings: SettingsInput = {}, table?: Table) {
   const t = table ?? new Table(defaultSettings(settings));
   players.forEach((p, i) => {
     t.sit(p, i);
@@ -332,9 +332,9 @@ describe("buy-ins and rebuys", () => {
 describe("bomb pots", () => {
   test("a bomb pot comes every N hands", () => {
     const t = seated(["hunter", "ann", "bob"], {
-      bombPots: { every: 3, ante: 500, doubleBoard: false },
+      repeatingBombPots: [{ every: 3, gameType: null, boards: 1, ante: 500 }],
     });
-    expect(tableView(t.state, null).handsToBomb).toBe(2);
+    expect(tableView(t.state, null).lineup.repeating[0]).toMatchObject({ dueHand: 3, playsAt: 3 });
     for (let i = 0; i < 6; i++) {
       t.deal();
       if (t.hand.phase !== "done") t.foldTo(t.toAct);
@@ -364,11 +364,15 @@ describe("bomb pots", () => {
     t.deal();
     t.do({ type: "call-bomb-pot", by: "hunter" });
     expect(t.hand.plan.modifiers).toEqual([]);
-    expect(tableView(t.state, "ann").bombCalled).toBe(true);
+    expect(tableView(t.state, "ann").lineup.next).toMatchObject({
+      gameType: "nlhe",
+      bomb: { boards: 1, ante: 500 },
+      main: false,
+    });
     t.fold("hunter");
     t.deal();
     expect(t.hand.plan.modifiers).toEqual(["bomb-pot"]);
-    expect(t.state.bombCalled).toBe(false);
+    expect(t.state.lineup).toEqual([]);
     t.checkDown();
     t.deal();
     expect(t.hand.plan.modifiers).toEqual([]);
@@ -570,7 +574,7 @@ describe("bomb pots as another game, and ante games", () => {
       {},
       new Table(
         defaultSettings({
-          bombPots: { every: 2, ante: 500, doubleBoard: true, gameType: "plo" },
+          repeatingBombPots: [{ every: 2, gameType: "plo", boards: 2, ante: 500 }],
         }),
       ),
     );
@@ -587,10 +591,20 @@ describe("bomb pots as another game, and ante games", () => {
     expect(t.state.hand?.players.hunter?.hole.length).toBe(4);
   });
 
-  test("an ante game needs an ante, and a bomb pot needs a board", () => {
+  test("an ante game antes the small blind unless the table or the host says otherwise", () => {
+    const t = new Table(
+      defaultSettings({ seats: 8, game: { mode: "fixed", gameType: "celestial" } }),
+    );
+    expect(tableView(t.state, null).stakesByGame.celestial?.ante).toBe(100);
     expect(
       () =>
-        new Table(defaultSettings({ seats: 8, game: { mode: "fixed", gameType: "celestial" } })),
+        new Table(
+          defaultSettings({
+            seats: 8,
+            game: { mode: "fixed", gameType: "celestial" },
+            stakesByGame: { celestial: { ante: 0 } },
+          }),
+        ),
     ).toThrow("Celestial needs an ante.");
     expect(
       () =>

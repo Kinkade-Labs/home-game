@@ -108,7 +108,7 @@ export const SCENARIOS: Scenario[] = [
       "Each board wins half the pot; the log says who won each board and with what. Your four cards are only on your seat and in your log.",
     settings: practice({
       seats: 4,
-      bombPots: { every: 1, ante: 500, doubleBoard: true, gameType: "plo" },
+      repeatingBombPots: [{ every: 1, gameType: "plo", boards: 2, ante: 500 }],
     }),
     seats: [
       { who: "you", stack: 20_000 },
@@ -243,7 +243,7 @@ export const FREE_PLAY_GAMES: Record<string, { title: string; settings: Partial<
     nlhe: { title: "No-limit Hold'em", settings: {} },
     "nlhe-plo-bombs": {
       title: "Hold'em with double-board PLO bomb pots",
-      settings: { bombPots: { every: 6, ante: 500, doubleBoard: true, gameType: "plo" } },
+      settings: { repeatingBombPots: [{ every: 6, gameType: "plo", boards: 2, ante: 500 }] },
     },
     plo: { title: "Pot-limit Omaha", settings: { game: { mode: "fixed", gameType: "plo" } } },
     celestial: {

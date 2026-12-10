@@ -184,8 +184,16 @@ export class Director {
     for (const { at, m } of tl) {
       switch (m.k) {
         case "deal":
-          for (const p of Object.keys(committed)) committed[p] = 0;
+          // A straddle hand's cards come after its blinds: those stay in front.
+          if (!m.more) for (const p of Object.keys(committed)) committed[p] = 0;
           break;
+        case "straddle": {
+          const added = Math.max(0, m.amount - (committed[m.player] ?? 0));
+          committed[m.player] = m.amount;
+          stacks[m.player] = (stacks[m.player] ?? 0) - added;
+          step(`stack:${m.player}`, at, stacks[m.player] as number, 0);
+          break;
+        }
         case "post": {
           committed[m.player] = (committed[m.player] ?? 0) + m.amount;
           stacks[m.player] = (stacks[m.player] ?? 0) - m.amount;
@@ -426,6 +434,25 @@ export class Director {
         return;
       case "act":
         return this.act(m);
+      case "offer":
+        // Who may straddle now: their seat lights up; you hear the question when it's yours.
+        this.hooks.setTurn(m.player);
+        this.bump(this.avEl(m.player), 1.06);
+        if (m.player === you) {
+          play("ask");
+          buzz("yourTurn");
+        } else play("turnTick");
+        return;
+      case "straddle":
+        play("bet");
+        this.say(m.player, "straddle", "Straddle ", m.amount);
+        this.bump(this.avEl(m.player), 1.08);
+        this.chips(m.player, 3, m.amount);
+        return;
+      case "no-straddle":
+        if (m.player !== you) play("ui");
+        this.say(m.player, "fold", "No straddle", undefined, 900);
+        return;
       case "return":
         play("call");
         this.say(m.player, "back", "", m.amount, 900, " back");
@@ -477,6 +504,32 @@ export class Director {
             e.remove();
           });
         }, 500);
+        return;
+      case "game":
+        // The lineup moved the table on to another game: the title says so, with a pop.
+        play("ask");
+        this.bump(this.$(".title .sub"), 1.06, 260);
+        this.bump(this.$(".nextup"), 1.03, 260);
+        return;
+      case "sit-ask":
+        this.bump(this.$(".nextup"), 1.03, 260);
+        if (you && m.players.includes(you)) {
+          play("ask");
+          buzz("yourTurn");
+        }
+        return;
+      case "sit-out":
+        if (m.player !== you) play(m.out ? "fold" : "check");
+        this.say(
+          m.player,
+          m.out ? "fold" : "agree",
+          m.out ? "Sits this one out" : "I'm in",
+          undefined,
+          1400,
+        );
+        return;
+      case "lineup":
+        this.bump(this.$(".nextup"), 1.03, 260);
         return;
       case "turn": {
         this.hooks.setTurn(m.player);
@@ -685,7 +738,7 @@ export class Director {
   private deal(m: Extract<Moment, { k: "deal" }>) {
     const RM = reducedMotion();
     const d = this.$(".dbtn");
-    if (d && this.lastButton && !RM && has(d)) {
+    if (!m.more && d && this.lastButton && !RM && has(d)) {
       const now = rect(d);
       const dx = this.lastButton.left - now.left;
       const dy = this.lastButton.top - now.top;
@@ -696,10 +749,13 @@ export class Director {
         });
       }
     }
-    // Anything left at the seats from the last hand goes.
-    this.fx.querySelectorAll(".say").forEach((e) => {
-      e.remove();
-    });
+    // Anything left at the seats from the last hand goes (not the straddles before the cards).
+    if (!m.more)
+      this.fx.querySelectorAll(".say").forEach((e) => {
+        e.remove();
+      });
+    // A hand that offers straddles first: its cards come once they're done.
+    if (!m.to.length) return;
     if (RM) {
       play("deal");
       return;
