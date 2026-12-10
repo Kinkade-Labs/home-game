@@ -1,0 +1,11 @@
+{
+ "direction": "1C v5 carried to 2-7 triple draw and to straddles",
+ "designer": "Claude",
+ "model": "claude-opus-5-5",
+ "fidelity": "high",
+ "from": [
+  "1C"
+ ],
+ "minutes": 46,
+ "status": "picked"
+}

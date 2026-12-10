@@ -31,7 +31,7 @@ Mode: explore (the new game types and side game aren't in the dealer yet)
 
 **Straddles**: a game option; single, double or triple straddle, "as much as they want". Not in the dealer today.
 
-**Destino** (a silly game, later): however many are in, everyone is dealt as many cards as the deck allows (about 10 to 12, at most 10 each?), face down. The best five-card hand from all of your cards wins. Played as a sweat: players flip cards one at a time; whoever's turn it is keeps flipping until their best hand beats the hand that's currently winning, or they run out of cards; then it passes on. An alternative: a spread of cards in the middle and players pick cards to take. Questions open: antes or betting, the card count, the order.
+**Destino** (Dec 10, more): a one-off, usually at the end of the night: "are we gonna flip for $20? for $50?" Someone proposes an amount, everyone chooses to opt in (opt in, not out), and the winner takes it all. It goes through the lineup as a single special hand, and it should feel like a celebration when it pops up ("a little Mexican celebration": festive, fun). Earlier notes: however many are in, everyone is dealt as many cards as the deck allows (about 10 to 12, at most 10 each?), face down. The best five-card hand from all of your cards wins. Played as a sweat: players flip cards one at a time; whoever's turn it is keeps flipping until their best hand beats the hand that's currently winning, or they run out of cards; then it passes on. An alternative: a spread of cards in the middle and players pick cards to take. Questions open: antes or betting, the card count, the order.
 
 **The dice game for the blinds** (the small and big blind roll a die): parked.
 
@@ -47,6 +47,10 @@ Mode: explore (the new game types and side game aren't in the dealer yet)
 - 2026-12-10: Each game type's stakes are worked out from the blinds; the host overrides them only if they want. At $1/$2: Hold'em, PLO and Celestial play the blinds; 2-7 triple draw plays limit $2/$4 with the same blinds; seven-card stud plays a $0.50 ante, $1 bring-in, $2/$4 limit.
 
 - 2026-12-10: Starting a game (2B) is agreed: six steps (the game, stakes, the table, bomb pots, side games, review). Straddles start left of the big blind, up to single, double or triple, Hold'em and PLO only.
+
+- 2026-12-10: Destino is set up by the host (the table agrees the amount in chat), through the lineup as a single special hand; each player opts in.
+
+- 2026-12-10: Destino's flip: everyone in is dealt 52 ÷ players cards (at most 10), face down. Everyone flips five to start; the best five showing leads. Then, going round, anyone not leading who has cards left flips one at a time until their best five beats the leader (they lead, and it passes on) or they run out (they're out). A passed leader has to chase too. When nobody but the leader has cards left, the leader takes the pot. Each player taps to flip their own card; a short timer flips for them.
 
 ## Open
 

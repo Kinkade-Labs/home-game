@@ -1,0 +1,12 @@
+{
+ "direction": "1C v5 carried to a new game: seven-card stud",
+ "designer": "Claude",
+ "model": "claude-opus-5-5",
+ "fidelity": "high",
+ "from": [
+  "1C"
+ ],
+ "minutes": 16,
+ "images": 0,
+ "status": "picked"
+}

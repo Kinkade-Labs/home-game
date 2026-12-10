@@ -19,6 +19,8 @@ Sound and motion are designed here as working pages: each variant plays its soun
 
 - **How far to take the variants (Hunter, Dec 10).** Design 1 is for picking a feel, not finishing one: no more review-and-fix rounds on 1A–1D. Polish goes into the pick.
 
+- **The nit game, progressive (Hunter, Dec 10).** Buttons in play = players at the table + 2. Each hand won takes one button (no limit: one player can win them all). Each button is worth a set amount ($1 or $2). The game ends when the last button is out. Then everyone holding the fewest buttons (several people can tie, at 0 or more) pays everyone else (their buttons − the fewest) × the button's value. Examples at $2 a button: you hold 3, two players hold 0: each of the two pays you $6. Everyone holds 1 except one player with 2: everyone with 1 pays that player $2. Only those with the fewest pay; nobody else pays anyone. The number of buttons is a setting (default players + 2). A split pot gives no button. Run twice, the button goes with the first run. To take a button you must show your hand: at a showdown it's already shown; if you win without one, the table shows "Nit's on: show to take the button" and you tap to show (like claiming the 7-2).
+
 ## Terms
 
 - **Lineup** (proposed): the hands queued up ahead of the main game: a bomb pot next hand, 5 hands of stud, an orbit of triple draw in a few hands. The **main game** plays whenever the lineup is empty. Recurring bomb pots keep feeding it.
@@ -33,6 +35,8 @@ Sound and motion are designed here as working pages: each variant plays its soun
 - 2026-12-10: Only the host changes the lineup (design 2).
 - 2026-12-10: The lineup (2A) is agreed. An orbit is one time round with the button.
 - 2026-12-10: Starting a game (2B) is agreed.
+- 2026-12-10: Stud at the table (3A) and triple draw and straddles (4A) are agreed.
+- 2026-12-10: The progressive nit game's rules are agreed (Notes).
 - 2026-12-10: Tank time becomes a stat, per game and lifetime, worked out from the log.
 - 2026-12-10: Each seat shows hands won this session (a trophy and a number) and a 🔥 streak from 2 in a row, worked out from the log.
 - 2026-12-10: The room's background stays subtle: close to the navy room, a gentle shift toward the edges (v4's first gradient was too much).
@@ -48,11 +52,12 @@ Sound and motion are designed here as working pages: each variant plays its soun
 - [x] 1C v4: desktop fills the screen with bigger seats, a light badge on every bet, a richer background, hands-won and streak badges by each avatar
 - [x] 1C v4 also: running it twice, shown as proposed (the dealer doesn't support it yet)
 - [x] 1C v5: trophy badge, a visible-but-quiet room tint, running it twice with the agreed rules and its game setting
-- [~] Build 1C v5 into the live table, with running it twice, the new player settings (sound, vibrate, background) and the desktop panel fix (F1, the build brief)
-- [~] Bug for the build: on desktop the chat panel closes when you tap a player or open anything else (in the 1C build)
+- [x] Build 1C v5 into the live table, with running it twice, the new player settings (sound, vibrate, background) and the desktop panel fix (F1, the build brief)
+- [x] Bug for the build: on desktop the chat panel closes when you tap a player or open anything else (in the 1C build)
 - [x] Design 2, choosing the game (2A the lineup and 2B starting a game, both agreed; built from the wireframes in the app's look): the game types to add, the new side game, and how a game is set up and steered (bomb pot next hand or every N, a round of another game, dealer's choice)
-- [~] Design 3, stud at the table (3A, from 1C)
-- [~] Design 4, triple draw and straddles at the table (4A, from 1C)
-- [ ] Build design 2: the lineup, starting a game, straddles, stakes per game, tank time (after the 1C build ships)
+- [x] Design 3, stud at the table: 3A agreed
+- [x] Design 4, triple draw and straddles: 4A agreed (v2 fixes the straddle pill overlapping the next bet)
+- [~] Build design 2: the lineup, starting a game, straddles, stakes per game, tank time (1C shipped 2026-12-10)
 - [ ] Build stud and triple draw (rules packages) once 3 and 4 are agreed
-- [ ] Destino: rules with Hunter, then a design
+- [ ] Build the nit game (rules agreed, in Notes): button counts at each seat, "Nit: 3 left" in the strip, the show-to-take prompt, the settle-up as transfers; after the design 2 build
+- [~] Design 5, Destino: rules agreed (design 2's brief); 5A being designed, from 1C
