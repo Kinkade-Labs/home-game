@@ -12,6 +12,7 @@ import {
   GAME_TYPES,
   type GameStakes,
   type GameType,
+  type NitConfig,
   type SevenDeuceConfig,
   SIDE_GAMES,
   type SmallBlindBountyConfig,
@@ -63,6 +64,8 @@ export interface Draft {
   bounty: { on: boolean; streak: number; amount: string };
   sbBounty: { on: boolean; amount: string };
   sevenDeuce: { on: boolean; amount: string };
+  /** The nit game: buttons as typed (blank: the players at the table + 2), each one's worth. */
+  nit: { on: boolean; buttons: string; amount: string };
 }
 
 export const asDollars = (cents: number) =>
@@ -88,6 +91,7 @@ export function initialDraft(): Draft {
   const bounty = SIDE_GAMES.bounty?.defaultConfig as BountyConfig;
   const sb = SIDE_GAMES["sb-bounty"]?.defaultConfig as SmallBlindBountyConfig;
   const sd = SIDE_GAMES["seven-deuce"]?.defaultConfig as SevenDeuceConfig;
+  const nit = SIDE_GAMES.nit?.defaultConfig as NitConfig;
   return {
     name: "",
     mode: "fixed",
@@ -113,6 +117,11 @@ export function initialDraft(): Draft {
     bounty: { on: false, streak: bounty.streak, amount: asDollars(bounty.amount) },
     sbBounty: { on: false, amount: asDollars(sb.amount) },
     sevenDeuce: { on: false, amount: asDollars(sd.amount) },
+    nit: {
+      on: false,
+      buttons: nit.buttons === null ? "" : String(nit.buttons),
+      amount: asDollars(nit.amount),
+    },
   };
 }
 
@@ -130,6 +139,13 @@ export function seatCap(d: Draft): number {
 /** A side game that works with at least one of the games. */
 export const sideWorks = (d: Draft, id: string) =>
   gamesOf(d).some((g) => SIDE_GAMES[id]?.worksWith(g));
+
+/** The nit game's buttons: null for players + 2 (left blank), a whole number, or NaN for neither. */
+export function nitButtons(typed: string): number | null {
+  const t = typed.trim();
+  if (!t) return null;
+  return /^\d+$/.test(t) ? Number(t) : Number.NaN;
+}
 
 /** The blinds in cents, or null while they're not a sum of money. */
 function blinds(d: Draft): { small: number; big: number } | null {
@@ -271,13 +287,22 @@ export function stepProblem(d: Draft, step: Step): string | null {
       return (
         pay(d.bounty.on && sideWorks(d, "bounty"), d.bounty.amount, "bounty") ??
         pay(d.sbBounty.on && sideWorks(d, "sb-bounty"), d.sbBounty.amount, "SB bounty") ??
-        pay(d.sevenDeuce.on && sideWorks(d, "seven-deuce"), d.sevenDeuce.amount, "7-2 amount")
+        pay(d.sevenDeuce.on && sideWorks(d, "seven-deuce"), d.sevenDeuce.amount, "7-2 amount") ??
+        pay(d.nit.on, d.nit.amount, "nit button's worth") ??
+        (d.nit.on && !nitOk(d.nit.buttons)
+          ? "Nit buttons: 1 to 100, or blank for players + 2."
+          : null)
       );
     }
     case 5:
       return null;
   }
 }
+
+const nitOk = (typed: string) => {
+  const n = nitButtons(typed);
+  return n === null || (Number.isInteger(n) && n >= 1 && n <= 100);
+};
 
 /** The first step with a problem, for Start (the review's lines can be edited out of order). */
 export function firstProblem(d: Draft): { step: Step; problem: string } | null {
@@ -303,6 +328,7 @@ export function reviewLines(d: Draft): { step: Step; label: string; value: strin
       : "",
     d.sbBounty.on && sideWorks(d, "sb-bounty") ? `SB bounty ${$(d.sbBounty.amount)}` : "",
     d.sevenDeuce.on && sideWorks(d, "seven-deuce") ? `7-2 ${$(d.sevenDeuce.amount)}` : "",
+    d.nit.on ? `Nit ${d.nit.buttons.trim() || "players + 2"} × ${$(d.nit.amount)}` : "",
   ].filter(Boolean);
   const bomb =
     d.bomb.mode === "off"
@@ -369,6 +395,11 @@ export function toSettings(d: Draft): TableSettings {
     sideGames.push({ id: "sb-bounty", config: { amount: money(d.sbBounty.amount) } });
   if (d.sevenDeuce.on && sideWorks(d, "seven-deuce"))
     sideGames.push({ id: "seven-deuce", config: { amount: money(d.sevenDeuce.amount) } });
+  if (d.nit.on)
+    sideGames.push({
+      id: "nit",
+      config: { buttons: nitButtons(d.nit.buttons), amount: money(d.nit.amount) },
+    });
   return defaultSettings({
     stakes: {
       smallBlind: money(d.smallBlind),

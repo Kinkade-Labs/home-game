@@ -74,7 +74,22 @@ browsers; every rule is here.
   table's called bomb pot and dealer's-choice orbit move into the lineup. The table's Durable
   Object upgrades on load; `apply` and `wake` upgrade too.
 - **Side games** (`side-games/`): plug-ins that see a public summary of each hand and move chips
-  with transfers: bounty, SB bounty, 7-2.
+  with transfers: bounty, SB bounty, 7-2 and the nit game. A plug-in may also check its config
+  (`checkConfig`, run with the table's settings), ask a winner to show between hands
+  (`asksToShow`, shown as `tableView.showAsks`; the next deal closes them), give each player a
+  count for their seat (`counts`, `tableView.sideCounts`), tag a log entry with its own `kind`, and
+  log more than one entry from one hand (`more`). The table logs each as a `side-game` event.
+- **The nit game** (`side-games/games.ts`, `NIT`): `{ buttons, amount }` (buttons null: the
+  players seated when it starts, plus two). Its first hand's `beforeHand` counts the buttons and
+  logs `kind: "start"`; each hand whose pots went to one player alone (first run only) gives that
+  player a button if their cards are in the summary's `shown` (a showdown, or a `show` before the
+  next deal; `asksToShow` asks a winner nobody called): `kind: "button"`. The last button is
+  followed by the settle-up (`nitSettle`, `kind: "settle"`): of the players dealt a hand while it
+  ran and still seated, everyone tied for the fewest pays each other player (their buttons − the
+  fewest) × `amount`, the most-owed first, never more than they have; all level, nobody pays. The
+  game ending first (`onGameEnd`, also when the host switches it off) logs `kind: "unfinished"`
+  and pays nothing. A finished nit game stays finished; switch it off and on for another. The
+  practice table's bots show when asked (`practice/driver.ts`), and there's a nit demo.
 - **Worked out from the log** (`settle.ts`, `stats.ts`): the fewest payments that square a game;
   VPIP, PFR, aggression, total bet, hands won and **tank time**; each hand's result; the log
   split into hands for replays; and the table's **badges** (hands won this game and the current streak, first run
@@ -102,7 +117,9 @@ Write the package (`GameType`) or plug-in (`SideGame`), then run it through the 
 suite: `checkRulesPackage` or `checkSideGame` (`conformance.ts`; tests in
 `test/conformance.test.ts`). It plays many random hands or games and checks cards and chips are
 conserved, someone can always act, the pot is fully awarded, play is deterministic, state is
-plain JSON, and no card reaches a public event or the wrong view. Hands are offered straddles
+plain JSON, and no card reaches a public event or the wrong view. Side games also must accept
+their own default config, and ask only a winner of the hand to show (the random players mostly
+show when asked). Hands are offered straddles
 where the game allows them; side games' random games run with the host steering the lineup,
 repeating bomb pots, players sitting lineup hands out, and straddles. Nothing else changes. Add a
 game type to `rules/registry.ts` to make it playable; give it `straddles: true` to allow them,
@@ -117,7 +134,8 @@ face-up card is still open in the design session: it takes a face-down card
 
 `bun test` here: the evaluators over all 2,598,960 five-card hands, exact hand and table
 scenarios, the lineup and sitting out (`test/lineup.test.ts`), straddles
-(`test/straddles.test.ts`), stakes and tank time (`test/stakes-and-tank.test.ts`), side games,
-the settle-up, stats, conformance for every package, and a privacy soak (lineup, sit-outs and
-straddles included).
+(`test/straddles.test.ts`), stakes and tank time (`test/stakes-and-tank.test.ts`), side games
+(the nit game in `test/nit.test.ts`),
+the settle-up, stats, conformance for every package, and a privacy soak (lineup, sit-outs,
+straddles and the nit game included).
 `bun run home-game soak --hands 5000` from the app root plays many more.

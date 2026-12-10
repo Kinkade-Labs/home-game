@@ -297,12 +297,25 @@ export function eventText(e: LogEvent, n: Names): ReactNode {
         ? e.transfers.filter((t) => t.to === e.player).reduce((s, t) => s + t.amount, 0)
         : 0;
       const amount = won > 0 && !e.text.includes("$") ? `, ${dollars(won)}` : "";
+      // A settle-up (the nit game's end) says who paid whom.
+      const paid =
+        e.kind === "settle" && e.transfers.length
+          ? e.transfers.map((t, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: a logged event's transfers never change.
+              <span key={i}>
+                {i ? " · " : ": "}
+                {t.from ? nm(t.from, false) : "the kitty"} {t.from === n.you ? "pay" : "pays"}{" "}
+                {t.to ? nm(t.to, false) : "the kitty"} {dollars(t.amount)}
+              </span>
+            ))
+          : null;
       return (
         <>
           {icon}
           {e.player ? <>{nm(e.player)} </> : null}
           {e.text}
           {amount}
+          {paid}
         </>
       );
     }
@@ -349,7 +362,13 @@ export function eventText(e: LogEvent, n: Names): ReactNode {
     case "lineup-move":
       return <>{nm(e.by)} changed the lineup’s order</>;
     case "lineup-remove":
-      return <>{nm(e.by)} took one out of the lineup</>;
+      return e.text ? (
+        <>
+          {nm(e.by)} took {e.text} out of the lineup
+        </>
+      ) : (
+        <>{nm(e.by)} took one out of the lineup</>
+      );
     case "lineup-skip":
       return <>Too few in for hand {e.hand}: it’s skipped</>;
     case "main-game":

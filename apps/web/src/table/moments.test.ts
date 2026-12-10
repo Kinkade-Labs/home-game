@@ -558,3 +558,68 @@ describe("the timeline", () => {
     expect(t[1]?.at).toBe(90 + 160 + 500);
   });
 });
+
+describe("the nit game's moments", () => {
+  it("a button taken pops at its taker, and the settle-up moves chips between stacks", () => {
+    const prev = view(hand({ phase: "done" }));
+    const next = view(hand({ phase: "done" }));
+    const events: LogEvent[] = [
+      {
+        type: "side-game",
+        game: "nit",
+        player: "dev",
+        text: "took the last nit button",
+        transfers: [],
+        kind: "button",
+      },
+      {
+        type: "side-game",
+        game: "nit",
+        player: null,
+        text: "Nit game over",
+        transfers: [
+          { from: "hunter", to: "dev", amount: 400 },
+          { from: "marcus", to: "dev", amount: 400 },
+        ],
+        kind: "settle",
+      },
+      // Other side games' payouts aren't these moments.
+      {
+        type: "side-game",
+        game: "bounty",
+        player: "dev",
+        text: "3 in a row: the bounty",
+        transfers: [{ from: "hunter", to: "dev", amount: 500 }],
+      },
+    ];
+    const ms = momentsFor(prev, next, events);
+    expect(ms).toEqual([
+      { k: "nit-button", player: "dev" },
+      {
+        k: "transfers",
+        game: "nit",
+        transfers: [
+          { from: "hunter", to: "dev", amount: 400 },
+          { from: "marcus", to: "dev", amount: 400 },
+        ],
+      },
+    ]);
+    // Each has its own time on the table before what comes next.
+    const tl = timeline([...ms, { k: "turn", player: "dev" }]);
+    expect(tl.map((t) => t.at)).toEqual([0, 520, 520 + 260 + 2 * 140 + 900]);
+  });
+
+  it("a settle-up where nobody pays is no moment", () => {
+    const ms = momentsFor(view(hand({ phase: "done" })), view(hand({ phase: "done" })), [
+      {
+        type: "side-game",
+        game: "nit",
+        player: null,
+        text: "Nit game over: everyone has the same, so nobody pays",
+        transfers: [],
+        kind: "settle",
+      },
+    ]);
+    expect(ms).toEqual([]);
+  });
+});

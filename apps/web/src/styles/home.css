@@ -2391,6 +2391,11 @@ body:has(.home .scrim) {
 .home .num-in input::placeholder {
   color: var(--text-3);
 }
+/* a count whose blank default is words ("players + 2") */
+.home .num-in input.words::placeholder {
+  font-family: var(--sans);
+  font-size: var(--t-15);
+}
 .home .derived .d-row.edit {
   flex-wrap: wrap;
   padding: var(--s-8) 0;

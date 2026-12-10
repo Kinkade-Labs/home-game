@@ -61,7 +61,13 @@ import { GAME_TYPES } from "./rules/registry";
 import { type GameType, planFor, type Stakes } from "./rules/types";
 import type { Random } from "./shuffle";
 import { SIDE_GAMES } from "./side-games/games";
-import type { AnySideGame, HandSummary, Transfer } from "./side-games/types";
+import type {
+  AnySideGame,
+  HandSummary,
+  SideGamePayout,
+  SideGameResult,
+  Transfer,
+} from "./side-games/types";
 import { type GameStakes, gameStakes, type StakesOverride, stakesProblem } from "./stakes";
 import { type BadgeTally, emptyBadges, type GameBadge, tallyBadges } from "./stats";
 import { type HandView, handView } from "./view";
@@ -241,6 +247,11 @@ export type TableEvent =
       player: string | null;
       text: string;
       transfers: Transfer[];
+      /**
+       * The side game's own kind of moment, when it has one: the nit game's "start", "button" (a
+       * button taken), "settle" (its settle-up) and "unfinished". Missing for a plain payout.
+       */
+      kind?: string;
     }
   | { type: "reaction"; from: string; to: string; kind: Reaction }
   | { type: "pick-due"; player: string; gameTypes: string[] }
@@ -254,7 +265,8 @@ export type TableEvent =
    */
   | { type: "lineup-add"; by: string | null; entry: LineupEntry; text: string }
   | { type: "lineup-move"; by: string; id: string; to: number }
-  | { type: "lineup-remove"; by: string; id: string }
+  /** `text` says what it was ("an orbit of PLO"); missing in logs from before it did. */
+  | { type: "lineup-remove"; by: string; id: string; text?: string }
   /** Nobody (or one player) was left in for a lineup hand: that hand of the entry is skipped. */
   | { type: "lineup-skip"; id: string; hand: number }
   /** The main game changed: the host (`by`), or a "from now on" lineup entry reached (null). */
@@ -515,9 +527,17 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
     }
     case "lineup-remove": {
       requireHost(state, command.by);
-      if (!state.lineup.some((e) => e.id === command.id)) throw new TableError("No such entry.");
+      const removed = state.lineup.find((e) => e.id === command.id);
+      if (!removed) throw new TableError("No such entry.");
       state.lineup = state.lineup.filter((e) => e.id !== command.id);
-      r.events.push({ type: "lineup-remove", by: command.by, id: command.id });
+      const name = (id: string | null) =>
+        (ctx.gameTypes ?? GAME_TYPES)[id ?? mainGameNow(state)]?.short ?? id ?? "";
+      r.events.push({
+        type: "lineup-remove",
+        by: command.by,
+        id: command.id,
+        text: describePlay(removed.play, name),
+      });
       lineupChanged(state, ctx);
       break;
     }
@@ -755,7 +775,7 @@ function deal(state: TableState, r: TableResult, ctx: TableContext) {
       dealtIn: players.map((p) => p.player),
     });
     state.sideGames[entry.id] = result.state;
-    payOut(state, r, entry.id, result.transfers, result.notes);
+    payOut(state, r, entry.id, result);
   }
 
   let plan = planFor(gameType, stakesOf(state.settings, gameType));
@@ -1142,7 +1162,7 @@ function closeHand(state: TableState, r: TableResult, ctx: TableContext) {
       hand: summary,
     });
     state.sideGames[entry.id] = result.state;
-    payOut(state, r, entry.id, result.transfers, result.notes);
+    payOut(state, r, entry.id, result);
   }
   for (const seat of state.seats) {
     if (seat && seat.stack === 0 && !seat.sittingOut && seat.queuedRebuy === 0) {
@@ -1170,14 +1190,19 @@ export function summarize(hand: HandState): HandSummary {
   };
 }
 
-/** Moves a side game's chips between stacks (and its kitty), and logs it. */
+/** Moves a side game's chips between stacks (and its kitty), and logs it; then any more it has. */
 function payOut(
   state: TableState,
   r: TableResult,
   game: string,
-  transfers: Transfer[],
-  notes: { player: string | null; text: string }[],
+  result: SideGamePayout & Pick<SideGameResult<unknown>, "more">,
 ) {
+  logPayout(state, r, game, result);
+  for (const more of result.more ?? []) logPayout(state, r, game, more);
+}
+
+function logPayout(state: TableState, r: TableResult, game: string, payout: SideGamePayout) {
+  const { transfers, notes, kind } = payout;
   const applied: Transfer[] = [];
   for (const t of transfers) {
     const fromSeat = t.from === null ? null : state.seats[seatOf(state, t.from) ?? -1];
@@ -1198,6 +1223,7 @@ function payOut(
       player: notes[0]?.player ?? null,
       text,
       transfers: applied,
+      ...(kind ? { kind } : {}),
     });
   }
 }
@@ -1270,7 +1296,7 @@ function changeSettings(
         state: state.sideGames[old.id],
         stacks: stacksNow(state),
       });
-      payOut(state, r, old.id, result.transfers, result.notes);
+      payOut(state, r, old.id, result);
     }
     delete state.sideGames[old.id];
   }
@@ -1330,7 +1356,7 @@ function endGame(state: TableState, r: TableResult, ctx: TableContext) {
       stacks: stacksNow(state),
     });
     state.sideGames[entry.id] = result.state;
-    payOut(state, r, entry.id, result.transfers, result.notes);
+    payOut(state, r, entry.id, result);
   }
   const stacks: Record<string, number> = {};
   for (const seat of state.seats) {
@@ -1378,6 +1404,14 @@ export interface TableView {
   picker: string | null;
   /** The live state of each side game, for the strip. */
   strip: { id: string; icon: string; text: string }[];
+  /**
+   * Between hands, before the next deal: players a side game asks to show their cards, and what
+   * to say (the nit game: "Nit's on: show to take the button" to a winner nobody called). Showing
+   * is the `show` command; the next deal closes the asks.
+   */
+  showAsks: { game: string; player: string; text: string }[];
+  /** Each side game's count per player for their seat (the nit game's buttons), by side game id. */
+  sideCounts: Record<string, Record<string, number>>;
   /**
    * The lineup, for everyone: the main game, what's coming with the hands each covers, the
    * repeating bomb pots, and what the next hand plays ("Next: PLO bomb pot · two boards"). Only
@@ -1457,6 +1491,15 @@ export function tableView(
       );
       return text ? [{ id: entry.id, icon: game.icon, text }] : [];
     }),
+    showAsks: showAsks(state, ctx),
+    sideCounts: Object.fromEntries(
+      state.settings.sideGames.flatMap((entry) => {
+        const game = sideGames[entry.id];
+        return game?.counts
+          ? [[entry.id, game.counts(entry.config, state.sideGames[entry.id])]]
+          : [];
+      }),
+    ),
     lineup: lineupView(state),
     sitOut: state.sitOut ? structuredClone(state.sitOut) : null,
     stakesByGame: Object.fromEntries(
@@ -1466,6 +1509,34 @@ export function tableView(
     ledger: structuredClone(state.ledger),
     stats: structuredClone(state.badges?.players ?? {}),
   };
+}
+
+/**
+ * Between hands, before the next deal: who the side games ask to show their cards, from the
+ * finished hand's public summary (TableView.showAsks).
+ */
+export function showAsks(
+  state: TableState,
+  ctx: Pick<TableContext, "gameTypes" | "sideGames"> = {},
+): TableView["showAsks"] {
+  const hand = state.hand;
+  if (hand?.phase !== "done" || state.handClosed) return [];
+  const gameType = (ctx.gameTypes ?? GAME_TYPES)[hand.plan.gameTypeId];
+  if (!gameType) return [];
+  const sideGames = sideGamesOf(ctx);
+  const summary = summarize(hand);
+  return state.settings.sideGames.flatMap((entry) => {
+    const game = sideGames[entry.id];
+    if (!game?.asksToShow || !game.worksWith(gameType)) return [];
+    return game
+      .asksToShow({
+        config: entry.config,
+        state: state.sideGames[entry.id],
+        stacks: stacksNow(state),
+        hand: summary,
+      })
+      .map((ask) => ({ game: entry.id, player: ask.player, text: ask.text }));
+  });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1597,6 +1668,8 @@ function checkSettings(
     if (!types.some((t) => game.worksWith(gameTypes[t] as GameType))) {
       throw new TableError(`${game.name} doesn't work with these games.`);
     }
+    const problem = game.checkConfig?.(s.config);
+    if (problem) throw new TableError(problem);
   }
 }
 

@@ -229,6 +229,10 @@ export type ClientCommand =
    * Unanswered is in. Once everyone asked has answered, it deals.
    */
   | { type: "sit-this-out"; out: boolean }
+  /**
+   * Between hands: turn your cards face up. How a 7-2 is claimed, and how a winner nobody called
+   * takes a nit button (TableView.showAsks names them) before the next deal.
+   */
   | { type: "show" }
   | { type: "pick-game"; game: string }
   | { type: "react"; to: string; kind: Reaction }

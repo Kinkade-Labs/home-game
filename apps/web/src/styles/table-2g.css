@@ -938,6 +938,26 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* beside the trophy: the nit buttons taken (a sewing button and a number), hidden at 0 */
+.room .wins .won,
+.room .wins .nitb {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.room .wins .nitb {
+  margin-left: 4px;
+  padding-left: 5px;
+  border-left: 1px solid var(--line-2);
+  color: var(--chip);
+}
+.room .wins .nit-ic {
+  stroke-width: 2;
+}
+.room .wins .nit-ic .hole {
+  fill: currentColor;
+  stroke: none;
+}
 .room .plate .wins,
 .room .plate .streak {
   position: static;
@@ -2079,6 +2099,39 @@
   border-color: rgba(134, 207, 160, 0.6);
   color: var(--up);
 }
+.room .say[data-k="nit"] {
+  border-color: var(--chip-edge);
+  background: var(--bg-sunk);
+}
+.room .say[data-k="pay"] {
+  color: var(--down);
+}
+/* a nit button on its way to the seat that took it */
+.room .nit-fly {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 38% 50%, var(--chip-edge) 0 1.6px, transparent 2px),
+    radial-gradient(circle at 62% 50%, var(--chip-edge) 0 1.6px, transparent 2px), var(--chip);
+  box-shadow:
+    inset 0 0 0 2px var(--chip-edge),
+    0 2px 4px rgba(0, 0, 0, 0.5);
+}
+/* "Nit's on: show to take the button" (a side game waiting for you to show) */
+.room .waitbar .showask b {
+  color: var(--amber);
+}
+.room .ahead.take {
+  justify-content: center;
+  border-color: var(--amber-line);
+  background: var(--amber-soft);
+  color: var(--text);
+}
 .room .chip {
   position: absolute;
   left: 0;
@@ -2606,8 +2659,9 @@
     font-size: var(--t-12);
   }
   /* a sheet or menu over the table: the moments carry on under it, unseen */
-  .room[data-panel] :is(.say, .chip, .fly-card, .bet.ghost),
-  .room:is([data-state="player"], [data-state="dlg"]) :is(.say, .chip, .fly-card, .bet.ghost) {
+  .room[data-panel] :is(.say, .chip, .fly-card, .nit-fly, .bet.ghost),
+  .room:is([data-state="player"], [data-state="dlg"])
+    :is(.say, .chip, .fly-card, .nit-fly, .bet.ghost) {
     visibility: hidden;
   }
 }

@@ -127,6 +127,15 @@ describe("the lineup", () => {
       ["c", 14],
       ["b", 16],
     ]);
+    // Inside an orbit with something queued behind it: straight after the orbit, never a
+    // negative wait (an entry waiting less than nothing never comes round: the table stalls).
+    const two = insertEntry(lineup, { ...b, id: "d" }, { kind: "after" }, 4);
+    const behind = insertEntry(two, c, { kind: "in", hands: 3 }, 4);
+    expect(behind.map((e) => [e.id, e.wait])).toEqual([
+      ["a", 0],
+      ["c", 0],
+      ["d", 0],
+    ]);
   });
 
   test("an orbit is once round with the button, however many sit a hand out", () => {

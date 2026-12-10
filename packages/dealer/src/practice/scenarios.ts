@@ -197,6 +197,29 @@ export const SCENARIOS: Scenario[] = [
     autoApproveRebuys: true,
   },
   {
+    id: "nit",
+    title: "The nit game",
+    about:
+      "Five buttons in play (three players + 2). Win a hand and show to take one; when they're gone, the fewest pay everyone else.",
+    steps: [
+      "Bet and the bots fold: then tap Show when the table says “Nit's on: show to take the button”. Check it down and the showdown's winner takes one.",
+      "Win one without showing and the button stays in play. Keep going until all five are taken.",
+    ],
+    expect:
+      "Each button pops onto its winner's seat and the strip counts down “Nit: 4 left”. When the last goes, whoever has the fewest pays everyone else $1 a button for each one they're behind, chips moving between the stacks.",
+    settings: practice({
+      seats: 3,
+      sideGames: [{ id: "nit", config: { buttons: null, amount: 100 } }],
+    }),
+    seats: [
+      { who: "you", stack: 20_000 },
+      { who: "bot:ace", stack: 20_000, style: "fold-to-bets" },
+      { who: "bot:brick", stack: 20_000, style: "fold-to-bets" },
+    ],
+    hands: [],
+    autoApproveRebuys: true,
+  },
+  {
     id: "timer",
     title: "The turn timer",
     about: "When your time runs out you check if you can, otherwise you fold.",

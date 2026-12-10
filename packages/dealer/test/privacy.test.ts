@@ -49,6 +49,9 @@ interface Checked {
   straddles: number;
   satOut: number;
   lineup: number;
+  /** Nit buttons taken, and nit games settled. */
+  nitButtons: number;
+  nitSettled: number;
   problems: string[];
 }
 
@@ -71,6 +74,7 @@ function playAndCheck(seed: number, handsWanted: number): Checked {
       { id: "bounty", config: { streak: 2, amount: 100 } },
       { id: "sb-bounty", config: { amount: 50 } },
       { id: "seven-deuce", config: { amount: 200 } },
+      { id: "nit", config: { buttons: seed % 2 === 0 ? null : 4, amount: 100 } },
     ],
   });
   const ctx = { gameTypes: GAME_TYPES };
@@ -82,6 +86,8 @@ function playAndCheck(seed: number, handsWanted: number): Checked {
   let straddles = 0;
   let satOut = 0;
   let lineup = 0;
+  let nitButtons = 0;
+  let nitSettled = 0;
   const games = new Set<string>();
   const problems: string[] = [];
   const note = (p: string) => {
@@ -101,6 +107,8 @@ function playAndCheck(seed: number, handsWanted: number): Checked {
       if (e.type === "post" && e.blind === "straddle") straddles += 1;
       if (e.type === "sit-this-out" && e.out) satOut += 1;
       if (e.type === "lineup-add" && e.by) lineup += 1;
+      if (e.type === "side-game" && e.game === "nit" && e.kind === "button") nitButtons += 1;
+      if (e.type === "side-game" && e.game === "nit" && e.kind === "settle") nitSettled += 1;
       const found = cardsIn(e);
       if (!CARD_EVENTS.has(e.type)) {
         if (found.length) note(`a ${e.type} event carries ${found.join(" ")}`);
@@ -210,8 +218,12 @@ function playAndCheck(seed: number, handsWanted: number): Checked {
       else if (roll < 77) run({ type: "act", player: someone, action: { type: "check" } });
       else run({ type: "act", player: hand.toAct, action: randomAction(hand, r) });
     } else if (hand?.phase === "done" && !state.handClosed && chance(2)) {
-      // Between hands: someone shows (in the hand or not).
-      run({ type: "show", player: chance(4) ? someone : pick(hand.order) });
+      // Between hands: someone shows (in the hand or not); often whoever the nit game asks.
+      const asked = tableView(state, null, ctx).showAsks[0]?.player;
+      run({
+        type: "show",
+        player: asked && chance(2) ? asked : chance(4) ? someone : pick(hand.order),
+      });
     } else {
       for (const p of seated()) {
         const seat = state.seats.find((s) => s?.player === p);
@@ -256,6 +268,8 @@ function playAndCheck(seed: number, handsWanted: number): Checked {
     straddles,
     satOut,
     lineup,
+    nitButtons,
+    nitSettled,
     problems,
   };
 }
@@ -298,6 +312,8 @@ describe("privacy", () => {
     let straddles = 0;
     let satOut = 0;
     let lineup = 0;
+    let nitButtons = 0;
+    let nitSettled = 0;
     const games = new Set<string>();
     const problems: string[] = [];
     for (let seed = 1; seed <= 14; seed++) {
@@ -309,6 +325,8 @@ describe("privacy", () => {
       straddles += result.straddles;
       satOut += result.satOut;
       lineup += result.lineup;
+      nitButtons += result.nitButtons;
+      nitSettled += result.nitSettled;
       for (const g of result.games) games.add(g);
       problems.push(...result.problems);
     }
@@ -322,6 +340,8 @@ describe("privacy", () => {
     expect(straddles).toBeGreaterThan(20);
     expect(satOut).toBeGreaterThan(20);
     expect(lineup).toBeGreaterThan(20);
+    expect(nitButtons).toBeGreaterThan(50);
+    expect(nitSettled).toBeGreaterThan(3);
   }, 60_000);
 
   test("a hand's view shows the viewer their own cards and nobody else's", () => {

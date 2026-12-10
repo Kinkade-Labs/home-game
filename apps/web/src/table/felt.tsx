@@ -90,17 +90,35 @@ const TROPHY = (
   </svg>
 );
 
+/** A nit button: a small sewing button (a disc with two holes). */
+const NIT_BUTTON = (
+  <svg viewBox="0 0 24 24" aria-hidden="true" className="nit-ic">
+    <circle cx="12" cy="12" r="8.5" />
+    <circle cx="9.6" cy="12" r="1.3" className="hole" />
+    <circle cx="14.4" cy="12" r="1.3" className="hole" />
+  </svg>
+);
+
 /**
- * Hands won this game (a trophy and a number), and the streak from 2 in a row. A player who hasn't
- * won a hand yet shows neither (a table of trophies with 0 on them at the start says nothing).
+ * Hands won this game (a trophy and a number), and the streak from 2 in a row; beside the trophy,
+ * the nit buttons they've taken (hidden at 0). A player who hasn't won a hand yet shows none of it
+ * (a table of trophies with 0 on them at the start says nothing).
  */
-function Badges({ won, streak }: { won: number; streak: number }) {
-  if (!won) return null;
+export function Badges({ won, streak, nit = 0 }: { won: number; streak: number; nit?: number }) {
+  if (!won && !nit) return null;
   return (
     <>
-      <span className="wins" role="img" aria-label={`${won} hands won`}>
-        {TROPHY}
-        {won}
+      <span className="wins">
+        <span className="won" role="img" aria-label={`${won} hands won`}>
+          {TROPHY}
+          {won}
+        </span>
+        {nit ? (
+          <span className="nitb" role="img" aria-label={`${nit} nit button${nit === 1 ? "" : "s"}`}>
+            {NIT_BUTTON}
+            {nit}
+          </span>
+        ) : null}
       </span>
       <span
         className={streak >= 2 ? "streak" : "streak none"}
@@ -159,6 +177,8 @@ export function Felt({
   const inHand = new Map<string, SeatInHand>((hand?.seats ?? []).map((s) => [s.id, s]));
   const mySeat = view.seats.find((s) => s?.player === you) ?? null;
   const stats = view.stats ?? {};
+  // Nit buttons taken, by player (the nit game's count).
+  const nits = view.sideCounts?.nit ?? {};
   const hurry = sec !== null && sec <= TUNE.clock.hurry;
   // The hand's own game: a bomb pot can be another game than the table's.
   const gameType = hand ? GAME_TYPES[hand.game] : undefined;
@@ -266,7 +286,9 @@ export function Felt({
               ))}
             </span>
           ) : null}
-          {st ? <Badges won={st.handsWon} streak={st.streak} /> : null}
+          {st || nits[s.player] ? (
+            <Badges won={st?.handsWon ?? 0} streak={st?.streak ?? 0} nit={nits[s.player]} />
+          ) : null}
         </span>
         <span className="nm">
           {name}
@@ -435,7 +457,9 @@ export function Felt({
             </span>
             <b>You</b>
             <Count className="fig" id={`stack:${you}`} value={mySeat.stack} />
-            {mine ? <Badges won={mine.handsWon} streak={mine.streak} /> : null}
+            {mine || nits[you] ? (
+              <Badges won={mine?.handsWon ?? 0} streak={mine?.streak ?? 0} nit={nits[you]} />
+            ) : null}
             {mySeat.sittingOut ? (
               <em>{mySeat.stack === 0 ? "Out of chips" : "Sitting out"}</em>
             ) : live && !myHand && skipping.includes(you) ? (

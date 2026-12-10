@@ -7,7 +7,8 @@
  * bet handed back, the bets gathered to the pot, board cards, shown cards and the hands they made,
  * a pot won, the turn moving on, running it twice (asked, answered, the second run), straddles
  * (offered, posted or passed), and the lineup's moments between hands (the game changing, a player
- * sitting a hand out or coming back in). They come
+ * sitting a hand out or coming back in), and the nit game's (a button taken, and its settle-up's
+ * chips moving between stacks). They come
  * out in the order they're shown, which isn't always the log's: the deal before the blinds, the
  * cards turned over before the pot is pushed, and with two runs, the first run (and its half of the
  * pot) before the second.
@@ -15,7 +16,7 @@
  * Only public things are read: the log's public events and the view, which carries nobody's hole
  * cards but the viewer's own.
  */
-import type { Card, HandView, LogEvent, ShownHand, TableView } from "@home-game/dealer";
+import type { Card, HandView, LogEvent, ShownHand, TableView, Transfer } from "@home-game/dealer";
 
 export type ActKind = "check" | "call" | "bet" | "raise" | "allin" | "fold";
 
@@ -60,7 +61,11 @@ export type Moment =
   /** A player sits the coming hand out (`out`), or says they're in after all. */
   | { k: "sit-out"; player: string; out: boolean }
   /** The host changed the lineup or the main game. */
-  | { k: "lineup" };
+  | { k: "lineup" }
+  /** A player took a nit button (it pops onto their seat). */
+  | { k: "nit-button"; player: string }
+  /** A side game's settle-up (the nit game's end): chips move from stack to stack. */
+  | { k: "transfers"; game: string; transfers: Transfer[] };
 
 const handOf = (v: TableView | null): HandView | null => v?.hand ?? null;
 const bombOf = (modifiers: string[]) => modifiers.includes("bomb-pot");
@@ -248,6 +253,17 @@ export function momentsFor(
       case "main-game":
         if (!out.some((m) => m.k === "lineup")) out.push({ k: "lineup" });
         break;
+      case "side-game":
+        if (e.game === "nit" && e.kind === "button" && e.player) {
+          out.push({ k: "nit-button", player: e.player });
+        } else if (e.kind === "settle" && e.transfers.some((t) => t.from && t.to)) {
+          out.push({
+            k: "transfers",
+            game: e.game,
+            transfers: e.transfers.filter((t) => t.from && t.to && t.amount > 0),
+          });
+        }
+        break;
       default:
         break;
     }
@@ -360,6 +376,11 @@ export function lengthOf(m: Moment, nextIsBoard: boolean): number {
     case "sit-out":
     case "lineup":
       return 0;
+    case "nit-button":
+      return 520;
+    case "transfers":
+      // Each payer's chips leave a beat after the last's, then land and count.
+      return 260 + new Set(m.transfers.map((t) => t.from)).size * 140 + 900;
   }
 }
 

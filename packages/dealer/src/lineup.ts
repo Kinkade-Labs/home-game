@@ -183,8 +183,10 @@ export function insertEntry(
   for (let i = 0; i < out.length; i++) {
     const e = out[i] as LineupEntry;
     if (pos + e.wait >= at) {
-      e.wait = Math.max(0, pos + e.wait - (at + length));
-      out.splice(i, 0, { ...entry, wait: at - pos });
+      // What's ahead may already reach past `at`: then it starts as soon as that's done.
+      const from = Math.max(at, pos);
+      e.wait = Math.max(0, pos + e.wait - (from + length));
+      out.splice(i, 0, { ...entry, wait: from - pos });
       return out;
     }
     pos += e.wait + entryHands(e, players);

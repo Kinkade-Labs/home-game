@@ -5,7 +5,8 @@
  * between stacks the moment they happen, and the table logs them.
  *
  * A side game sees only what the table saw: `HandSummary` is built from public facts (who won,
- * cards that were shown). It never sees a hole card nobody showed. To claim a 7-2, show it.
+ * cards that were shown). It never sees a hole card nobody showed. To claim a 7-2, show it; to take
+ * a nit button after a hand nobody called, show (the table asks: `asksToShow`).
  *
  * Adding one is a new plug-in that passes the side-game conformance suite (conformance.ts).
  */
@@ -38,11 +39,22 @@ export interface Transfer {
   amount: number;
 }
 
-export interface SideGameResult<State> {
-  state: State;
+/** One entry in the game log from a side game: its chips moving and what to say about it. */
+export interface SideGamePayout {
   transfers: Transfer[];
   /** For the log and a bubble at the player: "Marcus hit three in a row: $5 from everyone". */
   notes: { player: string | null; text: string }[];
+  /**
+   * What kind of moment it is, for screens that show it their own way (the nit game's "button"
+   * and "settle"). Logged on the `side-game` event; leave it out for a plain payout.
+   */
+  kind?: string;
+}
+
+export interface SideGameResult<State> extends SideGamePayout {
+  state: State;
+  /** Further log entries straight after this one, each its own (the nit game's settle-up). */
+  more?: SideGamePayout[];
 }
 
 export interface SideGameContext<Config, State> {
@@ -75,6 +87,17 @@ export interface SideGame<Config, State> {
   held(state: State): number;
   /** The live state for the strip, or null for nothing to say: "Marcus 2 in a row". */
   strip(config: Config, state: State, name: (player: string) => string): string | null;
+  /** What's wrong with a config the host chose, or null. The table refuses settings with one. */
+  checkConfig?(config: Config): string | null;
+  /**
+   * Between hands: players the table should ask to show their cards, and what to say ("Nit's on:
+   * show to take the button"). It sees only the public summary, like `afterHand`.
+   */
+  asksToShow?(
+    ctx: SideGameContext<Config, State> & { hand: HandSummary },
+  ): { player: string; text: string }[];
+  /** A count per player to show at their seat (the nit game's buttons). */
+  counts?(config: Config, state: State): Record<string, number>;
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: a registry holds side games of every shape.

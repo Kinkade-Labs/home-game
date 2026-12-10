@@ -207,6 +207,60 @@ describe("the game log", () => {
     expect(heads).toEqual(["Between hands", "Hand 84 NLHE", "Between hands"]);
   });
 
+  it("writes the nit game's moments, and which lineup entry the host took out", () => {
+    const nit = log(
+      {
+        type: "side-game",
+        game: "nit",
+        player: null,
+        text: "Nit game on: 6 buttons, $2 each",
+        transfers: [],
+        kind: "start",
+      },
+      {
+        type: "side-game",
+        game: "nit",
+        player: "marcus",
+        text: "took the last nit button",
+        transfers: [],
+        kind: "button",
+      },
+      {
+        type: "side-game",
+        game: "nit",
+        player: null,
+        text: "Nit game over: the fewest pay $2 for each button they're behind",
+        transfers: [
+          { from: "hunter", to: "marcus", amount: 800 },
+          { from: "dev", to: "marcus", amount: 800 },
+        ],
+        kind: "settle",
+      },
+      { type: "lineup-remove", by: "hunter", id: "e3", text: "an orbit of PLO" },
+      { type: "lineup-remove", by: "dev", id: "e4" },
+    );
+    const { container } = render(
+      <LogBody
+        log={nit}
+        mine={{}}
+        names={{ you: "hunter", players }}
+        liveHand={null}
+        youToAct={false}
+      />,
+    );
+    const text = container.textContent ?? "";
+    for (const line of [
+      "Nit game on: 6 buttons, $2 each",
+      "Marcus took the last nit button",
+      "Nit game over: the fewest pay $2 for each button they're behind: you pay Marcus $8 · Dev pays Marcus $8",
+      "You took an orbit of PLO out of the lineup",
+      // An older log didn't say which.
+      "Dev took one out of the lineup",
+    ]) {
+      expect(text).toContain(line);
+    }
+  });
+
   it("shows your own cards where you were dealt, and no card the log doesn't carry", () => {
     const { container } = render(
       <LogBody

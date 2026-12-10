@@ -81,6 +81,22 @@ describe("start a game: the draft", () => {
     expect(toSettings({ ...d, game: "celestial", straddles: 2 }).straddles).toBe(0);
   });
 
+  it("the nit game: buttons blank for players + 2, or a number; each button's worth", () => {
+    const d = { ...initialDraft(), name: "Sunday" };
+    expect(d.nit).toEqual({ on: false, buttons: "", amount: "2" });
+    const on = { ...d, nit: { on: true, buttons: "", amount: "1" } };
+    expect(toSettings(on).sideGames).toEqual([
+      { id: "nit", config: { buttons: null, amount: 100 } },
+    ]);
+    expect(toSettings({ ...on, nit: { ...on.nit, buttons: "10" } }).sideGames).toEqual([
+      { id: "nit", config: { buttons: 10, amount: 100 } },
+    ]);
+    expect(reviewLines(on)[4]?.value).toBe("Nit players + 2 × $1");
+    expect(stepProblem({ ...on, nit: { ...on.nit, buttons: "0" } }, 4)).toMatch(/Nit buttons/);
+    expect(stepProblem({ ...on, nit: { ...on.nit, amount: "" } }, 4)).toMatch(/nit button/);
+    expect(stepProblem(on, 4)).toBeNull();
+  });
+
   it("the review has a line per step", () => {
     const lines = reviewLines({ ...initialDraft(), name: "Sunday" });
     expect(lines.map((l) => [l.step, l.label])).toEqual([
@@ -122,12 +138,16 @@ describe("start a game: the steps", () => {
     fireEvent.click(screen.getByRole("button", { name: "When I call one" }));
     next();
     expect(step()).toMatch(/5 of 6 · Side games/);
+    fireEvent.click(screen.getByRole("switch", { name: "Nit game" }));
+    expect(screen.getByLabelText("Buttons")).toHaveAttribute("placeholder", "players + 2");
+    fireEvent.change(screen.getByLabelText(/^Each button/), { target: { value: "1" } });
     next();
     expect(step()).toMatch(/6 of 6 · Review/);
     const review = document.querySelector(".review") as HTMLElement;
     expect(within(review).getByText("Pot-limit Omaha")).toBeInTheDocument();
     expect(within(review).getByText(/straddles to double/)).toBeInTheDocument();
     expect(within(review).getByText(/When you call one/)).toBeInTheDocument();
+    expect(within(review).getByText("Nit players + 2 × $1")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Start the game/ }));
     await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith("/g/g1"));
     const [url, body] = post.mock.calls[0] as [
@@ -138,6 +158,9 @@ describe("start a game: the steps", () => {
     expect(body.name).toBe("Sunday Hold'em");
     // PLO seats 10 at most; the stepper started at 9.
     expect(body.settings.seats).toBe(10);
+    expect((body.settings as unknown as { sideGames: unknown }).sideGames).toEqual([
+      { id: "nit", config: { buttons: null, amount: 100 } },
+    ]);
   });
 
   it("Edit on a review line goes to its step, and Next comes back", () => {

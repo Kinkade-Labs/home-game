@@ -282,6 +282,13 @@ const SOUNDS: Record<SoundName, Fn> = {
     });
     tone(o, t + 0.12, 700 * p, 0.14, { to: 1050 * p, type: "triangle", vol: 0.22 });
   },
+  // A nit button: a clack onto the felt, then a bright ping.
+  nitButton: (o, t, p) => {
+    noise(o, t, 0.04, { type: "lowpass", f: 1500 * p, q: 0.9, vol: 0.7 });
+    tone(o, t, 420 * p, 0.05, { to: 300 * p, type: "triangle", vol: 0.45 });
+    tone(o, t + 0.07, 1319 * p, 0.22, { type: "triangle", vol: 0.42 });
+    tone(o, t + 0.07, 2637 * p, 0.12, { vol: 0.1 });
+  },
   // A softer two-tone.
   winSoft: (o, t, p) => {
     tone(o, t, 784 * p, 0.24, { vol: 0.35 });

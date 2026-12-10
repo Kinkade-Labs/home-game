@@ -5,6 +5,7 @@ import {
   buttonFor,
   clampAmount,
   cleanTyped,
+  effectiveBigBlind,
   quickSizes,
   type Spot,
   settleTyped,
@@ -162,6 +163,23 @@ describe("quick sizes", () => {
       ["2.5×", 500],
       ["3×", 600],
       ["Pot", 700],
+    ]);
+  });
+  it("with a straddle out, count from the largest straddle (the effective big blind)", () => {
+    // $1/$2 with a $4 straddle and a $8 re-straddle: $8 to call, min raise to $16.
+    const bigBlind = effectiveBigBlind(200, [{ amount: 400 }, { amount: 800 }]);
+    expect(bigBlind).toBe(800);
+    expect(effectiveBigBlind(200, [])).toBe(200);
+    const pre = spotFrom(
+      opts({ toCall: 800, minTo: 1600, maxTo: 40_000, allInTo: 40_000 }),
+      0,
+      100,
+    );
+    const sizes = quickSizes(pre, ["2.5x", "3x"], { preflop: true, bigBlind, potTotal: 1500 });
+    expect(sizes.map((s) => [s.label, s.amount])).toEqual([
+      ["Min", 1600],
+      ["2.5×", 2000],
+      ["3×", 2400],
     ]);
   });
   it("are clamped to what you may raise", () => {

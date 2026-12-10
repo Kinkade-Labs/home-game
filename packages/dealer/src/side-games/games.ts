@@ -1,9 +1,16 @@
 /**
- * The side games that ship: the bounty, the small-blind button bounty and the 7-2 game. The nit
- * game waits until its rules are pinned down with Hunter.
+ * The side games that ship: the bounty, the small-blind button bounty, the 7-2 game and the
+ * progressive nit game.
  */
 import { rankOf } from "../cards";
-import { type AnySideGame, everyonePays, type SideGame } from "./types";
+import {
+  type AnySideGame,
+  everyonePays,
+  type HandSummary,
+  type SideGame,
+  type SideGamePayout,
+  type Transfer,
+} from "./types";
 
 const dollars = (cents: number) =>
   `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 ? 2 : 0 })}`;
@@ -158,9 +165,184 @@ export const SEVEN_DEUCE: SideGame<SevenDeuceConfig, Record<string, never>> = {
   strip: (config) => `7-2 ${dollars(config.amount)}`,
 };
 
+// ---------------------------------------------------------------------------------------------
+
+export interface NitConfig {
+  /** Buttons in play; null: the players at the table when the nit game starts, plus two. */
+  buttons: number | null;
+  /** What each button is worth, in cents. */
+  amount: number;
+}
+
+export interface NitState {
+  /** Buttons in play, fixed when the nit game starts (its first hand); null until then. */
+  total: number | null;
+  /** Buttons each player has taken. */
+  taken: Record<string, number>;
+  /** Everyone dealt a hand while it ran, in the order they joined: they're in the settle-up. */
+  players: string[];
+  /** The last button's gone and it's settled (or the game ended first). */
+  over: boolean;
+}
+
+/** The button the table offers: "Nit's on: show to take the button". */
+export const NIT_SHOW_TEXT = "Nit's on: show to take the button";
+
+/** The one player who took every chip of a hand (its first run), or null (a split, or nobody). */
+function soleWinner(hand: HandSummary): string | null {
+  const winners = Object.entries(hand.won).filter(([, amount]) => amount > 0);
+  return winners.length === 1 ? (winners[0]?.[0] ?? null) : null;
+}
+
+const taken = (state: NitState) => Object.values(state.taken).reduce((a, b) => a + b, 0);
+
+const joined = (players: string[], more: string[]) => [
+  ...players,
+  ...more.filter((p) => !players.includes(p)),
+];
+
+/**
+ * The settle-up once the last button is taken: of the nit game's players still at the table,
+ * everyone tied for the fewest buttons pays each of the others (their buttons − the fewest) × the
+ * button's worth; nobody else pays. Everyone level: nobody pays. A payer pays what they have.
+ */
+export function nitSettle(
+  config: NitConfig,
+  state: NitState,
+  stacks: Record<string, number>,
+): SideGamePayout {
+  const at = state.players.filter((p) => p in stacks);
+  const count = (p: string) => state.taken[p] ?? 0;
+  const fewest = Math.min(...at.map(count));
+  const payers = at.filter((p) => count(p) === fewest);
+  // Biggest first, so a payer short of chips pays the most-owed first.
+  const payees = at.filter((p) => count(p) > fewest).sort((a, b) => count(b) - count(a));
+  if (!payees.length) {
+    return {
+      kind: "settle",
+      transfers: [],
+      notes: [{ player: null, text: "Nit game over: everyone has the same, so nobody pays" }],
+    };
+  }
+  const transfers: Transfer[] = [];
+  for (const from of payers) {
+    let left = stacks[from] ?? 0;
+    for (const to of payees) {
+      const amount = Math.min((count(to) - fewest) * config.amount, left);
+      if (amount <= 0) continue;
+      transfers.push({ from, to, amount });
+      left -= amount;
+    }
+  }
+  return {
+    kind: "settle",
+    transfers,
+    notes: [
+      {
+        player: null,
+        text: `Nit game over: the fewest pay ${dollars(config.amount)} for each button they're behind`,
+      },
+    ],
+  };
+}
+
+/**
+ * The progressive nit game: a set of buttons is in play (by default the players at the table when
+ * it starts, plus two). Each hand won alone takes one (a split pot gives none; run twice, the first
+ * run counts), but only if the winner's cards are shown: at a showdown they are; a winner nobody
+ * called is asked to show between hands, and not showing before the next deal leaves the button in
+ * play. When the last button goes, everyone tied for the fewest pays everyone else the difference
+ * in buttons × the button's worth. A game that ends first ends it unpaid.
+ */
+export const NIT: SideGame<NitConfig, NitState> = {
+  id: "nit",
+  name: "Nit",
+  icon: "Nit",
+  optIn: false,
+  worksWith: () => true,
+  defaultConfig: { buttons: null, amount: 200 },
+  describe: (c) =>
+    `${c.buttons ?? "players + 2"} buttons at ${dollars(c.amount)}: win a hand and show to take one; when they're gone, the fewest pay everyone else the difference`,
+  initial: () => ({ total: null, taken: {}, players: [], over: false }),
+  checkConfig(c) {
+    if (c.buttons !== null && !(Number.isInteger(c.buttons) && c.buttons >= 1 && c.buttons <= 100))
+      return "The nit game needs 1 to 100 buttons.";
+    if (!(Number.isInteger(c.amount) && c.amount > 0)) return "Give a nit button a worth.";
+    return null;
+  },
+  beforeHand({ config, state, stacks, dealtIn }) {
+    if (state.over) return { state, transfers: [], notes: [] };
+    const players = joined(state.players, dealtIn);
+    if (state.total !== null) return { state: { ...state, players }, transfers: [], notes: [] };
+    // It starts: the buttons are counted now, from who's at the table.
+    const total = config.buttons ?? Object.keys(stacks).length + 2;
+    return {
+      state: { ...state, total, players },
+      transfers: [],
+      notes: [
+        { player: null, text: `Nit game on: ${total} buttons, ${dollars(config.amount)} each` },
+      ],
+      kind: "start",
+    };
+  },
+  afterHand({ config, state, hand, stacks }) {
+    if (state.over || state.total === null) return { state, transfers: [], notes: [] };
+    const players = joined(state.players, hand.dealtIn);
+    const winner = soleWinner(hand);
+    if (!winner || !hand.shown[winner]) {
+      return { state: { ...state, players }, transfers: [], notes: [] };
+    }
+    const next: NitState = {
+      ...state,
+      players,
+      taken: { ...state.taken, [winner]: (state.taken[winner] ?? 0) + 1 },
+    };
+    const left = state.total - taken(next);
+    if (left > 0) {
+      return {
+        state: next,
+        transfers: [],
+        notes: [{ player: winner, text: `took a nit button: ${left} left` }],
+        kind: "button",
+      };
+    }
+    return {
+      state: { ...next, over: true },
+      transfers: [],
+      notes: [{ player: winner, text: "took the last nit button" }],
+      kind: "button",
+      more: [nitSettle(config, next, stacks)],
+    };
+  },
+  asksToShow({ state, hand }) {
+    if (state.over || state.total === null) return [];
+    const winner = soleWinner(hand);
+    return winner && !hand.shown[winner] ? [{ player: winner, text: NIT_SHOW_TEXT }] : [];
+  },
+  onGameEnd({ state }) {
+    if (state.over || state.total === null) return { state, transfers: [], notes: [] };
+    const left = state.total - taken(state);
+    return {
+      state: { ...state, over: true },
+      transfers: [],
+      notes: [{ player: null, text: `Nit game ended with ${left} left: nobody pays` }],
+      kind: "unfinished",
+    };
+  },
+  held: () => 0,
+  strip: (_config, state) =>
+    state.over
+      ? null
+      : state.total === null
+        ? "starts next hand"
+        : `${state.total - taken(state)} left`,
+  counts: (_config, state) => ({ ...state.taken }),
+};
+
 /** Every side game a host can switch on, by id. */
 export const SIDE_GAMES: Record<string, AnySideGame> = {
   [BOUNTY.id]: BOUNTY,
   [SMALL_BLIND_BOUNTY.id]: SMALL_BLIND_BOUNTY,
   [SEVEN_DEUCE.id]: SEVEN_DEUCE,
+  [NIT.id]: NIT,
 };

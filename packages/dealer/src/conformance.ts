@@ -11,9 +11,10 @@
  * the same seed and actions; keep its state plain JSON; and never let a hole card into a public
  * event or into another player's view unless it was shown or dealt face up.
  *
- * A side game must: describe itself; keep plain-JSON state; never take more chips than a player
- * has; conserve chips (stacks plus what it holds); give back what it holds when the game ends;
- * and behave the same from the same seed. Its random games run through the whole table: the
+ * A side game must: describe itself; accept its own default config; keep plain-JSON state; never
+ * take more chips than a player has; conserve chips (stacks plus what it holds); give back what it
+ * holds when the game ends; ask only players who won the finished hand to show; and behave the
+ * same from the same seed. Its random games run through the whole table: the
  * host's lineup (games for some hands, orbits, bomb pots, "from now on"), repeating bomb pots,
  * players sitting lineup hands out, and straddles.
  */
@@ -37,6 +38,7 @@ import {
   defaultSettings,
   type LogEvent,
   openTable,
+  showAsks,
   type TableContext,
   type TableState,
   wake,
@@ -343,6 +345,8 @@ export function checkSideGame(
   };
   if (!game.id || !game.name || !game.icon) note("needs an id, a name and an icon");
   if (typeof game.describe(game.defaultConfig) !== "string") note("describe must say something");
+  const configProblem = game.checkConfig?.(game.defaultConfig);
+  if (configProblem) note(`refuses its own default config: ${configProblem}`);
   const initial = game.initial(game.defaultConfig);
   if (JSON.stringify(JSON.parse(JSON.stringify(initial))) !== JSON.stringify(initial)) {
     note("its state isn't plain JSON");
@@ -460,7 +464,23 @@ function playRandomGame(
         });
       }
     } else if (hand?.phase === "done" && randomBelow(choices, 3) === 0) {
-      step({ type: "show", player: hand.order[randomBelow(choices, hand.order.length)] as string });
+      // Asked to show (the nit game's button): usually they do; sometimes anyone shows.
+      const asks = showAsks(state, { gameTypes, sideGames: { [game.id]: game } });
+      for (const ask of asks) {
+        if (!hand.order.includes(ask.player) || !((hand.won[ask.player] ?? 0) > 0) || !ask.text) {
+          note(
+            `game ${seed}, hand ${state.handNumber}: asked ${ask.player} to show, who didn't win`,
+          );
+        }
+      }
+      const asked = asks[0]?.player;
+      step({
+        type: "show",
+        player:
+          asked && randomBelow(choices, 4) > 0
+            ? asked
+            : (hand.order[randomBelow(choices, hand.order.length)] as string),
+      });
     } else {
       for (const seat of state.seats) {
         if (seat && seat.stack === 0 && randomBelow(choices, 2) === 0) {

@@ -517,6 +517,27 @@ function SideStep({ d, set }: StepProps) {
           />
         </div>
       ) : null}
+      <SwitchRow
+        on={d.nit.on}
+        title="Nit game"
+        what="Win a hand and show to take a button; when they're gone, the fewest pay the rest"
+        onChange={(on) => set({ nit: { ...d.nit, on } })}
+      />
+      {d.nit.on ? (
+        <div className="sub ng-pair">
+          <Whole
+            label="Buttons"
+            value={d.nit.buttons}
+            placeholder="players + 2"
+            set={(buttons) => set({ nit: { ...d.nit, buttons } })}
+          />
+          <Money
+            label="Each button"
+            value={d.nit.amount}
+            set={(amount) => set({ nit: { ...d.nit, amount } })}
+          />
+        </div>
+      ) : null}
     </Group>
   );
 }
@@ -620,6 +641,36 @@ function Money({
           value={value}
           placeholder={placeholder}
           onChange={(e) => set(e.target.value)}
+        />
+      </span>
+    </label>
+  );
+}
+
+/** A whole number typed in (a count, not money); blank shows the placeholder's default. */
+function Whole({
+  label,
+  value,
+  set,
+  placeholder,
+}: {
+  label: string;
+  value: string;
+  set: (v: string) => void;
+  placeholder?: string;
+}) {
+  const id = useId();
+  return (
+    <label className="ng-num" htmlFor={id}>
+      <small>{label}</small>
+      <span className="num-in">
+        <input
+          id={id}
+          className="fig words"
+          inputMode="numeric"
+          value={value}
+          placeholder={placeholder}
+          onChange={(e) => set(e.target.value.replace(/\D/g, "").slice(0, 3))}
         />
       </span>
     </label>

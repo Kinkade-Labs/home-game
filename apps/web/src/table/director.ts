@@ -1,7 +1,8 @@
 /**
  * Plays the table's moments (moments.ts) as 1C does: a label that springs in at the seat that
  * acted, a sound that says which action, chips that snap to where they went, cards dealt in one
- * burst and turned over, the pot gathered and pushed, the stacks counting.
+ * burst and turned over, the pot gathered and pushed, the stacks counting; a nit button popping
+ * onto its taker's seat, and a settle-up's chips going from stack to stack.
  *
  * It's driven by the table's real updates: each update's moments are worked out before React
  * draws the new view (`prepare`), and played once it has (`play`). React always draws the true
@@ -153,7 +154,7 @@ export class Director {
 
   destroy() {
     this.interrupt();
-    this.fx.querySelectorAll(".say,.chip,.fly-card,.ghost").forEach((e) => {
+    this.fx.querySelectorAll(".say,.chip,.fly-card,.nit-fly,.ghost").forEach((e) => {
       e.remove();
     });
   }
@@ -225,6 +226,20 @@ export class Director {
           step("pot", at, pot, M.winChip + 280);
           stacks[m.player] = (stacks[m.player] ?? 0) + m.amount;
           step(`stack:${m.player}`, at + M.winChip + 40, stacks[m.player] as number, M.count);
+          break;
+        }
+        case "transfers": {
+          // Each payer's stack drops as their chips leave; each payee's counts up as they land.
+          payers(m.transfers).forEach((from, j) => {
+            const leave = at + j * TRANSFER_GAP;
+            for (const t of m.transfers.filter((x) => x.from === from)) {
+              const to = t.to as string;
+              stacks[from] = (stacks[from] ?? 0) - t.amount;
+              stacks[to] = (stacks[to] ?? 0) + t.amount;
+              step(`stack:${to}`, leave + M.winChip + 40, stacks[to] as number, M.count);
+            }
+            step(`stack:${from}`, leave, stacks[from] as number, 260);
+          });
           break;
         }
         default:
@@ -531,6 +546,10 @@ export class Director {
       case "lineup":
         this.bump(this.$(".nextup"), 1.03, 260);
         return;
+      case "nit-button":
+        return this.nitButton(m.player);
+      case "transfers":
+        return this.transfers(m);
       case "turn": {
         this.hooks.setTurn(m.player);
         this.bump(this.avEl(m.player), 1.1);
@@ -716,11 +735,90 @@ export class Director {
     }, TUNE.ms.winChip + 40);
   }
 
+  /** A nit button flies from the strip to the taker's seat; their count pops. */
+  private nitButton(player: string) {
+    const host =
+      player === this.you ? this.$(".plate") : this.$(`.seat[data-p="${quote(player)}"] .aw`);
+    const badge = host?.querySelector<HTMLElement>(".nitb") ?? null;
+    const av = this.avEl(player);
+    if (!av) return;
+    play("nitButton");
+    this.say(player, "nit", "Nit button", undefined, 1100);
+    const from = this.$('.strip [data-id="nit"]') ?? this.$(".pot");
+    const land = () => {
+      if (!badge || !has(badge) || reducedMotion()) return;
+      badge.animate(
+        [
+          { opacity: 0, transform: "scale(.3)" },
+          { opacity: 1, transform: "scale(1.3)", offset: 0.6 },
+          { opacity: 1, transform: "scale(1)" },
+        ],
+        { duration: TUNE.ms.pop + 80, easing: "ease-out" },
+      );
+    };
+    if (!from || reducedMotion()) {
+      land();
+      return;
+    }
+    const disc = document.createElement("div");
+    disc.className = "nit-fly";
+    this.fly(disc, mid(from), mid(badge ?? av), TUNE.ms.winChip + 60, TUNE.ease.snap, {
+      s0: 0.6,
+      s1: 1,
+    });
+    this.later(land, TUNE.ms.winChip + 40);
+  }
+
+  /** A settle-up: each payer's chips fly to everyone they pay, a payer at a time. */
+  private transfers(m: Extract<Moment, { k: "transfers" }>) {
+    const got = new Map<string, number>();
+    payers(m.transfers).forEach((from, j) => {
+      this.later(() => {
+        const a = this.avEl(from);
+        if (!a) return;
+        const mine = m.transfers.filter((t) => t.from === from);
+        play("call");
+        this.say(
+          from,
+          "pay",
+          "Pays ",
+          mine.reduce((sum, t) => sum + t.amount, 0),
+          1300,
+        );
+        this.bump(a, 0.94, 220);
+        mine.forEach((t, k) => {
+          const to = t.to as string;
+          const b = this.avEl(to);
+          if (!b) return;
+          for (let i = 0; i < 3; i++) {
+            this.later(
+              () =>
+                this.fly(chip(), mid(a), mid(b), TUNE.ms.winChip, TUNE.ease.snap, {
+                  s1: 0.85,
+                  o1: 0.4,
+                }),
+              k * 50 + i * 40,
+            );
+          }
+          got.set(to, (got.get(to) ?? 0) + t.amount);
+          this.later(
+            () => {
+              play("count");
+              this.bump(b, 1.1, 300);
+              this.say(to, "win", "Gets ", got.get(to) ?? t.amount, 1500);
+            },
+            k * 50 + TUNE.ms.winChip + 40,
+          );
+        });
+      }, j * TRANSFER_GAP);
+    });
+  }
+
   private badges(player: string) {
     const host =
       player === this.you ? this.$(".plate") : this.$(`.seat[data-p="${quote(player)}"] .aw`);
     if (!host) return;
-    this.bump(host.querySelector(".wins"), 1.25, 220);
+    this.bump(host.querySelector(".wins .won"), 1.25, 220);
     const st = host.querySelector<HTMLElement>(".streak:not(.none)");
     if (st && has(st) && !reducedMotion()) {
       st.animate(
@@ -922,6 +1020,14 @@ export class Director {
     });
   }
 }
+
+/** Between one payer's chips and the next's in a settle-up, in ms (moments.ts counts on it). */
+const TRANSFER_GAP = 140;
+
+/** Who pays in a settle-up, in order. */
+const payers = (transfers: { from: string | null }[]) => [
+  ...new Set(transfers.flatMap((t) => (t.from ? [t.from] : []))),
+];
 
 function chip() {
   const c = document.createElement("div");

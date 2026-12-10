@@ -21,7 +21,15 @@ import { useMe } from "../me";
 import { dollars, stakes } from "../money";
 import "../styles/table-2g.css";
 import { SitOutBar, StraddleBar } from "./asks";
-import { type Ahead, aheadAction, type QuickSize, quickSizes, type Spot, spotFrom } from "./bet";
+import {
+  type Ahead,
+  aheadAction,
+  effectiveBigBlind,
+  type QuickSize,
+  quickSizes,
+  type Spot,
+  spotFrom,
+} from "./bet";
 import { BetControl } from "./bet-control";
 import { Bubbles } from "./bubbles";
 import { CountPlans, PlansContext } from "./count";
@@ -124,7 +132,7 @@ function Strip({ view }: { view: TableView }) {
       ? [icon ? name : `${name}:`, s.text.slice(name.length).trim()]
       : [`${name}:`, s.text];
     return (
-      <span key={s.id}>
+      <span key={s.id} data-id={s.id}>
         {icon}
         <span className="lbl">{lbl}</span> <b>{rest}</b>
       </span>
@@ -498,7 +506,8 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
     spot && live
       ? quickSizes(spot, preflop ? settings.preflopSizes : settings.postflopSizes, {
           preflop,
-          bigBlind,
+          // With a straddle out, 2.5× and 3× count from the largest straddle.
+          bigBlind: effectiveBigBlind(bigBlind, live.straddles),
           potTotal: live.potTotal,
         })
       : [];

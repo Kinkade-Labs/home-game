@@ -1,6 +1,7 @@
 /**
  * The bar under your seat when it isn't your turn (2G's waitbar): who's acting, and "Check / fold"
- * and "Call any" to act ahead. Between hands it offers to show your cards; sitting out or out of
+ * and "Call any" to act ahead. Between hands it offers to show your cards (and when a side game
+ * waits for you to show, says so: "Nit's on: show to take the button"); sitting out or out of
  * chips, it offers Sit in and Rebuy; watching, it says how to sit down.
  */
 import type { TableView } from "@home-game/dealer";
@@ -36,6 +37,12 @@ function Toggle({
       {children}
     </button>
   );
+}
+
+/** "Nit's on: show to take the button" → ["Nit's on", "show to take the button"]. */
+function splitAsk(text: string): [string, string] {
+  const at = text.indexOf(": ");
+  return at < 0 ? [text, ""] : [text.slice(0, at), text.slice(at + 2)];
 }
 
 export function WaitBar({
@@ -157,7 +164,21 @@ export function WaitBar({
     );
   } else if (view.betweenHands) {
     const canShow = !!me && !me.shown && (hand?.you?.cards.length ?? 0) > 0;
-    who = (
+    // A side game waits for you to show (the nit game's button for a win nobody called).
+    const ask = canShow ? (view.showAsks ?? []).find((a) => a.player === you) : undefined;
+    const [lead, rest] = ask ? splitAsk(ask.text) : ["", ""];
+    who = ask ? (
+      <span className="showask">
+        <b>{lead}</b>
+        {rest ? `: ${rest}` : ""}
+        {view.nextDealAt !== null ? (
+          <>
+            {" · "}
+            <Countdown at={view.nextDealAt} offset={offset} />
+          </>
+        ) : null}
+      </span>
+    ) : (
       <span>
         {view.nextDealAt !== null ? (
           <>
@@ -170,8 +191,12 @@ export function WaitBar({
     );
     if (canShow) {
       buttons = (
-        <button type="button" className="btn ahead plain wide" onClick={onShow}>
-          Show your cards
+        <button
+          type="button"
+          className={ask ? "btn ahead wide take" : "btn ahead plain wide"}
+          onClick={onShow}
+        >
+          {ask ? "Show to take it" : "Show your cards"}
         </button>
       );
     }

@@ -1,6 +1,6 @@
 ---
 checked: 2026-12-09
-covers: [packages/dealer/src/table.ts, packages/dealer/src/hand.ts, packages/dealer/src/lineup.ts, packages/dealer/src/stakes.ts, packages/dealer/src/stats.ts, packages/dealer/src/rules/types.ts, packages/dealer/src/side-games/types.ts]
+covers: [packages/dealer/src/table.ts, packages/dealer/src/hand.ts, packages/dealer/src/lineup.ts, packages/dealer/src/stakes.ts, packages/dealer/src/stats.ts, packages/dealer/src/rules/types.ts, packages/dealer/src/side-games/types.ts, packages/dealer/src/side-games/games.ts]
 ---
 
 # Home Game: the words
@@ -57,8 +57,19 @@ as the code uses them.
   won in a row; a hand they're dealt and lose resets it, a hand they sit out doesn't).
 - **Side game**: money on top of the poker, triggered by what happens in hands, as a plug-in
   (`SideGame`): the **bounty** (N in a row), the **SB bounty** (the button feeds a bounty; win
-  from the small blind to take it), the **7-2 game** (win with 7-2 and show it). Its payouts are
-  **transfers** between stacks, logged the moment they happen.
+  from the small blind to take it), the **7-2 game** (win with 7-2 and show it) and the **nit
+  game**. Its payouts are **transfers** between stacks, logged the moment they happen.
+- **Nit game** (`NIT`): a set of **nit buttons** in play (a setting; by default the players at the
+  table when it starts, plus two), each worth a set amount. Each hand won alone takes one (a split
+  pot, or pots won by different players, gives none; run twice, the first run counts), but only
+  once the winner's cards are shown: at a showdown they are; a winner nobody called is asked
+  ("Nit's on: show to take the button", `TableView.showAsks`) and must show before the next deal or
+  the button stays in play. When the last button goes, everyone tied for the fewest pays everyone
+  else (their buttons − the fewest) × the button's worth: its **settle-up**, transfers like any
+  side game's. Only the nit game's players still at the table settle; a game ended (or a nit game
+  switched off) before the last button ends it with nobody paying.
+- **Show to take**: between hands, a side game may ask a player to show their cards to claim
+  something (`SideGame.asksToShow`); showing is the same `show` that claims a 7-2.
 - **Game log**: everything the table saw, in order (`LogEvent`): every hand's public events and
   everything between hands. Chat is kept beside it, not in it.
 - **Whisper**: a player's own cards (`PrivateEvent`), sent only to them and stored only in their

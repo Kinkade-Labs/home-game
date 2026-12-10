@@ -142,6 +142,14 @@ function potFraction(size: string): number | null {
 }
 
 /**
+ * The big blind the preflop sizes count from: with a straddle out, the largest straddle (it's
+ * the effective big blind: 2.5× a $4 straddle is $10, not the minimum raise).
+ */
+export function effectiveBigBlind(bigBlind: number, straddles: { amount: number }[]): number {
+  return Math.max(bigBlind, ...straddles.map((s) => s.amount));
+}
+
+/**
  * The quick sizes: Min, then the player's own (multiples of the big blind before the flop,
  * fractions of the pot after; "pot" either way), each clamped to what you may bet.
  *

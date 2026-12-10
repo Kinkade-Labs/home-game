@@ -12,6 +12,7 @@ import {
   apply,
   type Command,
   openTable,
+  showAsks,
   type TableContext,
   type TableResult,
   type TableState,
@@ -100,6 +101,9 @@ export function botCommand(
       cursor: { hand: state.handNumber, used: { ...used, [bot]: step + 1 } },
     };
   }
+  // A side game asks a bot to show (the nit game's button for a win nobody called): it does.
+  const asked = showAsks(state).find((ask) => isBot(ask.player));
+  if (asked) return { command: { type: "show", player: asked.player }, cursor };
   if (!hand || hand.phase === "done") {
     for (const seat of state.seats) {
       if (!seat || !isBot(seat.player) || seat.stack > 0 || seat.queuedRebuy > 0) continue;

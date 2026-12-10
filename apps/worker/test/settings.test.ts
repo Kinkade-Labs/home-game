@@ -12,6 +12,15 @@ describe("settings", () => {
     expect(parseSettings({ runItTwice: "always" }).runItTwice).toBe("off");
   });
 
+  test("the nit game keeps its buttons (null: players + 2) and its worth", () => {
+    const nit = (config: unknown) =>
+      parseSettings({ sideGames: [{ id: "nit", config }] }).sideGames[0]?.config;
+    expect(nit({})).toEqual({ buttons: null, amount: 200 });
+    expect(nit({ buttons: 9, amount: 100 })).toEqual({ buttons: 9, amount: 100 });
+    expect(nit({ buttons: null, amount: 100 })).toEqual({ buttons: null, amount: 100 });
+    expect(nit({ buttons: "lots", amount: -5 })).toEqual({ buttons: null, amount: 200 });
+  });
+
   test("a player's sound, vibrate and room are kept, with sane values", () => {
     expect(cleanSettings({})).toEqual(DEFAULT_PLAYER_SETTINGS);
     expect(DEFAULT_PLAYER_SETTINGS).toMatchObject({

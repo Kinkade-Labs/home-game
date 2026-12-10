@@ -14,7 +14,7 @@ scorekeeper, not a gambling site: chips and a ledger, with money settled outside
 One permanent link: Home shows the live games, your money, past games, the group and your
 profile. Each game has its own permanent link and is played at its table. The games: No-limit
 Hold'em, PLO (and double-board PLO bomb pots in a Hold'em game) and Celestial, with the bounty,
-SB bounty and 7-2 side games. The host steers what's played hand to hand with the **lineup** (a
+SB bounty, 7-2 and nit side games. The host steers what's played hand to hand with the **lineup** (a
 few hands or an orbit of another game, bomb pots now or every N hands), everyone may sit a
 lineup hand out, and Hold'em and PLO can be straddled. **Practice** (`/practice`) seats you with bots, or walks through a
 demo of each rule with a stacked deck; it never counts towards stats, money or the settle-up.

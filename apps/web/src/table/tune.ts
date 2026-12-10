@@ -58,6 +58,7 @@ export const TUNE = {
     again: { vol: 0.5, pitch: 1 },
     winSoft: { vol: 0.45, pitch: 1 },
     ask: { vol: 0.5, pitch: 1 },
+    nitButton: { vol: 0.55, pitch: 1 },
   },
 };
 
