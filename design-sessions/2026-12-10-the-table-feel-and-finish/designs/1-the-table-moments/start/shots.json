@@ -1,0 +1,21 @@
+{
+  "title": "The table today, on a phone",
+  "intro": "The live app at 390 wide, a practice table against five bots (No-limit Hold'em, $1/$2), Dec 9, 2026. Built 1:1 from 2G in the Home Game session.",
+  "captured": "Local dev build, Dec 9, 2026",
+  "sections": [
+    { "heading": "Whose turn", "note": "Today the only signs are an amber ring and a seconds count at the acting seat, and the bar under your seat.",
+      "shots": [
+        { "image": "1-waiting.png", "title": "Someone else's turn (Gus)", "caption": "Amber ring and '30s' at Gus. Your bar says 'Gus to act · act ahead' with the two toggles. No sound, no motion when the turn moves." },
+        { "image": "2-your-turn.png", "title": "Your turn", "caption": "The bet control replaces the act-ahead bar and a 'Your turn' timer line appears. Nothing calls your attention: no sound, no vibration, no motion on the cards or seat." }
+      ] },
+    { "heading": "Chat",
+      "shots": [
+        { "image": "3-chat-sheet.png", "title": "The chat sheet", "caption": "A plain list: avatar, name in amber, message. The table dims behind it." },
+        { "image": "4-chat-bubble.png", "title": "After sending: no bubble at your seat", "caption": "Your own message doesn't pop at your seat, so you get no sign it landed at the table. (Other players' messages pop at their seats and fade after 8 seconds.)" }
+      ] },
+    { "heading": "A pot won",
+      "shots": [
+        { "image": "5-pot-won.png", "title": "You win $120", "caption": "A small 'Wins $120' tag beside your plate, the others fade, 'Next hand in 5s'. The chips don't move; the pot just stays in the middle until the next hand." }
+      ] }
+  ]
+}

@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en" data-state="table">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Game · The lineup (wireframe)</title>
+<style>
+:root{
+  --bg:#e9e9ea; --frame:#fff; --box:#f3f3f4; --box-2:#e4e4e6; --line:#cfcfd3; --ink:#1d1d20; --ink-2:#5b5b63; --ink-3:#8b8b93;
+  --accent:#1d1d20; --hi:#fff6d6; --hi-line:#e3c766;
+  --r:10px; --s:8px;
+  font: 15px/1.35 system-ui, -apple-system, sans-serif; color:var(--ink);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);display:flex;justify-content:center;gap:32px;padding:24px 16px 80px;flex-wrap:wrap}
+.phone{width:390px;height:844px;background:var(--frame);border-radius:28px;border:1px solid var(--line);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.notes{width:360px;font-size:14px;color:var(--ink-2)}
+.notes h1{font-size:18px;color:var(--ink);margin:0 0 8px}
+.notes h2{font-size:14px;color:var(--ink);margin:20px 0 6px}
+.notes p,.notes li{margin:0 0 6px}
+.notes ul{padding-left:18px;margin:0}
+.notes button{font:inherit;font-size:13px;margin:0 6px 6px 0;padding:6px 10px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer}
+.notes button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* the table, greyed */
+.top{height:56px;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--line)}
+.top .t{flex:1}
+.top .t b{display:block;font-size:15px}
+.top .t span{font-size:12px;color:var(--ink-3)}
+.ib{width:32px;height:32px;border-radius:8px;background:var(--box-2)}
+.next{margin:8px 12px 0;padding:8px 12px;border-radius:var(--r);background:var(--box);display:flex;align-items:center;gap:8px;font-size:13px}
+.next b{font-weight:600}
+.next .more{margin-left:auto;color:var(--ink-3)}
+.felt{flex:1;margin:12px;border-radius:120px;background:var(--box);border:2px dashed var(--line);position:relative}
+.seat{position:absolute;width:56px;text-align:center;font-size:11px;color:var(--ink-2)}
+.seat i{display:block;width:36px;height:36px;border-radius:50%;background:var(--box-2);margin:0 auto 2px}
+.seat.out{opacity:.35}
+.board{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);display:flex;gap:4px}
+.board i{width:34px;height:48px;border-radius:5px;background:#fff;border:1px solid var(--line)}
+.bar{padding:10px 12px 20px;border-top:1px solid var(--line);display:grid;gap:8px}
+.btn{font:inherit;border:1px solid var(--line);background:#fff;border-radius:var(--r);padding:11px 12px;cursor:pointer;text-align:center}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.row{display:flex;gap:8px;align-items:center}
+.row > .btn{flex:1}
+
+/* sheets */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.25);display:none}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:14px 14px 22px;display:none;max-height:88%;overflow:auto}
+.sheet h3{margin:4px 0 12px;font-size:17px;display:flex;align-items:center}
+.sheet h3 .x{margin-left:auto;font-size:13px;color:var(--ink-3);cursor:pointer}
+.label{font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px}
+.item{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;display:flex;gap:10px;align-items:center;margin-bottom:6px;background:#fff}
+.item .when{font-size:12px;color:var(--ink-3);width:74px;flex:none}
+.item .what{flex:1}
+.item .what b{display:block;font-weight:600}
+.item .what span{font-size:12px;color:var(--ink-2)}
+.item .ctl{display:flex;gap:4px;color:var(--ink-3);font-size:13px}
+.item .ctl span{padding:4px 6px;border-radius:6px;background:var(--box);cursor:pointer}
+.item.main{background:var(--box)}
+.item.rule{border-style:dashed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.opt{border:1px solid var(--line);border-radius:var(--r);padding:10px;cursor:pointer;background:#fff;font-size:14px}
+.opt small{display:block;color:var(--ink-3);font-size:12px}
+.opt[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.opt.soon{opacity:.45;cursor:default}
+.stepper{display:inline-flex;align-items:center;gap:8px;margin-left:6px}
+.stepper span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:6px;background:var(--box-2);cursor:pointer}
+.sum{margin-top:14px;padding:10px 12px;border-radius:var(--r);background:var(--hi);border:1px solid var(--hi-line);font-size:14px}
+
+/* the sit-out ask */
+.ask{margin:0 12px 8px;padding:10px 12px;border-radius:var(--r);background:var(--hi);border:1px solid var(--hi-line);display:none}
+.ask .q{display:flex;align-items:center;gap:8px}
+.ask .q b{flex:1}
+.ask .t{height:4px;border-radius:2px;background:var(--hi-line);margin-top:8px}
+.ask small{display:block;color:var(--ink-2);margin-top:4px}
+
+/* states */
+[data-state=lineup] .scrim,[data-state=add] .scrim,[data-state=add-bomb] .scrim,[data-state=main] .scrim{display:block}
+[data-state=lineup] #s-lineup,[data-state=add] #s-add,[data-state=add-bomb] #s-bomb,[data-state=main] #s-main{display:block}
+[data-state=ask] .ask,[data-state=sat-out] .ask{display:block}
+[data-state=sat-out] .ask .q b::after{content:" · you're sitting this one out"}
+.host-only{display:inline-flex}
+[data-who=player] .host-only{display:none}
+[data-who=host] .player-only{display:none}
+</style>
+</head>
+<body data-who="host">
+
+<div class="phone" aria-label="Phone">
+  <header class="top">
+    <span class="ib"></span>
+    <div class="t"><b>Sunday Hold'em</b><span>NLHE · $1/$2 · hand 84</span></div>
+    <button class="btn sm host-only" onclick="go('lineup')">Lineup</button>
+    <span class="ib"></span><span class="ib"></span>
+  </header>
+
+  <div class="next" onclick="who()==='host'&&go('lineup')">
+    <span>Next</span><b>PLO bomb pot · two boards</b><span class="more">then an orbit of 2-7 · +1</span>
+  </div>
+
+  <div class="felt">
+    <div class="seat" style="left:44%;top:-4%"><i></i>Marcus</div>
+    <div class="seat" style="left:74%;top:6%"><i></i>Dev</div>
+    <div class="seat out" style="left:86%;top:36%"><i></i>Tyler</div>
+    <div class="seat" style="left:74%;top:66%"><i></i>Nate</div>
+    <div class="seat" style="left:12%;top:66%"><i></i>Chris</div>
+    <div class="seat" style="left:-2%;top:36%"><i></i>Sam</div>
+    <div class="seat out" style="left:12%;top:6%"><i></i>Alex</div>
+    <div class="board"><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+
+  <div class="ask" role="status">
+    <div class="q"><b>Next hand: PLO bomb pot · $5 ante</b><button class="btn sm" id="sitbtn" onclick="toggleSit()">Sit this one out</button></div>
+    <div class="t"></div>
+    <small>You're in unless you tap. Deals in 6s.</small>
+  </div>
+
+  <div class="bar">
+    <div class="row"><button class="btn">Check / fold</button><button class="btn">Call any</button></div>
+  </div>
+
+  <div class="scrim" onclick="go('table')"></div>
+
+  <!-- the lineup sheet (host) -->
+  <section class="sheet" id="s-lineup" aria-label="Lineup">
+    <h3>Lineup <span class="x" onclick="go('table')">Done</span></h3>
+    <div class="label">Main game · plays when the lineup is empty</div>
+    <div class="item main" onclick="go('main')"><div class="what"><b>No-limit Hold'em</b><span>$1/$2 · change</span></div><div class="ctl"><span>›</span></div></div>
+
+    <div class="label">Coming up</div>
+    <div class="item"><div class="when">Next hand<br>85</div><div class="what"><b>PLO bomb pot</b><span>Two boards · $5 ante</span></div><div class="ctl"><span>↑</span><span>↓</span><span>✕</span></div></div>
+    <div class="item"><div class="when">Hands<br>86–93</div><div class="what"><b>An orbit of 2-7 triple draw</b><span>8 hands · one each on the button</span></div><div class="ctl"><span>↑</span><span>↓</span><span>✕</span></div></div>
+    <div class="item"><div class="when">Hands<br>94–96</div><div class="what"><b>3 hands of seven-card stud</b><span>Antes and bring-in</span></div><div class="ctl"><span>↑</span><span>↓</span><span>✕</span></div></div>
+    <button class="btn" style="width:100%;margin-top:4px" onclick="go('add')">+ Add to the lineup</button>
+
+    <div class="label">Every so often</div>
+    <div class="item rule"><div class="what"><b>Bomb pot every 10 hands</b><span>PLO · two boards · due at hand 90, mid-orbit: it waits and plays at hand 97</span></div><div class="ctl"><span>Edit</span><span>✕</span></div></div>
+    <button class="btn sm" onclick="go('add-bomb')">+ A repeating bomb pot</button>
+  </section>
+
+  <!-- add a game to the lineup -->
+  <section class="sheet" id="s-add" aria-label="Add to the lineup">
+    <h3>Add to the lineup <span class="x" onclick="go('lineup')">Back</span></h3>
+    <div class="label">What</div>
+    <div class="grid" data-pick="what">
+      <button class="opt" aria-pressed="false">No-limit Hold'em</button>
+      <button class="opt" aria-pressed="false">PLO</button>
+      <button class="opt" aria-pressed="true">2-7 triple draw<small>new</small></button>
+      <button class="opt" aria-pressed="false">Seven-card stud<small>new</small></button>
+      <button class="opt" aria-pressed="false">Celestial</button>
+      <button class="opt" aria-pressed="false" onclick="go('add-bomb')">Bomb pot…</button>
+    </div>
+    <div class="label">How long</div>
+    <div class="grid" data-pick="long">
+      <button class="opt" aria-pressed="false">One hand</button>
+      <button class="opt" aria-pressed="false">A few hands<span class="stepper"><span>−</span>3<span>+</span></span></button>
+      <button class="opt" aria-pressed="true">An orbit<small>8 hands, one per player</small></button>
+      <button class="opt" aria-pressed="false">From now on<small>becomes the main game</small></button>
+    </div>
+    <div class="label">Starts</div>
+    <div class="grid" data-pick="when">
+      <button class="opt" aria-pressed="false">Next hand</button>
+      <button class="opt" aria-pressed="false">In a few hands<span class="stepper"><span>−</span>2<span>+</span></span></button>
+      <button class="opt" aria-pressed="true">After the lineup<small>hand 86</small></button>
+    </div>
+    <div class="sum">An orbit of 2-7 triple draw, hands 86–93. Everyone's asked "Sit this one out?" before each hand.</div>
+    <button class="btn primary" style="width:100%;margin-top:12px" onclick="go('lineup')">Add</button>
+  </section>
+
+  <!-- a bomb pot, once or repeating -->
+  <section class="sheet" id="s-bomb" aria-label="Bomb pot">
+    <h3>Bomb pot <span class="x" onclick="go('lineup')">Back</span></h3>
+    <div class="label">Game</div>
+    <div class="grid" data-pick="bg"><button class="opt" aria-pressed="false">Hold'em</button><button class="opt" aria-pressed="true">PLO</button></div>
+    <div class="label">Boards</div>
+    <div class="grid" data-pick="bb"><button class="opt" aria-pressed="false">One</button><button class="opt" aria-pressed="true">Two</button></div>
+    <div class="label">Ante</div>
+    <div class="item"><div class="what"><b>$5</b><span>each player</span></div><div class="ctl"><span>−</span><span>+</span></div></div>
+    <div class="label">When</div>
+    <div class="grid" data-pick="bw">
+      <button class="opt" aria-pressed="true">Next hand</button>
+      <button class="opt" aria-pressed="false">In a few hands<span class="stepper"><span>−</span>2<span>+</span></span></button>
+      <button class="opt" aria-pressed="false">Every N hands<span class="stepper"><span>−</span>10<span>+</span></span><small>keeps coming back</small></button>
+    </div>
+    <button class="btn primary" style="width:100%;margin-top:14px" onclick="go('lineup')">Add bomb pot</button>
+  </section>
+
+  <!-- the main game -->
+  <section class="sheet" id="s-main" aria-label="Main game">
+    <h3>Main game <span class="x" onclick="go('lineup')">Back</span></h3>
+    <div class="grid" data-pick="mg">
+      <button class="opt" aria-pressed="true">No-limit Hold'em</button>
+      <button class="opt" aria-pressed="false">PLO</button>
+      <button class="opt" aria-pressed="false">2-7 triple draw</button>
+      <button class="opt" aria-pressed="false">Seven-card stud</button>
+      <button class="opt" aria-pressed="false">Celestial</button>
+      <button class="opt" aria-pressed="false">Dealer's choice<small>the button picks an orbit, which joins the lineup</small></button>
+    </div>
+    <div class="label">Stakes</div>
+    <div class="item"><div class="what"><b>$1/$2</b><span>blinds · straddles: off</span></div><div class="ctl"><span>Edit</span></div></div>
+    <button class="btn primary" style="width:100%;margin-top:14px" onclick="go('lineup')">Save</button>
+  </section>
+</div>
+
+<aside class="notes">
+  <h1>The lineup · wireframe</h1>
+  <p>Grey boxes, real words. How the host steers what's played hand to hand. Nothing here is the look.</p>
+  <h2>Who's looking</h2>
+  <button data-who-btn="host" aria-pressed="true" onclick="setWho('host')">Host (Hunter)</button>
+  <button data-who-btn="player" aria-pressed="false" onclick="setWho('player')">A player</button>
+  <h2>Walk it</h2>
+  <button onclick="go('table')">1 · The table, "Next" strip</button>
+  <button onclick="go('lineup')">2 · Lineup (host)</button>
+  <button onclick="go('add')">3 · Add a game</button>
+  <button onclick="go('add-bomb')">4 · Add a bomb pot</button>
+  <button onclick="go('main')">5 · Main game</button>
+  <button onclick="setWho('player');go('ask')">6 · A player: "Sit this one out?"</button>
+  <h2>What it says</h2>
+  <ul>
+    <li><b>Main game</b> plays whenever the lineup is empty. Dealer's choice is a main game: each pick adds an orbit to the lineup.</li>
+    <li><b>The lineup</b> is what's coming, in order, each with the hands it covers. The host adds, reorders and removes. Only the host.</li>
+    <li><b>Every so often</b>: a repeating bomb pot drops into the lineup on its hand.</li>
+    <li><b>"Next"</b> on the table tells everyone what's coming; the host can tap it to open the lineup.</li>
+    <li><b>Sit this one out?</b> Before each hand that isn't the main game, for a few seconds. You're in unless you tap. Sitting out skips you: no blinds or antes.</li>
+  </ul>
+  <h2>Questions</h2>
+  <ul>
+    <li>An orbit while two people sit out: still one hand per player dealt in, or a fixed count?</li>
+    <li>Straddles live with the stakes (main game) — per game type?</li>
+  </ul>
+</aside>
+
+<script>
+const root=document.documentElement;
+function go(s){root.dataset.state=s;}
+function who(){return document.body.dataset.who;}
+function setWho(w){document.body.dataset.who=w;document.querySelectorAll('[data-who-btn]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.whoBtn===w));if(w==='player'&&['lineup','add','add-bomb','main'].includes(root.dataset.state))go('table');}
+function toggleSit(){const out=root.dataset.state!=='sat-out';go(out?'sat-out':'ask');document.getElementById('sitbtn').textContent=out?"I'm in":'Sit this one out';}
+document.querySelectorAll('[data-pick]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.classList.contains('soon'))return;g.querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',o===b));}));
+</script>
+<nav style="position:fixed;right:12px;bottom:12px;font-size:12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:var(--ink-3)">Prototype:
+  <select onchange="go(this.value)"><option>table</option><option>lineup</option><option>add</option><option>add-bomb</option><option>main</option><option>ask</option></select>
+</nav>
+</body>
+</html>

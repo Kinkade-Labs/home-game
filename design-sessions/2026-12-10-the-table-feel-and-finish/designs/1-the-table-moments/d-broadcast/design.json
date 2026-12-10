@@ -1,0 +1,11 @@
+{
+ "direction": "Broadcast",
+ "designer": "Claude",
+ "model": "claude-opus-5-5",
+ "fidelity": "high",
+ "from": [],
+ "minutes": 50,
+ "images": 0,
+ "status": "set aside",
+ "note": "Not picked: 1C Snappy chosen (2026-12-10)."
+}

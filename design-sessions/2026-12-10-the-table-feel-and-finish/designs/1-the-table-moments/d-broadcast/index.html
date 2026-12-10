@@ -1,0 +1,1236 @@
+<!doctype html>
+<html lang="en" data-mode="wait" data-felt="navy" data-back="midnight" data-suits="two">
+<!--
+HOME GAME · THE TABLE'S MOMENTS · direction: Broadcast (built on 2G, Midnight and amber)
+TV poker coverage on a phone. The amber lamp is a spotlight that swings to whoever is acting while the rest of the table
+dims a little; every action is called out at the seat in bold condensed type for a beat; the pot rolls up digit by digit;
+the board flips crisply; an all in gets a low swell and then a held silence; your turn is a two-tone sting and the lamp
+swinging onto you; showdown names the winning hand in a lower-third strip. Dramatic but short, with silence as much as sound.
+
+1. The person and the moment
+- Who: a Sunday regular, phone face up on the couch arm, talking to someone. Knows poker cold; hears these sounds hundreds of times a night.
+- Why now: the hand is moving. Most of the time it's someone else acting; a few times a hand it's them, and they must not miss it.
+- Five-second job: "Whose turn is it, what did they just do, and is it me?" Answered by where the lamp is and the call-out at that seat.
+
+2. Ranking: settled in the brief. Primary: your turn and its clock, the turn moving on (each action), a pot won.
+   Secondary: the deal, chips to the pot, the board, chat and reactions, the type.
+
+3. Shape: 2G's table, unchanged in layout, inside a 390x844 frame; the designer's controls (Play the hand, Moments, Sound board, Tune)
+   sit outside it. Rejected: a timeline scrubber for the hand; it's more to build than it teaches. One idea: the lamp is the camera.
+
+4. What changed from 2G, and why
+- Type: figures and call-outs move from Courier Prime to Barlow Condensed (scoreboard figures: tall, narrow, tabular, read from across
+  a room, fit "$1,000" in a seat label; Courier's typewriter slab is what Hunter called strange). Words stay IBM Plex Sans.
+  Card ranks use Barlow Condensed too, so the board and the figures are one voice.
+- Call-outs are uppercase: the one place on the table that shouts, like a TV chyron. Nothing else is uppercase.
+- The bet control: the "123" button is gone; the amount is an input at the left of the slider row, always editable.
+  Tap it and the number keypad comes up (inputmode=numeric); slider, − / + and quick sizes all write to it; the amber button reads it.
+- The bars sit in a fixed-height zone at the bottom so the table never jumps when your turn arrives; the bet control slides up into it.
+- Omitted from this prototype (unchanged from 2G, not part of this round): the game log, settings and player-menu sheets, the desktop layout.
+
+5. States: driven by the controls panel (Play the hand, a button per moment). The phone opens on the flop with Marcus to act.
+
+Data model in use (model mode): game, seats (player, avatar, stack, bet this street, folded, dealer/blinds), hand (board, pot,
+whose turn, time left, to call, min raise, your cards only), chat, reactions, game events. Nothing new: call-outs are the game log's
+actions shown at the seat; the lower third is the log's "wins $X" plus the shown hand's name.
+Pot arithmetic is loose where the brief is: Marcus's all in is his whole stack after the flop ($292 here, the brief said about $245),
+so the pot comes to $611 and $150 goes back to him uncalled.
+-->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Home Game · The table's moments (Broadcast)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== Home Game system (2G), type changed for Broadcast ===== */
+:root{
+  /* type */
+  --cond:"Barlow Condensed", "Arial Narrow", sans-serif;     /* figures and call-outs: the scoreboard voice */
+  --sans:"IBM Plex Sans", system-ui, -apple-system, sans-serif; /* everything you read or press */
+  --t-11:11px; --t-12:12px; --t-13:13px; --t-14:14px; --t-15:15px; --t-16:16px; --t-18:18px; --t-20:20px; --t-24:24px; --t-32:32px;
+
+  /* the room at 2am */
+  --bg:#0a0f18; --bg-sunk:#070b12; --surface:#121926; --surface-2:#19212f; --surface-3:#222b3b;
+  --line:rgba(206,220,240,.09); --line-2:rgba(206,220,240,.16);
+  --text:#e9eef5; --text-2:#aab5c5; --text-3:#8592a6;
+
+  /* the one accent: amber lamp light */
+  --amber:#f2a73e; --amber-hover:#f8b85d; --amber-ink:#1a1104; --amber-soft:rgba(242,167,62,.13); --amber-line:rgba(242,167,62,.55);
+  --lamp:rgba(242,167,62,.09);
+  --up:#86cfa0; --down:#f2937f;
+
+  /* cards */
+  --card-face:#eef1f5; --card-red:#b3302a; --card-black:#121822; --card-back:#1c2535; --card-blue:#2a5fb8; --card-green:#237a4b;
+  --felt-1:#182233; --felt-2:#0f1626; --back:var(--card-back); --back-line:rgba(242,167,62,.28);
+  --chip:#d9dee6;
+
+  /* space and shape */
+  --s-4:4px; --s-8:8px; --s-12:12px; --s-16:16px; --s-20:20px; --s-24:24px; --s-32:32px;
+  --r-ctl:7px; --r-panel:12px; --r-sheet:16px;
+
+  /* motion: one curve for things that settle, one for the lamp's swing. --k is 1/speed (the Tune slider) */
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --swing:cubic-bezier(.45,0,.2,1);
+  --k:1;
+  --fast:calc(150ms * var(--k));
+  --enter:calc(260ms * var(--k));
+  --lamp-move:calc(480ms * var(--k));   /* the lamp swinging seat to seat */
+  --dim:calc(360ms * var(--k));         /* the table dimming around the actor */
+  --roll:calc(520ms * var(--k));        /* each odometer digit */
+  --bar-h:176px;                        /* the fixed bar zone under the table */
+  --head-h:64px;
+}
+html[data-suits=four] .pc[data-s=d]{color:var(--card-blue)}
+html[data-suits=four] .pc[data-s=c]{color:var(--card-green)}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#05080d}
+body{margin:0;background:#05080d;color:var(--text);font:400 var(--t-15)/1.5 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+.fig{font-family:var(--cond);font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:0}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-8);height:36px;padding:0 var(--s-16);border-radius:var(--r-ctl);border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font-size:var(--t-14);font-weight:500;white-space:nowrap;transition:background-color var(--fast) var(--ease),border-color var(--fast) var(--ease),transform var(--fast) var(--ease)}
+.btn:hover{background:var(--surface-3)}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
+.btn.primary:hover{background:var(--amber-hover)}
+.btn[disabled]{opacity:.4;cursor:default}
+
+.av{display:inline-block;width:32px;height:32px;border-radius:50%;flex:none;box-shadow:0 0 0 1px var(--line-2);overflow:hidden;background:var(--surface-3)}
+.av svg{display:block;width:100%;height:100%}
+
+/* playing cards: ranks in the condensed face */
+.pc{width:44px;height:62px;border-radius:5px;background:var(--card-face);color:var(--card-black);display:grid;grid-template-rows:auto 1fr;padding:3px 0 0 5px;font-family:var(--cond);font-weight:600;font-size:var(--t-20);line-height:1;position:relative;box-shadow:0 1px 0 rgba(0,0,0,.4);flex:none;backface-visibility:hidden}
+.pc i{font-style:normal;font-family:var(--sans);font-size:var(--t-14);line-height:1}
+.pc .big{position:absolute;right:5px;bottom:4px;font-family:var(--sans);font-size:var(--t-24);line-height:1}
+.pc[data-s=h],.pc[data-s=d]{color:var(--card-red)}
+.pc.slot{background:transparent;border:1px dashed var(--line-2);box-shadow:none}
+.pc.back,.backs i,.fcard{background:var(--back);box-shadow:inset 0 0 0 2px var(--back),inset 0 0 0 3px var(--back-line);border:1px solid var(--line-2)}
+.pc.back{color:transparent}.pc.back > *{visibility:hidden}
+
+/* ===== the designer's page: the phone frame and the controls beside it ===== */
+.page{display:grid;grid-template-columns:390px 400px;justify-content:center;gap:56px;padding:28px 32px;align-items:start}
+.frame{width:390px;height:844px;border-radius:36px;overflow:hidden;position:relative;transform:translateZ(0);background:var(--bg);box-shadow:0 0 0 1px var(--line-2),0 30px 80px rgba(0,0,0,.55)}
+@media (max-width:900px){.page{grid-template-columns:minmax(0,390px);padding:0;gap:0}.frame{border-radius:0;width:100%}}
+
+/* ===== the app inside the frame (2G's phone layout) ===== */
+.app{height:100%;display:grid;grid-template-rows:var(--head-h) 30px minmax(0,1fr)}
+.top{display:flex;align-items:center;gap:var(--s-8);padding:0 var(--s-8);border-bottom:1px solid var(--line);position:relative;z-index:5;background:var(--bg)}
+.ib{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--text-2);display:grid;place-items:center;flex:none;position:relative;transition:background-color var(--fast) var(--ease),color var(--fast) var(--ease)}
+.ib:hover{background:var(--surface-2);color:var(--text)}
+.ib .badge{position:absolute;top:2px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--amber);color:var(--amber-ink);font:600 12px/18px var(--cond);text-align:center}
+.ib .badge.bump{animation:bump calc(320ms * var(--k)) var(--ease)}
+@keyframes bump{0%{transform:scale(.6)}55%{transform:scale(1.18)}100%{transform:none}}
+.title{flex:1;min-width:0;border:0;background:none;padding:0;text-align:left;display:grid;color:var(--text)}
+.title .nm{display:flex;align-items:center;gap:6px;font-size:var(--t-16);font-weight:500;line-height:1.25}
+.title .nm svg{width:16px;height:16px;color:var(--text-3)}
+.title .sub{font-size:var(--t-12);color:var(--text-3);line-height:1.35}
+.tools{display:flex}
+.strip{display:flex;gap:var(--s-16);overflow-x:auto;scrollbar-width:none;font-size:var(--t-12);color:var(--text-3);white-space:nowrap;padding:0 var(--s-16);align-items:center;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
+.strip::-webkit-scrollbar{display:none}
+.strip span b{font-weight:400;color:var(--text-2)}
+
+.stage{position:relative;min-height:0;padding:14px 0 var(--bar-h);overflow:hidden;background:radial-gradient(70% 44% at 50% 34%, var(--lamp), rgba(242,167,62,0) 72%)}
+.room{position:relative;width:100%;height:100%}
+.rim{position:absolute;left:10%;right:10%;top:8%;bottom:20%;border-radius:999px;background:radial-gradient(60% 58% at 50% 34%, rgba(242,167,62,.08), rgba(242,167,62,0) 72%),linear-gradient(180deg,var(--felt-1),var(--felt-2));box-shadow:0 0 0 1px var(--line-2),0 24px 60px rgba(0,0,0,.35)}
+.rim::after{content:"";position:absolute;inset:10px;border-radius:999px;border:1px solid rgba(206,220,240,.06)}
+
+/* the lamp: a pool of amber light that follows the action */
+.lamp{position:absolute;left:-100px;top:-100px;width:200px;height:200px;border-radius:50%;pointer-events:none;
+  --lc:242,167,62; --la:.20;
+  background:radial-gradient(closest-side,rgba(var(--lc),var(--la)),rgba(var(--lc),calc(var(--la) * .35)) 55%,rgba(var(--lc),0));
+  opacity:0;transition:transform var(--lamp-move) var(--swing),opacity var(--dim) var(--ease)}
+.lamp.lit{opacity:1}
+.room.warn .lamp.me{--la:.34;scale:.82}               /* 10s: brighter and narrower */
+.room.hurry .lamp.me{--lc:242,147,127;--la:.36}          /* 5s: coral */
+.lamp{transition:transform var(--lamp-move) var(--swing),opacity var(--dim) var(--ease),scale var(--enter) var(--ease)}
+.lamp.me{left:-130px;top:-130px;width:260px;height:260px}
+
+.center{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:var(--s-8);transition:opacity var(--dim) var(--ease)}
+.pot{display:flex;align-items:baseline;gap:var(--s-8);color:var(--text-3);font-size:var(--t-13);height:26px;transition:opacity var(--fast) var(--ease)}
+.pot .fig{font-size:var(--t-24);font-weight:600;color:var(--text)}
+.pot.empty{opacity:0}
+.board{display:flex;gap:5px}
+.board .pc{width:42px;height:59px;font-size:var(--t-20);padding:3px 0 0 5px}
+.board .pc i{font-size:var(--t-13)}
+.board .pc .big{font-size:var(--t-24);right:4px;bottom:3px}
+.board .pc,.hole .pc,.shown .pc{transition:opacity var(--dim) var(--ease)}
+.pc.dull{opacity:.35}
+
+/* seats */
+.seat{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);display:grid;justify-items:center;gap:1px;border:0;background:none;padding:2px 4px;border-radius:var(--r-panel);transition:opacity var(--dim) var(--ease)}
+.seat .aw{position:relative;margin-bottom:4px}
+.seat .av{width:40px;height:40px}
+.seat .nm{font-size:var(--t-12);color:var(--text-2);line-height:1.3;transition:color var(--fast) var(--ease)}
+.seat .nm em{font-style:normal;color:var(--text-3);font-size:var(--t-11);margin-left:4px}
+.seat .stk{font-size:var(--t-16);font-weight:500;line-height:1;color:var(--text)}
+.backs{position:absolute;right:-11px;bottom:-3px;display:flex}
+.backs i{width:12px;height:17px;border-radius:2px;box-shadow:inset 0 0 0 1.5px var(--back),inset 0 0 0 2.5px var(--back-line)}
+.backs i:first-child{transform:rotate(-8deg)}
+.backs i+i{margin-left:-6px;transform:rotate(8deg)}
+.backs i.out{visibility:hidden}
+.seat.folded{opacity:.38}
+.seat.folded .backs,.nodeal .backs{visibility:hidden}
+.seat .ring{position:absolute;inset:-4px;border-radius:50%;opacity:0;--p:1;background:conic-gradient(var(--amber) calc(var(--p) * 1turn),rgba(242,167,62,.16) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));transition:opacity var(--fast) var(--ease)}
+.seat .clock{font:500 var(--t-13)/1.1 var(--cond);color:var(--amber);font-variant-numeric:tabular-nums;height:14px;opacity:0}
+.seat.on .ring,.seat.on .clock{opacity:1}
+.seat.on .nm{color:var(--amber)}
+.shown{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);display:flex;gap:3px}
+.shown .pc{width:28px;height:39px;font-size:var(--t-16);padding:2px 0 0 3px;border-radius:3px}
+.shown .pc i{font-size:var(--t-11)}
+.shown .pc .big{display:none}
+
+/* the spotlight: everyone not acting dims a little; folded seats stay faded */
+.room.spot .seat:not(.on):not(.folded){opacity:.6}
+.room.spot:not(.me-on) .center{opacity:.85}
+.room.still .seat:not(.allin){opacity:.25}
+.room.still .center{opacity:.7}
+
+.bet{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:4px;font:500 var(--t-15)/1 var(--cond);color:var(--text-2);font-variant-numeric:tabular-nums;opacity:0}
+.bet::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--chip);box-shadow:inset 0 0 0 2px #8a96a8}
+.bet.in{opacity:1}
+.dbtn{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;background:var(--card-face);color:var(--card-black);font:700 12px/20px var(--cond);text-align:center;box-shadow:0 1px 0 rgba(0,0,0,.4)}
+
+#s-marcus{--x:50%;--y:7%} #s-alex{--x:19%;--y:19%} #s-dev{--x:81%;--y:19%}
+#s-sam{--x:10%;--y:43%} #s-tyler{--x:90%;--y:43%}
+#s-chris{--x:16%;--y:67%} #s-nate{--x:84%;--y:67%}
+#b-marcus{--x:50%;--y:20%} #b-alex{--x:31%;--y:28%} #b-dev{--x:69%;--y:28%} #b-sam{--x:24%;--y:55%} #b-tyler{--x:76%;--y:55%}
+#b-chris{--x:31%;--y:62%} #b-nate{--x:69%;--y:62%} #b-me{--x:50%;--y:63%}
+.dbtn[data-at=marcus]{--x:63%;--y:16%} .dbtn[data-at=alex]{--x:30%;--y:21%}
+
+/* your seat */
+.me{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);display:grid;justify-items:center}
+.hole{display:flex;gap:4px;margin-bottom:-12px;position:relative;z-index:1;transition:translate var(--enter) var(--ease),opacity var(--dim) var(--ease)}
+.hole .pc{width:62px;height:86px;font-size:28px;padding:5px 0 0 7px;border-radius:7px;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.hole .pc i{font-size:19px}
+.hole .pc .big{font-size:34px;right:6px;bottom:6px}
+.hole .pc:first-child{rotate:-4deg;translate:0 2px}
+.hole .pc:last-child{rotate:4deg;translate:0 2px}
+.nodeal .hole .pc{visibility:hidden}
+.plate{position:relative;z-index:2;display:flex;align-items:center;gap:var(--s-8);padding:3px var(--s-16) 3px 3px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line-2);transition:border-color var(--fast) var(--ease),background-color var(--fast) var(--ease)}
+.plate .av{width:28px;height:28px}
+.plate b{font-weight:500;font-size:var(--t-14)}
+.plate .fig{font-size:var(--t-18);font-weight:500;line-height:1}
+.turn{display:flex;align-items:center;white-space:nowrap;gap:var(--s-8);margin-top:6px;font-size:var(--t-12);color:var(--amber);height:16px;opacity:0;transition:opacity var(--fast) var(--ease)}
+.turn .bar{width:96px;height:3px;border-radius:2px;background:var(--surface-3);overflow:hidden}
+.turn .bar i{display:block;height:100%;background:currentColor;transform-origin:left;transition:transform calc(1000ms * var(--k)) linear}
+.turn .fig{font-size:var(--t-16);font-weight:600;min-width:22px;transition:transform var(--fast) var(--ease)}
+.room.me-on .hole{translate:0 -8px}
+.room.me-on .plate{border-color:var(--amber-line);background:#211c16}
+.room.me-on .turn{opacity:1}
+.room.warn .turn .fig{transform:scale(1.35);transform-origin:left center}
+.room.hurry .turn{color:var(--down)}
+.room.hurry .plate{border-color:var(--down)}
+.room.me-out .hole{opacity:.38}
+.room.won .plate{border-color:var(--amber);background:#2a2215}
+
+/* ===== the bar zone: fixed height, the table never jumps ===== */
+.bars{position:absolute;left:0;right:0;bottom:0;height:var(--bar-h);border-top:1px solid var(--line);background:var(--bg)}
+.betbar,.waitbar{position:absolute;left:0;right:0;bottom:0;padding:var(--s-8) var(--s-12) var(--s-12);transition:transform var(--enter) var(--ease),opacity var(--enter) var(--ease)}
+.betbar{display:grid;gap:var(--s-8)}
+html[data-mode=wait] .betbar{transform:translateY(28px);opacity:0;pointer-events:none}
+html[data-mode=you] .waitbar{transform:translateY(-8px);opacity:0;pointer-events:none}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.presets button{height:44px;border-radius:var(--r-ctl);border:1px solid var(--line);background:var(--surface);color:var(--text-2);font-size:var(--t-12);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;transition:background-color var(--fast) var(--ease),border-color var(--fast) var(--ease),color var(--fast) var(--ease)}
+.presets button b{font:500 var(--t-16)/1.1 var(--cond);color:var(--text);font-variant-numeric:tabular-nums}
+.presets button[aria-pressed=true]{border-color:var(--amber-line);background:var(--amber-soft);color:var(--text)}
+.presets button[disabled]{opacity:.35;cursor:default}
+.act{display:grid;grid-template-columns:96px 44px minmax(0,1fr) 44px;grid-template-areas:"amt minus range plus" "fold fold go go";gap:var(--s-8);align-items:center}
+.amt{grid-area:amt;display:flex;align-items:center;gap:2px;height:44px;padding:0 var(--s-12);border-radius:var(--r-ctl);border:1px solid var(--line-2);background:var(--bg-sunk);font:500 var(--t-20) var(--cond);color:var(--text-3);cursor:text;transition:border-color var(--fast) var(--ease)}
+.amt input{flex:1;min-width:0;width:100%;border:0;background:none;outline:0;color:var(--text);font:600 26px/1 var(--cond);padding:0;font-variant-numeric:tabular-nums;caret-color:var(--amber)}
+.amt input::placeholder{color:var(--text-3)}
+.amt:focus-within{border-color:var(--amber)}
+.amt.low{border-color:var(--down)}
+.amt.low input{color:var(--down)}
+.act .minus{grid-area:minus}.act .plus{grid-area:plus}.act input[type=range]{grid-area:range}
+.act .step{height:44px;padding:0;font-size:var(--t-20);font-weight:400}
+.act .fold{grid-area:fold;height:52px;font-size:var(--t-15)}
+.go{grid-area:go;height:52px;font-size:var(--t-16)}
+.go b{font:700 var(--t-24)/1 var(--cond);font-variant-numeric:tabular-nums}
+.betbar.only .presets,.act.only :is(.step,input[type=range]){display:none}
+.act .behind{display:none;grid-column:minus / plus;font-size:var(--t-13);color:var(--text-3);align-self:center}
+.act.only .behind{display:block}
+.act.only .amt{border-color:var(--line)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer;--pct:0%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--amber) var(--pct),var(--surface-3) var(--pct))}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--surface-3)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--amber)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--card-face);margin-top:-10px;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:var(--card-face)}
+.waitbar{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-8)}
+.waitbar .who{grid-column:1/-1;display:flex;align-items:center;gap:var(--s-8);font-size:var(--t-13);color:var(--text-3);height:24px}
+.waitbar .who b{color:var(--text);font-weight:500}
+.waitbar .who .av{width:20px;height:20px}
+.ahead{height:52px;justify-content:flex-start;gap:var(--s-12);padding:0 var(--s-16);font-size:var(--t-15)}
+.ahead .box{width:20px;height:20px;border-radius:5px;border:1.5px solid var(--line-2);display:grid;place-items:center;color:transparent;flex:none}
+.ahead .box svg{width:14px;height:14px;stroke-width:2.4}
+.ahead[aria-pressed=true]{border-color:var(--amber-line);background:var(--amber-soft)}
+.ahead[aria-pressed=true] .box{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
+
+/* ===== the odometer: each digit a column that rolls ===== */
+.odo{--lh:1.15em;display:inline-flex;align-items:flex-start;height:var(--lh);line-height:1.15;overflow:hidden;font-variant-numeric:tabular-nums}
+.odo .dg{display:inline-block;height:var(--lh);overflow:hidden}
+.odo .st{display:flex;flex-direction:column;transition:transform var(--roll) cubic-bezier(.3,.8,.25,1)}
+.odo .st span{display:block;height:var(--lh);line-height:1.15;text-align:center}
+
+/* ===== the fx layer: call-outs, flying chips and cards, bubbles, the lower third ===== */
+.fx{position:absolute;inset:0;pointer-events:none;z-index:30}
+.fly{position:absolute;left:0;top:0;will-change:transform}
+.chipf{width:10px;height:10px;border-radius:50%;background:var(--chip);box-shadow:inset 0 0 0 2px #8a96a8,0 1px 2px rgba(0,0,0,.4)}
+.fcard{width:15px;height:21px;border-radius:2px}
+
+/* call-outs: a condensed slab across the seat, for a beat */
+.co{position:absolute;transform:translate(-50%,-50%);padding:3px 8px 2px;border-radius:3px;font:700 var(--t-16)/1 var(--cond);letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;background:var(--text);color:var(--bg);animation:co var(--co-dur,1300ms) linear forwards;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.co.fold{background:var(--surface-3);color:var(--text-2)}
+.co.bet{background:var(--amber);color:var(--amber-ink)}
+.co.allin{background:var(--amber);color:var(--amber-ink);font-size:var(--t-24);padding:4px 10px 3px}
+.co.at-me{transform:translate(-50%,-100%)}
+@keyframes co{0%{clip-path:inset(0 100% 0 0);opacity:1}11%{clip-path:inset(0 0 0 0)}84%{opacity:1}100%{clip-path:inset(0 0 0 0);opacity:0}}
+
+/* bubbles (2G), with a pop from the tail */
+.bub{position:absolute;max-width:160px;padding:6px 11px;border-radius:12px;background:var(--surface-3);border:1px solid var(--line-2);color:var(--text);font-size:var(--t-12);line-height:1.35;box-shadow:0 8px 20px rgba(0,0,0,.35);transform-origin:var(--tail,50%) 100%;animation:pop calc(200ms * var(--k)) var(--ease),life var(--life,8s) linear forwards}
+.bub.below{transform-origin:var(--tail,50%) 0}
+.bub::after{content:"";position:absolute;left:var(--tail,50%);bottom:-6px;width:10px;height:10px;background:inherit;border-right:1px solid var(--line-2);border-bottom:1px solid var(--line-2);transform:translateX(-50%) rotate(45deg)}
+.bub.below::after{bottom:auto;top:-6px;transform:translateX(-50%) rotate(225deg)}
+.bub.mine{background:#2b2416;border-color:var(--amber-line)}
+.bub.mine::after{border-color:var(--amber-line)}
+.bub.ev{background:var(--bg-sunk);border-color:var(--amber-line);color:var(--text-2)}
+.bub.ev::after{border-color:var(--amber-line)}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+@keyframes life{0%,92%{opacity:1}100%{opacity:0}}
+.thrown{position:absolute;left:0;top:0;font-size:34px;line-height:1}
+
+/* the lower third: showdown names the winner and the hand */
+.l3{position:absolute;left:50%;width:262px;margin-left:-131px;display:grid;grid-template-columns:auto 1fr;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:l3in calc(320ms * var(--k)) var(--ease) both}
+.l3 .tag{grid-row:1/3;display:flex;align-items:center;padding:0 12px;background:var(--amber);color:var(--amber-ink);font:700 var(--t-20)/1 var(--cond);letter-spacing:.03em;text-transform:uppercase;border-radius:4px 0 0 4px}
+.l3 .amtl{padding:7px 12px 0;background:var(--bg-sunk);font:700 var(--t-32)/1 var(--cond);color:var(--text);border-radius:0 4px 0 0}
+.l3 .hand{padding:3px 12px 7px;background:var(--bg-sunk);font-size:var(--t-12);color:var(--text-2);border-radius:0 0 4px 0;white-space:nowrap}
+.l3.other .tag{background:var(--text);color:var(--bg)}
+.l3.out{animation:l3out calc(260ms * var(--k)) var(--ease) forwards}
+@keyframes l3in{from{clip-path:inset(0 100% 0 0);transform:translateX(-10px)}to{clip-path:inset(0 0 0 0);transform:none}}
+@keyframes l3out{to{opacity:0;transform:translateY(6px)}}
+
+/* chat sheet (2G), inside the frame */
+.scrim{position:absolute;inset:0;z-index:19;background:rgba(3,6,12,.5);display:none}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:20;max-height:62%;background:var(--surface);border-top:1px solid var(--line-2);border-radius:var(--r-sheet) var(--r-sheet) 0 0;box-shadow:0 -12px 32px rgba(0,0,0,.4);display:none;flex-direction:column}
+html.chat .sheet{display:flex;animation:up var(--enter) var(--ease)}
+html.chat .scrim{display:block}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--line-2);margin:8px auto 0;flex:none}
+.sh-h{display:flex;align-items:center;padding:var(--s-8) var(--s-8) var(--s-8) var(--s-20)}
+.sh-h h2{flex:1;margin:0;font-size:var(--t-18);font-weight:500}
+.sh-b{overflow:auto;padding:0 var(--s-20) var(--s-16);min-height:0;flex:1}
+.msgs{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-16)}
+.msgs li{display:grid;grid-template-columns:28px 1fr;gap:var(--s-12);align-items:start;font-size:var(--t-15);line-height:1.4}
+.msgs .av{width:28px;height:28px}
+.msgs b{display:block;font-weight:500;font-size:var(--t-13);color:var(--text-2)}
+.msgs li.ev{grid-template-columns:1fr;color:var(--text-3);font-size:var(--t-13);padding-left:40px}
+.msgs li.mine b{color:var(--amber)}
+.say-form{display:flex;gap:var(--s-8);padding:var(--s-12) var(--s-16) var(--s-16);border-top:1px solid var(--line)}
+.say-form input{flex:1;min-width:0;height:44px;border-radius:22px;border:1px solid var(--line-2);background:var(--bg-sunk);color:var(--text);padding:0 var(--s-16);font:400 var(--t-15) var(--sans)}
+.say-form .btn{height:44px;width:44px;padding:0;border-radius:50%}
+
+/* ===== the controls panel (a designer's tool, not the product) ===== */
+.desk{position:sticky;top:28px;max-height:calc(100vh - 56px);overflow:auto;padding:var(--s-20) var(--s-24) var(--s-24);border-radius:var(--r-panel);background:#0d131d;border:1px solid var(--line);font-size:var(--t-13);color:var(--text-2);scrollbar-width:thin}
+.desk h1{margin:0;font-size:var(--t-16);font-weight:500;color:var(--text)}
+.desk .lede{margin:var(--s-4) 0 0;color:var(--text-3);line-height:1.45}
+.desk h2{margin:var(--s-24) 0 var(--s-8);padding-top:var(--s-16);border-top:1px solid var(--line);font-size:var(--t-13);font-weight:500;color:var(--text)}
+.desk .row{display:flex;align-items:center;gap:var(--s-12);flex-wrap:wrap}
+.desk .btn{height:36px}
+.desk .status{margin:var(--s-8) 0 0;min-height:20px;color:var(--amber);line-height:1.4}
+.chk{display:inline-flex;align-items:center;gap:var(--s-8);cursor:pointer;color:var(--text-2)}
+.chk input{accent-color:var(--amber);width:16px;height:16px}
+.moments{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.moments button,.sb button{border:1px solid var(--line);background:var(--surface);color:var(--text-2);border-radius:6px;padding:7px 8px;font-size:var(--t-12);text-align:left;line-height:1.25;transition:background-color var(--fast) var(--ease),color var(--fast) var(--ease),border-color var(--fast) var(--ease)}
+.moments button:hover,.sb button:hover{background:var(--surface-2);color:var(--text)}
+.moments button[aria-pressed=true]{border-color:var(--amber-line);color:var(--text)}
+.moments .grp{grid-column:1/-1;margin:var(--s-8) 0 0;color:var(--text-3);font-size:var(--t-12)}
+.moments .grp:first-child{margin-top:0}
+.sb{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sb button{display:grid;grid-template-columns:14px 1fr;gap:6px;align-items:start}
+.sb button svg{width:12px;height:12px;margin-top:2px;fill:var(--amber);stroke:none}
+.sb button small{display:block;color:var(--text-3);font-size:var(--t-11);margin-top:1px}
+.tune{display:grid;grid-template-columns:96px 1fr 44px;gap:var(--s-8) var(--s-12);align-items:center}
+.tune input[type=range]{height:28px}
+.tune output{font:500 var(--t-15) var(--cond);color:var(--text);text-align:right}
+.desk .fine{margin:var(--s-12) 0 0;color:var(--text-3);line-height:1.5;font-size:var(--t-12)}
+.desk code{font-family:ui-monospace,monospace;font-size:11px;color:var(--text-2)}
+@media (max-width:900px){.desk{position:static;max-height:none;border-radius:0;border-width:1px 0 0}}
+
+@media (prefers-reduced-motion:reduce){
+  .lamp{transition:opacity var(--dim) linear}
+  .hole{transition:none}.room.me-on .hole{translate:none}
+  .betbar,.waitbar{transition:opacity var(--enter) linear}
+  html[data-mode=wait] .betbar,html[data-mode=you] .waitbar{transform:none}
+  .co{animation-name:cofade}
+  @keyframes cofade{0%{opacity:0}10%,84%{opacity:1}100%{opacity:0}}
+  .l3,.bub{animation:life var(--life,8s) linear forwards}
+  .odo .st{transition:none}
+}
+</style>
+</head>
+<body>
+<!-- avatar set: one drawn style (flat cream/tan/rust figures, dark ink outline, on a muted disc) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <clipPath id="disc"><circle cx="32" cy="32" r="32"/></clipPath>
+    <symbol id="av-shark" viewBox="0 0 64 64"><g clip-path="url(#disc)"><circle cx="32" cy="32" r="32" fill="#2f4b57"/>
+      <g stroke="#17130f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M27 29 L33 13 L40 28Z" fill="#a9b8bb"/>
+        <path d="M9 41 L1 31 L4 41 L1 52Z" fill="#a9b8bb"/>
+        <path d="M8 41 C16 29 34 23 50 28 C56 30 60 34 62 39 C54 47 28 49 8 41Z" fill="#a9b8bb"/>
+        <path d="M20 43 C32 46 50 45 61 40 C52 47 30 49 20 43Z" fill="#efe4cc"/>
+        <path d="M37 33 v6 M41 32 v6" fill="none"/>
+        <path d="M48 39.5 l2 2.2 l2 -2.2 l2 2.2 l2 -2.2" fill="none" stroke-width="1.6"/>
+      </g><circle cx="49" cy="33" r="2.2" fill="#17130f"/></g></symbol>
+
+    <symbol id="av-fish" viewBox="0 0 64 64"><g clip-path="url(#disc)"><circle cx="32" cy="32" r="32" fill="#2c5850"/>
+      <g stroke="#17130f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M44 34 L58 22 L55 34 L58 46Z" fill="#d07845"/>
+        <path d="M23 24 Q31 13 40 24Z" fill="#d07845"/>
+        <ellipse cx="30" cy="35" rx="17" ry="12.5" fill="#d07845"/>
+        <path d="M34 28 q3 3 0 6 M39 29 q3 3 0 6 M34 37 q3 3 0 6" fill="none" stroke-width="1.6"/>
+        <circle cx="21" cy="32" r="5" fill="#efe4cc"/>
+        <path d="M13 38.5 q2.5 2 5 0" fill="none"/>
+        <circle cx="10" cy="20" r="2.6" fill="none" stroke="#efe4cc" stroke-width="1.6"/>
+        <circle cx="15" cy="12" r="1.7" fill="none" stroke="#efe4cc" stroke-width="1.4"/>
+      </g><circle cx="20" cy="32.5" r="2.3" fill="#17130f"/></g></symbol>
+
+    <symbol id="av-cowboy" viewBox="0 0 64 64"><g clip-path="url(#disc)"><circle cx="32" cy="32" r="32" fill="#6a3a2a"/>
+      <g stroke="#17130f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M16 64 Q16 52 32 51 Q48 52 48 64Z" fill="#c79a5e"/>
+        <circle cx="32" cy="39" r="13" fill="#efd8b6"/>
+        <path d="M19 29 C18 16 24 11 28 14 Q32 17 36 14 C40 11 46 16 45 29Z" fill="#c79a5e"/>
+        <path d="M6 30 Q14 25 20 28 L44 28 Q50 25 58 30 Q46 36 32 35 Q18 36 6 30Z" fill="#c79a5e"/>
+        <path d="M23 45.5 Q27.5 42.5 32 45 Q36.5 42.5 41 45.5 Q37 48.5 32 47 Q27 48.5 23 45.5Z" fill="#3a2418"/>
+      </g>
+      <path d="M20 25.5 H44" stroke="#3a2418" stroke-width="3"/>
+      <circle cx="27" cy="39.5" r="1.7" fill="#17130f"/><circle cx="37" cy="39.5" r="1.7" fill="#17130f"/></g></symbol>
+
+    <symbol id="av-robot" viewBox="0 0 64 64"><g clip-path="url(#disc)"><circle cx="32" cy="32" r="32" fill="#3a4150"/>
+      <g stroke="#17130f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M32 18 V12" fill="none"/>
+        <circle cx="32" cy="10" r="3.2" fill="#d07845"/>
+        <path d="M14 64 Q14 52 32 52 Q50 52 50 64Z" fill="#a9b8bb"/>
+        <rect x="27" y="45" width="10" height="7" fill="#6f7b80"/>
+        <rect x="10.5" y="27" width="5" height="11" rx="2" fill="#6f7b80"/>
+        <rect x="48.5" y="27" width="5" height="11" rx="2" fill="#6f7b80"/>
+        <rect x="15" y="18" width="34" height="28" rx="7" fill="#a9b8bb"/>
+        <rect x="21" y="25" width="8" height="8" rx="2" fill="#efe4cc"/>
+        <rect x="35" y="25" width="8" height="8" rx="2" fill="#efe4cc"/>
+        <rect x="23" y="37" width="18" height="4.5" rx="1.5" fill="#17130f"/>
+      </g>
+      <circle cx="25" cy="29" r="2" fill="#17130f"/><circle cx="39" cy="29" r="2" fill="#17130f"/>
+      <path d="M27.5 37.5v3.5M32 37.5v3.5M36.5 37.5v3.5" stroke="#a9b8bb" stroke-width="1.4"/></g></symbol>
+
+    <symbol id="av-ghost" viewBox="0 0 64 64"><g clip-path="url(#disc)"><circle cx="32" cy="32" r="32" fill="#4a3a58"/>
+      <g stroke="#17130f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M17 31 A15 15 0 0 1 47 31 V53 Q44 49 41 53 Q38.5 57 35.5 53 Q32 49 29 53 Q26 57 23 53 Q20 49 17 53Z" fill="#efe4cc"/>
+        <path d="M17 38 Q12 37 11 32" fill="none"/>
+        <path d="M47 38 Q52 37 53 32" fill="none"/>
+      </g>
+      <ellipse cx="26.5" cy="31" rx="2.6" ry="3.6" fill="#17130f"/><ellipse cx="37.5" cy="31" rx="2.6" ry="3.6" fill="#17130f"/>
+      <ellipse cx="32" cy="40.5" rx="2.6" ry="3.2" fill="#17130f"/></g></symbol>
+
+    <symbol id="av-fox" viewBox="0 0 64 64"><g clip-path="url(#disc)"><circle cx="32" cy="32" r="32" fill="#2b463b"/>
+      <g stroke="#17130f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M11 14 L25 27 L39 27 L53 14 L51 35 Q47 47 32 54 Q17 47 13 35Z" fill="#d07845"/>
+        <path d="M15 20 L22 27 L16 30Z" fill="#3a2418"/>
+        <path d="M49 20 L42 27 L48 30Z" fill="#3a2418"/>
+        <path d="M14 36 Q24 37 32 45 Q40 37 50 36 Q46 47 32 54 Q18 47 14 36Z" fill="#efe4cc"/>
+      </g>
+      <path d="M21 33 l6 1.6 M43 33 l-6 1.6" stroke="#17130f" stroke-width="2.6" stroke-linecap="round"/>
+      <ellipse cx="32" cy="47" rx="3" ry="2.2" fill="#17130f"/></g></symbol>
+
+    <symbol id="av-tophat" viewBox="0 0 64 64"><g clip-path="url(#disc)"><circle cx="32" cy="32" r="32" fill="#5a2f37"/>
+      <g stroke="#17130f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M17 64 Q17 53 32 52 Q47 53 47 64Z" fill="#26221e"/>
+        <path d="M27 52 L32 58 L37 52" fill="#efe4cc"/>
+        <rect x="20" y="8" width="24" height="26" rx="2" fill="#2b2622"/>
+        <rect x="20" y="26" width="24" height="5" fill="#c79a5e"/>
+        <ellipse cx="32" cy="34" rx="18" ry="4.5" fill="#2b2622"/>
+        <path d="M17 47 Q21 40 27 43 Q31 45 32 43.5 Q33 45 37 43 Q43 40 47 47 Q43 44.5 39 48 Q35 50.5 32 48.5 Q29 50.5 25 48 Q21 44.5 17 47Z" fill="#efe4cc"/>
+      </g>
+      <path d="M24 12 V22" stroke="#efe4cc" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/></g></symbol>
+
+    <symbol id="av-octopus" viewBox="0 0 64 64"><g clip-path="url(#disc)"><circle cx="32" cy="32" r="32" fill="#373d5c"/>
+      <g fill="none" stroke-linecap="round">
+        <g stroke="#17130f" stroke-width="7.5">
+          <path d="M20 36 Q13 46 19 51 Q24 53 22 47"/><path d="M27 38 Q25 50 30 55"/><path d="M37 38 Q39 50 34 55"/><path d="M44 36 Q51 46 45 51 Q40 53 42 47"/>
+        </g>
+        <g stroke="#d98f86" stroke-width="4">
+          <path d="M20 36 Q13 46 19 51 Q24 53 22 47"/><path d="M27 38 Q25 50 30 55"/><path d="M37 38 Q39 50 34 55"/><path d="M44 36 Q51 46 45 51 Q40 53 42 47"/>
+        </g>
+      </g>
+      <path d="M15 37 C15 16 49 16 49 37 Q32 42 15 37Z" fill="#d98f86" stroke="#17130f" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="25.5" cy="30" r="2.6" fill="#17130f"/><circle cx="38.5" cy="30" r="2.6" fill="#17130f"/>
+      <path d="M29 35 q3 2 6 0" stroke="#17130f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <circle cx="36" cy="21" r="1.6" fill="#efe4cc" opacity=".55"/><circle cx="41" cy="24" r="1.1" fill="#efe4cc" opacity=".55"/></g></symbol>
+
+    <symbol id="av-alien" viewBox="0 0 64 64"><g clip-path="url(#disc)"><circle cx="32" cy="32" r="32" fill="#3d4a2c"/>
+      <g stroke="#17130f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M24 15 L19 7 M40 15 L45 7" fill="none"/>
+        <circle cx="19" cy="7" r="2.4" fill="#a9c48f"/><circle cx="45" cy="7" r="2.4" fill="#a9c48f"/>
+        <path d="M32 12 C48 12 53 24 51 32 C49 42 41 52 32 55 C23 52 15 42 13 32 C11 24 16 12 32 12Z" fill="#a9c48f"/>
+        <path d="M18 31 Q24 25 30 33 Q24 37.5 18 31Z" fill="#17130f"/>
+        <path d="M46 31 Q40 25 34 33 Q40 37.5 46 31Z" fill="#17130f"/>
+        <path d="M29 45 q3 1.6 6 0" fill="none"/>
+      </g>
+      <circle cx="23" cy="30.5" r="1.2" fill="#efe4cc"/><circle cx="41" cy="30.5" r="1.2" fill="#efe4cc"/></g></symbol>
+  </defs>
+</svg>
+
+
+<div class="page">
+<div class="frame" id="frame">
+<div class="app">
+  <header class="top">
+    <button class="ib" aria-label="Back to Home"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button class="title" aria-label="Game info">
+      <span class="nm">Sunday Hold'em <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+      <span class="sub">NLHE · $1/$2 · hand 84 · Marcus's orbit</span>
+    </button>
+    <div class="tools">
+      <button class="ib" id="chatbtn" aria-label="Chat"><svg class="i" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="badge" id="unread" hidden>0</span></button>
+      <button class="ib" aria-label="Game log"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button>
+      <button class="ib" aria-label="Your settings"><svg class="i" viewBox="0 0 24 24"><path d="M20 7h-9M14 17H4M17 17h3M7 7H4"/><circle cx="14" cy="17" r="3"/><circle cx="10" cy="7" r="3"/></svg></button>
+    </div>
+  </header>
+  <div class="strip" aria-label="Side games">
+    <span>🎯 Bounty: <b>Hunter 1 in a row</b></span>
+    <span>🔘 SB bounty <b>$3.50</b></span>
+    <span>🐢 Nit: <b>3 left</b></span>
+    <span>7-2: <b>$2</b></span>
+    <span>💣 Bomb pot in <b>4</b></span>
+  </div>
+
+  <main class="stage">
+    <div class="room" id="room">
+      <div class="rim" aria-hidden="true"></div>
+      <div class="lamp" id="lamp" aria-hidden="true"></div>
+
+      <div class="center" id="center">
+        <div class="pot" id="pot">Pot <span class="fig odo" id="potv"></span></div>
+        <div class="board" id="board"></div>
+      </div>
+
+      <div id="seats"></div>
+      <span class="dbtn" id="dbtn" data-at="marcus" title="Dealer">D</span>
+
+      <div class="me" id="me">
+        <div class="hole" id="hole" aria-label="Your cards: A hearts, K hearts">
+          <span class="pc" data-s="h">A<i>♥</i><span class="big">♥</span></span>
+          <span class="pc" data-s="h">K<i>♥</i><span class="big">♥</span></span>
+        </div>
+        <div class="plate" id="plate"><span class="av" data-av="shark" id="my-av"></span><b>You</b><span class="fig odo stk" id="stk-me"></span></div>
+        <div class="turn" id="turn"><span id="tlabel">Your turn</span><span class="bar"><i id="tbar"></i></span><span class="fig" id="tsec">30</span></div>
+      </div>
+    </div>
+
+    <div class="bars">
+      <div class="waitbar" id="waitbar">
+        <div class="who" id="who"><span class="av" data-av="cowboy"></span><span><b>Marcus</b> to act · act ahead</span></div>
+        <button class="btn ahead" aria-pressed="false"><span class="box"><svg class="i" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span>Check / fold</button>
+        <button class="btn ahead" aria-pressed="false"><span class="box"><svg class="i" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span>Call any</button>
+      </div>
+      <div class="betbar" id="betbar">
+        <div class="presets" id="presets"></div>
+        <div class="act" id="act">
+          <label class="amt" id="amtbox"><span>$</span><input id="amtin" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" aria-label="Amount; tap to type" placeholder="0"></label>
+          <button class="btn step minus" id="minus" aria-label="Less">−</button>
+          <input id="range" type="range" step="1" aria-label="Bet size">
+          <button class="btn step plus" id="plus" aria-label="More">+</button>
+          <span class="behind" id="behind"></span>
+          <button class="btn fold" id="fold">Fold</button>
+          <button class="btn primary go" id="go"><span id="verb">Call</span><b id="gamt">$45</b></button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" aria-label="Chat">
+  <div class="grab"></div>
+  <div class="sh-h"><h2>Chat</h2><button class="ib" id="chatx" aria-label="Close chat"><svg class="i" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+  <div class="sh-b"><ul class="msgs" id="msgs"></ul></div>
+  <form class="say-form" id="sayform" autocomplete="off">
+    <input id="sayin" placeholder="Say something" aria-label="Message">
+    <button class="btn" aria-label="Send"><svg class="i" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
+  </form>
+</section>
+<div class="fx" id="fx" aria-live="polite"></div>
+</div>
+
+<!-- the designer's controls: not part of the product -->
+<aside class="desk" aria-label="Prototype controls">
+  <h1>The table's moments · Broadcast</h1>
+  <p class="lede">The lamp follows the action, each action is called out at the seat, and the table goes quiet between them. Tap anything once to turn the sound on: browsers play nothing before the first tap, and an iPhone on silent plays nothing at all.</p>
+
+  <h2>Play the hand</h2>
+  <div class="row">
+    <button class="btn primary" id="play">Play hand 84</button>
+    <label class="chk"><input type="checkbox" id="auto"> Act for me at my turns</label>
+  </div>
+  <p class="status" id="status"></p>
+
+  <h2>Moments</h2>
+  <div class="moments" id="moments"></div>
+
+  <h2>Sound board</h2>
+  <div class="row" style="margin-bottom:10px">
+    <label class="chk"><input type="checkbox" id="snd" checked> Sound on</label>
+    <label class="chk" style="flex:1">Volume <input type="range" id="vol" min="0" max="1" step=".05" value=".8" style="height:28px;flex:1"></label>
+  </div>
+  <div class="sb" id="sb"></div>
+
+  <h2>Tune</h2>
+  <div class="tune">
+    <span>Motion speed</span><input type="range" id="speed" min=".5" max="2" step=".25" value="1"><output id="speedv">×1</output>
+  </div>
+  <p class="fine">Every timing lives in <code>TUNE</code> and every sound's volume and pitch in <code>SND</code>, both at the top of the script; the CSS durations are <code>--lamp-move</code>, <code>--dim</code>, <code>--roll</code>, <code>--enter</code>, all scaled by <code>--k</code> (1 / speed). Android buzzes on your turn (30, 50, 30 ms); iPhones ignore it.</p>
+  <p class="fine">Figures reworked so they add up: the brief's stacks are after the preflop (so everyone who called starts hand 84 $7 higher; Alex and Tyler, who folded, start where the brief has them), Marcus's all in is his whole stack ($292, not $245), and the pot you win is $611 (not about $500), with $150 back to Marcus uncalled.</p>
+  <p class="fine">Type: figures and call-outs in Barlow Condensed, words in IBM Plex Sans. Scoreboard figures are tall and narrow, so a stack, the pot or "Raise to $120" reads from across the room and never crowds a seat; the old typewriter figures read as code.</p>
+</aside>
+</div>
+
+<script>
+/* ======================================================================
+   TUNE: timings (ms at speed ×1). Change these by hand.
+   ====================================================================== */
+const TUNE={
+  speed:1,          // the Motion speed slider writes this; all ms below are divided by it
+  think:850,        // a player's pause before acting, in Play
+  gap:380,          // after an action, before the lamp moves on
+  callout:1300,     // how long a call-out holds at the seat
+  dealEach:55,      // stagger between cards in the deal
+  dealFly:240,      // one card's flight
+  flip:260,         // a card turning face up
+  flopStagger:120,  // between the three flop cards
+  beforeRiver:700,  // a beat before the river
+  stillness:1700,   // after an all in: the held silence before anything moves
+  chipFly:300,      // chips from a seat to its bet
+  gather:440,       // bets sliding into the pot
+  rollStagger:55,   // odometer: each digit starts this much after the one to its right
+  winChips:560,     // chips from the pot to the winner
+  winHold:3600,     // the lower third holds
+  bubble:8000,      // a chat bubble's life
+  autoAct:2200,     // "Act for me" waits this long at your turn
+  turnSecs:30, warnAt:10, hurryAt:5,
+  lampMinY:90,      // the lamp's centre never rises above this (px into the table), so it fades out before the side-game strip  // the clock (real seconds)
+};
+/* SND: each sound's volume (0..1, times master) and pitch (×). */
+const SND={
+  master:.8,
+  yourTurn:{vol:1,pitch:1}, warn10:{vol:.8,pitch:1}, tick5:{vol:.8,pitch:1}, theirTurn:{vol:.6,pitch:1},
+  check:{vol:.8,pitch:1}, call:{vol:.8,pitch:1}, raise:{vol:.85,pitch:1}, fold:{vol:.6,pitch:1}, allIn:{vol:.9,pitch:1},
+  deal:{vol:.7,pitch:1}, flip:{vol:.8,pitch:1}, board:{vol:.85,pitch:1}, gather:{vol:.75,pitch:1},
+  wonYou:{vol:.9,pitch:1}, wonOther:{vol:.7,pitch:1}, bubble:{vol:.6,pitch:1}, mine:{vol:.6,pitch:1}, ratThrow:{vol:.6,pitch:1}, ratLand:{vol:.6,pitch:1},
+};
+const VIBRATE=[30,50,30];
+
+/* ======================================================================
+   Sound: Web Audio only, no files
+   ====================================================================== */
+let AC=null, OUT=null, VERB=null, NB=null, soundOn=true;
+function ac(){
+  if(!AC){
+    AC=new (window.AudioContext||window.webkitAudioContext)();
+    OUT=AC.createGain(); OUT.gain.value=SND.master;
+    const comp=AC.createDynamicsCompressor(); comp.threshold.value=-18; comp.ratio.value=3;
+    OUT.connect(comp); comp.connect(AC.destination);
+    const len=Math.floor(AC.sampleRate*1.3), b=AC.createBuffer(2,len,AC.sampleRate);
+    for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.4)}
+    VERB=AC.createConvolver(); VERB.buffer=b; const vg=AC.createGain(); vg.gain.value=.25; VERB.connect(vg); vg.connect(OUT);
+    NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate); const n=NB.getChannelData(0); for(let i=0;i<n.length;i++)n[i]=Math.random()*2-1;
+  }
+  if(AC.state==='suspended') AC.resume();
+  return AC;
+}
+addEventListener('pointerdown',()=>ac(),{capture:true});
+addEventListener('keydown',()=>ac(),{capture:true});
+function env(g,T,a,peak,d){g.gain.setValueAtTime(.0001,T);g.gain.exponentialRampToValueAtTime(Math.max(peak,.0002),T+a);g.gain.exponentialRampToValueAtTime(.0001,T+a+d)}
+function tone({f,t=0,type='sine',vol=.2,a=.005,d=.2,f2,send=0}){
+  const c=AC,T=c.currentTime+t,o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,T);if(f2)o.frequency.exponentialRampToValueAtTime(f2,T+a+d);
+  env(g,T,a,vol,d);o.connect(g);g.connect(OUT);
+  if(send){const s=c.createGain();s.gain.value=send;g.connect(s);s.connect(VERB)}
+  o.start(T);o.stop(T+a+d+.05);
+}
+function noise({t=0,d=.05,vol=.1,a=.002,type='bandpass',f=2000,f2,q=1,send=0}){
+  const c=AC,T=c.currentTime+t,s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();
+  s.buffer=NB;fl.type=type;fl.frequency.setValueAtTime(f,T);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,T+a+d);fl.Q.value=q;
+  env(g,T,a,vol,d);s.connect(fl);fl.connect(g);g.connect(OUT);
+  if(send){const x=c.createGain();x.gain.value=send;g.connect(x);x.connect(VERB)}
+  s.start(T,Math.random()*.6);s.stop(T+a+d+.05);
+}
+function chip(t,v,p){noise({t,d:.028,vol:.22*v,f:3600*p,q:2.4,a:.001});tone({t,f:4300*p,vol:.035*v,a:.001,d:.03})}
+const SOUNDS={
+  yourTurn:(v,p)=>{ // the sting: G5 then D6, a fifth up, over a soft G4 body
+    tone({f:784*p,vol:.28*v,d:.30,send:.5});tone({f:1568*p,vol:.05*v,d:.16});
+    tone({f:392*p,type:'triangle',vol:.10*v,d:.5});
+    tone({f:1175*p,t:.15,vol:.28*v,d:.55,send:.55});tone({f:2350*p,t:.15,vol:.045*v,d:.22});
+  },
+  warn10:(v,p)=>{tone({f:1175*p,vol:.16*v,d:.18,send:.4});tone({f:784*p,t:.13,vol:.16*v,d:.32,send:.4})},
+  tick5:(v,p,i=0)=>{tone({f:(1500+i*80)*p,vol:.10*v,a:.001,d:.045});noise({d:.012,vol:.05*v,f:5000,q:2})},
+  theirTurn:(v,p)=>{tone({f:494*p,type:'triangle',vol:.05*v,d:.09})},
+  check:(v,p)=>{[0,.1].forEach(t=>{noise({t,d:.05,vol:.22*v,type:'lowpass',f:650*p,q:.7});tone({t,f:150*p,f2:85*p,vol:.16*v,a:.002,d:.07})})},
+  call:(v,p)=>{chip(0,v,p);chip(.065,.75*v,1.05*p)},
+  raise:(v,p)=>{[0,.045,.085,.13,.19].forEach((t,i)=>chip(t,v*(1-i*.1),p*(1+i*.025)));tone({f:110*p,f2:70*p,vol:.14*v,d:.16})},
+  fold:(v,p)=>{noise({d:.2,vol:.07*v,f:2600*p,f2:700*p,q:.8,a:.03})},
+  allIn:(v,p)=>{ // a low swell that stops dead: then silence
+    const c=AC,T=c.currentTime,lp=c.createBiquadFilter(),g=c.createGain(),s=c.createGain();
+    lp.type='lowpass';lp.Q.value=5;lp.frequency.setValueAtTime(140,T);lp.frequency.exponentialRampToValueAtTime(1100,T+1.25);
+    g.gain.setValueAtTime(.0001,T);g.gain.exponentialRampToValueAtTime(.2*v,T+1.15);g.gain.exponentialRampToValueAtTime(.0001,T+1.55);
+    lp.connect(g);g.connect(OUT);s.gain.value=.35;g.connect(s);s.connect(VERB);
+    [[55,-8,'sawtooth'],[55,8,'sawtooth'],[82.4,0,'sawtooth'],[55,0,'sine']].forEach(([f,dt,ty])=>{const o=c.createOscillator();o.type=ty;o.frequency.value=f*p;o.detune.value=dt;o.connect(lp);o.start(T);o.stop(T+1.6)});
+  },
+  deal:(v,p)=>{noise({d:.035,vol:.10*v,type:'highpass',f:2400*p*(.9+Math.random()*.2),a:.004})},
+  flip:(v,p)=>{noise({d:.022,vol:.15*v,f:1800*p,q:1.4});tone({f:900*p,f2:520*p,vol:.06*v,a:.001,d:.05})},
+  board:(v,p)=>{noise({d:.028,vol:.2*v,f:2300*p,q:1.6});tone({f:1250*p,f2:680*p,vol:.06*v,a:.001,d:.045})},
+  gather:(v,p)=>{for(let i=0;i<7;i++)chip(i*.038+Math.random()*.012,v*(.9-i*.09),p*(.95+Math.random()*.12));noise({d:.26,vol:.04*v,type:'lowpass',f:900,a:.05})},
+  wonOther:(v,p)=>{tone({f:523*p,type:'triangle',vol:.09*v,d:.9,send:.5});tone({f:659*p,t:.07,type:'triangle',vol:.07*v,d:.9,send:.5})},
+  wonYou:(v,p)=>{[523,659,784].forEach((f,i)=>tone({f:f*p,t:i*.085,type:'triangle',vol:.13*v,d:1.1,send:.6}));tone({f:1568*p,t:.26,vol:.035*v,d:.9,send:.6})},
+  bubble:(v,p)=>{tone({f:620*p,f2:960*p,vol:.06*v,a:.004,d:.07})},
+  mine:(v,p)=>{tone({f:880*p,f2:1320*p,vol:.07*v,d:.06});tone({f:1320*p,t:.07,vol:.045*v,d:.08})},
+  ratThrow:(v,p)=>{noise({d:.42,vol:.05*v,f:420*p,f2:2100*p,q:1.3,a:.14})},
+  ratLand:(v,p)=>{tone({f:2300*p,f2:2900*p,vol:.05*v,d:.06});tone({f:2700*p,t:.08,f2:2100*p,vol:.045*v,d:.09})},
+};
+function play(name,...a){ if(!soundOn&&!play.force) return; try{ac();const s=SND[name];SOUNDS[name](s.vol,s.pitch,...a)}catch(e){} }
+
+/* ======================================================================
+   The table
+   ====================================================================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const root=document.documentElement, room=$('#room'), fx=$('#fx'), frame=$('#frame'), lamp=$('#lamp');
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const P={
+  marcus:{name:'Marcus',av:'cowboy'}, alex:{name:'Alex',av:'alien'}, dev:{name:'Dev',av:'fish'}, sam:{name:'Sam',av:'ghost'},
+  tyler:{name:'Tyler',av:'robot'}, chris:{name:'Chris',av:'tophat',tag:'SB'}, nate:{name:'Nate',av:'fox'}, me:{name:'You',av:'shark'}
+};
+const ORDER=['dev','tyler','nate','me','chris','sam','alex','marcus']; // clockwise from the button
+const BOARD=[['K','s'],['9','h'],['4','s'],['2','d'],['7','c']];
+const SUIT={s:'♠',h:'♥',d:'♦',c:'♣'};
+
+// build the seats and bets
+for(const k of Object.keys(P)){
+  if(k!=='me') $('#seats').insertAdjacentHTML('beforeend',`<div class="seat" id="s-${k}"><span class="aw"><span class="av" data-av="${P[k].av}"></span><span class="ring"></span><span class="backs"><i></i><i></i></span></span><span class="nm">${P[k].name}${P[k].tag?'<em>'+P[k].tag+'</em>':''}</span><span class="fig odo stk" id="stk-${k}"></span><span class="clock" id="clk-${k}"></span></div>`);
+  $('#seats').insertAdjacentHTML('beforeend',`<span class="bet" id="b-${k}"></span>`);
+}
+$$('[data-av]').forEach(el=>el.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><use href="#av-'+el.dataset.av+'"/></svg>');
+// Sam is the big blind
+$('#s-sam .nm').insertAdjacentHTML('beforeend','<em>BB</em>');
+
+/* geometry: centres relative to a base element */
+function box(el,base=frame){const r=el.getBoundingClientRect(),b=base.getBoundingClientRect();return{x:r.left-b.left+r.width/2,y:r.top-b.top+r.height/2,w:r.width,h:r.height,top:r.top-b.top,bottom:r.bottom-b.top,left:r.left-b.left,right:r.right-b.left}}
+const avOf=w=>w==='me'?$('#my-av'):$('#s-'+w+' .av');
+const ms=x=>x/TUNE.speed;
+
+/* run control: every moment or Play bumps RUN, which cancels whatever was running */
+let RUN=0;
+class Cancel extends Error{}
+function wait(t){const r=RUN;return new Promise((res,rej)=>setTimeout(()=>r===RUN?res():rej(new Cancel()),ms(t)))}
+
+/* ---------- the odometer ---------- */
+function odo(el,v,instant){
+  const s='$'+v.toLocaleString('en-US'), had=el._v!==undefined, prev=had?String(el._v):'';
+  el._v=v; el.setAttribute('aria-label',s); el.innerHTML='';
+  const cols=[];
+  for(const ch of s){
+    if(/\d/.test(ch)){const dg=document.createElement('span');dg.className='dg';const st=document.createElement('span');st.className='st';st.innerHTML='0123456789'.split('').map(n=>'<span>'+n+'</span>').join('');dg.append(st);el.append(dg);cols.push([st,+ch])}
+    else{const sp=document.createElement('span');sp.textContent=ch;el.append(sp)}
+  }
+  const n=cols.length, anim=had&&!instant&&!RM.matches;
+  cols.forEach(([st,d],i)=>{const from=anim?+(prev[prev.length-(n-i)]||0):d;st.style.transition='none';st.style.transform=`translateY(${-from*1.15}em)`});
+  if(!anim) return;
+  el.offsetWidth;
+  cols.forEach(([st,d],i)=>{st.style.transition='';st.style.transitionDelay=ms((n-1-i)*TUNE.rollStagger)+'ms';st.style.transform=`translateY(${-d*1.15}em)`});
+}
+
+/* ---------- state and scenes ---------- */
+const START={me:269,marcus:419,dev:195,tyler:305,nate:147,chris:227,sam:157,alex:305};  // before hand 84
+const AFTERPRE={me:262,marcus:412,dev:188,tyler:305,nate:140,chris:220,sam:150,alex:305}; // the brief's stacks
+const SCENES={
+  predeal:()=>({stack:{...START},bet:{},folded:{},pot:0,board:0,dealt:false,btn:'alex'}),
+  preflop:()=>({stack:{...START,chris:226,sam:155},bet:{chris:1,sam:2},folded:{},pot:0,board:0,dealt:true}),
+  preYou:()=>({stack:{...AFTERPRE,me:269},bet:{marcus:7,dev:7,nate:7,chris:7,sam:7},folded:{alex:1,tyler:1},pot:0,board:0,dealt:true}),
+  flop:()=>({stack:{...AFTERPRE},bet:{},folded:{alex:1,tyler:1},pot:42,board:3,dealt:true}),
+  flopBet:()=>({stack:{...AFTERPRE,marcus:367,dev:143},bet:{marcus:45,dev:45},folded:{alex:1,tyler:1,nate:1,chris:1,sam:1},pot:42,board:3,dealt:true}),
+  flopEnd:()=>({stack:{...AFTERPRE,marcus:292,dev:143,me:142},bet:{marcus:120,dev:45,me:120},folded:{alex:1,tyler:1,nate:1,chris:1,sam:1,dev:1},pot:42,board:3,dealt:true}),
+  turn:()=>({stack:{...AFTERPRE,marcus:292,dev:143,me:142},bet:{},folded:{alex:1,tyler:1,nate:1,chris:1,sam:1,dev:1},pot:327,board:4,dealt:true}),
+  turnBet:()=>({stack:{...AFTERPRE,marcus:292,dev:143,me:42},bet:{me:100},folded:{alex:1,tyler:1,nate:1,chris:1,sam:1,dev:1},pot:327,board:4,dealt:true}),
+  turnAllin:()=>({stack:{...AFTERPRE,marcus:0,dev:143,me:42},bet:{me:100,marcus:292},folded:{alex:1,tyler:1,nate:1,chris:1,sam:1,dev:1},pot:327,board:4,dealt:true}),
+  river:()=>({stack:{...AFTERPRE,marcus:150,dev:143,me:0},bet:{},folded:{alex:1,tyler:1,nate:1,chris:1,sam:1,dev:1},pot:611,board:5,dealt:true}),
+};
+let S;
+function cardHTML([r,s],cls=''){return `<span class="pc ${cls}" data-s="${s}">${r}<i>${SUIT[s]}</i><span class="big">${SUIT[s]}</span></span>`}
+function scene(name,extra={}){
+  S={...SCENES[name](),...extra}; S.btn=S.btn||'marcus';
+  stopClock(); clearTimeout(autoT); clearTimeout(ringT); youResolve=null;
+  fx.innerHTML=''; root.dataset.mode='wait'; root.classList.remove('chat');
+  room.className='room'; lamp.className='lamp'; lamp.style.transform='';
+  room.classList.toggle('nodeal',!S.dealt);
+  for(const k of Object.keys(P)){
+    odo($('#stk-'+k),S.stack[k],true);
+    const b=$('#b-'+k); b.classList.toggle('in',!!S.bet[k]); b.textContent=S.bet[k]?'$'+S.bet[k]:'';
+    if(k!=='me'){const s=$('#s-'+k);s.classList.toggle('folded',!!S.folded[k]);s.classList.remove('on','allin');s.querySelectorAll('.backs i').forEach(i=>i.classList.remove('out'));const sh=s.querySelector('.shown');if(sh)sh.remove();s.querySelector('.backs').style.opacity=''}
+  }
+  $('#me').classList.remove('allin');
+  $$('#hole .pc').forEach(c=>{c.classList.remove('back');c.style.visibility=''});
+  [...$$('#hole'),...$$('.bet'),...$$('#hole .pc')].forEach(x=>x.getAnimations().forEach(a=>a.cancel()));
+  $$('.pc.dull').forEach(c=>c.classList.remove('dull'));
+  $('#board').innerHTML=BOARD.map((c,i)=>i<S.board?cardHTML(c):'<span class="pc slot"></span>').join('');
+  $('#pot').classList.toggle('empty',!S.pot); odo($('#potv'),S.pot,true);
+  $('#dbtn').dataset.at=S.btn;
+  setWho(null);
+}
+
+/* ---------- motion helpers ---------- */
+function flyEl(node,from,to,dur,{delay=0,arc=0,fadeOut=false,scale=1}={}){
+  fx.append(node);
+  const x0=from.x-node.offsetWidth/2,y0=from.y-node.offsetHeight/2,x1=to.x-node.offsetWidth/2,y1=to.y-node.offsetHeight/2;
+  if(RM.matches){ // reduced motion: appear at the destination, no travel
+    const a=node.animate([{transform:`translate(${x1}px,${y1}px)`,opacity:0},{transform:`translate(${x1}px,${y1}px)`,opacity:1,offset:.4},{transform:`translate(${x1}px,${y1}px)`,opacity:fadeOut?0:1}],{duration:ms(dur),delay:ms(delay),fill:'both'});
+    return a.finished.then(()=>node.remove(),()=>node.remove());
+  }
+  const mx=(x0+x1)/2,my=(y0+y1)/2-arc;
+  const a=node.animate([
+    {transform:`translate(${x0}px,${y0}px) scale(${scale})`,opacity:0},
+    {transform:`translate(${x0}px,${y0}px) scale(${scale})`,opacity:1,offset:.06},
+    {transform:`translate(${mx}px,${my}px) scale(1)`,offset:.5},
+    {transform:`translate(${x1}px,${y1}px) scale(1)`,opacity:fadeOut?0:1}
+  ],{duration:ms(dur),delay:ms(delay),easing:'cubic-bezier(.2,.7,.2,1)',fill:'both'});
+  return a.finished.then(()=>node.remove(),()=>node.remove());
+}
+function el(cls,html=''){const d=document.createElement('div');d.className=cls;d.innerHTML=html;return d}
+async function flip(card,dur=TUNE.flip){
+  if(RM.matches){card.classList.remove('back');await card.animate([{opacity:.2},{opacity:1}],{duration:ms(dur)}).finished;return}
+  const half=ms(dur)/2;
+  await card.animate([{transform:'perspective(500px) rotateY(0deg)'},{transform:'perspective(500px) rotateY(90deg)'}],{duration:half,easing:'cubic-bezier(.5,0,1,1)'}).finished;
+  card.classList.remove('back');
+  await card.animate([{transform:'perspective(500px) rotateY(-90deg)'},{transform:'perspective(500px) rotateY(0deg)'}],{duration:half,easing:'cubic-bezier(0,0,.3,1)'}).finished;
+}
+function callout(who,text,kind=''){
+  const c=el('co '+kind+(who==='me'?' at-me':''));c.textContent=text;
+  const p=who==='me'?box($('#hole')):box(avOf(who));
+  c.style.left=p.x+'px'; c.style.top=(who==='me'?p.top-6:p.y)+'px';
+  c.style.setProperty('--co-dur',ms(TUNE.callout)+'ms');
+  fx.append(c); setTimeout(()=>c.remove(),ms(TUNE.callout)+50);
+}
+
+/* ---------- the lamp and whose turn ---------- */
+function lampTo(who){
+  const p=who==='me'?box($('#hole'),room):box(avOf(who),room);
+  p.y=Math.max(p.y,TUNE.lampMinY); // a top seat: the pool sits a little lower so it fades before the strip
+  lamp.classList.toggle('me',who==='me');
+  if(!lamp.classList.contains('lit')){lamp.style.transition='none';lamp.style.transform=`translate(${p.x}px,${p.y}px)`;lamp.offsetWidth;lamp.style.transition=''}
+  lamp.style.transform=`translate(${p.x}px,${p.y}px)`; lamp.classList.add('lit');
+  room.classList.add('spot');
+}
+function clearOn(){$$('.seat.on').forEach(s=>s.classList.remove('on'));room.classList.remove('me-on','warn','hurry');clearTimeout(ringT)}
+function setWho(who){
+  const w=$('#who');
+  if(!who||who==='me'){w.innerHTML='<span>Hand 84 · act ahead</span>';return}
+  w.innerHTML=`<span class="av" data-av="${P[who].av}"><svg viewBox="0 0 64 64"><use href="#av-${P[who].av}"/></svg></span><span><b>${P[who].name}</b> to act · act ahead</span>`;
+}
+let ringT;
+function turnTo(who){
+  clearOn(); lampTo(who); setWho(who); play('theirTurn');
+  const s=$('#s-'+who); s.classList.add('on');
+  let left=TUNE.turnSecs; const tick=()=>{$('#clk-'+who).textContent=left+'s';s.querySelector('.ring').style.setProperty('--p',left/TUNE.turnSecs);if(left-->0)ringT=setTimeout(tick,ms(1000))};tick();
+}
+function settle(){clearOn();lamp.classList.remove('lit');room.classList.remove('spot')}
+
+/* ---------- actions at a seat ---------- */
+async function chipsOut(who,to,n=2){
+  const add=to-(S.bet[who]||0); S.bet[who]=to; S.stack[who]-=add; odo($('#stk-'+who),S.stack[who]);
+  const from=box(avOf(who)), b=$('#b-'+who), dest=box(b);
+  if(!b.classList.contains('in')){b.textContent='$'+to;b.classList.add('in');b.style.opacity=0;}
+  const ps=[];for(let i=0;i<n;i++)ps.push(flyEl(el('fly chipf'),from,{x:dest.x-(b.offsetWidth/2)+5,y:dest.y-i*2},TUNE.chipFly,{delay:i*40}));
+  await Promise.all(ps); b.textContent='$'+to; b.style.opacity='';
+}
+async function act(who,kind,to){
+  const name=P[who].name;
+  if(kind==='fold'){
+    callout(who,'Fold','fold'); play('fold');
+    if(who==='me'){ $('#hole').animate([{opacity:1},{opacity:.35}],{duration:ms(260),fill:'forwards'}) }
+    else{
+      const bk=$('#s-'+who+' .backs'), c=box($('#board')), a=box(bk);
+      if(!RM.matches) bk.animate([{transform:'none',opacity:1},{transform:`translate(${(c.x-a.x)*.35}px,${(c.y-a.y)*.35}px) scale(.8)`,opacity:0}],{duration:ms(320),easing:'cubic-bezier(.4,0,.6,1)'});
+      await wait(240); S.folded[who]=1; $('#s-'+who).classList.add('folded');
+    }
+    return;
+  }
+  if(kind==='check'){callout(who,'Check');play('check');return}
+  if(kind==='call'){const add=to-(S.bet[who]||0);callout(who,'Call $'+add);play('call');await chipsOut(who,to,2);return}
+  if(kind==='bet'){callout(who,'Bet $'+to,'bet');play('raise');await chipsOut(who,to,4);return}
+  if(kind==='raise'){callout(who,'Raise to $'+to,'bet');play('raise');await chipsOut(who,to,4);return}
+  if(kind==='allin'){
+    const total=(S.bet[who]||0)+S.stack[who], add=S.stack[who];
+    callout(who,'All in $'+(who==='me'?add:total),'allin'); play('allIn'); play('raise');
+    (who==='me'?$('#me'):$('#s-'+who)).classList.add('allin');
+    await chipsOut(who,total,5); return;
+  }
+}
+async function other(who,kind,to){ turnTo(who); await wait(TUNE.think); $('#s-'+who).classList.remove('on'); await act(who,kind,to); await wait(TUNE.gap); }
+
+/* bets slide into the pot; the pot rolls */
+async function gather(newPot,{returnTo}={}){
+  settle();
+  const ps=[], pot=box($('#potv'));
+  for(const k of Object.keys(P)){
+    const b=$('#b-'+k); if(!b.classList.contains('in')) continue;
+    if(RM.matches){ps.push(b.animate([{opacity:1},{opacity:0}],{duration:ms(TUNE.gather),fill:'forwards'}).finished);continue}
+    const a=box(b);
+    ps.push(b.animate([{transform:'translate(-50%,-50%)',opacity:1},{transform:`translate(calc(-50% + ${pot.x-a.x}px),calc(-50% + ${pot.y-a.y}px))`,opacity:0}],{duration:ms(TUNE.gather),easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'}).finished);
+  }
+  if(!ps.length) return;
+  play('gather');
+  await Promise.all(ps);
+  for(const k of Object.keys(P)){const b=$('#b-'+k);b.getAnimations().forEach(x=>x.cancel());b.classList.remove('in');b.textContent='';S.bet[k]=0}
+  $('#pot').classList.remove('empty'); S.pot=newPot; odo($('#potv'),newPot);
+  if(returnTo){const [who,amt]=returnTo;await flyEl(el('fly chipf'),box($('#potv')),box(avOf(who)),TUNE.chipFly);S.stack[who]+=amt;odo($('#stk-'+who),S.stack[who])}
+  await wait(TUNE.roll+200);
+}
+
+/* the board: each card flips face up in its slot */
+async function reveal(from,to){
+  settle();
+  const slots=$$('#board .pc');
+  for(let i=from;i<to;i++){
+    slots[i].outerHTML=cardHTML(BOARD[i],'back');
+    const card=$$('#board .pc')[i]; play('board');
+    flip(card); await wait(i<to-1?TUNE.flopStagger:TUNE.flip+120);
+  }
+  S.board=to;
+}
+
+/* the deal: the button moves, blinds go in, two passes of cards, your two turn over */
+async function deal(){
+  const d=$('#dbtn'),a=box(d,room); d.dataset.at='marcus'; const b=box(d,room);
+  if(!RM.matches) d.animate([{transform:`translate(calc(-50% + ${a.x-b.x}px),calc(-50% + ${a.y-b.y}px))`},{transform:'translate(-50%,-50%)'}],{duration:ms(520),easing:'cubic-bezier(.45,0,.2,1)'});
+  play('flip'); await wait(620);
+  play('call'); chipsOut('chris',1,1); await wait(140); play('call'); await chipsOut('sam',2,1); await wait(200);
+  // cards hidden until they land
+  $$('.seat .backs i').forEach(i=>i.classList.add('out')); room.classList.remove('nodeal');
+  const hole=$$('#hole .pc'); hole.forEach(c=>{c.classList.add('back');c.style.visibility='hidden'});
+  const origin=box($('#board')), ps=[];
+  for(let pass=0;pass<2;pass++) for(const w of ORDER){
+    const target=w==='me'?hole[pass]:$$('#s-'+w+' .backs i')[pass], t=box(target);
+    play('deal');
+    ps.push(flyEl(el('fly fcard'),origin,t,TUNE.dealFly,{arc:10,scale:.8}).then(()=>{if(w==='me')target.style.visibility='';else target.classList.remove('out')}));
+    await wait(TUNE.dealEach);
+  }
+  await Promise.all(ps); await wait(260);
+  S.dealt=true; play('flip'); flip(hole[0]); await wait(70); await flip(hole[1]);
+  await wait(300);
+}
+
+/* ---------- your turn: the sting, the lamp swings, the cards lift, the control slides up ---------- */
+let youResolve=null, autoT, clockT, left=0, B={};
+function yourTurn(cfg){
+  return new Promise(res=>{
+    clearOn(); youResolve=res; B=cfg;
+    lampTo('me'); room.classList.add('me-on'); setWho('me');
+    if(!cfg.quiet){play('yourTurn'); try{navigator.vibrate&&navigator.vibrate(VIBRATE)}catch(e){}}
+    setupBar(cfg); root.dataset.mode='you';
+    startClock(cfg.startAt||TUNE.turnSecs);
+    if($('#auto').checked&&cfg.script) autoT=setTimeout(()=>youAct(cfg.script[0],cfg.script[1]),ms(TUNE.autoAct));
+  });
+}
+function startClock(from){
+  stopClock(); left=from; paintClock(true);
+  const step=()=>{
+    left--; paintClock();
+    if(left===TUNE.warnAt) play('warn10');
+    if(left<=TUNE.hurryAt&&left>0){ play('tick5',TUNE.hurryAt-left); pulse(); }
+    if(left<=0){ // time's up: check if you can, otherwise fold
+      if(B.script&&$('#auto').checked) return youAct(B.script[0],B.script[1]);
+      return youAct(B.maxBet>B.myBet?'fold':'check');
+    }
+    clockT=setTimeout(step,ms(1000));
+  };
+  clockT=setTimeout(step,ms(1000));
+}
+function stopClock(){clearTimeout(clockT)}
+// the last five seconds: the lamp and your plate flash once per tick, in time with the tick sound
+function pulse(){
+  lamp.animate(RM.matches?[{opacity:1},{opacity:.7}]:[{opacity:1,scale:'.95'},{opacity:.7,scale:'.82'}],{duration:ms(700),easing:'ease-out'});
+  $('#plate').animate([{boxShadow:'0 0 0 4px rgba(242,147,127,.55)'},{boxShadow:'0 0 0 0 rgba(242,147,127,0)'}],{duration:ms(700),easing:'ease-out'});
+}
+function paintClock(jump){
+  $('#tsec').textContent=left; const bar=$('#tbar');
+  if(jump){bar.style.transition='none';bar.style.transform=`scaleX(${left/TUNE.turnSecs})`;bar.offsetWidth;bar.style.transition=''}
+  else bar.style.transform=`scaleX(${Math.max(0,left)/TUNE.turnSecs})`;
+  room.classList.toggle('warn',left<=TUNE.warnAt); room.classList.toggle('hurry',left<=TUNE.hurryAt);
+  $('#tlabel').textContent=left<=TUNE.warnAt?(left<=TUNE.hurryAt?'Act now':'Running out'):'Your turn';
+}
+async function youAct(kind,to){
+  if(!youResolve) return;
+  const res=youResolve; youResolve=null; clearTimeout(autoT); stopClock();
+  room.classList.remove('me-on','warn','hurry'); root.dataset.mode='wait'; $('#amtin').blur();
+  try{ await act('me',kind,to); }catch(e){}
+  res({kind,to});
+}
+
+/* ---------- the bet control: the amount is always an input ---------- */
+let amt=0;
+const range=$('#range'), amtin=$('#amtin');
+function setupBar(c){
+  // c: {maxBet, myBet, stack, minTo, pot, pre:[[label,amount]...], start}
+  c.allTo=c.myBet+c.stack; c.only=c.stack<=c.maxBet-c.myBet;
+  $('#betbar').classList.toggle('only',c.only); amtin.readOnly=c.only;
+  $('#behind').textContent=c.only?'You have $'+c.stack+' behind; all in is your only option':'';
+  $('#act').classList.toggle('only',c.only);
+  range.min=c.maxBet; range.max=c.allTo;
+  $('#presets').innerHTML=c.pre.map(([l,v])=>`<button data-v="${v}" ${c.only?'disabled':''}>${l}<b>$${v}</b></button>`).join('');
+  $$('#presets button').forEach(b=>b.onclick=()=>setAmt(+b.dataset.v));
+  setAmt(c.start!==undefined?c.start:c.maxBet);
+}
+function labelFor(v){
+  const c=B; if(c.only) return ['All in','$'+c.stack];
+  if(v>=c.allTo) return ['All in','$'+c.stack];
+  if(v<=c.maxBet) return c.maxBet===c.myBet?['Check','']:['Call','$'+(c.maxBet-c.myBet)];
+  return c.maxBet===0?['Bet','$'+v]:['Raise to','$'+v];
+}
+function kindFor(v){const c=B;if(c.only||v>=c.allTo)return'allin';if(v<=c.maxBet)return c.maxBet===c.myBet?'check':'call';return c.maxBet===0?'bet':'raise'}
+function paint(v){const [vb,a]=labelFor(v);$('#verb').textContent=vb;$('#gamt').textContent=a;$('#go').setAttribute('aria-label',vb+' '+a)}
+function setAmt(v,fromTyping){
+  const c=B; v=Math.round(v||0);
+  if(c.only) v=c.allTo;
+  else if(v<=c.maxBet) v=c.maxBet;
+  else if(v<c.minTo) v=v<(c.maxBet+c.minTo)/2?c.maxBet:c.minTo;
+  else v=Math.min(c.allTo,v);
+  amt=v; paint(v);
+  range.value=v; range.style.setProperty('--pct',((v-c.maxBet)/Math.max(1,c.allTo-c.maxBet)*100)+'%');
+  if(!fromTyping){amtin.value=v>c.myBet||c.maxBet>0?(c.only?c.stack:v):'';$('#amtbox').classList.remove('low')}
+  $$('#presets button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===v));
+}
+range.oninput=()=>setAmt(+range.value);
+const STEP=10;
+$('#minus').onclick=()=>setAmt(amt<=B.minTo?B.maxBet:amt-STEP);
+$('#plus').onclick=()=>setAmt(amt<=B.maxBet?B.minTo:amt+STEP);
+amtin.addEventListener('focus',()=>{ if(amtin.readOnly) return; const all=()=>{try{amtin.select();amtin.setSelectionRange(0,amtin.value.length)}catch(e){}}; all(); setTimeout(all,0); requestAnimationFrame(all); });
+// iOS can still drop the selection on a tap: a first keystroke after focus replaces the figure rather than appending
+let fresh=false; amtin.addEventListener('focus',()=>fresh=true); amtin.addEventListener('beforeinput',e=>{ if(fresh&&e.inputType==='insertText'){ amtin.value=''; } fresh=false; });
+amtin.addEventListener('input',()=>{
+  amtin.value=amtin.value.replace(/\D/g,'').replace(/^0+(?=\d)/,'').slice(0,4);
+  const v=+amtin.value||0, low=v>B.maxBet&&v<B.minTo;
+  $('#amtbox').classList.toggle('low',low);
+  if(!low) setAmt(v,true); else paint(B.minTo);
+});
+amtin.addEventListener('blur',()=>{if(youResolve)setAmt(+amtin.value||0)});
+amtin.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();setAmt(+amtin.value||0);$('#go').click()}});
+$('#go').onclick=()=>{const k=kindFor(amt);youAct(k,k==='allin'?B.allTo:amt)};
+$('#fold').onclick=()=>youAct('fold');
+$$('.ahead').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';$$('.ahead').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',on)});
+
+/* the five turns you get in hand 84 */
+const TURNS={
+  pre:{maxBet:7,myBet:0,stack:269,minTo:12,pre:[['Min',12],['2.5×',18],['3×',21],['Pot',22]]},
+  flopCheck:{maxBet:0,myBet:0,stack:262,minTo:2,pre:[['Min',2],['½ pot',21],['⅔ pot',28],['Pot',42]]},
+  flopRaise:{maxBet:45,myBet:0,stack:262,minTo:90,pre:[['Min',90],['½ pot',134],['⅔ pot',163],['Pot',222]]},
+  turnBet:{maxBet:0,myBet:0,stack:142,minTo:2,pre:[['Min',2],['½ pot',164],['⅔ pot',218],['Pot',327]]},
+  turnCall:{maxBet:292,myBet:100,stack:42,minTo:292,pre:[['Min',142],['½ pot',142],['⅔ pot',142],['Pot',142]]},
+};
+
+/* ---------- showdown and a pot won ---------- */
+function lowerThird(tag,amount,hand,other){
+  const l=el('l3'+(other?' other':''),`<span class="tag">${tag}</span><span class="amtl fig odo" id="l3amt"></span><span class="hand">${hand}</span>`);
+  const b=box($('#board')); l.style.top=(b.bottom+14)+'px'; fx.append(l);
+  odo($('#l3amt'),0,true); requestAnimationFrame(()=>odo($('#l3amt'),amount));
+  setTimeout(()=>{l.classList.add('out');setTimeout(()=>l.remove(),ms(300))},ms(TUNE.winHold));
+}
+async function potTo(who,amount,mine){
+  const from=box($('#potv')), to=box(avOf(who)), ps=[];
+  play('gather');
+  for(let i=0;i<8;i++) ps.push(flyEl(el('fly chipf'),{x:from.x+(i%3-1)*6,y:from.y},{x:to.x+(i%3-1)*3,y:to.y-i},TUNE.winChips,{delay:i*35,arc:18,fadeOut:i<7}));
+  await wait(TUNE.winChips*.7);
+  S.pot=0; odo($('#potv'),0); S.stack[who]+=amount; odo($('#stk-'+who),S.stack[who]);
+  play(mine?'wonYou':'wonOther');
+  if(mine){room.classList.add('won');try{navigator.vibrate&&navigator.vibrate([20,40,60])}catch(e){}}
+  await Promise.all(ps); await wait(400); $('#pot').classList.add('empty');
+}
+async function showdown(){
+  settle();
+  const s=$('#s-marcus'); s.querySelector('.backs').style.opacity=0;
+  s.querySelector('.aw').insertAdjacentHTML('beforeend',`<span class="shown">${cardHTML(['K','c'],'back')}${cardHTML(['Q','c'],'back')}</span>`);
+  const sh=$$('#s-marcus .shown .pc'); play('flip'); flip(sh[0]); await wait(90); await flip(sh[1]);
+  await wait(500);
+  // the winning five: A♥ K♥ K♠ 9♥ 7♣; everything else dims
+  $$('#board .pc').forEach((c,i)=>{if(i===2||i===3)c.classList.add('dull')}); sh.forEach(c=>c.classList.add('dull'));
+  lowerThird('You win',611,'Pair of kings, ace kicker');
+  await wait(450);
+  await potTo('me',611,true);
+}
+
+/* ---------- chat, bubbles, reactions ---------- */
+let unread=0;
+function bubble(who,text,kind=''){
+  const b=el('bub '+kind+(who==='me'?' mine':'')); b.textContent=text; b.style.setProperty('--life',ms(TUNE.bubble)+'ms'); b.style.visibility='hidden'; fx.append(b);
+  const a=who==='me'?box($('#hole')):box(avOf(who)), w=b.offsetWidth, h=b.offsetHeight;
+  let y=a.top-h-10, below=false;
+  if(who!=='me'&&y<100){y=box($('#s-'+who)).bottom+8;below=true}
+  const x=Math.max(8,Math.min(390-8-w,a.x-w/2));
+  b.classList.toggle('below',below); b.style.left=x+'px'; b.style.top=y+'px';
+  b.style.setProperty('--tail',Math.max(14,Math.min(w-14,a.x-x))+'px'); b.style.visibility='';
+  setTimeout(()=>b.remove(),ms(TUNE.bubble)+60);
+  if(kind!=='ev'){
+    play(who==='me'?'mine':'bubble');
+    addMsg(who,text);
+    if(who!=='me'&&!root.classList.contains('chat')){unread++;const u=$('#unread');u.hidden=false;u.textContent=unread;u.classList.remove('bump');u.offsetWidth;u.classList.add('bump');$('#chatbtn').setAttribute('aria-label','Chat, '+unread+' unread')}
+  }
+}
+function addMsg(who,text,ev){
+  const li=document.createElement('li');
+  if(ev){li.className='ev';li.textContent=text}
+  else{li.className=who==='me'?'mine':'';li.innerHTML=`<span class="av"><svg viewBox="0 0 64 64"><use href="#av-${P[who].av}"/></svg></span><div><b>${P[who].name}</b></div>`;li.querySelector('div').append(text)}
+  $('#msgs').append(li);
+}
+async function rat(from,to){
+  const e=el('thrown');e.textContent='🐀';fx.append(e);
+  const a=box(avOf(from)),b=box(avOf(to)),s=17;
+  const x0=a.x-s,y0=a.y-s,x1=b.x-s+8,y1=b.top-s,mx=(x0+x1)/2+40,my=Math.min(y0,y1)-30;
+  play('ratThrow');
+  const kf=RM.matches?[{transform:`translate(${x1}px,${y1}px)`,opacity:0},{transform:`translate(${x1}px,${y1}px)`,opacity:1}]:[
+    {transform:`translate(${x0}px,${y0}px) rotate(0) scale(.7)`,opacity:0},
+    {transform:`translate(${x0}px,${y0-16}px) rotate(-30deg) scale(1)`,opacity:1,offset:.08},
+    {transform:`translate(${mx}px,${my}px) rotate(260deg) scale(1.2)`,offset:.5},
+    {transform:`translate(${x1}px,${y1}px) rotate(540deg) scale(1)`}];
+  await e.animate(kf,{duration:ms(620),easing:'cubic-bezier(.3,.1,.3,1)',fill:'forwards'}).finished;
+  play('ratLand');
+  bubble(to,'🐀 from '+P[from].name,'ev'); addMsg(null,'🐀 '+P[from].name+' threw a rat at '+P[to].name,1);
+  e.animate([{transform:`translate(${x1}px,${y1}px) rotate(540deg) scale(1.15)`},{transform:`translate(${x1}px,${y1}px) rotate(540deg) scale(1)`,offset:.15},{transform:`translate(${x1}px,${y1}px) rotate(540deg)`,opacity:1,offset:.8},{transform:`translate(${x1}px,${y1+6}px) rotate(540deg) scale(.9)`,opacity:0}],{duration:ms(2200),fill:'forwards'}).finished.then(()=>e.remove());
+}
+$('#chatbtn').onclick=()=>{root.classList.add('chat');unread=0;$('#unread').hidden=true;$('#chatbtn').setAttribute('aria-label','Chat')};
+$('#chatx').onclick=$('#scrim').onclick=()=>root.classList.remove('chat');
+$('#sayform').onsubmit=e=>{e.preventDefault();const t=$('#sayin').value.trim();if(!t)return;$('#sayin').value='';root.classList.remove('chat');setTimeout(()=>bubble('me',t),ms(180))};
+
+/* ======================================================================
+   Play the hand: hand 84 at real speed
+   ====================================================================== */
+const say=t=>$('#status').textContent=t||'';
+async function you(turn,script){
+  const cfg={...TURNS[turn],script,start:script[1]};
+  B=cfg; cfg.allTo=cfg.myBet+cfg.stack; cfg.only=cfg.stack<=cfg.maxBet-cfg.myBet;
+  say(`Your turn: tap “${labelFor(script[1]??cfg.maxBet).join(' ').trim()}”${$('#auto').checked?' (or wait, it acts for you)':''}`);
+  const r=await yourTurn(cfg); say('');
+  if(r.kind!==script[0]){say('You went off the script, so the hand stops here. Play it again to see the rest.');throw new Cancel()}
+  await wait(TUNE.gap);
+}
+async function playHand(){
+  RUN++; scene('predeal'); say('Dealing hand 84');
+  await wait(500);
+  await deal(); say('');
+  await other('alex','fold');
+  await other('marcus','raise',7);
+  await other('dev','call',7);
+  await other('tyler','fold'); bubble('tyler','who invited Dev');
+  await other('nate','call',7);
+  await other('chris','call',7);
+  await other('sam','call',7);
+  await you('pre',['call',7]);
+  await gather(42);
+  await reveal(0,3); await wait(300);
+  await other('chris','check');
+  await other('sam','check');
+  await you('flopCheck',['check',0]);
+  await other('marcus','bet',45);
+  await other('dev','call',45); bubble('dev','you’ll miss me when I’m gone');
+  await other('nate','fold');
+  await other('chris','fold');
+  await other('sam','fold'); rat('marcus','dev');
+  await you('flopRaise',['raise',120]);
+  await other('marcus','call',120);
+  await other('dev','fold');
+  await gather(327);
+  await reveal(3,4); await wait(300);
+  await you('turnBet',['bet',100]);
+  turnTo('marcus'); await wait(TUNE.think); $('#s-marcus').classList.remove('on');
+  await act('marcus','allin'); room.classList.add('still'); await wait(TUNE.stillness);
+  room.classList.remove('still');
+  await you('turnCall',['allin',142]);
+  room.classList.add('still'); await wait(TUNE.stillness*.6);
+  await gather(611,{returnTo:['marcus',150]});
+  await wait(TUNE.beforeRiver); await reveal(4,5);
+  room.classList.remove('still');
+  await wait(500);
+  await showdown();
+  await wait(700); bubble('marcus','unreal');
+  await wait(1400); bubble('me','nice hand');
+  say('Hand 84 is over. You won $611.');
+}
+
+/* ======================================================================
+   Moments: each sets the table to the right point, then plays one thing
+   ====================================================================== */
+const MOMENTS=[
+  ['Your turn',[
+    ['Your turn',async()=>{scene('flopBet');await yourTurn({...TURNS.flopRaise})}],
+    ['10s left',async()=>{scene('flopBet');await yourTurn({...TURNS.flopRaise,quiet:1,startAt:TUNE.warnAt+2})}],
+    ['5s left',async()=>{scene('flopBet');await yourTurn({...TURNS.flopRaise,quiet:1,startAt:TUNE.hurryAt+2})}],
+    ['Type an amount',async()=>{scene('flopBet');yourTurn({...TURNS.flopRaise,quiet:1});await wait(500);say('The amount is a field: tap it, type, the button follows');amtin.focus()}],
+  ]],
+  ['The turn moving on',[
+    ['Someone else’s turn',async()=>{scene('flop');turnTo('chris');await wait(1400);turnTo('sam')}],
+    ['Check',async()=>{scene('flop');await other('chris','check')}],
+    ['Call',async()=>{scene('flopBet',{bet:{marcus:45},stack:{...AFTERPRE,marcus:367}});await other('dev','call',45)}],
+    ['Bet / raise',async()=>{scene('preflop');await other('marcus','raise',7)}],
+    ['Fold',async()=>{scene('flopBet');S.folded.nate=0;$('#s-nate').classList.remove('folded');await other('nate','fold')}],
+    ['All in',async()=>{scene('turnBet');turnTo('marcus');await wait(TUNE.think);$('#s-marcus').classList.remove('on');await act('marcus','allin');room.classList.add('still');await wait(TUNE.stillness);room.classList.remove('still')}],
+  ]],
+  ['The deal and the board',[
+    ['Deal',async()=>{scene('predeal');await wait(250);await deal()}],
+    ['Flop',async()=>{scene('flop',{board:0,pot:42});await wait(250);await reveal(0,3)}],
+    ['Turn',async()=>{scene('turn',{board:3});await wait(250);await reveal(3,4)}],
+    ['River',async()=>{scene('river',{board:4});room.classList.add('still');await wait(TUNE.beforeRiver);await reveal(4,5);room.classList.remove('still')}],
+    ['Chips to pot',async()=>{scene('flopEnd');await wait(400);await gather(327)}],
+  ]],
+  ['A pot won',[
+    ['You win',async()=>{scene('river');await wait(300);await showdown()}],
+    ['Someone else wins',async()=>{scene('flopBet',{bet:{marcus:45},stack:{...AFTERPRE,marcus:367,me:262},folded:{alex:1,tyler:1,nate:1,chris:1,sam:1,dev:1,me:0}});
+      room.classList.add('me-out'); await gather(87); room.classList.add('me-out'); await wait(200); lowerThird('Marcus wins',87,'Everyone folded',true); await wait(450); await potTo('marcus',87,false)}],
+  ]],
+  ['Chat and reactions',[
+    ['Chat bubble',async()=>{scene('flop');bubble('tyler','who invited Dev')}],
+    ['Your bubble',async()=>{scene('river');bubble('me','nice hand')}],
+    ['Rat',async()=>{scene('flopBet');await rat('marcus','dev')}],
+  ]],
+];
+const mEl=$('#moments');
+MOMENTS.forEach(([g,list])=>{
+  mEl.insertAdjacentHTML('beforeend',`<p class="grp">${g}</p>`);
+  list.forEach(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{$$('#moments button').forEach(x=>x.setAttribute('aria-pressed',x===b));const r=++RUN;Promise.resolve().then(fn).catch(e=>{if(!(e instanceof Cancel))console.error(e)})};mEl.append(b)});
+});
+$('#play').onclick=()=>{$$('#moments button').forEach(x=>x.setAttribute('aria-pressed',false));playHand().catch(e=>{if(!(e instanceof Cancel))console.error(e)})};
+
+/* ---------- sound board ---------- */
+const BOARDLIST=[
+  ['yourTurn','Your turn','Two-tone sting, a fifth up'],['warn10','10 seconds left','The sting, falling, softer'],
+  ['tick5','Last 5 seconds','One tick a second, rising'],['theirTurn','Someone else’s turn','A low tick, barely there'],
+  ['check','Check','Two knocks on the felt'],['call','Call','Two chips'],['raise','Bet / raise','A short stack of chips'],
+  ['fold','Fold','Cards sliding away'],['allIn','All in','A low swell, then silence'],['deal','Deal a card','A soft flick'],
+  ['flip','Your cards turn over','A snap'],['board','Board card','A crisp flip'],['gather','Chips to the pot','Chips cascading'],
+  ['wonYou','You win','A warm major triad'],['wonOther','Someone else wins','Two warm notes, quieter'],
+  ['bubble','Chat bubble','A soft pop'],['mine','Your message','A pop, up then out'],
+  ['ratThrow','Rat thrown','A whoosh'],['ratLand','Rat lands','A squeak'],
+];
+$('#sb').innerHTML=BOARDLIST.map(([k,l,d])=>`<button data-snd="${k}"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg><span>${l}<small>${d}</small></span></button>`).join('');
+$$('[data-snd]').forEach(b=>b.onclick=()=>{play.force=1;play(b.dataset.snd);play.force=0});
+$('#snd').onchange=e=>{soundOn=e.target.checked};
+$('#vol').oninput=e=>{SND.master=+e.target.value;if(OUT)OUT.gain.value=SND.master};
+$('#speed').oninput=e=>{TUNE.speed=+e.target.value;root.style.setProperty('--k',1/TUNE.speed);$('#speedv').textContent='×'+TUNE.speed};
+
+/* opening picture: the flop, Marcus has bet, Dev has called, Nate to act */
+scene('flopBet',{folded:{alex:1,tyler:1}});
+[['tyler','who invited Dev'],['dev','you’ll miss me when I’m gone']].forEach(([w,t])=>addMsg(w,t));
+requestAnimationFrame(()=>turnTo('nate'));
+</script>
+</body>
+</html>

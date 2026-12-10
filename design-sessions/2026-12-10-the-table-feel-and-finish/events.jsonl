@@ -1,0 +1,9 @@
+{"at":"2026-12-10T02:40:00Z","by":"agent","kind":"note","text":"Captured today's table (1·start) and wrote the brief for design 1, the table's moments"}
+{"at": "2026-12-10T05:00:00Z", "by": "agent", "kind": "picked", "target": "1C"}
+{"at": "2026-12-10T05:00:01Z", "by": "agent", "kind": "seen"}
+{"at": "2026-12-10T06:00:00Z", "by": "agent", "kind": "set aside", "target": "1A"}
+{"at": "2026-12-10T06:00:00Z", "by": "agent", "kind": "set aside", "target": "1B"}
+{"at": "2026-12-10T06:00:00Z", "by": "agent", "kind": "set aside", "target": "1D"}
+{"at": "2026-12-10T06:00:01Z", "by": "agent", "kind": "seen"}
+{"at":"2026-12-10T08:00:00Z","by":"agent","kind":"note","target":"2A","text":"Drew the lineup wireframe (2A)"}
+{"at":"2026-12-10T08:30:00Z","by":"agent","kind":"note","target":"2B","text":"Drew the start-a-game wireframe (2B)"}

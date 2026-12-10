@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en" data-state="s1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Game · Start a game (wireframe)</title>
+<style>
+:root{
+  --bg:#e9e9ea; --frame:#fff; --box:#f3f3f4; --box-2:#e4e4e6; --line:#cfcfd3; --ink:#1d1d20; --ink-2:#5b5b63; --ink-3:#8b8b93;
+  --hi:#fff6d6; --hi-line:#e3c766; --r:10px;
+  font: 15px/1.35 system-ui, -apple-system, sans-serif; color:var(--ink);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);display:flex;justify-content:center;gap:32px;padding:24px 16px 80px;flex-wrap:wrap}
+.phone{width:390px;height:844px;background:var(--frame);border-radius:28px;border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column}
+.notes{width:360px;font-size:14px;color:var(--ink-2)}
+.notes h1{font-size:18px;color:var(--ink);margin:0 0 8px}
+.notes h2{font-size:14px;color:var(--ink);margin:20px 0 6px}
+.notes p,.notes li{margin:0 0 6px}
+.notes ul{padding-left:18px;margin:0}
+.notes button{font:inherit;font-size:13px;margin:0 6px 6px 0;padding:6px 10px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer}
+.notes button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+header{padding:16px 16px 10px;border-bottom:1px solid var(--line)}
+header .row{display:flex;align-items:center}
+header h2{margin:0;font-size:18px;flex:1}
+header .x{color:var(--ink-3);font-size:13px}
+.steps{display:flex;gap:4px;margin-top:12px}
+.steps span{flex:1;height:4px;border-radius:2px;background:var(--box-2)}
+.steps span.on{background:var(--ink)}
+.stepname{font-size:12px;color:var(--ink-3);margin-top:6px}
+main{flex:1;overflow:auto;padding:4px 16px 16px}
+.step{display:none}
+[data-state=s1] #s1,[data-state=s2] #s2,[data-state=s3] #s3,[data-state=s4] #s4,[data-state=s5] #s5,[data-state=s6] #s6{display:block}
+.label{font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;margin:16px 0 6px}
+.field{border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;background:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.grid.three{grid-template-columns:1fr 1fr 1fr}
+.opt{font:inherit;text-align:left;border:1px solid var(--line);border-radius:var(--r);padding:10px;cursor:pointer;background:#fff;font-size:14px}
+.opt small{display:block;color:var(--ink-3);font-size:12px}
+.opt[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.num{border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;background:#fff}
+.num small{display:block;font-size:12px;color:var(--ink-3)}
+.num b{font-size:16px}
+.help{font-size:12px;color:var(--ink-3);margin-top:6px}
+.derived{border:1px dashed var(--line);border-radius:var(--r);padding:10px 12px;background:var(--box);font-size:14px}
+.derived div{display:flex;justify-content:space-between;padding:3px 0}
+.derived span{color:var(--ink-2)}
+.sw{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;margin-bottom:6px;background:#fff}
+.sw b{flex:1;font-weight:500}
+.sw small{display:block;font-weight:400;color:var(--ink-3);font-size:12px}
+.tog{width:40px;height:24px;border-radius:12px;background:var(--box-2);position:relative;cursor:pointer;flex:none}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.tog[aria-checked=true]{background:var(--ink)}
+.tog[aria-checked=true]::after{left:19px}
+.sub{margin:-2px 0 8px 12px;padding-left:12px;border-left:2px solid var(--box-2)}
+.review div{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--box-2);font-size:14px}
+.review div span{width:96px;flex:none;color:var(--ink-3)}
+.review div a{margin-left:auto;color:var(--ink-3);font-size:13px;cursor:pointer}
+footer{padding:10px 16px 22px;border-top:1px solid var(--line);display:flex;gap:8px}
+.btn{font:inherit;border:1px solid var(--line);background:#fff;border-radius:var(--r);padding:12px;cursor:pointer;flex:1}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink);flex:2}
+</style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <div class="row"><h2>Start a game</h2><span class="x">Close</span></div>
+    <div class="steps" id="bar"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="stepname" id="sn"></div>
+  </header>
+  <main>
+    <!-- 1 the game -->
+    <section class="step" id="s1">
+      <div class="label">Name</div>
+      <div class="field">Sunday Hold'em</div>
+      <div class="label">Main game · what's played when nothing else is lined up</div>
+      <div class="grid" data-pick>
+        <button class="opt" aria-pressed="true">No-limit Hold'em</button>
+        <button class="opt" aria-pressed="false">PLO</button>
+        <button class="opt" aria-pressed="false">2-7 triple draw</button>
+        <button class="opt" aria-pressed="false">Seven-card stud</button>
+        <button class="opt" aria-pressed="false">Celestial</button>
+        <button class="opt" aria-pressed="false" onclick="document.getElementById('dc').hidden=false">Dealer's choice<small>the button picks an orbit</small></button>
+      </div>
+      <div id="dc" hidden>
+        <div class="label">On the menu for dealer's choice</div>
+        <div class="grid three"><button class="opt" aria-pressed="true">NLHE</button><button class="opt" aria-pressed="true">PLO</button><button class="opt" aria-pressed="true">2-7</button><button class="opt" aria-pressed="true">Stud</button><button class="opt" aria-pressed="false">Celestial</button></div>
+      </div>
+      <p class="help">The host can line up other games, bomb pots and orbits once the game's running.</p>
+    </section>
+
+    <!-- 2 stakes -->
+    <section class="step" id="s2">
+      <div class="label">Blinds</div>
+      <div class="pair"><div class="num"><small>Small</small><b>$1</b></div><div class="num"><small>Big</small><b>$2</b></div></div>
+      <div class="label">Buy-in</div>
+      <div class="pair"><div class="num"><small>Least</small><b>$40</b></div><div class="num"><small>Most</small><b>$200</b></div></div>
+      <p class="help">Rebuys need your approval, up to the most.</p>
+      <div class="label">The other games, worked out from the blinds</div>
+      <div class="derived">
+        <div>Hold'em, PLO, Celestial <span>$1/$2 blinds</span></div>
+        <div>2-7 triple draw <span>$1/$2 blinds · $2/$4 limit</span></div>
+        <div>Seven-card stud <span>$0.50 ante · $1 bring-in · $2/$4</span></div>
+      </div>
+      <p class="help">Change them <u>by hand</u> if you want to.</p>
+    </section>
+
+    <!-- 3 the table -->
+    <section class="step" id="s3">
+      <div class="label">Seats and clock</div>
+      <div class="pair"><div class="num"><small>Seats</small><b>9</b></div><div class="num"><small>Turn timer</small><b>30s</b></div></div>
+      <div class="label">Betting</div>
+      <div class="sw"><b>Straddles<small>Before the deal, under the gun first</small></b><span class="tog" role="switch" aria-checked="true"></span></div>
+      <div class="sub"><div class="grid three" data-pick><button class="opt" aria-pressed="false">Single</button><button class="opt" aria-pressed="false">Double</button><button class="opt" aria-pressed="true">Triple</button></div><p class="help">The most straddles in one hand. Hold'em and PLO only.</p></div>
+      <div class="sw"><b>Run it twice<small>Ask everyone in the pot at an all-in</small></b><span class="tog" role="switch" aria-checked="true"></span></div>
+    </section>
+
+    <!-- 4 bomb pots -->
+    <section class="step" id="s4">
+      <div class="label">Bomb pots</div>
+      <div class="grid three" data-pick><button class="opt" aria-pressed="false">Off</button><button class="opt" aria-pressed="false">When I call one</button><button class="opt" aria-pressed="true">Every N hands</button></div>
+      <div class="label">How often</div>
+      <div class="num"><small>Every</small><b>10 hands</b></div>
+      <div class="label">The bomb pot</div>
+      <div class="grid" data-pick><button class="opt" aria-pressed="false">Hold'em</button><button class="opt" aria-pressed="true">PLO</button></div>
+      <div class="grid" style="margin-top:6px" data-pick><button class="opt" aria-pressed="false">One board</button><button class="opt" aria-pressed="true">Two boards</button></div>
+      <div class="num" style="margin-top:6px"><small>Ante</small><b>$5</b></div>
+      <p class="help">You can call one any time, or line one up, from the table.</p>
+    </section>
+
+    <!-- 5 side games -->
+    <section class="step" id="s5">
+      <div class="label">Side games · money on top, moved between stacks as it happens</div>
+      <div class="sw"><b>Bounty<small>Win hands in a row and everyone pays you</small></b><span class="tog" role="switch" aria-checked="true"></span></div>
+      <div class="sub"><div class="pair"><div class="num"><small>In a row</small><b>3</b></div><div class="num"><small>Each pays</small><b>$2</b></div></div></div>
+      <div class="sw"><b>SB bounty<small>The button feeds it; win from the small blind to take it</small></b><span class="tog" role="switch" aria-checked="true"></span></div>
+      <div class="sub"><div class="num"><small>Per button</small><b>$0.50</b></div></div>
+      <div class="sw"><b>7-2<small>Win with seven-deuce, show it, everyone pays</small></b><span class="tog" role="switch" aria-checked="true"></span></div>
+      <div class="sub"><div class="num"><small>Each pays</small><b>$2</b></div></div>
+      <p class="help">Side games count the first run only.</p>
+    </section>
+
+    <!-- 6 review -->
+    <section class="step" id="s6">
+      <div class="label">Sunday Hold'em</div>
+      <div class="review">
+        <div><span>Main game</span>No-limit Hold'em<a onclick="go('s1')">Edit</a></div>
+        <div><span>Stakes</span>$1/$2 · buy-in $40–$200<a onclick="go('s2')">Edit</a></div>
+        <div><span>Table</span>9 seats · 30s · straddles to triple · run it twice<a onclick="go('s3')">Edit</a></div>
+        <div><span>Bomb pots</span>Every 10 · PLO, two boards · $5<a onclick="go('s4')">Edit</a></div>
+        <div><span>Side games</span>Bounty 3 × $2 · SB bounty $0.50 · 7-2 $2<a onclick="go('s5')">Edit</a></div>
+      </div>
+      <p class="help">You'll get the game's link to send round.</p>
+    </section>
+  </main>
+  <footer>
+    <button class="btn" onclick="back()">Back</button>
+    <button class="btn primary" id="next" onclick="next()">Next</button>
+  </footer>
+</div>
+
+<aside class="notes">
+  <h1>Start a game · wireframe</h1>
+  <p>The host's setup, in steps, on a phone. Everything set here can be changed later from the table.</p>
+  <h2>Walk it</h2>
+  <button onclick="go('s1')">1 · The game</button>
+  <button onclick="go('s2')">2 · Stakes</button>
+  <button onclick="go('s3')">3 · The table</button>
+  <button onclick="go('s4')">4 · Bomb pots</button>
+  <button onclick="go('s5')">5 · Side games</button>
+  <button onclick="go('s6')">6 · Review</button>
+  <h2>What it says</h2>
+  <ul>
+    <li><b>Main game</b> first; dealer's choice picks its menu.</li>
+    <li><b>Stakes</b> are the blinds and buy-in; every other game's amounts are worked out from them and shown, editable.</li>
+    <li><b>Straddles</b> up to single, double or triple; <b>run it twice</b> ask or off.</li>
+    <li><b>Bomb pots</b> off, called, or every N, with their game, boards and ante.</li>
+    <li><b>Side games</b> each a switch with its amounts.</li>
+    <li><b>Review</b> in one screen, each line editable, then Start.</li>
+  </ul>
+</aside>
+
+<script>
+const order=['s1','s2','s3','s4','s5','s6'], names=['The game','Stakes','The table','Bomb pots','Side games','Review'];
+const root=document.documentElement;
+function go(s){root.dataset.state=s;const i=order.indexOf(s);document.querySelectorAll('#bar span').forEach((e,k)=>e.classList.toggle('on',k<=i));document.getElementById('sn').textContent=`${i+1} of 6 · ${names[i]}`;document.getElementById('next').textContent=i===5?'Start the game':'Next';}
+function next(){const i=order.indexOf(root.dataset.state);if(i<5)go(order[i+1]);}
+function back(){const i=order.indexOf(root.dataset.state);if(i>0)go(order[i-1]);}
+document.querySelectorAll('[data-pick]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;g.querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',o===b));}));
+document.querySelectorAll('.tog').forEach(t=>t.addEventListener('click',()=>t.setAttribute('aria-checked',t.getAttribute('aria-checked')!=='true')));
+go('s1');
+</script>
+<nav style="position:fixed;right:12px;bottom:12px;font-size:12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:var(--ink-3)">Prototype:
+  <select onchange="go(this.value)"><option value="s1">1 game</option><option value="s2">2 stakes</option><option value="s3">3 table</option><option value="s4">4 bomb pots</option><option value="s5">5 side games</option><option value="s6">6 review</option></select>
+</nav>
+</body>
+</html>
