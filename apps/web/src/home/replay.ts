@@ -64,6 +64,8 @@ export interface Replay {
   game: string;
   bomb: boolean;
   boards: number;
+  /** Ran twice: the boards are the two runs. */
+  twice: boolean;
   /** "you", or the button's first name. */
   button: string;
   pot: number;
@@ -149,8 +151,13 @@ export function buildReplay(
   const ways = new Set(
     events.flatMap((e) => (e.type === "award" && e.way !== "uncontested" ? [e.way] : [])),
   );
+  // A hand run twice starts with one board and gets a second: its boards are runs.
+  const twice = events.some((e) => e.type === "runs" && e.runs === 2);
   const label = (way: string, board: number) =>
-    [ways.size > 1 ? wayName(way, hand.game) : null, boardCount > 1 ? `board ${board + 1}` : null]
+    [
+      ways.size > 1 ? wayName(way, hand.game) : null,
+      twice ? `run ${board + 1}` : boardCount > 1 ? `board ${board + 1}` : null,
+    ]
       .filter(Boolean)
       .join(", ") || null;
   let after: Card[] | null = null;
@@ -332,6 +339,7 @@ export function buildReplay(
     game: hand.game,
     bomb: hand.modifiers.includes("bomb-pot"),
     boards: boardCount,
+    twice,
     button: button === me ? "you" : button ? name(button) : "",
     pot: result.pot,
     board: Array.from({ length: Math.max(boardCount, boards.length) }, (_, i) => boards[i] ?? []),

@@ -24,21 +24,22 @@ const sizes = quickSizes(spot, ["1/2", "2/3", "pot"], {
   potTotal: 16_500,
 });
 
-function setup() {
+function setup(active = true) {
   const onAct = vi.fn();
+  const onNote = vi.fn();
   render(
     <BetControl
       spot={spot}
       sizes={sizes}
       step={1000}
-      typing={false}
-      setTyping={() => {}}
-      phone
+      active={active}
+      onNote={onNote}
       onAct={onAct}
     />,
   );
   const go = () => document.querySelector("#go") as HTMLButtonElement;
-  return { onAct, go };
+  const field = () => screen.getByLabelText("Amount") as HTMLInputElement;
+  return { onAct, onNote, go, field };
 }
 
 describe("the bet bar", () => {
@@ -70,5 +71,71 @@ describe("the bet bar", () => {
     const { onAct } = setup();
     fireEvent.click(screen.getByRole("button", { name: /Fold/ }));
     expect(onAct).toHaveBeenCalledWith({ type: "fold" });
+  });
+
+  it("does nothing while it isn't your turn", () => {
+    const { onAct, go } = setup(false);
+    fireEvent.click(go());
+    expect(onAct).not.toHaveBeenCalled();
+  });
+});
+
+describe("the amount field", () => {
+  it("is always there, holding the amount; the slider, − / + and quick sizes write to it", () => {
+    const { field } = setup();
+    expect(screen.queryByRole("button", { name: "Type an amount" })).toBeNull();
+    expect(field().value).toBe("45");
+    fireEvent.click(screen.getByLabelText("More (up arrow)"));
+    expect(field().value).toBe("90");
+    fireEvent.click(screen.getByRole("button", { name: /⅔ pot/ }));
+    expect(field().value).toBe(String(sizes[2]?.amount ? sizes[2].amount / 100 : ""));
+    fireEvent.change(screen.getByLabelText("Bet size"), { target: { value: "15000" } });
+    expect(field().value).toBe("150");
+  });
+
+  it("clears when tapped, keeping the old amount as the placeholder, and gets it back if left empty", () => {
+    const { field, go } = setup();
+    fireEvent.click(screen.getByLabelText("More (up arrow)"));
+    fireEvent.focus(field());
+    expect(field().value).toBe("");
+    expect(field().placeholder).toBe("90");
+    expect(go().textContent).toContain("Raise to$90");
+    fireEvent.blur(field());
+    expect(field().value).toBe("90");
+  });
+
+  it("moves the button with every keystroke, and notes what's off in the turn row", () => {
+    const { field, go, onNote } = setup();
+    fireEvent.focus(field());
+    fireEvent.change(field(), { target: { value: "6" } });
+    expect(go().textContent).toContain("Call$45");
+    fireEvent.change(field(), { target: { value: "60" } });
+    expect(go().textContent).toContain("Raise to$90");
+    expect(onNote).toHaveBeenLastCalledWith({ text: "min raise $90", err: true });
+    fireEvent.change(field(), { target: { value: "600" } });
+    expect(go().textContent).toContain("All in$262");
+    expect(onNote).toHaveBeenLastCalledWith({ text: "that’s all in, $262", err: false });
+    fireEvent.change(field(), { target: { value: "12a0" } });
+    expect(field().value).toBe("120");
+    expect(go().textContent).toContain("Raise to$120");
+    expect((screen.getByLabelText("Bet size") as HTMLInputElement).value).toBe("12000");
+  });
+
+  it("sends what's typed, straight from the field", () => {
+    const { field, go, onAct } = setup();
+    fireEvent.focus(field());
+    fireEvent.change(field(), { target: { value: "120" } });
+    fireEvent.click(go());
+    expect(onAct).toHaveBeenCalledWith({ type: "raise", to: 12_000 });
+  });
+
+  it("settles on Enter as the slider would", () => {
+    const { field, go } = setup();
+    fireEvent.focus(field());
+    fireEvent.change(field(), { target: { value: "80" } });
+    fireEvent.keyDown(field(), { key: "Enter" });
+    fireEvent.blur(field());
+    expect(field().value).toBe("90");
+    expect(go().textContent).toContain("Raise to$90");
   });
 });

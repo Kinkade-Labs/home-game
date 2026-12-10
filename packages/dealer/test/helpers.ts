@@ -4,7 +4,15 @@
  */
 import { type Card, cards, freshDeck } from "../src/cards";
 import type { HandEvent, Whisper } from "../src/events";
-import { type Action, act, type HandState, type Options, options, startHand } from "../src/hand";
+import {
+  type Action,
+  act,
+  answerRunTwice,
+  type HandState,
+  type Options,
+  options,
+  startHand,
+} from "../src/hand";
 import { BOMB_POT } from "../src/rules/modifiers";
 import { NLHE } from "../src/rules/nlhe";
 import { type GameType, type HandPlan, planFor, type Stakes } from "../src/rules/types";
@@ -97,6 +105,8 @@ export interface HandSpec {
   stakes?: Stakes;
   plan?: HandPlan;
   bomb?: { ante: number; doubleBoard: boolean };
+  /** Offer to run it twice at an all-in. */
+  runItTwice?: boolean;
 }
 
 /** One hand, played a step at a time, keeping every event and whisper. */
@@ -117,7 +127,13 @@ export class Play {
     let plan = spec.plan ?? planFor(this.game, spec.stakes ?? STAKES);
     if (spec.bomb) plan = BOMB_POT.apply(plan, spec.bomb);
     const out = startHand(
-      { number: 1, plan, players: spec.players.map(([id, stack]) => ({ id, stack })), button },
+      {
+        number: 1,
+        plan,
+        players: spec.players.map(([id, stack]) => ({ id, stack })),
+        button,
+        runItTwice: spec.runItTwice,
+      },
       this.game,
       this.random,
     );
@@ -129,6 +145,15 @@ export class Play {
   /** The player to act does this; returns only this step's events. */
   act(player: string, action: Action): HandEvent[] {
     const out = act(this.state, player, action, this.game, this.random);
+    this.state = out.state;
+    this.events.push(...out.events);
+    this.whispers.push(...out.whispers);
+    return out.events;
+  }
+
+  /** A player answers whether to run it twice; returns only this step's events. */
+  runTwice(player: string, yes: boolean): HandEvent[] {
+    const out = answerRunTwice(this.state, player, yes, this.game, this.random);
     this.state = out.state;
     this.events.push(...out.events);
     this.whispers.push(...out.whispers);

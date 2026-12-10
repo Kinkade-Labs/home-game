@@ -16,14 +16,19 @@ import {
   PICK_SECONDS,
   REACTIONS,
   type Reaction,
+  RUN_IT_TWICE,
+  RUN_TWICE_SECONDS,
+  type RunItTwice,
   SIT_OUT_AWAY_AFTER_HAND,
 } from "./defaults";
 import type { HandEvent, Whisper } from "./events";
 import {
   type Action,
+  answerRunTwice,
   act as dealerAct,
   type HandState,
   options,
+  runTwiceTimeout,
   showCards,
   startHand,
 } from "./hand";
@@ -33,6 +38,7 @@ import { type GameType, planFor, type Stakes } from "./rules/types";
 import type { Random } from "./shuffle";
 import { SIDE_GAMES } from "./side-games/games";
 import type { AnySideGame, HandSummary, Transfer } from "./side-games/types";
+import { type BadgeTally, emptyBadges, type GameBadge, tallyBadges } from "./stats";
 import { type HandView, handView } from "./view";
 
 export type GameChoice =
@@ -54,6 +60,11 @@ export interface TableSettings {
   bombPots: { every: number | null; ante: number; doubleBoard: boolean; gameType?: string | null };
   sideGames: { id: string; config: unknown }[];
   turnSeconds: number;
+  /**
+   * Run it twice: "ask" everyone still in the pot at an all-in runout (single-board hands), or
+   * "off". Missing (a game opened before it existed) is "off".
+   */
+  runItTwice: RunItTwice;
 }
 
 export function defaultSettings(overrides: Partial<TableSettings> = {}): TableSettings {
@@ -65,6 +76,7 @@ export function defaultSettings(overrides: Partial<TableSettings> = {}): TableSe
     bombPots: { ...DEFAULT_SETTINGS.bombPots },
     sideGames: [],
     turnSeconds: DEFAULT_SETTINGS.turnSeconds,
+    runItTwice: DEFAULT_SETTINGS.runItTwice,
     ...overrides,
   };
 }
@@ -113,6 +125,11 @@ export interface TableState {
   rebuyRequests: { player: string; amount: number }[];
   /** Every player's buy-ins and cash-outs this game: the settle-up starts from it. */
   ledger: Record<string, Ledger>;
+  /**
+   * Hands won and streaks this game, tallied from the log (stats.ts). Missing on a table opened
+   * before badges: the table's Durable Object tallies its log once to fill it in.
+   */
+  badges?: BadgeTally;
 }
 
 export type TableEvent =
@@ -152,6 +169,7 @@ export type Command =
   | { type: "approve-rebuy"; by: string; player: string }
   | { type: "deny-rebuy"; by: string; player: string }
   | { type: "act"; player: string; action: Action }
+  | { type: "run-twice"; player: string; yes: boolean }
   | { type: "show"; player: string }
   | { type: "pick-game"; player: string; game: string }
   | { type: "react"; from: string; to: string; kind: Reaction }
@@ -211,6 +229,7 @@ export function openTable(
     },
     rebuyRequests: [],
     ledger: {},
+    badges: emptyBadges(),
   };
   return {
     state,
@@ -257,6 +276,7 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
       if (liveInHand(state, command.player)) {
         seat.leaving = true;
         if (state.hand?.toAct === command.player) autoAct(state, r, ctx, "fold");
+        else if (state.hand?.phase === "run-twice") afterHandStep(state, r, ctx);
       } else {
         standUp(state, r, command.player);
       }
@@ -307,6 +327,10 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
     }
     case "act": {
       handAct(state, r, ctx, command.player, command.action);
+      break;
+    }
+    case "run-twice": {
+      handRunTwice(state, r, ctx, command.player, command.yes === true);
       break;
     }
     case "show": {
@@ -371,6 +395,12 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
       break;
     }
   }
+  return tallied(r);
+}
+
+/** Adds what just happened to the badges. */
+function tallied(r: TableResult): TableResult {
+  if (r.events.length) r.state.badges = tallyBadges(r.state.badges ?? emptyBadges(), r.events);
   return r;
 }
 
@@ -384,7 +414,14 @@ export function wake(previous: TableState, ctx: TableContext): TableResult {
   const r: TableResult = { state, events: [], whispers: [] };
   if (state.status === "ended") return r;
   if (state.deadline !== null && ctx.now >= state.deadline) {
-    if (state.hand && state.hand.phase !== "done" && state.hand.toAct) {
+    if (state.hand?.phase === "run-twice") {
+      // Silence is a no: the board runs once.
+      const out = runTwiceTimeout(state.hand, gameTypeOf(state, ctx), ctx.random);
+      state.hand = out.state;
+      r.events.push(...out.events);
+      r.whispers.push(...out.whispers);
+      afterHandStep(state, r, ctx);
+    } else if (state.hand && state.hand.phase !== "done" && state.hand.toAct) {
       const gameType = gameTypeOf(state, ctx);
       const opts = options(state.hand, gameType);
       const want = opts?.kind === "bet" && opts.canCheck ? "check" : "fold";
@@ -399,7 +436,7 @@ export function wake(previous: TableState, ctx: TableContext): TableResult {
     }
   }
   if (state.nextDealAt !== null && ctx.now >= state.nextDealAt) deal(state, r, ctx);
-  return r;
+  return tallied(r);
 }
 
 /** When the table next needs waking, or null. */
@@ -502,6 +539,7 @@ function deal(state: TableState, r: TableResult, ctx: TableContext) {
       plan,
       players: inHand.map((p) => ({ id: p.player, stack: p.stack })),
       button: dealtButton,
+      runItTwice: state.settings.runItTwice === "ask",
     },
     gameType,
     ctx.random,
@@ -534,10 +572,47 @@ function handAct(
   afterHandStep(state, r, ctx);
 }
 
-/** After the hand moves: fold anyone leaving whose turn it is, then set the clock. */
+function handRunTwice(
+  state: TableState,
+  r: TableResult,
+  ctx: TableContext,
+  player: string,
+  yes: boolean,
+) {
+  if (state.hand?.phase !== "run-twice") throw new TableError("Nobody is asking to run it twice.");
+  const gameType = gameTypeOf(state, ctx);
+  try {
+    const out = answerRunTwice(state.hand, player, yes, gameType, ctx.random);
+    state.hand = out.state;
+    r.events.push(...out.events);
+    r.whispers.push(...out.whispers);
+  } catch (error) {
+    throw new TableError((error as Error).message);
+  }
+  afterHandStep(state, r, ctx);
+}
+
+/**
+ * After the hand moves: fold anyone leaving whose turn it is (or answer no for them to running it
+ * twice), then set the clock.
+ */
 function afterHandStep(state: TableState, r: TableResult, ctx: TableContext) {
   const hand = state.hand;
   if (!hand) return;
+  if (hand.phase === "run-twice" && hand.runTwice) {
+    const ask = hand.runTwice;
+    const leaving = ask.asked.find(
+      (id) => !(id in ask.answers) && state.seats[seatOf(state, id) ?? -1]?.leaving,
+    );
+    if (leaving) {
+      handRunTwice(state, r, ctx, leaving, false);
+      return;
+    }
+    // The question's clock starts once; answers don't reset it.
+    if (!r.events.some((e) => e.type === "run-twice-ask") && state.deadline !== null) return;
+    state.deadline = ctx.now + RUN_TWICE_SECONDS * 1000;
+    return;
+  }
   const toAct = hand.toAct;
   if (hand.phase !== "done" && toAct) {
     const seat = state.seats[seatOf(state, toAct) ?? -1];
@@ -602,6 +677,8 @@ function closeHand(state: TableState, r: TableResult, ctx: TableContext) {
 /** The public facts of a finished hand, for the side games. */
 export function summarize(hand: HandState): HandSummary {
   const n = hand.order.length;
+  // Run twice: side games see only the first run. The second run only moves chips.
+  const twice = hand.runs === 2;
   return {
     number: hand.number,
     game: hand.plan.gameTypeId,
@@ -609,9 +686,9 @@ export function summarize(hand: HandState): HandSummary {
     button: hand.order[0] as string,
     smallBlindSeat: (n === 2 ? hand.order[0] : hand.order[1]) as string,
     dealtIn: [...hand.order],
-    won: { ...hand.won },
+    won: { ...(twice ? (hand.firstRunWon ?? {}) : hand.won) },
     shown: structuredClone(hand.shown) as Record<string, Card[]>,
-    boards: hand.boards.map((b) => [...b]),
+    boards: (twice ? hand.boards.slice(0, 1) : hand.boards).map((b) => [...b]),
   };
 }
 
@@ -814,6 +891,11 @@ export interface TableView {
   /** Rebuys waiting: the host sees all of them, a player only their own. */
   rebuyRequests: { player: string; amount: number }[];
   ledger: Record<string, Ledger>;
+  /**
+   * Each player's badges this game, by username: hands won and the current streak (hands won in
+   * a row), from the log, first run only (stats.ts).
+   */
+  stats: Record<string, GameBadge>;
 }
 
 export function tableView(
@@ -848,7 +930,7 @@ export function tableView(
     buttonSeat: state.buttonSeat,
     handNumber: state.handNumber,
     game: hand?.plan.gameTypeId ?? state.choice.game,
-    hand: hand && gameType ? handView(hand, viewer, gameType) : null,
+    hand: hand && gameType ? handView(hand, viewer, gameType, state.deadline) : null,
     betweenHands: !!hand && hand.phase === "done",
     deadline: state.deadline,
     nextDealAt: state.nextDealAt,
@@ -867,6 +949,7 @@ export function tableView(
     bombCalled: state.bombCalled,
     rebuyRequests: state.rebuyRequests.filter((q) => viewer === state.host || q.player === viewer),
     ledger: structuredClone(state.ledger),
+    stats: structuredClone(state.badges?.players ?? {}),
   };
 }
 
@@ -955,6 +1038,9 @@ function checkSettings(
   if (!(buyIn.min > 0 && buyIn.max >= buyIn.min)) throw new TableError("Check the buy-in.");
   if (!(settings.seats >= 2 && settings.seats <= 10)) throw new TableError("2 to 10 seats.");
   if (!(settings.turnSeconds >= 5)) throw new TableError("Give players at least 5 seconds.");
+  if (settings.runItTwice !== undefined && !RUN_IT_TWICE.includes(settings.runItTwice)) {
+    throw new TableError("Run it twice is off or ask.");
+  }
   const types = settings.game.mode === "fixed" ? [settings.game.gameType] : settings.game.gameTypes;
   if (types.length === 0) throw new TableError("Pick at least one game.");
   for (const t of types) if (!gameTypes[t]) throw new TableError(`No game type ${t}.`);

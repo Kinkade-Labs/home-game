@@ -52,6 +52,7 @@ export function NewGameSheet({ onClose }: { onClose: () => void }) {
   const [bombEvery, setBombEvery] = useState(String(d.bombPots.every ?? 8));
   const [bombAnte, setBombAnte] = useState(asDollars(d.bombPots.ante));
   const [twoBoards, setTwoBoards] = useState(d.bombPots.doubleBoard);
+  const [runTwice, setRunTwice] = useState<TableSettings["runItTwice"]>(d.runItTwice);
   const [bountyOn, setBountyOn] = useState(false);
   const [bountyStreak, setBountyStreak] = useState(String(bounty.streak));
   const [bountyAmount, setBountyAmount] = useState(asDollars(bounty.amount));
@@ -144,6 +145,7 @@ export function NewGameSheet({ onClose }: { onClose: () => void }) {
         },
         sideGames,
         turnSeconds: whole(timer, "turn timer"),
+        runItTwice: runTwice,
       };
     } catch (e) {
       return errorText(e);
@@ -286,6 +288,28 @@ export function NewGameSheet({ onClose }: { onClose: () => void }) {
             <Num label={`Seats (2 to ${seatCap})`} value={seats} set={setSeats} />
             <Num label="Turn timer, seconds" value={timer} set={setTimer} />
           </Pair>
+
+          <Choice
+            label="Run it twice"
+            help="At an all-in with cards to come, everyone in the pot is asked; all must agree. Each run is half the pot; the first run counts for side games, hands won and streaks."
+          >
+            <div className="sort">
+              <button
+                type="button"
+                aria-pressed={runTwice === "off"}
+                onClick={() => setRunTwice("off")}
+              >
+                Off
+              </button>
+              <button
+                type="button"
+                aria-pressed={runTwice === "ask"}
+                onClick={() => setRunTwice("ask")}
+              >
+                Ask at an all-in
+              </button>
+            </div>
+          </Choice>
 
           <Choice
             label="Bomb pots"

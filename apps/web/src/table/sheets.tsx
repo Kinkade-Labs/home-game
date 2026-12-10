@@ -13,12 +13,14 @@ import {
   type LogEntry,
   type PlayerSettings,
   type PublicPlayer,
+  ROOMS,
 } from "@home-game/protocol";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Av } from "../avatars";
 import { dollars, stakes } from "../money";
 import { CloseIcon, SendIcon } from "./icons";
 import { eventText, firstName, LogBody } from "./log-view";
+import { play, setVolume } from "./sound";
 
 function Head({ title, onClose, done }: { title: string; onClose: () => void; done?: boolean }) {
   return (
@@ -199,6 +201,66 @@ const FELT_SWATCH: Record<(typeof FELTS)[number], [string, string, string]> = {
   slate: ["Slate", "#2a2f38", "#1a1e25"],
 };
 
+/** The room's backgrounds: 1C's navy with its quiet edge tint, flat, and two more in the family. */
+const ROOM_SWATCH: Record<(typeof ROOMS)[number], [string, string]> = {
+  midnight: [
+    "Midnight",
+    "radial-gradient(62% 44% at 50% 42%, rgba(242,167,62,.09), rgba(242,167,62,0) 72%), radial-gradient(120% 90% at 50% 45%, rgba(10,15,24,0) 35%, rgba(26,38,74,.68) 100%), #0a0f18",
+  ],
+  flat: ["Flat", "#0a0f18"],
+  dusk: [
+    "Dusk",
+    "radial-gradient(62% 44% at 50% 42%, rgba(242,167,62,.08), rgba(242,167,62,0) 72%), radial-gradient(120% 90% at 50% 45%, rgba(10,15,24,0) 35%, rgba(48,34,78,.62) 100%), #0a0f18",
+  ],
+  ember: [
+    "Ember",
+    "radial-gradient(62% 44% at 50% 42%, rgba(242,167,62,.12), rgba(242,167,62,0) 72%), radial-gradient(120% 90% at 50% 45%, rgba(10,15,24,0) 35%, rgba(66,34,24,.6) 100%), #0a0f18",
+  ],
+};
+
+/** The volume: heard as it moves, saved once it settles (not on every step of the slider). */
+function Volume({
+  value,
+  disabled,
+  onChange,
+}: {
+  value: number;
+  disabled: boolean;
+  onChange: (v: number) => void;
+}) {
+  const [v, setV] = useState(value);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => setV(value), [value]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  return (
+    <label className="opt">
+      <span className="grow">Volume</span>
+      <input
+        className="vol"
+        type="range"
+        min={0}
+        max={1}
+        step={0.05}
+        value={v}
+        disabled={disabled}
+        aria-label="Volume"
+        style={{ "--pct": `${v * 100}%` } as React.CSSProperties}
+        onChange={(e) => {
+          const next = Number(e.target.value);
+          setV(next);
+          setVolume(next);
+          clearTimeout(timer.current);
+          timer.current = setTimeout(() => {
+            onChange(next);
+            play("ui");
+          }, 400);
+        }}
+      />
+      <span className="fig volv">{Math.round(v * 100)}</span>
+    </label>
+  );
+}
+
 function SizeSelect({
   value,
   options,
@@ -316,6 +378,27 @@ export function SettingsSheet({
           onChange={() => onChange({ reactions: !settings.reactions })}
         />
 
+        <h3>Sound</h3>
+        <Switch
+          on={settings.sound}
+          label="Sound"
+          onChange={() => onChange({ sound: !settings.sound })}
+        />
+        <Volume
+          value={settings.volume}
+          disabled={!settings.sound}
+          onChange={(volume) => onChange({ volume })}
+        />
+        <Switch
+          on={settings.vibrate}
+          label="Vibrate on your turn"
+          onChange={() => onChange({ vibrate: !settings.vibrate })}
+        />
+        <p className="fine">
+          Sound starts on your first tap at the table. An iPhone on silent plays nothing, and
+          ignores vibrate.
+        </p>
+
         <h3>How the table looks to you</h3>
         <div className="opt" style={{ border: 0, minHeight: 28 }}>
           <span className="grow">Suits</span>
@@ -382,9 +465,29 @@ export function SettingsSheet({
             );
           })}
         </div>
+        <div className="opt" style={{ border: 0, minHeight: 28 }}>
+          <span className="grow">Background</span>
+        </div>
+        <div className="picks c4" data-set="room">
+          {ROOMS.map((r) => {
+            const [name, bg] = ROOM_SWATCH[r];
+            return (
+              <button
+                type="button"
+                key={r}
+                className="pick"
+                aria-pressed={settings.room === r}
+                onClick={() => onChange({ room: r })}
+              >
+                <span className="rm" style={{ background: bg }} />
+                {name}
+              </button>
+            );
+          })}
+        </div>
         <p className="fine">
-          Only you see how the table looks. Saved to your profile; your settings follow you to every
-          game.
+          Only you see and hear how the table looks and sounds. Saved to your profile; your settings
+          follow you to every game.
         </p>
       </div>
     </section>
@@ -492,6 +595,18 @@ export function InfoSheet({
                   : `In ${view.handsToBomb + 1}`
                 : ""}
           </span>
+        </div>
+
+        <h3>At an all-in</h3>
+        <div className="opt tall">
+          <span className="grow">
+            Run it twice
+            <small>
+              Everyone in the pot must agree. Each run is half the pot; the first run counts for
+              side games, hands won and streaks.
+            </small>
+          </span>
+          <span className="soft">{s.runItTwice === "ask" ? "Ask at an all-in" : "Off"}</span>
         </div>
 
         <h3>Side games</h3>

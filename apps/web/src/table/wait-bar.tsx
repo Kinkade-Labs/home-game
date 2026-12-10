@@ -134,6 +134,17 @@ export function WaitBar({
         </>
       );
     }
+  } else if (live && !toAct && live.phase !== "draw") {
+    // Nobody can bet any more: the cards run out (1C's words).
+    who = (
+      <span>
+        {live.runTwice
+          ? "All in · run it twice?"
+          : live.runs === 2
+            ? "Running it twice"
+            : "All in · running it out"}
+      </span>
+    );
   } else if (view.picker) {
     who = (
       <>

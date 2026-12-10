@@ -50,9 +50,22 @@ export interface HandView {
   pendingFaceUp: Card | null;
   /** After the hand: chips each player took from the pots. */
   won: Record<string, number>;
+  /**
+   * Run it twice, while the table waits for answers: who's asked, who has answered (public), and
+   * when silence becomes a no (ms since epoch). Null otherwise.
+   */
+  runTwice: { asked: string[]; answers: Record<string, boolean>; deadline: number } | null;
+  /** How many times the board ran (or is running): with 2, `boards` holds both runs. */
+  runs: 1 | 2;
 }
 
-export function handView(state: HandState, viewer: string | null, gameType: GameType): HandView {
+export function handView(
+  state: HandState,
+  viewer: string | null,
+  gameType: GameType,
+  /** The table's clock, for the run-it-twice deadline. */
+  deadline: number | null = null,
+): HandView {
   const seats: SeatInHand[] = state.order.map((id) => {
     const p = state.players[id];
     if (!p) throw new Error(`No player ${id}`);
@@ -87,5 +100,13 @@ export function handView(state: HandState, viewer: string | null, gameType: Game
     options: viewer && state.toAct === viewer ? options(state, gameType) : null,
     pendingFaceUp: state.pendingFaceUp,
     won: { ...state.won },
+    runTwice: state.runTwice
+      ? {
+          asked: [...state.runTwice.asked],
+          answers: { ...state.runTwice.answers },
+          deadline: deadline ?? 0,
+        }
+      : null,
+    runs: state.runs ?? 1,
   };
 }

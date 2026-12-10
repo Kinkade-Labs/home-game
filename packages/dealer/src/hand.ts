@@ -38,7 +38,8 @@ export interface HandPlayer {
   drew: boolean;
 }
 
-export type Phase = "bet" | "draw" | "done";
+/** "run-twice": nobody can bet any more and the table is waiting to hear whether to run it twice. */
+export type Phase = "bet" | "draw" | "run-twice" | "done";
 
 export interface HandState {
   number: number;
@@ -69,6 +70,19 @@ export interface HandState {
   shown: Record<string, Card[]>;
   /** Pot awards once the hand is over: chips each player took from the pots. */
   won: Record<string, number>;
+  /** Offer to run it twice at an all-in runout (the game's setting). Not with two boards. */
+  runTwiceOffer?: boolean;
+  /** Run it twice: who's asked and their answers so far, while the table waits. Public. */
+  runTwice?: { asked: string[]; answers: Record<string, boolean> } | null;
+  /** How many times the board runs, once it's been asked (unset: never asked, once). */
+  runs?: 1 | 2;
+  /** With two runs: how many board cards both runs share (the cards out before the runout). */
+  sharedBoard?: number;
+  /**
+   * With two runs: chips each player took on the first run (and any pot nobody else could win).
+   * Side games, hands won and streaks see only this; the second run only moves chips.
+   */
+  firstRunWon?: Record<string, number>;
 }
 
 export interface HandSetup {
@@ -78,6 +92,8 @@ export interface HandSetup {
   players: { id: string; stack: number }[];
   /** Who has the button; must be one of the players. */
   button: string;
+  /** Ask everyone still in to run it twice when the hand reaches an all-in runout. */
+  runItTwice?: boolean;
 }
 
 export type BetAction =
@@ -177,6 +193,8 @@ export function startHand(
     runout: false,
     shown: {},
     won: {},
+    runTwiceOffer: setup.runItTwice === true && plan.boards === 1,
+    runTwice: null,
   };
   const out: Output = { events: [], whispers: [] };
   out.events.push({
@@ -459,6 +477,106 @@ export function showCards(previous: HandState, playerId: string): { state: HandS
 }
 
 // ---------------------------------------------------------------------------------------------
+// Running it twice
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * A player still in the pot answers whether to run it twice. Any no runs it once; when everyone
+ * asked has said yes, the rest of the board is dealt twice. Each answer is a public event.
+ */
+export function answerRunTwice(
+  previous: HandState,
+  playerId: string,
+  yes: boolean,
+  gameType: GameType,
+  random: Random,
+): { state: HandState } & Output {
+  const state = structuredClone(previous);
+  const out: Output = { events: [], whispers: [] };
+  const ask = state.runTwice;
+  if (state.phase !== "run-twice" || !ask) {
+    throw new DealerError("Nobody is asking to run it twice.");
+  }
+  if (!ask.asked.includes(playerId)) throw new DealerError("You aren't in this pot.");
+  if (playerId in ask.answers) throw new DealerError("You've already answered.");
+  ask.answers[playerId] = yes;
+  out.events.push({ type: "run-twice-answer", player: playerId, yes });
+  if (!yes) decideRuns(state, 1, "declined", gameType, random, out);
+  else if (ask.asked.every((id) => ask.answers[id] === true)) {
+    decideRuns(state, 2, "agreed", gameType, random, out);
+  }
+  return { state, ...out };
+}
+
+/** The table's clock ran out on the run-it-twice question: silence is a no, so it runs once. */
+export function runTwiceTimeout(
+  previous: HandState,
+  gameType: GameType,
+  random: Random,
+): { state: HandState } & Output {
+  const state = structuredClone(previous);
+  const out: Output = { events: [], whispers: [] };
+  if (state.phase !== "run-twice" || !state.runTwice) {
+    throw new DealerError("Nobody is asking to run it twice.");
+  }
+  decideRuns(state, 1, "time", gameType, random, out);
+  return { state, ...out };
+}
+
+function shouldOfferRunTwice(state: HandState): boolean {
+  return (
+    state.runout &&
+    state.runTwiceOffer === true &&
+    state.runs === undefined &&
+    state.boards.length === 1
+  );
+}
+
+function askRunTwice(state: HandState, out: Output) {
+  const asked = orderFromLeftOfButton(state)
+    .filter((p) => !p.folded)
+    .map((p) => p.id);
+  state.phase = "run-twice";
+  state.toAct = null;
+  state.runTwice = { asked, answers: {} };
+  // The round's bets are already collected: draw them in the pot while the table waits.
+  for (const id of state.order) player(state, id).committed = 0;
+  out.events.push({ type: "run-twice-ask", players: asked });
+}
+
+function decideRuns(
+  state: HandState,
+  runs: 1 | 2,
+  reason: "agreed" | "declined" | "time",
+  gameType: GameType,
+  random: Random,
+  out: Output,
+) {
+  state.runTwice = null;
+  state.runs = runs;
+  state.phase = "bet";
+  out.events.push({ type: "runs", runs, reason });
+  if (runs === 2) {
+    const shared = [...(state.boards[0] ?? [])];
+    state.sharedBoard = shared.length;
+    state.boards.push([...shared]);
+    if (shared.length) {
+      out.events.push({ type: "board", board: 1, street: lastBoardStreet(state), cards: shared });
+    }
+  }
+  advance(state, gameType, random, out, false);
+}
+
+/** The street of the last board cards dealt before the current step. */
+function lastBoardStreet(state: HandState): string {
+  for (let i = state.step - 1; i >= 0; i--) {
+    const s = state.plan.steps[i];
+    if (s?.kind === "deal-board") return s.street;
+  }
+  return state.street;
+}
+
+// ---------------------------------------------------------------------------------------------
 // Moving the hand along
 // ---------------------------------------------------------------------------------------------
 
@@ -507,9 +625,13 @@ function advance(
       showdown(state, gameType, out);
       return;
     }
-    state.street = step.street;
     if (step.kind === "deal-board") {
       maybeRunout(state, out);
+      if (shouldOfferRunTwice(state)) {
+        askRunTwice(state, out);
+        return;
+      }
+      state.street = step.street;
       for (let b = 0; b < state.boards.length; b++) {
         const dealt: Card[] = [];
         for (let i = 0; i < step.cards; i++) dealt.push(draw(state, random, out));
@@ -519,6 +641,7 @@ function advance(
       state.step += 1;
       continue;
     }
+    state.street = step.street;
     if (step.kind === "draw") {
       for (const id of state.order) player(state, id).drew = false;
       state.phase = "draw";
@@ -682,6 +805,8 @@ function showdown(state: HandState, gameType: GameType, out: Output) {
   const live = inHand(state);
   const order = orderFromLeftOfButton(state).map((p) => p.id);
   const won: Record<string, number> = {};
+  /** With two runs, what the first run (and any pot nobody else could win) paid. */
+  const firstRun: Record<string, number> = {};
   const awards: HandEvent[] = [];
   const named: Record<string, ShownHand[]> = {};
 
@@ -694,6 +819,7 @@ function showdown(state: HandState, gameType: GameType, out: Output) {
       // Nobody else can win this pot (chips left by players who folded): it goes to the one
       // player in it without a showdown, so it shows nothing about their hand.
       won[only] = (won[only] ?? 0) + pot.amount;
+      firstRun[only] = (firstRun[only] ?? 0) + pot.amount;
       awards.push({
         type: "award",
         player: only,
@@ -726,6 +852,7 @@ function showdown(state: HandState, gameType: GameType, out: Output) {
           const amount = amounts[i] ?? 0;
           const value = r.values.get(id);
           won[id] = (won[id] ?? 0) + amount;
+          if (boardIndex === 0) firstRun[id] = (firstRun[id] ?? 0) + amount;
           contested.add(id);
           awards.push({
             type: "award",
@@ -760,6 +887,7 @@ function showdown(state: HandState, gameType: GameType, out: Output) {
   out.events.push(...awards);
   for (const [id, amount] of Object.entries(won)) player(state, id).stack += amount;
   state.won = won;
+  if (state.runs === 2) state.firstRunWon = firstRun;
   end(state, out);
 }
 

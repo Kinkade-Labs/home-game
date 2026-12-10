@@ -1,150 +1,149 @@
 /**
- * The bet control: one amount, one button (2G). Quick sizes with their amounts, − slider +, Fold
- * and the amber button that names itself (Call $45 / Raise to $90 / All in $262). "123" types an
- * amount: a keypad sheet on the phone, an amount field in the bar on desktop. Desktop keys: F fold,
- * C check / call, R raise, ↑/↓ size, Enter confirms. The logic is bet.ts.
+ * The bet control (1C): quick sizes with their amounts; − [ $ amount ] slider +; Fold and the amber
+ * button that names itself (Call $45 / Raise to $90 / All in $262). The amount is always a field:
+ * tap it and the number pad comes up, the old amount stays as the placeholder (and comes back if
+ * you leave it empty), and every keystroke moves the button, the slider and the quick sizes; a note
+ * in your turn row says what's off ("min raise $90"). Desktop keys: F fold, C check / call,
+ * R raise, ↑/↓ size, Enter confirms. The logic is bet.ts.
+ *
+ * It stays on the table between your turns, slid away under the bar that says who's acting, and
+ * springs up when your turn comes (the root's `data-turn`).
  */
 import type { Action } from "@home-game/dealer";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { dollars } from "../money";
 import {
+  amountText,
   buttonFor,
-  checkTyped,
   clampAmount,
-  keypadVerb,
+  cleanTyped,
   type QuickSize,
   type Spot,
+  settleTyped,
   sliderPercent,
   stepAmount,
+  typing,
 } from "./bet";
-import { CloseIcon, DeleteIcon } from "./icons";
+import { play } from "./sound";
+import { reducedMotion, TUNE } from "./tune";
 
 export function BetControl({
   spot,
   sizes,
   step,
-  typing,
-  setTyping,
-  phone,
+  active,
+  onNote,
   onAct,
 }: {
   spot: Spot;
   sizes: QuickSize[];
   /** − / + step, in cents. */
   step: number;
-  typing: boolean;
-  setTyping: (on: boolean) => void;
-  phone: boolean;
+  /** It's your turn: the control is up and takes keys. */
+  active: boolean;
+  /** The turn row's note while you type ("min raise $90"), or null. */
+  onNote: (note: { text: string; err: boolean } | null) => void;
   onAct: (action: Action) => void;
 }) {
   const [amt, setAmtState] = useState(spot.call);
   const [pressed, setPressed] = useState<"go" | "fold" | null>(null);
   const [sent, setSent] = useState(false);
+  // The field: what's typed, and whether you're in it.
+  const [text, setText] = useState(amountText(spot.call));
+  const [editing, setEditing] = useState(false);
   const amtRef = useRef(amt);
   amtRef.current = amt;
-  const setAmt = useCallback((v: number) => setAmtState(clampAmount(spot, v)), [spot]);
+  const fieldRef = useRef<HTMLInputElement>(null);
+  const cents = spot.unit % 100 !== 0;
+
+  /** Sets the amount (the slider, − / +, a quick size, or leaving the field). */
+  const setAmt = useCallback(
+    (v: number, tapped = false) => {
+      const a = clampAmount(spot, v);
+      setAmtState(a);
+      setText(amountText(a));
+      // The figure springs as it's set by a tap (1C's bump).
+      const f = fieldRef.current;
+      if (tapped && f && typeof f.animate === "function" && !reducedMotion()) {
+        f.animate([{ transform: "scale(.86)" }, { transform: "none" }], {
+          duration: TUNE.ms.pop,
+          easing: TUNE.ease.spring,
+        });
+      }
+    },
+    [spot],
+  );
 
   // The press flash's timer, cleared if the control goes away first.
   const flash = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const noteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
     () => () => {
       if (flash.current) clearTimeout(flash.current);
+      if (noteTimer.current) clearTimeout(noteTimer.current);
     },
     [],
   );
   const act = useCallback(
     (action: Action, which: "go" | "fold") => {
-      if (sent) return;
+      if (sent || !active) return;
       setPressed(which);
       if (flash.current) clearTimeout(flash.current);
-      flash.current = setTimeout(() => setPressed(null), 160);
+      flash.current = setTimeout(() => setPressed(null), 140);
       setSent(true);
+      onNote(null);
       onAct(action);
     },
-    [onAct, sent],
+    [onAct, onNote, sent, active],
   );
-  const go = useCallback((v = amtRef.current) => act(buttonFor(spot, v).action, "go"), [act, spot]);
+
+  // While typing, the button names what's typed.
+  const typed = editing ? typing(spot, text, amtRef.current) : null;
+  const shown = typed ? typed.shown : amt;
+  const face = buttonFor(spot, shown);
+  const nowFace = buttonFor(spot, amt);
+
+  const go = useCallback(() => {
+    // Typed but not yet left the field: what the button says is what goes.
+    const v = editing ? settleTyped(spot, text, amtRef.current) : amtRef.current;
+    act(buttonFor(spot, v).action, "go");
+  }, [act, spot, editing, text]);
   const fold = useCallback(() => act({ type: "fold" }, "fold"), [act]);
 
-  // ---- 123: keypad (phone) and field (desktop) ----
-  const [kb, setKb] = useState("");
-  const [field, setField] = useState("");
-  const fieldRef = useRef<HTMLInputElement>(null);
-  const wasTyping = useRef(false);
-  useEffect(() => {
-    if (typing && !wasTyping.current) {
-      const a = amtRef.current;
-      const start = a > spot.call && a < spot.max ? String(Math.floor(a / 100)) : "";
-      setKb(start);
-      setField(start);
-      if (!phone)
-        requestAnimationFrame(() => {
-          const f = fieldRef.current;
-          if (!f) return;
-          // The field may not have re-rendered with the amount yet: set it, then select it all.
-          f.value = start;
-          f.focus();
-          f.select();
-        });
-    }
-    wasTyping.current = typing;
-  }, [typing, phone, spot]);
-
-  const key = (k: string) =>
-    setKb((cur) =>
-      k === "back"
-        ? cur.slice(0, -1)
-        : k === "clear"
-          ? ""
-          : cur.length < 5
-            ? (cur + k).replace(/^0+/, "")
-            : cur,
-    );
-  const kbCheck = checkTyped(spot, (Number(kb) || 0) * 100);
-  const kbFace = keypadVerb(spot, kb);
-  const setFromKeypad = () => {
-    if (!kbCheck.ok) return;
-    setAmt(kbCheck.amount);
-    setTyping(false);
+  const showNote = (t: string, err: boolean) => onNote(t ? { text: t, err } : null);
+  const hideNote = (after = 0) => {
+    if (noteTimer.current) clearTimeout(noteTimer.current);
+    if (after) noteTimer.current = setTimeout(() => onNote(null), after);
+    else onNote(null);
   };
 
-  const fieldCheck = checkTyped(spot, (Number(field) || 0) * 100);
-  const setTyped = () => {
-    if (!fieldCheck.ok) {
-      fieldRef.current?.focus();
-      return;
-    }
-    setAmt(fieldCheck.amount);
-    setTyping(false);
+  const step1 = (d: 1 | -1) => {
+    play("ui");
+    setAmt(stepAmount(spot, amtRef.current, d, step), true);
+    hideNote();
   };
 
-  // ---- desktop keys, and the phone keypad's keys ----
+  // ---- desktop keys ----
   useEffect(() => {
+    if (!active) return;
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t?.matches?.("input:not([type=range]), textarea, select")) return;
-      if (typing && phone) {
-        if (/^[0-9]$/.test(e.key)) key(e.key);
-        else if (e.key === "Backspace") key("back");
-        else if (e.key === "Enter") setFromKeypad();
-        return;
-      }
-      if (phone || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (matchMedia("(max-width:760px)").matches) return;
       const k = e.key.toLowerCase();
       if (k === "f") fold();
-      else if (k === "c") {
-        setAmt(spot.call);
-        go(spot.call);
-      } else if (k === "r") {
+      else if (k === "c") act(buttonFor(spot, spot.call).action, "go");
+      else if (k === "r") {
         if (!spot.canRaise) return;
-        if (amtRef.current <= spot.call) setAmt(spot.min);
+        if (amtRef.current <= spot.call) setAmt(spot.min, true);
         else go();
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
-        setAmt(stepAmount(spot, amtRef.current, 1, step));
+        step1(1);
       } else if (e.key === "ArrowDown") {
         e.preventDefault();
-        setAmt(stepAmount(spot, amtRef.current, -1, step));
+        step1(-1);
       } else if (e.key === "Enter" && (t === document.body || t?.id === "range")) {
         e.preventDefault();
         go();
@@ -154,197 +153,164 @@ export function BetControl({
     return () => document.removeEventListener("keydown", onKey);
   });
 
-  // What the button shows: the typed amount while it's valid (desktop field), else the amount.
-  const shown = typing && !phone && fieldCheck.ok ? fieldCheck.amount : amt;
-  const face = buttonFor(spot, shown);
-  const nowFace = buttonFor(spot, amt);
-  const pct = sliderPercent(spot, amt);
-  const columns = phone ? `repeat(${sizes.length + 1},1fr)` : `repeat(${sizes.length},1fr) 72px`;
+  const pct = sliderPercent(spot, typed ? typed.slider : amt);
+  const sliderValue = typed ? typed.slider : amt;
+  const pressedSize = (v: number) => (editing ? typedValue(text) === v : v === amt);
+  const disabled = !spot.canRaise || !active;
 
   return (
-    <>
-      <div className="betbar" id="betbar">
-        <div
-          hidden={!spot.canRaise}
-          className="presets"
-          style={sizes.length !== 4 ? { gridTemplateColumns: columns } : undefined}
-        >
-          {sizes.map((q) => (
-            <button
-              type="button"
-              key={q.id}
-              aria-pressed={q.amount === amt}
-              onClick={() => {
-                setAmt(q.amount);
-                if (typing) setTyping(false);
-              }}
-            >
-              {q.label} <b>{dollars(q.amount)}</b>
-            </button>
-          ))}
+    <div className="betbar" id="betbar" inert={!active || undefined} aria-hidden={!active}>
+      <div
+        className="presets"
+        hidden={!spot.canRaise}
+        style={
+          sizes.length !== 4 ? { gridTemplateColumns: `repeat(${sizes.length},1fr)` } : undefined
+        }
+      >
+        {sizes.map((q) => (
           <button
             type="button"
-            className="k123"
-            aria-label="Type an amount"
-            disabled={!spot.canRaise}
-            onClick={() => setTyping(!typing)}
+            key={q.id}
+            aria-pressed={pressedSize(q.amount)}
+            disabled={disabled}
+            onClick={() => {
+              play("ui");
+              setEditing(false);
+              setAmt(q.amount, true);
+              hideNote();
+            }}
           >
-            123
+            {q.label} <b>{dollars(q.amount)}</b>
           </button>
-        </div>
-        <div className="act">
-          <button
-            type="button"
-            className={pressed === "fold" ? "btn fold pressed" : "btn fold"}
-            id="fold"
-            disabled={sent}
-            onClick={fold}
-          >
-            Fold <kbd>F</kbd>
-          </button>
-          <button
-            type="button"
-            className="btn step minus"
-            id="minus"
-            aria-label="Less (down arrow)"
-            disabled={!spot.canRaise}
-            onClick={() => setAmt(stepAmount(spot, amt, -1, step))}
-          >
-            −<kbd>↓</kbd>
-          </button>
-          <input
-            id="range"
-            type="range"
-            step={1}
-            min={spot.call}
-            max={Math.max(spot.max, spot.call + 1)}
-            value={amt}
-            disabled={!spot.canRaise}
-            aria-label="Bet size"
-            aria-valuetext={`${nowFace.verb} ${nowFace.amount}`.trim()}
-            style={{ "--pct": `${pct}%` } as React.CSSProperties}
-            onChange={(e) => setAmt(Number(e.target.value))}
-          />
-          <label className="amtfield" id="amtfield">
-            <span>$</span>
-            <input
-              ref={fieldRef}
-              id="amtin"
-              inputMode="numeric"
-              autoComplete="off"
-              maxLength={5}
-              aria-label="Amount"
-              aria-describedby="amthint"
-              value={field}
-              onChange={(e) =>
-                setField(e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 5))
-              }
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  setTyped();
-                } else if (e.key === "Escape") {
-                  e.preventDefault();
-                  setTyping(false);
-                } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                  e.preventDefault();
-                  const base = (Number(field) || 0) * 100 || amt;
-                  const v = Math.max(spot.min, base + (e.key === "ArrowUp" ? step : -step));
-                  setField(String(Math.floor(Math.min(spot.max, v) / 100)));
-                }
-              }}
-            />
-          </label>
-          <button
-            type="button"
-            className="btn step plus"
-            id="plus"
-            aria-label="More (up arrow)"
-            disabled={!spot.canRaise}
-            onClick={() => setAmt(stepAmount(spot, amt, 1, step))}
-          >
-            +<kbd>↑</kbd>
-          </button>
-          <button
-            type="button"
-            className={pressed === "go" ? "btn primary go pressed" : "btn primary go"}
-            id="go"
-            disabled={sent}
-            onClick={() => (typing && !phone ? setTyped() : go())}
-          >
-            <span className="what">
-              <span id="verb">{face.verb}</span>
-              {face.amount ? <b id="amt">{face.amount}</b> : null}
-            </span>
-            <span className="keys">
-              <kbd id="vk">{face.key}</kbd>
-              <kbd>↵</kbd>
-            </span>
-          </button>
-        </div>
-        <div className={fieldCheck.error ? "amthint err" : "amthint"} id="amthint">
-          {fieldCheck.hint} · <kbd>↵</kbd> to set · <kbd>Esc</kbd> to cancel
-        </div>
+        ))}
       </div>
-
-      {phone ? (
-        <div className="pop" id="kp" role="dialog" aria-label="Type an amount">
-          <div className="grab" />
-          <div className="k-h">
-            <h2 id="k-title">{spot.opening ? "Bet" : "Raise to"}</h2>
-            <button
-              type="button"
-              className="ib"
-              aria-label="Cancel"
-              style={{ border: 0 }}
-              onClick={() => setTyping(false)}
-            >
-              <CloseIcon />
-            </button>
-          </div>
-          <div className="k-amt">
-            <span id="k-val">${kb || "0"}</span>
-            <span className="caret" />
-          </div>
-          <div className={kbCheck.error ? "k-hint err" : "k-hint"} id="k-hint">
-            {kbCheck.hint}
-          </div>
-          <div className="keys">
-            {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((k) => (
-              <button type="button" key={k} onClick={() => key(k)}>
-                {k}
-              </button>
-            ))}
-            <button
-              type="button"
-              aria-label="Clear"
-              style={{
-                fontFamily: "var(--sans)",
-                fontSize: "var(--t-14)",
-                color: "var(--text-2)",
-              }}
-              onClick={() => key("clear")}
-            >
-              Clear
-            </button>
-            <button type="button" onClick={() => key("0")}>
-              0
-            </button>
-            <button type="button" aria-label="Delete" onClick={() => key("back")}>
-              <DeleteIcon />
-            </button>
-          </div>
-          <button
-            type="button"
-            className="btn primary k-set"
-            id="k-set"
-            disabled={!kbCheck.ok}
-            onClick={setFromKeypad}
-          >
-            <span id="k-verb">{kbFace.verb}</span> <b id="k-set-amt">{kbFace.amount}</b>
-          </button>
-        </div>
-      ) : null}
-    </>
+      <div className="sizer" hidden={!spot.canRaise}>
+        <button
+          type="button"
+          className="btn step minus"
+          id="minus"
+          aria-label="Less (down arrow)"
+          disabled={disabled}
+          onClick={() => step1(-1)}
+        >
+          −<kbd>↓</kbd>
+        </button>
+        <label className="amt" id="amtbox">
+          <span>$</span>
+          <input
+            ref={fieldRef}
+            id="amtin"
+            inputMode={cents ? "decimal" : "numeric"}
+            pattern={cents ? undefined : "[0-9]*"}
+            enterKeyHint="done"
+            autoComplete="off"
+            aria-label="Amount"
+            disabled={disabled}
+            value={text}
+            placeholder={editing ? amountText(amt) : "0"}
+            onFocus={() => {
+              // Tapping it clears it: the old amount stays as the placeholder.
+              setEditing(true);
+              setText("");
+            }}
+            onChange={(e) => {
+              const t = cleanTyped(e.target.value, cents);
+              setText(t);
+              const ty = typing(spot, t, amtRef.current);
+              showNote(ty.note, ty.err);
+            }}
+            onBlur={() => {
+              setEditing(false);
+              setAmt(settleTyped(spot, text, amtRef.current), true);
+              hideNote(900);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                fieldRef.current?.blur();
+              } else if (e.key === "Escape") {
+                e.preventDefault();
+                setText("");
+                fieldRef.current?.blur();
+              }
+            }}
+          />
+        </label>
+        <input
+          id="range"
+          type="range"
+          step={1}
+          min={spot.call}
+          max={Math.max(spot.max, spot.call + 1)}
+          value={sliderValue}
+          disabled={disabled}
+          aria-label="Bet size"
+          aria-valuetext={`${nowFace.verb} ${nowFace.amount}`.trim()}
+          style={{ "--pct": `${pct}%` } as React.CSSProperties}
+          onChange={(e) => {
+            setEditing(false);
+            setAmt(Number(e.target.value));
+            hideNote();
+            tick();
+          }}
+        />
+        <button
+          type="button"
+          className="btn step plus"
+          id="plus"
+          aria-label="More (up arrow)"
+          disabled={disabled}
+          onClick={() => step1(1)}
+        >
+          +<kbd>↑</kbd>
+        </button>
+      </div>
+      <div className="acts">
+        <button
+          type="button"
+          className={pressed === "fold" ? "btn fold pressed" : "btn fold"}
+          id="fold"
+          disabled={sent || !active}
+          onClick={fold}
+        >
+          Fold <kbd>F</kbd>
+        </button>
+        <button
+          type="button"
+          className={pressed === "go" ? "btn primary go pressed" : "btn primary go"}
+          id="go"
+          disabled={sent || !active}
+          // Pressing it while typing: the field's blur settles first, then this sends it.
+          onMouseDown={(e) => {
+            if (editing) e.preventDefault();
+          }}
+          onClick={go}
+        >
+          <span className="what">
+            <span id="verb">{face.verb}</span>
+            {face.amount ? <b id="amt">{face.amount}</b> : null}
+          </span>
+          <span className="keys">
+            <kbd id="vk">{face.key}</kbd>
+            <kbd>↵</kbd>
+          </span>
+        </button>
+      </div>
+    </div>
   );
+}
+
+const typedValue = (text: string) => {
+  const v = Number.parseFloat(text);
+  return Number.isFinite(v) ? Math.round(v * 100) : -1;
+};
+
+/** The slider's tick: a quick sound as it moves, no more often than every 45ms. */
+let lastTick = 0;
+function tick() {
+  const n = performance.now();
+  if (n - lastTick > 45) {
+    play("ui");
+    lastTick = n;
+  }
 }

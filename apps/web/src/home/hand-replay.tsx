@@ -18,6 +18,7 @@ export function HandReplay({ replay, shareUrl }: { replay: Replay; shareUrl: str
   const meta = [
     typeShort(replay.game),
     replay.bomb && (replay.boards > 1 ? "bomb pot, two boards" : "bomb pot"),
+    replay.twice && "ran twice",
     replay.button && `${replay.button} on the button`,
   ]
     .filter(Boolean)
@@ -40,7 +41,9 @@ export function HandReplay({ replay, shareUrl }: { replay: Replay; shareUrl: str
         {replay.board.map((cards, b) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: boards are numbered.
           <div key={b}>
-            <div className="lbl">{replay.board.length > 1 ? `Board ${b + 1}` : "Board"}</div>
+            <div className="lbl">
+              {replay.twice ? `Run ${b + 1}` : replay.board.length > 1 ? `Board ${b + 1}` : "Board"}
+            </div>
             <div className="cards">
               {cards.length ? (
                 cards.map((c) =>

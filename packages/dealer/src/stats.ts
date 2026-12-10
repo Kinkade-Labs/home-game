@@ -8,6 +8,11 @@
  * - PFR: how often they raised in that first round.
  * - Aggression: bets and raises per call, over every round.
  * - Total bet: everything they put in the middle (blinds and antes too), less bets handed back.
+ * - Hands won: hands where they took chips on the first run (in a run-it-twice hand, the second
+ *   run only moves chips; on a double board, either board is the first run). A split counts for
+ *   each winner.
+ * - Streak (the table's badge): hands won in a row this game. A hand they're dealt and don't win
+ *   resets it to 0; hands they sit out don't count either way (as the bounty counts).
  */
 import type { HandEvent } from "./events";
 import type { LogEvent } from "./table";
@@ -106,6 +111,9 @@ const HAND_EVENT_TYPES = new Set<string>([
   "show",
   "muck",
   "award",
+  "run-twice-ask",
+  "run-twice-answer",
+  "runs",
   "hand-end",
 ]);
 
@@ -215,10 +223,82 @@ export function statsOf(log: LogEvent[]): Record<string, PlayerStats> {
     for (const p of firstRound) of(p).choiceHands += 1;
     for (const p of vpip) of(p).vpipHands += 1;
     for (const p of pfr) of(p).pfrHands += 1;
-    for (const [p, amount] of Object.entries(result.won)) if (amount > 0) of(p).handsWon += 1;
+    for (const p of firstRunWinners(hand.events)) of(p).handsWon += 1;
     for (const p of Object.keys(result.net)) {
       of(p).totalBet += (result.won[p] ?? 0) - (result.net[p] ?? 0);
     }
   }
   return stats;
+}
+
+/**
+ * Who won a hand: took chips on its first run. In a run-it-twice hand that's board 0's awards
+ * (and any pot nobody else could win); otherwise every award, both boards of a double board too.
+ */
+export function firstRunWinners(events: HandEvent[]): string[] {
+  const twice = events.some((e) => e.type === "runs" && e.runs === 2);
+  const winners: string[] = [];
+  for (const e of events) {
+    if (e.type !== "award" || e.amount <= 0) continue;
+    if (twice && e.board !== 0) continue;
+    if (!winners.includes(e.player)) winners.push(e.player);
+  }
+  return winners;
+}
+
+// ---------------------------------------------------------------------------------------------
+// The table's badges
+// ---------------------------------------------------------------------------------------------
+
+/** A player's badges this game: hands won, and hands won in a row. */
+export interface GameBadge {
+  handsWon: number;
+  streak: number;
+}
+
+/**
+ * The badges, tallied from the log as it grows: the players' badges, and the hand in play's
+ * events so far (a hand's result is counted at its hand-end). Plain JSON, so the table keeps it.
+ */
+export interface BadgeTally {
+  players: Record<string, GameBadge>;
+  hand: HandEvent[] | null;
+}
+
+export function emptyBadges(): BadgeTally {
+  return { players: {}, hand: null };
+}
+
+/** Adds log events to a tally. Folding a whole log from empty gives the same as `badgesOf`. */
+export function tallyBadges(previous: BadgeTally, events: LogEvent[]): BadgeTally {
+  const tally: BadgeTally = {
+    players: { ...previous.players },
+    hand: previous.hand ? [...previous.hand] : null,
+  };
+  for (const e of events) {
+    if (e.type === "hand-start") {
+      tally.hand = [e];
+      continue;
+    }
+    if (!tally.hand || !isHandEvent(e)) continue;
+    // Only what decides who won: the start, how many runs, and the awards.
+    if (e.type === "runs" || e.type === "award") tally.hand.push(e);
+    if (e.type !== "hand-end") continue;
+    const start = tally.hand[0];
+    const dealtIn = start?.type === "hand-start" ? start.players.map((p) => p.player) : [];
+    const winners = new Set(firstRunWinners(tally.hand));
+    for (const p of dealtIn) {
+      const was = tally.players[p] ?? { handsWon: 0, streak: 0 };
+      tally.players[p] = winners.has(p)
+        ? { handsWon: was.handsWon + 1, streak: was.streak + 1 }
+        : { handsWon: was.handsWon, streak: 0 };
+    }
+    tally.hand = null;
+  }
+  return tally;
+}
+
+/** Each player's badges over a game's log. */
+export function badgesOf(log: LogEvent[]): Record<string, GameBadge> {
+  return tallyBadges(emptyBadges(), log).players;
 }

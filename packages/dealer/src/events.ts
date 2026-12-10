@@ -57,6 +57,17 @@ export type HandEvent =
       way: string;
       hand: string | null;
     }
+  /**
+   * Run it twice: the hand reached an all-in runout with cards to come, and everyone still in the
+   * pot is asked. Each answer is public; any no, or the clock, runs it once.
+   */
+  | { type: "run-twice-ask"; players: string[] }
+  | { type: "run-twice-answer"; player: string; yes: boolean }
+  /**
+   * How many times the board runs. With two, a `board` event for board 1 follows with the cards
+   * both runs share (when any are out), so the log builds both boards like a double-board hand.
+   */
+  | { type: "runs"; runs: 1 | 2; reason: "agreed" | "declined" | "time" }
   | { type: "hand-end"; hand: number; stacks: Record<string, number> };
 
 /** A shown hand's name, one way on one board: "Flush, ace high". */

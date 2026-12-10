@@ -75,6 +75,13 @@ export function botCommand(
 ): { command: Command; cursor: ScriptCursor } | null {
   const hand = state.hand;
   const used = cursor.hand === state.handNumber ? cursor.used : {};
+  if (hand?.phase === "run-twice" && hand.runTwice) {
+    // Asked to run it twice, a bot says yes (from what everyone can see: who's still to answer).
+    const ask = hand.runTwice;
+    const bot = ask.asked.find((id) => isBot(id) && !(id in ask.answers));
+    if (bot) return { command: { type: "run-twice", player: bot, yes: true }, cursor };
+    return null;
+  }
   if (hand && hand.phase !== "done" && hand.toAct && isBot(hand.toAct)) {
     const bot = hand.toAct;
     const gameType = GAME_TYPES[hand.plan.gameTypeId];

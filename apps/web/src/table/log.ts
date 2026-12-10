@@ -26,6 +26,8 @@ export interface HandGroup {
   modifiers: string[];
   /** One board, or two (a double-board bomb pot). */
   boards: number;
+  /** Ran twice: the second board is the second run. */
+  runs: 1 | 2;
   rows: Row[];
   /** Other things during the hand (a rat, someone sitting down). */
   events: LogEntry[];
@@ -59,6 +61,9 @@ const ACTIONS = new Set<LogEvent["type"]>([
   "muck",
   "award",
   "timeout",
+  "run-twice-ask",
+  "run-twice-answer",
+  "runs",
 ]);
 
 /** After a hand ends: showing (by choice) and what the pots paid still belong to it. */
@@ -94,6 +99,7 @@ export function groupLog(
         game: e.game,
         modifiers: e.modifiers,
         boards: e.boards,
+        runs: 1,
         rows: [{ label: antes ? "Antes" : "", items: [] }],
         events: [],
         ended: false,
@@ -116,6 +122,7 @@ export function groupLog(
       else toBetween(entry);
       continue;
     }
+    if (e.type === "runs") hand.runs = e.runs;
     if (e.type === "street") {
       const r = row(hand);
       if (!r.label) r.label = e.street;

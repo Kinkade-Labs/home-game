@@ -1,4 +1,11 @@
-import { defaultSettings, GAME_TYPES, SIDE_GAMES, type TableSettings } from "@home-game/dealer";
+import {
+  defaultSettings,
+  GAME_TYPES,
+  RUN_IT_TWICE,
+  type RunItTwice,
+  SIDE_GAMES,
+  type TableSettings,
+} from "@home-game/dealer";
 
 /**
  * A game's settings from a browser, checked for shape. The dealer then checks they make sense
@@ -56,6 +63,9 @@ export function parseSettings(raw: unknown): TableSettings {
     },
     sideGames,
     turnSeconds: typeof s.turnSeconds === "number" ? Math.round(s.turnSeconds) : d.turnSeconds,
+    runItTwice: RUN_IT_TWICE.includes(s.runItTwice as RunItTwice)
+      ? (s.runItTwice as RunItTwice)
+      : d.runItTwice,
   };
 }
 

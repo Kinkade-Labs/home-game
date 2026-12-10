@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
   aheadAction,
+  amountText,
   buttonFor,
-  checkTyped,
   clampAmount,
+  cleanTyped,
   quickSizes,
   type Spot,
+  settleTyped,
   spotFrom,
   stepAmount,
+  typing,
 } from "./bet";
 
 type BetOptions = Parameters<typeof spotFrom>[0];
@@ -207,30 +210,69 @@ describe("pot-limit", () => {
       ["Pot", 25_500],
     ]);
     expect(buttonFor(plo, 99_999)).toMatchObject({ verb: "Raise to", amount: "$255" });
-    expect(checkTyped(plo, 30_000).hint).toBe("$255 is the pot: the most you can raise to");
-    expect(checkTyped(plo, 10_000).hint).toBe("Between $90 (min) and $255 (pot)");
+    expect(typing(plo, "300", 4500)).toMatchObject({ shown: 25_500, note: "that’s the pot, $255" });
+    expect(typing(plo, "100", 4500)).toMatchObject({ shown: 10_000, note: "" });
   });
 });
 
-describe("typing an amount", () => {
-  it("checks it against the min and the max", () => {
-    expect(checkTyped(flop, 0)).toMatchObject({ ok: false, error: false });
-    expect(checkTyped(flop, 5000)).toMatchObject({
-      ok: false,
-      error: true,
-      hint: "The minimum raise is $90",
+describe("the amount field", () => {
+  it("takes digits only, and cents only at stakes with cents", () => {
+    expect(cleanTyped("$1,2a0", false)).toBe("120");
+    expect(cleanTyped("007", false)).toBe("7");
+    expect(cleanTyped("123456", false)).toBe("12345");
+    expect(cleanTyped("2.505", true)).toBe("2.50");
+    expect(cleanTyped("2.5.1", true)).toBe("2.51");
+    expect(cleanTyped("2.5", false)).toBe("25");
+  });
+
+  it("moves the button with every keystroke", () => {
+    // Typing 6, 60, 600 at $45 to call, min raise $90, $262 behind (1C's "Type an amount").
+    expect(typing(flop, "6", 4500)).toMatchObject({ shown: 4500, note: "", err: false });
+    expect(buttonFor(flop, typing(flop, "6", 4500).shown).verb).toBe("Call");
+    expect(typing(flop, "60", 4500)).toMatchObject({
+      shown: 9000,
+      note: "min raise $90",
+      err: true,
     });
-    expect(checkTyped(flop, 12_000)).toMatchObject({
-      ok: true,
-      amount: 12_000,
-      hint: "Between $90 (min) and $262 (all in)",
+    expect(buttonFor(flop, typing(flop, "60", 4500).shown)).toMatchObject({
+      verb: "Raise to",
+      amount: "$90",
     });
-    expect(checkTyped(flop, 26_200)).toMatchObject({ ok: true, hint: "That’s all in" });
-    expect(checkTyped(flop, 30_000)).toMatchObject({
-      ok: true,
-      amount: 26_200,
-      hint: "You have $262; that’s all in",
+    expect(typing(flop, "600", 4500)).toMatchObject({
+      shown: 26_200,
+      slider: 26_200,
+      note: "that’s all in, $262",
     });
+    expect(buttonFor(flop, typing(flop, "600", 4500).shown).verb).toBe("All in");
+    expect(typing(flop, "120", 4500)).toMatchObject({ shown: 12_000, slider: 12_000, note: "" });
+  });
+
+  it("keeps the old amount while it's empty, and gets it back if left empty", () => {
+    expect(typing(flop, "", 12_000)).toMatchObject({ shown: 12_000, note: "" });
+    expect(settleTyped(flop, "", 12_000)).toBe(12_000);
+    expect(settleTyped(flop, "  ", 9000)).toBe(9000);
+  });
+
+  it("settles as the slider would when you leave it", () => {
+    expect(settleTyped(flop, "60", 4500)).toBe(4500);
+    expect(settleTyped(flop, "80", 4500)).toBe(9000);
+    expect(settleTyped(flop, "123.45", 4500)).toBe(12_300);
+    expect(settleTyped(flop, "999", 4500)).toBe(26_200);
+    expect(settleTyped(flop, "0", 9000)).toBe(4500);
+  });
+
+  it("writes amounts back as dollars", () => {
+    expect(amountText(12_000)).toBe("120");
+    expect(amountText(250)).toBe("2.50");
+  });
+
+  it("only calls when there's nothing to raise", () => {
+    const stuck = spotFrom(
+      opts({ toCall: 4000, canRaise: false, allInTo: 4000, maxTo: 4000 }),
+      0,
+      100,
+    );
+    expect(typing(stuck, "500", 4000)).toMatchObject({ shown: 4000, note: "" });
   });
 });
 

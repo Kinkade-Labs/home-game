@@ -1,8 +1,9 @@
 /**
- * Bubbles at the speaker's seat, and reactions flying across the table: 2G's script, kept as it
- * places them. At most two bubbles at once. Each finds a spot that covers no other seat, the dealer
- * button, the board, your cards or plate, the bars, or an open sheet; a seat under a sheet stays
- * quiet. They fade after 8 seconds (the `.bub` animation), and re-place when the table moves.
+ * Bubbles at the speaker's seat (yours too, by your cards), and reactions flying across the
+ * table: 2G's script, as it places them, with 1C's motion. At most two bubbles at once. Each finds
+ * a spot that covers no other seat, the dealer button, the board, your cards or plate, the bars, or
+ * an open sheet; a seat under a sheet stays quiet. A bubble springs out of its tail, fades after 8
+ * seconds, and re-places when the table moves.
  *
  * It works on the page's DOM (the table's root element), as 2G's script does: seats carry
  * `data-p` (their username) and your own seat is `.plate`.
@@ -15,8 +16,7 @@ interface Box {
   bottom: number;
 }
 
-/** The sheets that are right panels on desktop and push the table over (2G's chat, log, settings). */
-export const PANELS = ["chat", "log", "settings", "info"];
+import { reducedMotion, TUNE } from "./tune";
 
 const rect = (el: Element) => el.getBoundingClientRect();
 const overlap = (a: Box, b: Box) => {
@@ -49,8 +49,13 @@ export class Bubbles {
   private $$(q: string) {
     return [...this.root.querySelectorAll<HTMLElement>(q)];
   }
+  /** What's open over the table: a player's menu or a dialog. */
   private state() {
     return this.root.dataset.state ?? "";
+  }
+  /** The panel open beside (desktop) or over (phone) the table: chat, log, settings, info. */
+  private panel() {
+    return this.root.dataset.panel ?? "";
   }
   private later(fn: () => void, ms: number) {
     const t = setTimeout(() => {
@@ -75,10 +80,10 @@ export class Bubbles {
 
   private openSheet(): HTMLElement | null {
     const s = this.state();
-    if (PANELS.includes(s)) return this.$(`#sh-${s}`);
     if (s === "player") return this.$("#pm");
-    if (s === "type" && this.phone()) return this.$("#kp");
     if (s === "dlg") return this.$(".pop.open");
+    const p = this.panel();
+    if (p) return this.$(`#sh-${p}`);
     return null;
   }
   private shown(el: HTMLElement | null): el is HTMLElement {
@@ -103,11 +108,17 @@ export class Bubbles {
   private bounds(): Box {
     const head = this.$(".strip") ?? this.$(".practice") ?? this.$(".top");
     const top = (head ? rect(head).bottom : 0) + 6;
-    const bar = this.$(".betbar") ?? this.$(".waitbar");
+    const turn = this.root.dataset.turn;
+    const bar =
+      turn === "you"
+        ? (this.$(".drawbar") ?? this.$(".betbar"))
+        : turn === "rit"
+          ? this.$(".ritbar")
+          : this.$(".waitbar");
     let bottom = (bar ? rect(bar).top : innerHeight) - 6;
     const sh = this.openSheet();
     if (this.shown(sh) && this.phone()) bottom = Math.min(bottom, rect(sh).top - 8);
-    const right = innerWidth - 8 - (!this.phone() && PANELS.includes(this.state()) ? 380 : 0);
+    const right = innerWidth - 8 - (!this.phone() && this.panel() ? 380 : 0);
     return { top, bottom, left: 8, right };
   }
 
@@ -136,6 +147,15 @@ export class Bubbles {
       { x: cx - w + 22, y: S.bottom + 10, t: "down" },
       { x: cx - 22, y: S.bottom + 10, t: "down" },
     ];
+    // Yours: beside your cards, or over them (1C).
+    const hole = who === this.you() ? this.$(".hole") : null;
+    if (hole) {
+      const H = rect(hole);
+      c.unshift(
+        { x: H.right + 6, y: H.top + 10, t: "tr" },
+        { x: cx - w / 2, y: H.top - h - 10, t: "up" },
+      );
+    }
     const obs = this.obstacles(who, b);
     let best: { x: number; y: number; t: string; score: number } | null = null;
     for (const k of c) {
@@ -171,7 +191,7 @@ export class Bubbles {
     const live = this.$$(".bub:not(.out)") as Bub[];
     if (live.length >= 2 && live[0]) this.fade(live[0]);
     const b = document.createElement("div") as Bub;
-    b.className = ev ? "bub ev" : "bub";
+    b.className = ev ? "bub ev" : who === this.you() ? "bub mine" : "bub";
     b.textContent = text;
     b.dataset.who = who;
     b.style.visibility = "hidden";
@@ -186,7 +206,26 @@ export class Bubbles {
       }
     }
     b.style.visibility = "";
-    b._t = this.later(() => this.fade(b), 8000);
+    // It springs out of its tail.
+    if (typeof b.animate === "function" && !reducedMotion()) {
+      const tail = b.style.getPropertyValue("--tail") || "50%";
+      b.style.transformOrigin = b.classList.contains("tr")
+        ? "0% 50%"
+        : b.classList.contains("tl")
+          ? "100% 50%"
+          : b.classList.contains("below")
+            ? `${tail} 0%`
+            : `${tail} 100%`;
+      b.animate(
+        [
+          { transform: "scale(.4)", opacity: 0 },
+          { transform: "scale(1.06)", opacity: 1, offset: 0.65 },
+          { transform: "scale(1)", opacity: 1 },
+        ],
+        { duration: TUNE.ms.pop + 40, easing: "ease-out" },
+      );
+    }
+    b._t = this.later(() => this.fade(b), TUNE.play.bubble);
   }
 
   /** Puts every bubble back by its seat (after the table moves, a sheet opens, a resize). */
@@ -215,36 +254,51 @@ export class Bubbles {
     el.className = "thrown";
     el.textContent = emoji;
     this.fx.appendChild(el);
-    const s = 38 / 2;
+    const s = 17;
     const x0 = f.left + f.width / 2 - s;
     const y0 = f.top + f.height / 2 - s;
-    const x1 = t.left + t.width / 2 - s + 10;
-    const y1 = t.top - s - 2;
-    const mx = (x0 + x1) / 2 + (this.phone() ? 60 : 140);
-    const my = Math.min(y0, y1) + (y0 - y1) * 0.35;
+    const x1 = t.left + t.width / 2 - s + 8;
+    const y1 = t.top - s;
+    const mx = (x0 + x1) / 2 + 50;
+    const my = Math.min(y0, y1) - 30;
     if (!el.animate) {
       el.remove();
       this.bubble(to, `${emoji} from ${fromName}`, true);
       return;
     }
-    const anim = el.animate(
-      [
-        { transform: `translate(${x0}px,${y0}px) rotate(0) scale(.7)`, opacity: 0 },
-        {
-          transform: `translate(${x0}px,${y0 - 20}px) rotate(-30deg) scale(1)`,
-          opacity: 1,
-          offset: 0.08,
-        },
-        { transform: `translate(${mx}px,${my}px) rotate(260deg) scale(1.25)`, offset: 0.5 },
-        { transform: `translate(${x1}px,${y1}px) rotate(540deg) scale(1)`, offset: 1 },
-      ],
-      { duration: 640, easing: "cubic-bezier(.3,.1,.3,1)", fill: "forwards" },
-    );
+    // 1C: a spin across the table, a bump where it lands, a squeak (the sound is the page's).
+    const anim = reducedMotion()
+      ? el.animate(
+          [
+            { transform: `translate(${x1}px,${y1}px)`, opacity: 0 },
+            { transform: `translate(${x1}px,${y1}px)`, opacity: 1 },
+          ],
+          { duration: 150, fill: "forwards" },
+        )
+      : el.animate(
+          [
+            { transform: `translate(${x0}px,${y0}px) rotate(0) scale(.6)`, opacity: 0 },
+            {
+              transform: `translate(${x0}px,${y0 - 16}px) rotate(-30deg) scale(1)`,
+              opacity: 1,
+              offset: 0.1,
+            },
+            { transform: `translate(${mx}px,${my}px) rotate(260deg) scale(1.25)`, offset: 0.55 },
+            { transform: `translate(${x1}px,${y1}px) rotate(540deg) scale(1)` },
+          ],
+          { duration: 560, easing: "cubic-bezier(.3,.1,.3,1)", fill: "forwards" },
+        );
     anim.onfinish = () => {
+      const av = this.anchorOf(to);
+      if (av && !reducedMotion())
+        av.animate([{ scale: "1" }, { scale: "1.15", offset: 0.4 }, { scale: "1" }], {
+          duration: 240,
+          easing: "ease-out",
+        });
       el.animate(
         [
-          { transform: `translate(${x1}px,${y1}px) rotate(540deg) scale(1.15)` },
-          { transform: `translate(${x1}px,${y1}px) rotate(540deg) scale(1)`, offset: 0.15 },
+          { transform: `translate(${x1}px,${y1}px) rotate(540deg) scale(1.2)` },
+          { transform: `translate(${x1}px,${y1}px) rotate(540deg) scale(1)`, offset: 0.12 },
           {
             transform: `translate(${x1}px,${y1}px) rotate(540deg) scale(1)`,
             opacity: 1,
@@ -252,7 +306,7 @@ export class Bubbles {
           },
           { transform: `translate(${x1}px,${y1 + 6}px) rotate(540deg) scale(.9)`, opacity: 0 },
         ],
-        { duration: 2400, fill: "forwards" },
+        { duration: 2200, fill: "forwards" },
       ).onfinish = () => el.remove();
       this.bubble(to, `${emoji} from ${fromName}`, true);
     };

@@ -1,0 +1,376 @@
+import type { HandView, LogEvent, SeatInHand, TableView } from "@home-game/dealer";
+import { describe, expect, it } from "vitest";
+import { type Moment, momentsFor, timeline } from "./moments";
+
+const seat = (id: string, o: Partial<SeatInHand> = {}): SeatInHand => ({
+  id,
+  stack: 20_000,
+  committed: 0,
+  folded: false,
+  allIn: false,
+  cardCount: 2,
+  shown: null,
+  faceUp: [],
+  ...o,
+});
+
+const hand = (o: Partial<HandView> = {}): HandView => ({
+  number: 84,
+  game: "nlhe",
+  modifiers: [],
+  street: "Flop",
+  phase: "bet",
+  button: "marcus",
+  boards: [["Ks", "9h", "4s"]],
+  toAct: null,
+  currentBet: 0,
+  pot: 4200,
+  potTotal: 4200,
+  seats: [seat("marcus"), seat("dev"), seat("hunter")],
+  you: { id: "hunter", cards: ["Ah", "Kh"] },
+  options: null,
+  pendingFaceUp: null,
+  won: {},
+  runTwice: null,
+  runs: 1,
+  ...o,
+});
+
+const view = (h: HandView | null, o: Partial<TableView> = {}): TableView =>
+  ({ hand: h, deadline: 1000, ...o }) as TableView;
+
+const kinds = (ms: Moment[]) => ms.map((m) => m.k);
+
+describe("the moments of an update", () => {
+  it("plays nothing on connecting: there's no before", () => {
+    expect(momentsFor(null, view(hand({ toAct: "dev" })), [])).toEqual([]);
+  });
+
+  it("a call, then the turn moves on", () => {
+    const prev = view(
+      hand({
+        toAct: "dev",
+        currentBet: 4500,
+        seats: [seat("marcus", { committed: 4500 }), seat("dev"), seat("hunter")],
+      }),
+    );
+    const next = view(
+      hand({
+        toAct: "hunter",
+        currentBet: 4500,
+        seats: [
+          seat("marcus", { committed: 4500 }),
+          seat("dev", { committed: 4500 }),
+          seat("hunter"),
+        ],
+      }),
+      { deadline: 2000 },
+    );
+    const events: LogEvent[] = [{ type: "call", player: "dev", amount: 4500, allIn: false }];
+    expect(momentsFor(prev, next, events)).toEqual([
+      { k: "act", player: "dev", kind: "call", figure: 4500, to: 4500 },
+      { k: "turn", player: "hunter" },
+    ]);
+  });
+
+  it("names a bet, a raise (to its total), a check and a fold", () => {
+    const prev = view(hand({ toAct: "dev" }));
+    const next = view(hand({ toAct: "hunter" }), { deadline: 2000 });
+    const out = momentsFor(prev, next, [
+      { type: "check", player: "marcus" },
+      { type: "bet", player: "dev", to: 4500, allIn: false },
+      { type: "raise", player: "marcus", to: 12_000, allIn: false },
+      { type: "fold", player: "dev" },
+    ]);
+    expect(out.filter((m) => m.k === "act")).toEqual([
+      { k: "act", player: "marcus", kind: "check", figure: 0, to: 0 },
+      { k: "act", player: "dev", kind: "bet", figure: 4500, to: 4500 },
+      { k: "act", player: "marcus", kind: "raise", figure: 12_000, to: 12_000 },
+      { k: "act", player: "dev", kind: "fold", figure: 0, to: 4500 },
+    ]);
+  });
+
+  it("an all in shows what went in this time", () => {
+    const prev = view(
+      hand({
+        toAct: "hunter",
+        seats: [seat("marcus", { committed: 24_500 }), seat("hunter", { committed: 10_000 })],
+      }),
+    );
+    const next = view(hand({ toAct: null }));
+    const out = momentsFor(prev, next, [
+      { type: "raise", player: "hunter", to: 14_200, allIn: true },
+    ]);
+    expect(out[0]).toEqual({ k: "act", player: "hunter", kind: "allin", figure: 4200, to: 14_200 });
+  });
+
+  it("the call that closes a round: the bets go to the pot, the cards come, then the turn", () => {
+    const prev = view(
+      hand({
+        street: "Preflop",
+        boards: [[]],
+        toAct: "hunter",
+        currentBet: 700,
+        seats: [
+          seat("marcus", { committed: 700 }),
+          seat("dev", { committed: 700 }),
+          seat("hunter", { committed: 200 }),
+        ],
+      }),
+    );
+    const next = view(hand({ toAct: "marcus" }), { deadline: 2000 });
+    const out = momentsFor(prev, next, [
+      { type: "call", player: "hunter", amount: 500, allIn: false },
+      { type: "board", board: 0, street: "Flop", cards: ["Ks", "9h", "4s"] },
+      { type: "street", street: "Flop" },
+    ]);
+    expect(out).toEqual([
+      { k: "act", player: "hunter", kind: "call", figure: 700, to: 700 },
+      { k: "gather", bets: { marcus: 700, dev: 700, hunter: 700 } },
+      { k: "board", board: 0, cards: ["Ks", "9h", "4s"], second: false },
+      { k: "turn", player: "marcus" },
+    ]);
+  });
+
+  it("a new hand: the deal first, then the blinds, then the first to act", () => {
+    const prev = view(hand({ phase: "done", button: "alex" }), { betweenHands: true });
+    const next = view(hand({ number: 85, street: "Preflop", boards: [[]], toAct: "dev" }), {
+      deadline: 9,
+    });
+    const out = momentsFor(prev, next, [
+      {
+        type: "hand-start",
+        hand: 85,
+        game: "nlhe",
+        button: "marcus",
+        players: [],
+        boards: 1,
+        modifiers: [],
+      },
+      { type: "post", player: "dev", blind: "small", amount: 100, allIn: false },
+      { type: "post", player: "hunter", blind: "big", amount: 200, allIn: false },
+      { type: "deal", player: "dev", count: 2 },
+      { type: "deal", player: "hunter", count: 2 },
+      { type: "deal", player: "marcus", count: 2 },
+    ]);
+    expect(out).toEqual([
+      { k: "deal", button: "marcus", from: "alex", to: ["dev", "hunter", "marcus"] },
+      { k: "post", player: "dev", amount: 100, ante: false },
+      { k: "post", player: "hunter", amount: 200, ante: false },
+      { k: "turn", player: "dev" },
+    ]);
+  });
+
+  it("a showdown: the cards turn over, the hands are named, then the pot goes", () => {
+    const prev = view(
+      hand({
+        street: "River",
+        toAct: "dev",
+        seats: [seat("marcus", { committed: 3000 }), seat("dev")],
+      }),
+    );
+    const next = view(hand({ street: "Showdown", phase: "done" }), { betweenHands: true });
+    const out = momentsFor(prev, next, [
+      { type: "call", player: "dev", amount: 3000, allIn: false },
+      {
+        type: "show",
+        player: "marcus",
+        cards: ["Kc", "Qc"],
+        hands: [{ board: 0, way: "hi", name: "Pair of kings" }],
+      },
+      { type: "muck", player: "dev" },
+      {
+        type: "award",
+        player: "marcus",
+        amount: 10_000,
+        pot: 0,
+        board: 0,
+        way: "hi",
+        hand: "Pair of kings",
+      },
+      { type: "hand-end", hand: 84, stacks: {} },
+    ]);
+    expect(kinds(out)).toEqual(["act", "gather", "show", "names", "win"]);
+    expect(out[3]).toEqual({ k: "names", board: 0, names: { marcus: "Pair of kings" } });
+    expect(out[4]).toEqual({ k: "win", player: "marcus", amount: 10_000, board: 0 });
+    // The hand is over: nobody's turn.
+    expect(out.some((m) => m.k === "turn")).toBe(false);
+  });
+
+  it("cards already face up (an all-in runout) don't turn over again", () => {
+    const prev = view(
+      hand({
+        phase: "bet",
+        toAct: null,
+        seats: [
+          seat("marcus", { shown: ["Kc", "Qc"], allIn: true }),
+          seat("hunter", { shown: ["Ah", "Kh"], allIn: true }),
+        ],
+      }),
+    );
+    const next = view(hand({ phase: "done" }));
+    const out = momentsFor(prev, next, [
+      { type: "board", board: 0, street: "River", cards: ["7c"] },
+      {
+        type: "show",
+        player: "hunter",
+        cards: ["Ah", "Kh"],
+        hands: [{ board: 0, way: "hi", name: "Pair of kings" }],
+      },
+      { type: "award", player: "hunter", amount: 61_100, pot: 0, board: 0, way: "hi", hand: "x" },
+    ]);
+    expect(kinds(out)).toEqual(["board", "names", "win"]);
+  });
+
+  it("an all in: the bet handed back, the pot gathered, the cards shown, and run it twice asked", () => {
+    const prev = view(
+      hand({
+        toAct: "hunter",
+        seats: [seat("marcus", { committed: 24_500 }), seat("hunter", { committed: 10_000 })],
+      }),
+    );
+    const next = view(
+      hand({
+        phase: "run-twice" as HandView["phase"],
+        runTwice: { asked: ["marcus", "hunter"], answers: {}, deadline: 5 },
+      }),
+    );
+    const out = momentsFor(prev, next, [
+      { type: "call", player: "hunter", amount: 4200, allIn: true },
+      { type: "return", player: "marcus", amount: 10_300 },
+      { type: "show", player: "marcus", cards: ["Kc", "Qc"], hands: [] },
+      { type: "show", player: "hunter", cards: ["Ah", "Kh"], hands: [] },
+      { type: "run-twice-ask", players: ["marcus", "hunter"] },
+    ]);
+    expect(out).toEqual([
+      { k: "act", player: "hunter", kind: "allin", figure: 4200, to: 14_200 },
+      { k: "return", player: "marcus", amount: 10_300 },
+      { k: "gather", bets: { marcus: 14_200, hunter: 14_200 } },
+      { k: "show", player: "marcus", cards: ["Kc", "Qc"], flip: true },
+      { k: "show", player: "hunter", cards: ["Ah", "Kh"], flip: true },
+      { k: "ask", players: ["marcus", "hunter"] },
+    ]);
+  });
+
+  it("run twice: the first run and its half, then the second run and its half", () => {
+    const shown = [
+      seat("marcus", { shown: ["Kc", "Qc"] }),
+      seat("hunter", { shown: ["Ah", "Kh"] }),
+    ];
+    const prev = view(
+      hand({
+        boards: [["Ks", "9h", "4s", "2d"]],
+        seats: shown,
+        runTwice: { asked: ["marcus", "hunter"], answers: { marcus: true }, deadline: 5 },
+      }),
+    );
+    const next = view(
+      hand({
+        phase: "done",
+        runs: 2,
+        boards: [
+          ["Ks", "9h", "4s", "2d", "7c"],
+          ["Ks", "9h", "4s", "2d", "Qd"],
+        ],
+        seats: shown,
+      }),
+    );
+    const out = momentsFor(prev, next, [
+      { type: "run-twice-answer", player: "hunter", yes: true },
+      { type: "runs", runs: 2, reason: "agreed" },
+      { type: "board", board: 1, street: "Turn", cards: ["Ks", "9h", "4s", "2d"] },
+      { type: "board", board: 0, street: "River", cards: ["7c"] },
+      { type: "board", board: 1, street: "River", cards: ["Qd"] },
+      { type: "street", street: "River" },
+      {
+        type: "show",
+        player: "hunter",
+        cards: ["Ah", "Kh"],
+        hands: [
+          { board: 0, way: "hi", name: "Pair of kings" },
+          { board: 1, way: "hi", name: "Pair of kings" },
+        ],
+      },
+      {
+        type: "show",
+        player: "marcus",
+        cards: ["Kc", "Qc"],
+        hands: [{ board: 1, way: "hi", name: "Two pair, kings and queens" }],
+      },
+      { type: "award", player: "hunter", amount: 30_600, pot: 0, board: 0, way: "hi", hand: "x" },
+      { type: "award", player: "marcus", amount: 30_500, pot: 0, board: 1, way: "hi", hand: "x" },
+    ]);
+    expect(out).toEqual([
+      { k: "answer", player: "hunter", yes: true },
+      { k: "runs", runs: 2 },
+      { k: "board", board: 0, cards: ["7c"], second: false },
+      { k: "names", board: 0, names: { hunter: "Run 1 · pair of kings" } },
+      { k: "win", player: "hunter", amount: 30_600, board: 0 },
+      { k: "board", board: 1, cards: ["Qd"], second: true },
+      {
+        k: "names",
+        board: 1,
+        names: { hunter: "Run 2 · pair of kings", marcus: "Run 2 · two pair, kings and queens" },
+      },
+      { k: "win", player: "marcus", amount: 30_500, board: 1 },
+    ]);
+  });
+
+  it("everyone folds: the bets go in and the last player takes the pot", () => {
+    const prev = view(
+      hand({ toAct: "dev", seats: [seat("marcus", { committed: 4500 }), seat("dev")] }),
+    );
+    const next = view(hand({ phase: "done" }));
+    const out = momentsFor(prev, next, [
+      { type: "fold", player: "dev" },
+      { type: "return", player: "marcus", amount: 4500 },
+      {
+        type: "award",
+        player: "marcus",
+        amount: 4200,
+        pot: 0,
+        board: 0,
+        way: "uncontested",
+        hand: null,
+      },
+      { type: "hand-end", hand: 84, stacks: {} },
+    ]);
+    expect(kinds(out)).toEqual(["act", "return", "win"]);
+  });
+
+  it("the same player's turn again after a new card is still a new turn", () => {
+    const prev = view(hand({ toAct: "dev" }));
+    const next = view(hand({ toAct: "dev", boards: [["Ks", "9h", "4s", "2d"]] }));
+    const out = momentsFor(prev, next, [
+      { type: "check", player: "dev" },
+      { type: "board", board: 0, street: "Turn", cards: ["2d"] },
+      { type: "street", street: "Turn" },
+    ]);
+    expect(out.at(-1)).toEqual({ k: "turn", player: "dev" });
+  });
+
+  it("nothing at the table changed (someone sat down, a chat): no moments", () => {
+    const v = hand({ toAct: "dev" });
+    expect(momentsFor(view(v), view(v), [])).toEqual([]);
+  });
+});
+
+describe("the timeline", () => {
+  it("plays each moment after the one before has landed", () => {
+    const t = timeline([
+      { k: "act", player: "hunter", kind: "call", figure: 700, to: 700 },
+      { k: "gather", bets: { hunter: 700 } },
+      { k: "board", board: 0, cards: ["Ks", "9h", "4s"], second: false },
+      { k: "turn", player: "marcus" },
+    ]);
+    expect(t.map((x) => x.at)).toEqual([0, 300, 1000, 1000 + 3 * 90 + 160 + 250]);
+  });
+
+  it("leaves each street of a runout time to land", () => {
+    const t = timeline([
+      { k: "board", board: 0, cards: ["2d"], second: false },
+      { k: "board", board: 0, cards: ["7c"], second: false },
+    ]);
+    expect(t[1]?.at).toBe(90 + 160 + 500);
+  });
+});

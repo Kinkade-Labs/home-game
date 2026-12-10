@@ -13,9 +13,12 @@
 import { invite, players, resetLinks, sessions } from "@home-game/db";
 import {
   AVATARS,
+  CARD_BACKS,
   DEFAULT_PLAYER_SETTINGS,
+  FELTS,
   type Me,
   type PlayerSettings,
+  ROOMS,
 } from "@home-game/protocol";
 import { and, count, eq, gt, isNull, ne, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
@@ -262,11 +265,18 @@ export function cleanSettings(raw: unknown): PlayerSettings {
     bubbles: typeof s.bubbles === "boolean" ? s.bubbles : d.bubbles,
     reactions: typeof s.reactions === "boolean" ? s.reactions : d.reactions,
     fourColour: typeof s.fourColour === "boolean" ? s.fourColour : d.fourColour,
-    cardBack: pick(s.cardBack, ["midnight", "red", "green", "slate"] as const, d.cardBack),
-    felt: pick(s.felt, ["midnight", "green", "red", "slate"] as const, d.felt),
+    cardBack: pick(s.cardBack, CARD_BACKS, d.cardBack),
+    felt: pick(s.felt, FELTS, d.felt),
     muted: Array.isArray(s.muted)
       ? (s.muted as unknown[]).filter((m): m is string => typeof m === "string").slice(0, 50)
       : [],
+    sound: typeof s.sound === "boolean" ? s.sound : d.sound,
+    volume:
+      typeof s.volume === "number" && Number.isFinite(s.volume)
+        ? Math.min(1, Math.max(0, Math.round(s.volume * 100) / 100))
+        : d.volume,
+    vibrate: typeof s.vibrate === "boolean" ? s.vibrate : d.vibrate,
+    room: pick(s.room, ROOMS, d.room),
   };
 }
 

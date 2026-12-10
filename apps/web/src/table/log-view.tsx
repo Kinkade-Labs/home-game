@@ -50,7 +50,18 @@ export function shownNames(game: string, hands: { board: number; way: string; na
   return [...new Set(parts)].join(" / ");
 }
 
-function Action({ entry, n, game }: { entry: LogEntry; n: Names; game: string }) {
+function Action({
+  entry,
+  n,
+  game,
+  runs = 1,
+}: {
+  entry: LogEntry;
+  n: Names;
+  game: string;
+  /** The hand ran twice: its second board is "run 2". */
+  runs?: 1 | 2;
+}) {
   const e = entry.event;
   const who = "player" in e && typeof e.player === "string" ? e.player : null;
   const you = who !== null && who === n.you;
@@ -131,7 +142,7 @@ function Action({ entry, n, game }: { entry: LogEntry; n: Names; game: string })
       const extra = [
         wayLabel(game, e.way) ?? "",
         e.pot > 0 ? `side pot ${e.pot}` : "",
-        e.board > 0 ? `board ${e.board + 1}` : "",
+        e.board > 0 ? `${runs === 2 ? "run" : "board"} ${e.board + 1}` : "",
       ].filter(Boolean);
       body = `${verb("wins", "win")} ${dollars(e.amount)}${extra.length ? ` (${extra.join(", ")})` : ""}`;
       break;
@@ -143,12 +154,33 @@ function Action({ entry, n, game }: { entry: LogEntry; n: Names; game: string })
     case "board":
       return (
         <span className="a">
-          {e.board > 0 ? <span className="muted">board {e.board + 1} </span> : null}
+          {e.board > 0 ? (
+            <span className="muted">
+              {runs === 2 ? "run" : "board"} {e.board + 1}{" "}
+            </span>
+          ) : null}
           <CardsXs cards={e.cards} />
         </span>
       );
     case "reshuffle":
       return <span className="a muted">the discards are shuffled in</span>;
+    case "run-twice-ask":
+      return <span className="a muted">run it twice? everyone in the pot is asked</span>;
+    case "run-twice-answer":
+      body = e.yes
+        ? verb("says yes to running it twice", "say yes to running it twice")
+        : verb("says run it once", "say run it once");
+      break;
+    case "runs":
+      return (
+        <span className="a muted">
+          {e.runs === 2
+            ? "running it twice: each run is half the pot"
+            : e.reason === "time"
+              ? "running it once (no answer in time)"
+              : "running it once"}
+        </span>
+      );
     default:
       return null;
   }
@@ -300,9 +332,9 @@ export function eventText(e: LogEvent, n: Names): ReactNode {
   }
 }
 
-function ItemView({ item, n, game }: { item: Item; n: Names; game: string }) {
+function ItemView({ item, n, game, runs }: { item: Item; n: Names; game: string; runs: 1 | 2 }) {
   if (item.kind === "mine") return <Mine event={item.event} />;
-  return <Action entry={item.entry} n={n} game={game} />;
+  return <Action entry={item.entry} n={n} game={game} runs={runs} />;
 }
 
 function GroupView({
@@ -350,6 +382,7 @@ function GroupView({
                 item={item}
                 n={n}
                 game={g.game}
+                runs={g.runs}
               />
             ))}
             {now && youToAct && i === g.rows.length - 1 ? (

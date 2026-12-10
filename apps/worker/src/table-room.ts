@@ -17,6 +17,7 @@ import {
   apply,
   type Command,
   cryptoRandom,
+  emptyBadges,
   type LogEvent,
   nextAlarm,
   openTable,
@@ -27,6 +28,7 @@ import {
   type TableSettings,
   type TableState,
   tableView,
+  tallyBadges,
   wake,
 } from "@home-game/dealer";
 import type {
@@ -67,6 +69,14 @@ export class TableRoom extends DurableObject<Env> {
         `CREATE TABLE IF NOT EXISTS chat (seq INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, username TEXT NOT NULL, text TEXT NOT NULL)`,
       );
       this.table = (await ctx.storage.get<TableState>("table")) ?? null;
+      // A table opened before badges: tally its log once (the dealer keeps it up from here).
+      if (this.table && !this.table.badges) {
+        this.table.badges = tallyBadges(
+          emptyBadges(),
+          this.allLog().map((e) => e.event),
+        );
+        await ctx.storage.put("table", this.table);
+      }
       this.names = (await ctx.storage.get<Record<string, PublicPlayer>>("names")) ?? {};
     });
   }
@@ -409,6 +419,8 @@ export function toCommand(player: string, cmd: ClientCommand): Command {
       return { type: cmd.type, by: player, player: cmd.player };
     case "act":
       return { type: "act", player, action: cmd.action };
+    case "run-twice":
+      return { type: "run-twice", player, yes: cmd.yes === true };
     case "pick-game":
       return { type: "pick-game", player, game: cmd.game };
     case "react":

@@ -1,7 +1,8 @@
 /**
  * The product's first rule: nobody, the host included, ever sees another player's cards unless
  * they were shown, reached showdown, or were dealt face up. Plays many random games through the
- * table (every game type, bomb pots, side games, shows, timeouts, standing up, rebuys) and checks
+ * table (every game type, bomb pots, side games, running it twice, shows, timeouts, standing up,
+ * rebuys) and checks
  * every step: the log, every seat's view and a watcher's, and where each whisper goes.
  */
 import { describe, expect, test } from "bun:test";
@@ -40,9 +41,10 @@ const PLAYERS = ["host", "ann", "bob", "cal", "dee", "eve", "fay"];
 interface Checked {
   steps: number;
   hands: number;
-  /** The game types dealt, and how many bomb pots. */
+  /** The game types dealt, and how many bomb pots and hands run twice. */
   games: Set<string>;
   bombs: number;
+  twice: number;
   problems: string[];
 }
 
@@ -59,6 +61,7 @@ function playAndCheck(seed: number, handsWanted: number): Checked {
       ? { mode: "fixed", gameType: "nlhe" }
       : { mode: "dealers-choice", gameTypes: Object.keys(GAME_TYPES) },
     bombPots: { every: 4, ante: 300, doubleBoard: seed % 2 === 0 },
+    runItTwice: seed % 4 === 3 ? "off" : "ask",
     sideGames: [
       { id: "bounty", config: { streak: 2, amount: 100 } },
       { id: "sb-bounty", config: { amount: 50 } },
@@ -70,6 +73,7 @@ function playAndCheck(seed: number, handsWanted: number): Checked {
   let now = 0;
   let steps = 0;
   let bombs = 0;
+  let twice = 0;
   const games = new Set<string>();
   const problems: string[] = [];
   const note = (p: string) => {
@@ -85,6 +89,7 @@ function playAndCheck(seed: number, handsWanted: number): Checked {
         games.add(e.game);
         if (e.modifiers.includes("bomb-pot")) bombs += 1;
       }
+      if (e.type === "runs" && e.runs === 2) twice += 1;
       const found = cardsIn(e);
       if (!CARD_EVENTS.has(e.type)) {
         if (found.length) note(`a ${e.type} event carries ${found.join(" ")}`);
@@ -164,6 +169,15 @@ function playAndCheck(seed: number, handsWanted: number): Checked {
           player: state.choice.picker,
           game: pick(Object.keys(GAME_TYPES)),
         });
+    } else if (hand?.phase === "run-twice") {
+      // Everyone still in is asked; mostly yes. Sometimes someone not asked tries, someone
+      // stands up, or the clock runs out.
+      const asked = hand.runTwice?.asked ?? [];
+      const roll = randomBelow(r, 100);
+      if (roll < 8) tick(state.deadline ?? now);
+      else if (roll < 12) run({ type: "run-twice", player: someone, yes: true });
+      else if (roll < 14) run({ type: "stand", player: pick(asked) });
+      else run({ type: "run-twice", player: pick(asked), yes: roll < 90 });
     } else if (hand && hand.phase !== "done" && hand.toAct) {
       const roll = randomBelow(r, 1_000);
       if (roll < 33) tick(state.deadline ?? now);
@@ -204,12 +218,13 @@ function playAndCheck(seed: number, handsWanted: number): Checked {
   run({ type: "end", by: "host" });
   for (let i = 0; i < 500 && state.status !== "ended"; i++) {
     const hand = state.hand;
-    if (hand && hand.phase !== "done" && hand.toAct) {
+    if (hand?.phase === "run-twice") tick(state.deadline ?? now + 1);
+    else if (hand && hand.phase !== "done" && hand.toAct) {
       run({ type: "act", player: hand.toAct, action: randomAction(hand, r) });
     } else tick(state.nextDealAt ?? now + 1);
   }
   if (state.status !== "ended") note("the game didn't end");
-  return { steps, hands: state.handNumber, games, bombs, problems };
+  return { steps, hands: state.handNumber, games, bombs, twice, problems };
 }
 
 /** Everything on the table face up: boards, shown cards, face-up cards. */
@@ -243,6 +258,7 @@ describe("privacy", () => {
     let steps = 0;
     let hands = 0;
     let bombs = 0;
+    let twice = 0;
     const games = new Set<string>();
     const problems: string[] = [];
     for (let seed = 1; seed <= 14; seed++) {
@@ -250,6 +266,7 @@ describe("privacy", () => {
       steps += result.steps;
       hands += result.hands;
       bombs += result.bombs;
+      twice += result.twice;
       for (const g of result.games) games.add(g);
       problems.push(...result.problems);
     }
@@ -259,6 +276,7 @@ describe("privacy", () => {
     expect(steps).toBeGreaterThan(6_000);
     expect([...games].sort()).toEqual(Object.keys(GAME_TYPES).sort());
     expect(bombs).toBeGreaterThan(50);
+    expect(twice).toBeGreaterThan(5);
   }, 60_000);
 
   test("a hand's view shows the viewer their own cards and nobody else's", () => {

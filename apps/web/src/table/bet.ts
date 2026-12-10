@@ -180,50 +180,78 @@ export function sliderPercent(spot: Spot, amount: number): number {
   return ((amount - spot.call) / (spot.max - spot.call)) * 100;
 }
 
-/** A typed amount (whole dollars, as cents), checked as 2G's keypad and field do. */
-export interface Typed {
-  ok: boolean;
-  hint: string;
-  error: boolean;
-  /** The amount it would set, clamped to the max. */
-  amount: number;
+/**
+ * The amount is always a field (1C): tap it and it clears (the old amount stays as the
+ * placeholder, and comes back if you leave it empty); every keystroke moves the button, the slider
+ * and the quick sizes; a note in the turn row says what's off. Leaving the field settles it.
+ */
+
+/** What may be typed: whole dollars, or dollars and cents at stakes with cents. */
+export function cleanTyped(text: string, cents: boolean): string {
+  if (!cents)
+    return text
+      .replace(/\D/g, "")
+      .replace(/^0+(?=\d)/, "")
+      .slice(0, 5);
+  const [whole = "", ...rest] = text.replace(/[^\d.]/g, "").split(".");
+  const w = whole.replace(/^0+(?=\d)/, "").slice(0, 5);
+  return rest.length ? `${w}.${rest.join("").slice(0, 2)}` : w;
 }
 
-export function rangeHint(spot: Spot): string {
-  const top = spot.max >= spot.allInTo ? "all in" : spot.potLimit ? "pot" : "the most";
-  return `Between ${dollars(spot.min)} (min) and ${dollars(spot.max)} (${top})`;
+/** Typed dollars as cents (0 for nothing). */
+export function typedCents(text: string): number {
+  const v = Number.parseFloat(text);
+  return Number.isFinite(v) && v > 0 ? Math.round(v * 100) : 0;
 }
 
-export function checkTyped(spot: Spot, cents: number): Typed {
-  const hint = rangeHint(spot);
-  const amount = Math.min(cents, spot.max);
-  if (!cents) return { ok: false, hint, error: false, amount };
-  if (cents < spot.min)
-    return { ok: false, hint: `The minimum raise is ${dollars(spot.min)}`, error: true, amount };
-  const allIn = spot.max >= spot.allInTo;
-  if (cents > spot.max) {
-    return {
-      ok: true,
-      hint: allIn
-        ? `You have ${dollars(spot.allInTo)}; that’s all in`
+export interface Typing {
+  /** The amount the button names while you type. */
+  shown: number;
+  /** Where the slider sits. */
+  slider: number;
+  /** For the turn row: "min raise $90", "that’s all in, $262", or nothing. */
+  note: string;
+  err: boolean;
+}
+
+/**
+ * As you type: below the min raise the button offers the min raise (and the note says so); at or
+ * past the most it's the most (all in, or the pot); at or below the call it's the call. An empty
+ * field is the amount it had (`before`), which it gets back if you leave it empty.
+ */
+export function typing(spot: Spot, text: string, before: number): Typing {
+  if (!spot.canRaise) return { shown: spot.call, slider: spot.call, note: "", err: false };
+  if (text.trim() === "") return { shown: before, slider: before, note: "", err: false };
+  const v = typedCents(text);
+  let note = "";
+  let err = false;
+  if (v > spot.call && v < spot.min) {
+    note = `min raise ${dollars(spot.min)}`;
+    err = true;
+  } else if (v >= spot.max) {
+    note =
+      spot.max >= spot.allInTo
+        ? `that’s all in, ${dollars(spot.max)}`
         : spot.potLimit
-          ? `${dollars(spot.max)} is the pot: the most you can raise to`
-          : `${dollars(spot.max)} is the most you can raise to`,
-      error: false,
-      amount,
-    };
+          ? `that’s the pot, ${dollars(spot.max)}`
+          : `that’s the most, ${dollars(spot.max)}`;
   }
-  if (cents === spot.max && allIn) return { ok: true, hint: "That’s all in", error: false, amount };
-  return { ok: true, hint, error: false, amount };
+  const shown = Math.max(
+    spot.call,
+    v > spot.call && v < spot.min ? spot.min : Math.min(v, spot.max),
+  );
+  return { shown, slider: Math.max(spot.call, Math.min(spot.max, v)), note, err };
 }
 
-/** The keypad's button: "Set raise to $120", "Set all in $262", or "Type an amount". */
-export function keypadVerb(spot: Spot, typed: string): { verb: string; amount: string } {
-  if (!typed) return { verb: "Type an amount", amount: "" };
-  const cents = Number(typed) * 100;
-  const v = Math.min(cents, spot.max);
-  if (v >= spot.allInTo) return { verb: "Set all in", amount: dollars(v) };
-  return { verb: spot.opening ? "Set bet" : "Set raise to", amount: dollars(v) };
+/** Leaving the field: the typed amount, set as the − / + and the slider would; empty keeps `before`. */
+export function settleTyped(spot: Spot, text: string, before: number): number {
+  if (text.trim() === "") return before;
+  return clampAmount(spot, typedCents(text));
+}
+
+/** The field's text for an amount: dollars, with cents only when there are some. */
+export function amountText(cents: number): string {
+  return cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2);
 }
 
 /** Acting ahead, when your turn comes: check / fold, or call any. */

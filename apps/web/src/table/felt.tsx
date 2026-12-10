@@ -1,73 +1,27 @@
 /**
- * The table itself (2G's `.room`): the rim, the pot and the board in the middle, the seats round
- * it with their stacks, card backs, bets and the dealer button, and your seat at the bottom with
- * your cards in your hands. Only what the view carries: other players' cards appear only once
- * shown (`seat.shown`).
+ * The table itself (1C, on 2G's layout): the rim, the pot and the board in the middle, the seats
+ * round it with their stacks, card backs, badges and bets, the dealer button, and your seat at the
+ * bottom with your cards in your hands. Who's still in sits in a faint blue pool with clear card
+ * backs; a folded seat goes grey; the acting seat has the amber spotlight and the ring clock.
+ *
+ * Only what the view carries: other players' cards appear only once shown (`seat.shown`). The
+ * moving parts (labels, chips, flips) are the director's (director.ts), over this.
  */
 import { type Card, GAME_TYPES, type SeatInHand, type TableView } from "@home-game/dealer";
 import type { PublicPlayer } from "@home-game/protocol";
-import type { CSSProperties } from "react";
+import { type CSSProperties, useRef } from "react";
 import { Av } from "../avatars";
 import { dollars } from "../money";
 import { CardFace, cardName, rankText, suitSymbol } from "./cards";
-import { seconds, useLeft } from "./clock";
+import { Count } from "./count";
 import type { Place } from "./layout";
 import { firstName } from "./log-view";
+import { TUNE } from "./tune";
 
 type ViewSeat = NonNullable<TableView["seats"][number]>;
 
 const at = (p: readonly [number, number]) =>
   ({ "--x": `${p[0]}%`, "--y": `${p[1]}%` }) as CSSProperties;
-
-/** The acting player's draining amber arc (2G: Sam's ring)… */
-function SeatRing({
-  deadline,
-  offset,
-  total,
-}: {
-  deadline: number | null;
-  offset: number;
-  total: number;
-}) {
-  const left = useLeft(deadline, offset);
-  if (left === null) return null;
-  return (
-    <span
-      className="ring"
-      aria-hidden="true"
-      style={{ "--p": Math.min(1, left / (total * 1000)) } as CSSProperties}
-    />
-  );
-}
-
-/** …and the seconds left under their stack. */
-function SeatSeconds({ deadline, offset }: { deadline: number | null; offset: number }) {
-  const left = useLeft(deadline, offset);
-  if (left === null) return null;
-  return <span className="clock">{seconds(left)}s</span>;
-}
-
-function YourTurn({
-  deadline,
-  offset,
-  total,
-}: {
-  deadline: number | null;
-  offset: number;
-  total: number;
-}) {
-  const left = useLeft(deadline, offset);
-  const ms = left ?? 0;
-  return (
-    <div className="turn" id="turn">
-      <span>Your turn</span>
-      <span className="bar">
-        <i style={{ transform: `scaleX(${Math.min(1, ms / (total * 1000))})` }} />
-      </span>
-      <span className="fig">{seconds(ms)}s</span>
-    </div>
-  );
-}
 
 /** A card as a button's content (the draw): the face without its own `.pc` box. */
 function CardInner({ card }: { card: Card }) {
@@ -77,23 +31,49 @@ function CardInner({ card }: { card: Card }) {
       {rankText(card)}
       <i>{s}</i>
       <span className="big">{s}</span>
+      <span className="bk" aria-hidden="true" />
     </>
+  );
+}
+
+/** A face-up card that can be turned over: its back (`.bk`) shows while the director flips it. */
+function Flippable({ card, className }: { card: Card; className?: string }) {
+  const s = suitSymbol(card);
+  return (
+    <span className={className ? `pc ${className}` : "pc"} data-s={card[1]}>
+      {rankText(card)}
+      <i>{s}</i>
+      <span className="big">{s}</span>
+      <span className="bk" aria-hidden="true" />
+    </span>
   );
 }
 
 const cardClass = (card: Card, marked: boolean, up: Card[]) =>
   ["pc", marked ? "out" : "", up.includes(card) ? "up" : ""].filter(Boolean).join(" ");
 
-function Board({ cards, slots }: { cards: Card[]; slots: number }) {
+function Board({
+  cards,
+  slots,
+  run,
+  shared,
+}: {
+  cards: Card[];
+  slots: number;
+  run?: string;
+  /** The cards both runs share: drawn quieter on the second run's board. */
+  shared?: number;
+}) {
   const empties = Math.max(0, slots - cards.length);
   return (
     <div
       className="board"
+      data-run={run}
       role="img"
-      aria-label={`Board: ${cards.map(cardName).join(", ") || "no cards yet"}`}
+      aria-label={`${run ? `${run}: ` : "Board: "}${cards.map(cardName).join(", ") || "no cards yet"}`}
     >
-      {cards.map((c) => (
-        <CardFace key={c} card={c} />
+      {cards.map((c, i) => (
+        <CardFace key={c} card={c} className={shared && i < shared ? "dup" : undefined} />
       ))}
       {Array.from({ length: empties }, (_, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: empty slots are interchangeable.
@@ -103,14 +83,50 @@ function Board({ cards, slots }: { cards: Card[]; slots: number }) {
   );
 }
 
+const TROPHY = (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z" />
+    <path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4" />
+  </svg>
+);
+
+/**
+ * Hands won this game (a trophy and a number), and the streak from 2 in a row. A player who hasn't
+ * won a hand yet shows neither (a table of trophies with 0 on them at the start says nothing).
+ */
+function Badges({ won, streak }: { won: number; streak: number }) {
+  if (!won) return null;
+  return (
+    <>
+      <span className="wins" role="img" aria-label={`${won} hands won`}>
+        {TROPHY}
+        {won}
+      </span>
+      <span
+        className={streak >= 2 ? "streak" : "streak none"}
+        role="img"
+        aria-label={streak >= 2 ? `${streak} in a row` : undefined}
+        aria-hidden={streak >= 2 ? undefined : true}
+      >
+        🔥{streak}
+      </span>
+    </>
+  );
+}
+
 export interface FeltProps {
   view: TableView;
   you: string | null;
   players: Record<string, PublicPlayer>;
   places: Place[];
-  offset: number;
-  /** The best hand name each shown player made, from the log's show events. */
-  handNames: Record<string, string>;
+  /** Whose turn the table shows (the director moves it on at the turn's moment). */
+  acting: string | null;
+  /** Whole seconds left on the acting player's clock. */
+  sec: number | null;
+  /** The note in your turn row while you type an amount ("min raise $90"). */
+  note: { text: string; err: boolean } | null;
+  /** What the pot shows. */
+  pot: number;
   onSeat: (player: string) => void;
   onEmpty: (seat: number) => void;
   onMine: () => void;
@@ -124,8 +140,10 @@ export function Felt({
   you,
   players,
   places,
-  offset,
-  handNames,
+  acting,
+  sec,
+  note,
+  pot,
   onSeat,
   onEmpty,
   onMine,
@@ -134,9 +152,11 @@ export function Felt({
 }: FeltProps) {
   const hand = view.hand;
   const live = hand && hand.phase !== "done" ? hand : null;
+  const done = hand?.phase === "done";
   const inHand = new Map<string, SeatInHand>((hand?.seats ?? []).map((s) => [s.id, s]));
   const mySeat = view.seats.find((s) => s?.player === you) ?? null;
-  const total = view.settings.turnSeconds;
+  const stats = view.stats ?? {};
+  const hurry = sec !== null && sec <= TUNE.clock.hurry;
   // The hand's own game: a bomb pot can be another game than the table's.
   const gameType = hand ? GAME_TYPES[hand.game] : undefined;
   const smallBlind =
@@ -148,6 +168,10 @@ export function Felt({
   const buttonSeat = view.seats.findIndex((s) => s?.player === button);
   // Five places on a board (every game with a board in this build is a Hold'em).
   const slots = 5;
+  const twice = hand?.runs === 2;
+  const boards = hand?.boards.length ? hand.boards : [[]];
+  // With two runs, the cards both share are the ones the second board started with.
+  const shared = twice ? countShared(boards[0] ?? [], boards[1] ?? []) : 0;
 
   const seatEl = (s: ViewSeat) => {
     const place = places[s.seat];
@@ -155,7 +179,7 @@ export function Felt({
     const h = inHand.get(s.player);
     const folded = !!h?.folded;
     const out = s.sittingOut || (!!live && !h);
-    const acting = live?.toAct === s.player;
+    const isActing = acting === s.player;
     const name = firstName(players, s.player);
     const p = players[s.player];
     const tag = s.sittingOut
@@ -164,22 +188,28 @@ export function Felt({
         : "Out"
       : h?.allIn
         ? "All in"
-        : acting && live?.phase === "draw"
+        : isActing && live?.phase === "draw"
           ? "drawing…"
           : s.player === smallBlind
             ? "SB"
             : s.away
               ? "Away"
               : null;
-    // Face-down cards: 2G's two small backs, with a count when there are more than two.
+    // Face-down cards: two small backs, with a count when there are more than two.
     const down = h && !h.folded && !h.shown && live ? h.cardCount - h.faceUp.length : 0;
     // Face up for everyone: cards they kept (Celestial), and the replacement they're deciding on.
-    const pending = acting && live?.pendingFaceUp ? live.pendingFaceUp : null;
+    const pending = isActing && live?.pendingFaceUp ? live.pendingFaceUp : null;
     const up = h && !h.folded && !h.shown && live ? h.faceUp : [];
+    // Still in, but the pot went elsewhere.
+    const lost = done && !!h && !h.folded && !(hand?.won[s.player] ?? 0);
+    const st = stats[s.player];
     const cls = [
       "seat",
       folded || out ? "folded" : "",
-      acting ? "acting" : "",
+      isActing ? "acting" : "",
+      isActing && hurry ? "hurry" : "",
+      h?.shown ? "showing" : "",
+      lost ? "lost" : "",
       place.seat[0] > 50 ? "east" : "",
       place.seat[0] < 15 ? "edge-w" : place.seat[0] > 85 ? "edge-e" : "",
     ]
@@ -191,13 +221,14 @@ export function Felt({
         className={cls}
         key={s.player}
         data-p={s.player}
+        data-n={down + up.length}
         style={at(place.seat)}
         onClick={() => onSeat(s.player)}
         aria-label={`${name}, ${dollars(s.stack)}`}
       >
         <span className="aw">
           <Av name={p?.avatar ?? "shark"} />
-          {acting ? <SeatRing deadline={view.deadline} offset={offset} total={total} /> : null}
+          <span className="ring" aria-hidden="true" />
           {down > 0 ? (
             <span className="backs" title={`${down} cards`}>
               <i />
@@ -224,21 +255,18 @@ export function Felt({
               aria-label={`Shows ${h.shown.map(cardName).join(", ")}`}
             >
               {h.shown.map((c) => (
-                <CardFace key={c} card={c} />
+                <Flippable key={c} card={c} className="mini" />
               ))}
             </span>
           ) : null}
+          {st ? <Badges won={st.handsWon} streak={st.streak} /> : null}
         </span>
         <span className="nm">
           {name}
           {tag ? <em>{tag}</em> : null}
         </span>
-        <span className="stk">{dollars(s.stack)}</span>
-        {acting ? (
-          <SeatSeconds deadline={view.deadline} offset={offset} />
-        ) : h?.shown && handNames[s.player] ? (
-          <span className="hn">{handNames[s.player]}</span>
-        ) : null}
+        <Count className="stk" id={`stack:${s.player}`} value={s.stack} />
+        <span className="clock">{isActing && sec !== null ? `${sec}s` : ""}</span>
       </button>
     );
   };
@@ -252,19 +280,45 @@ export function Felt({
   const myCards = hand?.you?.cards ?? [];
   // Your cards everyone can see (kept face up in Celestial).
   const myUp = myHand?.faceUp ?? [];
-  const myTurn = !!live && live.toAct === you && !!you;
+  const myTurn = acting !== null && acting === you;
+  const actingPlace =
+    acting && acting !== you
+      ? places[view.seats.find((s) => s?.player === acting)?.seat ?? -1]
+      : undefined;
+  const mine = you ? stats[you] : undefined;
+  // The spotlight stays where it was while it's off, so it fades there and glides from there.
+  const spotAt = useRef<Place["seat"] | null>(null);
+  if (actingPlace) spotAt.current = actingPlace.seat;
 
   return (
     <div className="room" id="room">
       <div className="rim" aria-hidden="true" />
+      {/* A pool of amber light under whoever's acting; it glides to the next seat. */}
+      <div
+        className={actingPlace ? "spot on" : "spot"}
+        aria-hidden="true"
+        style={spotAt.current ? at(spotAt.current) : undefined}
+      />
 
-      <div className={(hand?.boards.length ?? 0) > 1 ? "center two" : "center"}>
+      <div
+        className={["center", boards.length > 1 ? "two" : "", twice ? "twice" : ""]
+          .filter(Boolean)
+          .join(" ")}
+      >
         <div className="pot">
-          Pot <span className="fig">{dollars(hand?.potTotal ?? 0)}</span>
+          Pot <Count className="fig" id="pot" value={pot} />
         </div>
-        {(hand?.boards.length ? hand.boards : [[]]).map((b, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: boards are in order and never move.
-          <Board key={i} cards={b} slots={slots} />
+        {boards.map((b, i) => (
+          <Board
+            // biome-ignore lint/suspicious/noArrayIndexKey: boards are in order and never move.
+            key={i}
+            cards={b}
+            slots={slots}
+            run={
+              twice ? (i === 0 ? "Run 1" : "Run 2 · half the pot · first run counts") : undefined
+            }
+            shared={twice && i === 1 ? shared : undefined}
+          />
         ))}
       </div>
 
@@ -291,19 +345,23 @@ export function Felt({
         );
       })}
 
-      {live
-        ? live.seats.map((h) => {
-            if (h.committed <= 0) return null;
-            const s = view.seats.find((x) => x?.player === h.id);
-            const place = s ? places[s.seat] : undefined;
-            if (!place) return null;
-            return (
-              <span className="bet" key={`b-${h.id}`} style={at(place.bet)}>
-                {dollars(h.committed)}
-              </span>
-            );
-          })
-        : null}
+      {/* Every bet in front of a seat: a chip and a pale pill (always there, hidden at none). */}
+      {(hand?.seats ?? []).map((h) => {
+        const s = view.seats.find((x) => x?.player === h.id);
+        const place = s ? places[s.seat] : undefined;
+        if (!place) return null;
+        const v = live ? h.committed : 0;
+        return (
+          <span
+            className={v > 0 ? "bet" : "bet off"}
+            key={`b-${h.id}`}
+            data-p={h.id}
+            style={at(place.bet)}
+          >
+            {v > 0 ? <b>{dollars(v)}</b> : null}
+          </span>
+        );
+      })}
 
       {buttonSeat >= 0 && places[buttonSeat] ? (
         <span
@@ -316,7 +374,16 @@ export function Felt({
       ) : null}
 
       {mySeat && you ? (
-        <div className="me" id="me">
+        <div
+          className={[
+            "me",
+            myHand?.folded ? "folded" : "",
+            !myCards.length || !myHand ? "nocards" : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          id="me"
+        >
           {myCards.length && onCard ? (
             // Drawing: tap a card to mark it to throw away (it lifts and dims).
             <div className={`hole n${myCards.length} picking`}>
@@ -341,21 +408,61 @@ export function Felt({
               aria-label={`Your cards${myHand?.folded ? ", folded" : ""}: ${myCards.map(cardName).join(", ")}`}
             >
               {myCards.map((c) => (
-                <CardFace key={c} card={c} className={myUp.includes(c) ? "up" : undefined} />
+                <Flippable key={c} card={c} className={myUp.includes(c) ? "up" : undefined} />
               ))}
             </div>
           ) : null}
-          <button type="button" className="plate" onClick={onMine} aria-label="Your seat">
-            <Av name={players[you]?.avatar ?? "shark"} />
+          <button
+            type="button"
+            className={myTurn && hurry ? "plate hurry" : "plate"}
+            onClick={onMine}
+            aria-label="Your seat"
+          >
+            <span className={myTurn ? `aw-me acting${hurry ? " hurry" : ""}` : "aw-me"}>
+              <Av name={players[you]?.avatar ?? "shark"} />
+              <span className="ring" aria-hidden="true" />
+            </span>
             <b>You</b>
-            <span className="fig">{dollars(mySeat.stack)}</span>
+            <Count className="fig" id={`stack:${you}`} value={mySeat.stack} />
+            {mine ? <Badges won={mine.handsWon} streak={mine.streak} /> : null}
             {mySeat.sittingOut ? (
               <em>{mySeat.stack === 0 ? "Out of chips" : "Sitting out"}</em>
             ) : null}
           </button>
-          {myTurn ? <YourTurn deadline={view.deadline} offset={offset} total={total} /> : null}
+          <div
+            className={[
+              "turn",
+              sec !== null && sec <= TUNE.clock.warn ? "warn" : "",
+              hurry ? "hurry" : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+            id="turn"
+            aria-hidden={!myTurn}
+          >
+            <span>
+              <span id="turn-lbl">Your turn</span>
+              {note?.text ? (
+                <span id="turn-note" className={note.err ? "err" : undefined}>
+                  {" · "}
+                  {note.text}
+                </span>
+              ) : null}
+            </span>
+            <span className="bar">
+              <i id="tbar" />
+            </span>
+            <span className="fig sec">{myTurn && sec !== null ? `${sec}s` : ""}</span>
+          </div>
         </div>
       ) : null}
     </div>
   );
+}
+
+/** How many cards at the front of two boards are the same (the cards both runs share). */
+function countShared(a: Card[], b: Card[]): number {
+  let n = 0;
+  while (n < a.length && n < b.length && a[n] === b[n]) n++;
+  return n;
 }

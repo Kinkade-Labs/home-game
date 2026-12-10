@@ -5,7 +5,8 @@
  *
  * A rules package must: describe a sane game; deal and play to the end from any position with any
  * stacks, 2 players up to its maximum; never lose, duplicate or invent a card or a chip; always
- * have someone to act until the hand ends; award exactly the pot; play the same way twice from
+ * have someone to act (or a run-it-twice question to answer) until the hand ends; award exactly
+ * the pot, on both runs when it runs twice; play the same way twice from
  * the same seed and actions; keep its state plain JSON; and never let a hole card into a public
  * event or into another player's view unless it was shown or dealt face up.
  *
@@ -15,7 +16,15 @@
  */
 import { type Card, freshDeck, isCard } from "./cards";
 import type { HandEvent } from "./events";
-import { type Action, act, type HandState, options, startHand } from "./hand";
+import {
+  type Action,
+  act,
+  answerRunTwice,
+  type HandState,
+  options,
+  runTwiceTimeout,
+  startHand,
+} from "./hand";
 import { BOMB_POT, type BombPotOptions } from "./rules/modifiers";
 import { type GameType, type HandPlan, planFor, type Stakes } from "./rules/types";
 import { type Random, randomBelow, seededRandom } from "./shuffle";
@@ -113,9 +122,11 @@ function playRandomHand(
   const players = ids.map((id) => ({ id, stack: 100 + randomBelow(choices, 40_000) }));
   const button = ids[randomBelow(choices, count)] as string;
   const chips = players.reduce((s, p) => s + p.stack, 0);
+  // Half the hands offer to run it twice at an all-in (the dealer offers only on one board).
+  const runItTwice = seed % 2 === 0;
   let out: ReturnType<typeof startHand>;
   try {
-    out = startHand({ number: seed, plan, players, button }, gameType, deckRandom);
+    out = startHand({ number: seed, plan, players, button, runItTwice }, gameType, deckRandom);
   } catch (error) {
     note(`couldn't start a hand of ${count}: ${(error as Error).message}`);
     return null;
@@ -128,6 +139,34 @@ function playRandomHand(
     if (steps > 2_000) {
       note(`hand ${seed} never ended`);
       return null;
+    }
+    if (state.phase === "run-twice") {
+      const ask = state.runTwice;
+      if (!ask || state.toAct) note(`hand ${seed}: asking to run it twice with someone to act`);
+      const waiting = (ask?.asked ?? []).filter((id) => !(id in (ask?.answers ?? {})));
+      if (!ask || waiting.length === 0) {
+        note(`hand ${seed}: asking to run it twice with nobody to answer`);
+        return null;
+      }
+      if (ask.asked.some((id) => state.players[id]?.folded)) {
+        note(`hand ${seed}: asked a folded player to run it twice`);
+      }
+      // Mostly yes, so both runs get played; sometimes no, sometimes the clock.
+      const roll = randomBelow(choices, 10);
+      try {
+        const next =
+          roll === 0
+            ? runTwiceTimeout(state, gameType, deckRandom)
+            : answerRunTwice(state, waiting[0] as string, roll > 1, gameType, deckRandom);
+        state = next.state;
+        events.push(...next.events);
+        checkEvents(next.events, note);
+      } catch (error) {
+        note(`hand ${seed}: run it twice refused: ${(error as Error).message}`);
+        return null;
+      }
+      checkState(state, gameType, chips, note);
+      continue;
     }
     const opts = options(state, gameType);
     if (!opts || !state.toAct) {
@@ -155,6 +194,15 @@ function playRandomHand(
     .reduce((s, e) => s + (e.type === "award" ? e.amount : 0), 0);
   const pot = Object.values(state.players).reduce((s, p) => s + p.total, 0);
   if (awarded !== pot) note(`hand ${seed}: awarded ${awarded} of a ${pot} pot`);
+  if (state.runs === 2) {
+    if (state.boards.length !== 2) note(`hand ${seed}: ran twice on ${state.boards.length} boards`);
+    const shared = state.sharedBoard ?? 0;
+    const [one, two] = state.boards;
+    if (one?.slice(0, shared).join() !== two?.slice(0, shared).join()) {
+      note(`hand ${seed}: the two runs don't share the cards dealt before the runout`);
+    }
+    if (one?.length !== two?.length) note(`hand ${seed}: the two runs have different boards`);
+  }
   if (events[0]?.type !== "hand-start" || events.at(-1)?.type !== "hand-end") {
     note(`hand ${seed}: the log must start with hand-start and end with hand-end`);
   }
@@ -203,11 +251,13 @@ function checkState(
   note: (p: string) => void,
 ) {
   const players = Object.values(state.players);
+  // Two runs share the cards dealt before the runout: count those once.
+  const shared = state.runs === 2 ? (state.sharedBoard ?? 0) : 0;
   const all: Card[] = [
     ...state.deck,
     ...state.discards,
     ...players.flatMap((p) => p.hole),
-    ...state.boards.flat(),
+    ...state.boards.flatMap((b, i) => (i === 0 ? b : b.slice(shared))),
     ...(state.pendingFaceUp ? [state.pendingFaceUp] : []),
   ];
   // Double-board hands deal each board its own cards, so every card is still in exactly one place.
@@ -319,6 +369,7 @@ function playRandomGame(
     seats: Math.min(6, gameType.maxPlayers),
     sideGames: [{ id: game.id, config: game.defaultConfig }],
     bombPots: { every: 5, ante: 300, doubleBoard: randomBelow(choices, 2) === 1 },
+    runItTwice: randomBelow(choices, 2) === 1 ? "ask" : "off",
   });
   let { state } = openTable("t", "Test", "p0", settings, { gameTypes });
   const log: LogEvent[] = [];
@@ -344,7 +395,15 @@ function playRandomGame(
   for (let guard = 0; guard < handsWanted * 60 && state.handNumber < handsWanted; guard++) {
     now += 1_000;
     const hand = state.hand;
-    if (hand && hand.phase !== "done" && hand.toAct) {
+    if (hand?.phase === "run-twice") {
+      const waiting = hand.runTwice?.asked.find((id) => !(id in (hand.runTwice?.answers ?? {})));
+      if (!waiting || randomBelow(choices, 8) === 0) {
+        now = (state.deadline ?? now) + 1;
+        const r = wake(state, ctx(now));
+        state = r.state;
+        log.push(...r.events);
+      } else step({ type: "run-twice", player: waiting, yes: randomBelow(choices, 4) > 0 });
+    } else if (hand && hand.phase !== "done" && hand.toAct) {
       if (randomBelow(choices, 40) === 0) {
         now = (state.deadline ?? now) + 1;
         const r = wake(state, ctx(now));
@@ -377,7 +436,12 @@ function playRandomGame(
   step({ type: "end", by: "p0" });
   for (let i = 0; i < 400 && state.status !== "ended"; i++) {
     const hand = state.hand;
-    if (hand && hand.phase !== "done" && hand.toAct) {
+    if (hand?.phase === "run-twice") {
+      now = (state.deadline ?? now) + 1;
+      const r = wake(state, ctx(now));
+      state = r.state;
+      log.push(...r.events);
+    } else if (hand && hand.phase !== "done" && hand.toAct) {
       step({ type: "act", player: hand.toAct, action: randomAction(hand, gameType, choices) });
     } else {
       now = Math.max(now + 1, state.nextDealAt ?? now);

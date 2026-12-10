@@ -26,6 +26,13 @@ browsers; every rule is here.
 - **The dealer** (`hand.ts`): `startHand`, `options`, `act`, `showCards` run any rules package:
   blinds and antes, betting rounds with full and short raises, draws (Celestial's face-up
   single), side pots, multiple boards, ways and odd chips, runouts and showdowns.
+- **Running it twice** (`hand.ts`, `answerRunTwice`, `runTwiceTimeout`): when the game's
+  `runItTwice` is `"ask"` and a single-board hand reaches an all-in runout with cards to come, the
+  hand waits (phase `"run-twice"`) while everyone still in answers. All yes deals the rest of the
+  board twice (`boards[1]` starts with the cards both runs share; a `board` event for board 1
+  carries them, so the log builds both boards like a double board) and every pot splits half per
+  run, the odd chip to the first. Any no, or the table's clock (`RUN_TWICE_SECONDS`), runs it
+  once. The first run alone counts for side games (`summarize`), hands won and streaks.
 - **What a player sees** (`view.ts`): `handView(state, viewer)`, the only way a hand reaches a
   screen. Each player sees their own cards and only cards that were shown or dealt face up.
 - **Events** (`events.ts`): public `HandEvent`s go in the game log; `Whisper`s carry a player's
@@ -37,7 +44,9 @@ browsers; every rule is here.
 - **Side games** (`side-games/`): plug-ins that see a public summary of each hand and move chips
   with transfers: bounty, SB bounty, 7-2.
 - **Worked out from the log** (`settle.ts`, `stats.ts`): the fewest payments that square a game;
-  VPIP, PFR, aggression and total bet; each hand's result; the log split into hands for replays.
+  VPIP, PFR, aggression, total bet and hands won; each hand's result; the log split into hands
+  for replays; and the table's **badges** (hands won this game and the current streak, first run
+  only), which the table tallies as the log grows (`tallyBadges`) and shows in `tableView.stats`.
 - **Practice** (`practice/`, exported as `practice`): bots that decide from their own view, demos
   that stack the deck so a nuance happens, and the practice table's driver. Only the practice
   table (`apps/worker/src/practice-room.ts`) and the tests use it; real tables never stack a deck.

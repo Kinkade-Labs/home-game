@@ -11,32 +11,32 @@ interface Slot {
   bet: Pt;
 }
 
-// Desktop: 2G's `#s-…` and `#b-…` positions, clockwise from your left.
+// Desktop: 1C's `#s-…` and `#b-…` positions (2G's, the top seats a little lower), clockwise from your left.
 const DESK: Record<string, Slot> = {
-  bottom: { seat: [50, 89], bet: [50, 64] },
+  bottom: { seat: [50, 89], bet: [50, 61] },
   A: { seat: [21, 74], bet: [31, 66] }, // Chris
   B1: { seat: [5, 58], bet: [16, 56] },
   B: { seat: [6, 44], bet: [17, 47] }, // Sam
   B2: { seat: [9, 27], bet: [20, 36] },
-  C: { seat: [24, 13], bet: [32, 27] }, // Alex
+  C: { seat: [24, 15], bet: [32, 30] }, // Alex
   C9: { seat: [28, 11], bet: [34, 26] },
   Cp: { seat: [37, 9], bet: [41, 24] },
-  D: { seat: [50, 9], bet: [50, 25] }, // Marcus
+  D: { seat: [50, 11], bet: [50, 27] }, // Marcus
   Ep: { seat: [63, 9], bet: [59, 24] },
   E9: { seat: [72, 11], bet: [66, 26] },
-  E: { seat: [76, 13], bet: [68, 27] }, // Dev
+  E: { seat: [76, 15], bet: [68, 30] }, // Dev
   F2: { seat: [91, 27], bet: [80, 36] },
   F: { seat: [94, 44], bet: [83, 47] }, // Tyler
   F1: { seat: [95, 58], bet: [84, 56] },
   G: { seat: [79, 74], bet: [69, 66] }, // Nate
 };
 
-// Phone: 2G's phone positions; the side seats' bets sit below the board, as 2G puts Sam's.
+// Phone: 1C's phone positions (2G's); the side seats' bets sit below the board.
 const PHONE: Record<string, Slot> = {
-  bottom: { seat: [50, 90], bet: [50, 63] },
-  A: { seat: [16, 67], bet: [31, 62] },
+  bottom: { seat: [50, 90], bet: [50, 64] },
+  A: { seat: [16, 67], bet: [31, 61] },
   B1: { seat: [9, 55], bet: [22, 60] },
-  B: { seat: [10, 43], bet: [24, 54] },
+  B: { seat: [10, 43], bet: [24, 51] },
   B2: { seat: [10, 31], bet: [22, 27] },
   C: { seat: [19, 19], bet: [31, 27] },
   C9: { seat: [24, 15], bet: [34, 24] },
@@ -46,9 +46,9 @@ const PHONE: Record<string, Slot> = {
   E9: { seat: [76, 15], bet: [66, 24] },
   E: { seat: [81, 19], bet: [69, 27] },
   F2: { seat: [90, 31], bet: [78, 27] },
-  F: { seat: [90, 43], bet: [76, 54] },
+  F: { seat: [90, 43], bet: [76, 51] },
   F1: { seat: [91, 55], bet: [78, 60] },
-  G: { seat: [84, 67], bet: [69, 62] },
+  G: { seat: [84, 67], bet: [69, 61] },
 };
 
 /** The slots for the other seats, clockwise from your left, by how many others there are. */
@@ -72,7 +72,7 @@ export interface Place {
 
 /** The dealer button: a little way from the seat towards the middle, and to its side (2G's D). */
 function dealerFor(seat: Pt, phone: boolean, bottom: boolean): Pt {
-  if (bottom) return phone ? [68, 70] : [60, 74];
+  if (bottom) return phone ? [68, 70] : [64, 70];
   const [w, h] = phone ? [390, 560] : [1000, 540];
   const centre: Pt = phone ? [50, 40] : [50, 46];
   const dx = ((centre[0] - seat[0]) / 100) * w;

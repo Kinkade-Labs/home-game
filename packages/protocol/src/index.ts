@@ -29,6 +29,9 @@ export type Avatar = (typeof AVATARS)[number];
 
 export const CARD_BACKS = ["midnight", "red", "green", "slate"] as const;
 export const FELTS = ["midnight", "green", "red", "slate"] as const;
+/** The room behind the table: 1C's navy with its edge tint, flat navy, and two more. */
+export const ROOMS = ["midnight", "flat", "dusk", "ember"] as const;
+export type Room = (typeof ROOMS)[number];
 
 /**
  * A player's own table settings. They change only how the table looks and behaves for them, and
@@ -48,6 +51,13 @@ export interface PlayerSettings {
   felt: (typeof FELTS)[number];
   /** Players whose reactions they don't want to see. */
   muted: string[];
+  /** The table's sounds, and how loud (0 to 1). */
+  sound: boolean;
+  volume: number;
+  /** Buzz on your turn (where the phone can). */
+  vibrate: boolean;
+  /** The room's background. */
+  room: Room;
 }
 
 export const DEFAULT_PLAYER_SETTINGS: PlayerSettings = {
@@ -60,6 +70,10 @@ export const DEFAULT_PLAYER_SETTINGS: PlayerSettings = {
   cardBack: "midnight",
   felt: "midnight",
   muted: [],
+  sound: true,
+  volume: 0.8,
+  vibrate: true,
+  room: "midnight",
 };
 
 export interface PublicPlayer {
@@ -183,6 +197,8 @@ export type ClientCommand =
   | { type: "approve-rebuy"; player: string }
   | { type: "deny-rebuy"; player: string }
   | { type: "act"; action: Action }
+  /** Run it twice? Asked of everyone still in the pot at an all-in (HandView.runTwice). */
+  | { type: "run-twice"; yes: boolean }
   | { type: "show" }
   | { type: "pick-game"; game: string }
   | { type: "react"; to: string; kind: Reaction }

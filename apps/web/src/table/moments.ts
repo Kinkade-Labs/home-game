@@ -1,0 +1,305 @@
+/**
+ * What just happened at the table, worked out from the table's real updates: the view before, the
+ * view after, and the public log entries the update carried. Pure, so it's tested on its own
+ * (moments.test.ts); the director (director.ts) plays what it returns.
+ *
+ * The moments are 1C's: the deal, blinds, each action (check, call, bet, raise, fold, all in), a
+ * bet handed back, the bets gathered to the pot, board cards, shown cards and the hands they made,
+ * a pot won, the turn moving on, and running it twice (asked, answered, the second run). They come
+ * out in the order they're shown, which isn't always the log's: the deal before the blinds, the
+ * cards turned over before the pot is pushed, and with two runs, the first run (and its half of the
+ * pot) before the second.
+ *
+ * Only public things are read: the log's public events and the view, which carries nobody's hole
+ * cards but the viewer's own.
+ */
+import type { Card, HandView, LogEvent, ShownHand, TableView } from "@home-game/dealer";
+
+export type ActKind = "check" | "call" | "bet" | "raise" | "allin" | "fold";
+
+export type Moment =
+  /** A new hand: the button moves (from where it was), and cards go out to each player dealt in. */
+  | { k: "deal"; button: string; from: string | null; to: string[] }
+  /** A blind or an ante. */
+  | { k: "post"; player: string; amount: number; ante: boolean }
+  /** `figure` is what the label shows; `to` is their bet in front of them after it. */
+  | { k: "act"; player: string; kind: ActKind; figure: number; to: number }
+  /** A bet nobody called, handed back. */
+  | { k: "return"; player: string; amount: number }
+  /** Every bet in front of a player goes to the pot. */
+  | { k: "gather"; bets: Record<string, number> }
+  /** Cards onto a board; `second`: the second run of a hand run twice. */
+  | { k: "board"; board: number; cards: Card[]; second: boolean }
+  /** A player's cards turned face up (`flip`: they weren't already). */
+  | { k: "show"; player: string; cards: Card[]; flip: boolean }
+  /** The hands the shown players made on one board (with two runs, "Run 1 · …"). */
+  | { k: "names"; board: number; names: Record<string, string> }
+  /** Chips from a pot to a player; `board` 1 is the second board or the second run. */
+  | { k: "win"; player: string; amount: number; board: number }
+  /** Run it twice? Asked of everyone still in the pot. */
+  | { k: "ask"; players: string[] }
+  | { k: "answer"; player: string; yes: boolean }
+  | { k: "runs"; runs: 1 | 2 }
+  /** It's someone's turn now (maybe yours). */
+  | { k: "turn"; player: string };
+
+const handOf = (v: TableView | null): HandView | null => v?.hand ?? null;
+
+/** The moments between two views of the table, given the public log entries in between. */
+export function momentsFor(
+  prev: TableView | null,
+  next: TableView,
+  events: LogEvent[],
+  names: (game: string, hands: ShownHand[], board: number, runs: number) => string = defaultName,
+): Moment[] {
+  if (!prev) return [];
+  const before = handOf(prev);
+  const after = handOf(next);
+  const out: Moment[] = [];
+  const sameHand = !!before && !!after && before.number === after.number;
+
+  // What each player has in front of them, from the view before, through the events.
+  const committed: Record<string, number> = {};
+  if (sameHand && before) for (const s of before.seats) committed[s.id] = s.committed;
+  // Whose cards are already face up.
+  const faceUp = new Set<string>();
+  if (sameHand && before) for (const s of before.seats) if (s.shown) faceUp.add(s.id);
+
+  let deal: { button: string; to: string[] } | null = null;
+  let posts: Moment[] = [];
+  const flushDeal = () => {
+    if (deal) {
+      out.push({
+        k: "deal",
+        button: deal.button,
+        from: before?.button ?? null,
+        to: deal.to,
+      });
+      deal = null;
+    }
+    if (posts.length) {
+      out.push(...posts);
+      posts = [];
+    }
+  };
+  const gather = () => {
+    const bets: Record<string, number> = {};
+    for (const [p, v] of Object.entries(committed)) if (v > 0) bets[p] = v;
+    for (const p of Object.keys(committed)) committed[p] = 0;
+    if (Object.keys(bets).length) out.push({ k: "gather", bets });
+  };
+
+  // The end of the hand, collected and played after the cards: hand names and pots, by board.
+  const shown: Record<string, ShownHand[]> = {};
+  const wins: { player: string; amount: number; board: number }[] = [];
+  let game = after?.game ?? before?.game ?? "";
+
+  for (const e of events) {
+    if (e.type !== "post" && e.type !== "deal" && e.type !== "hand-start") flushDeal();
+    switch (e.type) {
+      case "hand-start":
+        deal = { button: e.button, to: [] };
+        game = e.game;
+        for (const p of Object.keys(committed)) delete committed[p];
+        faceUp.clear();
+        break;
+      case "deal":
+        if (deal) deal.to.push(e.player);
+        break;
+      case "post":
+        committed[e.player] = (committed[e.player] ?? 0) + e.amount;
+        posts.push({ k: "post", player: e.player, amount: e.amount, ante: e.blind === "ante" });
+        break;
+      case "fold":
+        out.push({
+          k: "act",
+          player: e.player,
+          kind: "fold",
+          figure: 0,
+          to: committed[e.player] ?? 0,
+        });
+        break;
+      case "check":
+        out.push({
+          k: "act",
+          player: e.player,
+          kind: "check",
+          figure: 0,
+          to: committed[e.player] ?? 0,
+        });
+        break;
+      case "call": {
+        const to = (committed[e.player] ?? 0) + e.amount;
+        committed[e.player] = to;
+        out.push({
+          k: "act",
+          player: e.player,
+          kind: e.allIn ? "allin" : "call",
+          figure: e.allIn ? e.amount : to,
+          to,
+        });
+        break;
+      }
+      case "bet":
+      case "raise": {
+        const had = committed[e.player] ?? 0;
+        committed[e.player] = e.to;
+        out.push({
+          k: "act",
+          player: e.player,
+          kind: e.allIn ? "allin" : e.type,
+          figure: e.allIn ? e.to - had : e.to,
+          to: e.to,
+        });
+        break;
+      }
+      case "return":
+        committed[e.player] = Math.max(0, (committed[e.player] ?? 0) - e.amount);
+        out.push({ k: "return", player: e.player, amount: e.amount });
+        break;
+      case "street":
+        gather();
+        break;
+      case "board": {
+        gather();
+        // Running it twice copies the cards both runs share onto the second board: not new cards.
+        if (sharedCopy(e, events)) break;
+        out.push({ k: "board", board: e.board, cards: e.cards, second: false });
+        break;
+      }
+      case "show": {
+        gather();
+        if (!faceUp.has(e.player)) {
+          faceUp.add(e.player);
+          out.push({ k: "show", player: e.player, cards: e.cards, flip: true });
+        }
+        if (e.hands.length) shown[e.player] = e.hands;
+        break;
+      }
+      case "award":
+        gather();
+        wins.push({ player: e.player, amount: e.amount, board: e.board });
+        break;
+      case "hand-end":
+        gather();
+        break;
+      case "run-twice-ask":
+        gather();
+        out.push({ k: "ask", players: e.players });
+        break;
+      case "run-twice-answer":
+        out.push({ k: "answer", player: e.player, yes: e.yes });
+        break;
+      case "runs":
+        out.push({ k: "runs", runs: e.runs });
+        break;
+      default:
+        break;
+    }
+  }
+  flushDeal();
+
+  // Run twice: the second run's cards wait until the first run's pot is pushed.
+  const runs = after?.runs ?? 1;
+  let second: Moment[] = [];
+  if (runs === 2) {
+    second = out.filter((m) => m.k === "board" && m.board === 1);
+    for (const m of second) if (m.k === "board") m.second = true;
+    const keep = out.filter((m) => !second.includes(m));
+    out.length = 0;
+    out.push(...keep);
+  }
+
+  // The end: by board, the hands made, then the pots (each player's share of a board, summed).
+  const boards = [...new Set(wins.map((w) => w.board))].sort((a, b) => a - b);
+  if (second.length && !boards.includes(1)) boards.push(1);
+  for (const b of boards) {
+    if (b === 1) out.push(...second);
+    const made: Record<string, string> = {};
+    for (const [p, hands] of Object.entries(shown)) {
+      const name = names(game, hands, b, runs);
+      if (name) made[p] = name;
+    }
+    if (Object.keys(made).length) out.push({ k: "names", board: b, names: made });
+    const sums = new Map<string, number>();
+    for (const w of wins)
+      if (w.board === b) sums.set(w.player, (sums.get(w.player) ?? 0) + w.amount);
+    for (const [player, amount] of sums) out.push({ k: "win", player, amount, board: b });
+  }
+  if (!boards.length && second.length) out.push(...second);
+
+  // The turn moving on: someone new to act, or a new decision for the same player.
+  const toAct = after && after.phase !== "done" ? after.toAct : null;
+  const was = before && before.phase !== "done" ? before.toAct : null;
+  const moved = out.some((m) => m.k === "act" || m.k === "board" || m.k === "deal");
+  if (toAct && (toAct !== was || moved || prev.deadline !== next.deadline)) {
+    out.push({ k: "turn", player: toAct });
+  }
+  return out;
+}
+
+/** The board event that copies a run-twice's shared cards onto the second board. */
+function sharedCopy(e: Extract<LogEvent, { type: "board" }>, events: LogEvent[]): boolean {
+  if (e.board !== 1) return false;
+  const i = events.indexOf(e);
+  return i > 0 && events[i - 1]?.type === "runs";
+}
+
+/** "Pair of kings" (the first way's name on that board); with two runs, "Run 2 · pair of kings". */
+function defaultName(_game: string, hands: ShownHand[], board: number, runs: number): string {
+  const h = hands.find((x) => x.board === board);
+  if (!h) return "";
+  return runs === 2 ? `Run ${board + 1} · ${lower(h.name)}` : h.name;
+}
+
+const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
+// ---------------------------------------------------------------------------------------------
+// When each moment plays
+// ---------------------------------------------------------------------------------------------
+
+/** How long each moment holds the table before the next one starts, in ms (1C's pacing). */
+export function lengthOf(m: Moment, nextIsBoard: boolean): number {
+  switch (m.k) {
+    case "deal":
+      return 760;
+    case "post":
+      return m.ante ? 60 : 150;
+    case "act":
+      return 300;
+    case "return":
+      return 500;
+    case "gather":
+      return 700;
+    case "board":
+      // A runout's streets come one at a time, each left to land.
+      return (m.second ? 280 : 0) + m.cards.length * 90 + 160 + (nextIsBoard ? 500 : 250);
+    case "show":
+      return m.flip ? 240 + (m.cards.length - 1) * 120 + 250 : 0;
+    case "names":
+      return 900;
+    case "win":
+      return 1040;
+    case "ask":
+    case "answer":
+    case "runs":
+    case "turn":
+      return 0;
+  }
+}
+
+export interface Timed {
+  at: number;
+  m: Moment;
+}
+
+/** Each moment with when it starts (ms from now). */
+export function timeline(moments: Moment[]): Timed[] {
+  let at = 0;
+  return moments.map((m, i) => {
+    const nextIsBoard = moments.slice(i + 1).some((x) => x.k === "board");
+    const t = { at, m };
+    at += lengthOf(m, nextIsBoard);
+    return t;
+  });
+}

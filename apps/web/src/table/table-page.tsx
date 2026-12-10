@@ -1,25 +1,30 @@
 /**
- * A game's table, at its permanent link /g/:id: 2G (2F's structure in 1G's look), on the table's
- * live socket. Phone first: the title row with chat / log / settings, the side-game strip, the
- * table with your cards on your seat, and the bet control under them. On desktop the table is
- * bigger and centred, the bet control a bar under your seat, and the sheets a right panel the
- * table slides away from.
+ * A game's table, at its permanent link /g/:id: 1C (the agreed feel and finish) on 2G's layout, on
+ * the table's live socket. Phone first: the title row with chat / log / settings, the side-game
+ * strip, the table with your cards on your seat, and under it the dock: the bet control, which
+ * springs up on your turn, over the bar that says who's acting. On desktop the table fills the
+ * screen, the bet control a bar under your seat, and chat, the log, settings and the game's info a
+ * right panel the table shrinks to make room for. The panel stays open while you play: tapping a
+ * player, throwing a reaction or acting opens their own small menus over it.
  *
  * Everything shown comes from the table's view (your own cards, nobody else's until shown), its
- * log, and your own private record of cards.
+ * log, and your own private record of cards. Each update's moments (sound and motion) are worked
+ * out from the update itself (moments.ts) and played by the director (director.ts).
  */
-import type { Action, Card, TableView } from "@home-game/dealer";
+import type { Action, Card, LogEvent, TableView } from "@home-game/dealer";
 import { GAME_TYPES, SIDE_GAMES } from "@home-game/dealer";
 import type { ClientCommand, LogEntry, Me, PlayerSettings } from "@home-game/protocol";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { put } from "../api";
 import { useMe } from "../me";
 import { dollars, stakes } from "../money";
 import "../styles/table-2g.css";
-import { type Ahead, aheadAction, quickSizes, spotFrom } from "./bet";
+import { type Ahead, aheadAction, type QuickSize, quickSizes, type Spot, spotFrom } from "./bet";
 import { BetControl } from "./bet-control";
 import { Bubbles } from "./bubbles";
+import { CountPlans, PlansContext } from "./count";
+import { bumpEl, Director } from "./director";
 import { toggleMark } from "./draw";
 import { DrawBar } from "./draw-bar";
 import { Felt } from "./felt";
@@ -29,20 +34,45 @@ import { firstName, shownNames } from "./log-view";
 import { AmountDialog, MyMenu, PickDialog, PlayerMenu } from "./menus";
 import { PracticeBanner } from "./practice-banner";
 import { REACTION_EMOJI } from "./reactions";
+import { RunTwiceBar } from "./run-twice";
 import { ChatSheet, InfoSheet, LogSheet, SettingsSheet } from "./sheets";
+import { configureSound, play, unlockOnFirstTap } from "./sound";
+import { useTurnClock } from "./turn-clock";
 import { type TableData, useTable } from "./use-table";
 import { WaitBar } from "./wait-bar";
 
 type Panel = "chat" | "log" | "settings" | "info";
 type Dlg = { t: "sit"; seat: number } | { t: "rebuy" } | { t: "mine" } | { t: "pick" };
-type Ui =
-  | { kind: "base" }
-  | { kind: Panel }
-  | { kind: "type" }
+/** What's open over the table: a player's menu or a small dialog (the panel stays as it is). */
+type Overlay =
   | { kind: "player"; who: string; anchor: HTMLElement | null }
   | { kind: "dlg"; dlg: Dlg };
 
-const BASE: Ui = { kind: "base" };
+/** What the pot shows: the chips collected so far, until it's pushed at the end of the hand. */
+const potOf = (v: TableView) => (v.hand && v.hand.phase !== "done" ? v.hand.pot : 0);
+
+/** The bet control drawn (hidden) before your first turn, so the dock keeps its height. */
+const RESTING: { spot: Spot; sizes: QuickSize[]; key: string } = {
+  spot: {
+    committed: 0,
+    toCall: 0,
+    call: 0,
+    min: 200,
+    max: 1000,
+    allInTo: 1000,
+    canRaise: true,
+    opening: true,
+    unit: 100,
+    potLimit: false,
+  },
+  sizes: [
+    { id: "min", label: "Min", amount: 200 },
+    { id: "1/2", label: "½ pot", amount: 300 },
+    { id: "2/3", label: "⅔ pot", amount: 400 },
+    { id: "pot", label: "Pot", amount: 600 },
+  ],
+  key: "resting",
+};
 
 function usePhone() {
   const query = "(max-width:760px)";
@@ -54,23 +84,6 @@ function usePhone() {
     return () => m.removeEventListener("change", on);
   }, []);
   return phone;
-}
-
-/** The hand names shown players made, from the log's show events for the hand on the table. */
-function handNames(log: LogEntry[], hand: number | null): Record<string, string> {
-  const out: Record<string, string> = {};
-  if (hand === null) return out;
-  let inHand = false;
-  let game = "";
-  for (const { event: e } of log) {
-    if (e.type === "hand-start") {
-      inHand = e.hand === hand;
-      if (inHand) game = e.game;
-    } else if (inHand && e.type === "show" && e.hands.length) {
-      out[e.player] = shownNames(game, e.hands);
-    }
-  }
-  return out;
 }
 
 /** Who picked this orbit's game (dealer's choice): the log's last pick. */
@@ -128,18 +141,27 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const fxRef = useRef<HTMLDivElement>(null);
   const bubbles = useRef<Bubbles | null>(null);
-  const [ui, setUi] = useState<Ui>(BASE);
+  const director = useRef<Director | null>(null);
+  const plans = useMemo(() => new CountPlans(), []);
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [ahead, setAhead] = useState<Ahead>(null);
   const [unread, setUnread] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
+  // Whose turn the table shows: the director moves it on when the turn's moment comes.
+  const [turn, setTurn] = useState<string | null>(null);
+  const [note, setNote] = useState<{ text: string; err: boolean } | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const settingsRef = useRef<PlayerSettings | null>(null);
   settingsRef.current = me?.settings ?? null;
-  const uiRef = useRef(ui);
-  uiRef.current = ui;
+  const panelRef = useRef(panel);
+  panelRef.current = panel;
+  const overlayRef = useRef(overlay);
+  overlayRef.current = overlay;
   const phoneRef = useRef(phone);
   phoneRef.current = phone;
   const youRef = useRef<string | null>(null);
+  const offsetRef = useRef(0);
 
   const say = useCallback((text: string) => {
     clearTimeout(toastTimer.current);
@@ -147,21 +169,41 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
     toastTimer.current = setTimeout(() => setToast(null), 4000);
   }, []);
 
+  // ---- sound: on the first tap, at your own settings ----
+  useEffect(() => unlockOnFirstTap(), []);
+  const s0 = me?.settings;
+  useEffect(() => {
+    if (s0) configureSound({ sound: s0.sound, volume: s0.volume, vibrate: s0.vibrate });
+  }, [s0]);
+
+  // ---- each update: its moments worked out before it's drawn, played once it is ----
+  const onUpdate = useCallback((prev: TableData | null, next: TableData, fresh: LogEntry[]) => {
+    const d = director.current;
+    if (d)
+      d.prepare(
+        prev?.view ?? null,
+        next.view,
+        fresh.map((e) => e.event as LogEvent),
+      );
+    else {
+      const h = next.view.hand;
+      setTurn(h && h.phase !== "done" ? h.toAct : null);
+    }
+  }, []);
+
   // ---- what happens live: bubbles at seats, reactions flying ----
   const onLog = useCallback((entries: LogEntry[], data: TableData) => {
     const s = settingsRef.current;
     const you = data.you;
     const name = (p: string) => (p === you ? "you" : firstName(data.players, p));
-    const wins: Record<string, number> = {};
     setTimeout(() => {
       const b = bubbles.current;
       if (!b) return;
       for (const { event: e } of entries) {
         if (e.type === "reaction") {
           if (s && (!s.reactions || s.muted.includes(e.from))) continue;
+          play("rat");
           b.throwAt(REACTION_EMOJI[e.kind], e.from, e.to, name(e.from));
-        } else if (e.type === "award") {
-          wins[e.player] = (wins[e.player] ?? 0) + e.amount;
         } else if (
           e.type === "side-game" &&
           e.player &&
@@ -174,12 +216,13 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
           b.bubble(e.player, `Asks to rebuy ${dollars(e.amount)}: ⓘ to approve`, true);
         }
       }
-      for (const [p, amount] of Object.entries(wins)) b.bubble(p, `Wins ${dollars(amount)}`, true);
     }, 60);
   }, []);
 
   const onChat = useCallback((m: { username: string; text: string }, data: TableData) => {
-    if (m.username !== data.you && uiRef.current.kind !== "chat") setUnread((n) => n + 1);
+    const mine = m.username === data.you;
+    if (!mine && panelRef.current !== "chat") setUnread((n) => n + 1);
+    play(mine ? "chatMine" : "chat");
     const s = settingsRef.current;
     if (s && !s.bubbles) return;
     setTimeout(() => bubbles.current?.bubble(m.username, m.text), 30);
@@ -194,6 +237,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
   } = useTable(
     id,
     {
+      onUpdate,
       onLog,
       onChat,
       onError: say,
@@ -210,8 +254,9 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
   );
 
   youRef.current = data?.you ?? null;
+  offsetRef.current = data?.offset ?? 0;
   const ready = !!data;
-  // The bubbles live on the page's DOM, as 2G's script does.
+  // The bubbles and the director live on the page's DOM, as 2G's and 1C's scripts do.
   useEffect(() => {
     const root = rootRef.current;
     const fx = fxRef.current;
@@ -223,28 +268,48 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
       () => phoneRef.current,
     );
     bubbles.current = b;
+    const d = new Director(root, fx, plans, {
+      you: () => youRef.current,
+      setTurn,
+      potOf,
+      handName: shownNames,
+      offset: () => offsetRef.current,
+    });
+    director.current = d;
     const resize = () => b.replaceAll();
     addEventListener("resize", resize);
-    // Again once the desktop table has slid over for a panel, or back.
+    // Again once the desktop table has made room for a panel, or back.
     const moved = (e: TransitionEvent) => {
-      if ((e.target as HTMLElement).id === "room" && e.propertyName === "transform") b.replaceAll();
+      if ((e.target as HTMLElement).id === "stage") b.replaceAll();
     };
     root.addEventListener("transitionend", moved);
     return () => {
       removeEventListener("resize", resize);
       root.removeEventListener("transitionend", moved);
+      d.destroy();
+      director.current = null;
       b.destroy();
       bubbles.current = null;
     };
-  }, [ready]);
+  }, [ready, plans]);
 
   const view = data?.view ?? null;
+  // Once React has drawn an update: its moments play.
+  useLayoutEffect(() => {
+    void view;
+    director.current?.play();
+  }, [view]);
+
   const you = data?.you ?? null;
   const hand = view?.hand ?? null;
   const live = hand && hand.phase !== "done" ? hand : null;
   const options = live?.options?.kind === "bet" ? live.options : null;
   const drawOptions = live?.options?.kind === "draw" ? live.options : null;
   const myTurn = !!(options || drawOptions) && live?.toAct === you;
+  // The control comes up when the table shows your turn.
+  const upNow = myTurn && turn === you;
+  const ask = live?.runTwice ?? null;
+  const asked = !!ask && !!you && ask.asked.includes(you);
 
   // Your draw: the cards marked to throw away, cleared whenever the draw moves on.
   const [marked, setMarked] = useState<Card[]>([]);
@@ -255,8 +320,14 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
   }, [drawKey]);
   const mySeat = view?.seats.find((s) => s?.player === you) ?? null;
 
-  // The root's data-state: 2G's states, so its CSS shows the right sheet and moves the table.
-  const state = ui.kind === "base" ? (myTurn ? "yourturn" : "theirturn") : ui.kind;
+  const sec = useTurnClock(
+    rootRef,
+    turn,
+    you,
+    view?.deadline ?? null,
+    data?.offset ?? 0,
+    view?.settings.turnSeconds ?? 30,
+  );
 
   // Re-place the bubbles whenever the table changes shape.
   // biome-ignore lint/correctness/useExhaustiveDependencies: these are what move the seats.
@@ -264,17 +335,25 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
     bubbles.current?.replaceAll();
     const t = setTimeout(() => bubbles.current?.replaceAll(), 320);
     return () => clearTimeout(t);
-  }, [state, view, phone]);
+  }, [panel, overlay, upNow, view, phone]);
 
-  // Typing an amount only makes sense on your turn.
+  // The unread count bumps as it goes up.
   useEffect(() => {
-    if (ui.kind === "type" && !myTurn) setUi(BASE);
-  }, [ui.kind, myTurn]);
+    if (unread) bumpEl(rootRef.current?.querySelector("#unread") ?? null, 1.35, 240);
+  }, [unread]);
+
+  // Your turn's note goes with your turn.
+  useEffect(() => {
+    if (!upNow) setNote(null);
+  }, [upNow]);
 
   // Dealer's choice: when the pick is yours, ask.
   useEffect(() => {
-    if (view?.picker && view.picker === you) setUi({ kind: "dlg", dlg: { t: "pick" } });
-    else if (uiRef.current.kind === "dlg" && uiRef.current.dlg.t === "pick") setUi(BASE);
+    if (view?.picker && view.picker === you) setOverlay({ kind: "dlg", dlg: { t: "pick" } });
+    else {
+      const o = overlayRef.current;
+      if (o?.kind === "dlg" && o.dlg.t === "pick") setOverlay(null);
+    }
   }, [view?.picker, you]);
 
   // Act ahead: cleared when the hand or the betting round changes; acts when your turn comes.
@@ -307,18 +386,21 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
   );
 
   const open = (kind: Panel) => {
+    play("ui");
     if (kind === "chat") setUnread(0);
-    setUi((u) => (u.kind === kind ? BASE : { kind }));
+    setPanel((p) => (p === kind ? null : kind));
   };
-  const close = () => setUi(BASE);
+  const closePanel = () => setPanel(null);
+  const closeOverlay = () => setOverlay(null);
 
-  // Escape closes whatever is open (2G).
+  // Escape closes what's on top: a menu or dialog first, then the panel (2G).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || uiRef.current.kind === "base") return;
+      if (e.key !== "Escape") return;
       const t = e.target as HTMLElement | null;
       if (t?.id === "amtin") return;
-      setUi(BASE);
+      if (overlayRef.current) setOverlay(null);
+      else if (panelRef.current) setPanel(null);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -328,18 +410,21 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
     () => (view ? placesFor(view.seats.length, mySeat ? mySeat.seat : 0, phone) : []),
     [view, mySeat, phone],
   );
-  const names = useMemo(() => handNames(data?.log ?? [], hand?.number ?? null), [data?.log, hand]);
+
+  // The bet control stays drawn between your turns (slid away), with the last decision on it.
+  const rest = useRef(RESTING);
 
   const settings = me?.settings;
   const look = {
     "data-felt": settings?.felt ?? "midnight",
     "data-back": settings?.cardBack ?? "midnight",
     "data-suits": settings?.fourColour ? "four" : "two",
+    "data-room": settings?.room ?? "midnight",
   };
 
   if (!data || !view || !settings) {
     return (
-      <div className="room" data-state="theirturn" {...look} ref={rootRef}>
+      <div className="room" data-state="table" data-turn="none" {...look} ref={rootRef}>
         <div className="app">
           <header className="top">
             <Link
@@ -397,310 +482,338 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
           potTotal: live.potTotal,
         })
       : [];
+  if (spot && live) {
+    rest.current = {
+      spot,
+      sizes,
+      key: `${live.number}:${live.street}:${live.currentBet}:${myHandSeat?.committed}:${options?.toCall}`,
+    };
+  }
+  const bar = rest.current;
   const host = you === view.host;
   const hasStrip = view.strip.length > 0 || view.bombCalled || view.handsToBomb !== null;
   const requests = host ? view.rebuyRequests.length : 0;
 
   const tapSeat = (player: string, el: HTMLElement | null) =>
-    setUi({ kind: "player", who: player, anchor: el });
+    setOverlay({ kind: "player", who: player, anchor: el });
 
   const onAct = (action: Action) => {
     command({ type: "act", action }).catch((e: Error) => say(e.message));
   };
 
-  const dlg = ui.kind === "dlg" ? ui.dlg : null;
+  const dlg = overlay?.kind === "dlg" ? overlay.dlg : null;
+  const dataTurn = asked ? "rit" : turn === null ? "none" : turn === you ? "you" : "other";
 
   return (
-    <div
-      className="room"
-      data-state={state}
-      data-turn={myTurn ? "yourturn" : "theirturn"}
-      {...look}
-      ref={rootRef}
-    >
-      <div className="app">
-        <header className="top">
-          <Link
-            className="ib back"
-            to={practice ? "/practice" : "/"}
-            aria-label={practice ? "Back to Practice" : "Back to Home"}
-          >
-            <BackIcon />
-          </Link>
-          <button
-            type="button"
-            className="title"
-            aria-label="Game info"
-            aria-pressed={ui.kind === "info"}
-            onClick={() => open("info")}
-          >
-            <span className="nm">
-              <span className="gn">{view.name}</span> <InfoIcon />
-              {practice ? <span className="tag">Practice</span> : null}
-              {requests ? <span className="req">{requests}</span> : null}
-            </span>
-            <span className="sub">
-              {connection === "reconnecting" ? (
-                "Reconnecting…"
-              ) : (
-                <>
-                  {[
-                    bomb ? `${short} bomb pot` : short,
-                    stakes(view.settings.stakes),
-                    view.handNumber ? `hand ${view.handNumber}` : "not started",
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                  {dealersChoice ? (
-                    <>
-                      {" · "}
-                      <span className="long">dealer’s choice, </span>
-                      {view.picker
-                        ? `${view.picker === you ? "your" : `${firstName(data.players, view.picker)}’s`} pick`
-                        : orbit
-                          ? `${orbit === you ? "your" : `${firstName(data.players, orbit)}’s`} orbit`
-                          : "first pick"}
-                    </>
-                  ) : null}
-                  <span className="long">
-                    {" · hosted by "}
-                    {host ? "you" : firstName(data.players, view.host)}
+    <PlansContext.Provider value={plans}>
+      <div
+        className="room"
+        data-state={overlay?.kind ?? "table"}
+        data-panel={panel ?? undefined}
+        data-turn={dataTurn}
+        {...look}
+        ref={rootRef}
+      >
+        <div className="app">
+          <header className="top">
+            <Link
+              className="ib back"
+              to={practice ? "/practice" : "/"}
+              aria-label={practice ? "Back to Practice" : "Back to Home"}
+            >
+              <BackIcon />
+            </Link>
+            <button
+              type="button"
+              className="title"
+              aria-label="Game info"
+              aria-pressed={panel === "info"}
+              onClick={() => open("info")}
+            >
+              <span className="nm">
+                <span className="gn">{view.name}</span> <InfoIcon />
+                {practice ? <span className="tag">Practice</span> : null}
+                {requests ? <span className="req">{requests}</span> : null}
+              </span>
+              <span className="sub">
+                {connection === "reconnecting" ? (
+                  "Reconnecting…"
+                ) : (
+                  <>
+                    {[
+                      bomb ? `${short} bomb pot` : short,
+                      stakes(view.settings.stakes),
+                      view.handNumber ? `hand ${view.handNumber}` : "not started",
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                    {dealersChoice ? (
+                      <>
+                        {" · "}
+                        <span className="long">dealer’s choice, </span>
+                        {view.picker
+                          ? `${view.picker === you ? "your" : `${firstName(data.players, view.picker)}’s`} pick`
+                          : orbit
+                            ? `${orbit === you ? "your" : `${firstName(data.players, orbit)}’s`} orbit`
+                            : "first pick"}
+                      </>
+                    ) : null}
+                    <span className="long">
+                      {" · hosted by "}
+                      {host ? "you" : firstName(data.players, view.host)}
+                    </span>
+                  </>
+                )}
+              </span>
+            </button>
+            <div className="tools">
+              <button
+                type="button"
+                className="ib"
+                aria-label={unread ? `Chat, ${unread} unread` : "Chat"}
+                aria-pressed={panel === "chat"}
+                onClick={() => open("chat")}
+              >
+                <ChatIcon />
+                {unread ? (
+                  <span className="badge" id="unread">
+                    {unread}
                   </span>
-                </>
-              )}
-            </span>
-          </button>
-          <div className="tools">
-            <button
-              type="button"
-              className="ib"
-              aria-label={unread ? `Chat, ${unread} unread` : "Chat"}
-              aria-pressed={ui.kind === "chat"}
-              onClick={() => open("chat")}
-            >
-              <ChatIcon />
-              {unread ? (
-                <span className="badge" id="unread">
-                  {unread}
-                </span>
-              ) : null}
-            </button>
-            <button
-              type="button"
-              className="ib"
-              aria-label="Game log"
-              aria-pressed={ui.kind === "log"}
-              onClick={() => open("log")}
-            >
-              <LogIcon />
-            </button>
-            <button
-              type="button"
-              className="ib"
-              aria-label="Your settings"
-              aria-pressed={ui.kind === "settings"}
-              onClick={() => open("settings")}
-            >
-              <SettingsIcon />
-            </button>
-          </div>
-        </header>
+                ) : null}
+              </button>
+              <button
+                type="button"
+                className="ib"
+                aria-label="Game log"
+                aria-pressed={panel === "log"}
+                onClick={() => open("log")}
+              >
+                <LogIcon />
+              </button>
+              <button
+                type="button"
+                className="ib"
+                aria-label="Your settings"
+                aria-pressed={panel === "settings"}
+                onClick={() => open("settings")}
+              >
+                <SettingsIcon />
+              </button>
+            </div>
+          </header>
 
-        <div
-          className="main"
-          style={
-            data.practice && hasStrip ? { gridTemplateRows: "auto auto minmax(0,1fr)" } : undefined
-          }
-        >
-          {data.practice ? <PracticeBanner info={data.practice} phone={phone} /> : null}
-          <Strip view={view} />
-          <main className="stage" id="stage">
-            <Felt
-              view={view}
-              you={you}
-              players={data.players}
-              places={places}
-              offset={data.offset}
-              handNames={names}
-              onSeat={(p) => {
-                const el =
-                  rootRef.current?.querySelector<HTMLElement>(`.seat[data-p="${CSS.escape(p)}"]`) ??
-                  null;
-                tapSeat(p, el);
-              }}
-              onEmpty={(seat) => setUi({ kind: "dlg", dlg: { t: "sit", seat } })}
-              onMine={() => setUi({ kind: "dlg", dlg: { t: "mine" } })}
-              marked={marked}
-              onCard={
-                drawOptions && myTurn && !drawOptions.pendingFaceUp
-                  ? (c) =>
-                      setMarked((m) =>
-                        toggleMark(m, c, hand?.you?.cards ?? [], drawOptions.maxDiscard),
-                      )
-                  : undefined
-              }
-            />
-            {drawOptions && myTurn && myHandSeat ? (
-              <DrawBar
-                key={drawKey}
-                options={drawOptions}
-                marked={marked}
-                faceUpSingle={!!faceUpRule}
-                afterReject={faceUpRule?.afterReject ?? null}
-                onClear={() => setMarked([])}
-                onAct={onAct}
-              />
-            ) : spot && options ? (
-              <BetControl
-                key={`${live?.number}:${live?.street}:${live?.currentBet}:${myHandSeat?.committed}:${options.toCall}`}
-                spot={spot}
-                sizes={sizes}
-                step={settings.stepBigBlinds * bigBlind}
-                typing={ui.kind === "type"}
-                setTyping={(on) => setUi(on ? { kind: "type" } : BASE)}
-                phone={phone}
-                onAct={onAct}
-              />
-            ) : (
-              <WaitBar
+          <div
+            className="main"
+            style={
+              data.practice && hasStrip
+                ? { gridTemplateRows: "auto auto minmax(0,1fr)" }
+                : undefined
+            }
+          >
+            {data.practice ? <PracticeBanner info={data.practice} phone={phone} /> : null}
+            <Strip view={view} />
+            <main className="stage" id="stage">
+              <Felt
                 view={view}
                 you={you}
                 players={data.players}
-                offset={data.offset}
-                ahead={ahead}
-                setAhead={setAhead}
-                onShow={() => send({ type: "show" })}
-                onSitIn={() => send({ type: "sit-in" })}
-                onRebuy={() => setUi({ kind: "dlg", dlg: { t: "rebuy" } })}
+                places={places}
+                acting={turn}
+                sec={sec}
+                note={upNow ? note : null}
+                pot={potOf(view)}
+                onSeat={(p) => {
+                  const el =
+                    rootRef.current?.querySelector<HTMLElement>(
+                      `.seat[data-p="${CSS.escape(p)}"]`,
+                    ) ?? null;
+                  tapSeat(p, el);
+                }}
+                onEmpty={(seat) => setOverlay({ kind: "dlg", dlg: { t: "sit", seat } })}
+                onMine={() => setOverlay({ kind: "dlg", dlg: { t: "mine" } })}
+                marked={marked}
+                onCard={
+                  drawOptions && myTurn && !drawOptions.pendingFaceUp
+                    ? (c) =>
+                        setMarked((m) =>
+                          toggleMark(m, c, hand?.you?.cards ?? [], drawOptions.maxDiscard),
+                        )
+                    : undefined
+                }
               />
-            )}
-          </main>
+              <div className="dock">
+                {drawOptions && myTurn && myHandSeat ? (
+                  <DrawBar
+                    key={drawKey}
+                    options={drawOptions}
+                    marked={marked}
+                    faceUpSingle={!!faceUpRule}
+                    afterReject={faceUpRule?.afterReject ?? null}
+                    onClear={() => setMarked([])}
+                    onAct={onAct}
+                  />
+                ) : mySeat ? (
+                  // Watching, there's no bet control: the bar is only who's acting.
+                  <BetControl
+                    key={bar.key}
+                    spot={bar.spot}
+                    sizes={bar.sizes}
+                    step={settings.stepBigBlinds * bigBlind}
+                    active={upNow && !!spot}
+                    onNote={setNote}
+                    onAct={onAct}
+                  />
+                ) : null}
+                <RunTwiceBar
+                  ask={ask}
+                  you={you}
+                  players={data.players}
+                  offset={data.offset}
+                  onAnswer={(yes) => send({ type: "run-twice", yes })}
+                />
+                <WaitBar
+                  view={view}
+                  you={you}
+                  players={data.players}
+                  offset={data.offset}
+                  ahead={ahead}
+                  setAhead={setAhead}
+                  onShow={() => send({ type: "show" })}
+                  onSitIn={() => send({ type: "sit-in" })}
+                  onRebuy={() => setOverlay({ kind: "dlg", dlg: { t: "rebuy" } })}
+                />
+              </div>
+            </main>
+          </div>
         </div>
-      </div>
 
-      <div className="scrim" id="scrim" onClick={close} aria-hidden="true" />
+        <div className="scrim" id="scrim" onClick={closePanel} aria-hidden="true" />
+        <div className="scrim over" onClick={closeOverlay} aria-hidden="true" />
 
-      <ChatSheet
-        open={ui.kind === "chat"}
-        chat={data.chat}
-        log={data.log}
-        you={you}
-        players={data.players}
-        onSay={(text) => {
-          const ok = sayChat(text);
-          if (!ok) say("Reconnecting… try again in a moment.");
-          return ok;
-        }}
-        onClose={close}
-      />
-      <LogSheet
-        open={ui.kind === "log"}
-        log={data.log}
-        mine={data.mine}
-        you={you}
-        players={data.players}
-        liveHand={live ? live.number : null}
-        youToAct={myTurn}
-        onClose={close}
-      />
-      <SettingsSheet
-        settings={settings}
-        bigBlind={bigBlind}
-        onChange={changeSettings}
-        onClose={close}
-      />
-      <InfoSheet
-        view={view}
-        you={you}
-        players={data.players}
-        orbitBy={orbit}
-        onCommand={send}
-        onClose={close}
-      />
-
-      {ui.kind === "player" ? (
-        <PlayerMenu
-          who={ui.who}
-          player={data.players[ui.who]}
-          stack={view.seats.find((s) => s?.player === ui.who)?.stack ?? null}
-          muted={settings.muted.includes(ui.who)}
-          anchor={ui.anchor}
-          phone={phone}
-          onThrow={(kind) => {
-            send({ type: "react", to: ui.who, kind });
-            close();
+        <ChatSheet
+          open={panel === "chat"}
+          chat={data.chat}
+          log={data.log}
+          you={you}
+          players={data.players}
+          onSay={(text) => {
+            const ok = sayChat(text);
+            if (!ok) say("Reconnecting… try again in a moment.");
+            // On the phone the sheet closes, so your bubble shows at your seat (1C).
+            else if (phoneRef.current) setPanel(null);
+            return ok;
           }}
-          onMute={() =>
-            changeSettings({
-              muted: settings.muted.includes(ui.who)
-                ? settings.muted.filter((m) => m !== ui.who)
-                : [...settings.muted, ui.who],
-            })
-          }
-          onClose={close}
+          onClose={closePanel}
         />
-      ) : null}
-
-      {dlg?.t === "mine" && you ? (
-        <MyMenu
+        <LogSheet
+          open={panel === "log"}
+          log={data.log}
+          mine={data.mine}
+          you={you}
+          players={data.players}
+          liveHand={live ? live.number : null}
+          youToAct={myTurn}
+          onClose={closePanel}
+        />
+        <SettingsSheet
+          settings={settings}
+          bigBlind={bigBlind}
+          onChange={changeSettings}
+          onClose={closePanel}
+        />
+        <InfoSheet
           view={view}
           you={you}
-          player={data.players[you]}
-          onCommand={(cmd) => {
-            send(cmd);
-            close();
-          }}
-          onRebuy={() => setUi({ kind: "dlg", dlg: { t: "rebuy" } })}
-          onClose={close}
+          players={data.players}
+          orbitBy={orbit}
+          onCommand={send}
+          onClose={closePanel}
         />
-      ) : null}
-      {dlg?.t === "sit" ? (
-        <AmountDialog
-          title={`Sit down in seat ${dlg.seat + 1}`}
-          verb="Sit down with"
-          min={view.settings.buyIn.min}
-          max={view.settings.buyIn.max}
-          onSubmit={(buyIn) => {
-            command({ type: "sit", seat: dlg.seat, buyIn })
-              .then(close)
-              .catch((e: Error) => say(e.message));
-          }}
-          onClose={close}
-        />
-      ) : null}
-      {dlg?.t === "rebuy" ? (
-        <AmountDialog
-          title="Rebuy"
-          verb={host ? "Rebuy" : "Ask to rebuy"}
-          min={view.settings.buyIn.min}
-          max={view.settings.buyIn.max}
-          note={host ? undefined : `${firstName(data.players, view.host)} approves rebuys`}
-          onSubmit={(amount) => {
-            command({ type: "rebuy", amount })
-              .then(close)
-              .catch((e: Error) => say(e.message));
-          }}
-          onClose={close}
-        />
-      ) : null}
-      {dlg?.t === "pick" ? (
-        <PickDialog
-          view={view}
-          offset={data.offset}
-          onPick={(g) => {
-            command({ type: "pick-game", game: g })
-              .then(close)
-              .catch((e: Error) => say(e.message));
-          }}
-        />
-      ) : null}
 
-      <div className="fx" id="fx" aria-live="polite" ref={fxRef} />
-      {toast ? (
-        <div className="toast" role="status">
-          {toast}
-        </div>
-      ) : null}
-    </div>
+        {overlay?.kind === "player" ? (
+          <PlayerMenu
+            who={overlay.who}
+            player={data.players[overlay.who]}
+            stack={view.seats.find((s) => s?.player === overlay.who)?.stack ?? null}
+            muted={settings.muted.includes(overlay.who)}
+            anchor={overlay.anchor}
+            phone={phone}
+            onThrow={(kind) => {
+              send({ type: "react", to: overlay.who, kind });
+              closeOverlay();
+            }}
+            onMute={() =>
+              changeSettings({
+                muted: settings.muted.includes(overlay.who)
+                  ? settings.muted.filter((m) => m !== overlay.who)
+                  : [...settings.muted, overlay.who],
+              })
+            }
+            onClose={closeOverlay}
+          />
+        ) : null}
+
+        {dlg?.t === "mine" && you ? (
+          <MyMenu
+            view={view}
+            you={you}
+            player={data.players[you]}
+            onCommand={(cmd) => {
+              send(cmd);
+              closeOverlay();
+            }}
+            onRebuy={() => setOverlay({ kind: "dlg", dlg: { t: "rebuy" } })}
+            onClose={closeOverlay}
+          />
+        ) : null}
+        {dlg?.t === "sit" ? (
+          <AmountDialog
+            title={`Sit down in seat ${dlg.seat + 1}`}
+            verb="Sit down with"
+            min={view.settings.buyIn.min}
+            max={view.settings.buyIn.max}
+            onSubmit={(buyIn) => {
+              command({ type: "sit", seat: dlg.seat, buyIn })
+                .then(closeOverlay)
+                .catch((e: Error) => say(e.message));
+            }}
+            onClose={closeOverlay}
+          />
+        ) : null}
+        {dlg?.t === "rebuy" ? (
+          <AmountDialog
+            title="Rebuy"
+            verb={host ? "Rebuy" : "Ask to rebuy"}
+            min={view.settings.buyIn.min}
+            max={view.settings.buyIn.max}
+            note={host ? undefined : `${firstName(data.players, view.host)} approves rebuys`}
+            onSubmit={(amount) => {
+              command({ type: "rebuy", amount })
+                .then(closeOverlay)
+                .catch((e: Error) => say(e.message));
+            }}
+            onClose={closeOverlay}
+          />
+        ) : null}
+        {dlg?.t === "pick" ? (
+          <PickDialog
+            view={view}
+            offset={data.offset}
+            onPick={(g) => {
+              command({ type: "pick-game", game: g })
+                .then(closeOverlay)
+                .catch((e: Error) => say(e.message));
+            }}
+          />
+        ) : null}
+
+        <div className="fx" id="fx" aria-live="polite" ref={fxRef} />
+        {toast ? (
+          <div className="toast" role="status">
+            {toast}
+          </div>
+        ) : null}
+      </div>
+    </PlansContext.Provider>
   );
 }

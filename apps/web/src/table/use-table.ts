@@ -34,6 +34,11 @@ export interface TableData {
 }
 
 export interface Live {
+  /**
+   * Every update, before it's drawn: the table as it was (null on connecting) and as it is, with
+   * the log entries that just happened. The table's moments are worked out from these.
+   */
+  onUpdate?: (prev: TableData | null, next: TableData, fresh: LogEntry[]) => void;
   /** Log entries that just happened (not the backlog sent on connect). */
   onLog?: (entries: LogEntry[], data: TableData) => void;
   onChat?: (message: ChatMessage, data: TableData) => void;
@@ -81,7 +86,7 @@ export function useTable(gameId: string, live: Live, practice = false) {
             attempt = 0;
             setFailures(0);
             setConnection("open");
-            commit({
+            const next: TableData = {
               you: m.you,
               view: m.view,
               players: m.players,
@@ -90,7 +95,9 @@ export function useTable(gameId: string, live: Live, practice = false) {
               mine: m.mine,
               offset: m.serverTime - Date.now(),
               practice: m.practice,
-            });
+            };
+            liveRef.current.onUpdate?.(null, next, []);
+            commit(next);
             if (m.view.status === "ended") liveRef.current.onEnded?.(m.view.id);
             break;
           }
@@ -105,6 +112,7 @@ export function useTable(gameId: string, live: Live, practice = false) {
               log: fresh.length ? [...prev.log, ...fresh] : prev.log,
               offset: m.serverTime - Date.now(),
             };
+            liveRef.current.onUpdate?.(prev, next, fresh);
             commit(next);
             if (fresh.length) liveRef.current.onLog?.(fresh, next);
             break;

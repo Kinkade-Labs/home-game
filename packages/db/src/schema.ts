@@ -22,7 +22,10 @@ export const players = sqliteTable("players", {
   avatar: text("avatar").notNull().default("shark"),
   /** `pbkdf2-sha256$<iterations>$<salt>$<hash>` (apps/worker/src/passwords.ts). */
   passwordHash: text("password_hash").notNull(),
-  /** Their table settings (bet sizes, deck, felt, bubbles, reactions, who they've muted), JSON. */
+  /**
+   * Their table settings (bet sizes, deck, felt, room, sound and vibrate, bubbles, reactions, who
+   * they've muted), JSON.
+   */
   settings: text("settings").notNull().default("{}"),
   failedSignIns: integer("failed_sign_ins").notNull().default(0),
   lockedUntil: integer("locked_until"),
