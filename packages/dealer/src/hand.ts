@@ -11,9 +11,11 @@
  * Amounts are in cents.
  */
 import type { Card } from "./cards";
+import { bestHigh } from "./evaluate/high";
+import { bringInOrder, showingName, showingScore } from "./evaluate/showing";
 import type { HandValue } from "./evaluate/types";
 import type { HandEvent, Output, PrivateEvent, ShownHand, Whisper } from "./events";
-import type { GameType, HandPlan, Step } from "./rules/types";
+import { type GameType, type HandPlan, holeCount, type Step } from "./rules/types";
 import { type Random, shuffle, shuffledDeck } from "./shuffle";
 
 export interface HandPlayer {
@@ -32,10 +34,15 @@ export interface HandPlayer {
   mayRaise: boolean;
   /** Private: this player's cards. */
   hole: Card[];
-  /** Their cards the table has seen face up (Celestial's kept replacement). Public. */
+  /**
+   * Their cards the table has seen face up, in the order they went up: Celestial's kept
+   * replacement, stud's up cards, Destino's turned cards (which are `hole`'s first ones). Public.
+   */
   faceUp: Card[];
   /** Has drawn in this draw round. */
   drew: boolean;
+  /** How many cards they drew in the latest draw round (public: everyone sees the count). */
+  drawCount?: number;
 }
 
 /**
@@ -43,7 +50,18 @@ export interface HandPlayer {
  * table allows it). "run-twice": nobody can bet any more and the table is waiting to hear
  * whether to run it twice.
  */
-export type Phase = "straddle" | "bet" | "draw" | "run-twice" | "done";
+export type Phase = "straddle" | "bet" | "draw" | "flip" | "run-twice" | "done";
+
+/**
+ * Stud: who opens this betting round and why: the bring-in (the lowest up card, 3rd street) or
+ * the best hand showing (4th street on), with what they show. Public.
+ */
+export interface Opener {
+  player: string;
+  reason: "bring-in" | "best-showing";
+  /** "Pair of queens", "Two of clubs" for the bring-in's card, "King high". */
+  showing: string;
+}
 
 /** A straddle posted before the deal: a blind bet of twice the one before it. */
 export interface Straddle {
@@ -98,6 +116,14 @@ export interface HandState {
    * seats after the big blind) and those posted so far, in order. Unset: none offered.
    */
   straddles?: { limit: number; posted: Straddle[] };
+  /** Stud: who opened this betting round and why (public). */
+  opener?: Opener | null;
+  /** Stud: the bring-in is owed by `toAct` (their choice: bring it in, or complete). */
+  bringInDue?: boolean;
+  /** Stud: this round opened with a bring-in, and nobody has completed yet. */
+  broughtIn?: boolean;
+  /** Destino: who leads, and who's out (ran out of cards without beating the leader). Public. */
+  flip?: { leader: string | null; out: string[] };
 }
 
 export interface HandSetup {
@@ -129,7 +155,16 @@ export type DrawAction = { type: "draw"; discard: Card[] } | { type: "keep" } | 
 /** Before the deal: straddle (twice the last blind or straddle), or don't. */
 export type StraddleAction = { type: "straddle" } | { type: "no-straddle" };
 
-export type Action = BetAction | DrawAction | StraddleAction;
+/**
+ * Stud's lowest up card: bring it in (`bring-in`), or complete to the small bet (a `bet` to the
+ * `completeTo` of the options).
+ */
+export type BringInAction = { type: "bring-in" };
+
+/** Destino: turn over your next card. */
+export type FlipAction = { type: "flip" };
+
+export type Action = BetAction | DrawAction | StraddleAction | BringInAction | FlipAction;
 
 /** What the player to act may do. */
 export type Options =
@@ -160,6 +195,23 @@ export type Options =
       kind: "straddle";
       player: string;
       amount: number;
+    }
+  | {
+      /**
+       * Stud, 3rd street: the lowest up card opens. Bring it in for `amount` (`bring-in`), or
+       * complete to `completeTo` (a `bet`), when `canComplete`. No folding, no checking.
+       */
+      kind: "bring-in";
+      player: string;
+      amount: number;
+      completeTo: number;
+      canComplete: boolean;
+    }
+  | {
+      /** Destino: turn over your next card; `left` cards still face down. */
+      kind: "flip";
+      player: string;
+      left: number;
     };
 
 export class DealerError extends Error {}
@@ -222,7 +274,11 @@ export function startHand(
     runout: false,
     shown: {},
     won: {},
-    runTwiceOffer: setup.runItTwice === true && plan.boards === 1,
+    // Running it twice is for board games: not stud's streets or Destino's flip.
+    runTwiceOffer:
+      setup.runItTwice === true &&
+      plan.boards === 1 &&
+      !plan.steps.some((s) => s.kind === "deal" || s.kind === "flip"),
     runTwice: null,
   };
   const out: Output = { events: [], whispers: [] };
@@ -292,15 +348,21 @@ export function startHand(
 function dealAndPlay(state: HandState, gameType: GameType, random: Random, out: Output) {
   state.phase = "bet";
   state.toAct = null;
-  // Hole cards, one at a time round the table from the left of the button.
+  // Hole cards, one at a time round the table from the left of the button. A game dealt street
+  // by street (stud) deals its cards in its steps instead.
   const order = state.order;
   const dealOrder = [...order.slice(1), order[0] as string];
-  for (let round = 0; round < gameType.holeCards; round++) {
+  const count = state.plan.steps.some((s) => s.kind === "deal")
+    ? 0
+    : holeCount(gameType, order.length);
+  for (let round = 0; round < count; round++) {
     for (const id of dealOrder) player(state, id).hole.push(draw(state, random, out));
   }
-  for (const id of dealOrder) {
-    out.events.push({ type: "deal", player: id, count: gameType.holeCards });
-    whisper(out, id, { type: "hole", hand: state.number, cards: [...player(state, id).hole] });
+  if (count > 0) {
+    for (const id of dealOrder) {
+      out.events.push({ type: "deal", player: id, count });
+      whisper(out, id, { type: "hole", hand: state.number, cards: [...player(state, id).hole] });
+    }
   }
   advance(state, gameType, random, out, true);
 }
@@ -347,6 +409,20 @@ export function options(state: HandState, gameType: GameType): Options | null {
     const next = nextStraddler(state);
     return next ? { kind: "straddle", player: next.player, amount: next.amount } : null;
   }
+  if (state.phase === "flip") {
+    return { kind: "flip", player: p.id, left: p.hole.length - p.faceUp.length };
+  }
+  if (state.bringInDue) {
+    const amount = Math.min(state.plan.bringIn ?? 0, p.stack);
+    const completeTo = Math.min(roundSize(state), p.stack);
+    return {
+      kind: "bring-in",
+      player: p.id,
+      amount,
+      completeTo,
+      canComplete: completeTo > amount,
+    };
+  }
   if (state.phase === "draw") {
     const step = currentStep(state);
     if (step?.kind !== "draw") return null;
@@ -359,15 +435,16 @@ export function options(state: HandState, gameType: GameType): Options | null {
   }
   const toCall = Math.min(state.currentBet - p.committed, p.stack);
   const allInTo = p.committed + p.stack;
-  const opening = state.currentBet === 0;
+  // Completing a stud bring-in is the round's first bet.
+  const opening = state.currentBet === 0 || completing(state);
   const others = state.order.filter((id) => {
     const o = player(state, id);
     return id !== p.id && !o.folded && !o.allIn;
   });
   const fixed = gameType.betting === "fixed-limit";
-  const capped = fixed && state.bets >= 4;
+  const capped = fixed && state.bets >= LIMIT_CAP;
   const canRaise = p.mayRaise && p.stack > toCall && others.length > 0 && !capped;
-  let minTo = state.currentBet + (fixed ? roundSize(state) : state.lastRaise);
+  let minTo = fixed ? fixedRaiseTo(state) : state.currentBet + state.lastRaise;
   let maxTo: number;
   if (fixed) maxTo = minTo;
   else if (gameType.betting === "pot-limit") {
@@ -435,6 +512,58 @@ export function act(
     return { state, ...out };
   }
 
+  if (opts.kind === "bring-in") {
+    state.bringInDue = false;
+    if (action.type === "bring-in") {
+      p.stack -= opts.amount;
+      p.committed += opts.amount;
+      p.total += opts.amount;
+      p.allIn = p.stack === 0;
+      p.acted = true;
+      state.currentBet = Math.max(state.currentBet, opts.amount);
+      state.broughtIn = true;
+      out.events.push({
+        type: "post",
+        player: p.id,
+        blind: "bring-in",
+        amount: opts.amount,
+        allIn: p.allIn,
+      });
+    } else if ((action.type === "bet" || action.type === "raise") && opts.canComplete) {
+      if (action.to !== opts.completeTo) {
+        throw new DealerError(`Complete to ${opts.completeTo}, or bring it in.`);
+      }
+      const add = opts.completeTo - p.committed;
+      p.stack -= add;
+      p.committed = opts.completeTo;
+      p.total += add;
+      p.allIn = p.stack === 0;
+      p.acted = true;
+      state.currentBet = opts.completeTo;
+      state.bets = 1;
+      for (const id of state.order) {
+        const o = player(state, id);
+        if (id !== p.id && !o.folded && !o.allIn) {
+          o.acted = false;
+          o.mayRaise = true;
+        }
+      }
+      out.events.push({ type: "bet", player: p.id, to: opts.completeTo, allIn: p.allIn });
+    } else {
+      throw new DealerError(
+        opts.canComplete ? "Bring it in, or complete." : "Bring it in: it's your low card.",
+      );
+    }
+    afterBet(state, gameType, random, out);
+    return { state, ...out };
+  }
+
+  if (opts.kind === "flip") {
+    if (action.type !== "flip") throw new DealerError("Turn over your next card.");
+    flipNext(state, p, gameType, out);
+    return { state, ...out };
+  }
+
   if (opts.kind === "bet") {
     switch (action.type) {
       case "fold":
@@ -467,6 +596,12 @@ export function act(
           throw new DealerError(`Raise to between ${opts.minTo} and ${opts.maxTo}.`);
         }
         if (to <= state.currentBet) throw new DealerError("A raise must be more than the bet.");
+        // A full bet or raise reopens the betting; an all-in for less doesn't.
+        const fullTo =
+          gameType.betting === "fixed-limit"
+            ? fixedRaiseTo(state)
+            : state.currentBet + state.lastRaise;
+        const opening = state.currentBet === 0 || completing(state);
         const add = to - p.committed;
         p.stack -= add;
         p.committed = to;
@@ -474,8 +609,7 @@ export function act(
         p.allIn = p.stack === 0;
         p.acted = true;
         const size = to - state.currentBet;
-        const full =
-          size >= (gameType.betting === "fixed-limit" ? roundSize(state) : state.lastRaise);
+        const full = to >= fullTo;
         for (const id of state.order) {
           const o = player(state, id);
           if (id === p.id || o.folded || o.allIn) continue;
@@ -490,13 +624,15 @@ export function act(
         }
         if (full) state.lastRaise = size;
         out.events.push({
-          type: state.currentBet === 0 ? "bet" : "raise",
+          type: opening ? "bet" : "raise",
           player: p.id,
           to,
           allIn: p.allIn,
         });
         state.currentBet = to;
-        state.bets += 1;
+        // Only full bets and raises count towards the fixed-limit cap.
+        if (full) state.bets += 1;
+        state.broughtIn = false;
         break;
       }
       default:
@@ -547,9 +683,10 @@ export function act(
   }
   p.hole = p.hole.filter((c) => !discard.includes(c));
   p.faceUp = p.faceUp.filter((c) => !discard.includes(c));
-  state.discards.push(...discard);
+  p.drawCount = discard.length;
   out.events.push({ type: "draw", player: p.id, count: discard.length });
   if (step.faceUpSingle && discard.length === 1) {
+    state.discards.push(...discard);
     const card = draw(state, random, out);
     state.pendingFaceUp = card;
     out.events.push({ type: "face-up", player: p.id, card });
@@ -557,7 +694,10 @@ export function act(
     whisper(out, p.id, { type: "drew", hand: state.number, discarded: discard, received: [] });
     return { state, ...out };
   }
+  // The new cards come before the thrown ones join the discards: if the deck runs out, the
+  // discards reshuffled into it are everyone else's, never these.
   const received = discard.map(() => draw(state, random, out));
+  state.discards.push(...discard);
   p.hole.push(...received);
   if (discard.length > 0) {
     whisper(out, p.id, { type: "drew", hand: state.number, discarded: discard, received });
@@ -750,9 +890,27 @@ function advance(
       state.step += 1;
       continue;
     }
+    if (step.kind === "deal") {
+      maybeRunout(state, out);
+      state.street = step.street;
+      dealStreet(state, step, random, out);
+      state.step += 1;
+      continue;
+    }
     state.street = step.street;
+    if (step.kind === "flip") {
+      startFlip(state, step, gameType, out);
+      return;
+    }
     if (step.kind === "draw") {
-      for (const id of state.order) player(state, id).drew = false;
+      // The round's bets are already collected: draw them in the pot while everyone draws.
+      state.currentBet = 0;
+      for (const id of state.order) {
+        const p = player(state, id);
+        p.drew = false;
+        p.committed = 0;
+        delete p.drawCount;
+      }
       state.phase = "draw";
       state.pendingFaceUp = null;
       out.events.push({ type: "street", street: step.street });
@@ -777,10 +935,30 @@ function advance(
       p.mayRaise = true;
     }
     out.events.push({ type: "street", street: step.street });
+    state.broughtIn = false;
+    state.bringInDue = false;
+    state.toAct = null;
+    if (gameType.actsFirst === "stud") {
+      // Stud: the bring-in opens the first round, the best hand showing every one after.
+      const opener = studOpener(state);
+      state.opener = opener;
+      const next = opener
+        ? needsToAct(state, player(state, opener.player))
+          ? opener.player
+          : afterInOrder(state, opener.player, (p) => needsToAct(state, p))
+        : null;
+      if (next && canStillBet(state, next)) {
+        state.toAct = next;
+        state.bringInDue = opener?.reason === "bring-in" && (state.plan.bringIn ?? 0) > 0;
+        return;
+      }
+      closeRound(state, out);
+      state.step += 1;
+      continue;
+    }
     // Preflop starts after the big blind, or after the last straddler (who then acts last).
     const after = blindRound ? lastForcedSeat(state) : (state.order[0] as string);
     blindRound = false;
-    state.toAct = null;
     const next = afterInOrder(state, after, (p) => needsToAct(state, p));
     if (next && canStillBet(state, next)) {
       state.toAct = next;
@@ -870,6 +1048,7 @@ function end(state: HandState, out: Output) {
   state.phase = "done";
   state.toAct = null;
   state.pendingFaceUp = null;
+  state.bringInDue = false;
   for (const id of state.order) {
     const p = player(state, id);
     p.committed = 0;
@@ -990,6 +1169,8 @@ function showdown(state: HandState, gameType: GameType, out: Output) {
   for (const id of order) {
     const p = player(state, id);
     if (!live.includes(p)) continue;
+    // Turned up at a runout: stud's later streets came face up, so all of it is out.
+    if (state.shown[id]) state.shown[id] = [...p.hole];
     if (contested.has(id)) {
       if (!state.shown[id]) state.shown[id] = [...p.hole];
       out.events.push({ type: "show", player: id, cards: [...p.hole], hands: named[id] ?? [] });
@@ -1049,6 +1230,42 @@ function currentStep(state: HandState): Step | undefined {
   return state.plan.steps[state.step];
 }
 
+/**
+ * A fixed-limit betting round as a screen shows it: the round's bet size, the full bets and raises
+ * made so far, and the cap (a bet and three raises). Null outside a fixed-limit betting round.
+ */
+export function limitRound(
+  state: HandState,
+  gameType: GameType,
+): { size: number; bets: number; cap: number; bet: "small" | "big" } | null {
+  if (gameType.betting !== "fixed-limit" || state.phase !== "bet") return null;
+  const step = currentStep(state);
+  if (step?.kind !== "bet") return null;
+  return {
+    size: roundSize(state),
+    bets: state.bets,
+    cap: LIMIT_CAP,
+    bet: step.size === "big" ? "big" : "small",
+  };
+}
+
+/** A fixed-limit round's cap: a bet and three raises. */
+export const LIMIT_CAP = 4;
+
+/**
+ * What a fixed-limit bet or raise goes to: one bet more than the bet, or the round's size when
+ * completing stud's bring-in (or a short all-in) before anyone has made a full bet.
+ */
+function fixedRaiseTo(state: HandState): number {
+  const size = roundSize(state);
+  return state.bets === 0 && state.currentBet < size ? size : state.currentBet + size;
+}
+
+/** Stud: the round opened with the bring-in and nobody has completed it yet. */
+function completing(state: HandState): boolean {
+  return state.broughtIn === true && state.bets === 0;
+}
+
 /** The fixed-limit bet this round: the small bet, or the big bet (twice it). */
 function roundSize(state: HandState): number {
   const step = currentStep(state);
@@ -1074,4 +1291,219 @@ function draw(state: HandState, random: Random, out: Output): Card {
 function whisper(out: Output, to: string, event: PrivateEvent) {
   const w: Whisper = { to, event };
   out.whispers.push(w);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Stud: streets and who opens
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * A stud street: to each player still in, from the dealer's left, `down` cards face down then
+ * `up` face up. After a runout (everyone's cards are turned up) every card comes face up. If the
+ * deck can't give everyone still in their cards, one card goes face up in the middle instead,
+ * shared by everyone (the community card).
+ */
+function dealStreet(
+  state: HandState,
+  step: Extract<Step, { kind: "deal" }>,
+  random: Random,
+  out: Output,
+) {
+  const live = orderFromLeftOfButton(state).filter((p) => !p.folded);
+  const per = step.down + step.up;
+  if (state.deck.length < live.length * per) {
+    const card = draw(state, random, out);
+    state.boards[0]?.push(card);
+    out.events.push({ type: "board", board: 0, street: step.street, cards: [card] });
+    return;
+  }
+  const down = state.runout ? 0 : step.down;
+  const dealt = new Map<string, Card[]>(live.map((p) => [p.id, []]));
+  for (let round = 0; round < per; round++) {
+    for (const p of live) {
+      const card = draw(state, random, out);
+      p.hole.push(card);
+      dealt.get(p.id)?.push(card);
+      if (round >= down) p.faceUp.push(card);
+    }
+  }
+  if (down > 0) {
+    for (const p of live) {
+      out.events.push({ type: "deal", player: p.id, count: down });
+      whisper(out, p.id, { type: "hole", hand: state.number, cards: [...p.hole] });
+    }
+  }
+  if (per > down) {
+    for (const p of live) {
+      out.events.push({ type: "up", player: p.id, cards: (dealt.get(p.id) ?? []).slice(down) });
+    }
+  }
+}
+
+/**
+ * Who opens a stud betting round: on the first, the lowest up card among those who can still
+ * bet (it brings it in); on later rounds the best hand showing among those still in (ties: the
+ * first from the button's left).
+ */
+function studOpener(state: HandState): Opener | null {
+  const firstRound = state.plan.steps.findIndex((s) => s.kind === "bet") === state.step;
+  const live = orderFromLeftOfButton(state).filter((p) => !p.folded && p.faceUp.length > 0);
+  if (firstRound) {
+    const able = live.filter((p) => !p.allIn);
+    const low = [...able].sort(
+      (a, b) => bringInOrder(a.faceUp[0] as Card) - bringInOrder(b.faceUp[0] as Card),
+    )[0];
+    if (!low) return null;
+    return { player: low.id, reason: "bring-in", showing: cardWords(low.faceUp[0] as Card) };
+  }
+  let best: HandPlayer | null = null;
+  for (const p of live) {
+    if (!best || showingScore(p.faceUp) > showingScore(best.faceUp)) best = p;
+  }
+  if (!best) return null;
+  return { player: best.id, reason: "best-showing", showing: showingName(best.faceUp) };
+}
+
+const RANK_WORDS: Record<string, string> = {
+  "2": "Two",
+  "3": "Three",
+  "4": "Four",
+  "5": "Five",
+  "6": "Six",
+  "7": "Seven",
+  "8": "Eight",
+  "9": "Nine",
+  T: "Ten",
+  J: "Jack",
+  Q: "Queen",
+  K: "King",
+  A: "Ace",
+};
+const SUIT_WORDS: Record<string, string> = { c: "clubs", d: "diamonds", h: "hearts", s: "spades" };
+
+/** "Two of clubs". */
+function cardWords(card: Card): string {
+  return `${RANK_WORDS[card[0] as string] ?? card[0]} of ${SUIT_WORDS[card[1] as string] ?? ""}`;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Destino: the flip
+// ---------------------------------------------------------------------------------------------
+
+/** The best five of the cards a player has turned over, or null with fewer than five. */
+export function flippedBest(p: Pick<HandPlayer, "faceUp">): HandValue | null {
+  return p.faceUp.length >= 5 ? bestHigh(p.faceUp) : null;
+}
+
+function flipScore(p: HandPlayer): number {
+  return flippedBest(p)?.score ?? -1;
+}
+
+/** Everyone turns over their first cards at once; the best five showing leads. */
+function startFlip(
+  state: HandState,
+  step: Extract<Step, { kind: "flip" }>,
+  gameType: GameType,
+  out: Output,
+) {
+  state.phase = "flip";
+  state.toAct = null;
+  out.events.push({ type: "street", street: step.street });
+  const live = orderFromLeftOfButton(state).filter((p) => !p.folded);
+  for (const p of live) {
+    const cards = p.hole.slice(0, step.open);
+    p.faceUp = [...cards];
+    out.events.push({ type: "up", player: p.id, cards });
+  }
+  // The best five showing leads; a tie goes to the first of them from the button's left.
+  let leader: HandPlayer | null = null;
+  for (const p of live) if (!leader || flipScore(p) > flipScore(leader)) leader = p;
+  state.flip = { leader: leader?.id ?? null, out: [] };
+  if (leader) {
+    out.events.push({ type: "lead", player: leader.id, hand: flippedBest(leader)?.name ?? "" });
+  }
+  nextFlipper(state, leader?.id ?? null, gameType, out);
+}
+
+/** The player to act turns over their next card: they take the lead, flip on, or are out. */
+function flipNext(state: HandState, p: HandPlayer, gameType: GameType, out: Output) {
+  const card = p.hole[p.faceUp.length];
+  if (!card) throw new DealerError("You have no cards left to turn over.");
+  p.faceUp.push(card);
+  out.events.push({ type: "up", player: p.id, cards: [card] });
+  const flip = state.flip ?? { leader: null, out: [] };
+  state.flip = flip;
+  const leader = flip.leader ? player(state, flip.leader) : null;
+  // A tie keeps the leader: the chaser has to beat it.
+  if (!leader || flipScore(p) > flipScore(leader)) {
+    flip.leader = p.id;
+    out.events.push({ type: "lead", player: p.id, hand: flippedBest(p)?.name ?? "" });
+    nextFlipper(state, p.id, gameType, out);
+    return;
+  }
+  if (p.faceUp.length < p.hole.length) return; // still chasing
+  nextFlipper(state, p.id, gameType, out);
+}
+
+/**
+ * After the lead changes (from the new leader's left) or a chaser runs out (from their left):
+ * anyone not leading with no cards left is out; the next with cards left flips, or, when only the
+ * leader has any, the leader takes the pot.
+ */
+function nextFlipper(state: HandState, from: string | null, gameType: GameType, out: Output) {
+  const flip = state.flip ?? { leader: null, out: [] };
+  state.flip = flip;
+  for (const p of orderFromLeftOfButton(state)) {
+    if (p.folded || p.id === flip.leader || flip.out.includes(p.id)) continue;
+    if (p.faceUp.length >= p.hole.length) {
+      flip.out.push(p.id);
+      out.events.push({ type: "out", player: p.id });
+    }
+  }
+  const chasing = (p: HandPlayer) =>
+    !p.folded && p.id !== flip.leader && p.faceUp.length < p.hole.length;
+  const next = afterInOrder(state, from, chasing);
+  if (next) {
+    state.toAct = next;
+    return;
+  }
+  finishFlip(state, gameType, out);
+}
+
+/**
+ * The leader takes the pot. (A pot the leader isn't in, from someone who couldn't cover the
+ * stake, goes to the best five turned among those in it.)
+ */
+function finishFlip(state: HandState, _gameType: GameType, out: Output) {
+  state.street = "Showdown";
+  const leaderId = state.flip?.leader ?? null;
+  const order = orderFromLeftOfButton(state).map((p) => p.id);
+  const won: Record<string, number> = {};
+  pots(state).forEach((pot, potIndex) => {
+    let winners: string[];
+    if (leaderId && pot.eligible.includes(leaderId)) winners = [leaderId];
+    else {
+      const best = Math.max(...pot.eligible.map((id) => flipScore(player(state, id))));
+      winners = order.filter(
+        (id) => pot.eligible.includes(id) && flipScore(player(state, id)) === best,
+      );
+    }
+    const amounts = split(pot.amount, winners.length);
+    winners.forEach((id, i) => {
+      const amount = amounts[i] ?? 0;
+      won[id] = (won[id] ?? 0) + amount;
+      out.events.push({
+        type: "award",
+        player: id,
+        amount,
+        pot: potIndex,
+        board: 0,
+        way: "destino",
+        hand: flippedBest(player(state, id))?.name ?? null,
+      });
+    });
+  });
+  for (const [id, amount] of Object.entries(won)) player(state, id).stack += amount;
+  state.won = won;
+  end(state, out);
 }

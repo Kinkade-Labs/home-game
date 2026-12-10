@@ -4,6 +4,8 @@
  * Edit), then Start the game. Full screen on a phone, a centred dialog on desktop, in 1G's look.
  * The draft and what each step checks live in new-game-model.ts.
  */
+
+import { GAME_TYPES } from "@home-game/dealer";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { post } from "../api";
@@ -11,11 +13,13 @@ import {
   asDollars,
   BOMB_GAMES,
   type Draft,
+  dealLimits,
   derivedOf,
   fieldsOf,
   firstProblem,
   gameStakes,
   gamesOf,
+  hasBoard,
   initialDraft,
   PLAYABLE,
   reviewLines,
@@ -332,13 +336,17 @@ function StakesStep({ d, set }: StepProps) {
 
 function TableStep({ d, set, cap }: StepProps & { cap: number }) {
   const canStraddle = gamesOf(d).some(straddleGame);
-  const tightest = gamesOf(d).find((g) => g.maxPlayers === cap);
+  const bombGame = d.bomb.mode !== "off" && d.bomb.game ? GAME_TYPES[d.bomb.game] : undefined;
+  const limited = dealLimits(d);
+  const help =
+    cap < 10 && bombGame
+      ? `${bombGame.name} bomb pots seat at most ${cap}.`
+      : limited.length
+        ? `${limited.map((g) => `${g.name} deals ${countWord(g.maxPlayers)}`).join(", ")}: with more in, the player on the button sits that hand out, then the next on their right.`
+        : undefined;
   return (
     <>
-      <Group
-        label="Seats and clock"
-        help={cap < 10 && tightest ? `${tightest.name} seats at most ${cap}.` : undefined}
-      >
+      <Group label="Seats and clock" help={help}>
         <div className="ng-pair">
           <Stepper
             label="Seats"
@@ -383,13 +391,31 @@ function TableStep({ d, set, cap }: StepProps & { cap: number }) {
         <SwitchRow
           on={d.runItTwice}
           title="Run it twice"
-          what="Ask everyone in the pot at an all-in"
+          what={
+            hasBoard(d)
+              ? "Ask everyone in the pot at an all-in"
+              : "Ask at an all-in, in games with a board"
+          }
           onChange={(runItTwice) => set({ runItTwice })}
         />
       </Group>
     </>
   );
 }
+
+const COUNT_WORDS = [
+  "none",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+];
+const countWord = (n: number) => COUNT_WORDS[n] ?? String(n);
 
 // ---- 4 · bomb pots --------------------------------------------------------------------------
 

@@ -1,6 +1,6 @@
 ---
 checked: 2026-12-09
-covers: [packages/dealer/src/table.ts, packages/dealer/src/hand.ts, packages/dealer/src/lineup.ts, packages/dealer/src/stakes.ts, packages/dealer/src/stats.ts, packages/dealer/src/rules/types.ts, packages/dealer/src/side-games/types.ts, packages/dealer/src/side-games/games.ts]
+covers: [packages/dealer/src/table.ts, packages/dealer/src/hand.ts, packages/dealer/src/lineup.ts, packages/dealer/src/stakes.ts, packages/dealer/src/stats.ts, packages/dealer/src/rules/types.ts, packages/dealer/src/rules/stud.ts, packages/dealer/src/rules/triple-draw.ts, packages/dealer/src/rules/destino.ts, packages/dealer/src/side-games/types.ts, packages/dealer/src/side-games/games.ts]
 ---
 
 # Home Game: the words
@@ -22,16 +22,44 @@ as the code uses them.
 - **Host**: whoever opened the game. Approves rebuys, changes the settings, steers the lineup
   (and calls bomb pots), ends the game.
 - **Hand**: one deal. The **dealer** (`packages/dealer/src/hand.ts`) runs it from a **hand plan**.
-- **Game type**: the poker itself (NLHE, PLO, …), written as a **rules package** (`GameType`).
+- **Game type**: the poker itself, written as a **rules package** (`GameType`): No-limit
+  Hold'em, PLO, Celestial, seven-card stud and 2-7 triple draw, played hand after hand; and
+  ¡Destino!, a **special hand** (`special`) that's only ever lined up on its own.
 - **Stakes**: the table's blinds. Each game type's stakes are worked out from them
   (`stakesFromBlinds`: at $1/$2, Hold'em, PLO and Celestial play the blinds, 2-7 triple draw
   adds a $2/$4 limit, seven-card stud a $0.50 ante, $1 bring-in and $2/$4 limit); the host
   overrides a game type's only if they want (`stakesByGame`).
+- **Limit** (fixed limit): one bet size a round, the **small bet** (the big blind) on the early
+  rounds and the **big bet** (twice it) on the later ones; a bet and three raises **cap** a round.
+  Stud and triple draw are limit; their control is Fold / Call / Raise to, no slider.
+- **Up cards** and **down cards** (stud): cards dealt face up for everyone, and face down for the
+  player alone. 3rd street is two down and one up, 4th to 6th one up each, 7th one down.
+- **Bring-in** (stud): on 3rd street the lowest up card (ties by suit: clubs, diamonds, hearts,
+  spades) must open for the bring-in, or **complete** to the small bet. From 4th street the
+  **best hand showing** (the up cards alone) acts first (`HandView.opener`).
+- **Deal limit**: a game that deals fewer than are in (stud deals seven): the player on the
+  button sits the hand out, then the next on their right, as many as it takes (`deal-limit` in
+  the log). The button moves every hand, so it goes round.
+- **Community card** (stud): if the deck can't give everyone still in a 7th-street card, one card
+  goes face up in the middle for everyone instead.
+- **Draw** (triple draw, Celestial): in turn from the button's left, throw away cards and get as
+  many new ones; everyone else sees only how many (`SeatInHand.drew`). Triple draw has three
+  **draw rounds** between four betting rounds. When the deck runs out, the cards already thrown
+  away are shuffled into a new one, never the drawing player's own from that draw.
 - **Main game**: what's played when the lineup is empty: one game type, or dealer's choice.
 - **Lineup**: what's played in the coming hands, in order, and only the host changes it
   (`LineupEntry`): a game type for one hand, N hands, an orbit, or **from now on** (it becomes
-  the main game), or a bomb pot. Each starts next hand, in N hands, or after what's queued.
-  Everyone sees it ("Next: PLO bomb pot · two boards").
+  the main game), a bomb pot, or one hand of ¡Destino! with a stake. Each starts next hand, in N
+  hands, or after what's queued. Everyone sees it ("Next: PLO bomb pot · two boards").
+- **¡Destino!**: a one-off for a **stake**, set up by the host through the lineup (`{ kind:
+  "destino", stake }`). Its **offer** asks everyone seated who can cover the stake to **opt in**
+  (unanswered is a pass: `TableView.sitOut.optIn`); those in put the stake in, no betting. Each
+  gets 52 ÷ players cards (at most ten) face down and turns five over; the best five showing
+  **leads**. Then, round from the leader's left, anyone not leading with cards left **chases**,
+  turning one card at a time (a tap, or the table's flip clock, `FLIP_SECONDS`) until their best
+  five beats the leader's (a tie keeps the leader; it carries on from the new leader's left) or
+  they run out (**out**). When only the leader has cards left, the leader takes the pot. Side
+  games skip it; it counts as a hand won; it isn't in VPIP, PFR or aggression.
 - **Orbit**: one time round with the button: as many hands as players dealt in when it starts,
   however many then sit a hand out.
 - **Dealer's choice**: a main game with a menu. When the lineup runs out, the next player picks a
@@ -50,7 +78,8 @@ as the code uses them.
   re-straddle twice that, up to the limit, each in a short window (`STRADDLE_SECONDS`). Preflop
   starts after the last straddler, who acts last.
 - **Run it twice**: a game setting (`runItTwice`: off, or ask). At an all-in with board cards
-  still to come (one board only), everyone still in the pot is asked; if all say yes in time, the
+  still to come (one board only; never in stud, triple draw or ¡Destino!), everyone still in the
+  pot is asked; if all say yes in time, the
   rest of the board is dealt twice and every pot splits half per **run**. The **first run** is the
   one that counts for side games, hands won and streaks; the second only moves chips.
 - **Badges**: at each seat, the hands that player has won this game and their **streak** (hands
@@ -58,7 +87,9 @@ as the code uses them.
 - **Side game**: money on top of the poker, triggered by what happens in hands, as a plug-in
   (`SideGame`): the **bounty** (N in a row), the **SB bounty** (the button feeds a bounty; win
   from the small blind to take it), the **7-2 game** (win with 7-2 and show it) and the **nit
-  game**. Its payouts are **transfers** between stacks, logged the moment they happen.
+  game**. Its payouts are **transfers** between stacks, logged the moment they happen. Each says
+  which games it works with: the bounty and the nit game every game but ¡Destino!, the SB
+  bounty games with blinds (not stud's or Celestial's antes), the 7-2 game Hold'em.
 - **Nit game** (`NIT`): a set of **nit buttons** in play (a setting; by default the players at the
   table when it starts, plus two), each worth a set amount. Each hand won alone takes one (a split
   pot, or pots won by different players, gives none; run twice, the first run counts), but only
@@ -79,7 +110,8 @@ as the code uses them.
 - **Settle-up**: at the end of a game, the fewest payments that square the nets, each paid on
   Venmo, then marked: "I've paid" by the payer, "Got it" or "It didn't arrive" by the receiver.
 - **Stats**: worked out from the log. **VPIP**, **PFR** (preflop raise), **aggression** (bets
-  and raises per call), **total bet**, **tank time**.
+  and raises per call), **total bet**, **tank time**. "Preflop" is the first betting round: 3rd
+  street in stud, before the first draw in triple draw, the flop in Celestial.
 - **Tank time**: how long a player takes to decide, as a total and an average per decision, per
   game and lifetime. Each betting or drawing decision is timed from the hand event before it (what
   put the turn on them) to the decision's own time in the log (`tankTimes`).

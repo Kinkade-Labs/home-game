@@ -92,6 +92,8 @@ const callDown: You = (state) => {
       ? { type: "reject" }
       : { type: "draw", discard: view.you?.cards.slice(0, 1) ?? [] };
   if (o?.kind === "straddle") return { type: "no-straddle" };
+  if (o?.kind === "flip") return { type: "flip" };
+  if (o?.kind === "bring-in") return { type: "bring-in" };
   return o?.canCheck ? { type: "check" } : { type: "call" };
 };
 

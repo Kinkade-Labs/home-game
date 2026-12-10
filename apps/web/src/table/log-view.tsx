@@ -2,9 +2,12 @@
  * The game log sheet's body, written as 2G writes it: "Chris posts $1 · Marcus raises to $7 · Dev
  * calls", boards and shown hands as small cards, "🐀 Marcus threw a rat at Dev", "Dev rebought $200,
  * approved by Hunter". Your own cards ("You: A♥ K♥") come from your private record only.
+ * Stud (3A): "Chris brings in $1 · Marcus completes to $2", up cards as dealt ("Marcus 9♣ up").
+ * ¡Destino! (5A): the offer and who's in, the cards turned over, "Sam leads: Straight, eight high",
+ * "Dev is out".
  */
 import type { GameChoice, LogEvent, PrivateEvent } from "@home-game/dealer";
-import { GAME_TYPES, SIDE_GAMES } from "@home-game/dealer";
+import { DESTINO, GAME_TYPES, SIDE_GAMES } from "@home-game/dealer";
 import type { LogEntry, PublicPlayer } from "@home-game/protocol";
 import type { ReactNode } from "react";
 import { dollars } from "../money";
@@ -16,6 +19,43 @@ export interface Names {
   you: string | null;
   players: Record<string, PublicPlayer>;
 }
+
+/** What one log line needs from the rest of the log: ¡Destino!'s offers (hand → stake). */
+export interface LogContext {
+  offers?: Record<number, number>;
+}
+
+/** ¡Destino!'s offers in a log: the hand each was for, and its stake. */
+export function destinoOffers(log: LogEntry[]): Record<number, number> {
+  const out: Record<number, number> = {};
+  for (const { event: e } of log)
+    if (e.type === "sit-out-ask" && e.next.stake !== undefined) out[e.hand] = e.next.stake;
+  return out;
+}
+
+const COUNT_WORDS = [
+  "none",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+];
+const countWord = (n: number) => COUNT_WORDS[n] ?? String(n);
+
+/** What the clock did for someone who ran out of time. */
+const TIMED_OUT: Record<string, [string, string]> = {
+  check: ["checks", "check"],
+  fold: ["folds", "fold"],
+  "stand pat": ["stands pat", "stand pat"],
+  "no straddle": ["doesn’t straddle", "don’t straddle"],
+  "bring in": ["brings in", "bring in"],
+  flip: ["the next card turns over", "the next card turns over"],
+};
 
 /** The name everyone sees: their display name. */
 export function firstName(players: Record<string, PublicPlayer>, id: string): string {
@@ -64,12 +104,15 @@ function Action({
   n,
   game,
   runs = 1,
+  complete = false,
 }: {
   entry: LogEntry;
   n: Names;
   game: string;
   /** The hand ran twice: its second board is "run 2". */
   runs?: 1 | 2;
+  /** Stud: this bet completes the bring-in. */
+  complete?: boolean;
 }) {
   const e = entry.event;
   const who = "player" in e && typeof e.player === "string" ? e.player : null;
@@ -83,10 +126,39 @@ function Action({
     case "post":
       body =
         e.blind === "ante"
-          ? `${verb("antes", "ante")} ${dollars(e.amount)}${allIn}`
+          ? game === DESTINO.id
+            ? `${verb("puts in", "put in")} ${dollars(e.amount)}${allIn}`
+            : `${verb("antes", "ante")} ${dollars(e.amount)}${allIn}`
           : e.blind === "straddle"
             ? `${verb("straddles", "straddle")} ${dollars(e.amount)}${allIn}`
-            : `${verb("posts", "post")} ${dollars(e.amount)}${allIn}`;
+            : e.blind === "bring-in"
+              ? `${verb("brings in", "bring in")} ${dollars(e.amount)}${allIn}`
+              : `${verb("posts", "post")} ${dollars(e.amount)}${allIn}`;
+      break;
+    case "up":
+      // Stud's up cards as they're dealt; ¡Destino!'s cards as they're turned over.
+      if (game === DESTINO.id) {
+        body = (
+          <>
+            {e.cards.length > 1 ? verb("turns over", "turn over") : verb("flips", "flip")}{" "}
+            <CardsXs cards={e.cards} />
+          </>
+        );
+        break;
+      }
+      body = (
+        <>
+          <CardsXs cards={e.cards} /> up
+        </>
+      );
+      break;
+    case "lead":
+      cls = "a lead";
+      body = `${verb("leads", "lead")}: ${e.hand}`;
+      break;
+    case "out":
+      cls = "a fold";
+      body = verb("is out", "are out");
       break;
     case "no-straddle":
       cls = "a fold";
@@ -103,7 +175,9 @@ function Action({
       body = `${verb("calls", "call")}${allIn}`;
       break;
     case "bet":
-      body = `${verb("bets", "bet")} ${dollars(e.to)}${allIn}`;
+      body = complete
+        ? `${verb("completes to", "complete to")} ${dollars(e.to)}${allIn}`
+        : `${verb("bets", "bet")} ${dollars(e.to)}${allIn}`;
       break;
     case "raise":
       body = `${verb("raises to", "raise to")} ${dollars(e.to)}${allIn}`;
@@ -162,10 +236,12 @@ function Action({
       body = `${verb("wins", "win")} ${dollars(e.amount)}${extra.length ? ` (${extra.join(", ")})` : ""}`;
       break;
     }
-    case "timeout":
+    case "timeout": {
       cls = "a fold";
-      body = "ran out of time";
+      const did = TIMED_OUT[e.action];
+      body = did ? `ran out of time: ${you ? did[1] : did[0]}` : "ran out of time";
       break;
+    }
     case "board":
       return (
         <span className="a">
@@ -206,12 +282,13 @@ function Action({
   );
 }
 
-/** Your own cards in a street's row: "You: A♥ K♥", or "You drew …". */
-function Mine({ event }: { event: PrivateEvent }) {
+/** Your own cards in a street's row: "You: A♥ K♥" (stud: "You: A♥ K♥ down"), or "You drew …". */
+function Mine({ event, down = false }: { event: PrivateEvent; down?: boolean }) {
   if (event.type === "hole") {
     return (
       <span className="a you">
         <b>You:</b> <CardsXs cards={event.cards} />
+        {down ? " down" : ""}
       </span>
     );
   }
@@ -232,7 +309,7 @@ function Mine({ event }: { event: PrivateEvent }) {
 }
 
 /** A line for anything outside a hand's actions: `<div class="ev">`. */
-export function eventText(e: LogEvent, n: Names): ReactNode {
+export function eventText(e: LogEvent, n: Names, ctx: LogContext = {}): ReactNode {
   const nm = (id: string, start = true) =>
     id === n.you ? <b>{start ? "You" : "you"}</b> : <b>{firstName(n.players, id)}</b>;
   const is = (id: string, theirs: string, yours: string) => (id === n.you ? yours : theirs);
@@ -380,8 +457,23 @@ export function eventText(e: LogEvent, n: Names): ReactNode {
         </>
       );
     case "sit-out-ask":
-      return <>Next hand: {e.text}. Sit this one out?</>;
-    case "sit-this-out":
+      return e.next.stake !== undefined ? (
+        <>¡Destino! {dollars(e.next.stake)} each, winner takes all: who’s in?</>
+      ) : (
+        <>Next hand: {e.text}. Sit this one out?</>
+      );
+    case "sit-this-out": {
+      const stake = ctx.offers?.[e.hand];
+      if (stake !== undefined)
+        return e.out ? (
+          <>
+            {nm(e.player)} {is(e.player, "passes", "pass")}
+          </>
+        ) : (
+          <>
+            {nm(e.player)} {is(e.player, "is", "are")} in · {dollars(stake)}
+          </>
+        );
       return e.out ? (
         <>
           {nm(e.player)} {is(e.player, "sits", "sit")} hand {e.hand} out
@@ -391,12 +483,32 @@ export function eventText(e: LogEvent, n: Names): ReactNode {
           {nm(e.player)} {is(e.player, "is", "are")} in for hand {e.hand}
         </>
       );
-    case "timeout":
+    }
+    case "deal-limit": {
+      // "Tyler sits this hand out: stud deals seven".
+      const game = (GAME_TYPES[e.game]?.short ?? e.game).toLowerCase();
+      const one = e.players.length === 1;
       return (
         <>
-          {nm(e.player)} ran out of time: {e.action === "stand pat" ? "stands pat" : e.action}
+          {e.players.map((p, i) => (
+            <span key={p}>
+              {i === 0 ? "" : i === e.players.length - 1 ? " and " : ", "}
+              {nm(p, i === 0)}
+            </span>
+          ))}{" "}
+          {one ? is(e.players[0] as string, "sits", "sit") : "sit"} this hand out: {game} deals{" "}
+          {countWord(e.most)}
         </>
       );
+    }
+    case "timeout": {
+      const did = TIMED_OUT[e.action];
+      return (
+        <>
+          {nm(e.player)} ran out of time: {did ? (e.player === n.you ? did[1] : did[0]) : e.action}
+        </>
+      );
+    }
     case "ending":
       return <>{nm(e.by)} is ending the game after this hand</>;
     case "game-end":
@@ -407,18 +519,20 @@ export function eventText(e: LogEvent, n: Names): ReactNode {
 }
 
 function ItemView({ item, n, game, runs }: { item: Item; n: Names; game: string; runs: 1 | 2 }) {
-  if (item.kind === "mine") return <Mine event={item.event} />;
-  return <Action entry={item.entry} n={n} game={game} runs={runs} />;
+  if (item.kind === "mine") return <Mine event={item.event} down={item.down} />;
+  return <Action entry={item.entry} n={n} game={game} runs={runs} complete={item.complete} />;
 }
 
 function GroupView({
   g,
   n,
+  ctx,
   live,
   youToAct,
 }: {
   g: Group;
   n: Names;
+  ctx: LogContext;
   live: number | null;
   youToAct: boolean;
 }) {
@@ -428,7 +542,7 @@ function GroupView({
         <h3>Between hands</h3>
         {g.events.map((entry) => (
           <div className="ev" key={entry.seq}>
-            {eventText(entry.event, n)}
+            {eventText(entry.event, n, ctx)}
           </div>
         ))}
       </>
@@ -467,7 +581,7 @@ function GroupView({
       ))}
       {g.events.map((entry) => (
         <div className="ev" key={entry.seq}>
-          {eventText(entry.event, n)}
+          {eventText(entry.event, n, ctx)}
         </div>
       ))}
     </>
@@ -490,6 +604,7 @@ export function LogBody({
   youToAct: boolean;
 }) {
   const groups = logView(log, names.you, mine);
+  const ctx: LogContext = { offers: destinoOffers(log) };
   return (
     <>
       <p className="lead">
@@ -500,6 +615,7 @@ export function LogBody({
           key={g.kind === "hand" ? `h${g.hand}` : `b${groups.length - i}`}
           g={g}
           n={names}
+          ctx={ctx}
           live={liveHand}
           youToAct={youToAct}
         />

@@ -12,10 +12,13 @@ export * from "./lineup";
 // Practice only: the practice table's bots, demos and stacked decks. Real tables never use them.
 export * as practice from "./practice/index";
 export * from "./rules/celestial";
+export * from "./rules/destino";
 export * from "./rules/modifiers";
 export * from "./rules/nlhe";
 export * from "./rules/plo";
 export * from "./rules/registry";
+export * from "./rules/stud";
+export * from "./rules/triple-draw";
 export * from "./rules/types";
 export * from "./settle";
 export * from "./shuffle";

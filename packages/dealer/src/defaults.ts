@@ -27,6 +27,15 @@ export const SIT_OUT_SECONDS = 6;
 /** Seconds the player who may straddle has to say so before the cards. Silence is no. */
 export const STRADDLE_SECONDS = 6;
 
+/**
+ * Seconds everyone has to opt in to ¡Destino! when it comes up (the offer's bar in 5A). Silence
+ * is a pass; once everyone has answered it deals at once.
+ */
+export const DESTINO_OFFER_SECONDS = 15;
+
+/** Seconds a Destino chaser has to turn their next card before the table turns it for them. */
+export const FLIP_SECONDS = 8;
+
 /** The most entries the lineup holds. */
 export const LINEUP_MAX = 20;
 

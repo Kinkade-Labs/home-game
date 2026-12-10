@@ -4,8 +4,14 @@
  * bottom with your cards in your hands. Who's still in sits in a faint blue pool with clear card
  * backs; a folded seat goes grey; the acting seat has the amber spotlight and the ring clock.
  *
- * Only what the view carries: other players' cards appear only once shown (`seat.shown`). The
- * moving parts (labels, chips, flips) are the director's (director.ts), over this.
+ * Seven-card stud (3A) has no board: each seat's cards lie in a row in front of it (down cards as
+ * backs, up cards face up), the middle says the street, and your seven split into Down (only you)
+ * and Up (everyone). 2-7 triple draw (4A) has the round's track in the middle, five backs at each
+ * seat and what each player drew this round beside them, and your five to tap and throw.
+ *
+ * Only what the view carries: other players' cards appear only once shown (`seat.shown`) or dealt
+ * face up (`seat.faceUp`). The moving parts (labels, chips, flips) are the director's
+ * (director.ts), over this.
  */
 import { type Card, GAME_TYPES, type SeatInHand, type TableView } from "@home-game/dealer";
 import type { PublicPlayer } from "@home-game/protocol";
@@ -14,7 +20,8 @@ import { Av } from "../avatars";
 import { dollars } from "../money";
 import { CardFace, cardName, rankText, suitSymbol } from "./cards";
 import { Count } from "./count";
-import type { Place } from "./layout";
+import { drawRounds, gameKind, streetBet, studStreets } from "./game-kind";
+import type { Place, StudPlace } from "./layout";
 import { firstName } from "./log-view";
 import { TUNE } from "./tune";
 
@@ -40,7 +47,7 @@ function CardInner({ card }: { card: Card }) {
 function Flippable({ card, className }: { card: Card; className?: string }) {
   const s = suitSymbol(card);
   return (
-    <span className={className ? `pc ${className}` : "pc"} data-s={card[1]}>
+    <span className={className ? `pc ${className}` : "pc"} data-s={card[1]} data-c={card}>
       {rankText(card)}
       <i>{s}</i>
       <span className="big">{s}</span>
@@ -49,8 +56,109 @@ function Flippable({ card, className }: { card: Card; className?: string }) {
   );
 }
 
-const cardClass = (card: Card, marked: boolean, up: Card[]) =>
-  ["pc", marked ? "out" : "", up.includes(card) ? "up" : ""].filter(Boolean).join(" ");
+const cardClass = (card: Card, marked: boolean, up: Card[], mark = "out") =>
+  ["pc", marked ? mark : "", up.includes(card) ? "up" : ""].filter(Boolean).join(" ");
+
+/** An eye with a line through it: your down cards, which only you see (3A). */
+const EYE_OFF = (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 3l18 18" />
+    <path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c5 0 9 4.5 10 7a13 13 0 0 1-2.7 3.6M6.6 6.6A13.6 13.6 0 0 0 2 12c1 2.5 5 7 10 7a9.5 9.5 0 0 0 5.4-1.6" />
+    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+  </svg>
+);
+
+/**
+ * A stud seat's row (3A): down cards as a small stack of backs, then the up cards overlapping as
+ * they grow; once shown, every card in the order dealt, the ones that were down with an amber
+ * foot. Over it, who acts first and why.
+ */
+function StudRow({ h, why }: { h: SeatInHand; why: string | null }) {
+  const shown = h.shown;
+  const down = shown ? 0 : Math.max(0, h.cardCount - h.faceUp.length);
+  const cardsUp = shown ?? h.faceUp;
+  return (
+    <span
+      className="ups"
+      role="img"
+      aria-label={`Up: ${h.faceUp.map(cardName).join(", ") || "none"}`}
+    >
+      {why ? <span className="why">{why}</span> : null}
+      <span className="dn">
+        {Array.from({ length: down }, (_, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: card backs are interchangeable.
+          <i key={i} />
+        ))}
+      </span>
+      <span className="uc">
+        {cardsUp.map((c) => (
+          <Flippable
+            key={c}
+            card={c}
+            className={shown && !h.faceUp.includes(c) ? "mini was" : "mini"}
+          />
+        ))}
+      </span>
+    </span>
+  );
+}
+
+/** Stud's middle (3A): the streets as pills (done, now, to come) and the bet they bring. */
+function Streets({ streets, now, stakes }: { streets: string[]; now: number; stakes: string }) {
+  return (
+    <>
+      <div
+        className={now < 0 ? "street empty" : "street"}
+        id="street"
+        role="img"
+        aria-label={now >= 0 ? (streets[now] ?? "") : "Before the deal"}
+      >
+        {streets.map((st, i) => (
+          <span key={st} className={i < now ? "done" : i === now ? "now" : undefined}>
+            {st.split(" ")[0]}
+          </span>
+        ))}
+      </div>
+      <div className="stakes" id="stakes">
+        {stakes}
+      </div>
+    </>
+  );
+}
+
+/**
+ * A draw game's middle (4A): the round in words ("Draw 1 of 3", "After draw 1 · $2 bets") and a
+ * track of its rounds, a dot for each betting round and a numbered tile for each draw.
+ */
+function Rounds({
+  rounds,
+  now,
+  label,
+}: {
+  rounds: { street: string; draw: number | null }[];
+  now: number;
+  label: React.ReactNode;
+}) {
+  return (
+    <div className="rounds" id="rounds">
+      <span className="rl" id="rl">
+        {label}
+      </span>
+      <ol className="steps" id="steps" aria-hidden="true">
+        {rounds.map((r, i) => (
+          <li
+            key={r.street}
+            className={[r.draw ? "d" : "", i < now ? "past" : "", i === now ? "now" : ""]
+              .filter(Boolean)
+              .join(" ")}
+          >
+            {r.draw ?? ""}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
 
 function Board({
   cards,
@@ -153,6 +261,8 @@ export interface FeltProps {
   onCard?: (card: Card) => void;
   /** Players sitting this hand out (a lineup hand they said no to). */
   skipping?: string[];
+  /** What your turn row says ("Your draw"); "Your turn" when unset. */
+  turnLabel?: string;
 }
 
 export function Felt({
@@ -170,6 +280,7 @@ export function Felt({
   marked = [],
   onCard,
   skipping = [],
+  turnLabel = "Your turn",
 }: FeltProps) {
   const hand = view.hand;
   const live = hand && hand.phase !== "done" ? hand : null;
@@ -182,6 +293,18 @@ export function Felt({
   const hurry = sec !== null && sec <= TUNE.clock.hurry;
   // The hand's own game: a bomb pot can be another game than the table's.
   const gameType = hand ? GAME_TYPES[hand.game] : undefined;
+  const kind = gameKind(hand?.game ?? view.game);
+  const stud = kind === "stud";
+  const draw = kind === "draw";
+  const table = GAME_TYPES[hand?.game ?? view.game];
+  // Stud: who acts first this street, and why (3A's tag over their row).
+  const opener = live?.phase === "bet" ? live.opener : null;
+  const whyOf = (p: string) =>
+    opener?.player === p
+      ? opener.reason === "bring-in"
+        ? "Low card · brings in"
+        : `${opener.showing} · acts first`
+      : null;
   const smallBlind =
     hand && gameType?.forced === "blinds" && !hand.modifiers.includes("bomb-pot")
       ? (hand.seats.length === 2 ? hand.seats[0] : hand.seats[1])?.id
@@ -222,8 +345,10 @@ export function Felt({
               : s.away
                 ? "Away"
                 : null;
-    // Face-down cards: two small backs, with a count when there are more than two.
+    // Face-down cards: two small backs, with a count when there are more than two (a draw game:
+    // all five, fanned).
     const down = h && !h.folded && !h.shown && live ? h.cardCount - h.faceUp.length : 0;
+    const studPlace = stud ? (place as StudPlace) : null;
     // Face up for everyone: cards they kept (Celestial), and the replacement they're deciding on.
     const pending = isActing && live?.pendingFaceUp ? live.pendingFaceUp : null;
     const up = h && !h.folded && !h.shown && live ? h.faceUp : [];
@@ -242,6 +367,8 @@ export function Felt({
     ]
       .filter(Boolean)
       .join(" ");
+    // What they drew this draw round, kept at the seat like a bet pill (4A).
+    const drew = draw && h && !h.folded && live && h.drew !== null ? h.drew : null;
     return (
       <button
         type="button"
@@ -249,6 +376,7 @@ export function Felt({
         key={s.player}
         data-p={s.player}
         data-n={down + up.length}
+        data-side={studPlace?.side}
         style={at(place.seat)}
         onClick={() => onSeat(s.player)}
         aria-label={`${name}, ${dollars(s.stack)}`}
@@ -256,14 +384,32 @@ export function Felt({
         <span className="aw">
           <Av name={p?.avatar ?? "shark"} />
           <span className="ring" aria-hidden="true" />
-          {down > 0 ? (
+          {stud ? null : draw && down > 0 ? (
+            <span className="backs" title={`${down} cards`}>
+              {Array.from({ length: Math.min(5, down) }, (_, i) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: card backs are interchangeable.
+                <i key={i} />
+              ))}
+            </span>
+          ) : down > 0 ? (
             <span className="backs" title={`${down} cards`}>
               <i />
               {down > 1 ? <i /> : null}
               {down > 2 ? <b>{down}</b> : null}
             </span>
           ) : null}
-          {up.length || pending ? (
+          {drew !== null ? (
+            <span className={drew ? "drew" : "drew pat"}>
+              {drew ? (
+                <>
+                  Drew <b>{drew}</b>
+                </>
+              ) : (
+                "Pat"
+              )}
+            </span>
+          ) : null}
+          {!stud && (up.length || pending) ? (
             <span
               className="faceup"
               role="img"
@@ -275,7 +421,7 @@ export function Felt({
               {pending ? <CardFace key={pending} card={pending} className="pending" /> : null}
             </span>
           ) : null}
-          {h?.shown ? (
+          {h?.shown && !stud ? (
             <span
               className={`shown n${h.shown.length}`}
               role="img"
@@ -296,6 +442,7 @@ export function Felt({
         </span>
         <Count className="stk" id={`stack:${s.player}`} value={s.stack} />
         <span className="clock">{isActing && sec !== null ? `${sec}s` : ""}</span>
+        {stud && h && hand ? <StudRow h={h} why={whyOf(s.player)} /> : null}
       </button>
     );
   };
@@ -306,7 +453,8 @@ export function Felt({
       : [];
 
   const myHand = you ? inHand.get(you) : undefined;
-  const myCards = hand?.you?.cards ?? [];
+  // A draw game: your five sorted low to high, as they settle after each draw (4A).
+  const myCards = draw ? lowToHigh(hand?.you?.cards ?? []) : (hand?.you?.cards ?? []);
   // Your cards everyone can see (kept face up in Celestial).
   const myUp = myHand?.faceUp ?? [];
   const myTurn = acting !== null && acting === you;
@@ -337,18 +485,44 @@ export function Felt({
         <div className="pot">
           Pot <Count className="fig" id="pot" value={pot} />
         </div>
-        {boards.map((b, i) => (
-          <Board
-            // biome-ignore lint/suspicious/noArrayIndexKey: boards are in order and never move.
-            key={i}
-            cards={b}
-            slots={slots}
-            run={
-              twice ? (i === 0 ? "Run 1" : "Run 2 · half the pot · first run counts") : undefined
-            }
-            shared={twice && i === 1 ? shared : undefined}
+        {stud ? (
+          <Streets
+            streets={studStreets(table)}
+            now={live || done ? studStreets(table).indexOf(hand?.street ?? "") : -1}
+            stakes={done ? "" : studStakes(view, table?.id ?? "", live ? live.street : null)}
           />
-        ))}
+        ) : null}
+        {draw ? (
+          <Rounds
+            rounds={drawRounds(table)}
+            now={
+              done
+                ? drawRounds(table).length
+                : live
+                  ? drawRounds(table).findIndex((r) => r.street === live.street)
+                  : -1
+            }
+            label={roundLabel(view, table?.id ?? "")}
+          />
+        ) : null}
+        {(stud || draw) && !boards.some((b) => b.length)
+          ? null
+          : boards.map((b, i) => (
+              <Board
+                // biome-ignore lint/suspicious/noArrayIndexKey: boards are in order and never move.
+                key={i}
+                cards={b}
+                slots={slots}
+                run={
+                  twice
+                    ? i === 0
+                      ? "Run 1"
+                      : "Run 2 · half the pot · first run counts"
+                    : undefined
+                }
+                shared={twice && i === 1 ? shared : undefined}
+              />
+            ))}
       </div>
 
       {view.seats.map((s) => (s && s.player !== you ? seatEl(s) : null))}
@@ -396,7 +570,7 @@ export function Felt({
         );
       })}
 
-      {buttonSeat >= 0 && places[buttonSeat] ? (
+      {!stud && buttonSeat >= 0 && places[buttonSeat] ? (
         <span
           className="dbtn"
           title={`Dealer: ${button ? firstName(players, button) : ""}`}
@@ -417,15 +591,24 @@ export function Felt({
             .join(" ")}
           id="me"
         >
-          {myCards.length && onCard ? (
-            // Drawing: tap a card to mark it to throw away (it lifts and dims).
+          {stud && myCards.length ? (
+            <StudHole
+              cards={myCards}
+              up={myUp}
+              folded={!!myHand?.folded}
+              shown={!!myHand?.shown}
+              why={you ? whyOf(you) : null}
+            />
+          ) : myCards.length && onCard ? (
+            // Drawing: tap a card to mark it to throw away (it lifts and dims; in 4A, "Throw").
             <div className={`hole n${myCards.length} picking`}>
               {myCards.map((c) => (
                 <button
                   type="button"
                   key={c}
-                  className={cardClass(c, marked.includes(c), myUp)}
+                  className={cardClass(c, marked.includes(c), myUp, draw ? "mk" : "out")}
                   data-s={c[1]}
+                  data-c={c}
                   aria-pressed={marked.includes(c)}
                   aria-label={`${cardName(c)}${marked.includes(c) ? ", throwing away" : ""}`}
                   onClick={() => onCard(c)}
@@ -478,10 +661,10 @@ export function Felt({
             aria-hidden={!myTurn}
           >
             <span>
-              <span id="turn-lbl">Your turn</span>
+              <span id="turn-lbl">{turnLabel}</span>
               {note?.text ? (
                 <span id="turn-note" className={note.err ? "err" : undefined}>
-                  {" · "}
+                  {"\u00a0· "}
                   {note.text}
                 </span>
               ) : null}
@@ -502,4 +685,105 @@ function countShared(a: Card[], b: Card[]): number {
   let n = 0;
   while (n < a.length && n < b.length && a[n] === b[n]) n++;
   return n;
+}
+
+/**
+ * Your seven in stud (3A): Down · only you (face up to you, fanned like cards held) apart from Up
+ * · everyone sees (laid flat). At showdown Down becomes Shown; when you act first, the Up caption
+ * says why.
+ */
+function StudHole({
+  cards,
+  up,
+  folded,
+  shown,
+  why,
+}: {
+  cards: Card[];
+  up: Card[];
+  folded: boolean;
+  shown: boolean;
+  why: string | null;
+}) {
+  const down = cards.filter((c) => !up.includes(c));
+  return (
+    <div
+      className={`hole stud${folded ? " folded" : ""}`}
+      id="hole"
+      role="img"
+      aria-label={`Your cards${folded ? ", folded" : ""}: down ${down.map(cardName).join(", ")}; up ${up.map(cardName).join(", ") || "none"}`}
+    >
+      <div className="grp down" id="h-down">
+        <span className="cap">
+          {shown ? null : EYE_OFF}
+          <span>{shown ? "Shown" : "Down · only you"}</span>
+        </span>
+        <div className="cards">
+          {down.map((c) => (
+            <Flippable key={c} card={c} />
+          ))}
+        </div>
+      </div>
+      <div className="grp up" id="h-up">
+        <span className={why ? "cap lead" : "cap"}>
+          <span>
+            {why
+              ? `Up · ${why.replace(" · acts first", " · you act first")}`
+              : "Up · everyone sees"}
+          </span>
+        </span>
+        <div className="cards">
+          {up.map((c) => (
+            <Flippable key={c} card={c} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Stud's line under the streets: the ante before the cards, then the street's bet size. */
+function studStakes(view: TableView, game: string, street: string | null): string {
+  const s = view.stakesByGame?.[game];
+  if (!s) return "";
+  if (street === null) return `Ante ${dollars(s.ante)}`;
+  const size = streetBet(GAME_TYPES[game], street);
+  return size === "big" ? `Big bet ${dollars(s.bigBet)}` : `Small bet ${dollars(s.smallBet)}`;
+}
+
+/** A draw game's round in words (4A): "Before the first draw · $2 bets", "Draw 1 of 3". */
+function roundLabel(view: TableView, game: string): React.ReactNode {
+  const hand = view.hand;
+  const rounds = drawRounds(GAME_TYPES[game]);
+  const draws = rounds.filter((r) => r.draw).length;
+  if (!hand) return "Five cards each, three draws";
+  if (hand.phase === "done") return "Showdown";
+  const round = rounds.find((r) => r.street === hand.street);
+  if (!round) return hand.street;
+  if (round.draw) {
+    return (
+      <b>
+        Draw {round.draw} of {draws}
+      </b>
+    );
+  }
+  const s = view.stakesByGame?.[game];
+  const size = streetBet(GAME_TYPES[game], hand.street) === "big" ? s?.bigBet : s?.smallBet;
+  return (
+    <>
+      {hand.street}
+      {size ? (
+        <>
+          {" · "}
+          <span className="fig">{dollars(size)}</span> bets
+        </>
+      ) : null}
+    </>
+  );
+}
+
+/** Cards from deuce up to ace (a draw game's hand, 4A). */
+function lowToHigh(cards: Card[]): Card[] {
+  const order = "23456789TJQKA";
+  return [...cards].sort((a, b) => order.indexOf(a[0] as string) - order.indexOf(b[0] as string));
 }

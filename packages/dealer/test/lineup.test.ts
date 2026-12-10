@@ -219,12 +219,13 @@ describe("the lineup", () => {
     const t = seated(["hunter", "ann"], { seats: 9 });
     const add = (play: LineupPlay) =>
       t.do({ type: "lineup-add", by: "hunter", play, start: { kind: "next" } });
-    expect(() => add({ kind: "game", gameType: "celestial", length: { kind: "orbit" } })).toThrow(
-      "Celestial seats at most 8.",
+    expect(() => add({ kind: "game", gameType: "razz", length: { kind: "orbit" } })).toThrow(
+      "No game type razz.",
     );
-    expect(() => add({ kind: "game", gameType: "stud", length: { kind: "orbit" } })).toThrow(
-      "No game type stud.",
+    expect(() => add({ kind: "game", gameType: "destino", length: { kind: "orbit" } })).toThrow(
+      "¡Destino! is a hand of its own: line it up on its own.",
     );
+    expect(() => add({ kind: "destino", stake: 0 })).toThrow("¡Destino! needs a stake.");
     expect(() => add(PLO_HANDS(0))).toThrow("Play 1 to 100 hands.");
     expect(() =>
       add({ kind: "bomb-pot", bomb: { gameType: "plo", boards: 3 as 2, ante: 500 } }),

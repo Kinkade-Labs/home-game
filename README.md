@@ -13,11 +13,15 @@ A private poker room for one group of friends: a core crew plus the odd guest. I
 scorekeeper, not a gambling site: chips and a ledger, with money settled outside it over Venmo.
 One permanent link: Home shows the live games, your money, past games, the group and your
 profile. Each game has its own permanent link and is played at its table. The games: No-limit
-Hold'em, PLO (and double-board PLO bomb pots in a Hold'em game) and Celestial, with the bounty,
-SB bounty, 7-2 and nit side games. The host steers what's played hand to hand with the **lineup** (a
-few hands or an orbit of another game, bomb pots now or every N hands), everyone may sit a
-lineup hand out, and Hold'em and PLO can be straddled. **Practice** (`/practice`) seats you with bots, or walks through a
-demo of each rule with a stacked deck; it never counts towards stats, money or the settle-up.
+Hold'em, PLO (and double-board PLO bomb pots in a Hold'em game), Celestial, seven-card stud and
+2-7 triple draw (both limit), with the bounty, SB bounty, 7-2 and nit side games. The host steers
+what's played hand to hand with the **lineup** (a few hands or an orbit of another game, bomb pots
+now or every N hands, and ¡Destino!, the end-of-night flip for a stake that everyone opts into),
+everyone may sit a lineup hand out, and Hold'em and PLO can be straddled. Stud's table lays the
+up cards out at each seat, triple draw's tracks the draws, and ¡Destino! turns the table into
+lanes of cards with a fiesta. **Practice** (`/practice`) seats you with bots at any of them, or
+walks through a demo of each rule with a stacked deck; it never counts towards stats, money or
+the settle-up.
 
 **Where:** https://home-game.hhop.workers.dev
 

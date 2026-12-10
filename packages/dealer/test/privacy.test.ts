@@ -10,7 +10,7 @@ import type { Card } from "../src/cards";
 import { cardsIn, randomLineupCommand, tableChipProblem } from "../src/conformance";
 import type { Whisper } from "../src/events";
 import { type Action, type HandState, options } from "../src/hand";
-import { NLHE } from "../src/rules/nlhe";
+import { GAME_TYPES } from "../src/rules/registry";
 import type { GameType } from "../src/rules/types";
 import { type Random, randomBelow, seededRandom } from "../src/shuffle";
 import { SMALL_BLIND_BOUNTY } from "../src/side-games/games";
@@ -24,17 +24,14 @@ import {
   tableView,
   wake,
 } from "../src/table";
-import { CELESTIAL, DEUCE_SEVEN_TRIPLE_DRAW, PLO } from "./paper/specs";
 
-const GAME_TYPES: Record<string, GameType> = {
-  [NLHE.id]: NLHE,
-  [PLO.id]: PLO,
-  [DEUCE_SEVEN_TRIPLE_DRAW.id]: DEUCE_SEVEN_TRIPLE_DRAW,
-  [CELESTIAL.id]: CELESTIAL,
-};
+/** Every game a table plays hand after hand (¡Destino! only comes up through the lineup). */
+const PLAYABLE = Object.values(GAME_TYPES)
+  .filter((g) => !g.special)
+  .map((g) => g.id);
 
 /** The only public events that may carry a card. */
-const CARD_EVENTS = new Set(["board", "show", "face-up", "keep", "reject"]);
+const CARD_EVENTS = new Set(["board", "show", "face-up", "keep", "reject", "up"]);
 
 const PLAYERS = ["host", "ann", "bob", "cal", "dee", "eve", "fay"];
 
@@ -66,7 +63,7 @@ function playAndCheck(seed: number, handsWanted: number): Checked {
     stakes: { smallBlind: 100, bigBlind: 200, ante: 100 },
     game: fixed
       ? { mode: "fixed", gameType: "nlhe" }
-      : { mode: "dealers-choice", gameTypes: Object.keys(GAME_TYPES) },
+      : { mode: "dealers-choice", gameTypes: PLAYABLE },
     repeatingBombPots: [{ every: 4, gameType: null, boards: seed % 2 === 0 ? 2 : 1, ante: 300 }],
     runItTwice: seed % 4 === 3 ? "off" : "ask",
     straddles: (seed % 4) as 0 | 1 | 2 | 3,
@@ -112,6 +109,10 @@ function playAndCheck(seed: number, handsWanted: number): Checked {
       const found = cardsIn(e);
       if (!CARD_EVENTS.has(e.type)) {
         if (found.length) note(`a ${e.type} event carries ${found.join(" ")}`);
+      } else if (e.type === "up") {
+        // Up cards: only cards now face up at that player's seat.
+        const up = hand?.players[e.player]?.faceUp ?? [];
+        if (e.cards.some((c) => !up.includes(c))) note(`${e.player}'s up event shows a down card`);
       } else if (e.type === "show") {
         const own = hand?.players[e.player]?.hole ?? [];
         if (e.cards.some((c) => !own.includes(c))) note(`${e.player} showed cards not theirs`);
@@ -181,9 +182,8 @@ function playAndCheck(seed: number, handsWanted: number): Checked {
     const someone = pick(PLAYERS);
     if (chance(60)) run({ type: "react", from: someone, to: pick(PLAYERS), kind: "clown" });
     // The host steers the lineup now and then (and someone else tries to).
-    if (chance(20)) run(randomLineupCommand(state, Object.keys(GAME_TYPES), r));
-    if (chance(200))
-      run({ ...randomLineupCommand(state, Object.keys(GAME_TYPES), r), by: someone } as Command);
+    if (chance(20)) run(randomLineupCommand(state, PLAYABLE, r));
+    if (chance(200)) run({ ...randomLineupCommand(state, PLAYABLE, r), by: someone } as Command);
     if (state.sitOut) {
       // "Sit this one out?": answers from those asked (and from someone who isn't), or the clock.
       const asked = state.sitOut.asked;
@@ -198,7 +198,7 @@ function playAndCheck(seed: number, handsWanted: number): Checked {
         run({
           type: "pick-game",
           player: state.choice.picker,
-          game: pick(Object.keys(GAME_TYPES)),
+          game: pick(PLAYABLE),
         });
     } else if (hand?.phase === "run-twice") {
       // Everyone still in is asked; mostly yes. Sometimes someone not asked tries, someone
@@ -295,6 +295,12 @@ function randomAction(hand: HandState, r: Random): Action {
   }
   if (opts.kind === "straddle") {
     return randomBelow(r, 2) ? { type: "straddle" } : { type: "no-straddle" };
+  }
+  if (opts.kind === "flip") return { type: "flip" };
+  if (opts.kind === "bring-in") {
+    return opts.canComplete && randomBelow(r, 2)
+      ? { type: "bet", to: opts.completeTo }
+      : { type: "bring-in" };
   }
   const roll = randomBelow(r, 100);
   if (roll < 15 && !opts.canCheck) return { type: "fold" };

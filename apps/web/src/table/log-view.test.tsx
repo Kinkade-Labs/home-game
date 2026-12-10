@@ -298,3 +298,235 @@ describe("the game log", () => {
     expect(container.querySelector(".a.now")?.textContent).toBe("you to act");
   });
 });
+
+describe("the game log: stud, triple draw and ¡Destino!", () => {
+  const more = {
+    ...players,
+    nate: person("nate", "Nate Ross"),
+    tyler: person("tyler", "Tyler Kim"),
+    sam: person("sam", "Sam Ortiz"),
+  };
+  const body = (entries: LogEntry[], you: string, own: Record<number, PrivateEvent[]>) =>
+    render(
+      <LogBody
+        log={entries}
+        mine={own}
+        names={{ you, players: more }}
+        liveHand={null}
+        youToAct={false}
+      />,
+    ).container;
+  const rowsOf = (c: HTMLElement) =>
+    [...c.querySelectorAll(".street")].map(
+      (s) =>
+        `${s.querySelector(":scope > span")?.textContent}: ${[
+          ...s.querySelectorAll(":scope > div > .a"),
+        ]
+          .map((a) => a.textContent)
+          .join(" · ")}`,
+    );
+
+  const stud = log(
+    { type: "deal-limit", hand: 2, game: "stud", most: 7, players: ["tyler"] },
+    {
+      type: "hand-start",
+      hand: 2,
+      game: "stud",
+      button: "hunter",
+      players: [],
+      boards: 1,
+      modifiers: [],
+    },
+    { type: "post", player: "hunter", blind: "ante", amount: 50, allIn: false },
+    { type: "post", player: "marcus", blind: "ante", amount: 50, allIn: false },
+    { type: "post", player: "chris", blind: "ante", amount: 50, allIn: false },
+    { type: "deal", player: "marcus", count: 2 },
+    { type: "deal", player: "chris", count: 2 },
+    { type: "deal", player: "hunter", count: 2 },
+    { type: "up", player: "marcus", cards: ["Qs"] },
+    { type: "up", player: "chris", cards: ["2c"] },
+    { type: "up", player: "hunter", cards: ["Kc"] },
+    { type: "street", street: "3rd street" },
+    { type: "post", player: "chris", blind: "bring-in", amount: 100, allIn: false },
+    { type: "bet", player: "marcus", to: 200, allIn: false },
+    { type: "call", player: "hunter", amount: 200, allIn: false },
+    { type: "fold", player: "chris" },
+    { type: "up", player: "marcus", cards: ["Qc"] },
+    { type: "up", player: "hunter", cards: ["7d"] },
+    { type: "street", street: "4th street" },
+    { type: "bet", player: "marcus", to: 200, allIn: false },
+    { type: "call", player: "hunter", amount: 200, allIn: false },
+    { type: "deal", player: "marcus", count: 1 },
+    { type: "deal", player: "hunter", count: 1 },
+    { type: "street", street: "7th street" },
+    { type: "check", player: "marcus" },
+    { type: "timeout", player: "hunter", action: "check" },
+    { type: "check", player: "hunter" },
+    {
+      type: "show",
+      player: "marcus",
+      cards: ["8c", "4h", "Qs", "Qc", "6s"],
+      hands: [{ board: 0, way: "hi", name: "Pair of queens" }],
+    },
+    { type: "award", player: "hunter", amount: 950, pot: 0, board: 0, way: "hi", hand: null },
+    { type: "hand-end", hand: 2, stacks: {} },
+  );
+  // Your record: each hole whisper holds every card so far; the last is your hand.
+  const studMine: Record<number, PrivateEvent[]> = {
+    2: [
+      { type: "hole", hand: 2, cards: ["Ah", "Kh", "Kc"] },
+      { type: "hole", hand: 2, cards: ["Ah", "Kh", "Kc", "7d", "Js"] },
+    ],
+  };
+
+  it("stud: the deal limit, up cards by street, the bring-in, the completion, your down cards", () => {
+    const c = body(stud, "hunter", studMine);
+    const text = c.textContent ?? "";
+    expect(text).toContain("Tyler sits this hand out: stud deals seven");
+    expect(rowsOf(c)).toEqual([
+      "Antes: you ante $0.50 · Marcus antes $0.50 · Chris antes $0.50",
+      "3rd street: You: A♥ K♥ down · Marcus Q♠ up · Chris 2♣ up · you K♣ up · Chris brings in $1 · Marcus completes to $2 · you call · Chris folds",
+      "4th street: Marcus Q♣ up · you 7♦ up · Marcus bets $2 · you call",
+      "7th street: You: J♠ down · Marcus checks · you ran out of time: check · you check · Marcus shows 8♣ 4♥ Q♠ Q♣ 6♠, Pair of queens · you win $9.50",
+    ]);
+  });
+
+  it("stud: nobody else sees your down cards", () => {
+    const c = body(stud, "marcus", {});
+    expect(c.textContent).not.toContain("You:");
+    expect(cardsShown(c)).not.toContain("A♥");
+    expect(cardsShown(c)).not.toContain("J♠");
+  });
+
+  it("triple draw: each draw's counts, and your own swaps from your record", () => {
+    const draw = log(
+      {
+        type: "hand-start",
+        hand: 3,
+        game: "27td",
+        button: "marcus",
+        players: [],
+        boards: 1,
+        modifiers: [],
+      },
+      { type: "post", player: "dev", blind: "small", amount: 100, allIn: false },
+      { type: "post", player: "hunter", blind: "big", amount: 200, allIn: false },
+      { type: "deal", player: "dev", count: 5 },
+      { type: "deal", player: "hunter", count: 5 },
+      { type: "deal", player: "nate", count: 5 },
+      { type: "street", street: "Before the first draw" },
+      { type: "call", player: "nate", amount: 200, allIn: false },
+      { type: "call", player: "dev", amount: 100, allIn: false },
+      { type: "check", player: "hunter" },
+      { type: "street", street: "Draw 1" },
+      { type: "draw", player: "dev", count: 3 },
+      { type: "draw", player: "hunter", count: 2 },
+      { type: "draw", player: "nate", count: 0 },
+      { type: "street", street: "After draw 1" },
+      { type: "check", player: "dev" },
+      { type: "street", street: "Draw 2" },
+      { type: "draw", player: "hunter", count: 1 },
+      { type: "timeout", player: "nate", action: "stand pat" },
+      { type: "draw", player: "nate", count: 0 },
+    );
+    const c = body(draw, "hunter", {
+      3: [
+        { type: "hole", hand: 3, cards: ["2s", "4d", "7c", "9h", "Ks"] },
+        { type: "drew", hand: 3, discarded: ["9h", "Ks"], received: ["5c", "3h"] },
+        { type: "drew", hand: 3, discarded: ["7c"], received: ["6d"] },
+      ],
+    });
+    const rows = rowsOf(c);
+    expect(rows[0]).toBe(
+      "Before the first draw: Dev posts $1 · you post $2 · You: 2♠ 4♦ 7♣ 9♥ K♠ · Nate calls · Dev calls · you check",
+    );
+    expect(rows[1]).toBe(
+      "Draw 1: Dev draws 3 · you draw 2 · You drew 5♣ 3♥ for 9♥ K♠ · Nate stands pat",
+    );
+    expect(rows[3]).toBe(
+      "Draw 2: you draw 1 · You drew 6♦ for 7♣ · Nate ran out of time: stands pat · Nate stands pat",
+    );
+  });
+
+  it("¡Destino!: the offer, who's in, the flips, the lead changing, outs and the win", () => {
+    const destino = log(
+      {
+        type: "lineup-add",
+        by: "hunter",
+        entry: {
+          id: "e1",
+          play: { kind: "destino", stake: 2000 },
+          wait: 0,
+          source: { kind: "host" },
+          handsLeft: null,
+        },
+        text: "¡Destino! for $20",
+      },
+      {
+        type: "sit-out-ask",
+        hand: 91,
+        players: ["hunter", "nate", "sam", "chris"],
+        next: { gameType: "destino", bomb: null, main: false, entryId: "e1", stake: 2000 },
+        text: "¡Destino! for $20",
+      },
+      { type: "sit-this-out", player: "nate", hand: 91, out: false },
+      { type: "sit-this-out", player: "chris", hand: 91, out: true },
+      { type: "sit-this-out", player: "hunter", hand: 91, out: false },
+      { type: "sit-this-out", player: "sam", hand: 91, out: false },
+      {
+        type: "hand-start",
+        hand: 91,
+        game: "destino",
+        button: "hunter",
+        players: [],
+        boards: 1,
+        modifiers: [],
+      },
+      { type: "post", player: "hunter", blind: "ante", amount: 2000, allIn: false },
+      { type: "post", player: "nate", blind: "ante", amount: 2000, allIn: false },
+      { type: "post", player: "sam", blind: "ante", amount: 2000, allIn: false },
+      { type: "deal", player: "nate", count: 10 },
+      { type: "deal", player: "sam", count: 10 },
+      { type: "deal", player: "hunter", count: 10 },
+      { type: "street", street: "¡Destino!" },
+      { type: "up", player: "nate", cards: ["Tc", "Th", "6d", "6c", "3h"] },
+      { type: "up", player: "sam", cards: ["Kd", "8s", "7d", "5s", "4c"] },
+      { type: "up", player: "hunter", cards: ["9s", "9d", "Kc", "4h", "2s"] },
+      { type: "lead", player: "nate", hand: "Two pair, tens and sixes" },
+      { type: "up", player: "sam", cards: ["3d"] },
+      { type: "timeout", player: "sam", action: "flip" },
+      { type: "up", player: "sam", cards: ["6h"] },
+      { type: "lead", player: "sam", hand: "Straight, eight high" },
+      { type: "up", player: "nate", cards: ["2h"] },
+      { type: "out", player: "nate" },
+      { type: "award", player: "sam", amount: 6000, pot: 0, board: 0, way: "destino", hand: null },
+      { type: "hand-end", hand: 91, stacks: {} },
+    );
+    const c = body(destino, "hunter", {
+      91: [
+        {
+          type: "hole",
+          hand: 91,
+          cards: ["9s", "9d", "Kc", "4h", "2s", "9h", "Kh", "9c", "7s", "5h"],
+        },
+      ],
+    });
+    const text = c.textContent ?? "";
+    for (const line of [
+      "You lined up ¡Destino! for $20",
+      "¡Destino! $20 each, winner takes all: who’s in?",
+      "Nate is in · $20",
+      "Chris passes",
+      "You are in · $20",
+    ]) {
+      expect(text).toContain(line);
+    }
+    expect(rowsOf(c)).toEqual([
+      "In: you put in $20 · Nate puts in $20 · Sam puts in $20",
+      "¡Destino!: Nate turns over 10♣ 10♥ 6♦ 6♣ 3♥ · Sam turns over K♦ 8♠ 7♦ 5♠ 4♣ · you turn over 9♠ 9♦ K♣ 4♥ 2♠ · Nate leads: Two pair, tens and sixes · Sam flips 3♦ · Sam ran out of time: the next card turns over · Sam flips 6♥ · Sam leads: Straight, eight high · Nate flips 2♥ · Nate is out · Sam wins $60",
+    ]);
+    // Your cards still face down stay out of the log: only what's turned over.
+    expect(cardsShown(c)).not.toContain("K♥");
+    expect(c.querySelector("h3 small")?.textContent).toBe("Destino");
+  });
+});

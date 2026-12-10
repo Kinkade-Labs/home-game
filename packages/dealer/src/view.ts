@@ -5,11 +5,20 @@
  *
  * The rule, in one place: a player's hole cards appear only in their own view (`you.cards`), and
  * in everyone's once shown (at showdown, at an all-in runout, or by choice after the hand). Cards
- * dealt face up (Celestial's kept replacement) are public. The deck and the discards never leave.
+ * dealt face up (Celestial's kept replacement, stud's up cards, Destino's turned cards) are public.
+ * The deck and the discards never leave.
  * The privacy tests (test/privacy.test.ts) play thousands of hands and check every view against it.
  */
 import type { Card } from "./cards";
-import { type HandState, type Options, options, type Straddle } from "./hand";
+import {
+  flippedBest,
+  type HandState,
+  limitRound,
+  type Opener,
+  type Options,
+  options,
+  type Straddle,
+} from "./hand";
 import type { GameType } from "./rules/types";
 
 export interface SeatInHand {
@@ -23,8 +32,13 @@ export interface SeatInHand {
   cardCount: number;
   /** Their cards, once shown. */
   shown: Card[] | null;
-  /** Their cards dealt face up (Celestial). */
+  /**
+   * Their cards face up for everyone, in the order they went up: Celestial's kept card, stud's
+   * up cards, Destino's turned cards.
+   */
   faceUp: Card[];
+  /** How many cards they drew in the latest draw round, or null before they've drawn in it. */
+  drew: number | null;
 }
 
 export interface HandView {
@@ -66,6 +80,26 @@ export interface HandView {
   straddle: { player: string; amount: number; deadline: number } | null;
   /** The straddles posted this hand, in order (each also a `post` with blind "straddle"). */
   straddles: Straddle[];
+  /**
+   * A fixed-limit betting round (stud, triple draw): its bet size (`bet`: the small or big bet),
+   * the full bets and raises so far and the cap. Null otherwise.
+   */
+  limit: { size: number; bets: number; cap: number; bet: "small" | "big" } | null;
+  /**
+   * Stud: who opened this betting round and why: the bring-in (lowest up card) on 3rd street, the
+   * best hand showing after. Null in other games.
+   */
+  opener: Opener | null;
+  /**
+   * ¡Destino!: who leads and with what, who's out, and each player's best five of the cards
+   * they've turned over (all public). Null in other games.
+   */
+  flip: {
+    leader: string | null;
+    hand: string;
+    out: string[];
+    best: Record<string, { cards: Card[]; name: string }>;
+  } | null;
 }
 
 export function handView(
@@ -88,6 +122,7 @@ export function handView(
       cardCount: p.hole.length,
       shown: shown ? [...shown] : null,
       faceUp: [...p.faceUp],
+      drew: p.drawCount ?? null,
     };
   });
   const own = viewer ? state.players[viewer] : undefined;
@@ -119,6 +154,26 @@ export function handView(
     runs: state.runs ?? 1,
     straddle: straddleOffer(state, gameType, deadline),
     straddles: state.straddles ? state.straddles.posted.map((s) => ({ ...s })) : [],
+    limit: limitRound(state, gameType),
+    opener: state.opener ? { ...state.opener } : null,
+    flip: flipView(state),
+  };
+}
+
+function flipView(state: HandState): HandView["flip"] {
+  if (!state.flip) return null;
+  const best: Record<string, { cards: Card[]; name: string }> = {};
+  for (const id of state.order) {
+    const p = state.players[id];
+    const value = p ? flippedBest(p) : null;
+    if (value) best[id] = { cards: [...value.cards], name: value.name };
+  }
+  const leader = state.flip.leader;
+  return {
+    leader,
+    hand: leader ? (best[leader]?.name ?? "") : "",
+    out: [...state.flip.out],
+    best,
   };
 }
 

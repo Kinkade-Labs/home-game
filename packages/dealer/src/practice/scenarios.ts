@@ -5,6 +5,7 @@
  * bots just keep playing in their style.
  */
 import type { Action } from "../hand";
+import type { LineupPlay } from "../lineup";
 import { defaultSettings, type TableSettings } from "../table";
 import type { BotStyle } from "./bots";
 
@@ -39,6 +40,8 @@ export interface Scenario {
   hands: ScenarioHand[];
   /** Approve the bots' rebuys without asking you. */
   autoApproveRebuys: boolean;
+  /** What's lined up when the table opens (you're the host), in order. */
+  lineup?: LineupPlay[];
 }
 
 const ALL_IN = (to: number): Action => ({ type: "raise", to });
@@ -143,6 +146,29 @@ export const SCENARIOS: Scenario[] = [
     ],
     hands: [],
     autoApproveRebuys: true,
+  },
+  {
+    id: "destino",
+    title: "¡Destino!",
+    about:
+      "The end-of-night flip for a stake: opt in, everyone turns five over, then the chase, one card at a time.",
+    steps: [
+      "The first hand is ¡Destino! for $20. When the offer comes up, tap I'm in (Brick passes; the others are in).",
+      "Everyone turns five over and the best five leads. When it's your flip, tap your next card (or wait: after 8 seconds it turns itself).",
+    ],
+    expect:
+      "Going round from the leader's left, each chaser turns cards until they beat the leader (the lead moves, and it carries on from their left) or run out (out, greyed). When only the leader has cards left, they take the $80 pot. Then it's Hold'em again.",
+    settings: practice({ seats: 5 }),
+    seats: [
+      { who: "you", stack: 20_000 },
+      { who: "bot:ace", stack: 20_000 },
+      { who: "bot:brick", stack: 20_000, style: "check-call" },
+      { who: "bot:chip", stack: 20_000 },
+      { who: "bot:dice", stack: 20_000 },
+    ],
+    hands: [],
+    autoApproveRebuys: true,
+    lineup: [{ kind: "destino", stake: 2_000 }],
   },
   {
     id: "seven-deuce",
@@ -276,6 +302,11 @@ export const FREE_PLAY_GAMES: Record<string, { title: string; settings: Partial<
         stakes: { smallBlind: 100, bigBlind: 200, ante: 100 },
       },
     },
+    stud: { title: "Seven-card stud", settings: { game: { mode: "fixed", gameType: "stud" } } },
+    "27td": {
+      title: "2-7 triple draw",
+      settings: { game: { mode: "fixed", gameType: "27td" } },
+    },
   };
 
 export function freePlay(game: string): Scenario {
@@ -291,7 +322,10 @@ export function freePlay(game: string): Scenario {
       seats: 6,
       sideGames: [
         { id: "bounty", config: { streak: 3, amount: 500 } },
-        ...(game === "celestial" ? [] : [{ id: "sb-bounty", config: { amount: 50 } }]),
+        // The small-blind bounty needs blinds: not Celestial's or stud's antes.
+        ...(game === "celestial" || game === "stud"
+          ? []
+          : [{ id: "sb-bounty", config: { amount: 50 } }]),
         ...(game === "nlhe" || game === "nlhe-plo-bombs"
           ? [{ id: "seven-deuce", config: { amount: 200 } }]
           : []),

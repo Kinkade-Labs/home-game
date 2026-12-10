@@ -1,6 +1,8 @@
 /**
  * One hand's replay, as 1G draws it: the pot, the board, my cards, then street by street with
- * step buttons that dim the streets still to come and turn their board cards face down.
+ * step buttons that dim the streets still to come and turn their board cards face down. A game
+ * without a board shows each seat's face-up cards instead (stud's up cards growing street by
+ * street, ¡Destino!'s turned cards with who led), stepped the same way.
  */
 import { useEffect, useState } from "react";
 import { dollars, signed } from "../money";
@@ -59,21 +61,36 @@ export function HandReplay({ replay, shareUrl }: { replay: Replay; shareUrl: str
             </div>
           </div>
         ))}
-        <div>
-          <div className="lbl">Your cards</div>
-          <div className="cards">
-            {replay.mine ? (
-              replay.mine.map((c) => <PlayingCard key={c} card={c} />)
-            ) : (
-              <span className="muted">
-                {replay.dealtIn ? "Not in your record." : "You weren't dealt in."}
-              </span>
-            )}
+        {replay.up.map((seat) => (
+          <div key={seat.username} className="up-seat">
+            <div className="lbl">
+              {seat.player}
+              {seat.note ? ` · ${seat.note}` : replay.special ? "" : " · up cards"}
+            </div>
+            <div className="cards">
+              {seat.cards.map((c) =>
+                c.at > at ? <CardBack key={c.card} /> : <PlayingCard key={c.card} card={c.card} />,
+              )}
+            </div>
           </div>
-        </div>
+        ))}
+        {replay.special ? null : (
+          <div>
+            <div className="lbl">Your cards</div>
+            <div className="cards">
+              {replay.mine ? (
+                replay.mine.map((c) => <PlayingCard key={c} card={c} />)
+              ) : (
+                <span className="muted">
+                  {replay.dealtIn ? "Not in your record." : "You weren't dealt in."}
+                </span>
+              )}
+            </div>
+          </div>
+        )}
         {replay.after && (
           <div>
-            <div className="lbl">After the draw</div>
+            <div className="lbl">{replay.draws > 1 ? "After the draws" : "After the draw"}</div>
             <div className="cards">
               {replay.after.map((c) => (
                 <PlayingCard key={c} card={c} />

@@ -59,6 +59,6 @@ Sound and motion are designed here as working pages: each variant plays its soun
 - [x] Design 3, stud at the table: 3A agreed
 - [x] Design 4, triple draw and straddles: 4A agreed (v2 fixes the straddle pill overlapping the next bet)
 - [x] Build design 2: the lineup, starting a game, straddles, stakes per game, tank time (1C shipped 2026-12-10)
-- [~] Build stud, triple draw and Destino (rules packages and their tables, from 3A, 4A v2 and 5A), after the nit game
+- [x] Build stud, triple draw and Destino (rules packages and their tables, from 3A, 4A v2 and 5A), after the nit game
 - [x] Build the nit game (rules agreed, in Notes): button counts at each seat, "Nit: 3 left" in the strip, the show-to-take prompt, the settle-up as transfers; after the design 2 build
 - [x] Design 5, Destino: 5A agreed (a tie keeps the leader; after a lead change the flip carries on from the new leader's left)

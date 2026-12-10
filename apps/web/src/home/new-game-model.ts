@@ -13,6 +13,7 @@ import {
   type GameStakes,
   type GameType,
   type NitConfig,
+  playableGameTypes,
   type SevenDeuceConfig,
   SIDE_GAMES,
   type SmallBlindBountyConfig,
@@ -75,7 +76,8 @@ export const asDollars = (cents: number) =>
     useGrouping: false,
   });
 
-export const PLAYABLE: GameType[] = Object.values(GAME_TYPES);
+/** The games a table can play hand after hand: never a special hand (¡Destino!). */
+export const PLAYABLE: GameType[] = playableGameTypes(GAME_TYPES);
 
 /** The games the bomb pot can be played as: those with a board. */
 export const BOMB_GAMES: GameType[] = PLAYABLE.filter((g) =>
@@ -130,11 +132,24 @@ export function gamesOf(d: Draft): GameType[] {
   return (d.mode === "fixed" ? [d.game] : d.menu).flatMap((id) => GAME_TYPES[id] ?? []);
 }
 
-/** The most seats the games allow (a deck serves so many), and 10 at most. */
+/**
+ * The most seats: 10, or fewer when the bomb pot plays as a game a deck serves fewer in. A game
+ * that deals fewer than are seated (stud's seven) doesn't limit the seats: the table sits the
+ * extra players out a hand at a time, the button first.
+ */
 export function seatCap(d: Draft): number {
   const bomb = d.bomb.mode !== "off" && d.bomb.game ? [GAME_TYPES[d.bomb.game]] : [];
-  return Math.min(10, ...[...gamesOf(d), ...bomb].flatMap((g) => (g ? [g.maxPlayers] : [])));
+  return Math.min(10, ...bomb.flatMap((g) => (g ? [g.maxPlayers] : [])));
 }
+
+/** The draft's games that deal fewer players than it seats: "Seven-card stud deals seven". */
+export function dealLimits(d: Draft): GameType[] {
+  return gamesOf(d).filter((g) => g.maxPlayers < d.seats);
+}
+
+/** Whether any of the draft's games has a board (run it twice runs a board twice). */
+export const hasBoard = (d: Draft) =>
+  gamesOf(d).some((g) => g.steps.some((s) => s.kind === "deal-board"));
 
 /** A side game that works with at least one of the games. */
 export const sideWorks = (d: Draft, id: string) =>

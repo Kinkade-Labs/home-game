@@ -5,9 +5,10 @@
  * suite as a real package (paper.test.ts).
  */
 
-import { DEUCE_SEVEN_LOW, OMAHA_HIGH, OMAHA_LOW8 } from "../../src/evaluate/ways";
+import { OMAHA_HIGH, OMAHA_LOW8 } from "../../src/evaluate/ways";
 import { CELESTIAL } from "../../src/rules/celestial";
 import { PLO } from "../../src/rules/plo";
+import { TRIPLE_DRAW } from "../../src/rules/triple-draw";
 import type { GameType } from "../../src/rules/types";
 
 const FLOP_TURN_RIVER = [
@@ -33,31 +34,8 @@ export const OMAHA_HI_LO: GameType = {
   maxPlayers: 10,
 };
 
-/**
- * 2-7 triple draw: five cards, three draws, fixed limit (small bets for the first two rounds, big
- * bets after), lowest hand wins with aces high and straights and flushes counting against you.
- */
-export const DEUCE_SEVEN_TRIPLE_DRAW: GameType = {
-  id: "27td",
-  name: "2-7 triple draw",
-  short: "2-7 TD",
-  holeCards: 5,
-  betting: "fixed-limit",
-  forced: "blinds",
-  steps: [
-    { kind: "bet", street: "Predraw", size: "small" },
-    { kind: "draw", street: "First draw", maxDiscard: 5 },
-    { kind: "bet", street: "First draw", size: "small" },
-    { kind: "draw", street: "Second draw", maxDiscard: 5 },
-    { kind: "bet", street: "Second draw", size: "big" },
-    { kind: "draw", street: "Third draw", maxDiscard: 5 },
-    { kind: "bet", street: "Third draw", size: "big" },
-  ],
-  ways: [DEUCE_SEVEN_LOW],
-  maxPlayers: 6,
-};
-
-// PLO and Celestial started here as paper specs and are now playable (src/rules/).
+// PLO, Celestial and 2-7 triple draw started here as paper specs and are now playable (src/rules/).
 export { CELESTIAL, PLO };
+export const DEUCE_SEVEN_TRIPLE_DRAW = TRIPLE_DRAW;
 
 export const PAPER_SPECS = [PLO, OMAHA_HI_LO, DEUCE_SEVEN_TRIPLE_DRAW, CELESTIAL];

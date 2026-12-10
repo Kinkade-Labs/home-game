@@ -15,6 +15,8 @@ const FREE_PLAY_LINES: Record<string, string> = {
   "nlhe-plo-bombs": "Hold'em, and every sixth hand a double-board PLO bomb pot.",
   plo: "Four cards, pot-limit. Use exactly two of them.",
   celestial: "Five cards, antes, a draw where one card comes back face up.",
+  stud: "Seven-card stud, $2/$4 limit: antes, the low card brings it in, read the up cards.",
+  "27td": "2-7 triple draw, $2/$4 limit: five cards, three draws, the lowest hand wins.",
 };
 
 /** The Games tab's way in: quiet, under the live games. */

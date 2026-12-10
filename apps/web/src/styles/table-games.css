@@ -1,0 +1,1454 @@
+/* The table for the games without a board, from the agreed designs
+   (design-sessions/2026-12-10-the-table-feel-and-finish): seven-card stud (3A), 2-7 triple draw
+   (4A) and ¡Destino! (5A). Each is scoped by the root's data-game; the rest of the table is 1C's
+   (table-2g.css). The designs draw the phone first with desktop overrides; here, as in
+   table-2g.css, the rules are desktop's with the phone's in the media query at the end of each. */
+
+/* ===================================================================================== */
+/* ===== the limit control (3A, 4A): one size a round, three taps ===================== */
+/* ===================================================================================== */
+.room .betbar.limbar,
+.room .betbar.drw {
+  grid-template-columns: 1fr;
+  grid-template-areas: none;
+  align-self: end;
+}
+.room .lim {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-8);
+  font-size: var(--t-14);
+  color: var(--text-3);
+  height: 26px;
+  white-space: nowrap;
+  padding: 0 2px;
+  min-width: 0;
+}
+.room .lim .what {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.room .lim b {
+  color: var(--text);
+  font-weight: 500;
+}
+.room .lim .r {
+  margin-left: auto;
+  color: var(--text-2);
+  font-family: var(--fig);
+  font-size: var(--t-14);
+}
+.room .acts3 {
+  display: grid;
+  grid-template-columns: 0.78fr 1fr 1.3fr;
+  gap: var(--s-8);
+}
+.room .acts3.two {
+  grid-template-columns: 1fr 1.3fr;
+}
+.room .limbar[data-primary="call"] .acts3 {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+.room .limbar[data-primary="call"] .acts3.two {
+  grid-template-columns: 1fr 1fr;
+}
+.room .acts3 .btn,
+.room .drw-acts .btn {
+  grid-area: auto;
+}
+.room .acts3 .btn {
+  height: 56px;
+  font-size: var(--t-16);
+  justify-content: space-between;
+  padding: 0 var(--s-20);
+}
+.room .acts3 .btn.fold {
+  justify-content: center;
+  gap: var(--s-8);
+}
+.room .acts3 .what {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+.room .acts3 .what b {
+  font: 700 var(--t-20) var(--fig);
+  font-variant-numeric: tabular-nums;
+}
+.room .acts3 .btn:not(.primary):not(.fold) {
+  background: var(--surface-3);
+}
+.room .acts3 .go kbd {
+  border-color: var(--amber-ink);
+}
+.room .acts3 .btn[disabled] {
+  opacity: 0.45;
+}
+@media (max-width: 760px) {
+  .room .lim {
+    font-size: var(--t-13);
+    height: 22px;
+  }
+  .room .lim .r {
+    font-size: var(--t-13);
+  }
+  .room .acts3 .btn {
+    padding: 0 var(--s-12);
+    justify-content: center;
+    gap: 6px;
+  }
+  .room .acts3 kbd {
+    display: none;
+  }
+}
+
+/* ===================================================================================== */
+/* ===== seven-card stud (3A) ========================================================== */
+/* ===================================================================================== */
+/* no board and no button: the felt is a tall stadium between two columns of seats, and each
+   seat's cards lie on it in front of the player */
+.room[data-game="stud"] .rim {
+  left: 23%;
+  right: 23%;
+  top: 2%;
+  bottom: 20%;
+  border-radius: 260px;
+}
+.room[data-game="stud"] .rim::after {
+  border-radius: 250px;
+}
+.room[data-game="stud"] .center {
+  top: 44%;
+  gap: var(--s-8);
+}
+/* the street: where you are, 3rd to 7th, and the bet size it brings */
+.room .street {
+  display: flex;
+  gap: 5px;
+  font: 600 var(--t-15) / 26px var(--fig);
+  color: var(--text-3);
+}
+.room .street span {
+  min-width: 46px;
+  text-align: center;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.room .street span.done {
+  color: var(--text-2);
+  background: rgba(206, 220, 240, 0.06);
+}
+.room .street span.now {
+  color: var(--amber-ink);
+  background: var(--amber);
+  border-color: var(--amber);
+}
+.room .street.empty span {
+  opacity: 0.5;
+}
+.room .center .stakes {
+  font-size: var(--t-14);
+  color: var(--text-3);
+  line-height: 20px;
+  font-family: var(--fig);
+}
+/* each seat's cards: down cards as a small stack of backs, then the up cards, overlapping as they
+   grow (the index stays clear) */
+.room .seat .ups {
+  position: absolute;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.room .seat[data-side="r"] .ups {
+  left: calc(100% + 10px);
+}
+.room .seat[data-side="l"] .ups {
+  right: calc(100% + 10px);
+}
+.room .seat[data-side="b"] .ups {
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.room .ups .dn,
+.room .ups .uc {
+  display: flex;
+  align-items: center;
+}
+.room .ups .dn:empty,
+.room .ups .uc:empty {
+  display: none;
+}
+.room .ups .dn i {
+  width: 30px;
+  height: 42px;
+  border-radius: 4px;
+  flex: none;
+  background: var(--back);
+  box-shadow:
+    inset 0 0 0 2px var(--back),
+    inset 0 0 0 3px var(--back-line),
+    0 2px 4px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(238, 241, 245, 0.6);
+}
+.room .ups .dn i + i {
+  margin-left: -20px;
+}
+.room .ups .pc.mini {
+  width: 48px;
+  height: 68px;
+  font-size: var(--t-24);
+  padding: 5px 0 0 6px;
+  border-radius: 5px;
+  box-shadow: -3px 0 5px rgba(0, 0, 0, 0.45);
+  text-align: left;
+}
+.room .ups .pc.mini i {
+  font-size: var(--t-18);
+}
+.room .ups .pc.mini + .pc.mini {
+  margin-left: -16px;
+}
+/* shown at showdown: the cards that were down sit a touch lower, with an amber foot */
+.room .ups .pc.was {
+  translate: 0 4px;
+  box-shadow:
+    -3px 0 5px rgba(0, 0, 0, 0.45),
+    inset 0 -3px 0 var(--amber);
+}
+.room .seat.folded .ups {
+  visibility: hidden;
+}
+.room .why {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  white-space: nowrap;
+  font: 600 var(--t-13) / 20px var(--sans);
+  color: var(--amber);
+  padding: 0 9px;
+  border-radius: 10px;
+  background: rgba(10, 15, 28, 0.92);
+  border: 1px solid var(--amber-line);
+}
+.room .seat[data-side="r"] .why {
+  left: 0;
+}
+.room .seat[data-side="l"] .why {
+  right: 0;
+}
+.room .seat[data-side="b"] .why {
+  left: 50%;
+  transform: translateX(-50%);
+}
+/* your seven: down cards (face up to you only, fanned like they're in your hand) apart from your
+   up cards (laid flat, everyone sees them) */
+.room[data-game="stud"] .hole.stud {
+  gap: 28px;
+  align-items: flex-end;
+  margin-bottom: -12px;
+}
+.room .hole.stud .grp {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+}
+.room .hole.stud .cards {
+  display: flex;
+  align-items: flex-end;
+  min-height: 118px;
+}
+.room .hole.stud .cap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: 500 var(--t-13) / 18px var(--sans);
+  color: var(--text-3);
+  white-space: nowrap;
+  padding-left: 2px;
+}
+.room .hole.stud .cap svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.room .hole.stud .cap.lead {
+  color: var(--amber);
+}
+.room[data-game="stud"] .hole.stud .pc {
+  width: 84px;
+  height: 118px;
+  font-size: 34px;
+  padding: 8px 0 0 9px;
+  border-radius: 8px;
+  box-shadow:
+    -4px 0 8px rgba(0, 0, 0, 0.3),
+    0 8px 18px rgba(0, 0, 0, 0.4);
+  rotate: none;
+  translate: none;
+}
+.room[data-game="stud"] .hole.stud .pc i {
+  font-size: 24px;
+}
+.room[data-game="stud"] .hole.stud .pc .big {
+  font-size: 44px;
+  right: 8px;
+  bottom: 8px;
+}
+.room .hole.stud .down .pc + .pc {
+  margin-left: -30px;
+}
+.room .hole.stud .up .pc + .pc {
+  margin-left: 8px;
+}
+.room .hole.stud .down .pc:not(.back) {
+  background: linear-gradient(180deg, var(--card-face) 60%, #d6dce6);
+}
+.room[data-game="stud"] .hole.stud .down .pc:nth-child(1) {
+  rotate: -7deg;
+  translate: 0 4px;
+}
+.room[data-game="stud"] .hole.stud .down .pc:nth-child(2) {
+  rotate: -1deg;
+}
+.room[data-game="stud"] .hole.stud .down .pc:nth-child(3) {
+  rotate: 5deg;
+  translate: 0 3px;
+}
+.room .hole.stud.folded {
+  opacity: 0.5;
+}
+.room[data-game="stud"] .me.nocards .cap {
+  visibility: hidden;
+}
+@media (max-width: 760px) {
+  .room[data-game="stud"] .rim {
+    left: 19%;
+    right: 19%;
+    top: 1%;
+    bottom: 25%;
+    border-radius: 140px;
+  }
+  .room[data-game="stud"] .rim::after {
+    border-radius: 130px;
+  }
+  .room[data-game="stud"] .center {
+    top: 45%;
+    gap: 5px;
+  }
+  .room .street {
+    gap: 3px;
+    font-size: 12px;
+    line-height: 18px;
+  }
+  .room .street span {
+    min-width: 30px;
+    border-radius: 9px;
+  }
+  .room .center .stakes {
+    font-size: var(--t-12);
+    line-height: 16px;
+  }
+  .room .seat .ups {
+    gap: 4px;
+  }
+  .room .seat[data-side="r"] .ups {
+    left: calc(100% + 1px);
+  }
+  .room .seat[data-side="l"] .ups {
+    right: calc(100% + 1px);
+  }
+  .room .ups .dn i {
+    width: 18px;
+    height: 26px;
+    border-radius: 3px;
+  }
+  .room .ups .dn i + i {
+    margin-left: -12px;
+  }
+  .room .ups .pc.mini {
+    width: 26px;
+    height: 36px;
+    font-size: var(--t-14);
+    padding: 2px 0 0 3px;
+    border-radius: 3px;
+  }
+  .room .ups .pc.mini i {
+    font-size: 11px;
+  }
+  .room .ups .pc.mini + .pc.mini {
+    margin-left: -9px;
+  }
+  .room .why {
+    font-size: 11px;
+    line-height: 16px;
+    padding: 0 7px;
+    border-radius: 8px;
+    bottom: calc(100% + 4px);
+  }
+  .room[data-game="stud"] .hole.stud {
+    gap: 16px;
+    margin-bottom: -8px;
+  }
+  .room .hole.stud .cards {
+    min-height: 72px;
+  }
+  .room .hole.stud .cap {
+    font-size: 11px;
+    line-height: 14px;
+  }
+  .room .hole.stud .cap svg {
+    width: 13px;
+    height: 13px;
+  }
+  .room[data-game="stud"] .hole.stud .pc {
+    width: 52px;
+    height: 72px;
+    font-size: 22px;
+    padding: 5px 0 0 6px;
+    border-radius: 6px;
+  }
+  .room[data-game="stud"] .hole.stud .pc i {
+    font-size: 16px;
+  }
+  .room[data-game="stud"] .hole.stud .pc .big {
+    font-size: 28px;
+    right: 5px;
+    bottom: 5px;
+  }
+  .room .hole.stud .down .pc + .pc {
+    margin-left: -26px;
+  }
+  .room .hole.stud .up .pc + .pc {
+    margin-left: -22px;
+  }
+}
+
+/* ===================================================================================== */
+/* ===== 2-7 triple draw (4A) ========================================================== */
+/* ===================================================================================== */
+/* the round, where the board was: words and a seven-step track (dot = bet, tile = draw) */
+.room .rounds {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+}
+.room .rl {
+  font: 500 var(--t-15) / 20px var(--sans);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.room .rl b {
+  color: var(--amber);
+  font-weight: 600;
+  font-size: var(--t-16);
+}
+.room .rl .fig {
+  font-size: var(--t-16);
+  color: var(--text);
+}
+.room .steps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.room .steps li {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  transition: background-color var(--d-pop) var(--snap);
+}
+.room .steps li.d {
+  width: 20px;
+  height: 27px;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  font: 700 13px / 1 var(--fig);
+  color: var(--text-3);
+  background: var(--card-back);
+  box-shadow: inset 0 0 0 1px var(--back-line);
+}
+.room .steps li.past {
+  background: var(--text-3);
+}
+.room .steps li.d.past {
+  background: var(--surface-2);
+  color: var(--text-2);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.room .steps li.now {
+  background: var(--amber);
+  box-shadow: 0 0 0 3px var(--amber-soft);
+}
+.room .steps li.d.now {
+  background: var(--amber);
+  color: var(--amber-ink);
+  box-shadow: 0 0 0 3px var(--amber-soft);
+}
+/* five backs at a seat, a small fan */
+.room[data-game="draw"] .backs {
+  right: -16px;
+}
+.room[data-game="draw"] .backs i + i {
+  margin-left: -11px;
+}
+.room[data-game="draw"] .backs i:nth-child(1) {
+  transform: rotate(-16deg);
+}
+.room[data-game="draw"] .backs i:nth-child(2) {
+  transform: rotate(-8deg);
+}
+.room[data-game="draw"] .backs i:nth-child(3) {
+  transform: none;
+}
+.room[data-game="draw"] .backs i:nth-child(4) {
+  transform: rotate(8deg);
+}
+.room[data-game="draw"] .backs i:nth-child(5) {
+  transform: rotate(16deg);
+}
+.room .backs i.out {
+  visibility: hidden;
+}
+/* what a player drew this round: stays at the seat like a bet pill */
+.room .drew {
+  position: absolute;
+  right: -22px;
+  top: -10px;
+  z-index: 3;
+  font: 500 var(--t-13) / 20px var(--sans);
+  padding: 0 8px;
+  border-radius: 10px;
+  background: rgba(10, 15, 28, 0.94);
+  border: 1px solid var(--line-2);
+  color: var(--text);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.room .drew b {
+  font: 700 var(--t-15) / 20px var(--fig);
+  color: var(--amber);
+}
+.room .drew.pat {
+  color: var(--text-2);
+}
+/* your five cards: tap to mark */
+.room[data-game="draw"] .hole {
+  gap: 3px;
+  margin-bottom: -10px;
+}
+.room[data-game="draw"] .hole.n5 .pc {
+  width: 80px;
+  height: 112px;
+  font-size: 32px;
+  padding: 8px 0 0 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    translate calc(var(--d-pop)) var(--spring),
+    filter var(--d-tap) var(--snap);
+}
+.room[data-game="draw"] .hole.n5 .pc + .pc {
+  margin-left: 0;
+}
+.room[data-game="draw"] .hole.n5 .pc i {
+  font-size: 23px;
+}
+.room[data-game="draw"] .hole.n5 .pc .big {
+  font-size: 40px;
+  right: 8px;
+  bottom: 8px;
+}
+.room[data-game="draw"] .hole.n5 .pc:nth-child(1) {
+  rotate: -7deg;
+  translate: 0 6px;
+}
+.room[data-game="draw"] .hole.n5 .pc:nth-child(2) {
+  rotate: -3.5deg;
+  translate: 0 1px;
+}
+.room[data-game="draw"] .hole.n5 .pc:nth-child(3) {
+  rotate: 0deg;
+  translate: 0 0;
+}
+.room[data-game="draw"] .hole.n5 .pc:nth-child(4) {
+  rotate: 3.5deg;
+  translate: 0 1px;
+}
+.room[data-game="draw"] .hole.n5 .pc:nth-child(5) {
+  rotate: 7deg;
+  translate: 0 6px;
+}
+.room[data-game="draw"] .hole.n5 .pc.mk {
+  translate: 0 -22px;
+}
+.room .hole .pc.mk::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(7, 11, 18, 0.42);
+  box-shadow: inset 0 0 0 2px var(--amber);
+}
+.room .hole .pc.mk::before {
+  content: "Throw";
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: -10px;
+  transform: translateX(-50%);
+  padding: 0 6px;
+  border-radius: 8px;
+  background: var(--amber);
+  color: var(--amber-ink);
+  font: 600 11px / 16px var(--sans);
+}
+/* the draw bar on your turn: the round, then Clear and the button that names itself */
+.room .bar-q {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-8);
+  font-size: var(--t-13);
+  color: var(--text-3);
+  min-height: 24px;
+  white-space: nowrap;
+}
+.room .bar-q b {
+  color: var(--text);
+  font-weight: 500;
+  font-size: var(--t-15);
+}
+.room .drw-acts {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--s-8);
+}
+.room .drw-acts .btn {
+  height: 52px;
+  font-size: var(--t-15);
+  gap: 6px;
+  justify-content: center;
+}
+.room .drw-acts .btn b {
+  font: 700 var(--t-20) var(--fig);
+  font-variant-numeric: tabular-nums;
+}
+.room .drw-acts .btn.primary {
+  font-size: var(--t-16);
+}
+.room .say[data-k="draw"] {
+  color: var(--text);
+}
+.room .say[data-k="draw"] b {
+  color: var(--amber);
+}
+@media (max-width: 760px) {
+  .room .rl {
+    font-size: var(--t-13);
+    line-height: 18px;
+  }
+  .room .rl b,
+  .room .rl .fig {
+    font-size: var(--t-15);
+  }
+  .room[data-game="draw"] .backs i {
+    width: 13px;
+    height: 19px;
+  }
+  .room[data-game="draw"] .backs i + i {
+    margin-left: -9px;
+  }
+  .room .drew {
+    right: -26px;
+    top: -17px;
+    font-size: 11px;
+    line-height: 16px;
+    padding: 0 6px;
+    border-radius: 8px;
+  }
+  .room .drew b {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .room[data-game="draw"] .hole.n5 .pc {
+    width: 54px;
+    height: 76px;
+    font-size: 22px;
+    padding: 5px 0 0 6px;
+  }
+  .room[data-game="draw"] .hole.n5 .pc i {
+    font-size: 16px;
+  }
+  .room[data-game="draw"] .hole.n5 .pc .big {
+    font-size: 28px;
+    right: 5px;
+    bottom: 5px;
+  }
+  .room[data-game="draw"] .hole.n5 .pc.mk {
+    translate: 0 -16px;
+  }
+  .room .drw-acts .btn {
+    height: 56px;
+  }
+}
+
+/* ===================================================================================== */
+/* ===== ¡Destino! (5A) ================================================================= */
+/* ===================================================================================== */
+.room {
+  --display: "Shrikhand", Georgia, serif; /* "¡Destino!" only */
+  /* the fiesta: only while Destino is on */
+  --f-mari: #f7a81b;
+  --f-orange: #f26a2e;
+  --f-magenta: #e8357f;
+  --f-turq: #1eb7b0;
+  --f-lime: #a2d23c;
+  --f-violet: #8c5ad8;
+  --mari-soft: rgba(247, 168, 27, 0.12);
+  --mari-line: rgba(247, 168, 27, 0.6);
+  --fiesta: 0; /* 0..1: how much fiesta is in the room (the director animates it) */
+}
+/* papel picado under the header (in place of the side-games strip while Destino is on) */
+.room .picado {
+  position: relative;
+  z-index: 4;
+  height: 52px;
+  pointer-events: none;
+}
+.room .picado svg.string {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 14px;
+  overflow: visible;
+}
+.room .picado .flags {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+.room .flag {
+  width: 46px;
+  height: 54px;
+  flex: none;
+  transform-origin: 50% 0;
+  position: relative;
+}
+.room .flag svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35));
+}
+.room .flag.sway {
+  animation: picado-sway 3.2s ease-in-out infinite alternate;
+}
+@keyframes picado-sway {
+  from {
+    transform: translateY(var(--sag)) rotate(-3deg);
+  }
+  to {
+    transform: translateY(var(--sag)) rotate(3deg);
+  }
+}
+/* the room warms with the fiesta */
+.room[data-game="destino"] .stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--s-16) var(--s-24) var(--s-20);
+  min-height: 0;
+}
+.room .glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: var(--fiesta);
+  background:
+    radial-gradient(40% 26% at 12% 30%, rgba(232, 53, 127, 0.28), transparent 70%),
+    radial-gradient(42% 28% at 88% 36%, rgba(30, 183, 176, 0.24), transparent 70%),
+    radial-gradient(60% 34% at 50% 62%, rgba(247, 168, 27, 0.22), transparent 72%);
+}
+.room[data-game="destino"] .stage > :not(.glow) {
+  position: relative;
+  z-index: 1;
+}
+/* the pot line */
+.room .dline {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  padding: 0 var(--s-16);
+  height: 52px;
+  font-size: var(--t-15);
+  color: var(--text-3);
+  width: 760px;
+  max-width: 100%;
+}
+.room .dline .potv {
+  font: 600 var(--t-32) var(--fig);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  min-width: 3ch;
+}
+.room .dline .wta {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.room .dline .wta b {
+  font-weight: 500;
+  color: var(--f-mari);
+}
+/* the lanes: one per player in */
+.room .lanes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px var(--s-12) var(--s-12);
+  width: 760px;
+  max-width: 100%;
+  min-height: 0;
+  overflow: auto;
+}
+.room .lane {
+  position: relative;
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--r-panel);
+  background: rgba(18, 25, 38, 0.72);
+  border: 1px solid var(--line);
+  transition:
+    background-color var(--d-spring) var(--snap),
+    border-color var(--d-spring) var(--snap),
+    opacity var(--d-spring) var(--snap);
+}
+.room .lane .lh {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+.room .lane .aw {
+  position: relative;
+  flex: none;
+  grid-row: 1 / 3;
+}
+.room .lane .av {
+  width: 36px;
+  height: 36px;
+  display: block;
+  transition: filter var(--d-spring) var(--snap);
+}
+.room .lane .ring {
+  inset: -4px;
+}
+.room .lane.turn .ring {
+  display: block;
+}
+.room .lane .nm {
+  font-size: var(--t-14);
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.room .lane .hn {
+  font-size: var(--t-13);
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.room .lane .hn:empty {
+  display: none;
+}
+.room .lane .tag {
+  position: absolute;
+  right: 12px;
+  top: -9px;
+  font: 600 12px / 20px var(--sans);
+  padding: 0 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.room .lane .tag:empty {
+  display: none;
+}
+.room .lane .cards {
+  display: flex;
+  gap: 4px;
+  perspective: 500px;
+  min-width: 0;
+}
+.room .lane .pc {
+  width: 48px;
+  height: 66px;
+  font-size: 20px;
+  padding: 5px 0 0 6px;
+  border-radius: 6px;
+  transition:
+    transform var(--d-pop) var(--spring),
+    opacity var(--d-pop) var(--snap),
+    box-shadow var(--d-pop) var(--snap);
+}
+.room .lane .pc i {
+  font-size: 16px;
+}
+.room .lane .pc .big {
+  display: block;
+  font-size: 24px;
+  right: 5px;
+  bottom: 5px;
+}
+.room .lane .pc.back {
+  border-color: rgba(206, 220, 240, 0.14);
+}
+.room .lane .pc.dim {
+  opacity: 0.42;
+}
+.room .lane .pc.best {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 1.5px var(--f-mari),
+    0 4px 10px rgba(0, 0, 0, 0.4);
+}
+/* leading: the marigold ribbon */
+.room .lane.leading {
+  background: linear-gradient(90deg, rgba(247, 168, 27, 0.14), rgba(247, 168, 27, 0.04));
+  border-color: var(--mari-line);
+}
+.room .lane.leading .tag {
+  background: var(--f-mari);
+  color: #1d1203;
+}
+.room .lane.leading .hn {
+  color: var(--text);
+}
+.room .lane.leading::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--f-mari);
+}
+/* flipping now */
+.room .lane.turn {
+  border-color: var(--amber-line);
+  background: rgba(25, 33, 47, 0.92);
+}
+.room .lane.turn .nm {
+  color: var(--amber);
+}
+.room .lane.turn .tag {
+  background: rgba(10, 15, 28, 0.94);
+  color: var(--amber);
+  border: 1px solid var(--amber-line);
+  font-weight: 500;
+}
+/* out */
+.room .lane.out {
+  opacity: 0.45;
+}
+.room .lane.out .av {
+  filter: grayscale(1) brightness(0.55);
+}
+.room .lane.out .tag {
+  background: var(--surface-3);
+  color: var(--text-3);
+}
+.room .lane.out .pc.best {
+  box-shadow: none;
+  transform: none;
+}
+/* your lane: your next card is the button */
+.room .lane.you .nm::after {
+  content: " (you)";
+  color: var(--text-3);
+  font-weight: 400;
+}
+.room .lane .pc.next {
+  cursor: pointer;
+  padding: 0;
+}
+.room[data-turn="you"] .lane .pc.next {
+  box-shadow:
+    0 0 0 2px var(--amber),
+    0 0 18px rgba(242, 167, 62, 0.55);
+  animation: destino-nudge 1.1s ease-in-out infinite;
+}
+@keyframes destino-nudge {
+  0%,
+  100% {
+    transform: translateY(-4px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+.room .lane .pc.next::after {
+  content: "Tap";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font: 600 11px / 1 var(--sans);
+  color: var(--amber);
+  letter-spacing: 0.02em;
+  display: none;
+}
+.room[data-turn="you"] .lane .pc.next::after {
+  display: block;
+}
+.room[data-phase="offer"] .lanes,
+.room[data-phase="offer"] .dline {
+  visibility: hidden;
+}
+/* the dock */
+.room[data-game="destino"] .dock {
+  width: 560px;
+}
+.room .dbar {
+  grid-area: 1 / 1;
+  align-self: end;
+  width: 100%;
+  padding: var(--s-12) var(--s-12) var(--s-16);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: rgba(9, 12, 28, 0.94);
+  display: grid;
+  gap: var(--s-8);
+  transform: translateY(calc(100% + 16px));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--d-out) var(--ease-in),
+    opacity var(--d-out) var(--ease-in);
+}
+.room .dbar.on {
+  transform: none;
+  opacity: 1;
+  pointer-events: auto;
+  transition:
+    transform var(--d-spring) var(--spring),
+    opacity var(--d-pop) var(--snap);
+}
+.room .dbar .who {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  font-size: var(--t-14);
+  color: var(--text-2);
+  min-height: 24px;
+}
+.room .dbar .who b {
+  color: var(--text);
+  font-weight: 500;
+}
+.room .dbar .who .av {
+  width: 22px;
+  height: 22px;
+}
+.room .dbar .need {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  font-size: var(--t-13);
+  color: var(--text-3);
+  min-height: 18px;
+}
+.room .dbar .need b {
+  font-weight: 500;
+  color: var(--f-mari);
+}
+.room .clockbar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.room .clockbar i {
+  display: block;
+  height: 100%;
+  background: var(--amber);
+  transform-origin: left;
+}
+.room .clockbar.hurry i {
+  background: var(--down);
+}
+.room .dbar .two {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: var(--s-8);
+}
+.room .dbar .two .btn,
+.room .flipbtn {
+  height: 56px;
+  font-size: var(--t-16);
+}
+.room .btn.in {
+  background: var(--f-mari);
+  border-color: var(--f-mari);
+  color: #1d1203;
+  font-weight: 600;
+}
+.room .btn.in b {
+  font: 700 var(--t-20) var(--fig);
+}
+.room .btn.in[aria-pressed="true"] {
+  background: transparent;
+  color: var(--f-mari);
+  border-color: var(--mari-line);
+}
+.room .btn.pass[aria-pressed="true"] {
+  background: var(--surface-3);
+  color: var(--text);
+}
+.room .flipbtn {
+  width: 100%;
+  justify-content: space-between;
+  padding: 0 var(--s-16) 0 var(--s-20);
+}
+.room .flipbtn small {
+  font: 500 var(--t-13) var(--sans);
+  opacity: 0.75;
+}
+.room .secs {
+  font: 600 var(--t-14) var(--fig);
+  color: var(--amber);
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+}
+.room .secs.hurry {
+  color: var(--down);
+}
+/* the offer: a title card over the stage */
+.room .offer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: var(--s-16);
+  padding: var(--s-16) var(--s-20) 40px;
+  overflow: auto;
+  text-align: center;
+}
+.room .title-card {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.room .dest {
+  font: 400 96px / 1 var(--display);
+  color: var(--f-mari);
+  letter-spacing: 0.01em;
+  margin: 0;
+  text-shadow:
+    3px 3px 0 var(--f-magenta),
+    6px 6px 0 var(--f-turq),
+    0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.room .dest.sm {
+  font-size: 40px;
+  text-shadow:
+    2px 2px 0 var(--f-magenta),
+    4px 4px 0 var(--f-turq),
+    0 8px 20px rgba(0, 0, 0, 0.5);
+}
+.room .offer .stake {
+  font: 600 30px / 1.1 var(--fig);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.room .offer .stake span {
+  font: 400 var(--t-15) var(--sans);
+  color: var(--text-2);
+  margin-left: 6px;
+}
+.room .offer .by {
+  font-size: var(--t-13);
+  color: var(--text-3);
+  max-width: 300px;
+  margin: 0;
+}
+.room .deciders {
+  display: grid;
+  grid-template-columns: repeat(4, 64px);
+  gap: 12px 10px;
+  justify-content: center;
+}
+.room .dc {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  font-size: var(--t-12);
+  color: var(--text-2);
+}
+.room .dc .aw {
+  position: relative;
+}
+.room .dc .av {
+  width: 40px;
+  height: 40px;
+  display: block;
+  transition: filter var(--d-spring) var(--snap);
+}
+.room .dc .mk {
+  position: absolute;
+  right: -4px;
+  bottom: -3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 700 11px / 1 var(--sans);
+  background: var(--surface-3);
+  color: var(--text-3);
+  border: 1.5px solid var(--bg);
+}
+.room .dc[data-s="wait"] .av {
+  box-shadow: 0 0 0 1.5px var(--line-2);
+}
+.room .dc[data-s="wait"] .mk::after {
+  content: "…";
+}
+.room .dc[data-s="in"] .av {
+  box-shadow: 0 0 0 2px var(--f-mari);
+}
+.room .dc[data-s="in"] .mk {
+  background: var(--f-mari);
+  color: #1d1203;
+}
+.room .dc[data-s="in"] .mk::after {
+  content: "✓";
+}
+.room .dc[data-s="in"] {
+  color: var(--text);
+}
+.room .dc[data-s="out"] .av {
+  filter: grayscale(1) brightness(0.5);
+}
+.room .dc[data-s="out"] {
+  color: var(--text-3);
+}
+.room .dc[data-s="out"] .mk::after {
+  content: "–";
+}
+.room .opot {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: var(--t-14);
+  color: var(--text-2);
+}
+.room .opot b {
+  font: 600 26px var(--fig);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.room .ocl {
+  width: 220px;
+}
+/* the win */
+.room .winner {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  pointer-events: none;
+  text-align: center;
+  background: radial-gradient(
+    60% 40% at 50% 46%,
+    rgba(7, 11, 18, 0.88),
+    rgba(7, 11, 18, 0.55) 70%,
+    rgba(7, 11, 18, 0)
+  );
+}
+.room .winner .wn {
+  font: 500 var(--t-20) / 1.3 var(--sans);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.room .winner .wn .av {
+  width: 36px;
+  height: 36px;
+}
+.room .winner .wamt {
+  font: 700 56px / 1 var(--fig);
+  color: var(--f-mari);
+  font-variant-numeric: tabular-nums;
+}
+.room .winner .wh {
+  font-size: var(--t-14);
+  color: var(--text-2);
+}
+/* confetti and petals */
+.room .bit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 7px;
+  height: 10px;
+  border-radius: 1px;
+  will-change: transform;
+  pointer-events: none;
+}
+.room .bit.petal {
+  width: 9px;
+  height: 13px;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+}
+.room .say[data-k="lead"] {
+  background: var(--f-mari);
+  border-color: var(--f-mari);
+  color: #1d1203;
+}
+.room .say[data-k="out"] {
+  color: var(--text-3);
+}
+.room .say[data-k="flip"] {
+  background: var(--bg-sunk);
+  color: var(--text-2);
+  font-weight: 500;
+}
+@media (max-width: 760px) {
+  .room .picado {
+    height: 40px;
+  }
+  .room .flag {
+    width: 34px;
+    height: 40px;
+  }
+  .room[data-game="destino"] .stage {
+    padding: 10px 0 0;
+    align-items: stretch;
+  }
+  .room .dline {
+    height: 40px;
+    font-size: var(--t-13);
+    width: auto;
+  }
+  .room .dline .potv {
+    font-size: 22px;
+  }
+  .room .lanes {
+    flex: 1;
+    width: auto;
+  }
+  .room .lane {
+    grid-template-columns: 1fr;
+    padding: 7px 10px 9px;
+  }
+  .room .lane .lh {
+    display: flex;
+    align-items: center;
+    gap: var(--s-8);
+    height: 28px;
+  }
+  .room .lane .av {
+    width: 28px;
+    height: 28px;
+  }
+  .room .lane .tag {
+    position: static;
+    margin-left: auto;
+    flex: none;
+  }
+  .room .lane .cards {
+    gap: 2px;
+  }
+  .room .lane .pc {
+    width: 32px;
+    height: 45px;
+    padding: 3px 0 0 4px;
+    font-size: 15px;
+    border-radius: 4px;
+  }
+  .room .lane .pc i {
+    font-size: 11px;
+  }
+  .room .lane .pc .big {
+    font-size: 15px;
+    right: 3px;
+    bottom: 3px;
+  }
+  .room[data-game="destino"] .dock {
+    width: 100%;
+  }
+  .room .dbar {
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+  }
+  .room .offer {
+    padding-bottom: 40px;
+  }
+  .room .dest {
+    font-size: 64px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room .flag.sway,
+  .room[data-turn="you"] .lane .pc.next {
+    animation: none;
+  }
+}
+
+/* the host's set-up in the lineup sheet (5A): the pick, marigold, with ¡Destino! in its face */
+.room .lu-item.destino {
+  border: 1px solid var(--mari-line);
+  background: var(--mari-soft);
+  border-radius: var(--r-ctl);
+}
+.room .lu-item.destino .lu-what b {
+  font: 400 20px / 1.2 var(--display);
+  color: var(--f-mari);
+  text-shadow: 1px 1px 0 var(--f-magenta);
+  letter-spacing: 0.01em;
+}

@@ -6,7 +6,10 @@ import {
   firstProblem,
   gameStakes,
   initialDraft,
+  PLAYABLE,
   reviewLines,
+  seatCap,
+  sideWorks,
   stepProblem,
   toSettings,
 } from "./new-game-model";
@@ -107,6 +110,64 @@ describe("start a game: the draft", () => {
       [4, "Side games"],
     ]);
     expect(lines[0]?.value).toBe("No-limit Hold'em");
+  });
+});
+
+describe("start a game: stud and triple draw", () => {
+  it("offers them as main games and on dealer's choice's menu, never ¡Destino!", () => {
+    expect(PLAYABLE.map((g) => g.id)).toEqual(expect.arrayContaining(["stud", "27td"]));
+    expect(PLAYABLE.map((g) => g.id)).not.toContain("destino");
+    expect(initialDraft().menu).not.toContain("destino");
+    sheet();
+    expect(screen.getByRole("button", { name: "Seven-card stud" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "2-7 triple draw" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Destino/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^Dealer's choice/ }));
+    expect(screen.getByRole("button", { name: "Stud" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "2-7" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByRole("button", { name: "Destino" })).toBeNull();
+  });
+
+  it("works their stakes out from the blinds, and the host can change them", () => {
+    const d = { ...initialDraft(), name: "Sunday", smallBlind: "1", bigBlind: "2" };
+    const text = (draft: typeof d, id: string) =>
+      gameStakes(draft).find((l) => l.game.id === id)?.text;
+    expect(text(d, "stud")).toBe("$0.50 ante · $1 bring-in · $2/$4 limit");
+    expect(text(d, "27td")).toBe("$1/$2 blinds · $2/$4 limit");
+    expect(gameStakes(d).some((l) => l.game.id === "destino")).toBe(false);
+    const edited = { ...d, amounts: { stud: { ante: "1", smallBet: "4" } } };
+    expect(text(edited, "stud")).toBe("$1 ante · $1 bring-in · $4/$8 limit");
+    expect(toSettings(edited).stakesByGame).toEqual({ stud: { ante: 100, smallBet: 400 } });
+  });
+
+  it("stud seats as many as the table: more than seven in, players sit a hand out in turn", () => {
+    const d = { ...initialDraft(), name: "Sunday", game: "stud", seats: 9 };
+    expect(seatCap(d)).toBe(10);
+    expect(stepProblem(d, 2)).toBeNull();
+    expect(toSettings(d).game).toEqual({ mode: "fixed", gameType: "stud" });
+  });
+
+  it("side games only where they work: no SB bounty in stud, no 7-2 in draw; no straddles", () => {
+    const studDraft = { ...initialDraft(), name: "Sunday", game: "stud" };
+    expect(sideWorks(studDraft, "sb-bounty")).toBe(false);
+    expect(sideWorks(studDraft, "bounty")).toBe(true);
+    const draw = { ...studDraft, game: "27td" };
+    expect(sideWorks(draw, "seven-deuce")).toBe(false);
+    expect(toSettings({ ...draw, straddles: 2 }).straddles).toBe(0);
+  });
+
+  it("the table step says stud deals seven when more are seated", () => {
+    sheet();
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Stud night" } });
+    fireEvent.click(screen.getByRole("button", { name: "Seven-card stud" }));
+    next();
+    next();
+    expect(step()).toMatch(/3 of 6 · The table/);
+    expect(
+      screen.getByText(/Seven-card stud deals seven: with more in, the player on the button/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Straddles" })).toBeDisabled();
+    expect(screen.getByText("Ask at an all-in, in games with a board")).toBeInTheDocument();
   });
 });
 

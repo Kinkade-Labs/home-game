@@ -30,7 +30,7 @@ import {
   startHand,
 } from "./hand";
 import { BOMB_POT, type BombPotOptions } from "./rules/modifiers";
-import { type GameType, type HandPlan, planFor, type Stakes } from "./rules/types";
+import { type GameType, type HandPlan, holeCount, planFor, type Stakes } from "./rules/types";
 import { type Random, randomBelow, seededRandom } from "./shuffle";
 import type { AnySideGame } from "./side-games/types";
 import {
@@ -93,16 +93,33 @@ function shapeProblems(g: GameType): string[] {
   if (!g.id || !g.name || !g.short) out.push(`${g.id}: needs an id, a name and a short name`);
   if (!(g.holeCards >= 1)) out.push(`${g.id}: deals no hole cards`);
   if (!(g.maxPlayers >= 2)) out.push(`${g.id}: seats fewer than two`);
-  if (!g.steps.some((s) => s.kind === "bet")) out.push(`${g.id}: has no betting round`);
+  if (g.betting === "none") {
+    if (!g.steps.some((s) => s.kind === "flip")) out.push(`${g.id}: no betting and no flip`);
+    if (g.steps.some((s) => s.kind === "bet")) out.push(`${g.id}: a betting round with no betting`);
+  } else if (!g.steps.some((s) => s.kind === "bet")) out.push(`${g.id}: has no betting round`);
   if (g.ways.length === 0) out.push(`${g.id}: has no way to win the pot`);
   if (new Set(g.ways.map((w) => w.id)).size !== g.ways.length) out.push(`${g.id}: repeats a way`);
   const board = g.steps.reduce((n, s) => n + (s.kind === "deal-board" ? s.cards : 0), 0);
-  if (g.holeCards * g.maxPlayers + board > 52) {
-    out.push(`${g.id}: ${g.maxPlayers} players need more than one deck before any draw`);
+  // Cards dealt street by street (stud) count once each; a too-short deck there deals one card
+  // to the middle for everyone (the community card), so it needs only that many to spare.
+  const streets = g.steps.reduce((n, s) => n + (s.kind === "deal" ? s.down + s.up : 0), 0);
+  for (let n = 2; n <= g.maxPlayers; n++) {
+    const each = streets > 0 ? streets : holeCount(g, n);
+    if (each * n + board > 52 && !(streets > 0 && (streets - 1) * n + 1 <= 52)) {
+      out.push(`${g.id}: ${n} players need more than one deck before any draw`);
+      break;
+    }
+    if (holeCount(g, n) > g.holeCards) out.push(`${g.id}: deals ${n} players more than holeCards`);
+  }
+  if (g.steps.some((s) => s.kind === "deal") && g.holeCards !== streets) {
+    out.push(`${g.id}: holeCards must be the cards its streets deal (${streets})`);
   }
   for (const s of g.steps) {
     if (s.kind === "draw" && !(s.maxDiscard >= 1 && s.maxDiscard <= g.holeCards)) {
       out.push(`${g.id}: a draw must allow 1 to ${g.holeCards} cards`);
+    }
+    if (s.kind === "flip" && !(s.open >= 5 && s.open <= holeCount(g, g.maxPlayers))) {
+      out.push(`${g.id}: everyone must turn over five cards or more, and no more than they hold`);
     }
   }
   return out;
@@ -145,6 +162,7 @@ function playRandomHand(
   let state = out.state;
   const events: HandEvent[] = [...out.events];
   checkEvents(out.events, note);
+  checkUpCards(out.events, state, note);
   checkState(state, gameType, chips, note);
   for (let steps = 0; state.phase !== "done"; steps++) {
     if (steps > 2_000) {
@@ -191,6 +209,7 @@ function playRandomHand(
       state = next.state;
       events.push(...next.events);
       checkEvents(next.events, note);
+      checkUpCards(next.events, state, note);
       for (const w of next.whispers) {
         if (!state.players[w.to]) note(`hand ${seed}: whispered to someone not in the hand`);
       }
@@ -230,6 +249,12 @@ function playRandomHand(
 function randomAction(state: HandState, gameType: GameType, r: Random): Action {
   const opts = options(state, gameType);
   if (!opts) throw new Error("nobody to act");
+  if (opts.kind === "flip") return { type: "flip" };
+  if (opts.kind === "bring-in") {
+    return opts.canComplete && randomBelow(r, 3) === 0
+      ? { type: "bet", to: opts.completeTo }
+      : { type: "bring-in" };
+  }
   if (opts.kind === "draw") {
     if (opts.pendingFaceUp) return randomBelow(r, 2) ? { type: "keep" } : { type: "reject" };
     const hole = state.players[opts.player]?.hole ?? [];
@@ -253,13 +278,22 @@ function randomAction(state: HandState, gameType: GameType, r: Random): Action {
   return { type: opts.opening ? "bet" : "raise", to };
 }
 
-const CARD_EVENTS = new Set(["board", "show", "face-up", "keep", "reject"]);
+const CARD_EVENTS = new Set(["board", "show", "face-up", "keep", "reject", "up"]);
 
-/** Public events carry no card except boards, shows and Celestial's face-up cards. */
+/** Public events carry no card except boards, shows, Celestial's face-up cards and up cards. */
 function checkEvents(events: HandEvent[], note: (p: string) => void) {
   for (const e of events) {
     if (CARD_EVENTS.has(e.type)) continue;
     if (cardsIn(e).length) note(`a public ${e.type} event carries a card`);
+  }
+}
+
+/** An `up` event names only cards that are face up at that player's seat. */
+function checkUpCards(events: HandEvent[], state: HandState, note: (p: string) => void) {
+  for (const e of events) {
+    if (e.type !== "up") continue;
+    const faceUp = state.players[e.player]?.faceUp ?? [];
+    if (e.cards.some((c) => !faceUp.includes(c))) note(`an up event shows ${e.player}'s down card`);
   }
 }
 
@@ -387,7 +421,7 @@ function playRandomGame(
   const settings = defaultSettings({
     game: { mode: "fixed", gameType: gameType.id },
     stakes: { smallBlind: 100, bigBlind: 200, ante: gameType.forced === "antes" ? 100 : 0 },
-    seats: Math.min(6, gameType.maxPlayers),
+    seats: 6,
     sideGames: [{ id: game.id, config: game.defaultConfig }],
     repeatingBombPots: [
       { every: 5, gameType: null, boards: randomBelow(choices, 2) === 1 ? 2 : 1, ante: 300 },
@@ -417,7 +451,7 @@ function playRandomGame(
     });
   }
   const lineupTypes = Object.values(gameTypes)
-    .filter((g) => g.maxPlayers >= seats)
+    .filter((g) => !g.special)
     .map((g) => g.id);
   const typeOf = (hand: TableState["hand"]) =>
     (hand && gameTypes[hand.plan.gameTypeId]) || gameType;
@@ -545,6 +579,14 @@ export function randomLineupCommand(
     return { type: "lineup-move", by, id: entry.id, to: randomBelow(r, state.lineup.length) };
   }
   if (roll === 2) return { type: "main-game", by, game: { mode: "fixed", gameType: game } };
+  if (roll === 9) {
+    return {
+      type: "lineup-add",
+      by,
+      play: { kind: "destino", stake: 100 + randomBelow(r, 400) },
+      start: randomBelow(r, 2) ? { kind: "next" } : { kind: "after" },
+    };
+  }
   const start =
     randomBelow(r, 3) === 0
       ? ({ kind: "next" } as const)

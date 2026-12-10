@@ -3,7 +3,9 @@
  * host's Lineup button (a bottom sheet on the phone, the right panel on desktop, like chat): the
  * main game, what's coming up with the hands each line covers (reorder, remove), + Add to the
  * lineup (what, how long, when it starts), a bomb pot once or every N hands, and the repeating
- * bomb pots ("every so often"). Everyone sees the Next strip under the title; the host can tap it
+ * bomb pots ("every so often"), and a hand of ¡Destino! for a stake (5A: the stake, quick stakes,
+ * when). Never a special hand (¡Destino!) as a game to line up or the main game: it has its own
+ * entry. Everyone sees the Next strip under the title; the host can tap it
  * to open the lineup. Taps only: amounts move in steps.
  */
 import type { GameChoice, GameType } from "@home-game/dealer";
@@ -12,10 +14,13 @@ import { dollars } from "../money";
 import { BackIcon, ChevronIcon, CloseIcon, DownIcon, UpIcon } from "./icons";
 import {
   type AddBomb,
+  type AddDestino,
   type AddGame,
   type AddSpec,
   addSummary,
   bombDetail,
+  DESTINO_DETAIL,
+  destinoTitle,
   handsLabel,
   type Length,
   type LineupShow,
@@ -25,12 +30,12 @@ import {
 } from "./lineup-model";
 import { play } from "./sound";
 
-type Page = "list" | "add" | "bomb" | "main";
+type Page = "list" | "add" | "bomb" | "destino" | "main";
 
 export function LineupSheet({
   show,
-  games,
-  bombGames,
+  games: allGames,
+  bombGames: allBombGames,
   mainChoice,
   bigBlind,
   bombAnte,
@@ -43,7 +48,7 @@ export function LineupSheet({
   onClose,
 }: {
   show: LineupShow;
-  /** The game types the host can line up. */
+  /** The game types the host can line up (special hands, ¡Destino!, are left out here). */
   games: GameType[];
   /** The game types a bomb pot can be played as. */
   bombGames: GameType[];
@@ -62,6 +67,9 @@ export function LineupSheet({
   onMain: (choice: GameChoice) => void;
   onClose: () => void;
 }) {
+  // ¡Destino! is never a game to line up or the main game: it has its own entry.
+  const games = allGames.filter((g) => !g.special);
+  const bombGames = allBombGames.filter((g) => !g.special);
   const [page, setPage] = useState<Page>("list");
   // A repeating bomb pot being changed: saving replaces it.
   const [editing, setEditing] = useState<RepeatRow | null>(null);
@@ -78,9 +86,11 @@ export function LineupSheet({
       ? "Add to the lineup"
       : page === "bomb"
         ? "Bomb pot"
-        : page === "main"
-          ? "Main game"
-          : "Lineup";
+        : page === "destino"
+          ? "¡Destino!"
+          : page === "main"
+            ? "Main game"
+            : "Lineup";
 
   return (
     <section className="sheet panel" id="sh-lineup" aria-label="Lineup">
@@ -147,6 +157,17 @@ export function LineupSheet({
             games={games}
             name={name}
             onBomb={() => go("bomb")}
+            onDestino={() => go("destino")}
+            onAdd={(spec) => {
+              onAdd(spec);
+              go("list");
+            }}
+          />
+        ) : null}
+        {page === "destino" ? (
+          <DestinoPage
+            show={show}
+            bigBlind={bigBlind}
             onAdd={(spec) => {
               onAdd(spec);
               go("list");
@@ -230,7 +251,11 @@ function ListPage({
           {show.rows.map((r, i) => {
             const [when, hands] = handsLabel(r, show.next);
             return (
-              <li key={r.id} className={r.bomb ? "lu-item bomb" : "lu-item"} data-id={r.id}>
+              <li
+                key={r.id}
+                className={r.bomb ? "lu-item bomb" : r.destino ? "lu-item destino" : "lu-item"}
+                data-id={r.id}
+              >
                 <span className="lu-when">
                   {when}
                   <b className="fig">{hands}</b>
@@ -308,12 +333,14 @@ function AddPage({
   games,
   name,
   onBomb,
+  onDestino,
   onAdd,
 }: {
   show: LineupShow;
   games: GameType[];
   name: (id: string | null) => string;
   onBomb: () => void;
+  onDestino: () => void;
   onAdd: (spec: AddGame) => void;
 }) {
   const [game, setGame] = useState(games[0]?.id ?? "");
@@ -338,6 +365,9 @@ function AddPage({
         ))}
         <Choice on={false} onClick={onBomb} small="once, or every N hands">
           Bomb pot…
+        </Choice>
+        <Choice on={false} onClick={onDestino} small="one hand for a stake, winner takes all">
+          ¡Destino!…
         </Choice>
       </div>
       <h3>How long</h3>
@@ -497,6 +527,101 @@ function BombPage({
       <p className="lu-fine">{bombDetail(twoBoards, ante)}</p>
       <button type="button" className="btn primary lu-go-btn" onClick={() => onAdd(spec)}>
         {editing ? "Save" : when === "every" ? "Add repeating bomb pot" : "Add bomb pot"}
+      </button>
+    </>
+  );
+}
+
+// ---- ¡Destino! ------------------------------------------------------------------------------
+
+/** The quick stakes (5A): $10, $20, $50, $100. */
+const DESTINO_STAKES = [1_000, 2_000, 5_000, 10_000];
+
+function DestinoPage({
+  show,
+  bigBlind,
+  onAdd,
+}: {
+  show: LineupShow;
+  bigBlind: number;
+  onAdd: (spec: AddDestino) => void;
+}) {
+  // Ten big blinds to start ($20 at $1/$2); the stake moves in big blinds, or a quick stake.
+  const [stake, setStake] = useState(Math.max(1, bigBlind * 10));
+  const [when, setWhen] = useState<"next" | "in" | "after">("next");
+  const [wait, setWait] = useState(2);
+  const step = Math.max(1, bigBlind);
+  const start: Start =
+    when === "in"
+      ? { kind: "in", n: wait }
+      : when === "after"
+        ? { kind: "after" }
+        : { kind: "next" };
+  const spec: AddDestino = { kind: "destino", stake, start };
+  const whenText =
+    when === "next" ? "next hand" : when === "in" ? `in ${wait} hands` : "after the lineup";
+  return (
+    <>
+      <div className="lu-item destino">
+        <span className="lu-what">
+          <b>¡Destino!</b>
+          <small>One hand. Everyone has to opt in; winner takes all.</small>
+        </span>
+      </div>
+      <h3>Stake each</h3>
+      <div className="lu-opts">
+        {DESTINO_STAKES.map((c) => (
+          <Choice key={c} on={stake === c} onClick={() => setStake(c)}>
+            <span className="fig">{dollars(c)}</span>
+          </Choice>
+        ))}
+      </div>
+      <div className="lu-item lu-ante">
+        <span className="lu-what">
+          <b className="fig">{dollars(stake)}</b>
+          <small>each player in</small>
+        </span>
+        <span className="lu-ctl">
+          <button
+            type="button"
+            aria-label="Smaller stake"
+            disabled={stake - step < 1}
+            onClick={() => setStake((a) => Math.max(step, a - step))}
+          >
+            −
+          </button>
+          <button type="button" aria-label="Bigger stake" onClick={() => setStake((a) => a + step)}>
+            +
+          </button>
+        </span>
+      </div>
+      <h3>When</h3>
+      <div className="lu-opts">
+        <Choice on={when === "next"} onClick={() => setWhen("next")}>
+          Next hand
+        </Choice>
+        <Choice on={when === "in"} onClick={() => setWhen("in")}>
+          In a few hands
+          <Steps value={wait} min={1} max={20} set={setWait} label="hands from now" />
+        </Choice>
+        {show.rows.length ? (
+          <Choice
+            on={when === "after"}
+            onClick={() => setWhen("after")}
+            small={`hand ${show.after}`}
+          >
+            After the lineup
+          </Choice>
+        ) : null}
+      </div>
+      <p className="lu-sum" aria-live="polite">
+        {addSummary(spec, show, () => "")}
+      </p>
+      <p className="lu-fine">
+        Agreed in chat. 52 ÷ players cards each, at most ten. {DESTINO_DETAIL}.
+      </p>
+      <button type="button" className="btn primary lu-go-btn" onClick={() => onAdd(spec)}>
+        Set {destinoTitle(stake)} for {whenText}
       </button>
     </>
   );

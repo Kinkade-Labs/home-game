@@ -16,13 +16,18 @@ browsers; every rule is here.
   are an unbiased Fisher-Yates shuffle driven by `cryptoRandom()` (Web Crypto) at the table, or
   `seededRandom(seed)` in tests.
 - **Hand evaluation** (`evaluate/`): high hands (best five of any, or Omaha's two plus three),
-  8-or-better lows, 2-7 lows. Every **way** (`Way`) scores so a higher score wins.
+  8-or-better lows, 2-7 lows, and stud's hands showing (`showing.ts`: pairs to quads from one
+  to four up cards, and the bring-in's card order, clubs lowest). Every **way** (`Way`) scores so
+  a higher score wins.
 - **Rules packages** (`rules/`): a `GameType` says how many hole cards, the **steps** (deal to
-  the board, a betting round, a draw), the betting (no-limit, pot-limit, fixed-limit), what's
-  posted (blinds or antes) and the ways the pot is won. The playable game types are `NLHE`,
-  `PLO` and `CELESTIAL` (`rules/registry.ts`). A **hand modifier** changes one hand's plan:
-  `BOMB_POT`, which can also play as another game (double-board PLO bomb pots in a Hold'em game:
-  the bomb pot's `gameType`).
+  the board, a betting round, a draw, a stud street dealt down and up, Destino's flip), the
+  betting (no-limit, pot-limit, fixed-limit, none), what's posted (blinds or antes) and the ways
+  the pot is won. The game types (`rules/registry.ts`) are `NLHE`, `PLO`, `CELESTIAL`, `STUD`
+  (seven-card stud, `actsFirst: "stud"`), `TRIPLE_DRAW` (2-7 triple draw) and `DESTINO`, a
+  **special** hand (`special: true`): `playableGameTypes` leaves it out of every game list, and
+  the table refuses it as a main game, a dealer's-choice option or a lineup game. A **hand
+  modifier** changes one hand's plan: `BOMB_POT`, which can also play as another game
+  (double-board PLO bomb pots in a Hold'em game: the bomb pot's `gameType`).
 - **Stakes per game type** (`stakes.ts`): the table's blinds are the stakes; `stakesFromBlinds`
   works out each game type's (`GameStakes`: blinds, ante, bring-in, small and big bet) from them
   by its shape (blinds, antes, fixed limit), or by the game type's own `stakesFromBlinds`; the
@@ -30,6 +35,34 @@ browsers; every rule is here.
 - **The dealer** (`hand.ts`): `startHand`, `options`, `act`, `showCards` run any rules package:
   blinds and antes, straddles, betting rounds with full and short raises, draws (Celestial's
   face-up single), side pots, multiple boards, ways and odd chips, runouts and showdowns.
+- **Fixed limit** (`hand.ts`, `limitRound`): a bet or raise goes up one round size (the small bet,
+  or the big bet on rounds marked `size: "big"`), completing a short opening (stud's bring-in, a
+  short all-in) up to the size; only full bets and raises count towards the cap of four (a bet
+  and three raises; with blinds, the big blind is the bet). `HandView.limit` gives the round's
+  size, bets and cap for the limit control.
+- **Stud** (`rules/stud.ts`, `deal` steps): each street deals to those still in, from the
+  button's left, its down cards (whispered: a `hole` with all their cards so far) then its up
+  cards (the public `up` event; `faceUp`). On the first betting round the lowest up card owes
+  the **bring-in** (`options` kind `"bring-in"`: `{ type: "bring-in" }`, posted as `post` with
+  blind `"bring-in"`, or a `bet` to `completeTo`); nobody completing, the round ends without an
+  option for the bring-in. Later rounds open with the best hand showing, ties to the first from
+  the button's left (`HandState.opener`, `HandView.opener`). At an all-in runout the hands turn
+  up and later streets come face up. A street the deck can't cover deals one community card to
+  the board instead (only a package seating eight could need it).
+- **Draws** (triple draw): from the button's left, 0 to `maxDiscard` cards; the count is public
+  (`draw` event, `SeatInHand.drew`, kept until the next draw round), the cards whispered
+  (`drew`). The round's bets go into the pot as the draw starts. New cards are drawn before the
+  thrown ones join the discards, so a reshuffle (`reshuffle`, when the deck runs out) never hands
+  a player back their own discards. Eight players at most keeps a five-card draw coverable.
+- **¡Destino!** (`rules/destino.ts`, the `flip` step, phase `"flip"`): everyone in antes the
+  stake (`plan.ante`) and gets `holeCardsFor(players)` cards (52 ÷ players, at most ten). The
+  step turns everyone's first five up (`up` events) and the best five leads (`lead`, ties to the
+  first from the button's left); then the chaser (round from the leader's left, anyone else with
+  cards left) has options kind `"flip"` and acts `{ type: "flip" }`, one card at a time, until
+  their best five beats the leader's (a tie keeps it; `lead`, and it carries on from their left)
+  or they run out (`out`). When only the leader has cards left they take every pot they're in
+  (`award` way `"destino"`; a pot they're not in goes to the best five among those in it).
+  `HandView.flip` carries the leader, the outs and each player's best five of what's turned.
 - **Straddles** (`hand.ts`, `HandSetup.straddles`): in a game type that allows them
   (`GameType.straddles`: NLHE and PLO), with blinds and three players or more, the hand starts in
   phase `"straddle"`, before the hole cards: the player left of the big blind may straddle twice
@@ -38,8 +71,8 @@ browsers; every rule is here.
   a `post` with blind `"straddle"`; a no is `no-straddle` and ends it. Then the cards, and preflop
   starts after the last straddler, who acts last; a raise must add at least the last straddle.
 - **Running it twice** (`hand.ts`, `answerRunTwice`, `runTwiceTimeout`): when the game's
-  `runItTwice` is `"ask"` and a single-board hand reaches an all-in runout with cards to come, the
-  hand waits (phase `"run-twice"`) while everyone still in answers. All yes deals the rest of the
+  `runItTwice` is `"ask"` and a single-board hand (not stud's streets or Destino's flip) reaches
+  an all-in runout with board cards to come, the hand waits (phase `"run-twice"`) while everyone still in answers. All yes deals the rest of the
   board twice (`boards[1]` starts with the cards both runs share; a `board` event for board 1
   carries them, so the log builds both boards like a double board) and every pot splits half per
   run, the odd chip to the first. Any no, or the table's clock (`RUN_TWICE_SECONDS`), runs it
@@ -69,12 +102,24 @@ browsers; every rule is here.
   `SIT_OUT_SECONDS`; players answer with `sit-this-out` (logged). It deals at the deadline or
   once all have answered, without those out (the button falls to the nearest player in on its
   right). With fewer than two in, that hand of the entry is skipped (`lineup-skip`).
+- **¡Destino!'s offer** (`table.ts`): a lineup entry `{ kind: "destino", stake }` (one hand; the
+  `NextHand` carries `stake`). Its `sitOut` is the offer: `optIn: true`, asked of everyone who
+  can cover the stake, open `DESTINO_OFFER_SECONDS`; only those who answer in (`out: false`)
+  play, unanswered is a pass. The flip clock is `FLIP_SECONDS`: at it (`timeout` action
+  `"flip"`), or straight away for a player who's away or leaving, the table turns their card.
+- **The deal limit** (`table.ts`): with more players in than the game type's `maxPlayers` (stud:
+  seven), the player on the button sits the hand out, then the next on their right, as many as
+  it takes (`deal-limit`, logged before the hand); the hand's button is the nearest dealt-in
+  player on the button's right. So any game type suits any table size.
 - **Older tables** (`normalizeSettings`, `upgradeTable`): a game stored before the lineup kept
   one `bombPots`; it reads as the bomb pot to call plus one repeating bomb pot, and a stored
   table's called bomb pot and dealer's-choice orbit move into the lineup. The table's Durable
   Object upgrades on load; `apply` and `wake` upgrade too.
 - **Side games** (`side-games/`): plug-ins that see a public summary of each hand and move chips
-  with transfers: bounty, SB bounty, 7-2 and the nit game. A plug-in may also check its config
+  with transfers: bounty, SB bounty, 7-2 and the nit game. `worksWith` says where: the bounty and
+  the nit game every game type but special ones (¡Destino!), the SB bounty games with blinds
+  (triple draw yes; stud's and Celestial's antes have no small blind), the 7-2 game two-card
+  Hold'em. A plug-in may also check its config
   (`checkConfig`, run with the table's settings), ask a winner to show between hands
   (`asksToShow`, shown as `tableView.showAsks`; the next deal closes them), give each player a
   count for their seat (`counts`, `tableView.sideCounts`), tag a log entry with its own `kind`, and
@@ -91,12 +136,18 @@ browsers; every rule is here.
   and pays nothing. A finished nit game stays finished; switch it off and on for another. The
   practice table's bots show when asked (`practice/driver.ts`), and there's a nit demo.
 - **Worked out from the log** (`settle.ts`, `stats.ts`): the fewest payments that square a game;
-  VPIP, PFR, aggression, total bet, hands won and **tank time**; each hand's result; the log
+  VPIP, PFR, aggression, total bet, hands won and **tank time** (VPIP and PFR count the first
+  betting round, from the first `street` to the next: 3rd street, before the first draw; a
+  bring-in isn't a choice, completing it is a raise; special hands like ¡Destino! aren't
+  counted); each hand's result; the log
   split into hands for replays; and the table's **badges** (hands won this game and the current streak, first run
   only), which the table tallies as the log grows (`tallyBadges`) and shows in `tableView.stats`.
 - **Practice** (`practice/`, exported as `practice`): bots that decide from their own view, demos
   that stack the deck so a nuance happens, and the practice table's driver. Only the practice
   table (`apps/worker/src/practice-room.ts`) and the tests use it; real tables never stack a deck.
+  Bots bring in or complete, draw towards a 2-7 low, flip, and answer ¡Destino!'s offer (loose
+  bots opt in); there are free-play tables for stud and triple draw, and a ¡Destino! demo (a
+  scenario may line things up when it opens, `Scenario.lineup`).
 
 ## Tank time, exactly
 
@@ -125,8 +176,10 @@ repeating bomb pots, players sitting lineup hands out, and straddles. Nothing el
 game type to `rules/registry.ts` to make it playable; give it `straddles: true` to allow them,
 and `stakesFromBlinds` if the general sums (`stakes.ts`) don't fit it.
 
-`test/paper/specs.ts` has paper specs that prove the interfaces: Omaha Hi-Lo and 2-7 triple
-draw (PLO and Celestial started there and are now playable). Celestial's rule after a rejected
+`test/paper/specs.ts` has paper specs that prove the interfaces: Omaha Hi-Lo (PLO, Celestial and
+2-7 triple draw started there and are now playable). The suite also checks a `deal`-step game's
+`holeCards` is what its streets deal, that it fits one deck (or one community card short of it),
+and that a `flip` game turns at least five over; random actors bring in, complete and flip. Celestial's rule after a rejected
 face-up card is still open in the design session: it takes a face-down card
 (`afterReject: "face-down"`), and the other choice (`"face-up-must-keep"`) passes the suite too.
 
@@ -135,7 +188,10 @@ face-up card is still open in the design session: it takes a face-down card
 `bun test` here: the evaluators over all 2,598,960 five-card hands, exact hand and table
 scenarios, the lineup and sitting out (`test/lineup.test.ts`), straddles
 (`test/straddles.test.ts`), stakes and tank time (`test/stakes-and-tank.test.ts`), side games
-(the nit game in `test/nit.test.ts`),
-the settle-up, stats, conformance for every package, and a privacy soak (lineup, sit-outs,
-straddles and the nit game included).
+(the nit game in `test/nit.test.ts`), stud (`test/stud.test.ts`: the deal, the bring-in and who
+acts, the limits and cap, the community card, the deal limit, stats), triple draw
+(`test/triple-draw.test.ts`: the draw, lowball, the deck running short, stats), ¡Destino!
+(`test/destino.test.ts`: the deal, the flip order, lead changes, the tie rule, the offer at the
+table, stats), the settle-up, stats, conformance for every package, and a privacy soak (every
+game type and ¡Destino!, lineup, sit-outs, straddles and the nit game included).
 `bun run home-game soak --hands 5000` from the app root plays many more.

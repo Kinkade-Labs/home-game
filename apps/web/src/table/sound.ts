@@ -125,7 +125,97 @@ const click = (o: Out, t: number, p: number, v = 0.5, f = 3600) => {
   tone(o, t, 2600 * p, 0.035, { vol: v * 0.18, type: "triangle" });
 };
 
-/** Each sound, as 1C wrote it. */
+/** 5A's fiesta voices: a nylon-string pluck, a strum, a brass section, a whoop. */
+function pluck(out: Out, t: number, f: number, dur: number, v: number) {
+  const ac = AC as AudioContext;
+  const osc = ac.createOscillator();
+  const fl = ac.createBiquadFilter();
+  const g = ac.createGain();
+  osc.type = "sawtooth";
+  osc.frequency.value = f;
+  fl.type = "lowpass";
+  fl.Q.value = 0.7;
+  fl.frequency.setValueAtTime(Math.min(12000, f * 9), t);
+  fl.frequency.exponentialRampToValueAtTime(f * 1.3, t + dur * 0.45);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(v, t + 0.003);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(fl).connect(g).connect(out);
+  osc.start(t);
+  osc.stop(t + dur + 0.05);
+}
+
+function strum(out: Out, t: number, notes: number[], v: number, gap = 0.016) {
+  notes.forEach((f, i) => {
+    pluck(out, t + i * gap, f, 0.85, v * (1 - i * 0.05));
+  });
+  noise(out, t, 0.05, { f: 5000, q: 0.8, vol: v * 0.25 });
+}
+
+function brass(out: Out, t: number, freqs: number[], dur: number, v: number, vib = 0) {
+  const ac = AC as AudioContext;
+  for (const f of freqs) {
+    for (const dt of [-8, 0, 8]) {
+      const osc = ac.createOscillator();
+      const fl = ac.createBiquadFilter();
+      const g = ac.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.value = f;
+      osc.detune.value = dt;
+      if (vib) {
+        const l = ac.createOscillator();
+        const lg = ac.createGain();
+        l.frequency.value = 5.5;
+        lg.gain.value = vib;
+        l.connect(lg).connect(osc.detune);
+        l.start(t + 0.15);
+        l.stop(t + dur + 0.05);
+      }
+      fl.type = "lowpass";
+      fl.Q.value = 1.2;
+      fl.frequency.setValueAtTime(f * 1.2, t);
+      fl.frequency.linearRampToValueAtTime(f * 5, t + 0.05);
+      fl.frequency.exponentialRampToValueAtTime(f * 2.2, t + dur);
+      const a = (v / (3 * freqs.length)) * 1.6;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(a, t + 0.03);
+      g.gain.setValueAtTime(a * 0.8, t + Math.max(0.04, dur - 0.08));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(fl).connect(g).connect(out);
+      osc.start(t);
+      osc.stop(t + dur + 0.05);
+    }
+  }
+}
+
+function whoop(out: Out, t: number, p: number, v: number) {
+  const ac = AC as AudioContext;
+  const osc = ac.createOscillator();
+  const g = ac.createGain();
+  const l = ac.createOscillator();
+  const lg = ac.createGain();
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(520 * p, t);
+  osc.frequency.exponentialRampToValueAtTime(1250 * p, t + 0.22);
+  osc.frequency.exponentialRampToValueAtTime(1050 * p, t + 0.5);
+  l.frequency.value = 9;
+  lg.gain.value = 30;
+  l.connect(lg).connect(osc.frequency);
+  l.start(t);
+  l.stop(t + 0.6);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(v, t + 0.06);
+  g.gain.setValueAtTime(v * 0.8, t + 0.36);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.56);
+  osc.connect(g).connect(out);
+  osc.start(t);
+  osc.stop(t + 0.6);
+}
+
+/** A G chord for the strums (G2 B… up to G4). */
+const G_CHORD = [98, 146.8, 196, 246.9, 293.7, 392];
+
+/** Each sound, as 1C wrote it (and 4A's draw, 5A's fiesta). */
 const SOUNDS: Record<SoundName, Fn> = {
   // Rising two-note pop, the loudest.
   yourTurn: (o, t, p) => {
@@ -294,10 +384,160 @@ const SOUNDS: Record<SoundName, Fn> = {
     tone(o, t, 784 * p, 0.24, { vol: 0.35 });
     tone(o, t + 0.1, 1047 * p, 0.32, { vol: 0.3 });
   },
+  // 4A: a light tick, up when marked, down when not (the pitch says which).
+  mark: (o, t, p) => {
+    noise(o, t, 0.02, { f: 2600 * p, q: 3, vol: 0.35 });
+    tone(o, t, 1320 * p, 0.04, { vol: 0.35, type: "triangle" });
+  },
+  // 4A: your draw: cards out (a swish), new cards in (a riffle and a snap).
+  draw: (o, t, p) => {
+    noise(o, t, 0.14, { f: 2600 * p, to: 900 * p, q: 1.2, vol: 0.4, attack: 0.015 });
+    for (let i = 0; i < 3; i++) {
+      noise(o, t + 0.2 + i * 0.03, 0.022, {
+        type: "highpass",
+        f: 3200 * p,
+        q: 0.7,
+        vol: 0.3 - i * 0.05,
+      });
+    }
+    noise(o, t + 0.34, 0.03, { f: 1800 * p, q: 1.5, vol: 0.55 });
+    tone(o, t + 0.34, 880 * p, 0.05, { vol: 0.16 });
+  },
+  // 4A: someone else draws: a softer swish and riffle.
+  drawOther: (o, t, p) => {
+    noise(o, t, 0.1, { f: 2200 * p, to: 1000 * p, q: 1.2, vol: 0.35, attack: 0.015 });
+    for (let i = 0; i < 2; i++) {
+      noise(o, t + 0.16 + i * 0.03, 0.02, { type: "highpass", f: 3000 * p, q: 0.7, vol: 0.25 });
+    }
+  },
+  // 4A: a draw round starts: two soft low notes.
+  drawRound: (o, t, p) => {
+    tone(o, t, 523 * p, 0.12, { type: "triangle", vol: 0.3 });
+    tone(o, t + 0.08, 659 * p, 0.18, { type: "triangle", vol: 0.3 });
+  },
+  // 5A: ¡Destino! pops up: strum, strum, a brass stab, a long chord, a whoop.
+  fiesta: (o, t, p) => {
+    strum(
+      o,
+      t,
+      G_CHORD.map((f) => f * p),
+      0.32,
+    );
+    strum(
+      o,
+      t + 0.2,
+      [...G_CHORD].reverse().map((f) => f * p),
+      0.24,
+      0.01,
+    );
+    brass(o, t + 0.36, [293.7 * p, 370 * p, 440 * p], 0.13, 0.5);
+    brass(o, t + 0.52, [392 * p, 493.9 * p, 587.3 * p], 0.75, 0.6, 14);
+    whoop(o, t + 0.82, p, 0.14);
+  },
+  // 5A: someone is in: a chip and a high pluck.
+  optIn: (o, t, p) => {
+    click(o, t, p, 0.5);
+    click(o, t + 0.05, p, 0.4);
+    pluck(o, t + 0.04, 784 * p, 0.35, 0.3);
+    pluck(o, t + 0.09, 1175 * p, 0.4, 0.22);
+  },
+  // 5A: someone passes: a soft swish.
+  pass: (o, t, p) => {
+    noise(o, t, 0.15, { f: 1800 * p, to: 600 * p, q: 1.2, vol: 0.4, attack: 0.02 });
+  },
+  // 5A: the offer closing, a tick each of the last five seconds.
+  tick: (o, t, p) => {
+    tone(o, t, 1500 * p, 0.05, { to: 1000 * p, vol: 0.5 });
+  },
+  // 5A: ten cards each: a long riffle.
+  dealTen: (o, t, p) => {
+    noise(o, t, 0.5, {
+      type: "bandpass",
+      f: 3400 * p,
+      to: 2000 * p,
+      q: 0.9,
+      vol: 0.4,
+      attack: 0.04,
+    });
+    for (let i = 0; i < 14; i++) {
+      noise(o, t + 0.02 + i * 0.03, 0.02, {
+        type: "highpass",
+        f: 3000 * p,
+        q: 0.7,
+        vol: 0.3 - i * 0.012,
+      });
+    }
+  },
+  // 5A: the opening flip of five: snaps rolling round the table.
+  opening: (o, t, p) => {
+    for (let i = 0; i < 10; i++) {
+      noise(o, t + i * 0.05, 0.03, { f: (1600 + i * 60) * p, q: 1.5, vol: 0.45 });
+    }
+    pluck(o, t + 0.5, 392 * p, 0.5, 0.25);
+    pluck(o, t + 0.52, 587 * p, 0.5, 0.2);
+  },
+  // 5A: the lead changes: a brass "ta-da", up a fourth.
+  lead: (o, t, p) => {
+    brass(o, t, [587.3 * p, 740 * p], 0.1, 0.5);
+    brass(o, t + 0.12, [784 * p, 987.8 * p], 0.38, 0.55, 10);
+    pluck(o, t + 0.12, 392 * p, 0.5, 0.25);
+  },
+  // 5A: you take the lead: the ta-da with a strum under it.
+  youLead: (o, t, p) => {
+    strum(
+      o,
+      t,
+      G_CHORD.map((f) => f * p * 2),
+      0.22,
+      0.012,
+    );
+    brass(o, t + 0.04, [587.3 * p, 740 * p], 0.1, 0.5);
+    brass(o, t + 0.16, [784 * p, 987.8 * p, 1175 * p], 0.48, 0.6, 12);
+  },
+  // 5A: a player is out: two muted plucks, falling.
+  out: (o, t, p) => {
+    pluck(o, t, 330 * p, 0.22, 0.35);
+    pluck(o, t + 0.13, 247 * p, 0.4, 0.3);
+    noise(o, t + 0.13, 0.08, { type: "lowpass", f: 500 * p, vol: 0.3 });
+  },
+  // 5A: the winner's fiesta: strums, a brass fanfare up the chord, a whoop.
+  winFiesta: (o, t, p) => {
+    strum(
+      o,
+      t,
+      G_CHORD.map((f) => f * p),
+      0.32,
+    );
+    strum(
+      o,
+      t + 0.16,
+      [...G_CHORD].reverse().map((f) => f * p),
+      0.24,
+      0.01,
+    );
+    strum(
+      o,
+      t + 0.32,
+      G_CHORD.map((f) => f * p),
+      0.28,
+    );
+    for (const [f, d] of [
+      [392, 0],
+      [493.9, 0.12],
+      [587.3, 0.24],
+    ] as const) {
+      brass(o, t + 0.4 + d, [f * p], 0.12, 0.45);
+    }
+    brass(o, t + 0.76, [392 * p, 493.9 * p, 587.3 * p, 784 * p], 0.95, 0.65, 16);
+    whoop(o, t + 1.0, p, 0.16);
+  },
 };
 
-/** Plays a sound now (or `when` seconds from now), if the player has sound on and has tapped. */
-export function play(name: SoundName, when = 0) {
+/**
+ * Plays a sound now (or `when` seconds from now), if the player has sound on and has tapped.
+ * `pitch` scales it (a mark's tick goes down when you unmark).
+ */
+export function play(name: SoundName, when = 0, pitch = 1) {
   if (!prefs.on || !AC || !master) return;
   if (AC.state !== "running") {
     // Woken from the background: resume, but don't save this one up for later.
@@ -308,7 +548,7 @@ export function play(name: SoundName, when = 0) {
   const out = AC.createGain();
   out.gain.value = cfg.vol;
   out.connect(master);
-  SOUNDS[name](out, AC.currentTime + 0.005 + when, cfg.pitch);
+  SOUNDS[name](out, AC.currentTime + 0.005 + when, cfg.pitch * pitch);
 }
 
 /** A short buzz (Android; iPhones ignore it), if the player has vibrate on. */

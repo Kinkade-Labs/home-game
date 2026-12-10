@@ -23,6 +23,7 @@ const seat = (id: string, o: Partial<SeatInHand> = {}): SeatInHand => ({
   cardCount: 2,
   shown: null,
   faceUp: [],
+  drew: null,
   ...o,
 });
 
@@ -49,6 +50,9 @@ function between(you: string, o: Partial<TableView> = {}): TableView {
     runs: 1,
     straddle: null,
     straddles: [],
+    limit: null,
+    opener: null,
+    flip: null,
   } as HandView;
   return {
     host: "hunter",

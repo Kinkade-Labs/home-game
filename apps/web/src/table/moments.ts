@@ -8,7 +8,9 @@
  * a pot won, the turn moving on, running it twice (asked, answered, the second run), straddles
  * (offered, posted or passed), and the lineup's moments between hands (the game changing, a player
  * sitting a hand out or coming back in), and the nit game's (a button taken, and its settle-up's
- * chips moving between stacks). They come
+ * chips moving between stacks); stud's streets dealt down and up, its bring-in and completion (3A);
+ * a draw game's draws and rounds (4A); and ¡Destino!'s offer, deal, flips, leads, outs and the
+ * winner's fiesta (5A). They come
  * out in the order they're shown, which isn't always the log's: the deal before the blinds, the
  * cards turned over before the pot is pushed, and with two runs, the first run (and its half of the
  * pot) before the second.
@@ -17,8 +19,11 @@
  * cards but the viewer's own.
  */
 import type { Card, HandView, LogEvent, ShownHand, TableView, Transfer } from "@home-game/dealer";
+import { GAME_TYPES } from "@home-game/dealer";
+import { gameKind } from "./game-kind";
 
-export type ActKind = "check" | "call" | "bet" | "raise" | "allin" | "fold";
+/** "bring": stud's low card bringing it in; "complete": completing it to the small bet. */
+export type ActKind = "check" | "call" | "bet" | "raise" | "allin" | "fold" | "bring" | "complete";
 
 export type Moment =
   /**
@@ -65,7 +70,28 @@ export type Moment =
   /** A player took a nit button (it pops onto their seat). */
   | { k: "nit-button"; player: string }
   /** A side game's settle-up (the nit game's end): chips move from stack to stack. */
-  | { k: "transfers"; game: string; transfers: Transfer[] };
+  | { k: "transfers"; game: string; transfers: Transfer[] }
+  /**
+   * Stud: a street's cards to everyone still in: `down` face down each (yours face up to you),
+   * then their up cards, which turn over together.
+   */
+  | { k: "street"; to: string[]; down: number; up: Record<string, Card[]> }
+  /** A draw: `count` cards thrown and as many dealt; for you, the new cards (`received`). */
+  | { k: "draw"; player: string; count: number; received: Card[] }
+  /** A draw game's draw round starts (`draw`: 1, 2, 3). */
+  | { k: "round"; draw: number }
+  /** ¡Destino! is offered (the fiesta bursts in), or won (`win`, it flares again). */
+  | { k: "fiesta"; win: boolean; player: string | null }
+  /** ¡Destino!'s offer: a player opts in, or passes. */
+  | { k: "opt"; player: string; inn: boolean }
+  /** ¡Destino!'s deal: everyone's cards, face down, into their lanes. */
+  | { k: "lanes"; to: string[] }
+  /** ¡Destino!: cards turned over (the opening five, at once for everyone; then one at a time). */
+  | { k: "flip"; player: string; cards: Card[]; opening: boolean }
+  /** ¡Destino!: `player` leads now (`first`: the opening's leader). */
+  | { k: "lead"; player: string; hand: string; first: boolean }
+  /** ¡Destino!: `player` ran out without beating the leader. */
+  | { k: "out"; player: string };
 
 const handOf = (v: TableView | null): HandView | null => v?.hand ?? null;
 const bombOf = (modifiers: string[]) => modifiers.includes("bomb-pot");
@@ -91,6 +117,17 @@ export function momentsFor(
   if (sameHand && before) for (const s of before.seats) if (s.shown) faceUp.add(s.id);
 
   let deal: { button: string; to: string[]; more?: true } | null = null;
+  // Stud: a street's cards, collected from its deal and up events.
+  let street: Extract<Moment, { k: "street" }> | null = null;
+  const flushStreet = () => {
+    if (street) out.push(street);
+    street = null;
+  };
+  // Stud: this round opened with a bring-in nobody has completed yet.
+  let broughtIn = false;
+  // ¡Destino!: leads seen this hand (the first is the opening's), and its offer open.
+  let leads = before?.flip?.leader ? 1 : 0;
+  let optIn = !!prev.sitOut?.optIn;
   // The first betting round after the cards keeps the blinds (and straddles) in front.
   let blindRound = false;
   let posts: Moment[] = [];
@@ -120,10 +157,12 @@ export function momentsFor(
   // The end of the hand, collected and played after the cards: hand names and pots, by board.
   const shown: Record<string, ShownHand[]> = {};
   const wins: { player: string; amount: number; board: number }[] = [];
-  let game = after?.game ?? before?.game ?? "";
 
+  let game = after?.game ?? before?.game ?? "";
   for (const e of events) {
     if (e.type !== "post" && e.type !== "deal" && e.type !== "hand-start") flushDeal();
+    if (e.type !== "deal" && e.type !== "up") flushStreet();
+    const kind = gameKind(game);
     switch (e.type) {
       case "hand-start":
         // Another game than the hand before (a lineup hand, or back to the main game).
@@ -133,8 +172,28 @@ export function momentsFor(
         game = e.game;
         for (const p of Object.keys(committed)) delete committed[p];
         faceUp.clear();
+        broughtIn = false;
+        leads = 0;
         break;
       case "deal":
+        if (kind === "stud") {
+          // A new street: the last round's bets go to the pot first.
+          if (!street) {
+            flushDeal();
+            gather();
+            street = { k: "street", to: [], down: 0, up: {} };
+          }
+          street.to.push(e.player);
+          street.down = e.count;
+          break;
+        }
+        if (kind === "destino") {
+          flushDeal();
+          const lanes = out.find((m) => m.k === "lanes");
+          if (lanes?.k === "lanes") lanes.to.push(e.player);
+          else out.push({ k: "lanes", to: [e.player] });
+          break;
+        }
         // A straddle hand's cards come in a later update than its start.
         if (!deal) {
           const button = after?.button ?? before?.button;
@@ -146,6 +205,19 @@ export function momentsFor(
         break;
       case "post":
         committed[e.player] = (committed[e.player] ?? 0) + e.amount;
+        if (e.blind === "bring-in") {
+          // Stud's low card opens: shown as it happens, like an action.
+          flushDeal();
+          broughtIn = true;
+          out.push({
+            k: "act",
+            player: e.player,
+            kind: "bring",
+            figure: e.amount,
+            to: committed[e.player] ?? e.amount,
+          });
+          break;
+        }
         if (e.blind === "straddle") {
           // A choice, before the cards: shown as it happens, like an action.
           flushDeal();
@@ -191,23 +263,66 @@ export function momentsFor(
       case "raise": {
         const had = committed[e.player] ?? 0;
         committed[e.player] = e.to;
+        // A bet after stud's bring-in completes it.
+        const completes = e.type === "bet" && broughtIn;
+        broughtIn = false;
         out.push({
           k: "act",
           player: e.player,
-          kind: e.allIn ? "allin" : e.type,
+          kind: e.allIn ? "allin" : completes ? "complete" : e.type,
           figure: e.allIn ? e.to - had : e.to,
           to: e.to,
         });
         break;
       }
+      case "up":
+        if (kind === "destino") {
+          // The opening: five each at once; after it, one card at a time.
+          out.push({ k: "flip", player: e.player, cards: e.cards, opening: e.cards.length > 1 });
+          break;
+        }
+        if (!street) {
+          gather();
+          street = { k: "street", to: [], down: 0, up: {} };
+        }
+        if (!street.to.includes(e.player)) street.to.push(e.player);
+        street.up[e.player] = e.cards;
+        break;
+      case "draw": {
+        const mine = e.player === you(next) && sameHand;
+        const had = before?.you?.cards ?? [];
+        const now = after?.you?.cards ?? [];
+        out.push({
+          k: "draw",
+          player: e.player,
+          count: e.count,
+          received: mine ? now.filter((c) => !had.includes(c)) : [],
+        });
+        break;
+      }
+      case "lead":
+        out.push({ k: "lead", player: e.player, hand: e.hand, first: leads === 0 });
+        leads += 1;
+        break;
+      case "out":
+        out.push({ k: "out", player: e.player });
+        break;
       case "return":
         committed[e.player] = Math.max(0, (committed[e.player] ?? 0) - e.amount);
         out.push({ k: "return", player: e.player, amount: e.amount });
         break;
-      case "street":
+      case "street": {
         if (blindRound) blindRound = false;
         else gather();
+        broughtIn = false;
+        // A draw game's draw round starting (Draw 1, 2, 3).
+        const steps = GAME_TYPES[game]?.steps ?? [];
+        const at = steps
+          .filter((st) => st.kind === "draw")
+          .findIndex((st) => st.street === e.street);
+        if (kind === "draw" && at >= 0) out.push({ k: "round", draw: at + 1 });
         break;
+      }
       case "board": {
         gather();
         // Running it twice copies the cards both runs share onto the second board: not new cards.
@@ -242,10 +357,15 @@ export function momentsFor(
         out.push({ k: "runs", runs: e.runs });
         break;
       case "sit-out-ask":
-        out.push({ k: "sit-ask", players: e.players });
+        // ¡Destino!'s offer: the fiesta bursts in.
+        if (e.next.stake !== undefined) {
+          optIn = true;
+          out.push({ k: "fiesta", win: false, player: null });
+        } else out.push({ k: "sit-ask", players: e.players });
         break;
       case "sit-this-out":
-        out.push({ k: "sit-out", player: e.player, out: e.out });
+        if (optIn) out.push({ k: "opt", player: e.player, inn: !e.out });
+        else out.push({ k: "sit-out", player: e.player, out: e.out });
         break;
       case "lineup-add":
       case "lineup-move":
@@ -269,6 +389,7 @@ export function momentsFor(
     }
   }
   flushDeal();
+  flushStreet();
 
   // Run twice: the second run's cards wait until the first run's pot is pushed.
   const runs = after?.runs ?? 1;
@@ -298,6 +419,10 @@ export function momentsFor(
     for (const [player, amount] of sums) out.push({ k: "win", player, amount, board: b });
   }
   if (!boards.length && second.length) out.push(...second);
+  // ¡Destino!'s winner: the fiesta flares again.
+  if (gameKind(game) === "destino" && wins.length) {
+    out.push({ k: "fiesta", win: true, player: wins[0]?.player ?? null });
+  }
 
   // Before the cards: the straddle offer moves on (it isn't a turn to bet).
   if (after?.phase === "straddle") {
@@ -311,11 +436,25 @@ export function momentsFor(
   // The turn moving on: someone new to act, or a new decision for the same player.
   const toAct = after && after.phase !== "done" ? after.toAct : null;
   const was = before && before.phase !== "done" ? before.toAct : null;
-  const moved = out.some((m) => m.k === "act" || m.k === "board" || m.k === "deal");
+  const moved = out.some(
+    (m) =>
+      m.k === "act" ||
+      m.k === "board" ||
+      m.k === "deal" ||
+      m.k === "street" ||
+      m.k === "draw" ||
+      m.k === "flip" ||
+      m.k === "lanes",
+  );
   if (toAct && (toAct !== was || moved || prev.deadline !== next.deadline)) {
     out.push({ k: "turn", player: toAct });
   }
   return out;
+}
+
+/** Whose view this is: the hand's own cards say (a watcher has none). */
+function you(view: TableView): string | null {
+  return view.hand?.you?.id ?? null;
 }
 
 /** The board event that copies a run-twice's shared cards onto the second board. */
@@ -378,6 +517,26 @@ export function lengthOf(m: Moment, nextIsBoard: boolean): number {
       return 0;
     case "nit-button":
       return 520;
+    case "street": {
+      // 3rd street's burst of three, or one card a street; then the up cards turn.
+      const ups = Object.values(m.up)[0]?.length ?? 0;
+      return m.down + ups > 1 ? 520 + m.to.length * 8 + 240 : 360 + m.to.length * 45 + 240;
+    }
+    case "draw":
+      return m.received.length ? 760 : 300 + m.count * 90;
+    case "round":
+      return 500;
+    case "lanes":
+      return 700;
+    case "flip":
+      return m.opening ? 140 : 300;
+    case "lead":
+      return m.first ? 700 : 1500;
+    case "out":
+      return 600;
+    case "fiesta":
+    case "opt":
+      return 0;
     case "transfers":
       // Each payer's chips leave a beat after the last's, then land and count.
       return 260 + new Set(m.transfers.map((t) => t.from)).size * 140 + 900;

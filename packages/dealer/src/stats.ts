@@ -3,9 +3,11 @@
  * and the hands split out for replays. The log is public (no hole card in it that wasn't shown),
  * so anyone may run these over any game.
  *
- * - VPIP: of the hands they were dealt (bomb pots aside), how often they put money in during the
- *   first betting round by choice: a call, bet or raise, not a blind.
- * - PFR: how often they raised in that first round.
+ * - VPIP: of the hands they were dealt (bomb pots and ¡Destino! aside), how often they put money
+ *   in during the first betting round by choice: a call, bet or raise, not a blind or a bring-in.
+ *   The first betting round is preflop in Hold'em and PLO, 3rd street in stud, before the first
+ *   draw in triple draw, and the flop in Celestial (its cards come before any betting).
+ * - PFR: how often they bet or raised in that first round (completing stud's bring-in counts).
  * - Aggression: bets and raises per call, over every round.
  * - Total bet: everything they put in the middle (blinds and antes too), less bets handed back.
  * - Hands won: hands where they took chips on the first run (in a run-it-twice hand, the second
@@ -17,6 +19,7 @@
  *   log's timestamps (`tankTimes` says exactly how). Only from a timed log (`TimedLogEvent`).
  */
 import type { HandEvent } from "./events";
+import { GAME_TYPES } from "./rules/registry";
 import type { LogEvent } from "./table";
 
 export interface PlayerStats {
@@ -124,6 +127,9 @@ const HAND_EVENT_TYPES = new Set<string>([
   "keep",
   "reject",
   "reshuffle",
+  "up",
+  "lead",
+  "out",
   "return",
   "show",
   "muck",
@@ -275,10 +281,14 @@ export function statsOf(log: LogEvent[] | TimedLogEvent[]): Record<string, Playe
   };
   for (const hand of handsOf(events)) {
     const result = handResult(hand);
-    const bomb = hand.modifiers.includes("bomb-pot");
+    // Bomb pots have no first round to choose in, and ¡Destino! no betting at all.
+    const bomb = hand.modifiers.includes("bomb-pot") || GAME_TYPES[hand.game]?.special === true;
     const firstRound = new Set<string>();
     const vpip = new Set<string>();
     const pfr = new Set<string>();
+    // The first betting round runs from the first "street" to the next one (a draw, or the next
+    // betting round); Hold'em's flop cards also end preflop.
+    let streets = 0;
     let inFirstRound = true;
     for (const e of hand.events) {
       if (e.type === "hand-start") {
@@ -287,7 +297,11 @@ export function statsOf(log: LogEvent[] | TimedLogEvent[]): Record<string, Playe
           if (!bomb) firstRound.add(p.player);
         }
       }
-      if (e.type === "board" || e.type === "draw") inFirstRound = false;
+      if (e.type === "street") {
+        streets += 1;
+        if (streets > 1) inFirstRound = false;
+      }
+      if (e.type === "board" && streets > 0) inFirstRound = false;
       if (e.type === "call") {
         of(e.player).calls += 1;
         if (inFirstRound && !bomb) vpip.add(e.player);

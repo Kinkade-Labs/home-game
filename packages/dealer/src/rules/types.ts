@@ -8,7 +8,8 @@
 import type { Way } from "../evaluate/types";
 import { type GameStakes, gameStakes } from "../stakes";
 
-export type Betting = "no-limit" | "pot-limit" | "fixed-limit";
+/** "none": no betting at all (Destino: everyone puts in the stake and the cards decide). */
+export type Betting = "no-limit" | "pot-limit" | "fixed-limit" | "none";
 
 /** One step of a hand, after the hole cards are dealt. */
 export type Step =
@@ -20,7 +21,20 @@ export type Step =
    */
   | { kind: "bet"; street: string; size?: "small" | "big" }
   /** Players in the hand discard up to `maxDiscard` cards and are dealt as many. */
-  | { kind: "draw"; street: string; maxDiscard: number; faceUpSingle?: FaceUpSingle };
+  | { kind: "draw"; street: string; maxDiscard: number; faceUpSingle?: FaceUpSingle }
+  /**
+   * Cards to each player still in, from the dealer's left: `down` face down (only they see them),
+   * then `up` face up for everyone (stud's streets). If the deck can't give everyone still in a
+   * card, one card goes face up in the middle instead, shared by all (stud's community card).
+   */
+  | { kind: "deal"; street: string; down: number; up: number }
+  /**
+   * Destino's flip, the whole of the hand after the deal: everyone turns up `open` cards at once
+   * and the best five showing leads; then, round from the leader's left, anyone not leading with
+   * cards left turns them up one at a time until their best five beats the leader (a tie keeps the
+   * leader) or they run out. When only the leader has cards left, the leader takes the pot.
+   */
+  | { kind: "flip"; street: string; open: number };
 
 /**
  * Celestial's draw: discard exactly one card and its replacement comes face up; the player keeps it
@@ -62,6 +76,34 @@ export interface GameType {
    * Must be pure.
    */
   stakesFromBlinds?: (table: Stakes) => GameStakes;
+  /**
+   * Who opens each betting round. Unset: the seat after the big blind preflop, then the first
+   * seat left of the button. "stud": the first round opens with the bring-in (the lowest up card,
+   * ties by suit: clubs, diamonds, hearts, spades), every later round with the best hand showing
+   * (ties: the first from the button's left).
+   */
+  actsFirst?: "stud";
+  /**
+   * The hole cards each player gets when it depends on how many play (Destino: 52 ÷ players, at
+   * most `holeCards`). Unset: `holeCards`.
+   */
+  holeCardsFor?: (players: number) => number;
+  /**
+   * A special hand, not a game to play hand after hand (Destino): never a main game, a
+   * dealer's-choice pick or a lineup game; the lineup has its own entry for it. Side games skip
+   * it, and it isn't counted in VPIP, PFR or aggression.
+   */
+  special?: boolean;
+}
+
+/** The hole cards each player gets in a hand of this game type with `players` dealt in. */
+export function holeCount(gameType: GameType, players: number): number {
+  return gameType.holeCardsFor ? gameType.holeCardsFor(players) : gameType.holeCards;
+}
+
+/** The game types a table can play hand after hand: everything but the special hands. */
+export function playableGameTypes(types: Record<string, GameType>): GameType[] {
+  return Object.values(types).filter((g) => !g.special);
 }
 
 /** The game's stakes, in cents. */
@@ -92,6 +134,8 @@ export interface HandPlan {
   minBet: number;
   /** The fixed-limit big bet. Missing: twice `minBet`. */
   bigBet?: number;
+  /** Stud's bring-in: the lowest up card's forced opening bet (0 or missing: none). */
+  bringIn?: number;
   /** Set by modifiers, for the log: ["bomb-pot"]. */
   modifiers: string[];
 }
@@ -110,6 +154,7 @@ export function planFor(gameType: GameType, stakes: Stakes | GameStakes): HandPl
     ante: s.ante,
     minBet: s.smallBet,
     bigBet: s.bigBet,
+    ...(gameType.actsFirst === "stud" && s.bringIn > 0 ? { bringIn: s.bringIn } : {}),
     modifiers: [],
   };
 }

@@ -114,12 +114,25 @@ export function WaitBar({
       </>
     );
   } else if (live && toAct) {
-    const inPlay = me && !me.folded && !me.allIn;
+    // In a draw round there's nothing to act ahead on; betting, there is.
+    const inPlay = me && !me.folded && !me.allIn && live.phase !== "draw";
+    // Stud says why they act (3A): the bring-in, or the best hand showing; a draw, who's drawing.
+    const opens = live.opener?.player === toAct && live.currentBet === 0 ? live.opener : null;
+    const why =
+      live.phase === "draw"
+        ? " is drawing"
+        : opens?.reason === "bring-in"
+          ? ` brings in · lowest up card, ${opens.showing.toLowerCase()}`
+          : opens
+            ? ` acts first · ${opens.showing.toLowerCase()} showing`
+            : " to act";
     who = (
       <>
         <Av name={players[toAct]?.avatar ?? "shark"} />
         <span>
-          <b>{name(toAct)}</b> to act{inPlay ? " · act ahead" : ""}
+          <b>{name(toAct)}</b>
+          {why}
+          {inPlay && !opens ? " · act ahead" : ""}
         </span>
       </>
     );

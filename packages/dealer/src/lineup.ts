@@ -15,6 +15,8 @@
  *   due (every N hands since it last played) it joins the end of the lineup, so one due mid-orbit
  *   waits until the orbit (and whatever's queued) is done.
  * - Before every hand that isn't the main game, everyone dealt in may **sit this one out**.
+ * - **¡Destino!** (rules/destino.ts) is an entry of its own, one hand with a stake: everyone
+ *   seated who can cover the stake is offered it, and only those who opt in play.
  */
 
 /** The main game: one game type, or dealer's choice from a menu. */
@@ -48,7 +50,9 @@ export type LineupLength =
 /** What a lineup entry plays. */
 export type LineupPlay =
   | { kind: "game"; gameType: string; length: LineupLength }
-  | { kind: "bomb-pot"; bomb: BombPot };
+  | { kind: "bomb-pot"; bomb: BombPot }
+  /** One hand of ¡Destino! for `stake` (cents) each: everyone opts in or passes. */
+  | { kind: "destino"; stake: number };
 
 /** When a new entry starts. */
 export type LineupStart =
@@ -91,6 +95,8 @@ export interface NextHand {
   main: boolean;
   /** The lineup entry it comes from, or null for the main game. */
   entryId: string | null;
+  /** ¡Destino!: what each player who opts in puts in. Missing for any other hand. */
+  stake?: number;
 }
 
 /** One lineup entry as a screen shows it: what it plays and the hands it covers. */
@@ -151,7 +157,7 @@ export function entryHands(entry: LineupEntry, players: number): number {
 /** The hands an entry plays from its start. */
 export function lengthOf(entry: Pick<LineupEntry, "play" | "source">, players: number): number {
   const play = entry.play;
-  if (play.kind === "bomb-pot") return 1;
+  if (play.kind === "bomb-pot" || play.kind === "destino") return 1;
   switch (play.length.kind) {
     case "hands":
       return play.length.hands;
@@ -230,6 +236,7 @@ export function lineupEntries(
 
 /** A short name for what an entry plays, for the log and tests: "PLO bomb pot · two boards". */
 export function describePlay(play: LineupPlay, name: (gameType: string | null) => string): string {
+  if (play.kind === "destino") return `¡Destino! for ${dollarsText(play.stake)}`;
   if (play.kind === "bomb-pot") {
     const boards = play.bomb.boards === 2 ? " · two boards" : "";
     return `${name(play.bomb.gameType)} bomb pot${boards}`;
@@ -245,4 +252,10 @@ export function describePlay(play: LineupPlay, name: (gameType: string | null) =
     case "from-now-on":
       return `${game} from now on`;
   }
+}
+
+/** "$20", "$2.50": an amount in cents, for the log's words. */
+export function dollarsText(cents: number): string {
+  const whole = cents % 100 === 0;
+  return `$${whole ? String(cents / 100) : (cents / 100).toFixed(2)}`;
 }

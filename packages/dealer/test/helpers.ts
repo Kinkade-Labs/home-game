@@ -109,6 +109,8 @@ export interface HandSpec {
   runItTwice?: boolean;
   /** The most straddles allowed. */
   straddles?: number;
+  /** The deck, when the cards come in an order `holes` can't say (stud's streets). */
+  random?: Random;
 }
 
 /** One hand, played a step at a time, keeping every event and whisper. */
@@ -123,9 +125,9 @@ export class Play {
     this.game = spec.game ?? NLHE;
     const ids = spec.players.map(([id]) => id);
     const button = spec.button ?? (ids[0] as string);
-    this.random = spec.holes
-      ? stackedRandom(dealing(ids, button, spec.holes, spec.board))
-      : seededRandom(7);
+    this.random =
+      spec.random ??
+      (spec.holes ? stackedRandom(dealing(ids, button, spec.holes, spec.board)) : seededRandom(7));
     let plan = spec.plan ?? planFor(this.game, spec.stakes ?? STAKES);
     if (spec.bomb) plan = BOMB_POT.apply(plan, spec.bomb);
     const out = startHand(

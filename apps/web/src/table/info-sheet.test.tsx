@@ -1,0 +1,81 @@
+import {
+  apply,
+  defaultSettings,
+  openTable,
+  seededRandom,
+  type TableSettings,
+  tableView,
+} from "@home-game/dealer";
+import { render, screen } from "@testing-library/react";
+import { vi } from "vitest";
+import { InfoSheet } from "./sheets";
+
+function viewOf(settings: Partial<TableSettings>, destino?: number) {
+  let state = openTable("t1", "Sunday", "hunter", defaultSettings(settings)).state;
+  const ctx = { now: 1_000, random: seededRandom(1) };
+  for (const [i, p] of ["hunter", "marcus", "dev"].entries())
+    state = apply(state, { type: "sit", player: p, seat: i, buyIn: 10_000 }, ctx).state;
+  if (destino)
+    state = apply(
+      state,
+      {
+        type: "lineup-add",
+        by: "hunter",
+        play: { kind: "destino", stake: destino },
+        start: { kind: "next" },
+      },
+      ctx,
+    ).state;
+  return tableView(state, "hunter");
+}
+
+const sheet = (settings: Partial<TableSettings>, destino?: number) =>
+  render(
+    <InfoSheet
+      view={viewOf(settings, destino)}
+      you="hunter"
+      players={{}}
+      orbitBy={null}
+      onCommand={vi.fn()}
+      onClose={vi.fn()}
+    />,
+  ).container;
+
+const rowText = (c: HTMLElement, label: string) =>
+  [...c.querySelectorAll(".opt")].find((o) => o.querySelector(".grow")?.textContent === label)
+    ?.textContent;
+
+describe("game info", () => {
+  it("stud: the game, its limit, the ante and bring-in, and stud at this table (3A)", () => {
+    const c = sheet({ game: { mode: "fixed", gameType: "stud" } });
+    expect(screen.getByText("Seven-card stud, limit")).toBeInTheDocument();
+    expect(rowText(c, "Stakes")).toBe("Stakes$2/$4");
+    expect(rowText(c, "Ante · bring-in")).toBe("Ante · bring-in$0.50 · $1");
+    expect(screen.getByRole("heading", { name: "Stud at this table" })).toBeInTheDocument();
+    expect(screen.getByText(/^Up to seven players/)).toHaveTextContent(
+      /the player on the button sits the hand out, then the next on their right/,
+    );
+    expect(screen.getByText(/^Who acts first/)).toHaveTextContent(/the lowest up card brings in/);
+    expect(c.textContent).not.toContain("Blinds");
+  });
+
+  it("triple draw: the blinds and the limit", () => {
+    const c = sheet({ game: { mode: "fixed", gameType: "27td" } });
+    expect(screen.getByText("2-7 triple draw, limit")).toBeInTheDocument();
+    expect(rowText(c, "Blinds")).toBe("Blinds$1/$2");
+    expect(c.textContent).toContain("$2/$4");
+    expect(c.textContent).not.toContain("Stud at this table");
+  });
+
+  it("Hold'em: the blinds, nothing about stud or ¡Destino!", () => {
+    const c = sheet({});
+    expect(rowText(c, "Blinds")).toBe("Blinds$1/$2");
+    expect(c.textContent).not.toContain("Destino");
+  });
+
+  it("a ¡Destino! lined up: its stake", () => {
+    const c = sheet({}, 2_000);
+    expect(c.textContent).toContain("Next hand · everyone opts in · winner takes all");
+    expect(c.textContent).toContain("$20 each");
+  });
+});

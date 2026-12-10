@@ -18,6 +18,8 @@ export function useTurnClock(
   deadline: number | null,
   offset: number,
   total: number,
+  /** Seconds left when the heartbeat starts (¡Destino!'s flip: 3). */
+  hurry: number = TUNE.clock.hurry,
 ): number | null {
   const [sec, setSec] = useState<number | null>(null);
 
@@ -28,12 +30,12 @@ export function useTurnClock(
     }
     let last: number | null = null;
     let raf = 0;
+    const q = who.replace(/["\\]/g, "\\$&");
+    // Your plate's ring, a seat's, or (¡Destino!) a lane's.
     const ring = () =>
-      who === you
-        ? root.current?.querySelector<HTMLElement>(".aw-me .ring")
-        : root.current?.querySelector<HTMLElement>(
-            `.seat[data-p="${who.replace(/["\\]/g, "\\$&")}"] .ring`,
-          );
+      (who === you ? root.current?.querySelector<HTMLElement>(".aw-me .ring") : null) ??
+      root.current?.querySelector<HTMLElement>(`.seat[data-p="${q}"] .ring`) ??
+      root.current?.querySelector<HTMLElement>(`.lane[data-p="${q}"] .ring`);
     const frame = () => {
       const rem = Math.max(0, (deadline - (Date.now() + offset)) / 1000);
       const p = Math.min(1, rem / Math.max(1, total));
@@ -50,11 +52,13 @@ export function useTurnClock(
         // Your turn's sounds, as each second arrives (not for the second you came in on).
         if (who === you && !first) {
           if (s === TUNE.clock.warn) play("warn");
-          if (s <= TUNE.clock.hurry && s > 0) {
+          if (s <= hurry && s > 0) {
             play("heartbeat");
             bumpEl(root.current?.querySelector(".plate") ?? null, 1.05, 260);
             bumpEl(ring() ?? null, 1.1, 260);
-            if (s === TUNE.clock.hurry) buzz("hurry");
+            // Your next Destino card nudges with it.
+            bumpEl(root.current?.querySelector(".lane.you .pc.next") ?? null, 1.12, 260);
+            if (s === hurry) buzz("hurry");
           }
         }
       }
@@ -62,7 +66,7 @@ export function useTurnClock(
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [root, who, you, deadline, offset, total]);
+  }, [root, who, you, deadline, offset, total, hurry]);
 
   return who ? sec : null;
 }

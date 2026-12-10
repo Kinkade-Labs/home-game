@@ -2,8 +2,9 @@
  * What the dealer says happened. Two kinds, kept apart by type so it's plain which is which:
  *
  * - `HandEvent`: public. Everyone at the table sees it, and it goes in the game log. No public
- *   event carries a hole card, except `show` (cards a player showed, or that reached showdown) and
- *   `face-up` (Celestial's replacement card, dealt face up for everyone to see).
+ *   event carries a hole card, except `show` (cards a player showed, or that reached showdown),
+ *   `face-up` (Celestial's replacement card, dealt face up for everyone to see) and `up` (stud's up
+ *   cards, Destino's flips: cards turned face up at a player's seat).
  * - `Whisper`: private, for one player: their own hole cards and what they drew. It is sent only
  *   to that player and stored only in their own record (hole_cards), never in the game log.
  */
@@ -22,8 +23,11 @@ export type HandEvent =
   | {
       type: "post";
       player: string;
-      /** "straddle": a straddle posted before the cards (a choice, unlike the blinds). */
-      blind: "small" | "big" | "ante" | "straddle";
+      /**
+       * "straddle": a straddle posted before the cards (a choice, unlike the blinds).
+       * "bring-in": stud's lowest up card opening for the bring-in (they could have completed).
+       */
+      blind: "small" | "big" | "ante" | "straddle" | "bring-in";
       amount: number;
       allIn: boolean;
     }
@@ -31,6 +35,15 @@ export type HandEvent =
   | { type: "no-straddle"; player: string }
   /** `count` cards dealt face down to a player. Which cards: only their whisper says. */
   | { type: "deal"; player: string; count: number }
+  /**
+   * Cards face up at a player's seat, for everyone: stud's up cards as they're dealt, Destino's
+   * cards as they're turned over.
+   */
+  | { type: "up"; player: string; cards: Card[] }
+  /** Destino: `player` leads now, with `hand` (their best five showing). */
+  | { type: "lead"; player: string; hand: string }
+  /** Destino: `player` turned their last card without beating the leader. */
+  | { type: "out"; player: string }
   | { type: "street"; street: string }
   | { type: "fold"; player: string }
   | { type: "check"; player: string }
@@ -80,7 +93,10 @@ export interface ShownHand {
   name: string;
 }
 
-/** A private event: one player's own cards. */
+/**
+ * A private event: one player's own cards. `hole` is every card they hold, in the order dealt; in
+ * stud a new `hole` comes with each street that deals them a card face down (the last is the hand).
+ */
 export type PrivateEvent =
   | { type: "hole"; hand: number; cards: Card[] }
   | { type: "drew"; hand: number; discarded: Card[]; received: Card[] };

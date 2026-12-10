@@ -2,7 +2,10 @@
  * Plays the table's moments (moments.ts) as 1C does: a label that springs in at the seat that
  * acted, a sound that says which action, chips that snap to where they went, cards dealt in one
  * burst and turned over, the pot gathered and pushed, the stacks counting; a nit button popping
- * onto its taker's seat, and a settle-up's chips going from stack to stack.
+ * onto its taker's seat, and a settle-up's chips going from stack to stack. Stud's streets fly to
+ * each seat's row and its up cards turn together (3A); a draw's cards go out and come back, and
+ * each draw round pops on the track (4A); ¡Destino!'s fiesta bursts in with papel picado and
+ * confetti, its cards turn one by one and the lead jumps lanes (5A).
  *
  * It's driven by the table's real updates: each update's moments are worked out before React
  * draws the new view (`prepare`), and played once it has (`play`). React always draws the true
@@ -40,6 +43,8 @@ const SND: Record<string, SoundName> = {
   allin: "allIn",
   fold: "fold",
   post: "call",
+  bring: "call",
+  complete: "raise",
 };
 
 const quote = (s: string) => s.replace(/["\\]/g, "\\$&");
@@ -154,7 +159,7 @@ export class Director {
 
   destroy() {
     this.interrupt();
-    this.fx.querySelectorAll(".say,.chip,.fly-card,.nit-fly,.ghost").forEach((e) => {
+    this.fx.querySelectorAll(".say,.chip,.fly-card,.nit-fly,.ghost,.bit").forEach((e) => {
       e.remove();
     });
   }
@@ -257,10 +262,22 @@ export class Director {
     return [...this.root.querySelectorAll<HTMLElement>(q)];
   }
   private seatEl(p: string) {
-    return p === this.you ? this.$(".plate") : this.$(`.seat[data-p="${quote(p)}"]`);
+    return (
+      (p === this.you ? this.$(".plate") : this.$(`.seat[data-p="${quote(p)}"]`)) ??
+      this.$(`.lane[data-p="${quote(p)}"]`)
+    );
   }
   private avEl(p: string) {
-    return p === this.you ? this.$(".plate .av") : this.$(`.seat[data-p="${quote(p)}"] .av`);
+    return (
+      (p === this.you ? this.$(".plate .av") : this.$(`.seat[data-p="${quote(p)}"] .av`)) ??
+      this.$(`.lane[data-p="${quote(p)}"] .av`)
+    );
+  }
+  /** Where cards come from: the board, or the middle of the table without one. */
+  private middle() {
+    return (
+      this.$(".center .board") ?? this.$(".center .pot") ?? this.$("#potv") ?? this.$(".center")
+    );
   }
   private betEl(p: string) {
     return this.$(`.bet[data-p="${quote(p)}"]`);
@@ -353,8 +370,119 @@ export class Director {
         for (const [p, amount] of Object.entries(m.bets)) this.ghost(p, amount);
       } else if (m.k === "deal") {
         this.holdDeal(m, at, RM);
+      } else if (m.k === "street") {
+        this.holdStreet(m, at, RM);
+      } else if (m.k === "lanes") {
+        this.holdLanes(m, at, RM);
+      } else if (m.k === "flip") {
+        // Each card turns over in its lane at its moment (the opening rolls round the table).
+        const lane = this.$(`.lane[data-p="${quote(m.player)}"]`);
+        const faces = lane ? [...lane.querySelectorAll<HTMLElement>(".cards .pc:not(.back)")] : [];
+        const first = faces.length - m.cards.length;
+        const li = m.opening ? this.$$(".lane").indexOf(lane as HTMLElement) : 0;
+        m.cards.forEach((_, i) => {
+          const el = faces[first + i];
+          if (el) this.flipAt(el, at + (m.opening ? li * 40 + i * TUNE.destino.openGap : 0), RM);
+        });
+      } else if (m.k === "draw" && m.received.length) {
+        // Your new cards arrive face down and turn over (4A).
+        for (const el of this.$$(".hole .pc")) {
+          const card = el.dataset.c ?? "";
+          if (!m.received.includes(card)) continue;
+          this.hold(
+            el,
+            at,
+            { opacity: 0 },
+            [{ opacity: 0 }, { opacity: 1 }],
+            RM ? 150 : 1,
+            "linear",
+          );
+          this.flipAt(el, at + TUNE.draw.out + TUNE.draw.in, RM);
+        }
       }
     }
+  }
+
+  /** Stud: the street's new backs and up cards wait for the cards that fly to them. */
+  private holdStreet(m: Extract<Moment, { k: "street" }>, at: number, RM: boolean) {
+    const land = at + (RM ? 0 : 3 * 70 + m.to.length * 8 + TUNE.ms.card + 60);
+    for (const p of m.to) {
+      const up = m.up[p]?.length ?? 0;
+      if (p === this.you) {
+        const downs = this.$$("#h-down .cards .pc").slice(-m.down);
+        const ups = up ? this.$$("#h-up .cards .pc").slice(-up) : [];
+        for (const el of [...downs, ...ups]) {
+          this.hold(
+            el,
+            land,
+            { opacity: 0 },
+            [{ opacity: 0 }, { opacity: 1 }],
+            RM ? 150 : 1,
+            "linear",
+          );
+        }
+        // Yours turn up for you (the up card for everyone, your downs for you only).
+        ups.forEach((el) => {
+          this.flipAt(el, land + 120, RM);
+        });
+        downs.forEach((el, i) => {
+          this.flipAt(el, land + 400 + i * 60, RM);
+        });
+        continue;
+      }
+      const seat = this.$(`.seat[data-p="${quote(p)}"]`);
+      if (!seat) continue;
+      // Who acts first is known once the cards are seen.
+      const why = seat.querySelector(".why");
+      if (why)
+        this.hold(why, land + 240, { opacity: 0 }, [{ opacity: 0 }, { opacity: 1 }], 150, "linear");
+      const backs = m.down
+        ? [...seat.querySelectorAll<HTMLElement>(".ups .dn i")].slice(-m.down)
+        : [];
+      const ups = up ? [...seat.querySelectorAll<HTMLElement>(".ups .uc .pc")].slice(-up) : [];
+      for (const el of [...backs, ...ups]) {
+        this.hold(
+          el,
+          land,
+          { opacity: 0 },
+          [{ opacity: 0 }, { opacity: 1 }],
+          RM ? 150 : 1,
+          "linear",
+        );
+      }
+      // Every up card turns over together, with one snap.
+      ups.forEach((el) => {
+        this.flipAt(el, land + 120, RM);
+      });
+    }
+  }
+
+  /** ¡Destino!'s deal: every lane's cards come in from the pot, a lane at a time. */
+  private holdLanes(_m: Extract<Moment, { k: "lanes" }>, at: number, RM: boolean) {
+    const from = this.$("#potv");
+    const lanes = this.$$(".lane");
+    lanes.forEach((lane, li) => {
+      [...lane.querySelectorAll<HTMLElement>(".cards .pc")].forEach((c, i) => {
+        if (RM || !from) {
+          this.hold(c, at, { opacity: 0 }, [{ opacity: 0 }, { opacity: 1 }], 150, "linear");
+          return;
+        }
+        const [fx, fy] = mid(from);
+        const [cx, cy] = mid(c);
+        this.hold(
+          c,
+          at + i * 28 + li * 9,
+          { opacity: 0, transform: `translate(${fx - cx}px,${fy - cy}px) scale(.5)` },
+          [
+            { opacity: 0, transform: `translate(${fx - cx}px,${fy - cy}px) scale(.5)` },
+            { opacity: 1, offset: 0.2 },
+            { opacity: 1, transform: "none" },
+          ],
+          TUNE.ms.card + 120,
+          TUNE.ease.snap,
+        );
+      });
+    });
   }
 
   /** A card turns over at `delay`: squeezes to its edge, swaps its back for its face, opens. */
@@ -550,6 +678,36 @@ export class Director {
         return this.nitButton(m.player);
       case "transfers":
         return this.transfers(m);
+      case "street":
+        return this.street(m);
+      case "draw":
+        return this.draw(m);
+      case "round":
+        play("drawRound");
+        this.bump(this.$(".steps .now"), 1.4, 260);
+        this.bump(this.$(".rl"), 1.06, 200);
+        return;
+      case "fiesta":
+        return this.fiesta(m);
+      case "opt":
+        play(m.inn ? "optIn" : "pass");
+        this.bump(this.$(`.dc:nth-child(${this.decider(m.player)})`), 1.15, 240);
+        return;
+      case "lanes":
+        play("dealTen");
+        return;
+      case "flip":
+        if (m.opening) {
+          // One rolling sound for the whole opening (played with the first lane's five).
+          if (this.running.find((x) => x.m.k === "flip")?.m === m) play("opening");
+        } else this.later(() => play("flip"), TUNE.ms.flip / 2);
+        return;
+      case "lead":
+        return this.lead(m);
+      case "out":
+        play("out");
+        this.sayLane(m.player, "out", "Out", 1200);
+        return;
       case "turn": {
         this.hooks.setTurn(m.player);
         this.bump(this.avEl(m.player), 1.1);
@@ -575,16 +733,25 @@ export class Director {
               ? ["Bet ", m.figure]
               : m.kind === "raise"
                 ? ["Raise to ", m.figure]
-                : ["All in ", m.figure];
+                : m.kind === "bring"
+                  ? ["Brings in ", m.figure]
+                  : m.kind === "complete"
+                    ? ["Completes to ", m.figure]
+                    : ["All in ", m.figure];
     this.say(m.player, m.kind, label[0] as string, label[1] as number | null);
-    this.bump(this.avEl(m.player), m.kind === "allin" ? 1.12 : 1.06);
+    this.bump(
+      this.avEl(m.player),
+      m.kind === "allin" ? 1.12 : m.kind === "raise" || m.kind === "complete" ? 1.1 : 1.06,
+    );
     if (m.kind === "fold") {
       if (m.player === this.you) return;
-      const aw = this.$(`.seat[data-p="${quote(m.player)}"] .aw`);
-      const board = this.$(".center .board");
+      // Stud: the row's cards go face down to the middle (3A); otherwise the backs.
+      const row = this.$(`.seat[data-p="${quote(m.player)}"] .ups`);
+      const aw = row ?? this.$(`.seat[data-p="${quote(m.player)}"] .aw`);
+      const board = this.middle();
       if (!aw || !board || reducedMotion()) return;
       const r = rect(aw);
-      const from: Pt = [r.right - 4, r.bottom - 8];
+      const from: Pt = row ? mid(row) : [r.right - 4, r.bottom - 8];
       const to = mid(board);
       for (let i = 0; i < 2; i++) {
         const c = document.createElement("div");
@@ -603,7 +770,11 @@ export class Director {
     if (m.kind === "check") return;
     this.chips(
       m.player,
-      m.kind === "allin" ? 4 : m.kind === "raise" || m.kind === "bet" ? 3 : 2,
+      m.kind === "allin"
+        ? 4
+        : m.kind === "raise" || m.kind === "bet" || m.kind === "complete"
+          ? 3
+          : 2,
       m.to,
     );
   }
@@ -696,7 +867,7 @@ export class Director {
   }
 
   private win(m: Extract<Moment, { k: "win" }>) {
-    const fig = this.$(".pot .fig");
+    const fig = this.$(".pot .fig") ?? this.$("#potv");
     const av = this.avEl(m.player);
     if (!fig || !av) return;
     const half = this.$(".center.twice") !== null;
@@ -859,7 +1030,7 @@ export class Director {
       return;
     }
     this.later(() => {
-      const board = this.$(".center .board");
+      const board = this.middle();
       if (!board) return;
       const c0 = mid(board);
       play("deal");
@@ -898,6 +1069,310 @@ export class Director {
         40 + 6 * order.length + TUNE.ms.card + 60,
       );
     }, 320);
+  }
+
+  // ---- stud, the draw, Destino ----
+
+  /** Stud: one riffle, the street's cards fly to every row (and yours); the up cards turn. */
+  private street(m: Extract<Moment, { k: "street" }>) {
+    play("deal");
+    const origin = this.middle();
+    if (!origin || reducedMotion()) {
+      this.later(() => play("flip"), 200);
+      return;
+    }
+    const c0 = mid(origin);
+    const rounds = m.down + (Object.values(m.up)[0]?.length ?? 0);
+    m.to.forEach((p, k) => {
+      for (let round = 0; round < rounds; round++) {
+        const up = round >= m.down;
+        const target =
+          p === this.you
+            ? this.$(up ? "#h-up .cards" : "#h-down .cards")
+            : (this.$(`.seat[data-p="${quote(p)}"] .ups ${up ? ".uc" : ".dn"}`) ??
+              this.$(`.seat[data-p="${quote(p)}"] .aw`));
+        if (!target) continue;
+        const r = rect(target);
+        const dest: Pt = [r.width ? r.right - 8 : r.left + 8, r.top + r.height / 2];
+        const card = document.createElement("div");
+        card.className = p === this.you ? "fly-card mine" : "fly-card";
+        this.later(
+          () => this.fly(card, c0, dest, TUNE.ms.card + 60, TUNE.ease.snap, { s0: 0.6 }),
+          rounds > 1 ? round * 70 + k * 8 : k * 45,
+        );
+      }
+    });
+    const land = (rounds > 1 ? 2 * 70 + m.to.length * 8 : m.to.length * 45) + TUNE.ms.card + 60;
+    if (Object.keys(m.up).length) this.later(() => play("flip"), land + 120);
+    if (m.to.includes(this.you ?? "") && m.down) this.later(() => play("flip"), land + 400);
+  }
+
+  /** A draw: the count at the seat, cards out to the middle and back (yours turn over). */
+  private draw(m: Extract<Moment, { k: "draw" }>) {
+    const mine = m.player === this.you;
+    play(mine ? "draw" : "drawOther");
+    this.say(
+      m.player,
+      "draw",
+      m.count ? "Draws " : "Stands pat",
+      null,
+      TUNE.ms.hold,
+      "",
+      m.count ? String(m.count) : undefined,
+    );
+    this.bump(this.avEl(m.player), 1.06);
+    if (!m.count || reducedMotion()) return;
+    const origin = this.middle();
+    if (!origin) return;
+    const c0 = mid(origin);
+    if (mine) {
+      // The thrown cards leave for the middle (the new ones are held back to arrive).
+      const hole = this.$(".hole");
+      if (!hole) return;
+      const [x, y] = mid(hole);
+      for (let k = 0; k < m.count; k++) {
+        const c = document.createElement("div");
+        c.className = "fly-card mine";
+        this.later(
+          () =>
+            this.fly(
+              c,
+              [x, y],
+              [x + (c0[0] - x) * 0.55, y + (c0[1] - y) * 0.55],
+              TUNE.draw.out,
+              TUNE.ease.in,
+              {
+                o1: 0,
+                s1: 0.5,
+              },
+            ),
+          k * TUNE.draw.gap,
+        );
+      }
+      return;
+    }
+    const backs = this.$(`.seat[data-p="${quote(m.player)}"] .backs`);
+    if (!backs) return;
+    const from = mid(backs);
+    for (let k = 0; k < m.count; k++) {
+      const out = document.createElement("div");
+      out.className = "fly-card";
+      this.later(
+        () =>
+          this.fly(
+            out,
+            from,
+            [from[0] + (c0[0] - from[0]) * 0.5, from[1] + (c0[1] - from[1]) * 0.5],
+            TUNE.ms.card,
+            TUNE.ease.in,
+            {
+              o1: 0,
+              s1: 0.8,
+            },
+          ),
+        k * TUNE.draw.gap,
+      );
+      const back = document.createElement("div");
+      back.className = "fly-card";
+      this.later(
+        () => this.fly(back, c0, from, TUNE.ms.card + 40, TUNE.ease.snap, { s0: 0.6 }),
+        TUNE.ms.card + m.count * TUNE.draw.gap + 40 + k * TUNE.draw.gap,
+      );
+    }
+  }
+
+  /** The place of a player among the offer's deciders (1-based, for :nth-child). */
+  private decider(player: string): number {
+    const cards = this.$$(".deciders .dc");
+    const i = cards.findIndex(
+      (el) =>
+        el.textContent === (player === this.you ? "You" : el.textContent) &&
+        el.dataset.p === player,
+    );
+    return i >= 0 ? i + 1 : 0;
+  }
+
+  /** ¡Destino!'s fiesta: bursting in with the offer, flaring again for the winner. */
+  private fiesta(m: Extract<Moment, { k: "fiesta" }>) {
+    const F = TUNE.destino.fiesta;
+    const RM = reducedMotion();
+    if (m.win) {
+      play("winFiesta");
+      if (m.player === this.you) buzz("destinoWin");
+    } else play("fiesta");
+    this.glow(F.burst, 160);
+    this.later(() => this.glow(F.settle, 900), F.hold);
+    const picado = this.$(".picado");
+    if (!picado || RM) return;
+    const flags = [...picado.querySelectorAll<HTMLElement>(".flag")];
+    flags.forEach((f, i) => {
+      f.animate(
+        m.win
+          ? [
+              { transform: "rotate(0)" },
+              { transform: `rotate(${i % 2 ? 10 : -10}deg) translateY(3px)`, offset: 0.3 },
+              { transform: `rotate(${i % 2 ? -6 : 6}deg)`, offset: 0.6 },
+              { transform: "rotate(0)" },
+            ]
+          : [
+              { transform: `translateY(-60px) rotate(${i % 2 ? 8 : -8}deg)`, opacity: 0 },
+              { transform: "translateY(4px) rotate(0)", opacity: 1, offset: 0.7 },
+              { transform: "translateY(0)", opacity: 1 },
+            ],
+        { duration: m.win ? 700 : 520, delay: i * (m.win ? 25 : 35), easing: "ease-out" },
+      );
+    });
+    const r = rect(picado);
+    const n = m.win ? F.winConfetti : F.confetti;
+    for (let k = 0; k < 5; k++) {
+      this.confetti(Math.round(n / 5), r.left + r.width * (0.1 + 0.2 * k), r.top + 20, {
+        spread: 1.6,
+        v: 70,
+        fall: 520 + (k % 2) * 120,
+      });
+    }
+  }
+
+  /** ¡Destino!: the lead changes (or the opening's leader is known). */
+  private lead(m: Extract<Moment, { k: "lead" }>) {
+    const you = m.player === this.you;
+    const short = m.hand.split(",")[0] ?? m.hand;
+    this.sayLane(m.player, "lead", `${you ? "You lead" : "Leads"} · ${short}`, 1800);
+    const lane = this.$(`.lane[data-p="${quote(m.player)}"]`);
+    this.bump(lane, 1.03, 260);
+    if (m.first) {
+      play("lead");
+      return;
+    }
+    play(you ? "youLead" : "lead");
+    if (you) buzz("lead");
+    if (lane) {
+      const r = rect(lane);
+      this.confetti(you ? 26 : 14, r.left + r.width - 40, r.top + 10, {
+        up: true,
+        v: 110,
+        fall: 240,
+        spread: 1.8,
+      });
+    }
+    this.glow(0.5, 160);
+    this.later(() => this.glow(TUNE.destino.fiesta.settle, 900), 700);
+  }
+
+  /** A label at a lane's top right (5A's say, placed at the lane). */
+  private sayLane(player: string, kind: string, text: string, hold: number) {
+    const lane = this.$(`.lane[data-p="${quote(player)}"]`);
+    if (!lane) return;
+    this.fx.querySelector(`.say[data-who="${quote(player)}"]`)?.remove();
+    const el = document.createElement("div");
+    el.className = "say";
+    el.dataset.k = kind;
+    el.dataset.who = player;
+    el.textContent = text;
+    this.fx.appendChild(el);
+    const L = rect(lane);
+    const w = el.offsetWidth;
+    const h = el.offsetHeight;
+    const x = Math.max(6, L.right - w - 8);
+    const y = L.top - h / 2 + 2;
+    const at = (s: number) => `translate(${x}px,${y}px) scale(${s})`;
+    el.style.transform = at(1);
+    if (!has(el)) return;
+    el.animate(
+      reducedMotion()
+        ? [{ opacity: 0 }, { opacity: 1 }]
+        : [
+            { opacity: 0, transform: at(0.5) },
+            { opacity: 1, transform: at(1.1), offset: 0.6 },
+            { opacity: 1, transform: at(1) },
+          ],
+      { duration: TUNE.ms.pop, easing: "ease-out", fill: "forwards" },
+    );
+    setTimeout(() => {
+      if (!el.isConnected) return;
+      el.animate(
+        [
+          { opacity: 1, transform: at(1) },
+          { opacity: 0, transform: `translate(${x}px,${y - 8}px)` },
+        ],
+        { duration: 180, easing: TUNE.ease.in, fill: "forwards" },
+      ).finished.then(
+        () => el.remove(),
+        () => el.remove(),
+      );
+    }, hold);
+  }
+
+  /** The room's fiesta glow (5A's --fiesta, 0 to 1), eased to `to` over `ms`. */
+  private glow(to: number, ms: number) {
+    const root = this.root;
+    const from = Number.parseFloat(getComputedStyle(root).getPropertyValue("--fiesta")) || 0;
+    if (reducedMotion() || typeof requestAnimationFrame !== "function") {
+      root.style.setProperty("--fiesta", String(to));
+      return;
+    }
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / ms);
+      const e = 1 - (1 - k) ** 3;
+      root.style.setProperty("--fiesta", String(from + (to - from) * e));
+      if (k < 1 && root.isConnected) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  /** Marigold petals and paper (5A): a burst from (x, y). */
+  private confetti(
+    n: number,
+    x: number,
+    y: number,
+    o: { up?: boolean; spread?: number; v?: number; fall?: number } = {},
+  ) {
+    if (reducedMotion()) return;
+    const colours = ["#f7a81b", "#f26a2e", "#e8357f", "#1eb7b0", "#a2d23c", "#f7a81b", "#8c5ad8"];
+    const H = innerHeight;
+    for (let i = 0; i < n; i++) {
+      const b = document.createElement("div");
+      const petal = Math.random() < 0.45;
+      b.className = petal ? "bit petal" : "bit";
+      b.style.background = petal
+        ? Math.random() < 0.7
+          ? "#f7a81b"
+          : "#f26a2e"
+        : (colours[i % colours.length] as string);
+      this.fx.appendChild(b);
+      const a = (o.up ? -Math.PI / 2 : Math.PI / 2) + (Math.random() - 0.5) * (o.spread ?? 2.4);
+      const v = (o.v ?? 150) * (0.5 + Math.random() * 0.8);
+      const x1 = x + Math.cos(a) * v;
+      const y1 = y + Math.sin(a) * v;
+      const x2 = x1 + (Math.random() - 0.5) * 120;
+      const y2 = Math.min(H + 20, y1 + (o.fall ?? 380) * (0.6 + Math.random() * 0.6));
+      const r = (Math.random() - 0.5) * 900;
+      if (typeof b.animate !== "function") {
+        b.remove();
+        continue;
+      }
+      b.animate(
+        [
+          { transform: `translate(${x}px,${y}px) rotate(0) scale(.4)`, opacity: 1 },
+          {
+            transform: `translate(${x1}px,${y1}px) rotate(${r * 0.3}deg) scale(1)`,
+            opacity: 1,
+            offset: 0.28,
+          },
+          { transform: `translate(${x2}px,${y2}px) rotate(${r}deg) scale(.9)`, opacity: 0 },
+        ],
+        {
+          duration: 1500 + Math.random() * 1300,
+          delay: Math.random() * 160,
+          easing: "cubic-bezier(.15,.6,.35,1)",
+          fill: "both",
+        },
+      ).finished.then(
+        () => b.remove(),
+        () => b.remove(),
+      );
+    }
   }
 
   // ---- the pieces: a label, a chip, a flight, a bump ----

@@ -253,3 +253,272 @@ describe("a Celestial hand's replay", () => {
     expect(handLine(bomb, name, "plo").label).toBe("Bomb pot");
   });
 });
+
+const words = () =>
+  [...document.querySelectorAll(".acts-line .a")].map((el) => {
+    const w = el.cloneNode(true) as HTMLElement;
+    for (const card of w.querySelectorAll(".pc")) card.remove();
+    const cards = [...el.querySelectorAll("[data-card]")].map((c) => c.getAttribute("data-card"));
+    return `${w.textContent?.replace(/\s+/g, " ").trim()}${cards.length ? ` [${cards.join(" ")}]` : ""}`;
+  });
+
+// Seven-card stud: antes, 3rd street's two down and one up, the bring-in and its completion, up
+// cards street by street, 7th down, a showdown with a muck.
+const studLog: LogEvent[] = [
+  {
+    type: "hand-start",
+    hand: 2,
+    game: "stud",
+    button: "hunter",
+    players: [
+      { player: "hunter", stack: 20000 },
+      { player: "marcus", stack: 20000 },
+      { player: "dev", stack: 20000 },
+    ],
+    boards: 1,
+    modifiers: [],
+  },
+  { type: "post", player: "hunter", blind: "ante", amount: 50, allIn: false },
+  { type: "post", player: "marcus", blind: "ante", amount: 50, allIn: false },
+  { type: "post", player: "dev", blind: "ante", amount: 50, allIn: false },
+  { type: "deal", player: "marcus", count: 2 },
+  { type: "deal", player: "dev", count: 2 },
+  { type: "deal", player: "hunter", count: 2 },
+  { type: "up", player: "marcus", cards: ["Qs"] },
+  { type: "up", player: "dev", cards: ["2c"] },
+  { type: "up", player: "hunter", cards: ["Kc"] },
+  { type: "street", street: "3rd street" },
+  { type: "post", player: "dev", blind: "bring-in", amount: 100, allIn: false },
+  { type: "bet", player: "marcus", to: 200, allIn: false },
+  { type: "call", player: "hunter", amount: 200, allIn: false },
+  { type: "call", player: "dev", amount: 100, allIn: false },
+  { type: "up", player: "marcus", cards: ["Qc"] },
+  { type: "up", player: "dev", cards: ["5h"] },
+  { type: "up", player: "hunter", cards: ["7d"] },
+  { type: "street", street: "4th street" },
+  { type: "bet", player: "marcus", to: 200, allIn: false },
+  { type: "call", player: "dev", amount: 200, allIn: false },
+  { type: "call", player: "hunter", amount: 200, allIn: false },
+  { type: "deal", player: "marcus", count: 1 },
+  { type: "deal", player: "dev", count: 1 },
+  { type: "deal", player: "hunter", count: 1 },
+  { type: "street", street: "7th street" },
+  { type: "check", player: "marcus" },
+  { type: "check", player: "dev" },
+  { type: "check", player: "hunter" },
+  {
+    type: "show",
+    player: "marcus",
+    cards: ["8c", "4h", "Qs", "Qc", "6s"],
+    hands: [{ board: 0, way: "hi", name: "Pair of queens" }],
+  },
+  { type: "muck", player: "dev" },
+  {
+    type: "show",
+    player: "hunter",
+    cards: ["Ah", "Kh", "Kc", "7d", "Ks"],
+    hands: [{ board: 0, way: "hi", name: "Three of a kind, kings" }],
+  },
+  { type: "award", player: "hunter", amount: 1350, pot: 0, board: 0, way: "hi", hand: null },
+  { type: "hand-end", hand: 2, stacks: { hunter: 20900, marcus: 19550, dev: 19550 } },
+];
+const stud = handsOf(studLog)[0];
+if (!stud) throw new Error("no hand");
+const myStud = [
+  { type: "hole" as const, hand: 2, cards: ["Ah", "Kh", "Kc"] },
+  { type: "hole" as const, hand: 2, cards: ["Ah", "Kh", "Kc", "7d", "Ks"] },
+];
+// Dev's down cards: never logged (he mucked), never drawn.
+const DEVS_STUD = ["3s", "9d", "Jc"];
+
+describe("a stud hand's replay", () => {
+  it("names each street, with the up cards dealt on it, the bring-in and the completion", () => {
+    const replay = buildReplay(stud, "hunter", name, myStud);
+    expect(replay.rows.map((r) => r.name)).toEqual([
+      "3rd street",
+      "4th street",
+      "7th street",
+      "Showdown",
+    ]);
+    expect(replay.hasBoard).toBe(false);
+    expect(replay.board).toEqual([]);
+    // My hand is my last whisper: all my cards in deal order.
+    expect(replay.mine).toEqual(["Ah", "Kh", "Kc", "7d", "Ks"]);
+    render(<HandReplay replay={replay} shareUrl="x" />);
+    const acts = words();
+    for (const a of [
+      "You get down [Ah Kh]",
+      "Marcus up [Qs]",
+      "Dev up [2c]",
+      "You up [Kc]",
+      "Dev brings in $1",
+      "Marcus completes to $2",
+      "Marcus bets $2",
+      "You get down [Ks]",
+    ])
+      expect(acts).toContain(a);
+    for (const secret of DEVS_STUD) expect(shown()).not.toContain(secret);
+    const muck = screen.getByText("mucks").closest(".show") as HTMLElement;
+    expect(within(muck).getAllByRole("img", { name: "Face down" })).toHaveLength(3);
+  });
+
+  it("grows each seat's up cards street by street when stepping", () => {
+    render(<HandReplay replay={buildReplay(stud, "hunter", name, myStud)} shareUrl="x" />);
+    const seat = () => screen.getByText("Marcus · up cards").closest(".up-seat") as HTMLElement;
+    expect(within(seat()).getAllByRole("img", { name: /of/ })).toHaveLength(2);
+    const back = screen.getByRole("button", { name: "Step back" });
+    for (let i = 0; i < 3; i++) fireEvent.click(back);
+    expect(screen.getByText("3rd street · 1 of 4")).toBeInTheDocument();
+    expect(within(seat()).getAllByRole("img", { name: /of/ })).toHaveLength(1);
+    expect(within(seat()).getAllByRole("img", { name: "Face down" })).toHaveLength(1);
+  });
+
+  it("someone else sees my up cards, never my down ones", () => {
+    const replay = buildReplay(stud, "dev", name, undefined);
+    expect(replay.mine).toBeNull();
+    render(<HandReplay replay={replay} shareUrl="x" />);
+    expect(words()).not.toContain("You get down [Ah Kh]");
+    expect(words()).not.toContain("Hunter get down [Ah Kh]");
+  });
+});
+
+describe("a triple draw hand's replay", () => {
+  const drawLog: LogEvent[] = [
+    {
+      type: "hand-start",
+      hand: 3,
+      game: "27td",
+      button: "marcus",
+      players: [
+        { player: "hunter", stack: 20000 },
+        { player: "marcus", stack: 20000 },
+      ],
+      boards: 1,
+      modifiers: [],
+    },
+    { type: "post", player: "hunter", blind: "small", amount: 100, allIn: false },
+    { type: "post", player: "marcus", blind: "big", amount: 200, allIn: false },
+    { type: "deal", player: "hunter", count: 5 },
+    { type: "deal", player: "marcus", count: 5 },
+    { type: "street", street: "Before the first draw" },
+    { type: "call", player: "hunter", amount: 100, allIn: false },
+    { type: "check", player: "marcus" },
+    { type: "street", street: "Draw 1" },
+    { type: "draw", player: "hunter", count: 2 },
+    { type: "draw", player: "marcus", count: 3 },
+    { type: "street", street: "After draw 1" },
+    { type: "check", player: "hunter" },
+    { type: "check", player: "marcus" },
+    { type: "street", street: "Draw 2" },
+    { type: "draw", player: "hunter", count: 1 },
+    { type: "draw", player: "marcus", count: 0 },
+    { type: "street", street: "After draw 2" },
+    { type: "bet", player: "hunter", to: 400, allIn: false },
+    { type: "fold", player: "marcus" },
+    { type: "return", player: "hunter", amount: 400 },
+    { type: "award", player: "hunter", amount: 400, pot: 0, board: 0, way: "lo27", hand: null },
+    { type: "hand-end", hand: 3, stacks: { hunter: 20200, marcus: 19800 } },
+  ];
+  const draw = handsOf(drawLog)[0];
+  if (!draw) throw new Error("no hand");
+  const myDraw = [
+    { type: "hole" as const, hand: 3, cards: ["2s", "4d", "7c", "9h", "Ks"] },
+    { type: "drew" as const, hand: 3, discarded: ["9h", "Ks"], received: ["5c", "3h"] },
+    { type: "drew" as const, hand: 3, discarded: ["7c"], received: ["6d"] },
+  ];
+
+  it("shows each draw's counts, my swaps and my hand after the draws, and no board", () => {
+    const replay = buildReplay(draw, "hunter", name, myDraw);
+    expect(replay.board).toEqual([]);
+    expect(replay.after).toEqual(["2s", "4d", "5c", "3h", "6d"]);
+    render(<HandReplay replay={replay} shareUrl="x" />);
+    const acts = words();
+    for (const a of [
+      "You drew for [5c 3h 9h Ks]",
+      "Marcus draws 3",
+      "You drew for [6d 7c]",
+      "Marcus stands pat",
+    ])
+      expect(acts).toContain(a);
+    expect(screen.getByText("After the draws")).toBeInTheDocument();
+    expect(screen.queryByText(/No board/)).toBeNull();
+  });
+
+  it("labels it in the list", () => {
+    expect(handLine(draw, name, "nlhe").label).toBe("2-7");
+  });
+});
+
+describe("a ¡Destino! hand's replay", () => {
+  const destinoLog: LogEvent[] = [
+    {
+      type: "hand-start",
+      hand: 91,
+      game: "destino",
+      button: "hunter",
+      players: [
+        { player: "hunter", stack: 20000 },
+        { player: "marcus", stack: 20000 },
+        { player: "dev", stack: 20000 },
+      ],
+      boards: 1,
+      modifiers: [],
+    },
+    { type: "post", player: "hunter", blind: "ante", amount: 2000, allIn: false },
+    { type: "post", player: "marcus", blind: "ante", amount: 2000, allIn: false },
+    { type: "post", player: "dev", blind: "ante", amount: 2000, allIn: false },
+    { type: "deal", player: "marcus", count: 10 },
+    { type: "deal", player: "dev", count: 10 },
+    { type: "deal", player: "hunter", count: 10 },
+    { type: "street", street: "¡Destino!" },
+    { type: "up", player: "marcus", cards: ["Qs", "Qh", "7c", "5d", "3c"] },
+    { type: "up", player: "dev", cards: ["Ac", "Jd", "8h", "6s", "2d"] },
+    { type: "up", player: "hunter", cards: ["9s", "9d", "Kc", "4h", "2s"] },
+    { type: "lead", player: "marcus", hand: "Pair of queens" },
+    { type: "up", player: "dev", cards: ["Jc"] },
+    { type: "lead", player: "dev", hand: "Pair of jacks, ace kicker" },
+    { type: "up", player: "hunter", cards: ["9h"] },
+    { type: "lead", player: "hunter", hand: "Three of a kind, nines" },
+    { type: "up", player: "dev", cards: ["Td"] },
+    { type: "out", player: "dev" },
+    { type: "up", player: "marcus", cards: ["8c"] },
+    { type: "out", player: "marcus" },
+    { type: "award", player: "hunter", amount: 6000, pot: 0, board: 0, way: "destino", hand: null },
+    { type: "hand-end", hand: 91, stacks: { hunter: 24000, marcus: 18000, dev: 18000 } },
+  ];
+  const destino = handsOf(destinoLog)[0];
+  if (!destino) throw new Error("no hand");
+  // My ten, most never turned over: they stay off the page.
+  const myDestino = [
+    {
+      type: "hole" as const,
+      hand: 91,
+      cards: ["9s", "9d", "Kc", "4h", "2s", "9h", "Kh", "9c", "7s", "5h"],
+    },
+  ];
+
+  it("shows each player's turned cards, the lead changing and the winner", () => {
+    const replay = buildReplay(destino, "hunter", name, myDestino);
+    expect(replay.mine).toBeNull();
+    expect(replay.up.map((u) => [u.player, u.cards.length, u.note])).toEqual([
+      ["Marcus", 6, "out"],
+      ["Dev", 7, "out"],
+      ["You", 6, "Three of a kind, nines"],
+    ]);
+    render(<HandReplay replay={replay} shareUrl="x" />);
+    const acts = words();
+    for (const a of [
+      "You put in $20",
+      "Marcus turns over [Qs Qh 7c 5d 3c]",
+      "Marcus leads: Pair of queens",
+      "Dev flips [Jc]",
+      "You lead: Three of a kind, nines",
+      "Dev is out",
+    ])
+      expect(acts).toContain(a);
+    for (const secret of ["Kh", "9c", "7s", "5h"]) expect(shown()).not.toContain(secret);
+    expect(screen.queryByText("Your cards")).toBeNull();
+    expect(document.querySelector(".win")?.textContent).toBe("You win $60 +$40 on the hand");
+    expect(handLine(destino, name, "nlhe").label).toBe("¡Destino!");
+  });
+});

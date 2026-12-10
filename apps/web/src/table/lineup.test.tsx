@@ -1,4 +1,4 @@
-import { defaultSettings, GAME_TYPES, type TableView } from "@home-game/dealer";
+import { defaultSettings, GAME_TYPES, playableGameTypes, type TableView } from "@home-game/dealer";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { vi } from "vitest";
 import { LineupSheet, NextStrip } from "./lineup";
@@ -10,7 +10,9 @@ import {
   type LineupShow,
   moved,
   nextLine,
+  nextText,
   showOf,
+  stakesLine,
 } from "./lineup-model";
 
 const show = (o: Partial<LineupShow> = {}): LineupShow => ({
@@ -300,8 +302,145 @@ describe("the lineup sheet", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(p.onMain).toHaveBeenCalledWith({
       mode: "dealers-choice",
-      gameTypes: Object.keys(GAME_TYPES),
+      gameTypes: playableGameTypes(GAME_TYPES).map((g) => g.id),
     });
+  });
+
+  it("offers stud and triple draw to line up and as the main game, never ¡Destino!", () => {
+    sheet();
+    fireEvent.click(screen.getByRole("button", { name: "+ Add to the lineup" }));
+    expect(screen.getByRole("button", { name: "Seven-card stud" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "2-7 triple draw" })).toBeInTheDocument();
+    // ¡Destino! is its own entry, with a stake: never a game to play for a few hands.
+    expect(screen.queryByRole("button", { name: "¡Destino!" })).toBeNull();
+    expect(screen.getByRole("button", { name: /^¡Destino!…/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Back to the lineup" }));
+    fireEvent.click(screen.getByRole("button", { name: /No-limit Hold'em/ }));
+    expect(screen.getByRole("button", { name: "Seven-card stud" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "¡Destino!" })).toBeNull();
+  });
+
+  it("adds a hand of ¡Destino! for a stake: ten big blinds to start, quick stakes, when", () => {
+    const p = sheet();
+    fireEvent.click(screen.getByRole("button", { name: "+ Add to the lineup" }));
+    fireEvent.click(screen.getByRole("button", { name: /^¡Destino!…/ }));
+    expect(screen.getByRole("heading", { name: "¡Destino!" })).toBeInTheDocument();
+    // $2 big blind: $20.
+    expect(
+      screen.getByRole("button", { name: "Set ¡Destino! $20 for next hand" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/^¡Destino! for \$20 each, hand 85\./)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "$50" }));
+    fireEvent.click(screen.getByRole("button", { name: "Bigger stake" }));
+    fireEvent.click(screen.getByRole("button", { name: /^After the lineup/ }));
+    expect(screen.getByText(/^¡Destino! for \$52 each, hand 97\./)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Set ¡Destino! $52 for after the lineup" }));
+    expect(p.onAdd).toHaveBeenCalledWith({
+      kind: "destino",
+      stake: 5_200,
+      start: { kind: "after" },
+    });
+    expect(screen.getByRole("heading", { name: "Lineup" })).toBeInTheDocument();
+  });
+
+  it("lists a ¡Destino! entry with its stake", () => {
+    sheet({
+      show: show({
+        rows: [
+          {
+            id: "e9",
+            from: 85,
+            to: 85,
+            title: "¡Destino! $20",
+            detail: "One hand · everyone opts in · winner takes all",
+            bomb: false,
+            destino: true,
+          },
+        ],
+      }),
+    });
+    const item = within(screen.getByRole("list")).getByRole("listitem");
+    expect(item).toHaveTextContent("Next hand85¡Destino! $20One hand · everyone opts in");
+  });
+});
+
+describe("¡Destino! in the lineup, from the table's view", () => {
+  const view = {
+    handNumber: 90,
+    seats: ["marcus", "dev", "hunter"].map((p, seat) => ({
+      seat,
+      player: p,
+      stack: 20_000,
+      sittingOut: false,
+      away: false,
+      leaving: false,
+    })),
+    settings: defaultSettings(),
+    stakesByGame: {},
+    lineup: {
+      main: { mode: "fixed", gameType: "nlhe" },
+      entries: [
+        {
+          id: "e4",
+          play: { kind: "destino", stake: 2_000 },
+          wait: 0,
+          source: { kind: "host" },
+          handsLeft: null,
+          fromHand: 91,
+          toHand: 91,
+          hands: 1,
+          started: false,
+        },
+      ],
+      repeating: [],
+      next: { gameType: "destino", bomb: null, main: false, entryId: "e4", stake: 2_000 },
+    },
+  } as unknown as TableView;
+
+  it("words the entry, the Next strip and the offer", () => {
+    const s = showOf(view, (p) => p);
+    expect(s.rows.map((r) => [r.title, r.detail, r.destino])).toEqual([
+      ["¡Destino! $20", "One hand · everyone opts in · winner takes all", true],
+    ]);
+    expect(nextLine(s)).toEqual({ label: "Next hand", what: "¡Destino! $20", more: null });
+    expect(nextText(view, view.lineup.next as NonNullable<TableView["lineup"]["next"]>)).toBe(
+      "¡Destino! $20 · winner takes all",
+    );
+  });
+
+  it("sends the host's ¡Destino! as a lineup entry with its stake", () => {
+    expect(
+      commandFor({ kind: "destino", stake: 5_000, start: { kind: "in", n: 3 } }, view),
+    ).toEqual({
+      type: "lineup-add",
+      play: { kind: "destino", stake: 5_000 },
+      start: { kind: "in", hands: 3 },
+    });
+  });
+
+  it("says a limit main game's stakes", () => {
+    const stud = {
+      ...view,
+      lineup: { ...view.lineup, main: { mode: "fixed", gameType: "stud" } },
+      stakesByGame: {
+        stud: { blinds: null, ante: 50, bringIn: 100, smallBet: 200, bigBet: 400 },
+      },
+    } as unknown as TableView;
+    expect(stakesLine(stud)).toBe("$0.50 ante · $1 bring-in · $2/$4 limit");
+    const draw = {
+      ...stud,
+      lineup: { ...view.lineup, main: { mode: "fixed", gameType: "27td" } },
+      stakesByGame: {
+        "27td": {
+          blinds: { small: 100, big: 200 },
+          ante: 0,
+          bringIn: 0,
+          smallBet: 200,
+          bigBet: 400,
+        },
+      },
+    } as unknown as TableView;
+    expect(stakesLine(draw)).toBe("$1/$2 blinds · $2/$4 limit");
   });
 });
 

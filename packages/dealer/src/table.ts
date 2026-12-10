@@ -15,6 +15,8 @@ import type { Card } from "./cards";
 import {
   BETWEEN_HANDS_MS,
   DEFAULT_SETTINGS,
+  DESTINO_OFFER_SECONDS,
+  FLIP_SECONDS,
   LINEUP_MAX,
   PICK_SECONDS,
   REACTIONS,
@@ -42,6 +44,7 @@ import {
 import {
   type BombPot,
   describePlay,
+  dollarsText,
   type GameChoice,
   insertEntry,
   type LineupEntry,
@@ -56,6 +59,7 @@ import {
   type NextHand,
   type RepeatingBombPot,
 } from "./lineup";
+import { DESTINO } from "./rules/destino";
 import { BOMB_POT } from "./rules/modifiers";
 import { GAME_TYPES } from "./rules/registry";
 import { type GameType, planFor, type Stakes } from "./rules/types";
@@ -220,6 +224,9 @@ export interface TableState {
 /**
  * "Sit this one out?": before a hand that isn't the main game, everyone who'd be dealt in is
  * asked. Unanswered is in. It deals at `deadline`, or as soon as everyone has answered.
+ *
+ * Before ¡Destino! it's the offer (`optIn`): everyone who can cover the stake is asked, and
+ * unanswered is a pass: only those who answer in (false) play.
  */
 export interface SitOutAsk {
   /** The hand it's for. */
@@ -230,6 +237,8 @@ export interface SitOutAsk {
   /** true: sitting this one out; false: in. */
   answers: Record<string, boolean>;
   deadline: number;
+  /** ¡Destino!'s offer: unanswered is out; only those who opt in (answer false) play. */
+  optIn?: boolean;
 }
 
 export type TableEvent =
@@ -275,10 +284,15 @@ export type TableEvent =
   | { type: "sit-out-ask"; hand: number; players: string[]; next: NextHand; text: string }
   /** A player's answer: sitting the coming hand out (`out`), or in after all. */
   | { type: "sit-this-out"; player: string; hand: number; out: boolean }
+  /**
+   * More players in than the game deals (seven in stud): `players` sit this hand out, the player
+   * on the button first, then the next on their right. The button moves on, so it goes round.
+   */
+  | { type: "deal-limit"; hand: number; game: string; most: number; players: string[] }
   | {
       type: "timeout";
       player: string;
-      action: "check" | "fold" | "stand pat" | "no straddle";
+      action: "check" | "fold" | "stand pat" | "no straddle" | "bring in" | "flip";
     }
   | { type: "ending"; by: string }
   | { type: "game-end"; stacks: Record<string, number>; ledger: Record<string, Ledger> };
@@ -613,7 +627,15 @@ export function wake(previous: TableState, ctx: TableContext): TableResult {
       const opts = options(state.hand, gameType);
       const want = opts?.kind === "bet" && opts.canCheck ? "check" : "fold";
       const action =
-        opts?.kind === "draw" ? "stand pat" : opts?.kind === "straddle" ? "no straddle" : want;
+        opts?.kind === "draw"
+          ? "stand pat"
+          : opts?.kind === "straddle"
+            ? "no straddle"
+            : opts?.kind === "bring-in"
+              ? "bring in"
+              : opts?.kind === "flip"
+                ? "flip"
+                : want;
       r.events.push({ type: "timeout", player: state.hand.toAct, action });
       autoAct(state, r, ctx, want);
     } else if (state.sitOut) {
@@ -699,14 +721,21 @@ function deal(state: TableState, r: TableResult, ctx: TableContext) {
   let sittingOut: string[] = [];
   if (!next.main) {
     const ask = state.sitOut;
+    // ¡Destino!: everyone who can cover the stake is offered it, and plays only if they opt in.
+    const optIn = next.stake !== undefined;
     if (!ask || ask.hand !== hand || ask.next.entryId !== next.entryId) {
-      const players = ready.map((i) => (state.seats[i] as SeatState).player);
+      const players = ready
+        .map((i) => state.seats[i] as SeatState)
+        .filter((seat) => !optIn || seat.stack >= (next.stake ?? 0))
+        .map((seat) => seat.player);
+      const seconds = optIn ? DESTINO_OFFER_SECONDS : SIT_OUT_SECONDS;
       state.sitOut = {
         hand,
         next,
         asked: players,
         answers: {},
-        deadline: ctx.now + SIT_OUT_SECONDS * 1000,
+        deadline: ctx.now + seconds * 1000,
+        ...(optIn ? { optIn: true } : {}),
       };
       state.deadline = state.sitOut.deadline;
       r.events.push({
@@ -719,7 +748,11 @@ function deal(state: TableState, r: TableResult, ctx: TableContext) {
       return;
     }
     if (ctx.now < ask.deadline && !ask.asked.every((p) => p in ask.answers)) return;
-    sittingOut = ask.asked.filter((p) => ask.answers[p] === true);
+    sittingOut = ask.optIn
+      ? ready
+          .map((i) => (state.seats[i] as SeatState).player)
+          .filter((p) => ask.answers[p] !== false)
+      : ask.asked.filter((p) => ask.answers[p] === true);
   }
   closeAsk(state);
 
@@ -782,9 +815,26 @@ function deal(state: TableState, r: TableResult, ctx: TableContext) {
   if (bomb && next.bomb) {
     plan = BOMB_POT.apply(plan, { ante: next.bomb.ante, doubleBoard: next.bomb.boards === 2 });
   }
+  // ¡Destino!: everyone in puts in the entry's stake.
+  if (next.stake !== undefined) plan = { ...plan, ante: next.stake };
 
-  const inHand = players.filter((p) => p.stack > 0);
+  let inHand = players.filter((p) => p.stack > 0);
   if (inHand.length < 2) return;
+  // More in than the game deals (stud's seven): the player on the button sits this hand out,
+  // then the next on their right, as many as it takes. The button moves every hand, so it goes
+  // round the table.
+  const extra = inHand.length - gameType.maxPlayers;
+  if (extra > 0) {
+    const sitting = rightFromButton(state, buttonSeat, inHand).slice(0, extra);
+    inHand = inHand.filter((p) => !sitting.includes(p.player));
+    r.events.push({
+      type: "deal-limit",
+      hand: state.handNumber + 1,
+      game: gameType.id,
+      most: gameType.maxPlayers,
+      players: sitting,
+    });
+  }
   // A side game can't knock the button out of the hand, but if chips ran out, move it on.
   const dealtButton = buttonAt(inHand);
   state.handNumber += 1;
@@ -805,6 +855,20 @@ function deal(state: TableState, r: TableResult, ctx: TableContext) {
   r.events.push(...out.events);
   r.whispers.push(...out.whispers);
   afterHandStep(state, r, ctx);
+}
+
+/**
+ * Players in a hand, from the one on the button (or nearest it on its right) going right: who
+ * sits out first when more are in than the game deals.
+ */
+function rightFromButton(state: TableState, buttonSeat: number, players: SeatState[]): string[] {
+  const n = state.seats.length;
+  const out: string[] = [];
+  for (let i = 0; i < n; i++) {
+    const seat = state.seats[(buttonSeat - i + n) % n];
+    if (seat && players.includes(seat)) out.push(seat.player);
+  }
+  return out;
 }
 
 /** Closes the "sit this one out?" window. */
@@ -864,6 +928,9 @@ function prepareNext(
   const head = state.lineup[0];
   if (head && head.wait === 0) {
     const play = head.play;
+    if (play.kind === "destino") {
+      return { gameType: DESTINO.id, bomb: null, main: false, entryId: head.id, stake: play.stake };
+    }
     if (play.kind === "bomb-pot") {
       return {
         gameType: play.bomb.gameType ?? mainGameNow(state),
@@ -952,6 +1019,7 @@ function addToLineup(
 
 /** A checked play, rebuilt with only its own fields (it came from a browser). */
 function cleanPlay(play: LineupPlay): LineupPlay {
+  if (play.kind === "destino") return { kind: "destino", stake: play.stake };
   if (play.kind === "bomb-pot") {
     const { gameType, boards, ante } = play.bomb;
     return { kind: "bomb-pot", bomb: { gameType, boards, ante } };
@@ -977,11 +1045,20 @@ function checkPlay(state: TableState, play: LineupPlay, ctx: Pick<TableContext, 
     checkBomb(play.bomb, state.settings.seats, gameTypes);
     return;
   }
+  if (play?.kind === "destino") {
+    if (!(Number.isInteger(play.stake) && play.stake > 0)) {
+      throw new TableError("¡Destino! needs a stake.");
+    }
+    if (play.stake > state.settings.buyIn.max) {
+      throw new TableError(`A stake of at most ${dollarsText(state.settings.buyIn.max)}.`);
+    }
+    return;
+  }
   if (play?.kind !== "game") throw new TableError("Line up a game or a bomb pot.");
   const gameType = gameTypes[play.gameType];
   if (!gameType) throw new TableError(`No game type ${play.gameType}.`);
-  if (state.settings.seats > gameType.maxPlayers) {
-    throw new TableError(`${gameType.name} seats at most ${gameType.maxPlayers}.`);
+  if (gameType.special) {
+    throw new TableError(`${gameType.name} is a hand of its own: line it up on its own.`);
   }
   const problem = stakesProblem(gameType, stakesOf(state.settings, gameType));
   if (problem) throw new TableError(problem);
@@ -1111,12 +1188,17 @@ function afterHandStep(state: TableState, r: TableResult, ctx: TableContext) {
   const toAct = hand.toAct;
   if (hand.phase !== "done" && toAct) {
     const seat = state.seats[seatOf(state, toAct) ?? -1];
-    // Someone leaving folds; someone away doesn't straddle.
-    if (seat?.leaving || (hand.phase === "straddle" && seat?.away)) {
+    // Someone leaving folds; someone away doesn't straddle, and their Destino cards turn over.
+    if (seat?.leaving || ((hand.phase === "straddle" || hand.phase === "flip") && seat?.away)) {
       autoAct(state, r, ctx, "fold");
       return;
     }
-    const seconds = hand.phase === "straddle" ? STRADDLE_SECONDS : state.settings.turnSeconds;
+    const seconds =
+      hand.phase === "straddle"
+        ? STRADDLE_SECONDS
+        : hand.phase === "flip"
+          ? FLIP_SECONDS
+          : state.settings.turnSeconds;
     state.deadline = ctx.now + seconds * 1000;
     return;
   }
@@ -1140,6 +1222,8 @@ function autoAct(state: TableState, r: TableResult, ctx: TableContext, want: "ch
   if (opts?.kind === "draw")
     action = opts.pendingFaceUp ? { type: "keep" } : { type: "draw", discard: [] };
   else if (opts?.kind === "straddle") action = { type: "no-straddle" };
+  else if (opts?.kind === "bring-in") action = { type: "bring-in" };
+  else if (opts?.kind === "flip") action = { type: "flip" };
   else action = want === "check" && opts?.canCheck ? { type: "check" } : { type: "fold" };
   handAct(state, r, ctx, hand.toAct, action);
 }
@@ -1429,6 +1513,8 @@ export interface TableView {
     asked: string[];
     answers: Record<string, boolean>;
     deadline: number;
+    /** ¡Destino!'s offer: unanswered is a pass; answer false to opt in. */
+    optIn?: boolean;
   } | null;
   /**
    * Every playable game type's stakes at this table, by id: worked out from the blinds, with
@@ -1639,7 +1725,11 @@ function checkSettings(
         ? game.gameTypes
         : [];
   if (types.length === 0) throw new TableError("Pick at least one game.");
-  for (const t of types) if (!gameTypes[t]) throw new TableError(`No game type ${t}.`);
+  for (const t of types) {
+    const g = gameTypes[t];
+    if (!g) throw new TableError(`No game type ${t}.`);
+    if (g.special) throw new TableError(`${g.name} is a hand of its own: line it up.`);
+  }
   checkBomb(settings.bombPot, settings.seats, gameTypes);
   if (!Array.isArray(settings.repeatingBombPots)) throw new TableError("Check the bomb pots.");
   for (const repeating of settings.repeatingBombPots) {
@@ -1656,12 +1746,8 @@ function checkSettings(
     const problem = stakesProblem(gameType, stakesOf(settings, gameType));
     if (problem) throw new TableError(problem);
   }
-  for (const t of types) {
-    const gameType = gameTypes[t] as GameType;
-    if (settings.seats > gameType.maxPlayers) {
-      throw new TableError(`${gameType.name} seats at most ${gameType.maxPlayers}.`);
-    }
-  }
+  // A game that deals fewer than the seats (stud's seven) sits the extra players out a hand at a
+  // time (`deal`), so any game suits any table.
   for (const s of settings.sideGames) {
     const game = sideGames[s.id];
     if (!game) throw new TableError(`No side game ${s.id}.`);
@@ -1693,6 +1779,7 @@ function nextGame(state: TableState): string {
   const head = state.lineup[0];
   if (head && head.wait === 0) {
     if (head.play.kind === "game") return head.play.gameType;
+    if (head.play.kind === "destino") return DESTINO.id;
     return head.play.bomb.gameType ?? mainGameNow(state);
   }
   return mainGameNow(state);

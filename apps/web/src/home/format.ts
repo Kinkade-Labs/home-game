@@ -1,5 +1,5 @@
 /** How Home writes games and people: names, game types, buy-ins, durations. */
-import { GAME_TYPES, normalizeSettings, type TableSettings } from "@home-game/dealer";
+import { GAME_TYPES, gameStakes, normalizeSettings, type TableSettings } from "@home-game/dealer";
 import type { PublicPlayer } from "@home-game/protocol";
 import { dollars, stakes } from "../money";
 
@@ -61,14 +61,25 @@ export function gameTypesOf(settings: TableSettings): string[] {
   return settings.game.mode === "fixed" ? [settings.game.gameType] : settings.game.gameTypes;
 }
 
-/** "$1/$2"; "$1 ante" for an ante game; "$1/$2, $1 ante" when dealer's choice has both. */
+/**
+ * "$1/$2"; "$1 ante" for an ante game; "$2/$4 limit" for a limit game (stud, triple draw); in
+ * dealer's choice the blinds and whatever else the menu plays: "$1/$2, $1 ante, $2/$4 limit".
+ * Each game's amounts are the dealer's (worked out from the blinds, with the host's changes).
+ */
 export function stakesText(settings: TableSettings): string {
-  const types = gameTypesOf(settings).map((id) => GAME_TYPES[id]);
-  const antes = types.some((t) => t?.forced === "antes");
-  const blinds = types.some((t) => t?.forced !== "antes");
-  const ante = `${dollars(settings.stakes.ante)} ante`;
-  if (antes && !blinds) return ante;
-  return antes ? `${stakes(settings.stakes)}, ${ante}` : stakes(settings.stakes);
+  const types = gameTypesOf(settings).flatMap((id) => GAME_TYPES[id] ?? []);
+  const parts: string[] = [];
+  for (const g of types) {
+    const s = gameStakes(g, settings.stakes, settings.stakesByGame?.[g.id]);
+    const part =
+      g.betting === "fixed-limit"
+        ? `${dollars(s.smallBet)}/${dollars(s.bigBet)} limit`
+        : s.blinds
+          ? `${dollars(s.blinds.small)}/${dollars(s.blinds.big)}`
+          : `${dollars(s.ante)} ante`;
+    if (!parts.includes(part)) parts.push(part);
+  }
+  return parts.join(", ") || stakes(settings.stakes);
 }
 
 /** A past game's line: "NLHE + double-board PLO bomb pots · $1/$2 · 6 players". */

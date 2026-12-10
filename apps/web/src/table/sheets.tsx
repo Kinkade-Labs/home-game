@@ -22,6 +22,34 @@ import { CloseIcon, SendIcon } from "./icons";
 import { eventText, firstName, LogBody } from "./log-view";
 import { play, setVolume } from "./sound";
 
+const COUNT_WORDS = [
+  "none",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+];
+const countWord = (n: number) => COUNT_WORDS[n] ?? String(n);
+
+/**
+ * ¡Destino!'s stake: the hand in play (everyone in put the same in), or the one being offered.
+ * Null when there's none.
+ */
+function destinoStake(view: TableView): { stake: number; now: boolean } | null {
+  const hand = view.hand;
+  if (hand && GAME_TYPES[hand.game]?.special && hand.seats.length) {
+    // No betting: the pot is the stakes.
+    return { stake: Math.round(hand.potTotal / hand.seats.length), now: true };
+  }
+  const next = view.sitOut?.next ?? view.lineup.next;
+  return next?.stake !== undefined ? { stake: next.stake, now: false } : null;
+}
+
 function Head({ title, onClose, done }: { title: string; onClose: () => void; done?: boolean }) {
   return (
     <>
@@ -540,6 +568,14 @@ export function InfoSheet({
     : null;
   const name = (id: string) => (id === you ? "You" : firstName(players, id));
   const mine = view.rebuyRequests.find((r) => r.player === you);
+  // What's being played now (a lineup game can differ from the main game); its stakes. ¡Destino!
+  // is one hand on top: the game it interrupts keeps its rows.
+  const nowType = GAME_TYPES[view.hand?.game ?? view.game];
+  const shape = nowType && !nowType.special ? nowType : game;
+  const st = shape ? view.stakesByGame[shape.id] : undefined;
+  const limit = shape?.betting === "fixed-limit";
+  const stud = shape?.actsFirst === "stud";
+  const destino = destinoStake(view);
   return (
     <section className="sheet panel" id="sh-info" aria-label="Game info">
       <Head title={view.name} onClose={onClose} />
@@ -550,13 +586,69 @@ export function InfoSheet({
           <span className="soft">
             {s.game.mode === "dealers-choice"
               ? "Dealer’s choice"
-              : (game?.name ?? (view.game || "Not picked yet"))}
+              : game
+                ? `${game.name}${game.betting === "fixed-limit" ? ", limit" : ""}`
+                : view.game || "Not picked yet"}
           </span>
         </div>
-        <div className="opt">
-          <span className="grow">Blinds</span>
-          <span className="fig">{stakes(s.stakes)}</span>
-        </div>
+        {shape && shape !== game ? (
+          <div className="opt">
+            <span className="grow">Playing now</span>
+            <span className="soft">
+              {shape.name}
+              {limit ? ", limit" : ""}
+            </span>
+          </div>
+        ) : null}
+        {limit && st && !st.blinds ? (
+          <>
+            <div className="opt">
+              <span className="grow">Stakes</span>
+              <span className="soft fig">
+                {dollars(st.smallBet)}/{dollars(st.bigBet)}
+              </span>
+            </div>
+            <div className="opt">
+              <span className="grow">Ante · bring-in</span>
+              <span className="soft">
+                <span className="fig">{dollars(st.ante)}</span> ·{" "}
+                <span className="fig">{dollars(st.bringIn)}</span>
+              </span>
+            </div>
+          </>
+        ) : (
+          <div className="opt">
+            <span className="grow">Blinds</span>
+            <span className="fig">
+              {st?.blinds
+                ? `${dollars(st.blinds.small)}/${dollars(st.blinds.big)}`
+                : stakes(s.stakes)}
+            </span>
+          </div>
+        )}
+        {limit && st?.blinds ? (
+          <div className="opt">
+            <span className="grow">
+              Limit<small>The small bet for the first two rounds, the big bet after</small>
+            </span>
+            <span className="soft fig">
+              {dollars(st.smallBet)}/{dollars(st.bigBet)}
+            </span>
+          </div>
+        ) : null}
+        {destino ? (
+          <div className="opt">
+            <span className="grow">
+              ¡Destino!
+              <small>
+                {destino.now ? "This hand" : "Next hand"} · everyone opts in · winner takes all
+              </small>
+            </span>
+            <span className="soft">
+              <span className="fig">{dollars(destino.stake)}</span> each
+            </span>
+          </div>
+        ) : null}
         <div className="opt">
           <span className="grow">Buy-in</span>
           <span className="fig">
@@ -618,6 +710,35 @@ export function InfoSheet({
             {["Off", "Up to one", "Up to double", "Up to triple"][s.straddles] ?? "Off"}
           </span>
         </div>
+
+        {stud && shape ? (
+          <>
+            <h3>Stud at this table</h3>
+            <div className="opt tall">
+              <span className="grow">
+                Up to {countWord(shape.maxPlayers)} players
+                <small>
+                  Seven cards each for eight would run past the deck, so with more than{" "}
+                  {countWord(shape.maxPlayers)} in, the player on the button sits the hand out, then
+                  the next on their right. It moves with the button, every hand.
+                </small>
+              </span>
+            </div>
+            <div className="opt tall">
+              <span className="grow">
+                Who acts first
+                <small>
+                  3rd street: the lowest up card brings in (ties by suit: clubs, diamonds, hearts,
+                  spades). 4th street on: the best hand showing.
+                </small>
+              </span>
+            </div>
+            <p className="fine">
+              Stakes come from the game's blinds: an ante a quarter of the big blind, the bring-in
+              half, limit bets one and two big blinds.
+            </p>
+          </>
+        ) : null}
 
         <h3>At an all-in</h3>
         <div className="opt tall">

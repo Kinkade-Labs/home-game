@@ -7,12 +7,17 @@
  * right panel the table shrinks to make room for. The panel stays open while you play: tapping a
  * player, throwing a reaction or acting opens their own small menus over it.
  *
+ * The game decides the table's shape: the oval with a board (Hold'em, PLO, Celestial), seven-card
+ * stud's columns of seats with their up cards (3A), triple draw's round track and draw counts
+ * (4A), each with the limit control in place of the slider; and for one hand of ¡Destino! the
+ * lanes, the offer and the fiesta (5A).
+ *
  * Everything shown comes from the table's view (your own cards, nobody else's until shown), its
  * log, and your own private record of cards. Each update's moments (sound and motion) are worked
  * out from the update itself (moments.ts) and played by the director (director.ts).
  */
 import type { Action, Card, LogEvent, TableView } from "@home-game/dealer";
-import { GAME_TYPES, SIDE_GAMES } from "@home-game/dealer";
+import { FLIP_SECONDS, GAME_TYPES, SIDE_GAMES } from "@home-game/dealer";
 import type { ClientCommand, LogEntry, Me, PlayerSettings } from "@home-game/protocol";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -20,6 +25,7 @@ import { put } from "../api";
 import { useMe } from "../me";
 import { dollars, stakes } from "../money";
 import "../styles/table-2g.css";
+import "../styles/table-games.css";
 import { SitOutBar, StraddleBar } from "./asks";
 import {
   type Ahead,
@@ -33,12 +39,15 @@ import {
 import { BetControl } from "./bet-control";
 import { Bubbles } from "./bubbles";
 import { CountPlans, PlansContext } from "./count";
+import { DestinoDock, DestinoStage, destinoOn, Picado } from "./destino";
 import { bumpEl, Director } from "./director";
 import { toggleMark } from "./draw";
 import { DrawBar } from "./draw-bar";
 import { Felt } from "./felt";
+import { drawRounds, gameKind, lowName } from "./game-kind";
 import { BackIcon, ChatIcon, InfoIcon, LineupIcon, LogIcon, SettingsIcon } from "./icons";
-import { placesFor } from "./layout";
+import { type Place, placesFor, studPlacesFor } from "./layout";
+import { LimitControl, type LimitOptions } from "./limit-control";
 import { LineupSheet, NextStrip } from "./lineup";
 import { commandFor, nextText, showOf, stakesLine, withoutRepeat } from "./lineup-model";
 import { firstName, shownNames } from "./log-view";
@@ -48,6 +57,7 @@ import { REACTION_EMOJI } from "./reactions";
 import { RunTwiceBar } from "./run-twice";
 import { ChatSheet, InfoSheet, LogSheet, SettingsSheet } from "./sheets";
 import { configureSound, play, unlockOnFirstTap } from "./sound";
+import { TUNE } from "./tune";
 import { useTurnClock } from "./turn-clock";
 import { type TableData, useTable } from "./use-table";
 import { WaitBar } from "./wait-bar";
@@ -97,13 +107,78 @@ function usePhone() {
   return phone;
 }
 
-/** Who said they're sitting this hand out ("Sit this one out?"): each player's last answer. */
+/**
+ * Who's sitting this hand out: each player's last answer to "Sit this one out?", and anyone the
+ * game had no room for (stud deals seven: the button sits out first).
+ */
 function skippingHand(log: LogEntry[], hand: number | null): string[] {
   if (hand === null) return [];
   const out = new Map<string, boolean>();
-  for (const { event: e } of log)
+  for (const { event: e } of log) {
     if (e.type === "sit-this-out" && e.hand === hand) out.set(e.player, e.out);
+    if (e.type === "deal-limit" && e.hand === hand) for (const p of e.players) out.set(p, true);
+  }
   return [...out].flatMap(([p, o]) => (o ? [p] : []));
+}
+
+/**
+ * What you face in a limit round, from the log (3A): "Marcus bets $4", "Chris brings in $1",
+ * "Dev completes to $2"; "Checked to you" when nobody has bet this street.
+ */
+function facing(
+  log: LogEntry[],
+  hand: number,
+  name: (p: string) => string,
+): { who: string | null; text: string } {
+  for (let i = log.length - 1; i >= 0; i--) {
+    const e = log[i]?.event;
+    if (!e) continue;
+    if (e.type === "street" || e.type === "hand-start") break;
+    if (e.type === "post" && e.blind === "bring-in") {
+      return { who: e.player, text: `brings in ${dollars(e.amount)}` };
+    }
+    if (e.type === "bet" || e.type === "raise") {
+      // A bet right after a bring-in completes it.
+      let completes = false;
+      for (let j = i - 1; j >= 0; j--) {
+        const b = log[j]?.event;
+        if (!b || b.type === "street" || b.type === "hand-start") break;
+        if (b.type === "post" && b.blind === "bring-in") completes = e.type === "bet";
+        if (b.type === "bet" || b.type === "raise") break;
+      }
+      return {
+        who: e.player,
+        text: `${completes ? "completes to" : e.type === "bet" ? "bets" : "raises to"} ${dollars(e.to)}`,
+      };
+    }
+  }
+  void hand;
+  void name;
+  return { who: null, text: "" };
+}
+
+/**
+ * The stakes in the title: the blinds ("$1/$2"); a limit game's bets ("$2/$4 limit", 3A);
+ * ¡Destino!'s stake ("$20 each", 5A).
+ */
+function titleStakes(view: TableView, game: string, destino: boolean): string {
+  if (destino) {
+    const each = view.sitOut?.next.stake ?? anteOf(view);
+    return each ? `${dollars(each)} each` : "";
+  }
+  const s = view.stakesByGame?.[game];
+  if (GAME_TYPES[game]?.betting === "fixed-limit" && s) {
+    return `${dollars(s.smallBet)}/${dollars(s.bigBet)} limit`;
+  }
+  return stakes(view.settings.stakes);
+}
+
+/** What everyone put in a hand with no betting (¡Destino!'s stake): the pot over the players. */
+function anteOf(view: TableView): number | undefined {
+  const h = view.hand;
+  if (!h?.seats.length) return undefined;
+  const pot = h.phase === "done" ? Object.values(h.won).reduce((a, b) => a + b, 0) : h.potTotal;
+  return Math.round(pot / h.seats.length);
 }
 
 /** Who picked this orbit's game (dealer's choice): the log's last pick. */
@@ -329,7 +404,10 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
   const live = hand && hand.phase !== "done" ? hand : null;
   const options = live?.options?.kind === "bet" ? live.options : null;
   const drawOptions = live?.options?.kind === "draw" ? live.options : null;
-  const myTurn = !!(options || drawOptions) && live?.toAct === you;
+  // Stud's low card: bring it in or complete (the limit control's two buttons).
+  const bringIn = live?.options?.kind === "bring-in" ? live.options : null;
+  const flipping = live?.options?.kind === "flip";
+  const myTurn = !!(options || drawOptions || bringIn || flipping) && live?.toAct === you;
   // The control comes up when the table shows your turn.
   const upNow = myTurn && turn === you;
   const ask = live?.runTwice ?? null;
@@ -348,13 +426,15 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
   }, [drawKey]);
   const mySeat = view?.seats.find((s) => s?.player === you) ?? null;
 
+  const flipClock = live?.phase === "flip";
   const sec = useTurnClock(
     rootRef,
     turn,
     you,
     view?.deadline ?? null,
     data?.offset ?? 0,
-    view?.settings.turnSeconds ?? 30,
+    flipClock ? FLIP_SECONDS : (view?.settings.turnSeconds ?? 30),
+    flipClock ? TUNE.destino.hurry : TUNE.clock.hurry,
   );
 
   // Re-place the bubbles whenever the table changes shape.
@@ -434,13 +514,24 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  const places = useMemo(
-    () => (view ? placesFor(view.seats.length, mySeat ? mySeat.seat : 0, phone) : []),
-    [view, mySeat, phone],
-  );
+  // Stud lays out only the players, in two columns (3A); a watcher sees the oval.
+  const studTable = gameKind(view?.hand?.game ?? view?.game) === "stud" && !!mySeat;
+  const places = useMemo((): Place[] => {
+    if (!view) return [];
+    if (studTable && mySeat) {
+      const taken = view.seats.flatMap((s, i) => (s ? [i] : []));
+      return studPlacesFor(view.seats.length, taken, mySeat.seat, phone) as Place[];
+    }
+    return placesFor(view.seats.length, mySeat ? mySeat.seat : 0, phone);
+  }, [view, mySeat, phone, studTable]);
 
   // The bet control stays drawn between your turns (slid away), with the last decision on it.
   const rest = useRef(RESTING);
+  const restLimit = useRef<{
+    options: LimitOptions;
+    round: NonNullable<TableView["hand"]>["limit"];
+    key: string;
+  } | null>(null);
 
   const settings = me?.settings;
   const look = {
@@ -483,6 +574,9 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
   // The hand's own game (a bomb pot can be another game than the table's).
   const gameId = hand?.game ?? view.game;
   const game = GAME_TYPES[gameId];
+  const kind = gameKind(gameId);
+  const destino = destinoOn(view);
+  const limit = game?.betting === "fixed-limit";
   const short = game?.short ?? (gameId ? gameId.toUpperCase() : "");
   const bomb = !!live?.modifiers.includes("bomb-pot");
   const drawStep = live
@@ -520,7 +614,8 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
   }
   const bar = rest.current;
   const host = you === view.host;
-  const hasStrip = view.strip.length > 0 || bombIn(view) !== null;
+  // ¡Destino!'s papel picado hangs where the side-game strip goes.
+  const hasStrip = destinoOn(view) || view.strip.length > 0 || bombIn(view) !== null;
   const nameOf = (p: string) => (p === you ? "you" : firstName(data.players, p));
   const lineup = showOf(view, nameOf);
   const hasNext = lineup.rows.length > 0;
@@ -544,7 +639,58 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
       : turn === you && !straddling
         ? "you"
         : "other";
-  const dataAsk = straddleOffer ? "straddle" : sitOut ? "sit" : undefined;
+  const dataAsk = straddleOffer ? "straddle" : sitOut && !destino ? "sit" : undefined;
+  // ¡Destino!: the offer, the hand, or its winner (5A's phases).
+  const destinoPhase = !destino
+    ? undefined
+    : view.sitOut?.optIn
+      ? "offer"
+      : hand?.phase === "done"
+        ? "won"
+        : "hand";
+  // A draw game's turn row: "Your draw · keeping 7-4-2" (4A).
+  const drawRound = drawRounds(game).find((r) => r.street === live?.street);
+  const myCards = hand?.you?.cards ?? [];
+  const drawNote =
+    kind === "draw" && drawOptions && myTurn
+      ? {
+          text:
+            marked.length === myCards.length
+              ? "throwing all five"
+              : marked.length
+                ? `keeping ${lowName(myCards.filter((c) => !marked.includes(c)))}`
+                : lowName(myCards),
+          err: false,
+        }
+      : null;
+  // The limit control's options: your betting options or your bring-in, kept between turns.
+  const limitOptions: LimitOptions | null = bringIn ?? (limit ? options : null);
+  if (limitOptions && live) {
+    restLimit.current = {
+      options: limitOptions,
+      round: live.limit,
+      key: `${live.number}:${live.street}:${live.currentBet}:${live.toAct}`,
+    };
+  }
+  const face = live ? facing(data.log, live.number, nameOf) : { who: null, text: "" };
+  const limitWhat =
+    kind === "draw" && live && !face.who ? (
+      <b>{live.street}</b>
+    ) : face.who ? (
+      <>
+        <b>{face.who === you ? "You" : firstName(data.players, face.who)}</b> {face.text}
+      </>
+    ) : live?.opener?.player === you && live.opener.reason === "bring-in" ? (
+      <>
+        Low card · <b>you bring it in</b>
+      </>
+    ) : live?.opener?.player === you ? (
+      <>
+        You act first · <b>{live.opener.showing.toLowerCase()} showing</b>
+      </>
+    ) : (
+      "Checked to you"
+    );
 
   return (
     <PlansContext.Provider value={plans}>
@@ -554,6 +700,9 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
         data-panel={panel ?? undefined}
         data-turn={dataTurn}
         data-ask={dataAsk}
+        data-game={destino ? "destino" : kind === "board" ? undefined : kind}
+        data-destino={destino ? "on" : undefined}
+        data-phase={destinoPhase}
         {...look}
         ref={rootRef}
       >
@@ -584,9 +733,10 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
                 ) : (
                   <>
                     {[
-                      bomb ? `${short} bomb pot` : short,
-                      stakes(view.settings.stakes),
+                      destino ? "¡Destino!" : bomb ? `${short} bomb pot` : short,
+                      titleStakes(view, gameId, destino),
                       view.handNumber ? `hand ${view.handNumber}` : "not started",
+                      destino ? "winner takes all" : "",
                     ]
                       .filter(Boolean)
                       .join(" · ")}
@@ -666,46 +816,92 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
           >
             {data.practice ? <PracticeBanner info={data.practice} phone={phone} /> : null}
             <NextStrip show={lineup} host={host} onOpen={() => open("lineup")} />
-            <Strip view={view} />
+            {destino ? <Picado phone={phone} /> : <Strip view={view} />}
             <main className="stage" id="stage">
-              <Felt
-                view={view}
-                you={you}
-                players={data.players}
-                places={places}
-                acting={turn}
-                sec={sec}
-                note={upNow ? note : null}
-                pot={potOf(view)}
-                onSeat={(p) => {
-                  const el =
-                    rootRef.current?.querySelector<HTMLElement>(
-                      `.seat[data-p="${CSS.escape(p)}"]`,
-                    ) ?? null;
-                  tapSeat(p, el);
-                }}
-                onEmpty={(seat) => setOverlay({ kind: "dlg", dlg: { t: "sit", seat } })}
-                onMine={() => setOverlay({ kind: "dlg", dlg: { t: "mine" } })}
-                marked={marked}
-                skipping={skippingHand(data.log, live?.number ?? null)}
-                onCard={
-                  drawOptions && myTurn && !drawOptions.pendingFaceUp
-                    ? (c) =>
-                        setMarked((m) =>
-                          toggleMark(m, c, hand?.you?.cards ?? [], drawOptions.maxDiscard),
-                        )
-                    : undefined
-                }
-              />
+              {destino ? (
+                <DestinoStage
+                  view={view}
+                  you={you}
+                  players={data.players}
+                  offset={data.offset}
+                  acting={turn}
+                  onFlip={() => onAct({ type: "flip" })}
+                />
+              ) : (
+                <Felt
+                  view={view}
+                  you={you}
+                  players={data.players}
+                  places={places}
+                  acting={turn}
+                  sec={sec}
+                  note={upNow ? (drawNote ?? note) : null}
+                  pot={potOf(view)}
+                  onSeat={(p) => {
+                    const el =
+                      rootRef.current?.querySelector<HTMLElement>(
+                        `.seat[data-p="${CSS.escape(p)}"]`,
+                      ) ?? null;
+                    tapSeat(p, el);
+                  }}
+                  onEmpty={(seat) => setOverlay({ kind: "dlg", dlg: { t: "sit", seat } })}
+                  onMine={() => setOverlay({ kind: "dlg", dlg: { t: "mine" } })}
+                  marked={marked}
+                  skipping={skippingHand(data.log, live?.number ?? null)}
+                  onCard={
+                    drawOptions && myTurn && !drawOptions.pendingFaceUp
+                      ? (c) =>
+                          setMarked((m) => {
+                            const next = toggleMark(
+                              m,
+                              c,
+                              hand?.you?.cards ?? [],
+                              drawOptions.maxDiscard,
+                            );
+                            // 4A: a light tick, up when marked, down when not.
+                            if (next !== m) play("mark", 0, next.includes(c) ? 1 : 0.8);
+                            return next;
+                          })
+                      : undefined
+                  }
+                  turnLabel={drawOptions && kind === "draw" ? "Your draw" : undefined}
+                />
+              )}
               <div className="dock">
-                {drawOptions && myTurn && myHandSeat ? (
+                {destino ? (
+                  <DestinoDock
+                    view={view}
+                    you={you}
+                    players={data.players}
+                    offset={data.offset}
+                    acting={turn}
+                    sec={sec}
+                    onAnswer={(inn) => send({ type: "sit-this-out", out: !inn })}
+                    onFlip={() => onAct({ type: "flip" })}
+                  />
+                ) : drawOptions && myTurn && myHandSeat ? (
                   <DrawBar
                     key={drawKey}
                     options={drawOptions}
                     marked={marked}
                     faceUpSingle={!!faceUpRule}
                     afterReject={faceUpRule?.afterReject ?? null}
+                    title={
+                      kind === "draw" && drawRound?.draw
+                        ? `Draw ${drawRound.draw} of ${drawRounds(game).filter((r) => r.draw).length}`
+                        : undefined
+                    }
                     onClear={() => setMarked([])}
+                    onAct={onAct}
+                  />
+                ) : mySeat && limit && restLimit.current ? (
+                  <LimitControl
+                    key={restLimit.current.key}
+                    options={restLimit.current.options}
+                    round={restLimit.current.round}
+                    what={limitWhat}
+                    primary={kind === "draw" ? "call" : "raise"}
+                    active={upNow && !!limitOptions}
                     onAct={onAct}
                   />
                 ) : mySeat ? (
@@ -722,7 +918,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
                 ) : null}
                 <SitOutBar
                   ask={
-                    sitOut
+                    sitOut && !destino
                       ? {
                           what: nextText(view, sitOut.next),
                           deadline: sitOut.deadline,
@@ -753,17 +949,19 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
                   offset={data.offset}
                   onAnswer={(yes) => send({ type: "run-twice", yes })}
                 />
-                <WaitBar
-                  view={view}
-                  you={you}
-                  players={data.players}
-                  offset={data.offset}
-                  ahead={ahead}
-                  setAhead={setAhead}
-                  onShow={() => send({ type: "show" })}
-                  onSitIn={() => send({ type: "sit-in" })}
-                  onRebuy={() => setOverlay({ kind: "dlg", dlg: { t: "rebuy" } })}
-                />
+                {destino ? null : (
+                  <WaitBar
+                    view={view}
+                    you={you}
+                    players={data.players}
+                    offset={data.offset}
+                    ahead={ahead}
+                    setAhead={setAhead}
+                    onShow={() => send({ type: "show" })}
+                    onSitIn={() => send({ type: "sit-in" })}
+                    onRebuy={() => setOverlay({ kind: "dlg", dlg: { t: "rebuy" } })}
+                  />
+                )}
               </div>
             </main>
           </div>

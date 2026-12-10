@@ -27,9 +27,30 @@ export const TUNE = {
   },
   /** The turn clock: the seconds turn bright at `warn`, the heartbeat starts at `hurry`. */
   clock: { warn: 10, hurry: 5 },
+  /**
+   * The draw (4A): thrown cards leave, new ones arrive (one card after another, `gap` apart),
+   * then your hand sorts itself.
+   */
+  draw: { out: 220, in: 260, gap: 45, sort: 220 },
+  /**
+   * ¡Destino! (5A): the flip clock goes urgent in the last `hurry` seconds; the fiesta's glow
+   * strength when it bursts, how long it holds, what's left during the hand, and how much
+   * confetti for the offer and the winner.
+   */
+  destino: {
+    hurry: 3,
+    openGap: 70,
+    fiesta: { burst: 1, hold: 2600, settle: 0.18, confetti: 46, winConfetti: 80 },
+  },
   /** How long a chat bubble stays. */
   play: { bubble: 8000 },
-  vibrate: { yourTurn: [35, 45, 35], hurry: [60], youWin: [30] } as Record<string, number[]>,
+  vibrate: {
+    yourTurn: [35, 45, 35],
+    hurry: [60],
+    youWin: [30],
+    lead: [30, 40, 60],
+    destinoWin: [40, 40, 40, 40, 120],
+  } as Record<string, number[]>,
   /** The master level; the player's volume setting replaces it. */
   master: 0.8,
   /** vol 0–1 and pitch multiplier for each sound. */
@@ -59,6 +80,22 @@ export const TUNE = {
     winSoft: { vol: 0.45, pitch: 1 },
     ask: { vol: 0.5, pitch: 1 },
     nitButton: { vol: 0.55, pitch: 1 },
+    // 4A, the draw
+    mark: { vol: 0.4, pitch: 1 },
+    draw: { vol: 0.6, pitch: 1 },
+    drawOther: { vol: 0.35, pitch: 1 },
+    drawRound: { vol: 0.35, pitch: 1 },
+    // 5A, ¡Destino!
+    fiesta: { vol: 0.7, pitch: 1 },
+    optIn: { vol: 0.55, pitch: 1 },
+    pass: { vol: 0.35, pitch: 1 },
+    tick: { vol: 0.35, pitch: 1 },
+    dealTen: { vol: 0.35, pitch: 1 },
+    opening: { vol: 0.5, pitch: 1 },
+    lead: { vol: 0.6, pitch: 1 },
+    youLead: { vol: 0.7, pitch: 1 },
+    out: { vol: 0.45, pitch: 1 },
+    winFiesta: { vol: 0.75, pitch: 1 },
   },
 };
 

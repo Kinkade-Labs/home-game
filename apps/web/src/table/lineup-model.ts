@@ -1,6 +1,6 @@
 /**
- * The lineup (2A), as words: what the host is adding (a game for a few hands or an orbit, or a
- * bomb pot, now or every N hands), the sentence that says what it will do, which hands each line
+ * The lineup (2A), as words: what the host is adding (a game for a few hands or an orbit, a bomb
+ * pot, now or every N hands, or a hand of ¡Destino! for a stake, 5A), the sentence that says what it will do, which hands each line
  * covers, and the order after a line moves. Pure, so it's tested on its own (lineup.test.tsx).
  */
 import {
@@ -32,7 +32,9 @@ export type AddBomb = {
   ante: number;
   start: Start | { kind: "every"; n: number };
 };
-export type AddSpec = AddGame | AddBomb;
+/** One hand of ¡Destino!: everyone opts in for `stake` (cents), winner takes all. */
+export type AddDestino = { kind: "destino"; stake: number; start: Start };
+export type AddSpec = AddGame | AddBomb | AddDestino;
 
 /** One line coming up, as the sheet shows it. */
 export interface LineupRow {
@@ -43,6 +45,8 @@ export interface LineupRow {
   title: string;
   detail: string;
   bomb: boolean;
+  /** A hand of ¡Destino!. */
+  destino?: boolean;
   /** Being played now: `left` hands to go. */
   left?: number;
 }
@@ -93,7 +97,7 @@ export function coverOf(spec: AddSpec, show: LineupShow): { from: number; to: nu
         : s.kind === "after"
           ? show.after
           : show.next + s.n - 1;
-  if (spec.kind === "bomb") return { from, to: from };
+  if (spec.kind !== "game") return { from, to: from };
   const l = spec.length;
   const n = l.kind === "hand" ? 1 : l.kind === "hands" ? l.n : l.kind === "orbit" ? show.orbit : 0;
   return { from, to: l.kind === "main" ? null : from + n - 1 };
@@ -122,6 +126,12 @@ export function bombTitle(gameShort: string | null): string {
 export const bombDetail = (twoBoards: boolean, ante: number) =>
   `${twoBoards ? "Two boards" : "One board"} · ${dollars(ante)} ante`;
 
+/** "¡Destino! $20": a hand of ¡Destino! and its stake. */
+export const destinoTitle = (stake: number) => `¡Destino! ${dollars(stake)}`;
+
+/** Under a ¡Destino! line: what it is. */
+export const DESTINO_DETAIL = "One hand · everyone opts in · winner takes all";
+
 const hands = (c: { from: number; to: number | null }) =>
   c.to === null
     ? `from hand ${c.from}`
@@ -139,6 +149,9 @@ export function addSummary(
   name: (game: string | null) => string,
 ): string {
   const ask = "Everyone's asked “Sit this one out?” before each hand.";
+  if (spec.kind === "destino") {
+    return `¡Destino! for ${dollars(spec.stake)} each, ${hands(coverOf(spec, show))}. Everyone who can cover it is asked; only those who opt in play, and the winner takes all.`;
+  }
   if (spec.kind === "bomb") {
     const what = `${bombTitle(spec.game ? name(spec.game) : null)}, ${bombDetail(spec.twoBoards, spec.ante).toLowerCase()}`;
     if (spec.start.kind === "every")
@@ -168,7 +181,7 @@ const lowerFirst = (t: string) =>
 /** The Next strip: the first line, and what follows it ("then an orbit of 2-7 · +1"). */
 export function nextLine(
   show: LineupShow,
-): { label: "Next" | "Now"; what: string; more: string | null } | null {
+): { label: "Next" | "Next hand" | "Now"; what: string; more: string | null } | null {
   const [first, second, ...rest] = show.rows;
   if (!first) return null;
   const now = first.left !== undefined;
@@ -177,7 +190,8 @@ export function nextLine(
     : now
       ? `${first.title} · ${first.left} left`
       : first.title;
-  const label = now ? "Now" : "Next";
+  // ¡Destino! next: "Next hand: ¡Destino! $20" (5A).
+  const label = now ? "Now" : first.destino && first.from === show.next ? "Next hand" : "Next";
   if (!second) return { label, what, more: null };
   const after = `then ${lowerFirst(second.title)}`;
   return { label, what, more: rest.length ? `${after} · +${rest.length}` : after };
@@ -191,10 +205,14 @@ const gameName = (id: string) => GAME_TYPES[id]?.name ?? id;
 const gameShort = (id: string) => GAME_TYPES[id]?.short ?? id;
 const STRADDLE_WORD: Record<number, string> = { 0: "off", 1: "single", 2: "double", 3: "triple" };
 
-/** "$1/$2 blinds · straddles: off" for the main game (dealer's choice: the blinds). */
+/**
+ * "$1/$2 blinds · straddles: off" for the main game (dealer's choice: the blinds); a limit game
+ * says its limit: "$0.50 ante · $1 bring-in · $2/$4 limit".
+ */
 export function stakesLine(view: TableView): string {
   const main = view.lineup.main;
   const s = main.mode === "fixed" ? view.stakesByGame[main.gameType] : undefined;
+  const limit = main.mode === "fixed" && GAME_TYPES[main.gameType]?.betting === "fixed-limit";
   const parts: string[] = [];
   if (!s || s.blinds) {
     const b = s?.blinds ?? {
@@ -204,9 +222,14 @@ export function stakesLine(view: TableView): string {
     parts.push(`${dollars(b.small)}/${dollars(b.big)} blinds`);
   }
   if (s && s.ante > 0) parts.push(`${dollars(s.ante)} ante`);
-  if (s && !s.blinds) parts.push(`${dollars(s.smallBet)} smallest bet`);
+  if (s && s.bringIn > 0) parts.push(`${dollars(s.bringIn)} bring-in`);
+  if (s && limit) parts.push(`${dollars(s.smallBet)}/${dollars(s.bigBet)} limit`);
+  else if (s && !s.blinds) parts.push(`${dollars(s.smallBet)} smallest bet`);
+  // Straddles only where the main game can have them (Hold'em and PLO).
+  const games = main.mode === "fixed" ? [main.gameType] : main.gameTypes;
   const straddles = view.settings.straddles;
-  if (STRADDLE_LIMITS.includes(straddles)) parts.push(`straddles: ${STRADDLE_WORD[straddles]}`);
+  if (STRADDLE_LIMITS.includes(straddles) && games.some((g) => GAME_TYPES[g]?.straddles))
+    parts.push(`straddles: ${STRADDLE_WORD[straddles]}`);
   return parts.join(" · ");
 }
 
@@ -216,6 +239,7 @@ export function mainTitle(main: GameChoice): string {
 }
 
 function entryTitle(play: LineupPlay): string {
+  if (play.kind === "destino") return destinoTitle(play.stake);
   if (play.kind === "bomb-pot")
     return bombTitle(play.bomb.gameType ? gameShort(play.bomb.gameType) : null);
   const l = play.length;
@@ -239,6 +263,7 @@ function entryDetail(e: LineupEntryView, name: (p: string) => string, players: n
       : e.source.kind === "repeating"
         ? "Repeating bomb pot"
         : null;
+  if (play.kind === "destino") return DESTINO_DETAIL;
   if (play.kind === "bomb-pot") {
     const d = bombDetail(play.bomb.boards === 2, play.bomb.ante);
     return from ? `${d} · ${from.toLowerCase()}` : d;
@@ -271,6 +296,7 @@ export function showOf(view: TableView, name: (player: string) => string): Lineu
     title: entryTitle(e.play),
     detail: entryDetail(e, name, players),
     bomb: e.play.kind === "bomb-pot",
+    ...(e.play.kind === "destino" ? { destino: true } : {}),
     ...(e.started && e.toHand !== null ? { left: e.hands } : {}),
   }));
   const last = lineup.entries.at(-1);
@@ -301,8 +327,12 @@ export function showOf(view: TableView, name: (player: string) => string): Lineu
   };
 }
 
-/** What the next hand is, for "Sit this one out?": "PLO bomb pot · $5 ante". */
+/**
+ * What the next hand is, for "Sit this one out?": "PLO bomb pot · $5 ante"; ¡Destino!'s offer:
+ * "¡Destino! $20 · winner takes all".
+ */
 export function nextText(view: TableView, next: NextHand): string {
+  if (next.stake !== undefined) return `${destinoTitle(next.stake)} · winner takes all`;
   if (next.bomb) {
     const name = bombTitle(gameShort(next.gameType));
     return `${name} · ${next.bomb.boards === 2 ? "two boards · " : ""}${dollars(next.bomb.ante)} ante`;
@@ -323,6 +353,13 @@ export function commandFor(
 ):
   | { type: "lineup-add"; play: LineupPlay; start: LineupStart }
   | { type: "settings"; settings: TableView["settings"] } {
+  if (spec.kind === "destino") {
+    return {
+      type: "lineup-add",
+      play: { kind: "destino", stake: spec.stake },
+      start: startOf(spec.start),
+    };
+  }
   if (spec.kind === "bomb") {
     const bomb = { gameType: spec.game, boards: spec.twoBoards ? 2 : 1, ante: spec.ante } as const;
     if (spec.start.kind === "every") {

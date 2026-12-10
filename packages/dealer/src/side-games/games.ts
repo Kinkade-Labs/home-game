@@ -36,7 +36,8 @@ export const BOUNTY: SideGame<BountyConfig, BountyState> = {
   name: "Bounty",
   icon: "🎯",
   optIn: false,
-  worksWith: () => true,
+  // Every game played hand after hand; not ¡Destino!, a one-off.
+  worksWith: (gameType) => !gameType.special,
   defaultConfig: { streak: 3, amount: 500 },
   describe: (c) => `${dollars(c.amount)} from everyone for ${c.streak} in a row`,
   initial: () => ({ streaks: {} }),
@@ -87,6 +88,7 @@ export const SMALL_BLIND_BOUNTY: SideGame<SmallBlindBountyConfig, SmallBlindBoun
   name: "SB bounty",
   icon: "🔘",
   optIn: false,
+  // Games with blinds (Hold'em, PLO, triple draw): stud and Celestial ante, with no small blind.
   worksWith: (gameType) => gameType.forced === "blinds",
   defaultConfig: { amount: 50 },
   describe: (c) => `the button adds ${dollars(c.amount)}; win from the small blind to take it`,
@@ -259,7 +261,8 @@ export const NIT: SideGame<NitConfig, NitState> = {
   name: "Nit",
   icon: "Nit",
   optIn: false,
-  worksWith: () => true,
+  // Every game played hand after hand; not ¡Destino!, a one-off.
+  worksWith: (gameType) => !gameType.special,
   defaultConfig: { buttons: null, amount: 200 },
   describe: (c) =>
     `${c.buttons ?? "players + 2"} buttons at ${dollars(c.amount)}: win a hand and show to take one; when they're gone, the fewest pay everyone else the difference`,

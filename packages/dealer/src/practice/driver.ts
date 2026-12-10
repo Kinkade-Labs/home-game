@@ -45,6 +45,15 @@ export function openPractice(
     );
     events.push(...r.events);
   });
+  // What the demo lines up from the start (¡Destino!), as you, the host.
+  for (const play of scenario.lineup ?? []) {
+    r = apply(
+      r.state,
+      { type: "lineup-add", by: you, play, start: { kind: "after" } },
+      { now, random: cryptoRandom() },
+    );
+    events.push(...r.events);
+  }
   return { state: r.state, events, whispers: [] };
 }
 
@@ -76,6 +85,18 @@ export function botCommand(
 ): { command: Command; cursor: ScriptCursor } | null {
   const hand = state.hand;
   const used = cursor.hand === state.handNumber ? cursor.used : {};
+  // ¡Destino!'s offer: a loose bot opts in; the others pass.
+  const offer = state.sitOut;
+  if (offer?.optIn) {
+    const bot = offer.asked.find((id) => isBot(id) && !(id in offer.answers));
+    if (bot) {
+      const style = scenario.seats.find((s) => s.who === bot)?.style ?? "loose";
+      return {
+        command: { type: "sit-this-out", player: bot, out: style !== "loose" },
+        cursor,
+      };
+    }
+  }
   if (hand?.phase === "run-twice" && hand.runTwice) {
     // Asked to run it twice, a bot says yes (from what everyone can see: who's still to answer).
     const ask = hand.runTwice;
@@ -128,6 +149,10 @@ function fits(action: Action | undefined, opts: ReturnType<typeof handView>["opt
   if (opts.kind === "draw")
     return action.type === "draw" || action.type === "keep" || action.type === "reject";
   if (opts.kind === "straddle") return action.type === "straddle" || action.type === "no-straddle";
+  if (opts.kind === "flip") return action.type === "flip";
+  if (opts.kind === "bring-in") {
+    return action.type === "bring-in" || (action.type === "bet" && opts.canComplete);
+  }
   if (action.type === "check") return opts.canCheck;
   if (action.type === "call") return !opts.canCheck;
   if (action.type === "fold") return true;
