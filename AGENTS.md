@@ -10,7 +10,7 @@ how it's built, [CONTEXT.md](CONTEXT.md) for the words, and
 [packages/dealer/README.md](packages/dealer/README.md) before touching the game. The design
 session ([design-sessions/2026-12-07-home-game/](design-sessions/2026-12-07-home-game/session.md))
 is the source of truth for what Home Game is; its designs are the design session's to change,
-never edit them here. Open work is in the [workspace tracker](../../tracker/README.md), area
+never edit them here. Open work is in the [workspace tracker](../../../hq-home/tracker/README.md), area
 `home-game`.
 
 ## Rules
@@ -26,7 +26,7 @@ never edit them here. Open work is in the [workspace tracker](../../tracker/READ
   conformance suites (`packages/dealer/src/conformance.ts`), and nothing else changes.
 - **The game log is append-only** and records only what the table saw. Stats, replays, past
   games and the settle-up are worked out from it.
-- Stack and patterns: the `app-patterns` skill ([patterns](../../patterns/README.md)). Bun,
+- Stack and patterns: the `app-patterns` skill ([patterns](../../../hq-home/patterns/README.md)). Bun,
   TypeScript strict, Biome, Turborepo; one Worker; D1 (no previews).
 - Before calling work done: `bun run lint`, `bun run typecheck`, `bun run test`, `bun run build`.
 - Production deploys only through [the workflow](.github/workflows/home-game.yml), started by

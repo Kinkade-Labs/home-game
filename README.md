@@ -29,7 +29,7 @@ the settle-up.
 - Rules for agents: [AGENTS.md](AGENTS.md)
 - The dealer (game types, the table, side games, the settle-up, stats): [packages/dealer/README.md](packages/dealer/README.md)
 - The design session it's built from: [design-sessions/2026-12-07-home-game/session.md](design-sessions/2026-12-07-home-game/session.md)
-- Open work: the [workspace tracker](../../tracker/README.md), area `home-game`
+- Open work: the [workspace tracker](../../../hq-home/tracker/README.md), area `home-game`
 
 ## The rule about cards
 
