@@ -421,6 +421,25 @@ describe("what the table can say about a hand", () => {
     }
   });
 
+  it("keeps bets on the inward side of the stud card rows only on desktop", () => {
+    const taken = Array.from({ length: 10 }, (_, i) => i);
+    const rails = (phone: boolean) =>
+      studPlacesFor(10, taken, 2, phone).map((place) => place?.rail);
+    expect(rails(false)).toEqual([
+      "low",
+      "low",
+      undefined,
+      "low",
+      "low",
+      "high",
+      "high",
+      undefined,
+      "high",
+      "high",
+    ]);
+    expect(rails(true).every((rail) => rail === undefined)).toBe(true);
+  });
+
   it("balances the ring around the viewer at every supported seat count", () => {
     for (const phone of [false, true]) {
       for (let n = 2; n <= 10; n++) {

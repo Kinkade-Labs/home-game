@@ -206,6 +206,7 @@ export function studPlacesFor(
       seat: slot.seat,
       dealer: dealerFor(slot.seat),
       side: slot.side,
+      rail: phone || k === 0 || slot.side === "b" ? undefined : slot.seat[1] > 50 ? "low" : "high",
     };
   });
   return places;

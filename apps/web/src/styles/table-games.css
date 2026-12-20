@@ -331,6 +331,63 @@
 .room[data-game="stud"] .me.nocards .cap {
   visibility: hidden;
 }
+@media (min-width: 761px) {
+  .room[data-game="stud"] #room:is([data-count="9"], [data-count="10"]) .rim {
+    inset: 2% 18% 8%;
+  }
+  .room[data-game="stud"] #room .hole.stud {
+    zoom: 0.8;
+  }
+  /* In stud the row of up cards occupies the space directly beside the seat. */
+  .room[data-game="stud"] #room .seat {
+    zoom: 0.75;
+    --bet-inset: 23cqw;
+  }
+  .room[data-game="stud"] .seat[data-rail] .bet {
+    top: calc(50% + 40px);
+    left: calc(100% + var(--bet-inset));
+  }
+  .room[data-game="stud"] .seat[data-side="l"] .bet {
+    left: calc(-1 * var(--bet-inset));
+  }
+  .room[data-game="stud"] .seat[data-rail="low"] .bet {
+    top: auto;
+    bottom: calc(50% + 40px);
+  }
+  .room[data-game="stud"] .seat[data-rail="low"] .why {
+    top: calc(100% + 6px);
+    bottom: auto;
+  }
+  .room[data-game="stud"] .seat[data-side="b"] .ups {
+    left: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  @container (height < 540px) or (width < 1100px) {
+    .room[data-game="stud"] #room .seat {
+      zoom: 0.65;
+      --bet-inset: 26cqw;
+    }
+    .room[data-game="stud"] #room .hole.stud {
+      zoom: 0.65;
+    }
+  }
+  @container (width < 950px) {
+    .room[data-game="stud"] #room .seat {
+      zoom: 0.55;
+      --bet-inset: 20cqw;
+    }
+    .room[data-game="stud"] #room .seat[data-side="b"] {
+      left: 44%;
+    }
+    .room[data-game="stud"] #room .hole.stud {
+      zoom: 0.52;
+    }
+    .room[data-game="stud"] #room .hole.stud .up .pc + .pc {
+      margin-left: -20px;
+    }
+  }
+}
 @media (max-width: 760px) {
   /* A ninth player puts a seat in the low left corner. Keep chat just inside it. */
   .room[data-game="stud"] .stage:has(.seat:nth-child(9 of .seat)) {
