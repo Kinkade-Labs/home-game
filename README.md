@@ -33,8 +33,7 @@ the settle-up.
 
 ## On a phone
 
-On Home, tap **Add Home Game to your home screen** for installation steps or a direct
-Install button when available. The shortcut opens Home in its own window. Dismissing the
+Home shows written installation steps at the top and a direct Install button when available. The shortcut opens Home in its own window. Dismissing the
 suggestion hides it in that browser.
 
 The table stays fixed on screen. Tap the game title for the table name, hand number,
@@ -72,7 +71,7 @@ Remove an admin from `ADMINS` before deleting their account so a new signup cann
 
 ## Feedback
 
-Tap **Note an issue** in Game info or go to **Feedback** on Home. Everyone signed in can
+Tap the pencil on the table, **Note an issue** in Game info or **Feedback** on Home. Everyone signed in can
 read the notes. Admins can mark them done or reopen them. Real tables attach the game link.
 Deleting a game clears that link. Deleting an unused account removes the notes it wrote.
 

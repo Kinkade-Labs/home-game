@@ -1,13 +1,22 @@
 import { FEEDBACK_LIMIT, type FeedbackNote } from "@home-game/protocol";
-import { useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { api, post } from "../api";
 import { useLoad } from "./data";
 import { errorText, Msg } from "./ui";
 
-export function NoteButton({ gameId, onSaved }: { gameId?: string; onSaved: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
+export function NoteButton({
+  gameId,
+  onSaved,
+  dialogRef,
+}: {
+  gameId?: string;
+  onSaved: () => void;
+  dialogRef?: RefObject<HTMLDialogElement | null>;
+}) {
+  const ownDialog = useRef<HTMLDialogElement>(null);
+  const dialog = dialogRef ?? ownDialog;
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

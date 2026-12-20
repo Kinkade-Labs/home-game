@@ -17,6 +17,12 @@ export const InfoIcon = () => (
     <path d="M12 16v-4M12 8h.01" />
   </I>
 );
+export const FeedbackIcon = () => (
+  <I>
+    <path d="M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7" />
+    <path d="m9 12 9-9a2.12 2.12 0 0 1 3 3l-9 9-4 1zM16 5l3 3" />
+  </I>
+);
 export const ChatIcon = () => (
   <I>
     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />

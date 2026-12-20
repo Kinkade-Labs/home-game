@@ -2590,6 +2590,10 @@ body:has(.room[data-state]) {
     color: var(--text);
     box-shadow: 0 3px 10px rgb(0 0 0 / 30%);
   }
+  .room .chat-anchor .feedback-shortcut {
+    left: auto;
+    right: 10px;
+  }
   .room .me .strength {
     max-width: calc(100vw - 124px);
   }
@@ -4425,6 +4429,7 @@ button.nextup:hover {
   .room .stage:has(.table-space) .chat-anchor {
     position: absolute;
     left: 0;
+    right: calc(min(43vw, 355px) + 16px);
     bottom: 0;
   }
   .room .stage:has(.table-space) .presets button {

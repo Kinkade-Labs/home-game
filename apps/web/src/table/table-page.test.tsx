@@ -174,32 +174,38 @@ it("ignores desktop window preferences on the phone", () => {
   expect(screen.queryByRole("button", { name: /Dock chat|Pop out chat/ })).toBeNull();
   expect(screen.getByRole("region", { name: "Chat" }).style.left).toBe("");
 });
-it.each([true, false])(
-  "saves feedback from Game info without leaving practice (phone %s)",
-  async (phone) => {
-    const request = vi.fn().mockResolvedValue(Response.json({ id: "one" }));
-    vi.stubGlobal("fetch", request);
-    HTMLDialogElement.prototype.showModal = function () {
-      this.open = true;
-    };
-    HTMLDialogElement.prototype.close = function () {
-      this.open = false;
-    };
-    const { container } = renderPractice(phone);
+it.each([
+  [true, true],
+  [true, false],
+  [false, true],
+  [false, false],
+])("saves feedback without leaving practice (phone %s, shortcut %s)", async (phone, shortcut) => {
+  const request = vi.fn().mockResolvedValue(Response.json({ id: "one" }));
+  vi.stubGlobal("fetch", request);
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
+  const { container } = renderPractice(phone);
+  if (shortcut) {
+    fireEvent.click(screen.getByRole("button", { name: "Report feedback" }));
+  } else {
     fireEvent.click(screen.getByRole("button", { name: "Game info" }));
     fireEvent.click(screen.getByRole("button", { name: "Note an issue" }));
-    fireEvent.change(screen.getByRole("textbox", { name: "Feedback note" }), {
-      target: { value: "Try a bigger clock" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(await screen.findByText("Note saved.")).toBeVisible();
-    expect(container.querySelector(".room")).not.toHaveAttribute("data-panel", "info");
-    expect(request).toHaveBeenCalledWith(
-      "/api/feedback",
-      expect.objectContaining({ body: JSON.stringify({ text: "Try a bigger clock" }) }),
-    );
-  },
-);
+  }
+  fireEvent.change(screen.getByRole("textbox", { name: "Feedback note" }), {
+    target: { value: "Try a bigger clock" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  expect(await screen.findByText("Note saved.")).toBeVisible();
+  expect(container.querySelector(".room")).not.toHaveAttribute("data-panel", "info");
+  expect(request).toHaveBeenCalledWith(
+    "/api/feedback",
+    expect.objectContaining({ body: JSON.stringify({ text: "Try a bigger clock" }) }),
+  );
+});
 
 it.each([true, false])(
   "features the last two nit buttons alongside other games (phone %s)",

@@ -56,7 +56,15 @@ import { Felt, NIT_BUTTON } from "./felt";
 import { drawRounds, gameKind, lowName } from "./game-kind";
 import { HandFeed } from "./hand-feed";
 import { results } from "./hands";
-import { BackIcon, ChatIcon, InfoIcon, LineupIcon, LogIcon, SettingsIcon } from "./icons";
+import {
+  BackIcon,
+  ChatIcon,
+  FeedbackIcon,
+  InfoIcon,
+  LineupIcon,
+  LogIcon,
+  SettingsIcon,
+} from "./icons";
 import { fitTable, type Place, placesFor, studPlacesFor } from "./layout";
 import { LimitControl, type LimitOptions } from "./limit-control";
 import { LineupSheet, NextStrip } from "./lineup";
@@ -284,6 +292,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
   const { me, setMe } = useMe();
   const phone = usePhone();
   const rootRef = useRef<HTMLDivElement>(null);
+  const feedbackDialog = useRef<HTMLDialogElement>(null);
   const fxRef = useRef<HTMLDivElement>(null);
   const bubbles = useRef<Bubbles | null>(null);
   const [awardStep, setAward] = useState<string | null>(null);
@@ -809,6 +818,19 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
     />
   );
 
+  const feedbackButton = (
+    <button
+      type="button"
+      className="ib feedback-shortcut"
+      aria-label="Report feedback"
+      aria-haspopup="dialog"
+      title="Report feedback"
+      onClick={() => feedbackDialog.current?.showModal()}
+    >
+      <FeedbackIcon />
+    </button>
+  );
+
   const chatButton = (
     <button
       type="button"
@@ -916,6 +938,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
                 </button>
               ) : null}
               {!phone && chatButton}
+              {!phone && feedbackButton}
               <button
                 type="button"
                 className="ib"
@@ -1003,7 +1026,12 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
                   />
                 </TableSpace>
               )}
-              {phone && <div className="chat-anchor">{chatButton}</div>}
+              {phone && (
+                <div className="chat-anchor">
+                  {chatButton}
+                  {feedbackButton}
+                </div>
+              )}
               <div className="dock">
                 {destino ? (
                   <DestinoDock
@@ -1165,9 +1193,10 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
         <InfoSheet
           feedback={
             <NoteButton
+              dialogRef={feedbackDialog}
               gameId={practice ? undefined : id}
               onSaved={() => {
-                closePanel();
+                if (panel === "info") closePanel();
                 say("Note saved.");
               }}
             />

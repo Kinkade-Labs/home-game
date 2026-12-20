@@ -15,9 +15,17 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("hides on desktop and in either standalone mode", () => {
-  device(false);
+it.each([true, false])("shows iPhone instructions inline (mobile %s)", (mobile) => {
+  device(mobile);
   render(<InstallCard />);
+  const guide = screen.getByRole("complementary", { name: "Install Home Game" });
+  expect(guide).toHaveTextContent("Safari");
+  expect(guide).toHaveTextContent("Add to Home Screen");
+  expect(guide).toHaveTextContent("Open as Web App");
+  expect(screen.queryByRole("dialog", { hidden: true })).toBeNull();
+});
+
+it("hides in either standalone mode", () => {
   device(true, true);
   render(<InstallCard />);
   device(true);
@@ -41,12 +49,8 @@ it("offers the browser prompt once and keeps manual steps after a decline", () =
   const prompt = vi.fn().mockResolvedValue({ outcome: "dismissed" });
   fireEvent(window, Object.assign(new Event("beforeinstallprompt"), { prompt }));
   render(<InstallCard />);
-  const dialog = screen.getByRole<HTMLDialogElement>("dialog", { hidden: true });
-  dialog.showModal = () => dialog.setAttribute("open", "");
-  fireEvent.click(screen.getByRole("button", { name: /Make Home Game an app/ }));
-  expect(dialog.querySelector("strong")).toHaveTextContent("Android");
   fireEvent.click(screen.getByRole("button", { name: "Install" }));
   expect(prompt).toHaveBeenCalledOnce();
   expect(screen.queryByRole("button", { name: "Install" })).toBeNull();
-  expect(dialog).toHaveTextContent("Safari");
+  expect(screen.getByText(/In Chrome/)).toBeVisible();
 });
