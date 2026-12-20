@@ -26,6 +26,7 @@ import { useMe } from "../me";
 import { dollars, stakes } from "../money";
 import "../styles/table-2g.css";
 import "../styles/table-games.css";
+import "../styles/hand-feed.css";
 import { SitOutBar, StraddleBar } from "./asks";
 import {
   type Ahead,
@@ -45,6 +46,7 @@ import { toggleMark } from "./draw";
 import { DrawBar } from "./draw-bar";
 import { Felt } from "./felt";
 import { drawRounds, gameKind, lowName } from "./game-kind";
+import { HandFeed } from "./hand-feed";
 import { results } from "./hands";
 import { BackIcon, ChatIcon, InfoIcon, LineupIcon, LogIcon, SettingsIcon } from "./icons";
 import { type Place, placesFor, studPlacesFor } from "./layout";
@@ -790,6 +792,14 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
                 )}
               </span>
             </button>
+            <HandFeed
+              key={view.handNumber}
+              log={data.log}
+              names={{ you, players: data.players }}
+              liveHand={live?.number ?? null}
+              youToAct={myTurn}
+              phone={phone}
+            />
             <div className="tools">
               {host ? (
                 <button

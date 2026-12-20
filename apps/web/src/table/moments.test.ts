@@ -1,5 +1,7 @@
 import type { HandView, LogEvent, SeatInHand, TableView } from "@home-game/dealer";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { CountPlans } from "./count";
+import { Director } from "./director";
 import { fitShowdown, type Moment, momentsFor, timeline, winIntensity } from "./moments";
 import { TUNE } from "./tune";
 
@@ -936,3 +938,69 @@ describe("showdown pacing", () => {
     expect(winIntensity(9000000, 100)).toBe(1);
   });
 });
+
+it.each(["keep", "reject"] as const)(
+  "uses only the face-up card for a quick %s and leaves the next turn live",
+  (action) => {
+    const drawing = view(hand({ game: "celestial", phase: "draw", toAct: "dev" }));
+    const deciding = view(
+      hand({ game: "celestial", phase: "draw", toAct: "dev", pendingFaceUp: "Jd" }),
+    );
+    const arrival = timeline(
+      momentsFor(drawing, deciding, [
+        { type: "draw", player: "dev", count: 1 },
+        { type: "face-up", player: "dev", card: "Jd" },
+      ]),
+    );
+    expect(arrival.map((t) => t.m.k)).toEqual(["draw", "replacement", "turn"]);
+    expect(arrival[1]?.m).toEqual({
+      k: "replacement",
+      action: "face-up",
+      player: "dev",
+      card: "Jd",
+    });
+    const next = view(hand({ game: "celestial", phase: "draw", toAct: "hunter" }));
+    expect(
+      timeline(momentsFor(deciding, next, [{ type: action, player: "dev", card: "Jd" }])),
+    ).toEqual([
+      { at: 0, m: { k: "replacement", action, player: "dev", card: "Jd" } },
+      { at: 0, m: { k: "turn", player: "hunter" } },
+    ]);
+  },
+);
+
+it.each(["keep", "reject"] as const)(
+  "keeps a fast %s readable through another update",
+  (action) => {
+    vi.useFakeTimers();
+    const root = document.createElement("div");
+    root.innerHTML = '<div class="seat" data-p="dev"><div class="av"></div></div>';
+    const fx = document.createElement("div");
+    const director = new Director(root, fx, new CountPlans(), {
+      you: () => null,
+      setTurn: vi.fn(),
+      setAward: vi.fn(),
+      potOf: () => 0,
+      handName: () => "",
+      offset: () => 0,
+    });
+    const table = view(hand({ game: "celestial", phase: "draw", toAct: "dev" }), { seats: [] });
+    try {
+      director.prepare(table, table, [{ type: "face-up", player: "dev", card: "Jd" }]);
+      director.play();
+      expect(fx.textContent).toBe("J♦Face up");
+      vi.advanceTimersByTime(200);
+      director.prepare(table, table, [{ type: action, player: "dev", card: "Jd" }]);
+      director.play();
+      director.prepare(table, table, []);
+      director.play();
+      vi.advanceTimersByTime(1300);
+      expect(fx.textContent).toBe(action === "keep" ? "J♦Kept" : "J♦Rejected");
+      vi.advanceTimersByTime(500);
+      expect(fx.textContent).toBe("");
+    } finally {
+      director.destroy();
+      vi.useRealTimers();
+    }
+  },
+);

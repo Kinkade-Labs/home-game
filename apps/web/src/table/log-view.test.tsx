@@ -1,7 +1,8 @@
 import type { LogEvent, PrivateEvent } from "@home-game/dealer";
 import type { LogEntry, PublicPlayer } from "@home-game/protocol";
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { HandFeed } from "./hand-feed";
 import { LogBody } from "./log-view";
 
 const person = (username: string, name: string): PublicPlayer => ({
@@ -158,7 +159,7 @@ describe("the game log", () => {
       "Dev keeps Q♠",
       "you draw 2",
       "You drew 9♣ 4♦ for J♠ 2♥",
-      "Marcus rejects 2♣: the next comes face down",
+      "Marcus rejects 2♣ · next card face down",
       "Omaha high: Three of a kind, queens / own five: Two pair, queens and jacks",
       "Dev wins $120 (Omaha high)",
       "Dev wins $120 (own five)",
@@ -441,10 +442,10 @@ describe("the game log: stud, triple draw and ¡Destino!", () => {
       "Before the first draw: Dev posts $1 · you post $2 · You: 2♠ 4♦ 7♣ 9♥ K♠ · Nate calls · Dev calls · you check",
     );
     expect(rows[1]).toBe(
-      "Draw 1: Dev draws 3 · you draw 2 · You drew 5♣ 3♥ for 9♥ K♠ · Nate stands pat",
+      "Draw 1: Dev draws 3 cards · you draw 2 cards · You drew 5♣ 3♥ for 9♥ K♠ · Nate stands pat",
     );
     expect(rows[3]).toBe(
-      "Draw 2: you draw 1 · You drew 6♦ for 7♣ · Nate ran out of time: stands pat · Nate stands pat",
+      "Draw 2: you draw 1 card · You drew 6♦ for 7♣ · Nate ran out of time: stands pat · Nate stands pat",
     );
   });
 
@@ -553,4 +554,78 @@ it("shows just the latest hand's public draw decisions and rabbit cards", () => 
   ])
     expect(text).toContain(visible);
   for (const hidden of ["Hand 84", "A♥", "9♣", "4♦"]) expect(text).not.toContain(hidden);
+});
+
+describe("the table’s public hand feed", () => {
+  const props = {
+    names: { you: "hunter", players },
+    liveHand: 85,
+    youToAct: true,
+    log: [...entries, ...celestial.slice(0, 15)],
+  };
+  it.each([
+    { width: 390, height: 540, cards: 240, expected: 138 },
+    { width: 1280, height: 720, cards: 600, expected: 240 },
+  ])("caps the dropdown above the cards at $width px", ({ width, height, cards, expected }) => {
+    const { container } = render(
+      <div className="app" style={{ width }}>
+        <HandFeed {...props} phone={width <= 760} />
+        <div className="stage">
+          <div className="hole" />
+          <div id="betbar" />
+        </div>
+      </div>,
+    );
+    Object.defineProperty(container.querySelector(".stage"), "clientHeight", { value: height });
+    const bounds = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockImplementation(function (this: HTMLElement) {
+        return new DOMRect(
+          0,
+          this.className === "hole" ? cards : this.id === "betbar" ? cards + 70 : 90,
+          width,
+          20,
+        );
+      });
+    try {
+      fireEvent.click(screen.getByRole("button", { name: "This hand" }));
+      expect(screen.getByRole("region").style.maxHeight).toBe(`${expected}px`);
+    } finally {
+      bounds.mockRestore();
+    }
+  });
+
+  it("shows three desktop actions and expands on hover to the current hand", () => {
+    render(<HandFeed {...props} phone={false} />);
+    const button = screen.getByRole("button", { name: "This hand" });
+    expect(button.querySelectorAll(".feed-line")).toHaveLength(3);
+    expect(button.textContent).toContain("Marcus draws 1 card");
+    fireEvent.pointerOver(button, { pointerType: "mouse" });
+    const history = screen.getByRole("region");
+    expect(history.textContent).toContain("Dev keeps Q♠");
+    expect(history.textContent).not.toContain("Hand 84");
+    expect(history.textContent).not.toContain("9♣");
+    fireEvent.pointerOut(history, { pointerType: "mouse" });
+    expect(screen.queryByRole("region")).toBeNull();
+  });
+  it("shows one live phone action, opens on tap and closes outside or on a swipe", () => {
+    const { rerender } = render(<HandFeed {...props} phone log={props.log.slice(0, -1)} />);
+    const button = screen.getByRole("button", { name: "This hand" });
+    expect(button.textContent).toContain("2♣, face up");
+    rerender(<HandFeed {...props} phone />);
+    expect(button.querySelectorAll(".feed-line")).toHaveLength(1);
+    expect(button.textContent).toContain("Marcus rejects 2♣ · next card face down");
+    fireEvent.click(button);
+    expect(screen.getByRole("region").textContent).toContain("Flop");
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole("region")).toBeNull();
+    fireEvent.click(button);
+    const history = screen.getByRole("region");
+    fireEvent.touchStart(history, { touches: [{ clientY: 120 }] });
+    fireEvent.touchEnd(history, { changedTouches: [{ clientY: 190 }] });
+    expect(screen.queryByRole("region")).toBeNull();
+    rerender(<HandFeed {...props} phone log={[...props.log, ...entries.slice(1, 3)]} />);
+    expect(button.textContent).toContain("Chris posts $1");
+    expect(button.textContent).not.toContain("Marcus");
+  });
 });

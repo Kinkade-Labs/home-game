@@ -1,0 +1,118 @@
+.room .hand-feed {
+  position: relative;
+  width: min(29vw, 290px);
+}
+.room .hand-feed button {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  height: 54px;
+  width: 100%;
+  overflow: hidden;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--text);
+  font: 400 13px / 18px var(--sans);
+  text-align: left;
+  cursor: pointer;
+}
+.room .feed-stack {
+  width: 100%;
+}
+.room .feed-line {
+  display: block;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: none;
+  transition: opacity var(--d-pop);
+}
+.room .feed-line:nth-last-child(2) {
+  opacity: 0.68;
+}
+.room .feed-line:nth-last-child(3) {
+  opacity: 0.4;
+}
+.room .feed-line .you b {
+  color: var(--amber);
+}
+.room .feed-line .pc.xs {
+  height: 15px;
+  padding: 0 2px;
+  vertical-align: baseline;
+}
+.room .hand-history {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: min(350px, 94vw);
+  max-height: 26dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line-2);
+  background: var(--surface-3);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 32%);
+  overflow-wrap: anywhere;
+}
+.room .hand-history h3:first-of-type {
+  margin-top: 0;
+  padding-top: 0;
+  border: none;
+}
+.room .hand-history .a {
+  white-space: normal;
+}
+@media (max-width: 760px) {
+  .room .top:has(.hand-feed) {
+    margin-bottom: 26px;
+  }
+  .room .hand-feed {
+    position: absolute;
+    right: 10px;
+    top: 100%;
+    width: min(320px, 94vw);
+  }
+  .room .hand-feed button {
+    height: 26px;
+    text-align: right;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .room .feed-stack {
+    animation: feed-rise var(--d-pop) ease-out;
+  }
+}
+@keyframes feed-rise {
+  from {
+    transform: translateY(18px);
+  }
+}
+
+.room .replacement {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  filter: drop-shadow(0 4px 8px rgb(0 0 0 / 45%));
+}
+.room .replacement .pc {
+  width: 58px;
+  height: 78px;
+  padding: 5px 0;
+  text-align: center;
+  font-size: 32px;
+}
+.room .replacement .pc i {
+  font-size: 32px;
+}
+.room .replacement b {
+  margin-top: 3px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  color: var(--amber-ink);
+  background: var(--amber);
+  font: 600 13px / 18px var(--sans);
+}

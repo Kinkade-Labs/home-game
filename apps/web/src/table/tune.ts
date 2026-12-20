@@ -37,7 +37,7 @@ export const TUNE = {
    * The draw (4A): thrown cards leave, new ones arrive (one card after another, `gap` apart),
    * then your hand sorts itself.
    */
-  draw: { out: 220, in: 260, gap: 45, sort: 220 },
+  draw: { out: 220, in: 260, gap: 45, sort: 220, faceUp: 1750, decision: 900, reject: 340 },
   /**
    * ¡Destino! (5A): the flip clock goes urgent in the last `hurry` seconds; the fiesta's glow
    * strength when it bursts, how long it holds, what's left during the hand, and how much

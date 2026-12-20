@@ -20,6 +20,7 @@
  */
 import type { LogEvent, TableView } from "@home-game/dealer";
 import { dollars } from "../money";
+import { rankText, suitOf, suitSymbol } from "./cards";
 import type { CountPlans } from "./count";
 import {
   fitShowdown,
@@ -108,6 +109,10 @@ export class Director {
       this.running.some((t) => t.m.k === "win")
     )
       return;
+    if (prev?.hand?.number !== next.hand?.number)
+      this.fx.querySelectorAll(".replacement").forEach((el) => {
+        el.remove();
+      });
     this.interrupt();
     this.plans.clear();
     this.you = this.hooks.you();
@@ -177,9 +182,11 @@ export class Director {
 
   destroy() {
     this.interrupt();
-    this.fx.querySelectorAll(".say,.chip,.fly-card,.nit-fly,.ghost,.bit").forEach((e) => {
-      e.remove();
-    });
+    this.fx
+      .querySelectorAll(".say,.chip,.fly-card,.nit-fly,.ghost,.bit,.replacement")
+      .forEach((e) => {
+        e.remove();
+      });
   }
 
   private later(fn: () => void, ms: number) {
@@ -712,6 +719,8 @@ export class Director {
         return this.transfers(m);
       case "street":
         return this.street(m);
+      case "replacement":
+        return this.replacement(m);
       case "draw":
         return this.draw(m);
       case "round":
@@ -1142,6 +1151,62 @@ export class Director {
     const land = (rounds > 1 ? 2 * 70 + m.to.length * 8 : m.to.length * 45) + TUNE.ms.card + 60;
     if (Object.keys(m.up).length) this.later(() => play("flip"), land + 120);
     if (m.to.includes(this.you ?? "") && m.down) this.later(() => play("flip"), land + 400);
+  }
+
+  /** Only the public replacement travels here, including after a rejection. Like a
+   * seat label it survives unrelated updates, even if the next player acts at once. */
+  private replacement(m: Extract<Moment, { k: "replacement" }>) {
+    const anchor = this.avEl(m.player);
+    if (!anchor) return;
+    const selector = `.replacement[data-who="${quote(m.player)}"]`;
+    const prev = this.fx.querySelector<HTMLElement>(selector);
+    const now = performance.now();
+    const arrival = m.action === "face-up";
+    const rejected = m.action === "reject";
+    const start = prev && !arrival ? Number(prev.dataset.start) : now;
+    prev?.remove();
+    const el = document.createElement("div");
+    el.className = "replacement";
+    el.dataset.who = m.player;
+    el.dataset.start = String(start);
+    const card = document.createElement("span");
+    card.className = "pc";
+    card.dataset.s = suitOf(m.card);
+    const suit = document.createElement("i");
+    suit.textContent = suitSymbol(m.card);
+    card.append(rankText(m.card), suit);
+    const label = document.createElement("b");
+    label.textContent = arrival ? "Face up" : rejected ? "Rejected" : "Kept";
+    el.append(card, label);
+    this.fx.appendChild(el);
+    const [x, y] = mid(anchor);
+    el.style.left = `${Math.max(4, Math.min(innerWidth - el.offsetWidth - 4, x - el.offsetWidth / 2))}px`;
+    el.style.top = `${Math.max(4, y - el.offsetHeight / 2)}px`;
+    if (arrival) {
+      play("flip");
+      this.bump(card, 1.12);
+    }
+    // A quick tap still leaves time to see the card and read the decision.
+    const delay = arrival
+      ? TUNE.draw.faceUp
+      : Math.max(TUNE.draw.decision, start + TUNE.draw.faceUp - now);
+    if (typeof el.animate !== "function") {
+      setTimeout(() => el.remove(), delay);
+      return;
+    }
+    const away = rejected && !reducedMotion();
+    el.animate(
+      [
+        { opacity: 1 },
+        { opacity: 0, transform: away ? "translateY(-48px) rotate(18deg) scale(.6)" : "none" },
+      ],
+      {
+        delay,
+        duration: away ? TUNE.draw.reject : TUNE.ms.out,
+        easing: TUNE.ease.in,
+        fill: "forwards",
+      },
+    ).onfinish = () => el.remove();
   }
 
   /** A draw: the count at the seat, cards out to the middle and back (yours turn over). */

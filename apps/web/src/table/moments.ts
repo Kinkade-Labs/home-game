@@ -80,6 +80,7 @@ export type Moment =
   | { k: "street"; to: string[]; down: number; up: Record<string, Card[]> }
   /** A draw: `count` cards thrown and as many dealt; for you, the new cards (`received`). */
   | { k: "draw"; player: string; count: number; received: Card[] }
+  | { k: "replacement"; player: string; card: Card; action: "face-up" | "keep" | "reject" }
   /** A draw game's draw round starts (`draw`: 1, 2, 3). */
   | { k: "round"; draw: number }
   /** ¡Destino! is offered (the fiesta bursts in), or won (`win`, it flares again). */
@@ -289,6 +290,11 @@ export function momentsFor(
         }
         if (!street.to.includes(e.player)) street.to.push(e.player);
         street.up[e.player] = e.cards;
+        break;
+      case "face-up":
+      case "keep":
+      case "reject":
+        out.push({ k: "replacement", player: e.player, card: e.card, action: e.type });
         break;
       case "draw": {
         const mine = e.player === you(next) && sameHand;
@@ -524,6 +530,9 @@ export function lengthOf(m: Moment, nextIsBoard: boolean): number {
       const ups = Object.values(m.up)[0]?.length ?? 0;
       return m.down + ups > 1 ? 520 + m.to.length * 8 + 240 : 360 + m.to.length * 45 + 240;
     }
+    case "replacement":
+      // The callout lives independently of the turn and never holds up the controls.
+      return 0;
     case "draw":
       return m.received.length ? 760 : 300 + m.count * 90;
     case "round":
