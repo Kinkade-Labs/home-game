@@ -33,8 +33,8 @@ the settle-up.
 
 ## On a phone
 
-Home shows written installation steps at the top and a direct Install button when available. The shortcut opens Home in its own window. Dismissing the
-suggestion hides it in that browser.
+Home always shows written installation steps at the top, even in the installed app.
+A direct Install button appears when the browser offers it.
 
 The table stays fixed on screen. Tap the game title for the table name, hand number,
 all side games and practice details. Tap the recent actions at the top right for the full hand log.

@@ -2886,11 +2886,11 @@ body:has(.home .scrim) {
 }
 .home .install-card {
   display: grid;
-  grid-template-columns: 32px 1fr 44px;
+  grid-template-columns: 32px 1fr;
   gap: 12px;
   align-items: start;
   margin-bottom: var(--s-16);
-  padding: 14px 0 14px 14px;
+  padding: 14px;
   background: var(--surface);
   border: 1px solid var(--amber-line);
   border-radius: 14px;
@@ -2908,16 +2908,6 @@ body:has(.home .scrim) {
 }
 .home .install-card b {
   color: var(--text);
-}
-.home .install-card > button {
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  margin-top: -10px;
-  border: 0;
-  background: transparent;
-  color: var(--text-2);
-  cursor: pointer;
 }
 .home .install-card .btn {
   margin-top: 10px;

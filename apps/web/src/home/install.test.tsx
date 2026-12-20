@@ -25,22 +25,20 @@ it.each([true, false])("shows iPhone instructions inline (mobile %s)", (mobile) 
   expect(screen.queryByRole("dialog", { hidden: true })).toBeNull();
 });
 
-it("hides in either standalone mode", () => {
-  device(true, true);
+it.each([true, false])("keeps steps visible in installed apps (standalone media %s)", (media) => {
+  device(true, media);
+  vi.stubGlobal("navigator", { standalone: !media, userAgent: "iPhone" });
   render(<InstallCard />);
-  device(true);
-  vi.stubGlobal("navigator", { standalone: true });
-  render(<InstallCard />);
+  expect(screen.getByText("Add to Home Screen")).toBeVisible();
   expect(screen.queryByRole("button")).toBeNull();
 });
 
-it("remembers dismissal on the next visit", () => {
+it("ignores old dismissals and offers no dismiss button", () => {
   device(true);
-  const first = render(<InstallCard />);
-  fireEvent.click(screen.getByRole("button", { name: /Dismiss/ }));
-  first.unmount();
+  localStorage.setItem("home-game.install-dismissed", "1");
   render(<InstallCard />);
-  expect(screen.queryByRole("button")).toBeNull();
+  expect(screen.getByText("Add to Home Screen")).toBeVisible();
+  expect(screen.queryByRole("button", { name: /Dismiss/ })).toBeNull();
 });
 
 it("offers the browser prompt once and keeps manual steps after a decline", () => {
@@ -53,4 +51,11 @@ it("offers the browser prompt once and keeps manual steps after a decline", () =
   expect(prompt).toHaveBeenCalledOnce();
   expect(screen.queryByRole("button", { name: "Install" })).toBeNull();
   expect(screen.getByText(/In Chrome/)).toBeVisible();
+});
+
+it("keeps the written steps after installation", () => {
+  device(true);
+  render(<InstallCard />);
+  fireEvent(window, new Event("appinstalled"));
+  expect(screen.getByText("Add to Home Screen")).toBeVisible();
 });

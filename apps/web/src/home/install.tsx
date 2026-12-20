@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
-import { Icon } from "./ui";
 
-const dismissedKey = "home-game.install-dismissed";
 type InstallPrompt = Event & { prompt(): Promise<{ outcome: "accepted" | "dismissed" }> };
 
 // Chrome can offer installation during sign-in, before Home mounts.
@@ -17,25 +15,14 @@ window.addEventListener("appinstalled", () => {
   offer = undefined;
 });
 
-function dismissed() {
-  try {
-    return !!localStorage.getItem(dismissedKey);
-  } catch {
-    return false;
-  }
-}
-
 export function InstallCard() {
-  const [hidden, setHidden] = useState(dismissed);
-  const [available, setAvailable] = useState(false);
   const [direct, setDirect] = useState(false);
 
   useEffect(() => {
     const standalone = matchMedia("(display-mode: standalone)");
     const update = () => {
       const ios = (navigator as Navigator & { standalone?: boolean }).standalone;
-      setAvailable(!standalone.matches && !ios && !installed);
-      setDirect(!!offer);
+      setDirect(!!offer && !standalone.matches && !ios && !installed);
     };
     update();
     standalone.addEventListener("change", update);
@@ -48,24 +35,13 @@ export function InstallCard() {
     };
   }, []);
 
-  if (hidden || !available) return null;
-
-  function dismiss() {
-    setHidden(true);
-    try {
-      localStorage.setItem(dismissedKey, "1");
-    } catch {
-      // Storage may be disabled. Still hide the card for this visit.
-    }
-  }
-
   async function install() {
     const prompt = offer;
     if (!prompt) return;
     offer = undefined;
     setDirect(false);
     try {
-      if ((await prompt.prompt()).outcome === "accepted") setHidden(true);
+      await prompt.prompt();
     } catch {
       // A stale prompt leaves the manual steps available.
     }
@@ -90,9 +66,6 @@ export function InstallCard() {
           </button>
         )}
       </div>
-      <button type="button" aria-label="Dismiss install suggestion" onClick={dismiss}>
-        <Icon name="close" />
-      </button>
     </aside>
   );
 }
