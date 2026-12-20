@@ -98,11 +98,6 @@
   --spot-rgb: 242, 167, 62;
   --spot-a: 0.24;
   --spot-size: 310px;
-
-  /* the room around the oval (your Background setting): 1C's navy, a gentle shift toward bluer
-     navy at the edges and a faint lamp warmth */
-  --room-lamp: rgba(242, 167, 62, 0.09);
-  --room-edge: rgba(26, 38, 74, 0.68);
 }
 
 /* ===== table additions (the table's own tokens; each player's look lives on the root) ===== */
@@ -136,20 +131,6 @@
   --back: #1d4034;
   --back-line: rgba(239, 228, 204, 0.34);
 }
-/* the room's backgrounds, all quiet: flat 2G navy; dusk, a violet edge; ember, a warm edge */
-.room[data-room="flat"] {
-  --room-lamp: rgba(242, 167, 62, 0);
-  --room-edge: rgba(26, 38, 74, 0);
-}
-.room[data-room="dusk"] {
-  --room-lamp: rgba(242, 167, 62, 0.08);
-  --room-edge: rgba(48, 34, 78, 0.62);
-}
-.room[data-room="ember"] {
-  --room-lamp: rgba(242, 167, 62, 0.12);
-  --room-edge: rgba(66, 34, 24, 0.6);
-}
-
 .room * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
@@ -388,9 +369,6 @@
   height: 100%;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  background:
-    radial-gradient(62% 44% at 50% 42%, var(--room-lamp), rgba(242, 167, 62, 0) 72%),
-    radial-gradient(120% 90% at 50% 45%, rgba(10, 15, 24, 0) 35%, var(--room-edge) 100%), var(--bg);
 }
 .room .top {
   display: flex;
@@ -1880,8 +1858,8 @@
   font-size: var(--t-15);
 }
 .room .pick .rm {
-  width: 56px;
-  height: 30px;
+  width: 85%;
+  height: 38px;
   border-radius: 6px;
   box-shadow: 0 0 0 1px var(--line-2);
 }
@@ -3550,31 +3528,6 @@ button.nextup:hover {
   color: var(--text);
   background: var(--surface-3);
   border-color: var(--text-2);
-}
-
-/* A single moving layer behind the felt. Only its transform changes. */
-.room .app::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -7%;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at 18% 38%, #3864a333, transparent 54%),
-    radial-gradient(ellipse at 84% 70%, #ffad4420, transparent 52%);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .room .app::before {
-    animation: room-light 26s ease-in-out infinite alternate;
-  }
-}
-@keyframes room-light {
-  from {
-    transform: translate(-5%, -3%);
-  }
-  to {
-    transform: translate(5%, 3%);
-  }
 }
 
 /* Reserve the crown for stats and the foot for one hand of cards. */

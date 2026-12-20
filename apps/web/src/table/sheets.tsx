@@ -246,21 +246,13 @@ const FELT_SWATCH: Record<(typeof FELTS)[number], [string, string, string]> = {
   slate: ["Slate", "#2a2f38", "#1a1e25"],
 };
 
-/** The room's backgrounds: 1C's navy with its quiet edge tint, flat, and two more in the family. */
-const ROOM_SWATCH: Record<(typeof ROOMS)[number], [string, string]> = {
-  midnight: [
-    "Midnight",
-    "radial-gradient(62% 44% at 50% 42%, rgba(242,167,62,.09), rgba(242,167,62,0) 72%), radial-gradient(120% 90% at 50% 45%, rgba(10,15,24,0) 35%, rgba(26,38,74,.68) 100%), #0a0f18",
-  ],
-  flat: ["Flat", "#0a0f18"],
-  dusk: [
-    "Dusk",
-    "radial-gradient(62% 44% at 50% 42%, rgba(242,167,62,.08), rgba(242,167,62,0) 72%), radial-gradient(120% 90% at 50% 45%, rgba(10,15,24,0) 35%, rgba(48,34,78,.62) 100%), #0a0f18",
-  ],
-  ember: [
-    "Ember",
-    "radial-gradient(62% 44% at 50% 42%, rgba(242,167,62,.12), rgba(242,167,62,0) 72%), radial-gradient(120% 90% at 50% 45%, rgba(10,15,24,0) 35%, rgba(66,34,24,.6) 100%), #0a0f18",
-  ],
+const ROOM_NAMES: Record<(typeof ROOMS)[number], string> = {
+  aurora: "Aurora",
+  dusk: "Dusk",
+  "deep-sea": "Deep sea",
+  starfield: "Starfield",
+  ember: "Smoky room",
+  "city-rain": "City rain",
 };
 
 /** The volume: heard as it moves, saved once it settles (not on every step of the slider). */
@@ -528,23 +520,20 @@ function TablePreferences({
       <div className="opt" style={{ border: 0, minHeight: 28 }}>
         <span className="grow">Background</span>
       </div>
-      <div className="picks c4" data-set="room">
-        {ROOMS.map((r) => {
-          const [name, bg] = ROOM_SWATCH[r];
-          return (
-            <button
-              type="button"
-              key={r}
-              className="pick"
-              aria-pressed={settings.room === r}
-              onClick={() => onChange({ room: r })}
-            >
-              <span className="rm" style={{ background: bg }} />
-              {name}
-            </button>
-          );
-        })}
-      </div>
+      <fieldset className="picks c3" data-set="room" aria-label="Background">
+        {ROOMS.map((room) => (
+          <button
+            type="button"
+            key={room}
+            className="pick"
+            aria-pressed={settings.room === room}
+            onClick={() => onChange({ room })}
+          >
+            <span className="rm" data-room={room} aria-hidden="true" />
+            {ROOM_NAMES[room]}
+          </button>
+        ))}
+      </fieldset>
       <p className="fine">
         Only you see and hear how the table looks and sounds. Saved to your profile; your settings
         follow you to every game.
