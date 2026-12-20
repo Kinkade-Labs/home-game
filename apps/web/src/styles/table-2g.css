@@ -857,8 +857,8 @@
 }
 .room .dbtn {
   position: absolute;
-  top: 26%;
-  transform: translateY(-50%);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
   box-sizing: border-box;
   outline: 2px solid var(--amber);
   width: 28px;
@@ -3620,32 +3620,6 @@ button.nextup:hover {
   padding: 0 4px;
   border-radius: 8px;
 }
-.room .dbtn[data-edge="left"] {
-  right: calc(50% + 48px);
-}
-.room .dbtn[data-edge="right"] {
-  left: calc(50% + 48px);
-}
-.room .seat .dbtn[data-edge="below"] {
-  left: 50%;
-  top: calc(100% + 3px);
-  transform: translateX(-50%);
-}
-.room .seat:has(.bet:not(.off)) .dbtn[data-edge="below"] {
-  left: auto;
-  right: calc(50% + 44px);
-}
-.room .seat .dbtn[data-edge="above"] {
-  bottom: calc(100% + 10px);
-  top: auto;
-  left: 50%;
-  transform: translateX(-50%);
-}
-.room .plate .dbtn {
-  position: static;
-  transform: none;
-  flex: none;
-}
 
 .room .me .bet {
   top: auto;
@@ -3685,17 +3659,28 @@ button.nextup:hover {
 .room .seat.showing .ups .pc.mini + .pc.mini {
   margin-left: -17px;
 }
-.room .seat.showing .dbtn:is([data-edge="right"], [data-edge="left"]) {
-  top: auto;
-  bottom: 5%;
-  transform: none;
+.room #room[data-award] .pc:not(.winning) {
+  filter: brightness(0.52) saturate(0.55);
 }
-.room .room .pc.winning {
-  background: #fff3cf;
+.room #room .pc.winning {
+  background: #fff6d9;
   box-shadow:
-    inset 0 -5px var(--amber),
-    inset 0 0 0 2px var(--amber),
-    0 0 12px #ffa72c70;
+    inset 0 -4px var(--amber),
+    inset 0 0 0 2px #ffbc43,
+    0 0 8px #ffd465,
+    0 0 23px #ff9c23de;
+  scale: 1.08;
+}
+.room #room :is(.shown, .ups, .hole) .pc.winning {
+  scale: 1.18;
+  translate: 0 -7%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .room #room .pc.winning {
+    transition:
+      scale var(--d-spring) var(--spring),
+      translate var(--d-spring) var(--spring);
+  }
 }
 .room .seat.lost.showing {
   opacity: 1;
@@ -3763,12 +3748,6 @@ button.nextup:hover {
   .room .seat-hand .drew {
     padding-inline: 3px;
   }
-  .room .dbtn[data-edge="left"] {
-    right: calc(50% + 29px);
-  }
-  .room .dbtn[data-edge="right"] {
-    left: calc(50% + 29px);
-  }
   .room .seat .bet {
     font-size: 12px;
   }
@@ -3778,9 +3757,6 @@ button.nextup:hover {
   }
   .room .seat .bet .tagged {
     font-size: 8px;
-  }
-  .room .seat:has(.bet:not(.off)) .dbtn[data-edge="below"] {
-    right: calc(50% + 37px);
   }
   .room .seat .clock {
     font-size: 10px;
@@ -3814,9 +3790,6 @@ button.nextup:hover {
     font-size: 16px;
   }
 
-  .room .seat.showing:has(.dbtn) .nm {
-    max-width: 54px;
-  }
   .room .strength,
   .room .award {
     font-size: 12px;
@@ -3829,9 +3802,6 @@ button.nextup:hover {
   }
   .room .seat .stk {
     font-size: 14px;
-  }
-  .room .seat.showing:has(.dbtn) .stk {
-    font-size: 12px;
   }
   .room .seat .aw {
     margin-bottom: 5px;
@@ -3899,12 +3869,6 @@ button.nextup:hover {
 
   .room .seat.showing .ups .pc.mini + .pc.mini {
     margin-left: -8px;
-  }
-  .room .seat.showing .dbtn[data-edge="right"] {
-    left: calc(50% + 30px);
-  }
-  .room .seat.showing .dbtn[data-edge="left"] {
-    right: calc(50% + 30px);
   }
 }
 @media (min-width: 761px) {

@@ -68,7 +68,7 @@ export interface Place {
   dealer: "left" | "right" | "above" | "below";
 }
 
-/** The disc is attached to the seat. CSS sets the distance from the actual avatar edge. */
+/** The disc is attached to the seat. Its resting position follows the measured seat and card edges. */
 function dealerFor([x, y]: Pt): Place["dealer"] {
   if (x === 50) return y > 50 ? "above" : "below";
   return x > 50 ? "left" : "right";
@@ -177,4 +177,41 @@ export function studPlacesFor(
     };
   });
   return places;
+}
+
+type Box = Pick<DOMRect, "left" | "top" | "right" | "bottom">;
+
+/** Nearest clear position on the inward side of the seat, including the disc outline. */
+export function discCenter(seat: Box, room: Box, obstacles: Box[], diameter: number): Pt {
+  const x = (seat.left + seat.right) / 2;
+  const y = (seat.top + seat.bottom) / 2;
+  const dx = (room.left + room.right) / 2 - x;
+  const dy = (room.top + room.bottom) / 2 - y;
+  const pad = diameter / 2 + 5;
+  const boxes = [seat, ...obstacles].map((b) => ({
+    left: b.left - pad,
+    right: b.right + pad,
+    top: b.top - pad,
+    bottom: b.bottom + pad,
+  }));
+  const xs = [x, room.left + pad, room.right - pad, ...boxes.flatMap((b) => [b.left, b.right])];
+  const ys = [y, room.top + pad, room.bottom - pad, ...boxes.flatMap((b) => [b.top, b.bottom])];
+  let best: Pt = [x, y];
+  let score = Infinity;
+  for (const cx of xs) {
+    if (cx < room.left + pad || cx > room.right - pad) continue;
+    for (const cy of ys) {
+      if (cy < room.top + pad || cy > room.bottom - pad) continue;
+      const toward = ((cx - x) * dx + (cy - y) * dy) / Math.max(1, Math.hypot(dx, dy));
+      const cost = Math.hypot(cx - x, cy - y) - 0.65 * toward;
+      if (
+        cost >= score ||
+        boxes.some((b) => cx > b.left && cx < b.right && cy > b.top && cy < b.bottom)
+      )
+        continue;
+      score = cost;
+      best = [cx, cy];
+    }
+  }
+  return best;
 }

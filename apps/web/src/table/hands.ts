@@ -8,6 +8,15 @@ import {
 
 type Award = Extract<LogEvent, { type: "award" }>;
 
+export const awardKey = (a: Award) => `${a.board}:${a.pot}:${a.way}`;
+
+// The dealer emits each pot in scoring order (Omaha before own five). Play one board at a time.
+export const orderedAwards = (awards: Award[]) =>
+  awards.sort(
+    (a, b) =>
+      a.board - b.board || a.pot - b.pot || Number(a.way === "own") - Number(b.way === "own"),
+  );
+
 function values(hand: HandView, cards: Card[], board: number) {
   return (GAME_TYPES[hand.game]?.ways ?? []).map((way) => ({
     way: way.id,
@@ -50,6 +59,7 @@ export function strength(hand: HandView) {
 }
 
 export interface Result {
+  step: string;
   player: string;
   amount: number;
   label: string;
@@ -71,7 +81,7 @@ export function results(hand: HandView | null, log: readonly { event: LogEvent }
     if (e?.type === "award") awards.push(e);
   }
   const sides = awards.some((a) => a.pot > 0);
-  return awards.reverse().map((a) => {
+  return orderedAwards(awards.reverse()).map((a) => {
     const shown = hand.seats.find((s) => s.id === a.player)?.shown;
     const parts = shown ? values(hand, shown, a.board) : [];
     const made = a.way === "uncontested" ? parts : parts.filter((p) => p.way === a.way);
@@ -90,6 +100,7 @@ export function results(hand: HandView | null, log: readonly { event: LogEvent }
       .join(" · ");
     const partial = shown ? partialName(hand, shown, hand.boards[a.board] ?? []) : "";
     return {
+      step: awardKey(a),
       player: a.player,
       board: a.board,
       amount: a.amount,
@@ -102,7 +113,7 @@ export function results(hand: HandView | null, log: readonly { event: LogEvent }
               : [],
           )
           .join(" · ") || partial,
-      cards: made.flatMap(({ value }) => value?.cards ?? []),
+      cards: made.length === 1 ? (made[0]?.value?.cards ?? []) : [],
     };
   });
 }

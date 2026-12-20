@@ -241,6 +241,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const fxRef = useRef<HTMLDivElement>(null);
   const bubbles = useRef<Bubbles | null>(null);
+  const [awardStep, setAward] = useState<string | null>(null);
   const director = useRef<Director | null>(null);
   const plans = useMemo(() => new CountPlans(), []);
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -371,6 +372,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
     const d = new Director(root, fx, plans, {
       you: () => youRef.current,
       setTurn,
+      setAward,
       potOf,
       handName: shownNames,
       offset: () => offsetRef.current,
@@ -402,7 +404,8 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
 
   const you = data?.you ?? null;
   const hand = view?.hand ?? null;
-  const awards = useMemo(() => results(hand, data?.log ?? []), [hand, data?.log]);
+  const allAwards = useMemo(() => results(hand, data?.log ?? []), [hand, data?.log]);
+  const awards = allAwards.filter((a) => a.step === (awardStep ?? allAwards[0]?.step));
   const live = hand && hand.phase !== "done" ? hand : null;
   const options = live?.options?.kind === "bet" ? live.options : null;
   const drawOptions = live?.options?.kind === "draw" ? live.options : null;

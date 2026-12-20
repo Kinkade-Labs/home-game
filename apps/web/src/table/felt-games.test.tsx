@@ -6,7 +6,7 @@ import { CountPlans } from "./count";
 import { Director } from "./director";
 import { Felt } from "./felt";
 import { type Result, results, strength } from "./hands";
-import { placesFor, studPlacesFor } from "./layout";
+import { discCenter, placesFor, studPlacesFor } from "./layout";
 
 const person = (username: string): PublicPlayer => ({
   username,
@@ -261,10 +261,58 @@ describe("what the table can say about a hand", () => {
       name: "Two pair, kings and fives",
     });
     expect(awards[1]).toMatchObject({ label: "Hand half", name: "Three of a kind, jacks" });
-    const { container } = felt(table(done), placesFor(3, 0, true), awards);
+    const { container } = felt(table(done), placesFor(3, 0, true), awards.slice(0, 1));
     expect(container.querySelectorAll(".board .winning")).toHaveLength(3);
     expect(container.querySelectorAll(".hole .winning")).toHaveLength(2);
-    expect(container.querySelectorAll(".shown .winning")).toHaveLength(5);
+    expect(container.querySelectorAll(".shown .winning")).toHaveLength(0);
+    const second = felt(table(done), placesFor(3, 0, true), awards.slice(1)).container;
+    expect(second.querySelectorAll(".shown .winning")).toHaveLength(5);
+    expect(second.querySelectorAll(".board .winning, .hole .winning")).toHaveLength(0);
+  });
+
+  it("keeps the reveal and both awards in order through a table update", () => {
+    vi.useFakeTimers();
+    const setAward = vi.fn();
+    const director = new Director(
+      document.createElement("div"),
+      document.createElement("div"),
+      new CountPlans(),
+      {
+        you: () => null,
+        setTurn: vi.fn(),
+        setAward,
+        potOf: () => 200,
+        handName: () => "",
+        offset: () => 0,
+      },
+    );
+    const next = table({ ...celestial, phase: "done", won: { hunter: 100, marcus: 100 } });
+    next.stakesByGame.celestial = {
+      blinds: null,
+      ante: 50,
+      bringIn: 0,
+      smallBet: 200,
+      bigBet: 400,
+    };
+    next.nextDealAt = Date.now() + 10000;
+    try {
+      director.prepare(table(celestial), next, [
+        { type: "show", player: "hunter", cards: celestial.you?.cards ?? [], hands: [] },
+        award("hunter", "hi").event,
+        award("marcus", "own").event,
+      ]);
+      director.play();
+      expect(setAward.mock.calls).toEqual([[""]]);
+      vi.advanceTimersByTime(1000);
+      expect(setAward).toHaveBeenLastCalledWith("0:0:hi");
+      director.prepare(next, next, []);
+      director.play();
+      vi.advanceTimersByTime(3000);
+      expect(setAward.mock.calls).toEqual([[""], ["0:0:hi"], ["0:0:own"]]);
+    } finally {
+      director.destroy();
+      vi.useRealTimers();
+    }
   });
 
   it("distinguishes a tie from two boards, separate runs and a side pot", () => {
@@ -296,6 +344,31 @@ describe("what the table can say about a hand", () => {
     expect(results(done, log)[0]?.cards).not.toContain("Kd");
   });
 
+  it("lights only the active PLO board, even with a shared flop", () => {
+    const cards = ["Ah", "Kh", "As", "Ks"];
+    const done = hand({
+      game: "plo",
+      phase: "done",
+      runs: 2,
+      boards: [
+        ["Jh", "Th", "2c", "3s", "4h"],
+        ["Jh", "Th", "2c", "Qh", "4s"],
+      ],
+      seats: [seat("hunter", { shown: cards })],
+      you: { id: "hunter", cards },
+    });
+    const awards = results(done, [award("hunter", "hi"), award("hunter", "hi", 1)]);
+    const { container } = felt(
+      table(done),
+      placesFor(3, 0, true),
+      awards.filter((a) => a.step === "1:0:hi"),
+    );
+    const boards = container.querySelectorAll(".board");
+    expect(boards[0]?.querySelectorAll(".winning")).toHaveLength(0);
+    expect(boards[1]?.querySelectorAll(".winning")).toHaveLength(3);
+    expect(container.querySelectorAll(".hole .winning")).toHaveLength(2);
+  });
+
   it("uses only your cards for lowball and respects Omaha's two-card rule", () => {
     const cards = ["7s", "5c", "4s", "3d", "2s"];
     expect(strength(hand({ game: "27td", you: { id: "hunter", cards } }))).toBe("Seven-five low");
@@ -314,6 +387,12 @@ describe("what the table can say about a hand", () => {
     expect(strength(hand({ you: null }))).toBe("");
   });
 
+  it("keeps your dealer button off the plate and above the cards", () => {
+    const { container } = felt(table({ ...celestial, button: "hunter" }));
+    expect(container.querySelector(".me > .dbtn")).toHaveAttribute("data-edge", "above");
+    expect(container.querySelector(".plate .dbtn")).toBeNull();
+  });
+
   it("anchors the disc toward the middle for every seat and rotation", () => {
     for (const phone of [false, true])
       for (let n = 2; n <= 10; n++)
@@ -324,6 +403,26 @@ describe("what the table can say about a hand", () => {
             seat: [x, y],
             dealer,
           } of places) {
+            const width = phone ? 390 : 1024;
+            const height = phone ? 550 : 720;
+            const cx = (width * x) / 100,
+              cy = (height * y) / 100;
+            const w = phone ? 42 : 65,
+              h = phone ? 43 : 70;
+            const seat = { left: cx - w, right: cx + w, top: cy - h, bottom: cy + h };
+            const cards = { left: cx - w - 9, right: cx + w + 9, top: cy - h - 5, bottom: cy };
+            const r = phone ? 10 : 14;
+            const [px, py] = discCenter(
+              seat,
+              { left: 0, top: 0, right: width, bottom: height },
+              [cards],
+              2 * r,
+            );
+            expect((px - cx) * (width / 2 - cx) + (py - cy) * (height / 2 - cy)).toBeGreaterThan(0);
+            for (const b of [seat, cards])
+              expect(
+                px + r < b.left || px - r > b.right || py + r < b.top || py - r > b.bottom,
+              ).toBe(true);
             expect(dealer).toBe(x < 50 ? "right" : x > 50 ? "left" : y < 50 ? "below" : "above");
           }
         }
@@ -352,6 +451,7 @@ it("a stud runout flips each new up card once and leaves your down cards alone",
   const director = new Director(container, document.createElement("div"), new CountPlans(), {
     you: () => "hunter",
     setTurn: () => {},
+    setAward: () => {},
     potOf: () => 0,
     handName: () => "",
     offset: () => 0,

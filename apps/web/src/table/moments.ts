@@ -21,6 +21,7 @@
 import type { Card, HandView, LogEvent, ShownHand, TableView, Transfer } from "@home-game/dealer";
 import { GAME_TYPES } from "@home-game/dealer";
 import { gameKind } from "./game-kind";
+import { awardKey, orderedAwards } from "./hands";
 import { TUNE } from "./tune";
 
 /** "bring": stud's low card bringing it in; "complete": completing it to the small bet. */
@@ -53,7 +54,7 @@ export type Moment =
   /** The hands the shown players made on one board (with two runs, "Run 1 · …"). */
   | { k: "names"; board: number; names: Record<string, string> }
   /** Chips from a pot to a player; `board` 1 is the second board or the second run. */
-  | { k: "win"; player: string; amount: number; board: number }
+  | { k: "win"; step: string; player: string; amount: number; board: number }
   /** Run it twice? Asked of everyone still in the pot. */
   | { k: "ask"; players: string[] }
   | { k: "answer"; player: string; yes: boolean }
@@ -157,7 +158,7 @@ export function momentsFor(
 
   // The end of the hand, collected and played after the cards: hand names and pots, by board.
   const shown: Record<string, ShownHand[]> = {};
-  const wins: { player: string; amount: number; board: number }[] = [];
+  const wins: Extract<LogEvent, { type: "award" }>[] = [];
 
   let game = after?.game ?? before?.game ?? "";
   for (const e of events) {
@@ -342,7 +343,7 @@ export function momentsFor(
       }
       case "award":
         gather();
-        wins.push({ player: e.player, amount: e.amount, board: e.board });
+        wins.push(e);
         break;
       case "hand-end":
         gather();
@@ -403,7 +404,8 @@ export function momentsFor(
     out.push(...keep);
   }
 
-  // The end: by board, the hands made, then the pots (each player's share of a board, summed).
+  // The end: by board, the hands made, then each pot and scoring way.
+  orderedAwards(wins);
   const boards = [...new Set(wins.map((w) => w.board))].sort((a, b) => a - b);
   if (second.length && !boards.includes(1)) boards.push(1);
   for (const b of boards) {
@@ -414,10 +416,9 @@ export function momentsFor(
       if (name) made[p] = name;
     }
     if (Object.keys(made).length) out.push({ k: "names", board: b, names: made });
-    const sums = new Map<string, number>();
     for (const w of wins)
-      if (w.board === b) sums.set(w.player, (sums.get(w.player) ?? 0) + w.amount);
-    for (const [player, amount] of sums) out.push({ k: "win", player, amount, board: b });
+      if (w.board === b)
+        out.push({ k: "win", step: awardKey(w), player: w.player, amount: w.amount, board: b });
   }
   if (!boards.length && second.length) out.push(...second);
   // ¡Destino!'s winner: the fiesta flares again.
@@ -502,11 +503,11 @@ export function lengthOf(m: Moment, nextIsBoard: boolean): number {
       // A runout's streets come one at a time, each left to land.
       return (m.second ? 280 : 0) + m.cards.length * 90 + 160 + (nextIsBoard ? 500 : 250);
     case "show":
-      return m.flip ? 240 + (m.cards.length - 1) * 120 + 250 : 0;
+      return m.flip ? TUNE.ms.reveal + (m.cards.length - 1) * TUNE.ms.showGap : 0;
     case "names":
-      return 900;
+      return TUNE.ms.beforeAward;
     case "win":
-      return TUNE.ms.showdown;
+      return TUNE.ms.award;
     case "ask":
     case "answer":
     case "runs":
@@ -555,19 +556,47 @@ export function timeline(moments: Moment[]): Timed[] {
   return moments.map((m, i) => {
     const nextIsBoard = moments.slice(i + 1).some((x) => x.k === "board");
     const t = { at, m };
-    // A split is one celebration. Stagger the chip pushes without waiting a full hold per winner.
-    at += m.k === "win" && i < moments.length - 1 ? TUNE.ms.winChip : lengthOf(m, nextIsBoard);
+    const next = moments[i + 1];
+    // Turn the seats over together. Tied players share a single hold.
+    if (m.k === "win" && next?.k === "win" && next.step === m.step) return t;
+    if (m.k === "show" && next?.k === "show") return t;
+    at += lengthOf(m, nextIsBoard);
     return t;
   });
 }
 
-/** Keep the awards together, with time to read even the last split before the server deals. */
+/** Reserve equal reading time for each award, compressing the runout first. */
 export function fitShowdown(timed: Timed[], remaining: number) {
-  const last = timed.findLast((t) => t.m.k === "win");
-  if (!last?.at) return;
-  const hold = timed.some((t) => t.m.k === "show") ? TUNE.ms.showdownShown : TUNE.ms.showdown;
-  const scale = Math.min(1, Math.max(0, remaining - hold) / last.at);
-  for (const t of timed) t.at = Math.round(t.at * scale);
+  const wins = timed.filter((t) => t.m.k === "win");
+  const last = wins.at(-1);
+  if (!last) return;
+  const steps = new Set(wins.map((t) => t.at)).size;
+  const budget = Math.max(0, remaining - TUNE.ms.dealMargin);
+  if (last.at + TUNE.ms.award <= budget) return;
+
+  // Keep the cards' actual flip time intact even when a long runout must speed up.
+  const gaps = timed.map(({ at, m }, i) => ({
+    length: (timed[i + 1]?.at ?? at) - at,
+    kind: m.k,
+  }));
+  const reveal = gaps.reduce((ms, g) => ms + (g.kind === "show" ? g.length : 0), 0);
+  const runout = last.at - (steps - 1) * TUNE.ms.award - reveal;
+  const available = Math.max(0, budget - reveal);
+  const hold = Math.min(
+    TUNE.ms.award,
+    (available - Math.min(runout, available * TUNE.runoutShare)) / steps,
+  );
+  const scale = runout > 0 ? Math.min(1, (available - steps * hold) / runout) : 1;
+  let at = 0;
+  for (const [i, gap] of gaps.entries()) {
+    const t = timed[i];
+    if (!t) continue;
+    t.at = Math.round(at);
+    if (!gap.length) continue;
+    if (gap.kind === "win") at += hold;
+    else if (gap.kind === "show") at += Math.min(budget, gap.length);
+    else at += gap.length * scale;
+  }
 }
 
 /** A bounded curve, from a blind steal to a full-stack pot. */

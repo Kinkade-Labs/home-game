@@ -17,13 +17,15 @@ export const TUNE = {
     boardGap: 90,
     gather: 240,
     winChip: 300,
-    // Reserve this much of the time before the next deal for reading every award.
-    showdown: 3800,
-    // After cards are shown the server waits longer (AFTER_SHOWDOWN_MS): hold the result longer.
-    showdownShown: 7500,
+    award: 3000,
+    beforeAward: 250,
+    reveal: 420,
+    showGap: 85,
+    dealMargin: 350,
     count: 900,
     hold: 1000,
   },
+  runoutShare: 0.35,
   ease: {
     spring: "cubic-bezier(.34,1.56,.64,1)",
     snap: "cubic-bezier(.2,.9,.25,1)",

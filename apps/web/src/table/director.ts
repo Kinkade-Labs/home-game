@@ -67,6 +67,8 @@ export interface DirectorHooks {
   you: () => string | null;
   /** Shows the turn (the ring, the spotlight, your bet control) at its moment. */
   setTurn: (player: string | null) => void;
+  /** Empty during the reveal, then one public award key. Null on a static snapshot. */
+  setAward: (step: string | null) => void;
   /** What the table's pot shows for a view: the chips collected, until the pot is pushed. */
   potOf: (view: TableView) => number;
   /** "Pair of kings", "Omaha high: Flush" for a shown hand (log-view's names). */
@@ -98,6 +100,14 @@ export class Director {
 
   /** Before React draws `next`: works out the moments, plans the counts, places the turn. */
   prepare(prev: TableView | null, next: TableView, events: LogEvent[]) {
+    // Chat, reactions and seat updates between hands must not cancel a running showdown.
+    if (
+      prev?.hand?.phase === "done" &&
+      next.hand?.number === prev.hand.number &&
+      next.hand.phase === "done" &&
+      this.running.some((t) => t.m.k === "win")
+    )
+      return;
     this.interrupt();
     this.plans.clear();
     this.you = this.hooks.you();
@@ -110,6 +120,7 @@ export class Director {
         : name;
     });
     const tl = timeline(moments);
+    this.hooks.setAward(moments.some((m) => m.k === "win") ? "" : null);
     if (next.hand?.phase === "done") {
       const stakes = next.stakesByGame?.[next.hand.game];
       const pot = Object.values(next.hand.won).reduce((sum, amount) => sum + amount, 0);
@@ -327,7 +338,7 @@ export class Director {
   private holdBack(tl: Timed[]) {
     const reveal = tl.findLast((t) => t.m.k === "win");
     if (reveal) {
-      for (const row of this.$$(".awards, .winner")) {
+      for (const row of this.$$(".winner")) {
         this.hold(row, reveal.at, { opacity: 0 }, [{ opacity: 0 }, { opacity: 1 }], 150);
       }
     }
@@ -374,9 +385,9 @@ export class Director {
             );
         });
       } else if (m.k === "show" && m.flip && m.player !== this.you) {
-        const cards = this.$$(`.seat[data-p="${quote(m.player)}"] .shown .pc`);
+        const cards = this.$$(`.seat[data-p="${quote(m.player)}"] :is(.shown .pc, .ups .pc.was)`);
         cards.forEach((el, i) => {
-          this.flipAt(el, at + i * 120, RM);
+          this.flipAt(el, at + i * TUNE.ms.showGap, RM);
         });
       } else if (m.k === "gather") {
         // The bets the view has already swept up stay drawn until they go.
@@ -621,6 +632,7 @@ export class Director {
         return this.gather(m);
       case "board":
         if (m.second) {
+          this.hooks.setAward("");
           this.later(() => play("again"), 280);
           return;
         }
@@ -631,16 +643,17 @@ export class Director {
       case "show":
         if (m.flip && m.player !== you) {
           m.cards.forEach((_, i) => {
-            this.later(() => play("flip"), TUNE.ms.flip / 2 + i * 120);
+            this.later(() => play("flip"), TUNE.ms.flip / 2 + i * TUNE.ms.showGap);
           });
         }
         return;
       case "names":
-        if (!this.$(".awards"))
+        if (!this.running.some((t) => t.m.k === "win"))
           for (const [p, name] of Object.entries(m.names))
             this.say(p, "hand", name, undefined, 820);
         return;
       case "win":
+        this.hooks.setAward(m.step);
         return this.win(m);
       case "ask":
         play("ask");

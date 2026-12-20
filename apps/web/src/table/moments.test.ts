@@ -199,7 +199,13 @@ describe("the moments of an update", () => {
     ]);
     expect(kinds(out)).toEqual(["act", "gather", "show", "names", "win"]);
     expect(out[3]).toEqual({ k: "names", board: 0, names: { marcus: "Pair of kings" } });
-    expect(out[4]).toEqual({ k: "win", player: "marcus", amount: 10_000, board: 0 });
+    expect(out[4]).toEqual({
+      k: "win",
+      step: "0:0:hi",
+      player: "marcus",
+      amount: 10_000,
+      board: 0,
+    });
     // The hand is over: nobody's turn.
     expect(out.some((m) => m.k === "turn")).toBe(false);
   });
@@ -312,14 +318,14 @@ describe("the moments of an update", () => {
       { k: "runs", runs: 2 },
       { k: "board", board: 0, cards: ["7c"], second: false },
       { k: "names", board: 0, names: { hunter: "Run 1 · pair of kings" } },
-      { k: "win", player: "hunter", amount: 30_600, board: 0 },
+      { k: "win", step: "0:0:hi", player: "hunter", amount: 30_600, board: 0 },
       { k: "board", board: 1, cards: ["Qd"], second: true },
       {
         k: "names",
         board: 1,
         names: { hunter: "Run 2 · pair of kings", marcus: "Run 2 · two pair, kings and queens" },
       },
-      { k: "win", player: "marcus", amount: 30_500, board: 1 },
+      { k: "win", step: "1:0:hi", player: "marcus", amount: 30_500, board: 1 },
     ]);
   });
 
@@ -849,18 +855,78 @@ describe("¡Destino!'s moments (5A)", () => {
 });
 
 describe("showdown pacing", () => {
+  it("flips together, then pays both halves even when one player scoops", () => {
+    const timed = timeline(
+      momentsFor(
+        view(hand({ game: "celestial" })),
+        view(hand({ game: "celestial", phase: "done" })),
+        [
+          ...["hunter", "dev"].map((player) => ({
+            type: "show" as const,
+            player,
+            cards: ["Ah", "Ad", "Kh", "Kd", "Qs"],
+            hands: [],
+          })),
+          ...["own", "hi"].map((way) => ({
+            type: "award" as const,
+            player: "hunter",
+            board: 0,
+            pot: 0,
+            way,
+            amount: 300,
+            hand: "x",
+          })),
+        ],
+      ),
+    );
+    fitShowdown(timed, 10000);
+    expect(timed.slice(0, 2).map((t) => t.at)).toEqual([0, 0]);
+    const wins = timed.filter((t) => t.m.k === "win");
+    expect(wins.map((t) => t.m.k === "win" && t.m.step)).toEqual(["0:0:hi", "0:0:own"]);
+    expect(wins[0]?.at).toBeGreaterThan(TUNE.ms.flip + 4 * TUNE.ms.showGap);
+    expect(wins[1]?.at).toBe((wins[0]?.at ?? 0) + TUNE.ms.award);
+    expect(wins[1]?.at).toBeLessThan(10000 - TUNE.ms.award);
+  });
+  it("keeps the flip and shares the remaining time across a crowded showdown", () => {
+    const timed = timeline([
+      { k: "board", board: 0, cards: ["As", "Ah", "Kh"], second: false },
+      { k: "show", player: "hunter", cards: ["Ks", "Kd", "2s", "3s", "4s"], flip: true },
+      ...["0:0:hi", "0:0:own", "0:1:hi", "0:1:own"].map((step) => ({
+        k: "win" as const,
+        step,
+        player: "hunter",
+        amount: 100,
+        board: 0,
+      })),
+    ]);
+    fitShowdown(timed, 10000);
+    const [show, first, second, third, last] = timed.slice(1).map((t) => t.at) as [
+      number,
+      number,
+      number,
+      number,
+      number,
+    ];
+    expect(first - show).toBe(TUNE.ms.reveal + 4 * TUNE.ms.showGap);
+    const hold = second - first;
+    expect(hold).toBeGreaterThan(1500);
+    expect(Math.abs(third - second - hold)).toBeLessThanOrEqual(1);
+    expect(Math.abs(last - third - hold)).toBeLessThanOrEqual(1);
+    expect(last + hold).toBeLessThan(10000);
+  });
   it("reserves reading time even when the second run and several winners arrive together", () => {
     const timed = timeline([
       { k: "show", player: "hunter", cards: ["As", "Ad"], flip: true },
-      { k: "win", player: "hunter", amount: 500, board: 0 },
+      { k: "win", step: "0:0:hi", player: "hunter", amount: 500, board: 0 },
       { k: "board", board: 1, cards: ["Qs"], second: true },
-      { k: "win", player: "dev", amount: 250, board: 1 },
-      { k: "win", player: "marcus", amount: 250, board: 1 },
+      { k: "win", step: "1:0:hi", player: "dev", amount: 250, board: 1 },
+      { k: "win", step: "1:0:hi", player: "marcus", amount: 250, board: 1 },
     ]);
     // Cards were shown: the server waits AFTER_SHOWDOWN_MS, and the result holds longer.
     fitShowdown(timed, 10000);
-    expect(timed.at(-1)?.at).toBeLessThanOrEqual(10000 - TUNE.ms.showdownShown);
-    expect(TUNE.ms.showdownShown).toBeGreaterThan(6000);
+    expect(timed[3]?.at).toBe(timed[4]?.at);
+    expect(timed[3]?.at).toBeGreaterThan((timed[1]?.at ?? 0) + TUNE.ms.award);
+    expect(timed.at(-1)?.at).toBeLessThanOrEqual(10000 - TUNE.ms.award);
     fitShowdown(timed, 300);
     expect(timed.every((t) => t.at === 0)).toBe(true);
   });

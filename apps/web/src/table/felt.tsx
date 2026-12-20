@@ -15,14 +15,14 @@
  */
 import { type Card, GAME_TYPES, type SeatInHand, type TableView } from "@home-game/dealer";
 import type { PublicPlayer } from "@home-game/protocol";
-import { type CSSProperties, useRef } from "react";
+import { type CSSProperties, useLayoutEffect, useRef } from "react";
 import { Av } from "../avatars";
 import { dollars } from "../money";
 import { CardFace, cardName, rankText, suitSymbol } from "./cards";
 import { Count } from "./count";
 import { drawRounds, gameKind, streetBet, studStreets } from "./game-kind";
 import { type Result, strength } from "./hands";
-import type { Place, StudPlace } from "./layout";
+import { discCenter, type Place, type StudPlace } from "./layout";
 import { firstName } from "./log-view";
 import { TUNE } from "./tune";
 
@@ -327,9 +327,53 @@ export function Felt({
       : undefined;
   const button =
     hand?.button ?? (view.buttonSeat !== null ? view.seats[view.buttonSeat]?.player : undefined);
+  const discRef = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const disc = discRef.current;
+    const seat = disc?.parentElement;
+    const room = seat?.parentElement;
+    if (!disc || !seat || !room || !disc.offsetWidth) return;
+    const obstacles = [
+      ...room.querySelectorAll<HTMLElement>(
+        ".seat, .me, .seat-hand, .badges, .center, .bet:not(.off), .hole, .tagged",
+      ),
+    ].filter((el) => el !== seat && el.offsetWidth);
+    const place = () => {
+      const box = seat.getBoundingClientRect();
+      const [x, y] = discCenter(
+        box,
+        room.getBoundingClientRect(),
+        obstacles.map((el) => {
+          const rect = el.getBoundingClientRect();
+          // Leave space for the fan to lift, including the spring at showdown.
+          if (el.matches(".hole, .seat-hand:has(.shown)")) {
+            return {
+              left: rect.left - 6,
+              right: rect.right + 6,
+              top: rect.top - rect.height * 0.22,
+              bottom: rect.bottom + 4,
+            };
+          }
+          return rect;
+        }),
+        disc.offsetWidth,
+      );
+      disc.style.left = `${x - box.left}px`;
+      disc.style.top = `${y - box.top}px`;
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    for (const el of [room, seat, ...obstacles]) observer.observe(el);
+    return () => observer.disconnect();
+  });
   const disc = (player: string, side: Place["dealer"]) =>
     !stud && button === player ? (
-      <span className="dbtn" data-edge={side} title={`Dealer: ${firstName(players, player)}`}>
+      <span
+        ref={discRef}
+        className="dbtn"
+        data-edge={side}
+        title={`Dealer: ${firstName(players, player)}`}
+      >
         D
       </span>
     ) : null;
@@ -524,7 +568,12 @@ export function Felt({
   if (actingPlace) spotAt.current = actingPlace.seat;
 
   return (
-    <div className="room" id="room" data-count={places.length}>
+    <div
+      className="room"
+      id="room"
+      data-award={awards.some((a) => a.cards.length === 5) || undefined}
+      data-count={places.length}
+    >
       <div className="rim" aria-hidden="true" />
       {/* A pool of amber light under whoever's acting; it glides to the next seat. */}
       <div
@@ -624,6 +673,7 @@ export function Felt({
             .join(" ")}
           id="me"
         >
+          {disc(you, "above")}
           {myHand && bet(myHand)}
           {stud && myCards.length ? (
             <StudHole
@@ -680,7 +730,6 @@ export function Felt({
               {mySeat.status && <span className="status-emoji">{mySeat.status}</span>}
               <span className="ring" aria-hidden="true" />
             </span>
-            {disc(you, "above")}
             <b>You</b>
             <Count className="fig" id={`stack:${you}`} value={mySeat.stack} />
             {mine || nits[you] ? (
