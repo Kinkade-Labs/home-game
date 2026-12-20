@@ -90,7 +90,8 @@ function playGame() {
 describe("a finished game in the database", () => {
   test("results, settle-up, past game and each player's own cards", async () => {
     const t = testApp();
-    for (const u of ["hunter", "marcus", "dev"]) {
+    await t.call("POST", "/api/auth/sign-up", { username: "hunter", password: "correct horse" });
+    for (const u of ["marcus", "dev"]) {
       t.d1.db
         .query(
           "INSERT INTO players (username, name, password_hash, created_at) VALUES (?, ?, 'x', 0)",
@@ -183,5 +184,28 @@ describe("a finished game in the database", () => {
       tankMs: hunter?.tankMs,
       decisions: hunter?.decisions,
     });
+
+    expect((await t.call("DELETE", "/api/admin/players/marcus", {})).status).toBe(409);
+    expect((await t.call("DELETE", "/api/admin/games/thursday-abcd", {})).status).toBe(200);
+    for (const table of [
+      "games",
+      "game_results",
+      "game_log",
+      "game_chat",
+      "payments",
+      "hole_cards",
+    ])
+      expect(t.d1.db.query(`SELECT * FROM ${table}`).all()).toHaveLength(0);
+    expect((await t.call("GET", "/api/games/thursday-abcd")).status).toBe(404);
+    expect(await home(t.env as never, "dev", game.now)).toMatchObject({
+      past: [],
+      money: { allTime: 0, open: [] },
+    });
+    expect(
+      (await group(t.env as never, game.now)).every(
+        (m) => m.games === 0 && m.stats.hands === 0 && m.net === 0,
+      ),
+    ).toBe(true);
+    expect((await t.call("DELETE", "/api/admin/players/marcus", {})).status).toBe(200);
   });
 });

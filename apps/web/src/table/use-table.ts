@@ -47,6 +47,22 @@ export interface Live {
   onEnded?: (gameId: string) => void;
 }
 
+// Routing between the table and Home mounts a fresh hook. Keep the seat online
+// until its replacement socket has joined. Never share view data across mounts.
+const handoffs = new Map<string, () => void>();
+
+function handoff(gameId: string, socket: WebSocket) {
+  handoffs.get(gameId)?.();
+  socket.onmessage = null;
+  const finish = () => {
+    clearTimeout(timeout);
+    handoffs.delete(gameId);
+    socket.close();
+  };
+  const timeout = setTimeout(finish, 5000);
+  handoffs.set(gameId, finish);
+}
+
 const BACKOFF = [500, 1000, 2000, 4000, 8000];
 
 /** `practice`: a practice table (bots and demos), on its own socket. */
@@ -83,6 +99,7 @@ export function useTable(gameId: string, live: Live, practice = false) {
         const prev = dataRef.current;
         switch (m.t) {
           case "hello": {
+            if (!practice) handoffs.get(gameId)?.();
             attempt = 0;
             setFailures(0);
             setConnection("open");
@@ -182,7 +199,17 @@ export function useTable(gameId: string, live: Live, practice = false) {
       clearTimeout(timer);
       clearInterval(ping);
       document.removeEventListener("visibilitychange", wake);
-      ws.current?.close();
+      const socket = ws.current;
+      const view = dataRef.current?.view;
+      if (
+        !practice &&
+        socket?.readyState === WebSocket.OPEN &&
+        view &&
+        view.status !== "ended" &&
+        (location.pathname === "/" || location.pathname === `/g/${gameId}`)
+      ) {
+        handoff(gameId, socket);
+      } else socket?.close();
       ws.current = null;
     };
   }, [gameId, practice]);

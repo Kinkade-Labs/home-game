@@ -3,7 +3,7 @@ kind: app
 company: personal
 state: building
 patterns: [stack, workers-and-deploys, data, secrets-and-access, testing]
-checked: 2026-12-09
+checked: 2026-12-20
 covers: [package.json, apps/worker/wrangler.jsonc, apps/worker/src/practice-room.ts, apps/worker/src/app.ts, apps/worker/src/accounts.ts, apps/worker/src/table-room.ts, apps/web/vite.config.ts, .github/workflows/home-game.yml, .env.example, scripts]
 ---
 
@@ -30,6 +30,20 @@ the settle-up.
 - The dealer (game types, the table, side games, the settle-up, stats): [packages/dealer/README.md](packages/dealer/README.md)
 - The design session it's built from: [design-sessions/2026-12-07-home-game/session.md](design-sessions/2026-12-07-home-game/session.md)
 - Open work: the [workspace tracker](../../../hq-home/tracker/README.md), area `home-game`
+
+## During and after a game
+
+Home keeps a live mini-table for each game you host or sit in. Tap it to return. The host can
+end a game there or in Game info at the table. The hand finishes before the settle-up opens.
+Game info also has Sit out and I'm back for your seat, and Pause game and Resume game for the
+host. Pausing lets the current hand finish and holds the next deal.
+
+Admins can open a finished game's results in Past games and confirm **Delete test game**.
+This removes the whole game from D1, including hands, card records, chat, payments and results
+that feed stats and leaderboards. In The group, open another player's card to delete an unused
+account. Deletion invalidates sessions and reset links. A game the player hosted or bought into
+keeps the account in place so its history and settle-up stay attached to the right person.
+Remove an admin from `ADMINS` before deleting their account so a new signup cannot inherit the role.
 
 ## The rule about cards
 

@@ -750,6 +750,12 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
               <span className="sub">
                 {connection === "reconnecting" ? (
                   "Reconnecting…"
+                ) : view.paused ? (
+                  live ? (
+                    "Pausing after this hand"
+                  ) : (
+                    "Paused"
+                  )
                 ) : (
                   <>
                     {[

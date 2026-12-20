@@ -191,6 +191,7 @@ export interface TableState {
   name: string;
   host: string;
   status: Status;
+  paused: boolean;
   settings: TableSettings;
   seats: (SeatState | null)[];
   buttonSeat: number | null;
@@ -300,6 +301,7 @@ export type TableEvent =
       player: string;
       action: "check" | "fold" | "stand pat" | "no straddle" | "bring in" | "flip";
     }
+  | { type: "pause" | "resume"; by: string }
   | { type: "ending"; by: string }
   | { type: "game-end"; stacks: Record<string, number>; ledger: Record<string, Ledger> };
 
@@ -334,6 +336,7 @@ export type Command =
   /** Before a hand that isn't the main game: sit it out, or (out false) play after all. */
   | { type: "sit-this-out"; player: string; out: boolean }
   | { type: "connected"; player: string; connected: boolean }
+  | { type: "pause" | "resume"; by: string }
   | { type: "end"; by: string };
 
 export interface TableContext {
@@ -368,6 +371,7 @@ export function openTable(
     name,
     host,
     status: "open",
+    paused: false,
     settings,
     seats: Array.from({ length: settings.seats }, () => null),
     buttonSeat: null,
@@ -609,9 +613,29 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
       }
       break;
     }
+    case "pause":
+    case "resume": {
+      requireHost(state, command.by);
+      if (state.status !== "open") throw new TableError("This game is ending.");
+      const paused = command.type === "pause";
+      if (state.paused === paused) break;
+      state.paused = paused;
+      r.events.push({ type: command.type, by: command.by });
+      // Restart pre-deal decisions on resume. Keep the current hand's clock and
+      // its normal show window so side games, rebuys and departures settle.
+      if (!paused) scheduleDeal(state, ctx.now, 0);
+      else if (state.handClosed) {
+        closeAsk(state);
+        state.choice.picker = null;
+        state.deadline = null;
+        state.nextDealAt = null;
+      }
+      break;
+    }
     case "end": {
       requireHost(state, command.by);
       if (state.status === "open") {
+        state.paused = false;
         state.status = "ending";
         r.events.push({ type: "ending", by: command.by });
       }
@@ -706,6 +730,7 @@ function deal(state: TableState, r: TableResult, ctx: TableContext) {
     return;
   }
 
+  if (state.paused) return;
   const ready = dealable(state);
   if (ready.length < 2) {
     closeAsk(state);
@@ -1499,6 +1524,7 @@ export interface TableView {
   name: string;
   host: string;
   status: Status;
+  paused: boolean;
   settings: TableSettings;
   seats: ({
     seat: number;
@@ -1579,6 +1605,7 @@ export function tableView(
     name: state.name,
     host: state.host,
     status: state.status,
+    paused: state.paused,
     settings: state.settings,
     seats: state.seats.map((seat, i) => {
       if (!seat) return null;
@@ -1717,7 +1744,7 @@ function stacksNow(state: TableState): Record<string, number> {
 }
 
 function scheduleDeal(state: TableState, now: number, delay: number) {
-  if (state.status !== "open" || handInPlay(state)) return;
+  if (state.paused || state.status !== "open" || handInPlay(state)) return;
   // A pick or a "sit this one out?" window deals when it's done.
   if (state.choice.picker || state.sitOut) return;
   // A deal already scheduled stays put: the pause after a hand is for seeing it and showing cards,
@@ -1874,6 +1901,7 @@ function lineupView(state: TableState): LineupView {
  * command and wake).
  */
 export function upgradeTable(state: TableState): TableState {
+  state.paused ??= false;
   const old = state as TableState & {
     handsSinceBomb?: number;
     bombCalled?: boolean;

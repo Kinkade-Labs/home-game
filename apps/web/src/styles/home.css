@@ -2814,3 +2814,68 @@ body:has(.home .scrim) {
     height: 44px;
   }
 }
+
+/* Keep the footer reachable beneath the live table, even on a short phone. */
+.home .mini-space {
+  height: calc(124px + env(safe-area-inset-bottom));
+}
+.home .mini-tables {
+  position: fixed;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 5;
+  width: min(366px, 100vw - 24px);
+  max-height: 36dvh;
+  overflow-y: auto;
+  border-radius: var(--r-panel);
+  box-shadow: 0 8px 28px #0009;
+}
+.home .mini-table {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding-right: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-panel);
+}
+.home .mini-table.acting {
+  border-color: var(--amber);
+  background: linear-gradient(var(--amber-soft), var(--amber-soft)), var(--surface);
+}
+.home .mini-table a {
+  padding: 10px 12px;
+  text-decoration: none;
+  font-size: var(--t-14);
+}
+.home .mini-table span {
+  display: flex;
+  gap: 8px;
+}
+.home .mini-table strong,
+.home .mini-table b {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+.home .mini-table b {
+  color: var(--up);
+  flex-shrink: 0;
+  max-width: 58%;
+}
+.home .mini-table.acting b {
+  color: var(--amber);
+}
+.home .mini-table span:last-child {
+  color: var(--text-2);
+  font-size: var(--t-13);
+}
+.home .mini-table .btn {
+  min-height: 44px;
+  color: var(--down);
+}
+.home .mini-table > p {
+  grid-column: 1 / -1;
+  padding-left: 12px;
+}

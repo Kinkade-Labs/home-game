@@ -4,10 +4,10 @@
  * must come from this site (the Origin check) as JSON, besides the SameSite session cookie.
  */
 
-import { games, players } from "@home-game/db";
+import { gameResults, games, players } from "@home-game/db";
 import { TableError } from "@home-game/dealer";
 import type { BuildInfo } from "@home-game/protocol";
-import { eq } from "drizzle-orm";
+import { and, eq, notExists } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { Hono } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
@@ -19,10 +19,11 @@ import {
   makeKey,
   makeResetLink,
   me,
+  normalizeUsername,
   resetLinkUser,
   SESSION_COOKIE,
   SESSION_DAYS,
-  sessionUser,
+  sessionUserByHash,
   setKey,
   signIn,
   signUp,
@@ -32,10 +33,11 @@ import {
 } from "./accounts";
 import { admins, type Env } from "./env";
 import { group, home, markPayment, pastGame } from "./home";
+import { sha256 } from "./passwords";
 import { gameId, parseSettings } from "./settings";
-import { PLAYER_HEADER } from "./table-room";
+import { PLAYER_HEADER, SESSION_HEADER } from "./table-room";
 
-type Vars = { user: string };
+type Vars = { user: string; sessionHash: string };
 export const app = new Hono<{ Bindings: Env; Variables: Vars }>();
 
 const now = () => Date.now();
@@ -142,7 +144,11 @@ app.post("/api/auth/reset", async (c) => {
 // ---------------------------------------------------------------------------------------------
 
 app.use("/api/*", async (c, next) => {
-  const user = await sessionUser(drizzle(c.env.DB), getCookie(c, SESSION_COOKIE), now());
+  const token = getCookie(c, SESSION_COOKIE);
+  if (!token) return c.json({ error: "Sign in first." }, 401);
+  const hash = await sha256(token);
+  const user = await sessionUserByHash(drizzle(c.env.DB), hash, now());
+  c.set("sessionHash", hash);
   if (!user) return c.json({ error: "Sign in first." }, 401);
   c.set("user", user);
   await next();
@@ -216,6 +222,8 @@ app.get("/api/games/:id/ws", async (c) => {
   if (!row) return c.json({ error: "No such game." }, 404);
   const headers = new Headers(c.req.raw.headers);
   headers.set(PLAYER_HEADER, c.get("user"));
+  headers.set(SESSION_HEADER, c.get("sessionHash"));
+  headers.delete("Cookie");
   const upgrade = new Request(c.req.raw.url, { method: "GET", headers });
   return c.env.TABLES.get(c.env.TABLES.idFromName(id)).fetch(upgrade);
 });
@@ -249,6 +257,8 @@ app.get("/api/practice/:id/ws", async (c) => {
   if (!/^practice-[a-z0-9]{8}$/.test(id)) return c.json({ error: "No such practice table." }, 404);
   const headers = new Headers(c.req.raw.headers);
   headers.set(PLAYER_HEADER, c.get("user"));
+  headers.set(SESSION_HEADER, c.get("sessionHash"));
+  headers.delete("Cookie");
   const upgrade = new Request(c.req.raw.url, { method: "GET", headers });
   return c.env.PRACTICE.get(c.env.PRACTICE.idFromName(id)).fetch(upgrade);
 });
@@ -263,7 +273,88 @@ app.post("/api/payments/:id/:what", async (c) => {
   return c.json({ ok: true });
 });
 
-// Admins: the invite key and password reset links.
+// Admins. D1 cascades deletion to each game's records and to account sessions and reset links.
+app.delete("/api/admin/games/:id", async (c) => {
+  requireAdmin(c);
+  const db = drizzle(c.env.DB);
+  const id = c.req.param("id");
+  const removed = await db
+    .delete(games)
+    .where(and(eq(games.id, id), eq(games.status, "ended")))
+    .returning({ id: games.id })
+    .get();
+  if (!removed) {
+    const game = await db.select({ id: games.id }).from(games).where(eq(games.id, id)).get();
+    if (!game) return c.json({ error: "No such game." }, 404);
+    return c.json(
+      { error: "Only the host can end a live game. Wait for the settle-up first." },
+      409,
+    );
+  }
+  return c.json({ ok: true });
+});
+
+app.delete("/api/admin/players/:username", async (c) => {
+  requireAdmin(c);
+  const username = normalizeUsername(c.req.param("username"));
+  if (username === c.get("user"))
+    return c.json({ error: "You can't delete your own account." }, 403);
+  const db = drizzle(c.env.DB);
+  // An invite holder could otherwise reclaim the name and inherit admin rights.
+  if (admins(c.env).has(username))
+    return c.json({ error: "Remove this username from ADMINS before deleting the account." }, 409);
+  // A player who already stood up still has a ledger at the live table.
+  const live = await db.select({ id: games.id }).from(games).where(eq(games.status, "live"));
+  const rooms = live.map(({ id }) => c.env.TABLES.get(c.env.TABLES.idFromName(id)));
+  const requestId = crypto.randomUUID();
+  let deleted = false;
+  try {
+    const involved = await Promise.all(
+      rooms.map((room) => room.prepareAccountDeletion(username, requestId)),
+    );
+    if (involved.some(Boolean))
+      return c.json(
+        {
+          error:
+            "This player has a buy-in in a live game. Their account is needed for the settle-up.",
+        },
+        409,
+      );
+    // Keep usernames attached to their history, even if a table just finished.
+    const removed = await db
+      .delete(players)
+      .where(
+        and(
+          eq(players.username, username),
+          notExists(db.select().from(games).where(eq(games.host, username))),
+          notExists(db.select().from(gameResults).where(eq(gameResults.username, username))),
+        ),
+      )
+      .returning({ username: players.username })
+      .get();
+    if (!removed) {
+      const player = await db
+        .select({ username: players.username })
+        .from(players)
+        .where(eq(players.username, username))
+        .get();
+      if (!player) return c.json({ error: "No such player." }, 404);
+      return c.json(
+        {
+          error:
+            "This player hosted or played a game. Keep their account for game history and settle-ups.",
+        },
+        409,
+      );
+    }
+    deleted = true;
+    return c.json({ ok: true });
+  } finally {
+    await Promise.all(
+      rooms.map((room) => room.finishAccountDeletion(username, requestId, deleted)),
+    );
+  }
+});
 
 app.get("/api/admin/invite", async (c) => {
   requireAdmin(c);

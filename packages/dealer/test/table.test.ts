@@ -668,3 +668,42 @@ describe("between hands and seat status", () => {
     expect(tableView(t.state, null).seats[1]?.status).toBeUndefined();
   });
 });
+
+describe("host pause", () => {
+  test("finishes the hand on its clock, closes it once and waits for the host", () => {
+    const t = seated(["hunter", "ann"]);
+    t.deal();
+    const clock = nextAlarm(t.state);
+    expect(() => t.do({ type: "pause", by: "ann" })).toThrow(TableError);
+    expect(t.do({ type: "pause", by: "hunter" })).toEqual([{ type: "pause", by: "hunter" }]);
+    expect(nextAlarm(t.state)).toBe(clock);
+    expect(tableView(t.state, "ann").paused).toBe(true);
+    t.foldTo("ann");
+    t.wake(BETWEEN_HANDS_MS);
+    expect(t.state.handClosed).toBe(true);
+    t.do({ type: "sit-out", player: "ann" });
+    t.do({ type: "sit-in", player: "ann" });
+    expect(nextAlarm(t.state)).toBeNull();
+    expect(() => t.do({ type: "resume", by: "ann" })).toThrow(TableError);
+    expect(t.do({ type: "resume", by: "hunter" })).toEqual([{ type: "resume", by: "hunter" }]);
+    t.wake();
+    expect(handStarts(t)).toHaveLength(2);
+  });
+
+  test("reopens lineup offers, and can end without resuming", () => {
+    const t = seated(["hunter", "ann"]);
+    t.do({ type: "call-bomb-pot", by: "hunter" });
+    t.wake();
+    expect(t.state.sitOut).toBeTruthy();
+    t.do({ type: "pause", by: "hunter" });
+    expect(nextAlarm(t.state)).toBeNull();
+    t.wake(60000);
+    expect(t.state.handNumber).toBe(0);
+    t.do({ type: "resume", by: "hunter" });
+    t.wake();
+    expect(t.state.sitOut).toBeTruthy();
+    t.do({ type: "pause", by: "hunter" });
+    t.do({ type: "end", by: "hunter" });
+    expect(t.state.status).toBe("ended");
+  });
+});

@@ -203,3 +203,40 @@ describe("display names", () => {
     expect([me.username, me.displayName]).toEqual(["marcus", "Marcus"]);
   });
 });
+
+describe("admin cleanup", () => {
+  test("only admins delete, never themselves or live games, and deleted sessions and reset links stop working", async () => {
+    const t = testApp();
+    const admin = (await signUp(t, "hunter")).set?.split(";")[0] as string;
+    const key = (await t.call("GET", "/api/admin/invite")).data.key as string;
+    await signUp(t, "marcus", key);
+    const remove = (path: string) => t.call("DELETE", `/api/admin/${path}`, {}, { Cookie: admin });
+    expect((await t.call("DELETE", "/api/admin/players/hunter", {})).status).toBe(403);
+    expect((await t.call("DELETE", "/api/admin/games/test", {})).status).toBe(403);
+    expect((await remove("players/hunter")).status).toBe(403);
+    t.env.ADMINS = "hunter,marcus";
+    expect((await remove("players/marcus")).status).toBe(409);
+    t.env.ADMINS = "hunter";
+    t.d1.db.exec(
+      "INSERT INTO games (id,name,host,status,settings,created_at) VALUES ('test','Test','hunter','live','{}',0)",
+    );
+    expect((await remove("games/test")).status).toBe(409);
+    t.livePlayers.add("marcus");
+    expect((await remove("players/marcus")).status).toBe(409);
+    t.livePlayers.clear();
+    const link = await t.call(
+      "POST",
+      "/api/admin/reset-links",
+      { username: "marcus" },
+      { Cookie: admin },
+    );
+    expect(link.status).toBe(200);
+    expect((await remove("players/marcus")).status).toBe(200);
+    expect((await t.call("GET", "/api/me")).status).toBe(401);
+    for (const table of ["players", "sessions", "reset_links"])
+      expect(t.d1.db.query(`select username from ${table} where username='marcus'`).all()).toEqual(
+        [],
+      );
+    expect((await remove("players/marcus")).status).toBe(404);
+  });
+});

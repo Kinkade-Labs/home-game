@@ -209,7 +209,7 @@ export function MyMenu({
       <div className="pm-rows">
         {seat.sittingOut ? (
           <Row icon={<PauseIcon />} onClick={() => onCommand({ type: "sit-in" })}>
-            Sit back in
+            I'm back
           </Row>
         ) : (
           <Row icon={<PauseIcon />} onClick={() => onCommand({ type: "sit-out" })}>
