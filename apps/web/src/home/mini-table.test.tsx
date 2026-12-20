@@ -32,11 +32,11 @@ it("follows the live turn and sends the host's confirmed end over the table sock
     }
     onmessage?: (event: { data: string }) => void;
     send = send;
-    close() {}
+    close = vi.fn();
   }
   vi.stubGlobal("WebSocket", Socket);
   const game = tableView(state, "hunter");
-  render(
+  const first = render(
     <MemoryRouter>
       <MiniTable game={game} me="hunter" reload={vi.fn()} />
     </MemoryRouter>,
@@ -64,6 +64,17 @@ it("follows the live turn and sends the host's confirmed end over the table sock
   state = apply(state, { type: "act", player: "hunter", action: { type: "call" } }, ctx).state;
   message("update");
   expect(screen.getByText("ann to act")).toBeInTheDocument();
+  const original = socket;
+  first.unmount();
+  expect(original?.close).not.toHaveBeenCalled();
+  render(
+    <MemoryRouter>
+      <MiniTable game={game} me="hunter" reload={vi.fn()} />
+    </MemoryRouter>,
+  );
+  await waitFor(() => expect(socket).not.toBe(original));
+  message("hello");
+  expect(original?.close).toHaveBeenCalledOnce();
   const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValue(true);
   const end = screen.getByRole("button", { name: "End game" });
   fireEvent.click(end);
