@@ -713,6 +713,19 @@ export class Director {
       case "lineup":
         this.bump(this.$(".nextup"), 1.03, 260);
         return;
+      case "side-win": {
+        const label =
+          m.game === "bounty" ? "🎯 Bounty" : m.game === "sb-bounty" ? "SB bounty" : "7-2";
+        const av = this.avEl(m.player);
+        if (!av) return;
+        this.say(m.player, "win", label + " +", m.amount, 1800);
+        this.bump(this.$(`.side-chip[data-id="${m.game}"]`), 1.14, 380);
+        this.bump(av, 1.18, 400);
+        const [x, y] = mid(av);
+        this.confetti(20, x, y, { up: y > innerHeight / 2, v: 98, fall: 110 });
+        play("winSoft");
+        return;
+      }
       case "nit-button":
         return this.nitButton(m.player);
       case "transfers":
@@ -963,6 +976,8 @@ export class Director {
     this.say(player, "nit", "Nit button", undefined, 1100);
     const from = this.$('.strip [data-id="nit"]') ?? this.$(".pot");
     const land = () => {
+      const [x, y] = mid(badge ?? av);
+      this.confetti(9, x, y, { up: true, v: 60, fall: 85 });
       if (!badge || !has(badge) || reducedMotion()) return;
       badge.animate(
         [

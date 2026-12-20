@@ -69,6 +69,7 @@ export type Moment =
   | { k: "sit-out"; player: string; out: boolean }
   /** The host changed the lineup or the main game. */
   | { k: "lineup" }
+  | { k: "side-win"; player: string; game: string; amount: number }
   /** A player took a nit button (it pops onto their seat). */
   | { k: "nit-button"; player: string }
   /** A side game's settle-up (the nit game's end): chips move from stack to stack. */
@@ -384,6 +385,15 @@ export function momentsFor(
       case "side-game":
         if (e.game === "nit" && e.kind === "button" && e.player) {
           out.push({ k: "nit-button", player: e.player });
+        } else if (e.player && ["bounty", "sb-bounty", "seven-deuce"].includes(e.game)) {
+          // Paid amounts can be capped by a short stack. Sum actual transfers per
+          // winner. Contributions have no recipient and refunds have no player.
+          const paid = new Map<string, number>();
+          for (const { to, amount } of e.transfers) {
+            if (to && amount > 0) paid.set(to, (paid.get(to) ?? 0) + amount);
+          }
+          for (const [player, amount] of paid)
+            out.push({ k: "side-win", game: e.game, player, amount });
         } else if (e.kind === "settle" && e.transfers.some((t) => t.from && t.to)) {
           out.push({
             k: "transfers",
@@ -523,6 +533,8 @@ export function lengthOf(m: Moment, nextIsBoard: boolean): number {
     case "sit-out":
     case "lineup":
       return 0;
+    case "side-win":
+      return 1000;
     case "nit-button":
       return 520;
     case "street": {

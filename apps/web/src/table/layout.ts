@@ -39,39 +39,41 @@ const PHONE: Record<number, Pt[]> = {
   ],
 };
 
+// Approximate equal distances along the wide oval, rather than equal angles
+// (which bunch seats at the ends). Leave the bottom arc for the hero's fan.
 const DESK: Record<number, Pt[]> = {
   2: [],
-  3: [[20, 22]],
-  4: [[8, 46]],
+  3: [[17, 23]],
+  4: [[8, 47]],
   5: [
-    [13, 62],
-    [25, 17],
-  ],
-  6: [
-    [14, 65],
-    [14, 27],
-  ],
-  7: [
-    [22, 73],
-    [8, 43],
-    [29, 15],
-  ],
-  8: [
-    [21, 72],
-    [8, 46],
-    [21, 20],
-  ],
-  9: [
-    [24, 74],
-    [10, 61],
-    [10, 30],
+    [12, 62],
     [30, 14],
   ],
-  10: [
-    [24, 74],
-    [10, 61],
-    [10, 30],
+  6: [
+    [20, 74],
+    [20, 19],
+  ],
+  7: [
+    [22, 75],
+    [10, 35],
+    [36, 12],
+  ],
+  8: [
+    [25, 77],
+    [8, 47],
     [25, 17],
+  ],
+  9: [
+    [27, 78],
+    [11, 61],
+    [17, 23],
+    [38, 11],
+  ],
+  10: [
+    [29, 79],
+    [13, 65],
+    [13, 28],
+    [29, 14],
   ],
 };
 
@@ -91,7 +93,22 @@ function dealerFor([x, y]: Pt): Place["dealer"] {
  * The places for a table of `count` seats, as seen from seat `bottom` (yours, or seat 0 when you
  * aren't seated): index i is seat i's place.
  */
-export function placesFor(count: number, bottom: number, phone: boolean): Place[] {
+export function placesFor(
+  count: number,
+  bottom: number,
+  phone: boolean,
+  taken?: number[],
+): Place[] {
+  // Empty positions remain available to a watcher choosing a seat. Once seated,
+  // distribute only occupied seats, retaining their real indexes for actions.
+  if (taken && taken.length < count && taken.includes(bottom)) {
+    const ring = placesFor(taken.length, taken.indexOf(bottom), phone);
+    const places = new Array<Place>(count);
+    taken.forEach((seat, i) => {
+      places[seat] = ring[i] as Place;
+    });
+    return places;
+  }
   const n = Math.max(2, Math.min(10, count));
   const left = (phone ? PHONE : DESK)[n] ?? [];
   const ring: Pt[] = [[50, 88], ...left];

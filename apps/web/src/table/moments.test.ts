@@ -596,7 +596,7 @@ describe("the nit game's moments", () => {
         ],
         kind: "settle",
       },
-      // Other side games' payouts aren't these moments.
+      // Bounties announce the actual amount received.
       {
         type: "side-game",
         game: "bounty",
@@ -616,10 +616,34 @@ describe("the nit game's moments", () => {
           { from: "marcus", to: "dev", amount: 400 },
         ],
       },
+      { k: "side-win", game: "bounty", player: "dev", amount: 500 },
     ]);
     // Each has its own time on the table before what comes next.
     const tl = timeline([...ms, { k: "turn", player: "dev" }]);
-    expect(tl.map((t) => t.at)).toEqual([0, 520, 520 + 260 + 2 * 140 + 900]);
+    expect(tl.map((t) => t.at)).toEqual([0, 520, 1960, 2960]);
+  });
+
+  it("celebrates only paid prizes, once per recipient", () => {
+    const v = view(hand({ phase: "done" }));
+    const event = { type: "side-game", game: "sb-bounty", player: "dev", text: "" } as const;
+    expect(
+      momentsFor(v, v, [
+        { ...event, transfers: [{ from: "dev", to: null, amount: 50 }] },
+        { ...event, player: null, transfers: [{ from: null, to: "dev", amount: 50 }] },
+        { ...event, transfers: [{ from: null, to: "dev", amount: 150 }] },
+        {
+          ...event,
+          game: "seven-deuce",
+          transfers: [
+            { from: "a", to: "dev", amount: 200 },
+            { from: "b", to: "dev", amount: 75 },
+          ],
+        },
+      ]),
+    ).toEqual([
+      { k: "side-win", game: "sb-bounty", player: "dev", amount: 150 },
+      { k: "side-win", game: "seven-deuce", player: "dev", amount: 275 },
+    ]);
   });
 
   it("a settle-up where nobody pays is no moment", () => {

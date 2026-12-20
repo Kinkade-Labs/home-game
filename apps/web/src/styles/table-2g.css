@@ -4186,3 +4186,21 @@ button.nextup:hover {
   flex: 1;
   min-height: 44px;
 }
+
+@media (min-width: 761px) {
+  /* Measure the space remaining after the dock, strips and chat take their share. */
+  .room .stage:has(> #room.oval) {
+    container-type: size;
+  }
+  .room #room.oval {
+    width: min(100%, clamp(840px, 192cqh, 1440px));
+    max-height: max(580px, 76cqw);
+  }
+  #room.oval .seat-hand .backs i {
+    width: calc(var(--avatar) * 0.33);
+    height: calc(var(--avatar) * 0.46);
+  }
+  #room.oval .seat-hand .backs i + i {
+    margin-left: calc(var(--avatar) * -0.17);
+  }
+}

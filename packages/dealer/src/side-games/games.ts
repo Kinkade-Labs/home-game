@@ -59,10 +59,11 @@ export const BOUNTY: SideGame<BountyConfig, BountyState> = {
     return { state: { streaks }, transfers, notes };
   },
   held: () => 0,
-  strip(_config, state, name) {
+  strip(config, state, name) {
     const [leader, count] = Object.entries(state.streaks).sort((a, b) => b[1] - a[1])[0] ?? [];
-    if (!leader || !count) return null;
-    return `${name(leader)} ${count} in a row`;
+    const goal = `${config.streak} in a row · ${dollars(config.amount)} each`;
+    if (!leader || !count) return goal;
+    return `${name(leader)} ${count}/${config.streak} · ${dollars(config.amount)} each`;
   },
 };
 
@@ -128,7 +129,7 @@ export const SMALL_BLIND_BOUNTY: SideGame<SmallBlindBountyConfig, SmallBlindBoun
     };
   },
   held: (state) => state.pot,
-  strip: (_config, state) => (state.pot > 0 ? `SB bounty ${dollars(state.pot)}` : null),
+  strip: (_config, state) => `SB bounty ${dollars(state.pot)}`,
 };
 
 // ---------------------------------------------------------------------------------------------

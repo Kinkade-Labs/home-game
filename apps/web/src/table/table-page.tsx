@@ -553,11 +553,12 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
   const studTable = gameKind(view?.hand?.game ?? view?.game) === "stud" && !!mySeat;
   const places = useMemo((): Place[] => {
     if (!view) return [];
-    if (studTable && mySeat) {
+    if (mySeat) {
       const taken = view.seats.flatMap((s, i) => (s ? [i] : []));
-      return studPlacesFor(view.seats.length, taken, mySeat.seat, phone) as Place[];
+      if (studTable) return studPlacesFor(view.seats.length, taken, mySeat.seat, phone) as Place[];
+      return placesFor(view.seats.length, mySeat.seat, phone, taken);
     }
-    return placesFor(view.seats.length, mySeat ? mySeat.seat : 0, phone);
+    return placesFor(view.seats.length, 0, phone);
   }, [view, mySeat, phone, studTable]);
 
   // The bet control stays drawn between your turns (slid away), with the last decision on it.

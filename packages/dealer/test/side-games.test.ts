@@ -66,7 +66,7 @@ describe("bounty", () => {
     t.foldTo("ann");
     t.deal();
     expect(tableView(t.state, null).strip).toEqual([
-      { id: "bounty", icon: "🎯", text: "ann 1 in a row" },
+      { id: "bounty", icon: "🎯", text: "ann 1/2 · $3 each" },
     ]);
     t.foldTo("bob");
     t.deal();

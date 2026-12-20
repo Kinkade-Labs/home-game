@@ -574,7 +574,7 @@ export function Felt({
       className={stud ? "room" : "room oval"}
       id="room"
       data-award={awards.some((a) => a.cards.length === 5) || undefined}
-      data-count={places.length}
+      data-count={places.filter(Boolean).length}
     >
       <div className="rim" aria-hidden="true" />
       {/* A pool of amber light under whoever's acting; it glides to the next seat. */}

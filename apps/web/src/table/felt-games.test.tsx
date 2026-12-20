@@ -393,6 +393,15 @@ describe("what the table can say about a hand", () => {
     expect(container.querySelector(".plate .dbtn")).toBeNull();
   });
 
+  it("spaces a partial table in seat order with the viewer at the foot", () => {
+    for (const phone of [false, true]) {
+      const seats = placesFor(10, 6, phone, [0, 1, 6, 9]);
+      expect([seats[6], seats[9], seats[0], seats[1]]).toEqual(placesFor(4, 0, phone));
+      expect(seats[2]).toBeUndefined();
+      expect(placesFor(10, 0, phone).filter(Boolean)).toHaveLength(10);
+    }
+  });
+
   it("balances the ring around the viewer at every supported seat count", () => {
     for (const phone of [false, true]) {
       for (let n = 2; n <= 10; n++) {
