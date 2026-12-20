@@ -45,8 +45,7 @@ export type Avatar = (typeof AVATARS)[number];
 
 export const CARD_BACKS = ["midnight", "red", "green", "slate"] as const;
 export const FELTS = ["midnight", "green", "red", "slate"] as const;
-/** The room behind the table: 1C's navy with its edge tint, flat navy, and two more. */
-export const ROOMS = ["midnight", "flat", "dusk", "ember"] as const;
+export const ROOMS = ["aurora", "dusk", "deep-sea", "starfield", "ember", "city-rain"] as const;
 export type Room = (typeof ROOMS)[number];
 
 /**
@@ -89,7 +88,7 @@ export const DEFAULT_PLAYER_SETTINGS: PlayerSettings = {
   sound: true,
   volume: 0.8,
   vibrate: true,
-  room: "midnight",
+  room: "aurora",
 };
 
 export interface PublicPlayer {

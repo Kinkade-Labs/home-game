@@ -183,10 +183,8 @@ export async function me(db: Db, env: Pick<Env, "ADMINS">, username: string): Pr
       : "shark",
     admin: admins(env).has(p.username),
     needsProfile: !p.name,
-    settings: {
-      ...DEFAULT_PLAYER_SETTINGS,
-      ...(JSON.parse(p.settings) as Partial<PlayerSettings>),
-    },
+    // Older profiles can still have retired room names.
+    settings: cleanSettings(JSON.parse(p.settings)),
   };
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { DEFAULT_PLAYER_SETTINGS } from "@home-game/protocol";
+import { DEFAULT_PLAYER_SETTINGS, ROOMS } from "@home-game/protocol";
 import { cleanSettings } from "../src/accounts";
 import { parseSettings } from "../src/settings";
 import "./support";
@@ -21,13 +21,20 @@ describe("settings", () => {
     expect(nit({ buttons: "lots", amount: -5 })).toEqual({ buttons: null, amount: 200 });
   });
 
+  test("keeps every scene and gives retired backgrounds the new default", () => {
+    for (const room of ROOMS) expect(cleanSettings({ room }).room).toBe(room);
+    for (const room of ["midnight", "flat"]) {
+      expect(cleanSettings({ room, sound: false })).toMatchObject({ room: "aurora", sound: false });
+    }
+  });
+
   test("a player's sound, vibrate and room are kept, with sane values", () => {
     expect(cleanSettings({})).toEqual(DEFAULT_PLAYER_SETTINGS);
     expect(DEFAULT_PLAYER_SETTINGS).toMatchObject({
       sound: true,
       volume: 0.8,
       vibrate: true,
-      room: "midnight",
+      room: "aurora",
     });
     expect(
       cleanSettings({ sound: false, volume: 0.333, vibrate: false, room: "ember" }),
@@ -35,7 +42,7 @@ describe("settings", () => {
     expect(cleanSettings({ sound: "yes", volume: 7, room: "disco" })).toMatchObject({
       sound: true,
       volume: 1,
-      room: "midnight",
+      room: "aurora",
     });
     expect(cleanSettings({ volume: -1 }).volume).toBe(0);
   });

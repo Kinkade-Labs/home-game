@@ -18,7 +18,13 @@
  */
 import type { Action, Card, LogEvent, TableView } from "@home-game/dealer";
 import { FLIP_SECONDS, GAME_TYPES, SIDE_GAMES } from "@home-game/dealer";
-import type { ClientCommand, LogEntry, Me, PlayerSettings } from "@home-game/protocol";
+import {
+  type ClientCommand,
+  DEFAULT_PLAYER_SETTINGS,
+  type LogEntry,
+  type Me,
+  type PlayerSettings,
+} from "@home-game/protocol";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { put } from "../api";
@@ -26,6 +32,7 @@ import { useMe } from "../me";
 import { dollars, stakes } from "../money";
 import "../styles/table-2g.css";
 import "../styles/table-games.css";
+import "../styles/table-rooms.css";
 import { SitOutBar, StraddleBar } from "./asks";
 import {
   type Ahead,
@@ -555,12 +562,19 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
     key: string;
   } | null>(null);
 
+  useEffect(() => {
+    const syncVisibility = () => rootRef.current?.toggleAttribute("data-hidden", document.hidden);
+    syncVisibility();
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => document.removeEventListener("visibilitychange", syncVisibility);
+  }, []);
+
   const settings = me?.settings;
   const look = {
     "data-felt": settings?.felt ?? "midnight",
     "data-back": settings?.cardBack ?? "midnight",
     "data-suits": settings?.fourColour ? "four" : "two",
-    "data-room": settings?.room ?? "midnight",
+    "data-room": settings?.room ?? DEFAULT_PLAYER_SETTINGS.room,
   };
 
   if (!data || !view || !settings) {

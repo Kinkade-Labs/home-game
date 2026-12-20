@@ -1,0 +1,145 @@
+.room fieldset[data-set="room"] {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+/* The room and its still swatch share a sky and one moving foreground. */
+.room .app,
+.room .pick .rm {
+  background: var(--sky);
+}
+.room .pick .rm {
+  position: relative;
+  overflow: hidden;
+}
+.room .app::before,
+.room .pick .rm::before {
+  content: "";
+  position: absolute;
+  inset: -9%;
+  pointer-events: none;
+  background: var(--light);
+}
+.room .app::before {
+  z-index: -1;
+}
+
+[data-room="aurora"] {
+  --sky:
+    radial-gradient(ellipse at 90% 25%, #473569, transparent 54%),
+    linear-gradient(155deg, #12344a, #0b1427 60%, #132e39);
+  --light:
+    radial-gradient(
+      ellipse 95% 65% at 9% 0%,
+      transparent 38%,
+      #36d5b333 55%,
+      #55edbb66 61%,
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse 80% 78% at 98% 100%,
+      transparent 45%,
+      #9273ff66 61%,
+      #5873b838 68%,
+      transparent 83%
+    );
+}
+[data-room="dusk"] {
+  --sky: linear-gradient(170deg, #141a37 6%, #493253 42%, #823f42 62%, #211929 82%, #0b101d);
+  --light:
+    radial-gradient(ellipse 62% 22% at 14% 62%, #ffae527d, transparent 85%),
+    radial-gradient(ellipse 52% 32% at 90% 49%, #f4716259, transparent 80%);
+}
+[data-room="deep-sea"] {
+  --sky: linear-gradient(170deg, #13607a, #0a3454 34%, #06152b 83%);
+  --light:
+    repeating-radial-gradient(
+      ellipse 64% 18% at 35% 0%,
+      transparent 64%,
+      #6adfff25 77%,
+      transparent 91%
+    ),
+    conic-gradient(
+      from 130deg at 72% 0%,
+      transparent,
+      #62e8ff38 16deg,
+      transparent 23deg 37deg,
+      #65ddff42 48deg,
+      transparent 55deg 72deg,
+      #63cafa33 80deg,
+      transparent 90deg
+    );
+}
+[data-room="starfield"] {
+  --sky:
+    radial-gradient(circle, #c0dbffad 0.6px, transparent 1px) 0 0 / 37px 61px,
+    radial-gradient(circle, #fff6cf99 0.8px, transparent 1.3px) 9px 6px / 79px 43px,
+    linear-gradient(135deg, #0c182f 10%, #353466 39%, #182649 55%, #080f20 89%);
+  --light:
+    radial-gradient(circle, #ffffe8 1px, #9bc9ff55 1.5px, transparent 4px) 0 0 / 113px 137px,
+    radial-gradient(circle, #d7e8ff 0.9px, transparent 1.5px) 3px 12px / 67px 53px,
+    radial-gradient(circle, #ffe5bc 0.8px, transparent 1.3px) 14px 0 / 41px 89px;
+}
+/* Ember keeps the warm room selected in older profiles. */
+[data-room="ember"] {
+  --sky:
+    radial-gradient(ellipse at 0% 80%, #864024, transparent 51%),
+    radial-gradient(ellipse at 96% 12%, #693e2b, transparent 54%), #17141e;
+  --light:
+    radial-gradient(ellipse 67% 84% at 0% 12%, transparent 48%, #f7d2a126 60%, transparent 70%),
+    radial-gradient(ellipse 68% 58% at 100% 84%, transparent 54%, #e6bb9233 70%, transparent 90%),
+    radial-gradient(ellipse at 15% 52%, #ffb15433, transparent 44%);
+}
+[data-room="city-rain"] {
+  --sky:
+    radial-gradient(ellipse 6% 9% at 7% 55%, #ffb352ad, transparent),
+    radial-gradient(ellipse 9% 12% at 92% 42%, #ec6c6e94, transparent),
+    radial-gradient(ellipse 5% 8% at 83% 52%, #ffbf71aa, transparent),
+    radial-gradient(ellipse 12% 15% at 16% 46%, #5ab3ff94, transparent),
+    linear-gradient(#11172b, #304661 50%, #0c1323 76%);
+  --light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='108' height='108'%3E%3Cpath stroke='%23b0dfff' stroke-opacity='.2' d='M12 6v18M36 38v11M69 8v8M95 67v22M19 81v9M56 72v13M82 33v16M5 53v6'/%3E%3C/svg%3E");
+}
+.room[data-room="city-rain"] .app::before {
+  top: -108px;
+}
+.room .rm[data-room="city-rain"]::before {
+  background-size: 54px 54px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .room .app::before {
+    animation: room-drift 19s ease-in-out infinite alternate;
+  }
+  .room[data-room="starfield"] .app::before {
+    animation:
+      room-drift 40s ease-in-out infinite alternate,
+      room-twinkle 3.8s ease-in-out infinite alternate;
+  }
+  .room[data-room="city-rain"] .app::before {
+    animation: room-rain 2.4s linear infinite;
+  }
+  .room[data-hidden] .app::before {
+    animation-play-state: paused;
+  }
+}
+@keyframes room-drift {
+  from {
+    transform: translate(-6%, -4%);
+  }
+  to {
+    transform: translate(6%, 4%) scale(1.08);
+  }
+}
+@keyframes room-twinkle {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes room-rain {
+  to {
+    transform: translateY(108px);
+  }
+}
