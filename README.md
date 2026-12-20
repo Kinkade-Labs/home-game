@@ -42,7 +42,9 @@ side games and practice details. Tap the recent actions at the top right for the
 
 Tap the chat button above the bottom left of the action
 bar to read messages, then tap the input to type. The badge counts unread messages. On
-desktop, use the top bar or press `/` to open chat.
+desktop, use the top bar or press `/` to open chat. Choose **Pop out chat** to drag it by
+the header and resize it from the bottom right. **Dock chat** puts it back beside the table.
+The browser remembers the layout. Recent actions appear in the upper right of the table.
 
 Practice offers six-, nine- and ten-handed Hold’em tables. Choose **Sit down** beside the
 table size you want and bots fill the other seats.

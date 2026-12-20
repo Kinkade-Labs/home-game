@@ -69,6 +69,22 @@
 .room .hand-history .a {
   white-space: normal;
 }
+/* Anchor to the stage row, below any practice or lineup strips. */
+.room .main > .hand-feed {
+  position: absolute;
+  grid-row: -2 / -1;
+  top: 4px;
+  right: calc(var(--panel-space) + 14px);
+  width: min(290px, (100vw - var(--panel-space)) * 0.32);
+  z-index: 4;
+}
+/* Seats extend above the rail, especially when the table is short. */
+.room .main > .hand-feed + .stage {
+  padding-top: clamp(48px, 170px - 14dvh, 100px);
+}
+.room .main > .hand-feed button {
+  text-align: right;
+}
 @media (max-width: 760px) {
   .room .hand-feed {
     position: absolute;

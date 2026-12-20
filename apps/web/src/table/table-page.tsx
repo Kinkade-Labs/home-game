@@ -4,7 +4,7 @@
  * strip (on phones the details live in Game info), the table and the dock: the bet control, which
  * springs up on your turn, over the bar that says who's acting. On desktop the table fills the
  * screen, the bet control a bar under your seat, and chat, the log, settings and the game's info a
- * right panel the table shrinks to make room for. The panel stays open while you play: tapping a
+ * right panel the table shrinks to make room for. Chat can also float. The panel stays open while you play: tapping a
  * player, throwing a reaction or acting opens their own small menus over it.
  *
  * The game decides the table's shape: the oval with a board (Hold'em, PLO, Celestial), seven-card
@@ -752,6 +752,17 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
   const stakesTitle = titleStakes(view, gameId, destino);
   const phoneTitle = status ?? `${gameTitle} ${stakesTitle}`.trim();
 
+  const feed = (
+    <HandFeed
+      key={view.handNumber}
+      log={data.log}
+      names={{ you, players: data.players }}
+      liveHand={live?.number ?? null}
+      youToAct={myTurn}
+      phone={phone}
+    />
+  );
+
   const chatButton = (
     <button
       type="button"
@@ -839,14 +850,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
                 </span>
               )}
             </button>
-            <HandFeed
-              key={view.handNumber}
-              log={data.log}
-              names={{ you, players: data.players }}
-              liveHand={live?.number ?? null}
-              youToAct={myTurn}
-              phone={phone}
-            />
+            {phone && feed}
             <div className="tools">
               {host ? (
                 <button
@@ -892,6 +896,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
           >
             {!phone && tableDetails}
             {destino && !phone && <Picado phone={phone} />}
+            {!phone && feed}
             <main className="stage" id="stage">
               {destino ? (
                 <DestinoStage
