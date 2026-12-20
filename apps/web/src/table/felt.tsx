@@ -776,6 +776,8 @@ function studStakes(view: TableView, game: string, street: string | null): strin
   const s = view.stakesByGame?.[game];
   if (!s) return "";
   if (street === null) return `Ante ${dollars(s.ante)}`;
+  if (GAME_TYPES[game]?.betting === "pot-limit")
+    return `Pot-limit · ${dollars(s.smallBet)} minimum`;
   const size = streetBet(GAME_TYPES[game], street);
   return size === "big" ? `Big bet ${dollars(s.bigBet)}` : `Small bet ${dollars(s.smallBet)}`;
 }
@@ -797,6 +799,7 @@ function roundLabel(view: TableView, game: string): React.ReactNode {
     );
   }
   const s = view.stakesByGame?.[game];
+  if (GAME_TYPES[game]?.betting === "pot-limit") return `${hand.street} · Pot-limit`;
   const size = streetBet(GAME_TYPES[game], hand.street) === "big" ? s?.bigBet : s?.smallBet;
   return (
     <>

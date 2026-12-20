@@ -4,7 +4,7 @@
  * data-state (2G's CSS); the info sheet is this build's own, in the same shape.
  */
 
-import type { LogEvent, PrivateEvent, TableView } from "@home-game/dealer";
+import type { GameType, LogEvent, PrivateEvent, TableView } from "@home-game/dealer";
 import { GAME_TYPES, SIDE_GAMES } from "@home-game/dealer";
 import {
   CARD_BACKS,
@@ -21,6 +21,13 @@ import { dollars, stakes } from "../money";
 import { CloseIcon, SendIcon } from "./icons";
 import { eventText, firstName, LogBody } from "./log-view";
 import { play, setVolume } from "./sound";
+
+function gameLabel(game: GameType) {
+  if (game.betting === "fixed-limit") return `${game.name}, limit`;
+  if (game.betting === "pot-limit" && !game.name.toLowerCase().includes("pot-limit"))
+    return `${game.name}, pot-limit`;
+  return game.name;
+}
 
 const COUNT_WORDS = [
   "none",
@@ -587,25 +594,23 @@ export function InfoSheet({
             {s.game.mode === "dealers-choice"
               ? "Dealer’s choice"
               : game
-                ? `${game.name}${game.betting === "fixed-limit" ? ", limit" : ""}`
+                ? gameLabel(game)
                 : view.game || "Not picked yet"}
           </span>
         </div>
         {shape && shape !== game ? (
           <div className="opt">
             <span className="grow">Playing now</span>
-            <span className="soft">
-              {shape.name}
-              {limit ? ", limit" : ""}
-            </span>
+            <span className="soft">{gameLabel(shape)}</span>
           </div>
         ) : null}
-        {limit && st && !st.blinds ? (
+        {(limit || stud) && st && !st.blinds ? (
           <>
             <div className="opt">
-              <span className="grow">Stakes</span>
+              <span className="grow">{limit ? "Stakes" : "Smallest bet"}</span>
               <span className="soft fig">
-                {dollars(st.smallBet)}/{dollars(st.bigBet)}
+                {dollars(st.smallBet)}
+                {limit ? `/${dollars(st.bigBet)}` : ""}
               </span>
             </div>
             <div className="opt">
@@ -734,8 +739,8 @@ export function InfoSheet({
               </span>
             </div>
             <p className="fine">
-              Stakes come from the game's blinds: an ante a quarter of the big blind, the bring-in
-              half, limit bets one and two big blinds.
+              By default the ante is a quarter of the big blind, the bring-in is half and the
+              smallest bet is one big blind.
             </p>
           </>
         ) : null}

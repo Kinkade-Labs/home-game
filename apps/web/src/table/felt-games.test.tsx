@@ -133,7 +133,7 @@ describe("stud at the table (3A)", () => {
       "Kh",
     ]);
     expect(document.querySelector("#street .now")?.textContent).toBe("3rd");
-    expect(screen.getByText("Small bet $2")).toBeTruthy();
+    expect(screen.getByText("Pot-limit · $2 minimum")).toBeTruthy();
     // No dealer button in stud.
     expect(document.querySelector(".dbtn")).toBeNull();
   });
