@@ -13,6 +13,7 @@ import { useLoad } from "./data";
 import { peopleOf } from "./format";
 import { GamesView } from "./games";
 import { GroupView } from "./group";
+import { MiniTable } from "./mini-table";
 import { NewGameSheet } from "./new-game";
 import { PastGameSheet } from "./past-game";
 import { PracticeView } from "./practice";
@@ -40,6 +41,9 @@ function HomeFor({ me }: { me: Me }) {
   const group = useLoad<GroupMember[]>(tab !== "games" ? "/api/group" : null);
   const people = useMemo(() => peopleOf(home.data?.players), [home.data]);
   const reloadHome = home.reload;
+  const mine = home.data?.live.filter(
+    (g) => g.host === me.username || g.seats.some((s) => s?.player === me.username),
+  );
 
   // Live games change under us: look again every 20 seconds while Games is on show.
   useEffect(() => {
@@ -129,6 +133,15 @@ function HomeFor({ me }: { me: Me }) {
       </main>
 
       <Foot />
+      {!!mine?.length && (
+        <div className="mini-space">
+          <div className="mini-tables">
+            {mine.map((game) => (
+              <MiniTable key={game.id} game={game} me={me.username} reload={reloadHome} />
+            ))}
+          </div>
+        </div>
+      )}
 
       {past?.params.id && (
         <PastGameSheet

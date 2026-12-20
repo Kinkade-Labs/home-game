@@ -106,11 +106,12 @@ export function GamesView({
   );
 }
 
-/** The game I'm seated at, else the fullest. */
+/** The game I'm seated at, then one I host, else the fullest. */
 export function mainGame(live: LiveGame[], me: string): LiveGame | undefined {
   const seated = (g: LiveGame) => g.seats.filter(Boolean).length;
   return (
     live.find((g) => g.seats.some((s) => s?.player === me)) ??
+    live.find((g) => g.host === me) ??
     [...live].sort((a, b) => seated(b) - seated(a))[0]
   );
 }
@@ -186,7 +187,7 @@ function LiveTable({ game, me, people }: { game: LiveGame; me: string; people: P
 
       <div className="t-actions">
         <button type="button" className="btn primary lg" onClick={() => navigate(`/g/${game.id}`)}>
-          {seated ? "Back to your seat" : "Sit down"}
+          {seated ? "Back to your seat" : game.host === me ? "Back to table" : "Sit down"}
         </button>
         <button type="button" className="btn lg" onClick={() => navigate(`/g/${game.id}`)}>
           <Icon name="eye" />
@@ -227,7 +228,7 @@ function OtherGame({ game, me, people }: { game: LiveGame; me: string; people: P
         <p>{meta.join(" · ")}</p>
       </div>
       <button type="button" className="btn" onClick={() => navigate(`/g/${game.id}`)}>
-        {seated ? "Back to your seat" : "Sit down"}
+        {seated ? "Back to your seat" : game.host === me ? "Back to table" : "Sit down"}
       </button>
     </article>
   );
