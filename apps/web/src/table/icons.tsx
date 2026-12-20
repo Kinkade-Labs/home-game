@@ -22,6 +22,17 @@ export const ChatIcon = () => (
     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
   </I>
 );
+export const PopOutIcon = () => (
+  <I>
+    <path d="M10 4H4v16h16v-6M13 3h8v8M21 3L11 13" />
+  </I>
+);
+export const DockIcon = () => (
+  <I>
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <path d="M14 4v16" />
+  </I>
+);
 export const LogIcon = () => (
   <I>
     <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />

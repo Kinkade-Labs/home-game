@@ -10,6 +10,7 @@ vi.mock("./use-table", () => ({ useTable: vi.fn() }));
 vi.mock("../me", () => ({ useMe: () => ({ me: { settings: DEFAULT_PLAYER_SETTINGS } }) }));
 
 afterEach(() => {
+  localStorage.removeItem("home-game.chat-window");
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -32,7 +33,7 @@ function renderPractice(phone: boolean) {
     players: {},
     practice: { ...scenario, scenario: scenario.id },
     chat: [{ seq: 1, username: "ann", text: "Hey", at: 1 }],
-    log: [],
+    log: first.events.map((event, seq) => ({ event, seq, at: seq })),
     mine: {},
     offset: 0,
   };
@@ -43,12 +44,12 @@ function renderPractice(phone: boolean) {
     command: vi.fn(),
     say: vi.fn(),
   });
-  const { container } = render(
+  const { container, unmount } = render(
     <MemoryRouter>
       <TablePage practice />
     </MemoryRouter>,
   );
-  return { container, data, viewport };
+  return { container, data, viewport, unmount };
 }
 
 it.each([true, false])("opens one chat and clears unread messages (phone %s)", (phone) => {
@@ -57,6 +58,9 @@ it.each([true, false])("opens one chat and clears unread messages (phone %s)", (
     vi
       .mocked(useTable)
       .mock.lastCall?.[1].onChat?.({ seq: 1, username: "ann", text: "Hey", at: 1 }, data),
+  );
+  expect(container.querySelector(phone ? ".top" : ".main")).toContainElement(
+    container.querySelector(".hand-feed"),
   );
   const chat = screen.getByRole("button", { name: "Chat, 1 unread" });
   expect(chat.closest(phone ? ".chat-anchor" : ".tools")).toBeTruthy();
@@ -107,3 +111,58 @@ it.each([true, false])(
     }
   },
 );
+
+it("remembers a floating chat and its bounds, then remembers docking it", () => {
+  const button = (name: string) => screen.getByRole("button", { name });
+  const chat = () => screen.getByRole("region", { name: "Chat" });
+  const first = renderPractice(false);
+  fireEvent.click(button("Chat"));
+  const input = screen.getByRole("textbox", { name: "Message" });
+  fireEvent.change(input, { target: { value: "Hello" } });
+  fireEvent.click(button("Pop out chat"));
+  expect(chat()).toHaveAttribute("data-floating");
+  expect(input).toHaveValue("Hello");
+  const drag = (selector: string, x: number, y: number) => {
+    const handle = chat().querySelector(selector) as HTMLElement;
+    handle.setPointerCapture = vi.fn();
+    fireEvent.pointerDown(handle, { pointerId: 1, button: 0, clientX: 0, clientY: 0 });
+    fireEvent.pointerMove(handle, { pointerId: 1, clientX: x, clientY: y });
+    fireEvent.lostPointerCapture(handle, { pointerId: 1 });
+  };
+  drag(".sh-h", -2000, -2000);
+  drag(".chat-resize", 50, 30);
+  const bounds = { left: "0px", top: "0px", width: "430px", height: "450px" };
+  expect(chat()).toHaveStyle(bounds);
+  first.unmount();
+
+  const second = renderPractice(false);
+  fireEvent.click(button("Chat"));
+  expect(chat()).toHaveStyle(bounds);
+  act(() =>
+    vi
+      .mocked(useTable)
+      .mock.lastCall?.[1].onChat?.({ seq: 2, username: "ann", text: "Hi", at: 2 }, second.data),
+  );
+  fireEvent.click(button("Close chat"));
+  expect(button("Chat")).toHaveAttribute("aria-pressed", "false");
+  fireEvent.click(button("Chat"));
+  fireEvent.click(button("Dock chat"));
+  expect(chat()).not.toHaveAttribute("data-floating");
+  second.unmount();
+
+  renderPractice(false);
+  fireEvent.click(button("Chat"));
+  fireEvent.click(button("Pop out chat"));
+  expect(chat()).toHaveStyle(bounds);
+});
+
+it("ignores desktop window preferences on the phone", () => {
+  localStorage.setItem(
+    "home-game.chat-window",
+    JSON.stringify({ floating: true, box: { left: 100, top: 150, width: 400, height: 300 } }),
+  );
+  renderPractice(true);
+  fireEvent.click(screen.getByRole("button", { name: "Chat" }));
+  expect(screen.queryByRole("button", { name: /Dock chat|Pop out chat/ })).toBeNull();
+  expect(screen.getByRole("region", { name: "Chat" }).style.left).toBe("");
+});

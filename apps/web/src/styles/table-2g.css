@@ -109,6 +109,7 @@
   --back: var(--card-back);
   --back-line: rgba(242, 167, 62, 0.28);
   --panel-w: 380px;
+  --panel-space: 0px;
   --head-h: 64px;
 }
 .room[data-felt="green"] {
@@ -1544,14 +1545,20 @@ body:has(.room[data-state]) {
 }
 /* the table makes room for the panel: it shrinks, so no seat goes off screen, and the panel stays
    open while you play */
+.room[data-panel] {
+  --panel-space: var(--panel-w);
+}
+.room[data-panel="chat"]:has(#sh-chat[data-floating]) {
+  --panel-space: 0px;
+}
 .room[data-panel] .stage {
-  padding-right: calc(var(--panel-w) + var(--s-24));
+  padding-right: calc(var(--panel-space) + var(--s-24));
 }
 .room[data-panel] .strip {
-  padding-right: calc(var(--panel-w) + var(--s-24));
+  padding-right: calc(var(--panel-space) + var(--s-24));
 }
 .room[data-panel] .practice {
-  padding-right: var(--panel-w);
+  padding-right: var(--panel-space);
 }
 @keyframes room-inR {
   from {
@@ -1577,6 +1584,41 @@ body:has(.room[data-state]) {
 }
 
 /* chat */
+.room[data-panel="chat"] #sh-chat[data-floating] {
+  right: auto;
+  bottom: auto;
+  border: 1px solid var(--line-2);
+  border-radius: 16px;
+  box-shadow: 0 12px 36px rgb(0 0 0 / 42%);
+  animation: none;
+}
+.room #sh-chat[data-floating] .sh-h {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.room #sh-chat[data-floating] .sh-h:active {
+  cursor: grabbing;
+}
+.room .chat-resize {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 22px;
+  height: 22px;
+  cursor: nwse-resize;
+  touch-action: none;
+  background:
+    linear-gradient(
+      135deg,
+      transparent 48%,
+      var(--text-3) 48% 53%,
+      transparent 53% 64%,
+      var(--text-3) 64% 69%,
+      transparent 69%
+    )
+    center / 12px 12px no-repeat;
+}
 .room .msgs {
   list-style: none;
   margin: 0;
@@ -3462,7 +3504,7 @@ button.nextup:hover {
   color: var(--text-3);
 }
 .room[data-panel] .nextup {
-  padding-right: calc(var(--panel-w) + var(--s-24));
+  padding-right: calc(var(--panel-space) + var(--s-24));
 }
 
 /* before a hand: "Sit this one out?" and "Straddle?", in the run-it-twice bar's shape */

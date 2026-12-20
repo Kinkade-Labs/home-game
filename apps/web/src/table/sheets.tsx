@@ -17,6 +17,7 @@ import {
 } from "@home-game/protocol";
 import {
   type FormEvent,
+  type PointerEventHandler,
   type ReactNode,
   useEffect,
   useLayoutEffect,
@@ -26,7 +27,8 @@ import {
 import { Av } from "../avatars";
 import { dollars, stakes } from "../money";
 import { BeaconControl } from "./beacon";
-import { CloseIcon, SendIcon } from "./icons";
+import { useChatWindow } from "./chat-window";
+import { CloseIcon, DockIcon, PopOutIcon, SendIcon } from "./icons";
 import { eventText, firstName, LogBody } from "./log-view";
 import { play, setVolume } from "./sound";
 
@@ -65,12 +67,25 @@ function destinoStake(view: TableView): { stake: number; now: boolean } | null {
   return next?.stake !== undefined ? { stake: next.stake, now: false } : null;
 }
 
-function Head({ title, onClose, done }: { title: string; onClose: () => void; done?: boolean }) {
+function Head({
+  title,
+  onClose,
+  done,
+  children,
+  onPointerDown,
+}: {
+  children?: ReactNode;
+  onPointerDown?: PointerEventHandler<HTMLDivElement>;
+  title: string;
+  onClose: () => void;
+  done?: boolean;
+}) {
   return (
     <>
       <div className="grab" />
-      <div className="sh-h">
+      <div className="sh-h" onPointerDown={onPointerDown}>
         <h2>{title}</h2>
+        {children}
         {done ? (
           <button type="button" className="btn ghost done" onClick={onClose}>
             Done
@@ -112,6 +127,8 @@ export function ChatSheet({
   onSay: (text: string) => boolean;
   onClose: () => void;
 }) {
+  const win = useChatWindow(phone, open);
+  const toggleLabel = win.floating ? "Dock chat" : "Pop out chat";
   const [text, setText] = useState("");
   const sheet = useRef<HTMLElement>(null);
   const history = useRef<HTMLDivElement>(null);
@@ -156,11 +173,11 @@ export function ChatSheet({
   ].sort((a, b) => a.at - b.at);
   const names = { you, players };
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: scroll down as messages come in.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: keep new messages visible when resizing or docking.
   useEffect(() => {
     const list = history.current;
     if (open && list) list.scrollTop = list.scrollHeight;
-  }, [open, items.length]);
+  }, [open, items.length, win.style?.height, win.style?.width]);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -170,8 +187,33 @@ export function ChatSheet({
   };
 
   return (
-    <section ref={sheet} className="sheet panel" id="sh-chat" aria-label="Chat">
-      <Head title="Chat" onClose={onClose} />
+    <section
+      ref={sheet}
+      className="sheet panel"
+      id="sh-chat"
+      aria-label="Chat"
+      data-floating={win.floating || undefined}
+      style={win.style}
+      onPointerMove={win.move}
+      onLostPointerCapture={win.finish}
+    >
+      <Head
+        title="Chat"
+        onClose={onClose}
+        onPointerDown={win.floating ? (e) => win.start(e, false) : undefined}
+      >
+        {!phone && (
+          <button
+            type="button"
+            className="ib"
+            aria-label={toggleLabel}
+            title={toggleLabel}
+            onClick={win.toggle}
+          >
+            {win.floating ? <DockIcon /> : <PopOutIcon />}
+          </button>
+        )}
+      </Head>
       <div ref={history} className="sh-b">
         <ul className="msgs" id="msgs">
           {items.map((it) =>
@@ -206,6 +248,9 @@ export function ChatSheet({
           <SendIcon />
         </button>
       </form>
+      {win.floating && (
+        <div className="chat-resize" aria-hidden="true" onPointerDown={(e) => win.start(e, true)} />
+      )}
     </section>
   );
 }
