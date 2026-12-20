@@ -3915,13 +3915,21 @@ button.nextup:hover {
   }
 }
 @media (min-width: 761px) {
-  .room .me .bet {
-    bottom: 60%;
-    left: calc(50% + 115px);
-    transform: none;
-  }
-  .room .me:has(.hole:is(.n4, .n5, .stud)) .bet {
-    left: calc(100% + 10px);
+  /* Leave a row for the bet above the lifted hand, even with the practice strip open. */
+  @container (height < 540px) {
+    #room .center,
+    #room .me > :is(.hole, .plate, .strength, .bet) {
+      zoom: 0.8;
+    }
+    #room .me .bet {
+      bottom: calc(100% + 13px);
+    }
+    #room .center.two {
+      zoom: 0.65;
+    }
+    #room .seat[data-edge="below"] {
+      top: 9%;
+    }
   }
 }
 
@@ -3993,15 +4001,27 @@ button.nextup:hover {
   #room.oval .seat .shown:not(.n2) .pc + .pc {
     margin-left: max(-17px, -3cqh);
   }
+  @container (width < 950px) {
+    #room.oval .center:not(.two, .twice) {
+      zoom: 0.75;
+    }
+  }
+  /* Angle the side bets toward mid-table and put the lower pair above their seats. */
   #room.oval .seat[data-rail] .bet {
-    top: 55%;
-    left: calc(50% + 8cqw);
+    top: clamp(5%, calc(50% + 48cqh - var(--rail-y)), 75%);
+    --inward: max(8cqw, clamp(76px, 16cqh, 92px));
+    left: calc(50% + var(--inward));
   }
   #room.oval .seat[data-edge="left"][data-rail] .bet {
-    left: calc(50% - 8cqw);
+    left: calc(50% - var(--inward));
   }
   #room.oval .seat[data-rail="low"] .bet {
-    top: 10%;
+    top: auto;
+    bottom: 100%;
+    --inward: clamp(0px, 10cqw - 45px, 5cqw);
+  }
+  #room.oval .seat[data-rail="low"]:has(.badges:not(:empty)) .bet {
+    bottom: calc(100% + 8px);
   }
 }
 @media (max-width: 760px) {
