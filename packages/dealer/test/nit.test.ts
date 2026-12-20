@@ -108,7 +108,7 @@ describe("taking a button", () => {
       },
     ]);
     expect(nit(t).taken).toEqual({ ann: 1 });
-    expect(view(t).sideCounts).toEqual({ nit: { ann: 1 } });
+    expect(view(t).sideCounts).toEqual({ nit: { ann: 1, hunter: 0, bob: 0 } });
     expect(view(t).strip[0]?.text).toBe("4 left");
   });
 

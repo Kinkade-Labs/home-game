@@ -16,6 +16,13 @@ afterEach(() => {
 });
 
 function renderPractice(phone: boolean, nit = false) {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
   vi.stubGlobal("matchMedia", (query: string) => ({
     matches: phone && query.includes("max-width"),
     addEventListener: vi.fn(),

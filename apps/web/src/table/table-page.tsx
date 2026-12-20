@@ -57,7 +57,7 @@ import { drawRounds, gameKind, lowName } from "./game-kind";
 import { HandFeed } from "./hand-feed";
 import { results } from "./hands";
 import { BackIcon, ChatIcon, InfoIcon, LineupIcon, LogIcon, SettingsIcon } from "./icons";
-import { type Place, placesFor, studPlacesFor } from "./layout";
+import { fitTable, type Place, placesFor, studPlacesFor } from "./layout";
 import { LimitControl, type LimitOptions } from "./limit-control";
 import { LineupSheet, NextStrip } from "./lineup";
 import { commandFor, nextText, showOf, stakesLine, withoutRepeat } from "./lineup-model";
@@ -228,7 +228,7 @@ function SideChip({
     >
       {nit ? NIT_BUTTON : game.icon !== name && game.icon}
       {!bounty && <span>{compact && game.id === "sb-bounty" ? "SB" : name}</span>}{" "}
-      <b>{bounty ? value.replace(/ in a row$/, "") : value}</b>
+      <b>{bounty ? value.split(" · ")[0] : value}</b>
     </span>
   );
 }
@@ -250,6 +250,30 @@ function Strip({ view }: { view: TableView }) {
     <section className="strip" aria-label="Side games">
       {items}
     </section>
+  );
+}
+
+function TableSpace({ phone, children }: { phone: boolean; children: React.ReactNode }) {
+  const space = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = space.current;
+    if (!el) return;
+    const resizeTable = () => {
+      if (!el.clientWidth || !el.clientHeight) return;
+      const size = fitTable(el.clientWidth, el.clientHeight, phone);
+      el.style.setProperty("--table-width", `${size.width}px`);
+      el.style.setProperty("--table-height", `${size.height}px`);
+      el.style.setProperty("--table-scale", String(size.scale));
+    };
+    resizeTable();
+    const observer = new ResizeObserver(resizeTable);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [phone]);
+  return (
+    <div className="table-space" ref={space}>
+      {children}
+    </div>
   );
 }
 
@@ -936,46 +960,48 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
                   onFlip={() => onAct({ type: "flip" })}
                 />
               ) : (
-                <Felt
-                  awards={awards}
-                  view={view}
-                  you={you}
-                  players={data.players}
-                  places={places}
-                  acting={turn}
-                  sec={sec}
-                  note={upNow ? (drawNote ?? note) : null}
-                  pot={potOf(view)}
-                  onSeat={(p) => {
-                    const el =
-                      rootRef.current?.querySelector<HTMLElement>(
-                        `.seat[data-p="${CSS.escape(p)}"]`,
-                      ) ?? null;
-                    tapSeat(p, el);
-                  }}
-                  onEmpty={(seat) => setOverlay({ kind: "dlg", dlg: { t: "sit", seat } })}
-                  onRabbit={() => hand && send({ type: "rabbit", hand: hand.number })}
-                  onMine={() => setOverlay({ kind: "dlg", dlg: { t: "mine" } })}
-                  marked={marked}
-                  skipping={skippingHand(data.log, live?.number ?? null)}
-                  onCard={
-                    drawOptions && myTurn && !drawOptions.pendingFaceUp
-                      ? (c) =>
-                          setMarked((m) => {
-                            const next = toggleMark(
-                              m,
-                              c,
-                              hand?.you?.cards ?? [],
-                              drawOptions.maxDiscard,
-                            );
-                            // 4A: a light tick, up when marked, down when not.
-                            if (next !== m) play("mark", 0, next.includes(c) ? 1 : 0.8);
-                            return next;
-                          })
-                      : undefined
-                  }
-                  turnLabel={drawOptions && kind === "draw" ? "Your draw" : undefined}
-                />
+                <TableSpace phone={phone}>
+                  <Felt
+                    awards={awards}
+                    view={view}
+                    you={you}
+                    players={data.players}
+                    places={places}
+                    acting={turn}
+                    sec={sec}
+                    note={upNow ? (drawNote ?? note) : null}
+                    pot={potOf(view)}
+                    onSeat={(p) => {
+                      const el =
+                        rootRef.current?.querySelector<HTMLElement>(
+                          `.seat[data-p="${CSS.escape(p)}"]`,
+                        ) ?? null;
+                      tapSeat(p, el);
+                    }}
+                    onEmpty={(seat) => setOverlay({ kind: "dlg", dlg: { t: "sit", seat } })}
+                    onRabbit={() => hand && send({ type: "rabbit", hand: hand.number })}
+                    onMine={() => setOverlay({ kind: "dlg", dlg: { t: "mine" } })}
+                    marked={marked}
+                    skipping={skippingHand(data.log, live?.number ?? null)}
+                    onCard={
+                      drawOptions && myTurn && !drawOptions.pendingFaceUp
+                        ? (c) =>
+                            setMarked((m) => {
+                              const next = toggleMark(
+                                m,
+                                c,
+                                hand?.you?.cards ?? [],
+                                drawOptions.maxDiscard,
+                              );
+                              // 4A: a light tick, up when marked, down when not.
+                              if (next !== m) play("mark", 0, next.includes(c) ? 1 : 0.8);
+                              return next;
+                            })
+                        : undefined
+                    }
+                    turnLabel={drawOptions && kind === "draw" ? "Your draw" : undefined}
+                  />
+                </TableSpace>
               )}
               {phone && <div className="chat-anchor">{chatButton}</div>}
               <div className="dock">

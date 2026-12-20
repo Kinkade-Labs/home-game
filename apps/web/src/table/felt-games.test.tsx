@@ -6,7 +6,7 @@ import { CountPlans } from "./count";
 import { Director } from "./director";
 import { Felt } from "./felt";
 import { type Result, results, strength } from "./hands";
-import { discCenter, placesFor, studPlacesFor } from "./layout";
+import { discCenter, fitTable, placesFor, studPlacesFor } from "./layout";
 
 const person = (username: string): PublicPlayer => ({
   username,
@@ -410,6 +410,20 @@ describe("what the table can say about a hand", () => {
     const { container } = felt(table({ ...celestial, button: "hunter" }));
     expect(container.querySelector(".me > .dbtn")).toHaveAttribute("data-edge", "above");
     expect(container.querySelector(".plate .dbtn")).toBeNull();
+  });
+
+  it("fits the felt and all its contents with a single scale after chat and controls", () => {
+    for (const phone of [true, false]) {
+      for (const w of [320, 390, 480, 720, 1100, 1920]) {
+        for (const h of [260, 430, 540, 740, 1160]) {
+          const { width, height, scale } = fitTable(w, h, phone);
+          expect(width * scale).toBeLessThanOrEqual(w + 0.001);
+          expect(height * scale).toBeLessThanOrEqual(h + 0.001);
+          expect(width / height).toBeGreaterThan(phone ? 0.55 : 1.5);
+          expect(width / height).toBeLessThanOrEqual(phone ? 0.82 : 2);
+        }
+      }
+    }
   });
 
   it("spaces a partial table in seat order with the viewer at the foot", () => {

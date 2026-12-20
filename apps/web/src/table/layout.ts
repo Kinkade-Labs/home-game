@@ -248,3 +248,17 @@ export function discCenter(seat: Box, room: Box, obstacles: Box[], diameter: num
   }
   return best;
 }
+
+/** Fit the whole playing surface after the action dock and any open panel have taken space.
+ * Seat offsets, bets and cards all use the same coordinate system. */
+export function fitTable(width: number, height: number, phone: boolean) {
+  if (width <= 0 || height <= 0) return { scale: 1, width: 0, height: 0 };
+  const baseWidth = phone ? 390 : 1100;
+  const baseHeight = phone ? 540 : 610;
+  const scale = Math.min(width / baseWidth, height / baseHeight, phone ? 1.2 : 1.4);
+  return {
+    scale,
+    width: Math.min(width / scale, phone ? 440 : 1220),
+    height: Math.min(height / scale, phone ? 680 : 710),
+  };
+}

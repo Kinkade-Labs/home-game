@@ -219,10 +219,15 @@ export const NIT_BUTTON = (
   </svg>
 );
 
-export function NitBadge({ count }: { count: number }) {
-  if (!count) return null;
+export function NitBadge({ count }: { count: number | undefined }) {
+  if (count === undefined) return null;
   return (
-    <span className="nitb" role="img" aria-label={`${count} nit button${count === 1 ? "" : "s"}`}>
+    <span
+      className="nitb"
+      data-empty={count === 0 || undefined}
+      role="img"
+      aria-label={`${count} nit button${count === 1 ? "" : "s"}`}
+    >
       {NIT_BUTTON}
       {count}
     </span>
@@ -366,6 +371,7 @@ export function Felt({
     ].filter((el) => el !== seat && el.offsetWidth);
     const place = () => {
       const box = seat.getBoundingClientRect();
+      const scale = room.getBoundingClientRect().width / room.offsetWidth || 1;
       const [x, y] = discCenter(
         box,
         room.getBoundingClientRect(),
@@ -382,14 +388,14 @@ export function Felt({
           }
           return rect;
         }),
-        disc.offsetWidth,
+        disc.offsetWidth * scale,
       );
-      disc.style.left = `${x - box.left}px`;
-      disc.style.top = `${y - box.top}px`;
+      disc.style.left = `${(x - box.left) / scale}px`;
+      disc.style.top = `${(y - box.top) / scale}px`;
     };
     place();
     const observer = new ResizeObserver(place);
-    for (const el of [room, seat, ...obstacles]) observer.observe(el);
+    for (const el of [room.parentElement ?? room, room, seat, ...obstacles]) observer.observe(el);
     return () => observer.disconnect();
   });
   const disc = (player: string, side: Place["dealer"]) =>
@@ -571,7 +577,7 @@ export function Felt({
         </span>
         <span className="seat-stack">
           <Count className="stk" id={`stack:${s.player}`} value={s.stack} />
-          <NitBadge count={nits[s.player] ?? 0} />
+          <NitBadge count={nits[s.player]} />
         </span>
         <span className="clock">{isActing && sec !== null ? `${sec}s` : ""}</span>
         {stud && h && hand ? <StudRow winning={winning} h={h} why={whyOf(s.player)} /> : null}
@@ -773,7 +779,7 @@ export function Felt({
             </span>
             <b>You</b>
             <Count className="fig" id={`stack:${you}`} value={mySeat.stack} />
-            <NitBadge count={nits[you] ?? 0} />
+            <NitBadge count={nits[you]} />
             {mine || view.sideCounts?.bounty?.[you] ? (
               <Badges
                 won={mine?.handsWon ?? 0}

@@ -3977,8 +3977,8 @@ button.nextup:hover {
     gap: 5px;
   }
   .room .room .center .board .pc {
-    width: min(9vw, 42px);
-    height: min(13vw, 59px);
+    width: min(9cqw, 42px);
+    height: min(13cqw, 59px);
     padding: 3px 0 0 3px;
     font-size: 17px;
   }
@@ -4034,25 +4034,6 @@ button.nextup:hover {
     margin-left: -8px;
   }
 }
-@media (min-width: 761px) {
-  /* Leave a row for the bet above the lifted hand, even with the practice strip open. */
-  @container (height < 540px) {
-    #room .center,
-    #room .me > :is(.hole, .plate, .strength, .bet) {
-      zoom: 0.8;
-    }
-    #room .me .bet {
-      bottom: calc(100% + 13px);
-    }
-    #room .center.two {
-      zoom: 0.65;
-    }
-    #room .seat[data-edge="below"] {
-      top: 9%;
-    }
-  }
-}
-
 /* Board games share the same ring, from heads-up to a full table. */
 #room.oval {
   --avatar: clamp(48px, 13cqh, 80px);
@@ -4088,18 +4069,20 @@ button.nextup:hover {
     top: auto;
     bottom: calc(clamp(43px, 10cqh, 64px) + 10px);
   }
-  #room.oval .seat .nm {
-    font-size: clamp(13px, 2.8cqh, 16px);
+  /* Keep labels readable longer than the artwork as the felt scales down. */
+  #room .seat .nm {
+    font-size: clamp(16px, 12px / var(--table-scale, 1), 22px);
     max-width: min(12cqw, 124px);
   }
-  #room.oval .seat .stk {
-    font-size: clamp(16px, 3.5cqh, 22px);
+  #room .seat .stk {
+    font-size: clamp(22px, 14px / var(--table-scale, 1), 27px);
   }
-  #room.oval .seat .bet {
-    font-size: clamp(13px, 3cqh, 18px);
+  #room .bet {
+    font-size: clamp(18px, 13px / var(--table-scale, 1), 23px);
   }
-  #room.oval .seat .bet b {
-    line-height: 1.25;
+  #room .bet b {
+    padding-inline: 7px;
+    line-height: 1.15;
   }
   #room.oval .seat .bet::before {
     width: clamp(10px, 2cqh, 14px);
@@ -4120,11 +4103,6 @@ button.nextup:hover {
   }
   #room.oval .seat .shown:not(.n2) .pc + .pc {
     margin-left: max(-17px, -3cqh);
-  }
-  @container (width < 950px) {
-    #room.oval .center:not(.two, .twice) {
-      zoom: 0.75;
-    }
   }
   /* Angle the side bets toward mid-table and put the lower pair above their seats. */
   #room.oval .seat[data-rail] .bet {
@@ -4184,7 +4162,10 @@ button.nextup:hover {
     height: clamp(7px, 2cqh, 9px);
   }
   /* Leave room for the two lowest shown hands when a winning card lifts. */
-  #room.oval:is([data-count="9"], [data-count="10"]) .hole.n5:not(.picking) .pc + .pc {
+  #room.oval:is([data-count="7"], [data-count="8"], [data-count="9"], [data-count="10"])
+    .hole.n5:not(.picking)
+    .pc
+    + .pc {
     margin-left: -15px;
   }
   #room.oval .seat .faceup .pc {
@@ -4225,7 +4206,7 @@ button.nextup:hover {
   }
   #room.oval .seat[data-rail] .bet {
     /* At pot height on the upper rail and just below the board on the middle rail. */
-    top: calc(50% + 32cqh - var(--rail-y));
+    top: calc(50% + 28cqh - var(--rail-y));
     left: calc(50% + 14cqw);
   }
   #room.oval .seat[data-rail][data-edge="left"] .bet {
@@ -4236,6 +4217,16 @@ button.nextup:hover {
   }
   #room.oval .seat[data-rail="low"] .bet {
     top: calc(50% + 60cqh - var(--rail-y));
+  }
+  /* Two boards occupy both mid-table betting lanes. */
+  #room.oval:has(.center.two) .seat[data-rail="high"] .bet {
+    top: calc(50% + 25cqh - var(--rail-y));
+  }
+  #room.oval:has(.center.two) .seat[data-rail="mid"] .bet {
+    top: calc(50% + 56cqh - var(--rail-y));
+  }
+  #room.oval:has(.center.two) .seat[data-rail="low"] .bet {
+    top: calc(50% + 63cqh - var(--rail-y));
   }
   /* Two cards leave space beside the hand for the lower players’ bets. */
   #room.oval:has(.hole.n2) .seat[data-rail="low"] .bet {
@@ -4286,19 +4277,166 @@ button.nextup:hover {
 }
 
 @media (min-width: 761px) {
-  /* Measure the space remaining after the dock, strips and chat take their share. */
-  .room .stage:has(> #room.oval) {
-    container-type: size;
-  }
-  .room #room.oval {
-    width: min(100%, clamp(840px, 192cqh, 1440px));
-    max-height: max(580px, 76cqw);
-  }
   #room.oval .seat-hand .backs i {
     width: calc(var(--avatar) * 0.33);
     height: calc(var(--avatar) * 0.46);
   }
   #room.oval .seat-hand .backs i + i {
     margin-left: calc(var(--avatar) * -0.17);
+  }
+}
+
+.room .nitb[data-empty] {
+  background: var(--surface-2);
+  color: var(--text-2);
+  border: 1px dashed currentColor;
+}
+.room .table-space {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  position: relative;
+}
+.room .table-space > #room {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--table-width, 100%);
+  height: var(--table-height, 100%);
+  transform: translate(-50%, -50%) scale(var(--table-scale, 1));
+}
+@media (min-width: 761px) and (max-height: 800px) {
+  .room .stage {
+    padding-block: 10px;
+    gap: 6px;
+  }
+  .room .dock {
+    zoom: 0.88;
+  }
+}
+
+@media (min-width: 761px) {
+  .room:where(:not(#room)) {
+    --panel-w: clamp(268px, 29vw, 380px);
+  }
+  .room .dock {
+    container-type: inline-size;
+  }
+  @container (width < 690px) {
+    .room .betbar:not(.limbar, .drw) {
+      grid-template-columns: 80px minmax(0, 1fr) 148px;
+    }
+    .room .go .keys,
+    .room .fold kbd {
+      display: none;
+    }
+    .room .go,
+    .room .fold {
+      justify-content: center;
+      padding-inline: 6px;
+    }
+    .room .sizer {
+      grid-template-columns: 40px 78px minmax(0, 1fr) 40px;
+      gap: 4px;
+    }
+    .room .step {
+      width: 40px;
+    }
+  }
+  @container (width < 505px) {
+    .room .betbar:not(.limbar, .drw) {
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas: "pr pr" "sz sz" "fold go";
+    }
+    .room .presets button {
+      flex-direction: column;
+      gap: 0;
+      font-size: 12px;
+    }
+  }
+}
+@media (min-width: 761px) and (max-height: 800px) {
+  .room:where(:not(#room)) {
+    --head-h: 50px;
+  }
+  .room .practice .ph {
+    min-height: 28px;
+  }
+}
+
+@media (min-width: 761px) {
+  .room .strip {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 36px;
+    padding-block: 4px;
+    gap: 4px 8px;
+    mask-image: none;
+  }
+  .room[data-panel] .strip {
+    margin-right: var(--panel-space);
+    padding-right: 8px;
+  }
+  @container (width < 690px) {
+    .room .amt {
+      padding-inline: 5px;
+    }
+    .room .amt input {
+      font-size: 18px;
+    }
+  }
+}
+@media (min-width: 761px) and (max-width: 1050px) {
+  .room[data-panel] .strip {
+    padding-left: 8px;
+  }
+  .room[data-panel] .side-chip {
+    font-size: 12px;
+    padding-inline: 5px;
+    gap: 3px;
+  }
+}
+@media (max-width: 760px) {
+  #room.oval:has(.center.two) .seat[data-rail="mid"] .bet {
+    left: calc(50% + 16cqw);
+  }
+  #room.oval:has(.center.two) .seat[data-edge="left"][data-rail="mid"] .bet {
+    left: calc(50% - 16cqw);
+  }
+}
+
+/* In landscape use the spare width beside the felt for the action controls. */
+@media (min-width: 580px) and (max-height: 530px) {
+  .room:not([data-panel], [data-game="destino"]) .stage:has(.table-space) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(43vw, 355px);
+    grid-template-rows: minmax(0, 1fr);
+    padding: 4px 8px;
+    gap: 8px;
+    align-items: end;
+  }
+  .room:not([data-panel]) .table-space {
+    height: 100%;
+  }
+  .room:not([data-panel]) .stage:has(.table-space) .dock {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .room .stage:has(.table-space) .chat-anchor {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+  }
+  .room .stage:has(.table-space) .presets button {
+    min-width: 0;
+    padding-inline: 2px;
+  }
+}
+@media (min-width: 761px) and (max-height: 530px) {
+  .room:not([data-panel]) .main > .hand-feed {
+    right: 8px;
+  }
+  .room .stage:has(.table-space) .dock {
+    zoom: 0.85;
   }
 }

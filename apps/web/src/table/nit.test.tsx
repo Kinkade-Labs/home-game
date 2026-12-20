@@ -91,12 +91,14 @@ const bar = (view: TableView, you: string, onShow = vi.fn()) =>
   );
 
 describe("the nit game at the table", () => {
-  it("a seat shows its nit buttons without needing a trophy, hidden at 0", () => {
+  it("a seat shows its nit buttons without needing a trophy, including zero for participants", () => {
     const { rerender } = render(<NitBadge count={3} />);
     expect(screen.getByRole("img", { name: "3 nit buttons" })).toHaveTextContent("3");
     rerender(<NitBadge count={1} />);
     expect(screen.getByRole("img", { name: "1 nit button" })).toBeInTheDocument();
     rerender(<NitBadge count={0} />);
+    expect(screen.getByRole("img", { name: "0 nit buttons" })).toHaveAttribute("data-empty");
+    rerender(<NitBadge count={undefined} />);
     expect(screen.queryByRole("img", { name: /nit button/ })).toBeNull();
   });
 

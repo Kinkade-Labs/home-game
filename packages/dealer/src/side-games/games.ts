@@ -341,7 +341,8 @@ export const NIT: SideGame<NitConfig, NitState> = {
       : state.total === null
         ? "starts next hand"
         : `${state.total - taken(state)} left`,
-  counts: (_config, state) => (state.over ? {} : { ...state.taken }),
+  counts: (_config, state) =>
+    state.over ? {} : Object.fromEntries(state.players.map((p) => [p, state.taken[p] ?? 0])),
 };
 
 /** Every side game a host can switch on, by id. */

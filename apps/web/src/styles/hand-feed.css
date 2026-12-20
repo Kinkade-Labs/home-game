@@ -75,15 +75,23 @@
   grid-row: -2 / -1;
   top: 4px;
   right: calc(var(--panel-space) + 14px);
-  width: min(290px, (100vw - var(--panel-space)) * 0.32);
+  width: min(290px, (100vw - var(--panel-space)) * 0.26);
   z-index: 4;
 }
 /* Seats extend above the rail, especially when the table is short. */
 .room .main > .hand-feed + .stage {
-  padding-top: clamp(48px, 170px - 14dvh, 100px);
+  padding-top: 48px;
 }
 .room .main > .hand-feed button {
   text-align: right;
+}
+@media (min-width: 761px) and (max-height: 800px) {
+  .room .main > .hand-feed + .stage {
+    padding-top: 40px;
+  }
+  .room .main > .hand-feed button {
+    height: 36px;
+  }
 }
 @media (max-width: 760px) {
   .room .hand-feed {
