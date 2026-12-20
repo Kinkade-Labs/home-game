@@ -2558,6 +2558,10 @@ body:has(.room[data-state]) {
   .room #sh-settings {
     max-height: 76%;
   }
+  /* chat stays short, so the table shows above it while you talk */
+  .room #sh-chat {
+    max-height: 44%;
+  }
   .room .grab {
     display: block;
     width: 36px;

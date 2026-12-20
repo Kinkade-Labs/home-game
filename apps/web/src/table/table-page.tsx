@@ -1047,8 +1047,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
           onSay={(text) => {
             const ok = sayChat(text);
             if (!ok) say("Reconnecting… try again in a moment.");
-            // On the phone the sheet closes, so your bubble shows at your seat (1C).
-            else if (phoneRef.current) setPanel(null);
+            // The sheet stays open, so you can send several in a row (Hunter, Dec 20).
             return ok;
           }}
           onClose={closePanel}
