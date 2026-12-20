@@ -17,6 +17,8 @@ import { PLAYER_HEADER, TableRoom } from "./table-room";
 
 /** How long a bot thinks before it acts. */
 const BOT_DELAY_MS = 1_200;
+// Allow the discard to land and everyone to read the public card before the bot decides.
+const FACE_UP_DELAY_MS = 2_100;
 
 export class PracticeRoom extends TableRoom {
   private scenario: practice.Scenario | null = null;
@@ -90,7 +92,7 @@ export class PracticeRoom extends TableRoom {
   protected async afterCommit() {
     if (!this.table || !this.scenario || this.table.status === "ended") return;
     if (!practice.botCommand(this.table, this.scenario, this.cursor, practiceBotRandom())) return;
-    const due = Date.now() + BOT_DELAY_MS;
+    const due = Date.now() + (this.table.hand?.pendingFaceUp ? FACE_UP_DELAY_MS : BOT_DELAY_MS);
     await this.ctx.storage.put("botDue", due);
     const current = await this.ctx.storage.getAlarm();
     if (current === null || current > due) await this.ctx.storage.setAlarm(due);

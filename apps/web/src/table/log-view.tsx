@@ -99,7 +99,7 @@ export function shownNames(game: string, hands: { board: number; way: string; na
   return [...new Set(parts)].join(" / ");
 }
 
-function Action({
+export function Action({
   entry,
   n,
   game,
@@ -184,7 +184,9 @@ function Action({
       break;
     case "draw":
       body =
-        e.count === 0 ? verb("stands pat", "stand pat") : `${verb("draws", "draw")} ${e.count}`;
+        e.count === 0
+          ? verb("stands pat", "stand pat")
+          : `${verb("draws", "draw")} ${e.count} ${e.count === 1 ? "card" : "cards"}`;
       break;
     case "face-up":
       // "Sam's replacement: K♠, face up"
@@ -207,7 +209,7 @@ function Action({
           {GAME_TYPES[game]?.steps.some(
             (st) => st.kind === "draw" && st.faceUpSingle?.afterReject === "face-down",
           )
-            ? ": the next comes face down"
+            ? " · next card face down"
             : ""}
         </>
       );
