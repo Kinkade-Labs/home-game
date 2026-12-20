@@ -2,7 +2,7 @@ import type { HandView, SeatInHand, TableView } from "@home-game/dealer";
 import type { PublicPlayer } from "@home-game/protocol";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { Badges } from "./felt";
+import { NitBadge } from "./felt";
 import { WaitBar } from "./wait-bar";
 
 const person = (username: string): PublicPlayer => ({
@@ -91,15 +91,13 @@ const bar = (view: TableView, you: string, onShow = vi.fn()) =>
   );
 
 describe("the nit game at the table", () => {
-  it("a seat shows its nit buttons beside the trophy, hidden at 0", () => {
-    const { rerender } = render(<Badges won={5} streak={2} nit={3} />);
-    expect(screen.getByRole("img", { name: "5 hands won" })).toBeInTheDocument();
+  it("a seat shows its nit buttons without needing a trophy, hidden at 0", () => {
+    const { rerender } = render(<NitBadge count={3} />);
     expect(screen.getByRole("img", { name: "3 nit buttons" })).toHaveTextContent("3");
-    rerender(<Badges won={5} streak={2} nit={1} />);
+    rerender(<NitBadge count={1} />);
     expect(screen.getByRole("img", { name: "1 nit button" })).toBeInTheDocument();
-    rerender(<Badges won={5} streak={2} nit={0} />);
+    rerender(<NitBadge count={0} />);
     expect(screen.queryByRole("img", { name: /nit button/ })).toBeNull();
-    expect(screen.getByRole("img", { name: "5 hands won" })).toBeInTheDocument();
   });
 
   it("a winner nobody called is asked to show to take the button, and tapping shows", () => {
