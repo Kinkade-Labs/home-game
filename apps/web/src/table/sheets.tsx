@@ -87,6 +87,7 @@ function Head({ title, onClose, done }: { title: string; onClose: () => void; do
 
 export function ChatSheet({
   open,
+  phone,
   chat,
   log,
   you,
@@ -95,6 +96,7 @@ export function ChatSheet({
   onClose,
 }: {
   open: boolean;
+  phone: boolean;
   chat: ChatMessage[];
   log: LogEntry[];
   you: string | null;
@@ -103,12 +105,37 @@ export function ChatSheet({
   onClose: () => void;
 }) {
   const [text, setText] = useState("");
-  const end = useRef<HTMLLIElement>(null);
+  const sheet = useRef<HTMLElement>(null);
+  const history = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  // Focus in the tap's commit so iOS can open the keyboard.
   useLayoutEffect(() => {
-    if (open) input.current?.focus({ preventScroll: true });
-  }, [open]);
+    if (!open) return;
+    if (!phone) {
+      input.current?.focus({ preventScroll: true });
+      return;
+    }
+    // Safari can pan the visual viewport as well as shrink it for the keyboard.
+    const viewport = window.visualViewport;
+    const panel = sheet.current;
+    if (!viewport || !panel) return;
+    const fitChat = () => {
+      const list = history.current;
+      const atEnd = list && list.scrollHeight - list.clientHeight - list.scrollTop < 2;
+      const covered = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+      panel.style.bottom = `${covered}px`;
+      panel.style.maxHeight = `min(66%, ${viewport.height}px - env(safe-area-inset-top) - 8px)`;
+      if (atEnd) list.scrollTop = list.scrollHeight;
+    };
+    fitChat();
+    viewport.addEventListener("resize", fitChat);
+    viewport.addEventListener("scroll", fitChat);
+    return () => {
+      viewport.removeEventListener("resize", fitChat);
+      viewport.removeEventListener("scroll", fitChat);
+      panel.style.removeProperty("bottom");
+      panel.style.removeProperty("max-height");
+    };
+  }, [open, phone]);
   // Chat, with the reactions thrown in among it (2G).
   const items: ({ at: number; key: string } & (
     | { m: ChatMessage }
@@ -123,7 +150,8 @@ export function ChatSheet({
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: scroll down as messages come in.
   useEffect(() => {
-    if (open) end.current?.scrollIntoView({ block: "nearest" });
+    const list = history.current;
+    if (open && list) list.scrollTop = list.scrollHeight;
   }, [open, items.length]);
 
   const submit = (e: FormEvent) => {
@@ -134,9 +162,9 @@ export function ChatSheet({
   };
 
   return (
-    <section className="sheet panel" id="sh-chat" aria-label="Chat">
+    <section ref={sheet} className="sheet panel" id="sh-chat" aria-label="Chat">
       <Head title="Chat" onClose={onClose} />
-      <div className="sh-b">
+      <div ref={history} className="sh-b">
         <ul className="msgs" id="msgs">
           {items.map((it) =>
             "m" in it ? (
@@ -154,7 +182,6 @@ export function ChatSheet({
             ),
           )}
           {items.length === 0 ? <li className="ev">Nothing said yet.</li> : null}
-          <li ref={end} aria-hidden="true" style={{ display: "block", height: 0 }} />
         </ul>
       </div>
       <form className="say-form" id="sayform" autoComplete="off" onSubmit={submit}>

@@ -7,13 +7,15 @@ import type { PracticeInfo } from "@home-game/protocol";
 import { useState } from "react";
 
 export function PracticeBanner({ info, phone }: { info: PracticeInfo; phone: boolean }) {
-  // Open on desktop; folded on the phone, where the table needs the height.
-  const [open, setOpen] = useState(!phone);
+  const freePlay = info.scenario.startsWith("free-");
+  const [open, setOpen] = useState(!phone && !freePlay);
   return (
     <section className={open ? "practice open" : "practice"} aria-label="Practice">
       <button type="button" className="ph" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <b>{open ? "How this demo goes" : info.about || info.title}</b>
-        <span className="more">{open ? "Hide" : "Steps"}</span>
+        <b>
+          {freePlay ? "Playing with bots" : open ? "How this demo goes" : info.about || info.title}
+        </b>
+        <span className="more">{open ? "Hide" : freePlay ? "Details" : "Steps"}</span>
       </button>
       {open ? (
         <div className="pb">

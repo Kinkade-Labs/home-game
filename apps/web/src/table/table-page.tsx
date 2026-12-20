@@ -1038,6 +1038,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
         <div className="scrim over" onClick={closeOverlay} aria-hidden="true" />
 
         <ChatSheet
+          phone={phone}
           open={panel === "chat"}
           chat={data.chat}
           log={data.log}

@@ -226,3 +226,14 @@ describe("the practice demos show what they promise", () => {
     }
   });
 });
+
+for (const count of [9, 10]) {
+  test(`a ${count}-handed practice table deals everyone in`, () => {
+    const scenario = scenarioById(`free-nlhe-${count}`) as Scenario;
+    const { state } = openPractice("ring", scenario, YOU, 0);
+    const first = wake(state, { now: 0, random: seededRandom(1) });
+    const view = tableView(first.state, YOU);
+    expect(view.seats).toHaveLength(count);
+    expect(new Set(view.hand?.seats.map((seat) => seat.id)).size).toBe(count);
+  });
+}

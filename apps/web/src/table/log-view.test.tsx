@@ -608,12 +608,12 @@ describe("the table’s public hand feed", () => {
     fireEvent.pointerOut(history, { pointerType: "mouse" });
     expect(screen.queryByRole("region")).toBeNull();
   });
-  it("shows one live phone action, opens on tap and closes outside or on a swipe", () => {
+  it("shows two recent phone actions, opens on tap and closes outside or on a swipe", () => {
     const { rerender } = render(<HandFeed {...props} phone log={props.log.slice(0, -1)} />);
     const button = screen.getByRole("button", { name: "This hand" });
     expect(button.textContent).toContain("2♣, face up");
     rerender(<HandFeed {...props} phone />);
-    expect(button.querySelectorAll(".feed-line")).toHaveLength(1);
+    expect(button.querySelectorAll(".feed-line")).toHaveLength(2);
     expect(button.textContent).toContain("Marcus rejects 2♣ · next card face down");
     fireEvent.click(button);
     expect(screen.getByRole("region").textContent).toContain("Flop");

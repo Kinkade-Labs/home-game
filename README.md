@@ -38,8 +38,11 @@ Install button when available. The shortcut opens Home in its own window. Dismis
 suggestion hides it in that browser.
 
 The table stays fixed on screen. Tap the chat button above the bottom left of the action
-bar to type a message. Its badge counts unread messages. On desktop, use the top bar or
-press `/` to open chat.
+bar to read messages, then tap the input to type. The badge counts unread messages. On
+desktop, use the top bar or press `/` to open chat.
+
+Practice offers six-, nine- and ten-handed Hold’em tables. Choose **Sit down** beside the
+table size you want and bots fill the other seats.
 
 ## During and after a game
 

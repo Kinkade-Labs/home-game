@@ -332,6 +332,16 @@
   visibility: hidden;
 }
 @media (max-width: 760px) {
+  /* A ninth player puts a seat in the low left corner. Keep chat just inside it. */
+  .room[data-game="stud"] .stage:has(.seat:nth-child(9 of .seat)) {
+    --chat-left: calc(10vw + 38px);
+  }
+  .room[data-game="stud"] .chat-anchor .ib {
+    left: var(--chat-left, 10px);
+  }
+  .room[data-game="stud"] .me .strength {
+    max-width: calc(100vw - 2 * (var(--chat-left, 10px) + 52px));
+  }
   .room[data-game="stud"] .rim {
     left: 19%;
     right: 19%;
