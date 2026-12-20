@@ -43,7 +43,7 @@ it("offers the browser prompt once and keeps manual steps after a decline", () =
   render(<InstallCard />);
   const dialog = screen.getByRole<HTMLDialogElement>("dialog", { hidden: true });
   dialog.showModal = () => dialog.setAttribute("open", "");
-  fireEvent.click(screen.getByRole("button", { name: /Add Home Game/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Make Home Game an app/ }));
   expect(dialog.querySelector("strong")).toHaveTextContent("Android");
   fireEvent.click(screen.getByRole("button", { name: "Install" }));
   expect(prompt).toHaveBeenCalledOnce();
