@@ -114,6 +114,9 @@ as the code uses them.
 - **Rabbit hunt**: after everyone but one folds, anyone at the table can reveal the undealt
   board cards before the next deal. Everyone sees them dimmed. They never count toward a win.
 - **Seat status**: an emoji you set or clear on your seat. Everyone sees it while you sit there.
+- **Feedback note**: a problem, fix or idea shared with the group. **Note an issue** in Game
+  info links it to that game. Everyone can read the notes on Home under **Feedback**, and
+  admins can mark them done or reopen them.
 - **Game log**: everything the table saw, in order (`LogEvent`): every hand's public events and
   everything between hands. Chat is kept beside it, not in it.
 - **Whisper**: a player's own cards (`PrivateEvent`), sent only to them and stored only in their

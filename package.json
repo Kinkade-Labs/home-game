@@ -21,7 +21,8 @@
     "db:migrate:dev": "bun run --cwd apps/worker db:migrate:local",
     "secrets:push": "bun scripts/secrets-push.ts",
     "home-game": "bun scripts/home-game.ts",
-    "seed:dev": "bun scripts/seed-dev.ts"
+    "seed:dev": "bun scripts/seed-dev.ts",
+    "feedback": "bun run --cwd apps/worker wrangler d1 execute home-game --remote --json --command \"SELECT n.id, datetime(n.created_at / 1000, 'unixepoch') AS created_utc, n.author, g.name AS game, n.game_id, n.text FROM feedback_notes n LEFT JOIN games g ON g.id = n.game_id WHERE n.done_at IS NULL ORDER BY n.created_at DESC\""
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.15",

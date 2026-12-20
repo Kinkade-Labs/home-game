@@ -195,3 +195,19 @@ export const payments = sqliteTable(
     index("payments_to").on(t.toUser),
   ],
 );
+
+export const feedbackNotes = sqliteTable(
+  "feedback_notes",
+  {
+    id: text("id").primaryKey(),
+    author: text("author")
+      .notNull()
+      .references(() => players.username, { onDelete: "cascade" }),
+    text: text("text").notNull(),
+    gameId: text("game_id").references(() => games.id, { onDelete: "set null" }),
+    createdAt: integer("created_at").notNull(),
+    doneAt: integer("done_at"),
+    doneBy: text("done_by").references(() => players.username, { onDelete: "set null" }),
+  },
+  (t) => [index("feedback_author_time").on(t.author, t.createdAt)],
+);

@@ -58,6 +58,11 @@ export function GamesView({
           <EmptyRoom last={home.past[0]} people={people} />
         )}
         <PracticeEntry />
+        <div className="feedback-entry">
+          <button type="button" className="btn ghost" onClick={() => navigate("/feedback")}>
+            <Icon name="chat" /> Feedback
+          </button>
+        </div>
       </section>
 
       <aside className="a-money" aria-labelledby="h-money">

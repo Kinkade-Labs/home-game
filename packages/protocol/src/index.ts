@@ -340,3 +340,17 @@ export type {
   StakesOverride,
   StraddleLimit,
 };
+
+export const FEEDBACK_LIMIT = 1000;
+
+export interface FeedbackNote {
+  id: string;
+  author: string;
+  displayName: string;
+  text: string;
+  gameId: string | null;
+  gameName: string | null;
+  createdAt: number;
+  doneAt: number | null;
+  doneBy: string | null;
+}
