@@ -3,6 +3,7 @@ export class ApiError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    readonly nextAt?: number,
   ) {
     super(message);
   }
@@ -15,9 +16,13 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
     headers: method === "GET" ? {} : { "Content-Type": "application/json" },
     body: method === "GET" ? undefined : JSON.stringify(body ?? {}),
   });
-  const data = (await response.json().catch(() => ({}))) as { error?: string };
+  const data = (await response.json().catch(() => ({}))) as { error?: string; nextAt?: number };
   if (!response.ok) {
-    throw new ApiError(data.error ?? `Something went wrong (${response.status}).`, response.status);
+    throw new ApiError(
+      data.error ?? `Something went wrong (${response.status}).`,
+      response.status,
+      data.nextAt,
+    );
   }
   return data as T;
 }

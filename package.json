@@ -8,6 +8,7 @@
   ],
   "version": "0.0.0",
   "scripts": {
+    "vapid:keys": "bun scripts/vapid-keys.ts",
     "dev": "bun scripts/require-settings.ts && bun run db:migrate:dev && turbo run dev --filter='./apps/*' --filter='./packages/*' --ui=tui",
     "build": "turbo run build --filter='./apps/*' --filter='./packages/*'",
     "test": "turbo run test --filter='./apps/*' --filter='./packages/*'",

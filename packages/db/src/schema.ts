@@ -35,6 +35,17 @@ export const players = sqliteTable("players", {
   createdAt: integer("created_at").notNull(),
 });
 
+export const pushSubscriptions = sqliteTable("push_subscriptions", {
+  id: text("id").primaryKey(),
+  playerId: text("player_id")
+    .notNull()
+    .references(() => players.username, { onDelete: "cascade" }),
+  endpoint: text("endpoint").notNull().unique(),
+  p256dh: text("p256dh").notNull(),
+  auth: text("auth").notNull(),
+  createdAt: integer("created_at").notNull(),
+});
+
 /** Failed sign-up attempts per hashed client address, shared across Worker instances. */
 export const joinAttempts = sqliteTable("join_attempts", {
   client: text("client").primaryKey(),
@@ -89,6 +100,7 @@ export const games = sqliteTable(
     settings: text("settings").notNull(),
     hands: integer("hands").notNull().default(0),
     createdAt: integer("created_at").notNull(),
+    lastBeaconAt: integer("last_beacon_at"),
     endedAt: integer("ended_at"),
   },
   (t) => [index("games_status").on(t.status, t.createdAt)],

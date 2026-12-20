@@ -14,3 +14,9 @@ createRoot(document.getElementById("root") as HTMLElement).render(
     </BrowserRouter>
   </StrictMode>,
 );
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {
+    // The game still works without notifications.
+  });
+}

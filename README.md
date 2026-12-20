@@ -153,6 +153,18 @@ in `.prod.env` for production. The existing `bun run secrets:push` path puts bot
 the Worker along with `ADMINS` and `GROUP_PASSCODE`. No new GitHub settings are needed. Google buttons stay hidden when
 either credential is missing.
 
+### Enable the beacon
+
+Run `bun run vapid:keys` once per environment and keep the pair together. Set
+`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and a `VAPID_SUBJECT` contact URI (HTTPS or mailto)
+through the existing Worker secrets process. Changing the key pair requires devices to subscribe
+again. With any setting missing the controls stay hidden.
+
+Turn on **Get the beacon** in **My profile** on each device. On iPhone, install Home Game
+first and open it from the home screen. In **Game info**, the host can **Send the beacon**
+with an optional line every 30 minutes. The count includes each other player once when a push
+service accepts at least one notification for them.
+
 ## Deployment
 
 Production deploys only from [the workflow](.github/workflows/home-game.yml), started by hand on

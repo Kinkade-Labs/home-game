@@ -25,6 +25,7 @@ import {
 } from "react";
 import { Av } from "../avatars";
 import { dollars, stakes } from "../money";
+import { BeaconControl } from "./beacon";
 import { CloseIcon, SendIcon } from "./icons";
 import { eventText, firstName, LogBody } from "./log-view";
 import { play, setVolume } from "./sound";
@@ -599,6 +600,7 @@ export function bombLine(bomb: {
 }
 
 export function InfoSheet({
+  beaconGame,
   details,
   view,
   you,
@@ -607,6 +609,7 @@ export function InfoSheet({
   onCommand,
   onClose,
 }: {
+  beaconGame?: string;
   details?: ReactNode;
   view: TableView;
   you: string | null;
@@ -684,6 +687,9 @@ export function InfoSheet({
                   {view.paused ? "Resume game" : "Pause game"}
                 </button>
               </div>
+            )}
+            {beaconGame && view.status === "open" && (
+              <BeaconControl key={beaconGame} id={beaconGame} />
             )}
             {confirmEnd ? (
               <div className="opt" style={{ flexWrap: "wrap", paddingBlock: 8 }}>

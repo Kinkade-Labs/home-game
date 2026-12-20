@@ -11,6 +11,7 @@ import { Av } from "../avatars";
 import { useMe } from "../me";
 import { tone } from "../money";
 import { AvatarPick } from "./avatar-pick";
+import { BeaconSwitch } from "./beacon";
 import { numbersOf } from "./group";
 import { errorText, Msg, Signed } from "./ui";
 
@@ -66,6 +67,7 @@ export function ProfileView({ me, mine }: { me: Me; mine: GroupMember | undefine
             </div>
           </div>
 
+          <BeaconSwitch />
           <AvatarPick value={avatar} onChange={setAvatar} />
           <div className="field">
             <label htmlFor="f-display">Display name</label>

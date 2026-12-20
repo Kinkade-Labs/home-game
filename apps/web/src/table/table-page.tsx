@@ -540,7 +540,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
         return;
       }
       if (e.key !== "Escape") return;
-      if (t?.id === "amtin") return;
+      if (t?.id === "amtin" || t?.closest?.("dialog[open]")) return;
       if (overlayRef.current) setOverlay(null);
       else if (panelRef.current) setPanel(null);
     };
@@ -1105,6 +1105,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
           />
         ) : null}
         <InfoSheet
+          beaconGame={!practice && panel === "info" ? id : undefined}
           details={phone ? tableDetails : null}
           view={view}
           you={you}

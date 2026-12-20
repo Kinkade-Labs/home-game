@@ -75,11 +75,7 @@ export function InstallCard() {
     }
   }
 
-  const iphone = (
-    <p>
-      <strong>iPhone · Safari</strong>Tap ••• or Share, then “Add to Home Screen”.
-    </p>
-  );
+  const iphone = <IPhoneSteps />;
   const android = (
     <p>
       <strong>Android · Chrome</strong>Tap ⋮, then “Install app” or “Add to Home screen”.
@@ -111,5 +107,13 @@ export function InstallCard() {
         </button>
       </dialog>
     </div>
+  );
+}
+
+export function IPhoneSteps() {
+  return (
+    <p>
+      <strong>iPhone · Safari</strong> Tap ••• or Share, then “Add to Home Screen”.
+    </p>
   );
 }

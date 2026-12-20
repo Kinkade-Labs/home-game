@@ -25,6 +25,8 @@ as the code uses them.
   dealer).
 - **Host**: whoever opened the game. Approves rebuys, changes the settings, steers the lineup
   (and calls bomb pots), pauses, resumes and ends the game.
+- **Beacon**: the host’s call to the group. A push notification goes to every other player who
+  turned it on, with an optional line from the host. Once every 30 minutes per game.
 - **Paused**: the current hand plays out on its normal clock. The next deal waits for the host
   to resume. Sitting out affects only your own seat.
 - **Hand**: one deal. The **dealer** (`packages/dealer/src/hand.ts`) runs it from a **hand plan**.

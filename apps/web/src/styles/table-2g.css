@@ -4102,3 +4102,45 @@ button.nextup:hover {
     top: min(40%, calc(50% + 67cqh - var(--rail-y)));
   }
 }
+
+.room dialog.beacon {
+  width: min(350px, 92vw);
+  margin: auto;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  color: var(--text);
+  font-size: 15px;
+}
+.room dialog.beacon::backdrop {
+  background: #0009;
+}
+.room .beacon h2 {
+  margin: 0;
+  font-size: 19px;
+}
+.room .beacon p {
+  color: var(--text-2);
+  line-height: 1.45;
+  margin: 12px 0 18px;
+}
+.room .beacon input {
+  display: block;
+  width: 100%;
+  font-size: 16px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  margin: 6px 0 16px;
+}
+.room .beacon form > div {
+  display: flex;
+  gap: 8px;
+}
+.room .beacon .btn {
+  flex: 1;
+  min-height: 44px;
+}

@@ -12,6 +12,7 @@ export function testApp(admins = "hunter", origin = "http://localhost") {
   const d1 = new TestD1();
   const opened: unknown[] = [];
   const livePlayers = new Set<string>();
+  const table: { status?: "open" | "ending" | "ended" } = {};
   const env = {
     DB: d1.asD1(),
     ADMINS: admins,
@@ -25,7 +26,7 @@ export function testApp(admins = "hunter", origin = "http://localhost") {
         open: async (input: unknown) => {
           opened.push(input);
         },
-        summary: async () => null,
+        summary: async () => (table.status ? table : null),
         prepareAccountDeletion: async (username: string) => livePlayers.has(username),
         finishAccountDeletion: async () => {},
       }),
@@ -68,6 +69,7 @@ export function testApp(admins = "hunter", origin = "http://localhost") {
     };
   }
   return {
+    table,
     d1,
     cookies,
     env,
