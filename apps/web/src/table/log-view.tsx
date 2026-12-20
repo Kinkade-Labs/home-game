@@ -242,6 +242,18 @@ function Action({
       body = did ? `ran out of time: ${you ? did[1] : did[0]}` : "ran out of time";
       break;
     }
+    case "rabbit":
+      return (
+        <span className="a">
+          {e.boards.map((cards, i) => (
+            <span key={cards.join("")}>
+              {i ? " · " : ""}
+              {e.boards.length > 1 ? `Board ${i + 1} ` : ""}
+              <CardsXs cards={cards} />
+            </span>
+          ))}
+        </span>
+      );
     case "board":
       return (
         <span className="a">
@@ -590,12 +602,14 @@ function GroupView({
 
 export function LogBody({
   log,
+  currentOnly = false,
   mine,
   names,
   liveHand,
   youToAct,
 }: {
   log: LogEntry[];
+  currentOnly?: boolean;
   mine: Record<number, PrivateEvent[]>;
   names: Names;
   /** The hand in play, if any: its heading says "now". */
@@ -603,13 +617,19 @@ export function LogBody({
   /** It's your turn in the hand in play: "you to act" ends its last row. */
   youToAct: boolean;
 }) {
-  const groups = logView(log, names.you, mine);
+  const start = currentOnly ? log.findLastIndex((e) => e.event.type === "hand-start") : 0;
+  if (start < 0) return <p className="lead">Waiting for the first deal.</p>;
+  const groups = currentOnly
+    ? logView(log.slice(start), names.you, {}).filter((g) => g.kind === "hand")
+    : logView(log, names.you, mine);
   const ctx: LogContext = { offers: destinoOffers(log) };
   return (
     <>
-      <p className="lead">
-        The whole game, newest first. Your own cards show; nobody else’s unless shown.
-      </p>
+      {!currentOnly && (
+        <p className="lead">
+          The whole game, newest first. Your own cards show; nobody else’s unless shown.
+        </p>
+      )}
       {groups.map((g, i) => (
         <GroupView
           key={g.kind === "hand" ? `h${g.hand}` : `b${groups.length - i}`}

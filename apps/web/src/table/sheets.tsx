@@ -183,12 +183,22 @@ export function LogSheet({
   youToAct: boolean;
   onClose: () => void;
 }) {
+  const [current, setCurrent] = useState(true);
   return (
     <section className="sheet panel" id="sh-log" aria-label="Game log">
       <Head title="Game log" onClose={onClose} />
-      <div className="sh-b lg" id="log">
+      <div className="log-scope">
+        <button type="button" aria-pressed={current} onClick={() => setCurrent(true)}>
+          This hand
+        </button>
+        <button type="button" aria-pressed={!current} onClick={() => setCurrent(false)}>
+          Whole game
+        </button>
+      </div>
+      <div className="sh-b lg" id="log" key={current ? (liveHand ?? "done") : "all"}>
         {open ? (
           <LogBody
+            currentOnly={current}
             log={log}
             mine={mine}
             names={{ you, players }}
@@ -327,11 +337,13 @@ function Switch({ on, label, onChange }: { on: boolean; label: string; onChange:
 }
 
 export function SettingsSheet({
+  sizesOnly = false,
   settings,
   bigBlind,
   onChange,
   onClose,
 }: {
+  sizesOnly?: boolean;
   settings: PlayerSettings;
   bigBlind: number;
   onChange: (changes: Partial<PlayerSettings>) => void;
@@ -342,11 +354,12 @@ export function SettingsSheet({
     next[i] = v;
     onChange({ [which]: next });
   };
+  const title = sizesOnly ? "Bet sizes and step" : "Your settings";
   return (
-    <section className="sheet panel" id="sh-settings" aria-label="Your settings">
-      <Head title="Your settings" onClose={onClose} done />
-      <div className="sh-b set">
-        <h3>Quick sizes</h3>
+    <section className="sheet panel" id="sh-settings" aria-label={title}>
+      <Head title={title} onClose={onClose} done />
+      <div className="sh-b set" key={title}>
+        {!sizesOnly && <h3>Quick sizes</h3>}
         <div className="opt">
           <span className="grow">Before the flop</span>
           {settings.preflopSizes.map((s, i) => (
@@ -394,131 +407,142 @@ export function SettingsSheet({
           </select>
         </div>
 
-        <h3>At the table</h3>
-        <Switch
-          on={settings.bubbles}
-          label="Chat bubbles at the table"
-          onChange={() => onChange({ bubbles: !settings.bubbles })}
-        />
-        <Switch
-          on={settings.reactions}
-          label="Reactions (rats and the rest)"
-          onChange={() => onChange({ reactions: !settings.reactions })}
-        />
-
-        <h3>Sound</h3>
-        <Switch
-          on={settings.sound}
-          label="Sound"
-          onChange={() => onChange({ sound: !settings.sound })}
-        />
-        <Volume
-          value={settings.volume}
-          disabled={!settings.sound}
-          onChange={(volume) => onChange({ volume })}
-        />
-        <Switch
-          on={settings.vibrate}
-          label="Vibrate on your turn"
-          onChange={() => onChange({ vibrate: !settings.vibrate })}
-        />
-        <p className="fine">
-          Sound starts on your first tap at the table. An iPhone on silent plays nothing, and
-          ignores vibrate.
-        </p>
-
-        <h3>How the table looks to you</h3>
-        <div className="opt" style={{ border: 0, minHeight: 28 }}>
-          <span className="grow">Suits</span>
-        </div>
-        <div className="picks c2" data-set="suits">
-          {([false, true] as const).map((four) => (
-            <button
-              type="button"
-              key={String(four)}
-              className="pick"
-              aria-pressed={settings.fourColour === four}
-              onClick={() => onChange({ fourColour: four })}
-            >
-              <span className="suits">
-                <span style={{ color: "var(--card-black)" }}>♠</span>
-                <span style={{ color: "var(--card-red)" }}>♥</span>
-                <span style={{ color: four ? "var(--card-blue)" : "var(--card-red)" }}>♦</span>
-                <span style={{ color: four ? "var(--card-green)" : "var(--card-black)" }}>♣</span>
-              </span>
-              {four ? "Four-colour" : "Two-colour"}
-            </button>
-          ))}
-        </div>
-        <div className="opt" style={{ border: 0, minHeight: 28 }}>
-          <span className="grow">Card backs</span>
-        </div>
-        <div className="picks c4" data-set="back">
-          {CARD_BACKS.map((b) => {
-            const [name, colour, line] = BACK_SWATCH[b];
-            return (
-              <button
-                type="button"
-                key={b}
-                className="pick"
-                aria-pressed={settings.cardBack === b}
-                onClick={() => onChange({ cardBack: b })}
-              >
-                <span
-                  className="sb"
-                  style={{ "--b": colour, "--bl": line } as React.CSSProperties}
-                />
-                {name}
-              </button>
-            );
-          })}
-        </div>
-        <div className="opt" style={{ border: 0, minHeight: 28 }}>
-          <span className="grow">Table</span>
-        </div>
-        <div className="picks c4" data-set="felt">
-          {FELTS.map((f) => {
-            const [name, f1, f2] = FELT_SWATCH[f];
-            return (
-              <button
-                type="button"
-                key={f}
-                className="pick"
-                aria-pressed={settings.felt === f}
-                onClick={() => onChange({ felt: f })}
-              >
-                <span className="fl" style={{ "--f1": f1, "--f2": f2 } as React.CSSProperties} />
-                {name}
-              </button>
-            );
-          })}
-        </div>
-        <div className="opt" style={{ border: 0, minHeight: 28 }}>
-          <span className="grow">Background</span>
-        </div>
-        <div className="picks c4" data-set="room">
-          {ROOMS.map((r) => {
-            const [name, bg] = ROOM_SWATCH[r];
-            return (
-              <button
-                type="button"
-                key={r}
-                className="pick"
-                aria-pressed={settings.room === r}
-                onClick={() => onChange({ room: r })}
-              >
-                <span className="rm" style={{ background: bg }} />
-                {name}
-              </button>
-            );
-          })}
-        </div>
-        <p className="fine">
-          Only you see and hear how the table looks and sounds. Saved to your profile; your settings
-          follow you to every game.
-        </p>
+        {!sizesOnly && <TablePreferences settings={settings} onChange={onChange} />}
       </div>
     </section>
+  );
+}
+
+function TablePreferences({
+  settings,
+  onChange,
+}: {
+  settings: PlayerSettings;
+  onChange: (changes: Partial<PlayerSettings>) => void;
+}) {
+  return (
+    <>
+      <h3>At the table</h3>
+      <Switch
+        on={settings.bubbles}
+        label="Chat bubbles at the table"
+        onChange={() => onChange({ bubbles: !settings.bubbles })}
+      />
+      <Switch
+        on={settings.reactions}
+        label="Reactions (rats and the rest)"
+        onChange={() => onChange({ reactions: !settings.reactions })}
+      />
+
+      <h3>Sound</h3>
+      <Switch
+        on={settings.sound}
+        label="Sound"
+        onChange={() => onChange({ sound: !settings.sound })}
+      />
+      <Volume
+        value={settings.volume}
+        disabled={!settings.sound}
+        onChange={(volume) => onChange({ volume })}
+      />
+      <Switch
+        on={settings.vibrate}
+        label="Vibrate on your turn"
+        onChange={() => onChange({ vibrate: !settings.vibrate })}
+      />
+      <p className="fine">
+        Sound starts on your first tap at the table. An iPhone on silent plays nothing, and ignores
+        vibrate.
+      </p>
+
+      <h3>How the table looks to you</h3>
+      <div className="opt" style={{ border: 0, minHeight: 28 }}>
+        <span className="grow">Suits</span>
+      </div>
+      <div className="picks c2" data-set="suits">
+        {([false, true] as const).map((four) => (
+          <button
+            type="button"
+            key={String(four)}
+            className="pick"
+            aria-pressed={settings.fourColour === four}
+            onClick={() => onChange({ fourColour: four })}
+          >
+            <span className="suits">
+              <span style={{ color: "var(--card-black)" }}>♠</span>
+              <span style={{ color: "var(--card-red)" }}>♥</span>
+              <span style={{ color: four ? "var(--card-blue)" : "var(--card-red)" }}>♦</span>
+              <span style={{ color: four ? "var(--card-green)" : "var(--card-black)" }}>♣</span>
+            </span>
+            {four ? "Four-colour" : "Two-colour"}
+          </button>
+        ))}
+      </div>
+      <div className="opt" style={{ border: 0, minHeight: 28 }}>
+        <span className="grow">Card backs</span>
+      </div>
+      <div className="picks c4" data-set="back">
+        {CARD_BACKS.map((b) => {
+          const [name, colour, line] = BACK_SWATCH[b];
+          return (
+            <button
+              type="button"
+              key={b}
+              className="pick"
+              aria-pressed={settings.cardBack === b}
+              onClick={() => onChange({ cardBack: b })}
+            >
+              <span className="sb" style={{ "--b": colour, "--bl": line } as React.CSSProperties} />
+              {name}
+            </button>
+          );
+        })}
+      </div>
+      <div className="opt" style={{ border: 0, minHeight: 28 }}>
+        <span className="grow">Table</span>
+      </div>
+      <div className="picks c4" data-set="felt">
+        {FELTS.map((f) => {
+          const [name, f1, f2] = FELT_SWATCH[f];
+          return (
+            <button
+              type="button"
+              key={f}
+              className="pick"
+              aria-pressed={settings.felt === f}
+              onClick={() => onChange({ felt: f })}
+            >
+              <span className="fl" style={{ "--f1": f1, "--f2": f2 } as React.CSSProperties} />
+              {name}
+            </button>
+          );
+        })}
+      </div>
+      <div className="opt" style={{ border: 0, minHeight: 28 }}>
+        <span className="grow">Background</span>
+      </div>
+      <div className="picks c4" data-set="room">
+        {ROOMS.map((r) => {
+          const [name, bg] = ROOM_SWATCH[r];
+          return (
+            <button
+              type="button"
+              key={r}
+              className="pick"
+              aria-pressed={settings.room === r}
+              onClick={() => onChange({ room: r })}
+            >
+              <span className="rm" style={{ background: bg }} />
+              {name}
+            </button>
+          );
+        })}
+      </div>
+      <p className="fine">
+        Only you see and hear how the table looks and sounds. Saved to your profile; your settings
+        follow you to every game.
+      </p>
+    </>
   );
 }
 

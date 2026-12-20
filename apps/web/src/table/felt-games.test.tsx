@@ -36,6 +36,7 @@ function hand(o: Partial<HandView>): HandView {
     phase: "bet",
     button: "marcus",
     boards: [[]],
+    canRabbit: false,
     toAct: "chris",
     currentBet: 0,
     pot: 0,
@@ -188,4 +189,22 @@ describe("triple draw at the table (4A)", () => {
       [...container.querySelectorAll(".hole .pc")].map((e) => e.getAttribute("data-c")),
     ).toEqual(["2s", "4d", "7c", "9h", "Ks"]);
   });
+});
+
+it("distinguishes rabbit cards from the real board and shows both seat statuses", () => {
+  const view = table(
+    hand({
+      game: "nlhe",
+      phase: "done",
+      toAct: null,
+      boards: [["Ac", "3d", "7s"]],
+      rabbit: [["Kh", "5s"]],
+    }),
+  );
+  for (const seat of view.seats) if (seat) seat.status = seat.player === "hunter" ? "☕" : "🍀";
+  const { container } = felt(view);
+  expect(container.querySelectorAll(".rabbit-card")).toHaveLength(2);
+  expect(screen.getByText("☕")).toBeTruthy();
+  expect(screen.getAllByText("🍀")).toHaveLength(2);
+  expect(screen.getByLabelText(/Rabbit: K hearts, 5 spades/)).toBeTruthy();
 });

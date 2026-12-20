@@ -24,6 +24,7 @@ import {
   stepAmount,
   typing,
 } from "./bet";
+import { SettingsIcon } from "./icons";
 import { play } from "./sound";
 import { reducedMotion, TUNE } from "./tune";
 
@@ -32,10 +33,12 @@ export function BetControl({
   sizes,
   step,
   active,
+  onSettings,
   onNote,
   onAct,
 }: {
   spot: Spot;
+  onSettings?: () => void;
   sizes: QuickSize[];
   /** − / + step, in cents. */
   step: number;
@@ -163,9 +166,9 @@ export function BetControl({
       <div
         className="presets"
         hidden={!spot.canRaise}
-        style={
-          sizes.length !== 4 ? { gridTemplateColumns: `repeat(${sizes.length},1fr)` } : undefined
-        }
+        style={{
+          gridTemplateColumns: `repeat(${sizes.length},minmax(0,1fr)) ${onSettings ? "42px" : ""}`,
+        }}
       >
         {sizes.map((q) => (
           <button
@@ -183,6 +186,11 @@ export function BetControl({
             {q.label} <b>{dollars(q.amount)}</b>
           </button>
         ))}
+        {onSettings ? (
+          <button type="button" aria-label="Bet sizes and step" onClick={onSettings}>
+            <SettingsIcon />
+          </button>
+        ) : null}
       </div>
       <div className="sizer" hidden={!spot.canRaise}>
         <button

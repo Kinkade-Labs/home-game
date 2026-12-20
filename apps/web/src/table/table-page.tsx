@@ -62,7 +62,7 @@ import { useTurnClock } from "./turn-clock";
 import { type TableData, useTable } from "./use-table";
 import { WaitBar } from "./wait-bar";
 
-type Panel = "chat" | "log" | "settings" | "info" | "lineup";
+type Panel = "sizes" | "chat" | "log" | "settings" | "info" | "lineup";
 type Dlg = { t: "sit"; seat: number } | { t: "rebuy" } | { t: "mine" } | { t: "pick" };
 /** What's open over the table: a player's menu or a small dialog (the panel stays as it is). */
 type Overlay =
@@ -504,8 +504,28 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
   // Escape closes what's on top: a menu or dialog first, then the panel (2G).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
       const t = e.target as HTMLElement | null;
+      if (
+        e.key === "/" &&
+        !phoneRef.current &&
+        !overlayRef.current &&
+        !e.repeat &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !e.isComposing &&
+        !t?.isContentEditable &&
+        !t?.matches?.("input,textarea,select")
+      ) {
+        e.preventDefault();
+        setUnread(0);
+        setPanel("chat");
+        requestAnimationFrame(() =>
+          rootRef.current?.querySelector<HTMLInputElement>("#sayin")?.focus(),
+        );
+        return;
+      }
+      if (e.key !== "Escape") return;
       if (t?.id === "amtin") return;
       if (overlayRef.current) setOverlay(null);
       else if (panelRef.current) setPanel(null);
@@ -697,7 +717,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
       <div
         className="room"
         data-state={overlay?.kind ?? "table"}
-        data-panel={panel ?? undefined}
+        data-panel={panel === "sizes" ? "settings" : (panel ?? undefined)}
         data-turn={dataTurn}
         data-ask={dataAsk}
         data-game={destino ? "destino" : kind === "board" ? undefined : kind}
@@ -775,6 +795,8 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
                 type="button"
                 className="ib"
                 aria-label={unread ? `Chat, ${unread} unread` : "Chat"}
+                aria-keyshortcuts="/"
+                title="Chat (/)"
                 aria-pressed={panel === "chat"}
                 onClick={() => open("chat")}
               >
@@ -788,7 +810,8 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
               <button
                 type="button"
                 className="ib"
-                aria-label="Game log"
+                aria-label="Hand and game log"
+                title="This hand · Game log"
                 aria-pressed={panel === "log"}
                 onClick={() => open("log")}
               >
@@ -845,6 +868,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
                     tapSeat(p, el);
                   }}
                   onEmpty={(seat) => setOverlay({ kind: "dlg", dlg: { t: "sit", seat } })}
+                  onRabbit={() => hand && send({ type: "rabbit", hand: hand.number })}
                   onMine={() => setOverlay({ kind: "dlg", dlg: { t: "mine" } })}
                   marked={marked}
                   skipping={skippingHand(data.log, live?.number ?? null)}
@@ -910,6 +934,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
                     key={bar.key}
                     spot={bar.spot}
                     sizes={bar.sizes}
+                    onSettings={() => open("sizes")}
                     step={settings.stepBigBlinds * bigBlind}
                     active={upNow && !!spot}
                     onNote={setNote}
@@ -986,6 +1011,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
           onClose={closePanel}
         />
         <LogSheet
+          key={panel === "log" ? "open" : "closed"}
           open={panel === "log"}
           log={data.log}
           mine={data.mine}
@@ -996,6 +1022,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
           onClose={closePanel}
         />
         <SettingsSheet
+          sizesOnly={panel === "sizes"}
           settings={settings}
           bigBlind={bigBlind}
           onChange={changeSettings}

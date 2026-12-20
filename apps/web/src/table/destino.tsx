@@ -205,6 +205,7 @@ export function DestinoStage({
           </div>
           <section className="lanes" id="lanes" aria-label="Everyone's cards">
             {lanes.map((s) => {
+              const status = view.seats.find((seat) => seat?.player === s.id)?.status;
               const leading = flip?.leader === s.id;
               const out = !!flip?.out.includes(s.id);
               const turn = !done && acting === s.id;
@@ -238,6 +239,7 @@ export function DestinoStage({
                   <div className="lh">
                     <span className="aw">
                       <Av name={players[s.id]?.avatar ?? "shark"} />
+                      {status && <span className="status-emoji">{status}</span>}
                       <span className="ring" aria-hidden="true" />
                     </span>
                     <span className="nm">

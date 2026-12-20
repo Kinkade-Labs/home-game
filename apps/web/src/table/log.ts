@@ -141,9 +141,15 @@ export function groupLog(
       hand.ended = true;
       continue;
     }
+    if (e.type === "rabbit") {
+      hand.rows.push({ label: "Rabbit", items: [{ kind: "event", entry }] });
+      continue;
+    }
     if (hand.ended) {
-      if (AFTER.has(e.type) && !between) row(hand).items.push({ kind: "event", entry });
-      else toBetween(entry);
+      if (AFTER.has(e.type) && !between) {
+        if (row(hand).label === "Rabbit") hand.rows.push({ label: "Show", items: [] });
+        row(hand).items.push({ kind: "event", entry });
+      } else toBetween(entry);
       continue;
     }
     if (e.type === "runs") hand.runs = e.runs;

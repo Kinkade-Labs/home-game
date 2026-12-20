@@ -530,3 +530,27 @@ describe("the game log: stud, triple draw and ¡Destino!", () => {
     expect(c.querySelector("h3 small")?.textContent).toBe("Destino");
   });
 });
+
+it("shows just the latest hand's public draw decisions and rabbit cards", () => {
+  const { container } = render(
+    <LogBody
+      currentOnly
+      log={[...entries, ...celestial.slice(0, -1), ...log({ type: "rabbit", boards: [["8s"]] })]}
+      mine={celestialMine}
+      names={{ you: "hunter", players }}
+      liveHand={null}
+      youToAct={false}
+    />,
+  );
+  const text = container.textContent;
+  for (const visible of [
+    "Hand 85",
+    "Dev keeps Q♠",
+    "Marcus rejects 2♣",
+    "you draw 2",
+    "Rabbit",
+    "8♠",
+  ])
+    expect(text).toContain(visible);
+  for (const hidden of ["Hand 84", "A♥", "9♣", "4♦"]) expect(text).not.toContain(hidden);
+});

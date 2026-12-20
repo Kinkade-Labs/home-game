@@ -165,23 +165,28 @@ function Board({
   slots,
   run,
   shared,
+  rabbit = [],
 }: {
+  rabbit?: Card[];
   cards: Card[];
   slots: number;
   run?: string;
   /** The cards both runs share: drawn quieter on the second run's board. */
   shared?: number;
 }) {
-  const empties = Math.max(0, slots - cards.length);
+  const empties = Math.max(0, slots - cards.length - rabbit.length);
   return (
     <div
       className="board"
       data-run={run}
       role="img"
-      aria-label={`${run ? `${run}: ` : "Board: "}${cards.map(cardName).join(", ") || "no cards yet"}`}
+      aria-label={`${run ? `${run}: ` : "Board: "}${cards.map(cardName).join(", ") || "no cards yet"}${rabbit.length ? `, Rabbit: ${rabbit.map(cardName).join(", ")}` : ""}`}
     >
       {cards.map((c, i) => (
         <CardFace key={c} card={c} className={shared && i < shared ? "dup" : undefined} />
+      ))}
+      {rabbit.map((c) => (
+        <CardFace key={c} card={c} className="rabbit-card" />
       ))}
       {Array.from({ length: empties }, (_, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: empty slots are interchangeable.
@@ -256,6 +261,7 @@ export interface FeltProps {
   onSeat: (player: string) => void;
   onEmpty: (seat: number) => void;
   onMine: () => void;
+  onRabbit?: () => void;
   /** Your draw: the cards you've marked to throw away, and tapping one to mark it. */
   marked?: Card[];
   onCard?: (card: Card) => void;
@@ -277,6 +283,7 @@ export function Felt({
   onSeat,
   onEmpty,
   onMine,
+  onRabbit,
   marked = [],
   onCard,
   skipping = [],
@@ -379,10 +386,11 @@ export function Felt({
         data-side={studPlace?.side}
         style={at(place.seat)}
         onClick={() => onSeat(s.player)}
-        aria-label={`${name}, ${dollars(s.stack)}`}
+        aria-label={`${name}, ${dollars(s.stack)}${s.status ? `, ${s.status}` : ""}`}
       >
         <span className="aw">
           <Av name={p?.avatar ?? "shark"} />
+          {s.status && <span className="status-emoji">{s.status}</span>}
           <span className="ring" aria-hidden="true" />
           {stud ? null : draw && down > 0 ? (
             <span className="backs" title={`${down} cards`}>
@@ -484,6 +492,13 @@ export function Felt({
       >
         <div className="pot">
           Pot <Count className="fig" id="pot" value={pot} />
+          {hand?.canRabbit && onRabbit ? (
+            <button className="btn rabbit" type="button" onClick={onRabbit}>
+              Rabbit
+            </button>
+          ) : hand?.rabbit ? (
+            <span className="rabbit">Rabbit</span>
+          ) : null}
         </div>
         {stud ? (
           <Streets
@@ -512,6 +527,7 @@ export function Felt({
                 // biome-ignore lint/suspicious/noArrayIndexKey: boards are in order and never move.
                 key={i}
                 cards={b}
+                rabbit={hand?.rabbit?.[i]}
                 slots={slots}
                 run={
                   twice
@@ -636,6 +652,7 @@ export function Felt({
           >
             <span className={myTurn ? `aw-me acting${hurry ? " hurry" : ""}` : "aw-me"}>
               <Av name={players[you]?.avatar ?? "shark"} />
+              {mySeat.status && <span className="status-emoji">{mySeat.status}</span>}
               <span className="ring" aria-hidden="true" />
             </span>
             <b>You</b>

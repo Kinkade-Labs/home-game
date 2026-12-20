@@ -1,7 +1,9 @@
+import { DEFAULT_PLAYER_SETTINGS } from "@home-game/protocol";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { quickSizes, spotFrom } from "./bet";
 import { BetControl } from "./bet-control";
+import { SettingsSheet } from "./sheets";
 
 const spot = spotFrom(
   {
@@ -25,6 +27,7 @@ const sizes = quickSizes(spot, ["1/2", "2/3", "pot"], {
 });
 
 function setup(active = true) {
+  const onSettings = vi.fn();
   const onAct = vi.fn();
   const onNote = vi.fn();
   render(
@@ -34,12 +37,13 @@ function setup(active = true) {
       step={1000}
       active={active}
       onNote={onNote}
+      onSettings={onSettings}
       onAct={onAct}
     />,
   );
   const go = () => document.querySelector("#go") as HTMLButtonElement;
   const field = () => screen.getByLabelText("Amount") as HTMLInputElement;
-  return { onAct, onNote, go, field };
+  return { onSettings, onAct, onNote, go, field };
 }
 
 describe("the bet bar", () => {
@@ -138,4 +142,31 @@ describe("the amount field", () => {
     expect(field().value).toBe("90");
     expect(go().textContent).toContain("Raise to$90");
   });
+});
+
+it("opens the size settings without betting", () => {
+  const { onAct, onSettings } = setup();
+  fireEvent.click(screen.getByRole("button", { name: "Bet sizes and step" }));
+  expect(onSettings).toHaveBeenCalledOnce();
+  expect(onAct).not.toHaveBeenCalled();
+});
+
+it("the compact gear sheet changes profile sizes and step without unrelated settings", () => {
+  const onChange = vi.fn();
+  render(
+    <SettingsSheet
+      sizesOnly
+      settings={DEFAULT_PLAYER_SETTINGS}
+      bigBlind={200}
+      onChange={onChange}
+      onClose={vi.fn()}
+    />,
+  );
+  expect(screen.queryByText("Sound")).toBeNull();
+  fireEvent.change(screen.getByLabelText("Before the flop, size 1"), { target: { value: "5x" } });
+  expect(onChange).toHaveBeenCalledWith({
+    preflopSizes: ["5x", ...DEFAULT_PLAYER_SETTINGS.preflopSizes.slice(1)],
+  });
+  fireEvent.change(screen.getByLabelText("− / + step"), { target: { value: "5" } });
+  expect(onChange).toHaveBeenCalledWith({ stepBigBlinds: 5 });
 });

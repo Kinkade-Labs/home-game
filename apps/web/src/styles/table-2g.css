@@ -3578,3 +3578,54 @@ button.nextup:hover {
     font-size: 8px;
   }
 }
+
+.room .pot .rabbit {
+  visibility: visible;
+  align-self: center;
+  color: var(--text);
+  font-size: var(--t-13);
+  min-height: 32px;
+  padding: 6px 12px;
+}
+.room .board .rabbit-card {
+  opacity: 0.58;
+  filter: grayscale(0.6);
+}
+.room .status-emoji {
+  position: absolute;
+  right: -5px;
+  bottom: -3px;
+  z-index: 2;
+  font-size: 16px;
+  line-height: 1.25;
+  border-radius: 50%;
+  background: var(--surface);
+}
+.room .reacts.seat-status {
+  border: 0;
+  margin: 0;
+  padding: 8px 0;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+.room .reacts.seat-status button {
+  height: 44px;
+}
+.room .log-scope {
+  display: flex;
+  gap: 6px;
+  padding: 0 var(--s-24) var(--s-12);
+}
+.room .log-scope button {
+  flex: 1;
+  height: 40px;
+  border: 1px solid var(--line);
+  color: var(--text-2);
+  border-radius: var(--r-ctl);
+}
+.room .log-scope button[aria-pressed="true"],
+.room .seat-status button[aria-pressed="true"] {
+  color: var(--text);
+  background: var(--surface-3);
+  border-color: var(--text-2);
+}

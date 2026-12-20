@@ -4,7 +4,7 @@
  * your own seat (sit out, rebuy, stand up), sitting down with a buy-in, rebuying, and the dealer's
  * choice pick.
  */
-import { GAME_TYPES, type Reaction, type TableView } from "@home-game/dealer";
+import { GAME_TYPES, type Reaction, SEAT_STATUSES, type TableView } from "@home-game/dealer";
 import type { PublicPlayer } from "@home-game/protocol";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -190,6 +190,22 @@ export function MyMenu({
         stack={seat.stack}
         onClose={onClose}
       />
+      <fieldset className="reacts seat-status">
+        <legend>Seat status</legend>
+        {SEAT_STATUSES.map((status) => (
+          <button
+            key={status}
+            type="button"
+            aria-pressed={seat.status === status}
+            onClick={() => onCommand({ type: "seat-status", status })}
+          >
+            <span>{status}</span>
+          </button>
+        ))}
+        <button type="button" onClick={() => onCommand({ type: "seat-status", status: null })}>
+          Clear
+        </button>
+      </fieldset>
       <div className="pm-rows">
         {seat.sittingOut ? (
           <Row icon={<PauseIcon />} onClick={() => onCommand({ type: "sit-in" })}>

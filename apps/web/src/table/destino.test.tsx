@@ -72,7 +72,24 @@ function hand(o: Partial<HandView> = {}): HandView {
 }
 
 const table = (o: Partial<TableView> = {}): TableView =>
-  ({ host: "hunter", hand: hand(), sitOut: null, deadline: 10_000, ...o }) as TableView;
+  ({
+    host: "hunter",
+    hand: hand(),
+    seats: [
+      {
+        seat: 0,
+        player: "hunter",
+        stack: 10000,
+        status: "😎",
+        away: false,
+        sittingOut: false,
+        leaving: false,
+      },
+    ],
+    sitOut: null,
+    deadline: 10_000,
+    ...o,
+  }) as TableView;
 
 describe("¡Destino! at the table (5A)", () => {
   it("is on while its offer is up or its hand is in play", () => {
@@ -95,6 +112,7 @@ describe("¡Destino! at the table (5A)", () => {
     // Round from the button's left, you last.
     expect(lanes.map((l) => (l as HTMLElement).dataset.p)).toEqual(["sam", "nate", "hunter"]);
     const mine = container.querySelector(".lane.you") as HTMLElement;
+    expect(mine.textContent).toContain("😎");
     expect(mine.querySelectorAll(".pc:not(.back)")).toHaveLength(5);
     // Nobody's unturned cards are on the page, not even your own.
     for (const card of MINE.slice(5)) {
