@@ -15,7 +15,7 @@ export function testApp(admins = "hunter", origin = "http://localhost") {
   const env = {
     DB: d1.asD1(),
     ADMINS: admins,
-    INITIAL_PASSCODE: "initial",
+    GROUP_PASSCODE: "initial",
     GOOGLE_CLIENT_ID: "",
     GOOGLE_CLIENT_SECRET: "",
     ASSETS: { fetch: async () => new Response("<html>home</html>") },

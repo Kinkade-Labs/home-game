@@ -1,7 +1,13 @@
 import { useEffect, useState } from "react";
 import { get } from "../api";
 
-type Options = { google: boolean; pendingName?: string; firstAccount: boolean };
+type Options = {
+  google: boolean;
+  pendingName?: string;
+  pendingVerified?: boolean;
+  signupClosed?: boolean;
+  firstAccount: boolean;
+};
 
 export function useAuthOptions() {
   const [options, setOptions] = useState<Options>();

@@ -12,11 +12,12 @@ as the code uses them.
 - **Player**: anyone with an account, made with the group passcode. Their username never changes.
 - **Crew** and **guest**: the core friends, and someone who plays now and then. Same account,
   same leaderboard; the code makes no difference.
-- **Admin**: a player whose username is in the `ADMINS` setting. Sees and changes the group
-  passcode, makes one-time password reset links and can delete finished test games and other players’
+- **Admin**: a player whose username is in the `ADMINS` setting. Makes one-time password reset links and can delete finished test games and other players’
   unused accounts. Hosting or buying into a game keeps that account tied to its history.
 - **Group passcode**: the shared secret required to create an account with Google or a password.
-  Old invite links (`/join?key=…`) prefill it. Changing it leaves existing accounts alone.
+  The Worker checks `GROUP_PASSCODE`, ignoring case and surrounding whitespace. Old invite
+  links (`/join?key=…`) try it automatically. A missing or blank setting closes sign-ups.
+  Changing it leaves existing accounts alone.
 - **Connect Google**: link one verified Google identity to an existing player after signing in.
   Their email is private. An unlinked Google sign-in offers this choice alongside signing up.
 - **Game**: one night's play, with its own permanent link (`/g/<id>`), opened by its **host**

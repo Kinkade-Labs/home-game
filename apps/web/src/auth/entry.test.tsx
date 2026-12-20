@@ -14,7 +14,15 @@ function openPage(path: string, signedIn = false, options: Record<string, unknow
     if (url === "/api/me")
       return Promise.resolve(signedIn ? Response.json(player) : Response.json({}, { status: 401 }));
     if (url === "/api/auth/options") return Promise.resolve(Response.json(options));
-    if (url === "/api/auth/sign-in" && init?.method === "POST")
+    if (url === "/api/auth/passcode") {
+      const { key } = JSON.parse(String(init?.body));
+      return Promise.resolve(
+        key === "valid"
+          ? Response.json({ ok: true })
+          : Response.json({ error: "Wrong passcode" }, { status: 403 }),
+      );
+    }
+    if ((url === "/api/auth/sign-in" || url === "/api/auth/sign-up") && init?.method === "POST")
       return Promise.resolve(Response.json({ me: player }));
     return Promise.resolve(Response.json({}));
   });
@@ -39,7 +47,8 @@ it.each(["/", "/sign-in", "/join?key=old", "/sign-up"])(
 
 it("opens an old invite on Create account with an editable passcode and a way back to sign in", async () => {
   openPage("/join?key=old-passcode");
-  expect(await screen.findByLabelText("Group passcode")).toHaveValue("old-passcode");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Wrong passcode");
+  expect(screen.getByLabelText("Group passcode")).toHaveValue("old-passcode");
   expect(screen.getByRole("link", { name: "Sign in" })).toBeInTheDocument();
   expect(screen.queryByText("Continue with Google")).not.toBeInTheDocument();
 });
@@ -52,13 +61,28 @@ it("offers Google and a route to create an account from the main entry", async (
   );
   await userEvent.click(screen.getByText("Create an account"));
   expect(await screen.findByLabelText("Group passcode")).toBeRequired();
-  expect(screen.getByText("Continue with Google")).toBeInTheDocument();
+  expect(screen.queryByText(/with Google/)).not.toBeInTheDocument();
+  expect(screen.queryByLabelText("Username")).not.toBeInTheDocument();
+  const field = screen.getByLabelText("Group passcode");
+  expect(field).toHaveAttribute("autocapitalize", "none");
+  expect(field).toHaveAttribute("autocorrect", "off");
+  await userEvent.type(field, "bad");
+  await userEvent.click(screen.getByText("Continue"));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Wrong passcode");
+  expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
+  expect(screen.queryByText(/with Google/)).not.toBeInTheDocument();
+  await userEvent.clear(field);
+  await userEvent.type(field, "valid");
+  await userEvent.click(screen.getByText("Continue"));
+  expect(await screen.findByText("Sign up with Google")).toBeInTheDocument();
+  expect(screen.getByLabelText("Username")).toBeRequired();
+  expect(screen.getByLabelText("Real name")).toBeRequired();
 });
 
-it("prefills a pending profile and lets an existing player explicitly link instead", async () => {
+it("lets an existing player explicitly link instead", async () => {
   const fetch = openPage("/join?google=pending", false, { google: true, pendingName: "Robin Lee" });
-  expect(await screen.findByLabelText("Real name")).toHaveValue("Robin Lee");
-  expect(screen.getByLabelText("Group passcode")).toBeRequired();
+  expect(await screen.findByLabelText("Group passcode")).toBeRequired();
+  expect(screen.queryByLabelText("Real name")).not.toBeInTheDocument();
   await userEvent.click(screen.getByText("Already have an account? Sign in to connect Google"));
   expect(screen.queryByLabelText("Group passcode")).not.toBeInTheDocument();
   await userEvent.type(screen.getByLabelText("Username"), "robin");
@@ -71,4 +95,53 @@ it("prefills a pending profile and lets an existing player explicitly link inste
     password: "my password",
     connectGoogle: true,
   });
+});
+
+it("checks a valid invite automatically and submits the passcode with the password and profile", async () => {
+  const fetch = openPage("/join?key=valid");
+  await userEvent.type(await screen.findByLabelText("Username"), "robin");
+  await userEvent.type(screen.getByLabelText("Password"), "long password");
+  await userEvent.type(screen.getByLabelText("Real name"), "Robin Lee");
+  await userEvent.click(screen.getByText("Sign up"));
+  expect(await screen.findByText("Player home")).toBeInTheDocument();
+  const call = fetch.mock.calls.find(([path]) => path === "/api/auth/sign-up");
+  expect(JSON.parse(String(call?.[1]?.body))).toMatchObject({
+    key: "valid",
+    username: "robin",
+    password: "long password",
+    name: "Robin Lee",
+    displayName: "Robin",
+  });
+});
+
+it.each([true, false])(
+  "finishes a pending Google profile with prior verification %s",
+  async (pendingVerified) => {
+    const fetch = openPage("/join?google=pending", false, {
+      google: true,
+      pendingName: "Robin Lee",
+      pendingVerified,
+    });
+    if (!pendingVerified) {
+      await userEvent.click(await screen.findByText("New here? Enter the group passcode"));
+      await userEvent.type(screen.getByLabelText("Group passcode"), "valid");
+      await userEvent.click(screen.getByText("Continue"));
+    }
+    expect(await screen.findByLabelText("Real name")).toHaveValue("Robin Lee");
+    expect(screen.queryByLabelText("Group passcode")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Username")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByText("Sign up"));
+    expect(await screen.findByText("Player home")).toBeInTheDocument();
+    const call = fetch.mock.calls.find(([path]) => path === "/api/auth/sign-up");
+    const body = JSON.parse(String(call?.[1]?.body));
+    expect(body.google).toBe(true);
+    expect(body.key).toBe(pendingVerified ? undefined : "valid");
+  },
+);
+
+it("keeps sign-in available when signup is closed", async () => {
+  openPage("/join", false, { signupClosed: true });
+  expect(await screen.findByRole("alert")).toHaveTextContent("Sign-ups are closed. Ask the host.");
+  expect(screen.queryByLabelText("Group passcode")).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Sign in" })).toBeInTheDocument();
 });

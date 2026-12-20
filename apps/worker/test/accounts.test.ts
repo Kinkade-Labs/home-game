@@ -5,7 +5,7 @@ const signUp = (t: ReturnType<typeof testApp>, username: string, key = "initial"
   t.call("POST", "/api/auth/sign-up", { username, password: "correct horse", key });
 
 describe("sign-up and sign-in", () => {
-  test("the first account needs the bootstrap passcode and must be an admin's", async () => {
+  test("the first account needs the group passcode and must be an admin's", async () => {
     const t = testApp("hunter");
     expect((await signUp(t, "marcus")).status).toBe(403);
     expect((await signUp(t, "hunter", "")).status).toBe(403);
@@ -21,27 +21,24 @@ describe("sign-up and sign-in", () => {
   test("after that, sign-up needs the current group passcode, and changing it stops old links", async () => {
     const t = testApp();
     await signUp(t, "hunter");
-    const key = (await t.call("GET", "/api/admin/invite")).data.key as string;
+    const key = t.env.GROUP_PASSCODE;
     t.signOutLocally();
     expect((await signUp(t, "marcus", "wrong")).status).toBe(403);
     expect((await t.call("GET", `/api/auth/invite?key=${key}`)).status).toBe(401);
     expect((await signUp(t, "marcus", key)).status).toBe(200);
     expect((await signUp(t, "marcus", key)).status).toBe(409);
     t.signOutLocally();
-    await t.call("POST", "/api/auth/sign-in", { username: "hunter", password: "correct horse" });
-    const changed = await t.call("POST", "/api/admin/invite", {});
-    expect(changed.data.key).not.toBe(key);
-    t.signOutLocally();
+    t.env.GROUP_PASSCODE = "changed";
     expect((await signUp(t, "dev", key)).status).toBe(403);
   });
 
-  test("only admins see the group passcode or make reset links", async () => {
+  test("only admins make reset links", async () => {
     const t = testApp();
     await signUp(t, "hunter");
-    const key = (await t.call("GET", "/api/admin/invite")).data.key as string;
+    const key = t.env.GROUP_PASSCODE;
     t.signOutLocally();
     await signUp(t, "marcus", key);
-    expect((await t.call("GET", "/api/admin/invite")).status).toBe(403);
+
     expect((await t.call("POST", "/api/admin/reset-links", { username: "hunter" })).status).toBe(
       403,
     );
@@ -88,7 +85,7 @@ describe("sign-up and sign-in", () => {
   test("an admin's reset link works once and signs the player out everywhere", async () => {
     const t = testApp();
     await signUp(t, "hunter");
-    const key = (await t.call("GET", "/api/admin/invite")).data.key as string;
+    const key = t.env.GROUP_PASSCODE;
     t.signOutLocally();
     await signUp(t, "marcus", key);
     t.signOutLocally();
@@ -136,7 +133,7 @@ describe("the API's guards", () => {
       "/api/me",
       "/api/home",
       "/api/group",
-      "/api/admin/invite",
+
       "/api/games/x",
     ]) {
       expect((await t.call("GET", path)).status).toBe(401);
@@ -186,7 +183,7 @@ describe("display names", () => {
   test("start as the first name, can be changed, and are unique", async () => {
     const t = testApp();
     await signUp(t, "hunter");
-    const key = (await t.call("GET", "/api/admin/invite")).data.key as string;
+    const key = t.env.GROUP_PASSCODE;
     expect((await t.call("PUT", "/api/me", { name: "Hunter Hopkins" })).data.displayName).toBe(
       "Hunter",
     );
@@ -209,7 +206,7 @@ describe("admin cleanup", () => {
   test("only admins delete, never themselves or live games, and deleted sessions and reset links stop working", async () => {
     const t = testApp();
     const admin = (await signUp(t, "hunter")).set?.split(";")[0] as string;
-    const key = (await t.call("GET", "/api/admin/invite")).data.key as string;
+    const key = t.env.GROUP_PASSCODE;
     await signUp(t, "marcus", key);
     const remove = (path: string) => t.call("DELETE", `/api/admin/${path}`, {}, { Cookie: admin });
     expect((await t.call("DELETE", "/api/admin/players/hunter", {})).status).toBe(403);
@@ -240,4 +237,46 @@ describe("admin cleanup", () => {
       );
     expect((await remove("players/marcus")).status).toBe(404);
   });
+});
+
+test("step one and password signup normalize the group passcode and save the profile", async () => {
+  const t = testApp();
+  t.env.GROUP_PASSCODE = "pocketaces";
+  const key = "  PocketAces ";
+  expect((await t.call("POST", "/api/auth/passcode", { key: "wrong" })).status).toBe(403);
+  expect((await t.call("POST", "/api/auth/passcode", { key })).data).toEqual({ ok: true });
+  expect((await signUp(t, "hunter", "wrong")).status).toBe(403);
+  t.env.GROUP_PASSCODE = key;
+  const result = await t.call("POST", "/api/auth/sign-up", {
+    key: "pocketaces",
+    username: "hunter",
+    password: "long password",
+    name: "Hunter Hopkins",
+    displayName: "Hunter",
+    avatar: "shark",
+  });
+  expect(result.data.me).toMatchObject({
+    needsProfile: false,
+    name: "Hunter Hopkins",
+    displayName: "Hunter",
+  });
+  expect((await t.call("GET", "/api/admin/invite")).status).toBe(404);
+  expect((await t.call("POST", "/api/admin/invite", {})).status).toBe(404);
+});
+
+test("missing or blank group passcodes close every signup path", async () => {
+  const t = testApp();
+  for (const value of [undefined, "", "  "]) {
+    Object.assign(t.env, { GROUP_PASSCODE: value });
+    expect((await t.call("GET", "/api/auth/options")).data.signupClosed).toBe(true);
+    for (const path of ["passcode", "google/start", "sign-up"]) {
+      const result = await t.call("POST", `/api/auth/${path}`, {
+        key: "initial",
+        username: "hunter",
+        password: "long password",
+      });
+      expect(result.status).toBe(403);
+      expect(result.data.error).toBe("Sign-ups are closed. Ask the host.");
+    }
+  }
 });

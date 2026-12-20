@@ -1,4 +1,6 @@
-import { invite, joinAttempts, players, resetLinks, sessions } from "@home-game/db";
+import { Buffer } from "node:buffer";
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { joinAttempts, players, resetLinks, sessions } from "@home-game/db";
 import {
   AVATARS,
   CARD_BACKS,
@@ -40,27 +42,6 @@ export function normalizeUsername(raw: unknown): string {
   return name;
 }
 
-export async function currentKey(db: Db): Promise<string | null> {
-  const row = await db.select().from(invite).where(eq(invite.id, 1)).get();
-  return row?.key ?? null;
-}
-
-export function makeKey(): string {
-  return crypto.randomUUID().slice(0, 13);
-}
-
-export async function setKey(db: Db, key: string, by: string, now: number) {
-  const clean = key.trim();
-  if (!/^[A-Za-z0-9-]{4,40}$/.test(clean)) {
-    throw new AccountError("Passcodes are 4 to 40 letters, numbers or dashes.");
-  }
-  await db
-    .insert(invite)
-    .values({ id: 1, key: clean, changedBy: by, changedAt: now })
-    .onConflictDoUpdate({ target: invite.id, set: { key: clean, changedBy: by, changedAt: now } });
-  return clean;
-}
-
 export type GoogleIdentity = { sub: string; email: string; name: string };
 
 export async function linkGoogle(db: Db, username: string, identity: GoogleIdentity) {
@@ -100,15 +81,31 @@ export async function googleUser(db: Db, sub: string) {
   )?.username;
 }
 
-async function checkPasscode(
+export async function verifyPasscode(
   db: Db,
+  env: Pick<Env, "GROUP_PASSCODE" | "GOOGLE_CLIENT_SECRET">,
   client: string,
   now: number,
-  expected: string | null | undefined,
   supplied: unknown,
+  passcodeProof?: string,
 ) {
+  const expected = env.GROUP_PASSCODE?.trim();
+  if (!expected) throw new AccountError("Sign-ups are closed. Ask the host.", 403);
+  // Fixed-size comparison. Only Google signup persists the proof, in a signed cookie.
+  // Key it with a server secret so the cookie can't be used to guess the passcode offline.
+  const proof = (value: string) =>
+    createHmac("sha256", env.GOOGLE_CLIENT_SECRET ?? "")
+      .update("home-game:signup:")
+      .update(value.trim().toLowerCase())
+      .digest("hex");
+  const wanted = proof(expected);
+  const actual = passcodeProof ?? proof(typeof supplied === "string" ? supplied : "");
+  await countAttempt(db, client, now, timingSafeEqual(Buffer.from(actual), Buffer.from(wanted)));
+  return wanted;
+}
+
+async function countAttempt(db: Db, client: string, now: number, correct: boolean) {
   await db.delete(joinAttempts).where(lte(joinAttempts.until, now));
-  const correct = !!expected && typeof supplied === "string" && supplied.trim() === expected;
   const failed = correct ? 0 : 1;
   // Check the limit and count failures in one statement even for concurrent requests.
   const allowed = await db
@@ -123,25 +120,19 @@ async function checkPasscode(
     .get();
   if (!allowed) throw new AccountError("Too many tries. Wait 15 minutes and try again.", 429);
   if (correct) return;
-  throw new AccountError("That group passcode isn't right. Ask an admin for the current one.", 403);
+  throw new AccountError("That group passcode isn't right. Ask the host for the current one.", 403);
 }
 
 export async function signUp(
   db: Db,
-  env: Pick<Env, "ADMINS" | "INITIAL_PASSCODE">,
+  env: Pick<Env, "ADMINS" | "GROUP_PASSCODE" | "GOOGLE_CLIENT_SECRET">,
   input: Record<string, unknown>,
   now: number,
   client: string,
-  google?: GoogleIdentity,
+  google?: GoogleIdentity & { passcodeProof?: string },
 ): Promise<string> {
+  await verifyPasscode(db, env, client, now, input.key, google?.passcodeProof);
   const first = !(await db.select({ u: players.username }).from(players).limit(1).get());
-  await checkPasscode(
-    db,
-    client,
-    now,
-    first ? env.INITIAL_PASSCODE : await currentKey(db),
-    input.key,
-  );
   let username: string;
   let passwordHash = "";
   let profile: Partial<typeof players.$inferInsert> = {};
@@ -165,6 +156,10 @@ export async function signUp(
     profile.googleEmail = google.email;
   } else {
     username = normalizeUsername(input.username);
+    if (input.name !== undefined) {
+      const { name, displayName, venmo, avatar } = input;
+      profile = await profileValues(db, username, { name, displayName, venmo, avatar });
+    }
     if (first && !admins(env).has(username))
       throw new AccountError("The first account must be an admin's (the ADMINS setting).", 403);
     const problem = passwordProblem(input.password);

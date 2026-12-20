@@ -1,5 +1,5 @@
 /**
- * Home Game's database (D1): players and their sign-in, the group passcode, games once they're
+ * Home Game's database (D1): players and their sign-in, games once they're
  * opened, each finished game's log and results, each player's own hole cards, and the settle-ups.
  * A game being played lives in its table's Durable Object; when the host ends it, the table copies
  * its log, results and settle-up here.
@@ -56,7 +56,7 @@ export const sessions = sqliteTable(
   (t) => [index("sessions_username").on(t.username)],
 );
 
-/** The one group passcode (id 1). Changing it stops old invite links. Admins only. */
+/** Legacy invite data. Signup now uses the GROUP_PASSCODE Worker secret. */
 export const invite = sqliteTable("invite", {
   id: integer("id").primaryKey(),
   key: text("key").notNull(),

@@ -99,7 +99,7 @@ bun run lint && bun run typecheck && bun run build
 ```
 
 `bun run dev` needs `ADMINS` in `.dev.env` (your username: the first account must be an admin's).
-For a fresh database, also set `INITIAL_PASSCODE` for that first password signup or `seed:dev`.
+Set `GROUP_PASSCODE` for local signups and `seed:dev`.
 
 ## How it's built
 
@@ -107,7 +107,7 @@ One Cloudflare Worker (`apps/worker`, Hono) serves the front end (`apps/web`, Vi
 with Home Game's own CSS lifted from the agreed designs), the API and the tables. Each game is one
 Durable Object, `TableRoom`: its live state, its WebSockets (hibernating), its log, chat and
 each player's private card record, and the clock (alarms). D1 (`packages/db`, Drizzle) holds
-players, sessions, the group passcode, reset links, games, and each finished game's log, results,
+players, sessions, reset links, games, and each finished game's log, results,
 chat, private card records and settle-up. Every rule of the game is in the dealer
 (`packages/dealer`), pure TypeScript with no I/O; the Worker only stores, times and sends.
 
@@ -115,15 +115,24 @@ chat, private card records and settle-up. Every rule of the game is in the deale
 
 Share the home address. Signed-in players go straight to Home, even from sign-in or an old
 `/join?key=…` link. New players choose **Create an account** and enter the group passcode.
-Admins can copy or change it in **My profile**. Old links prefill the password signup form
-with the previous invite key, which works until the passcode changes. Ten failed attempts
-from an address block both signup methods for the rest of a 15-minute window.
+The Worker checks it before showing **Sign up with Google** or the username, password
+and profile fields. Old links automatically try their key and skip this step if it matches.
+Matching ignores capitalization and surrounding whitespace. Ten failed attempts from an
+address block all signup paths for the rest of a 15-minute window.
+
+Set the Worker secret `GROUP_PASSCODE` to open sign-ups. The first player must use a password
+and a username listed in `ADMINS`. The Worker ignores legacy D1 invite keys. To keep old
+links working, set the secret to the same passcode. An absent or blank secret closes sign-ups
+without affecting existing players. The app never displays the secret, even to admins.
 
 Players can sign in with a username and password or Google. Connect Google to an existing
 player in **My profile**, or choose **Sign in to connect Google** after Google returns and
 enter the existing password. Each Google identity belongs to one player. An unlinked Google
-login creates nothing until the player submits the passcode and profile. The Worker keeps
-the pending identity in a signed HttpOnly cookie for ten minutes. Google email stays private.
+sign-in creates nothing. New players enter the passcode and finish their profile. Players
+who started Google signup after entering the passcode go straight to the prefilled profile.
+Signed HttpOnly cookies carry proof of verification through Google and hold the pending
+identity for ten minutes. The Worker checks the current passcode again before creating the
+account. Google email stays private.
 The Worker uses authorization code flow with state, S256 PKCE and verified UserInfo.
 
 Passwords use PBKDF2-SHA256 with 100,000 iterations and individual salts. Admins make
@@ -141,10 +150,8 @@ Audience. Create a Web application OAuth client under Clients with these authori
 
 Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.dev.env` for local development and
 in `.prod.env` for production. The existing `bun run secrets:push` path puts both directly on
-the Worker like `ADMINS`. No new GitHub settings are needed. Google buttons stay hidden when
-either credential is missing. The first admin on an empty database uses a password and
-`INITIAL_PASSCODE`, then opens **My profile** to get the group passcode. Existing groups
-do not need that initial setting.
+the Worker along with `ADMINS` and `GROUP_PASSCODE`. No new GitHub settings are needed. Google buttons stay hidden when
+either credential is missing.
 
 ## Deployment
 

@@ -9,27 +9,25 @@ import { TableError } from "@home-game/dealer";
 import type { BuildInfo } from "@home-game/protocol";
 import { and, eq, notExists } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
-import { Hono } from "hono";
+import { type Context, Hono } from "hono";
 import { deleteCookie, getCookie } from "hono/cookie";
 import {
   AccountError,
   changePassword,
-  currentKey,
   endSession,
   linkGoogle,
-  makeKey,
   makeResetLink,
   me,
   normalizeUsername,
   renewSession,
   resetLinkUser,
   SESSION_COOKIE,
-  setKey,
   signIn,
   signUp,
   startSession,
   updateProfile,
   useResetLink,
+  verifyPasscode,
 } from "./accounts";
 import { type AppEnv, admins, type Env } from "./env";
 import {
@@ -93,22 +91,37 @@ app.get("/api/build", (c) => {
   return c.json(info);
 });
 
-app.get("/auth/google/start", googleStart);
+app.get("/auth/google/start", (c) => googleStart(c));
 app.get("/auth/google/callback", googleCallback);
 app.get("/api/auth/options", authOptions);
+
+const joinClient = (c: Context<AppEnv>) => sha256(c.req.header("CF-Connecting-IP") ?? "local");
+
+app.post("/api/auth/passcode", async (c) => {
+  const { key } = await json(c);
+  await verifyPasscode(drizzle(c.env.DB), c.env, await joinClient(c), now(), key);
+  return c.json({ ok: true });
+});
+
+app.post("/api/auth/google/start", async (c) => {
+  const { key } = await json(c);
+  const passcodeProof = await verifyPasscode(
+    drizzle(c.env.DB),
+    c.env,
+    await joinClient(c),
+    now(),
+    key,
+  );
+  if (!(await c.env.DB.prepare("SELECT 1 FROM players LIMIT 1").first()))
+    throw new AccountError("Set up the first admin with a username and password.", 403);
+  return googleStart(c, passcodeProof);
+});
 
 app.post("/api/auth/sign-up", async (c) => {
   const db = drizzle(c.env.DB);
   const body = await json(c);
   const identity = body.google === true ? await pendingGoogle(c) : undefined;
-  const username = await signUp(
-    db,
-    c.env,
-    body,
-    now(),
-    await sha256(c.req.header("CF-Connecting-IP") ?? "local"),
-    identity,
-  );
+  const username = await signUp(db, c.env, body, now(), await joinClient(c), identity);
   clearPending(c);
   startCookie(c, await startSession(db, username, now()));
   return c.json({ me: await me(db, c.env, username) });
@@ -362,25 +375,6 @@ app.delete("/api/admin/players/:username", async (c) => {
       rooms.map((room) => room.finishAccountDeletion(username, requestId, deleted)),
     );
   }
-});
-
-app.get("/api/admin/invite", async (c) => {
-  requireAdmin(c);
-  const db = drizzle(c.env.DB);
-  const key = (await currentKey(db)) ?? (await setKey(db, makeKey(), c.get("user"), now()));
-  return c.json({ key });
-});
-
-app.post("/api/admin/invite", async (c) => {
-  requireAdmin(c);
-  const body = await json(c);
-  const key = await setKey(
-    drizzle(c.env.DB),
-    typeof body.key === "string" && body.key.trim() ? body.key : makeKey(),
-    c.get("user"),
-    now(),
-  );
-  return c.json({ key });
 });
 
 app.post("/api/admin/reset-links", async (c) => {

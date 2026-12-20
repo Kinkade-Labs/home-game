@@ -144,11 +144,9 @@ async function play(gameId: string, seats: Seat[], hands: number, chat: [string,
 }
 
 const clients: Record<string, Client> = {};
-const first = GROUP[0] as (typeof GROUP)[number];
 // biome-ignore lint/suspicious/noUndeclaredEnvVars: seed:dev runs directly in Bun, outside Turbo.
-clients.hunter = await account(first, process.env.INITIAL_PASSCODE ?? null);
-const { key } = await clients.hunter.call<{ key: string }>("GET", "/api/admin/invite");
-for (const person of GROUP.slice(1)) clients[person.username] = await account(person, key);
+const key = process.env.GROUP_PASSCODE ?? null;
+for (const person of GROUP) clients[person.username] = await account(person, key);
 console.log(`Signed up ${GROUP.length} players. Password: ${PASSWORD}`);
 
 // A finished game.

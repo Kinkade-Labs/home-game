@@ -18,8 +18,11 @@ type Ctx = Context<AppEnv>;
 const FLOW = "hg_google_flow";
 const PENDING = "hg_google_pending";
 const TTL = 600;
-type Flow = { state: string; verifier: string; session: string | null };
-type Temporary = { hg_google_flow: Flow; hg_google_pending: GoogleIdentity };
+type Flow = { state: string; verifier: string; session: string | null; passcodeProof?: string };
+type Temporary = {
+  hg_google_flow: Flow;
+  hg_google_pending: GoogleIdentity & { passcodeProof?: string };
+};
 
 function options(c: Ctx) {
   return {
@@ -74,8 +77,10 @@ export async function authOptions(c: Ctx) {
   const pending = await read(c, PENDING);
   return c.json({
     firstAccount: !anyone,
+    signupClosed: !c.env.GROUP_PASSCODE?.trim(),
     google: configured(c.env) && !!anyone,
     pendingName: pending?.name,
+    pendingVerified: pending?.passcodeProof !== undefined,
   });
 }
 
@@ -91,17 +96,18 @@ function callback(c: Ctx) {
   return new URL("/auth/google/callback", c.req.url).href;
 }
 
-export async function googleStart(c: Ctx) {
+export async function googleStart(c: Ctx, passcodeProof?: string) {
   if (!configured(c.env)) return c.notFound();
   c.header("Cache-Control", "no-store");
   const current = await session(c);
-  const connect = c.req.query("connect") === "1";
+  const connect = passcodeProof === undefined && c.req.query("connect") === "1";
   if (connect && !current) return c.redirect("/sign-in");
-  if (!connect && current) return c.redirect("/");
+  if (!connect && current)
+    return passcodeProof === undefined ? c.redirect("/") : c.json({ url: "/" });
   const verifier = newToken();
   const state = newToken();
   clearPending(c);
-  await save(c, FLOW, { state, verifier, session: current?.hash ?? null });
+  await save(c, FLOW, { state, verifier, session: current?.hash ?? null, passcodeProof });
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
   const challenge = btoa(String.fromCharCode(...new Uint8Array(digest)))
     .replaceAll("+", "-")
@@ -117,7 +123,8 @@ export async function googleStart(c: Ctx) {
     code_challenge_method: "S256",
     prompt: "select_account",
   });
-  return c.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params}`);
+  const url = `https://accounts.google.com/o/oauth2/v2/auth?${params}`;
+  return passcodeProof === undefined ? c.redirect(url) : c.json({ url });
 }
 
 async function exchange(c: Ctx, code: string, verifier: string): Promise<GoogleIdentity | null> {
@@ -184,7 +191,7 @@ export async function googleCallback(c: Ctx) {
   }
   const username = await googleUser(db, identity.sub);
   if (!username) {
-    await save(c, PENDING, identity);
+    await save(c, PENDING, { ...identity, passcodeProof: flow.passcodeProof });
     return c.redirect("/join?google=pending");
   }
   startCookie(c, await startSession(db, username, Date.now()));

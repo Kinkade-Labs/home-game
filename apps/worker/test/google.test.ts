@@ -10,7 +10,7 @@ const login = { username: "hunter", password };
 async function setup() {
   const t = testApp();
   const admin = await t.call("POST", "/api/auth/sign-up", { ...login, key: "initial" });
-  const key = (await t.call("GET", "/api/admin/invite")).data.key;
+  const key = t.env.GROUP_PASSCODE;
   t.signOutLocally();
   t.env.GOOGLE_CLIENT_ID = "client";
   t.env.GOOGLE_CLIENT_SECRET = "secret";
@@ -138,11 +138,14 @@ test("settings link is bound to the initiating session and one player only", asy
 test("password and Google share a passcode limit, and sessions roll for a year", async () => {
   const t = await setup();
   await t.callback(await t.start());
-  for (let i = 0; i < 10; i++)
+  expect((await t.call("POST", "/api/auth/passcode", { key: "bad" })).status).toBe(403);
+  expect((await t.call("POST", "/api/auth/google/start", { key: "bad" })).status).toBe(403);
+  for (let i = 0; i < 8; i++)
     expect(
       (await t.call("POST", "/api/auth/sign-up", { username: "other", password, key: "bad" }))
         .status,
     ).toBe(403);
+  expect((await t.call("POST", "/api/auth/passcode", { key: t.key })).status).toBe(429);
   expect((await t.call("POST", "/api/auth/sign-up", { google: true, key: t.key })).status).toBe(
     429,
   );
@@ -172,4 +175,43 @@ test("Google requires both credentials and uses the browser origin for each call
     );
     expect(start.set?.includes("Secure")).toBe(origin.startsWith("https:"));
   }
+});
+
+test("only a checked Google signup carries proof through the callback to profile submission", async () => {
+  const t = await setup();
+  const start = (key?: string) => t.call("POST", "/api/auth/google/start", { key });
+  expect((await start()).status).toBe(403);
+  expect((await start("wrong")).status).toBe(403);
+  expect(t.cookies.has("hg_google_flow")).toBe(false);
+  const result = await start(t.key);
+  expect(result.set).toContain("HttpOnly");
+  expect(decodeURIComponent(result.set ?? "")).not.toContain(t.key);
+  expect(result.data.url).not.toContain(t.key);
+  const callback = await t.callback(new URL(String(result.data.url)).searchParams);
+  expect(callback.location).toBe("/join?google=pending");
+  expect((await t.call("GET", "/api/auth/options")).data.pendingVerified).toBe(true);
+  expect(t.d1.db.query("SELECT username FROM players").all()).toHaveLength(1);
+  expect((await t.call("GET", "/api/me")).status).toBe(401);
+  const finish = () =>
+    t.call("POST", "/api/auth/sign-up", {
+      google: true,
+      name: "Robin Lee",
+      displayName: "Robin",
+      avatar: "shark",
+    });
+  t.env.GROUP_PASSCODE = "rotated";
+  expect((await finish()).status).toBe(403);
+  t.env.GROUP_PASSCODE = "";
+  expect((await finish()).status).toBe(403);
+  t.env.GROUP_PASSCODE = t.key;
+  expect((await finish()).data.me).toMatchObject({
+    name: "Robin Lee",
+    googleConnected: true,
+    needsProfile: false,
+  });
+  expect((await t.call("GET", "/api/me")).status).toBe(200);
+  t.signOutLocally();
+  const again = await start(t.key);
+  expect((await t.callback(new URL(String(again.data.url)).searchParams)).location).toBe("/");
+  expect(t.d1.db.query("SELECT username FROM players").all()).toHaveLength(2);
 });

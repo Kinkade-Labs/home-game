@@ -1,18 +1,18 @@
 /**
- * My profile: avatar, real name, Venmo handle, username (fixed), change password, sign out; for
- * admins the group passcode; and my all-time numbers, the same as my card in The group.
+ * My profile: avatar, real name, Venmo handle, username (fixed), change password, sign out and
+ * my all-time numbers, the same as my card in The group.
  */
 import type { Avatar, GroupMember, Me } from "@home-game/protocol";
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { get, post, put } from "../api";
+import { post, put } from "../api";
 import { useAuthOptions } from "../auth/google";
 import { Av } from "../avatars";
 import { useMe } from "../me";
 import { tone } from "../money";
 import { AvatarPick } from "./avatar-pick";
 import { numbersOf } from "./group";
-import { CopyButton, errorText, Msg, Signed } from "./ui";
+import { errorText, Msg, Signed } from "./ui";
 
 export function ProfileView({ me, mine }: { me: Me; mine: GroupMember | undefined }) {
   const options = useAuthOptions();
@@ -163,7 +163,6 @@ export function ProfileView({ me, mine }: { me: Me; mine: GroupMember | undefine
       </div>
 
       <aside>
-        {me.admin && <GroupPasscode />}
         <section className="side-block" aria-labelledby="h-mine">
           <h3 id="h-mine">Your numbers</h3>
           <p className="lead">
@@ -279,55 +278,5 @@ function PasswordForm({ onDone }: { onDone: () => void }) {
       </div>
       <Msg error={msg.error} ok={msg.ok} />
     </form>
-  );
-}
-
-/** Admins only: copy or rotate the group passcode. */
-function GroupPasscode() {
-  const [key, setKey] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    get<{ key: string }>("/api/admin/invite").then(
-      (r) => setKey(r.key),
-      (e) => setError(errorText(e)),
-    );
-  }, []);
-  const change = async () => {
-    setError(null);
-    try {
-      setKey((await post<{ key: string }>("/api/admin/invite", {})).key);
-      setConfirming(false);
-    } catch (e) {
-      setError(errorText(e));
-    }
-  };
-  return (
-    <section className="side-block" aria-labelledby="h-admin">
-      <h3 id="h-admin">Group passcode</h3>
-      <p className="lead">Only admins see this.</p>
-      <div className="key">
-        <code>{key ?? "…"}</code>
-        <CopyButton text={() => key ?? ""} label="Copy passcode" className="btn sm copy" />
-      </div>
-      <div className="key-change">
-        {confirming ? (
-          <div className="confirm">
-            <button type="button" className="btn sm primary" onClick={change}>
-              Change it
-            </button>
-            <button type="button" className="btn sm" onClick={() => setConfirming(false)}>
-              Keep it
-            </button>
-          </div>
-        ) : (
-          <button type="button" className="btn sm" onClick={() => setConfirming(true)}>
-            Change passcode
-          </button>
-        )}
-        <span>The old passcode will stop working. Existing accounts stay signed in.</span>
-      </div>
-      <Msg error={error} />
-    </section>
   );
 }
