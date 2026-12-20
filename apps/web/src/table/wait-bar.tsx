@@ -101,7 +101,7 @@ export function WaitBar({
           disabled={mySeat.stack === 0}
           onClick={onSitIn}
         >
-          Sit in
+          I'm back
         </button>
         <button
           type="button"
@@ -176,7 +176,11 @@ export function WaitBar({
       </>
     );
   } else if (view.betweenHands) {
-    const canShow = !!me && !me.shown && (hand?.you?.cards.length ?? 0) > 0;
+    const canShow =
+      (!view.paused || view.nextDealAt !== null) &&
+      !!me &&
+      !me.shown &&
+      (hand?.you?.cards.length ?? 0) > 0;
     // A side game waits for you to show (the nit game's button for a win nobody called).
     const ask = canShow ? (view.showAsks ?? []).find((a) => a.player === you) : undefined;
     const [lead, rest] = ask ? splitAsk(ask.text) : ["", ""];
@@ -195,7 +199,8 @@ export function WaitBar({
       <span>
         {view.nextDealAt !== null ? (
           <>
-            Next hand in <Countdown at={view.nextDealAt} offset={offset} />
+            {view.paused ? "Paused in " : "Next hand in "}
+            <Countdown at={view.nextDealAt} offset={offset} />
           </>
         ) : (
           "Hand over"
@@ -228,7 +233,7 @@ export function WaitBar({
 
   return (
     <div className="waitbar" id="waitbar">
-      <div className="who">{who}</div>
+      <div className="who">{view.paused && !live && view.nextDealAt === null ? "Paused" : who}</div>
       {buttons}
     </div>
   );

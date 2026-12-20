@@ -256,6 +256,7 @@ export type ClientCommand =
   | { type: "lineup-remove"; id: string }
   /** Host only: changes the main game (a fixed game type, or dealer's choice and its menu). */
   | { type: "main-game"; game: GameChoice }
+  | { type: "pause" | "resume" }
   | { type: "end" };
 
 export type ClientMessage =

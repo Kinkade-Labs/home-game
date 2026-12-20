@@ -418,7 +418,7 @@ describe("¡Destino! in the lineup, from the table's view", () => {
     });
   });
 
-  it("says a limit main game's stakes", () => {
+  it("says pot-limit stud and draw stakes", () => {
     const stud = {
       ...view,
       lineup: { ...view.lineup, main: { mode: "fixed", gameType: "stud" } },
@@ -426,7 +426,7 @@ describe("¡Destino! in the lineup, from the table's view", () => {
         stud: { blinds: null, ante: 50, bringIn: 100, smallBet: 200, bigBet: 400 },
       },
     } as unknown as TableView;
-    expect(stakesLine(stud)).toBe("$0.50 ante · $1 bring-in · $2/$4 limit");
+    expect(stakesLine(stud)).toBe("$0.50 ante · $1 bring-in · $2 smallest bet");
     const draw = {
       ...stud,
       lineup: { ...view.lineup, main: { mode: "fixed", gameType: "27td" } },
@@ -440,7 +440,7 @@ describe("¡Destino! in the lineup, from the table's view", () => {
         },
       },
     } as unknown as TableView;
-    expect(stakesLine(draw)).toBe("$1/$2 blinds · $2/$4 limit");
+    expect(stakesLine(draw)).toBe("$1/$2 blinds");
   });
 });
 

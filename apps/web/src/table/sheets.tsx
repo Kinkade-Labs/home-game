@@ -556,6 +556,7 @@ export function InfoSheet({
 }) {
   const s = view.settings;
   const host = you === view.host;
+  const seat = view.seats.find((s) => s?.player === you);
   const [confirmEnd, setConfirmEnd] = useState(false);
   // The table's game (a bomb pot in play can be another).
   const game = GAME_TYPES[s.game.mode === "fixed" ? s.game.gameType : view.game];
@@ -580,6 +581,84 @@ export function InfoSheet({
     <section className="sheet panel" id="sh-info" aria-label="Game info">
       <Head title={view.name} onClose={onClose} />
       <div className="sh-b set">
+        {seat && view.status === "open" && (
+          <div className="opt">
+            <span className="grow">
+              {seat.sittingOut ? "Sitting out" : "Your seat"}
+              <small>From the next hand</small>
+            </span>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => onCommand({ type: seat.sittingOut ? "sit-in" : "sit-out" })}
+            >
+              {seat.sittingOut ? "I'm back" : "Sit out"}
+            </button>
+          </div>
+        )}
+        {host && (
+          <>
+            {view.status === "open" && (
+              <div className="opt">
+                <span className="grow">
+                  {view.paused ? "Paused" : "Host controls"}
+                  <small>
+                    {view.paused
+                      ? "No new hands until you resume"
+                      : "Finish the current hand first"}
+                  </small>
+                </span>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => onCommand({ type: view.paused ? "resume" : "pause" })}
+                >
+                  {view.paused ? "Resume game" : "Pause game"}
+                </button>
+              </div>
+            )}
+            {confirmEnd ? (
+              <div className="opt" style={{ flexWrap: "wrap", paddingBlock: 8 }}>
+                <span className="grow">
+                  End the game?
+                  <small>The hand in play finishes, then the settle-up opens.</small>
+                </span>
+                <button type="button" className="btn ghost" onClick={() => setConfirmEnd(false)}>
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    setConfirmEnd(false);
+                    onCommand({ type: "end" });
+                  }}
+                >
+                  End the game
+                </button>
+              </div>
+            ) : (
+              <div className="opt">
+                <span className="grow">
+                  End the game
+                  <small>
+                    {view.status === "ending"
+                      ? "Ending after this hand"
+                      : "Finishes the hand in play, then the settle-up"}
+                  </small>
+                </span>
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={view.status !== "open"}
+                  onClick={() => setConfirmEnd(true)}
+                >
+                  End game
+                </button>
+              </div>
+            )}
+          </>
+        )}
         <h3>The game</h3>
         <div className="opt">
           <span className="grow">Game</span>
@@ -600,12 +679,13 @@ export function InfoSheet({
             </span>
           </div>
         ) : null}
-        {limit && st && !st.blinds ? (
+        {(stud || limit) && st && !st.blinds ? (
           <>
             <div className="opt">
-              <span className="grow">Stakes</span>
+              <span className="grow">{limit ? "Stakes" : "Smallest bet"}</span>
               <span className="soft fig">
-                {dollars(st.smallBet)}/{dollars(st.bigBet)}
+                {dollars(st.smallBet)}
+                {limit && `/${dollars(st.bigBet)}`}
               </span>
             </div>
             <div className="opt">
@@ -827,46 +907,6 @@ export function InfoSheet({
                 {bombNext ? "Next hand" : "Call one"}
               </button>
             </div>
-            {confirmEnd ? (
-              <div className="opt" style={{ flexWrap: "wrap", paddingBlock: 8 }}>
-                <span className="grow">
-                  End the game?
-                  <small>The hand in play finishes, then the settle-up opens.</small>
-                </span>
-                <button type="button" className="btn ghost" onClick={() => setConfirmEnd(false)}>
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => {
-                    setConfirmEnd(false);
-                    onCommand({ type: "end" });
-                  }}
-                >
-                  End the game
-                </button>
-              </div>
-            ) : (
-              <div className="opt">
-                <span className="grow">
-                  End the game
-                  <small>
-                    {view.status === "ending"
-                      ? "Ending after this hand"
-                      : "Finishes the hand in play, then the settle-up"}
-                  </small>
-                </span>
-                <button
-                  type="button"
-                  className="btn"
-                  disabled={view.status !== "open"}
-                  onClick={() => setConfirmEnd(true)}
-                >
-                  End…
-                </button>
-              </div>
-            )}
           </>
         ) : null}
         <p className="fine">Hosted by {host ? "you" : name(view.host)}.</p>

@@ -449,6 +449,8 @@ export function toCommand(player: string, cmd: ClientCommand): Command {
     case "settings":
       return { type: "settings", by: player, settings: parseSettings(cmd.settings) };
     case "call-bomb-pot":
+    case "pause":
+    case "resume":
     case "end":
       return { type: cmd.type, by: player };
     default:

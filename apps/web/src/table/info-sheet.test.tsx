@@ -46,10 +46,10 @@ const rowText = (c: HTMLElement, label: string) =>
     ?.textContent;
 
 describe("game info", () => {
-  it("stud: the game, its limit, the ante and bring-in, and stud at this table (3A)", () => {
+  it("stud: the game, its smallest bet, the ante and bring-in, and stud at this table (3A)", () => {
     const c = sheet({ game: { mode: "fixed", gameType: "stud" } });
-    expect(screen.getByText("Seven-card stud, limit")).toBeInTheDocument();
-    expect(rowText(c, "Stakes")).toBe("Stakes$2/$4");
+    expect(screen.getByText("Seven-card stud")).toBeInTheDocument();
+    expect(rowText(c, "Smallest bet")).toBe("Smallest bet$2");
     expect(rowText(c, "Ante · bring-in")).toBe("Ante · bring-in$0.50 · $1");
     expect(screen.getByRole("heading", { name: "Stud at this table" })).toBeInTheDocument();
     expect(screen.getByText(/^Up to seven players/)).toHaveTextContent(
@@ -59,11 +59,11 @@ describe("game info", () => {
     expect(c.textContent).not.toContain("Blinds");
   });
 
-  it("triple draw: the blinds and the limit", () => {
+  it("triple draw: the blinds without a fixed limit", () => {
     const c = sheet({ game: { mode: "fixed", gameType: "27td" } });
-    expect(screen.getByText("2-7 triple draw, limit")).toBeInTheDocument();
+    expect(screen.getByText("2-7 triple draw")).toBeInTheDocument();
     expect(rowText(c, "Blinds")).toBe("Blinds$1/$2");
-    expect(c.textContent).toContain("$2/$4");
+    expect(c.textContent).not.toContain("$2/$4");
     expect(c.textContent).not.toContain("Stud at this table");
   });
 
