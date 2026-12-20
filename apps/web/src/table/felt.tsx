@@ -21,6 +21,7 @@ import { dollars } from "../money";
 import { CardFace, cardName, rankText, suitSymbol } from "./cards";
 import { Count } from "./count";
 import { drawRounds, gameKind, streetBet, studStreets } from "./game-kind";
+import { type Result, strength } from "./hands";
 import type { Place, StudPlace } from "./layout";
 import { firstName } from "./log-view";
 import { TUNE } from "./tune";
@@ -73,7 +74,7 @@ const EYE_OFF = (
  * they grow; once shown, every card in the order dealt, the ones that were down with an amber
  * foot. Over it, who acts first and why.
  */
-function StudRow({ h, why }: { h: SeatInHand; why: string | null }) {
+function StudRow({ h, why, winning }: { h: SeatInHand; why: string | null; winning: Card[] }) {
   const shown = h.shown;
   const down = shown ? 0 : Math.max(0, h.cardCount - h.faceUp.length);
   const cardsUp = shown ?? h.faceUp;
@@ -95,7 +96,7 @@ function StudRow({ h, why }: { h: SeatInHand; why: string | null }) {
           <Flippable
             key={c}
             card={c}
-            className={shown && !h.faceUp.includes(c) ? "mini was" : "mini"}
+            className={`mini${shown && !h.faceUp.includes(c) ? " was" : ""}${winning.includes(c) ? " winning" : ""}`}
           />
         ))}
       </span>
@@ -161,6 +162,7 @@ function Rounds({
 }
 
 function Board({
+  winning,
   cards,
   slots,
   run,
@@ -168,6 +170,7 @@ function Board({
 }: {
   cards: Card[];
   slots: number;
+  winning: Card[];
   run?: string;
   /** The cards both runs share: drawn quieter on the second run's board. */
   shared?: number;
@@ -181,7 +184,11 @@ function Board({
       aria-label={`${run ? `${run}: ` : "Board: "}${cards.map(cardName).join(", ") || "no cards yet"}`}
     >
       {cards.map((c, i) => (
-        <CardFace key={c} card={c} className={shared && i < shared ? "dup" : undefined} />
+        <CardFace
+          key={c}
+          card={c}
+          className={winning.includes(c) ? "winning" : shared && i < shared ? "dup" : undefined}
+        />
       ))}
       {Array.from({ length: empties }, (_, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: empty slots are interchangeable.
@@ -241,6 +248,7 @@ export function Badges({ won, streak, nit = 0 }: { won: number; streak: number; 
 }
 
 export interface FeltProps {
+  awards?: Result[];
   view: TableView;
   you: string | null;
   players: Record<string, PublicPlayer>;
@@ -266,6 +274,7 @@ export interface FeltProps {
 }
 
 export function Felt({
+  awards = [],
   view,
   you,
   players,
@@ -311,8 +320,15 @@ export function Felt({
       : undefined;
   const button =
     hand?.button ?? (view.buttonSeat !== null ? view.seats[view.buttonSeat]?.player : undefined);
-  const buttonSeat = view.seats.findIndex((s) => s?.player === button);
-  // Five places on a board (every game with a board in this build is a Hold'em).
+  const disc = (player: string, side: Place["dealer"]) =>
+    !stud && button === player ? (
+      <span className="dbtn" data-edge={side} title={`Dealer: ${firstName(players, player)}`}>
+        D
+      </span>
+    ) : null;
+  const winningFor = (player: string) =>
+    awards.filter((a) => a.player === player).flatMap((a) => a.cards);
+  // Five places on each community board.
   const slots = 5;
   const twice = hand?.runs === 2;
   // Before the flop (the blinds' round): straddles are still labelled.
@@ -320,6 +336,23 @@ export function Felt({
   const boards = hand?.boards.length ? hand.boards : [[]];
   // With two runs, the cards both share are the ones the second board started with.
   const shared = twice ? countShared(boards[0] ?? [], boards[1] ?? []) : 0;
+
+  // Keep the bet anchored to the seat, even when the avatar or table changes size.
+  const bet = (h: SeatInHand) => {
+    const v = live ? h.committed : 0;
+    const straddle =
+      v > 0 && preflop && hand?.straddles.some((st) => st.player === h.id && st.amount === v);
+    return (
+      <span
+        className={v > 0 ? (straddle ? "bet straddle" : "bet") : "bet off"}
+        key={`b-${h.id}`}
+        data-p={h.id}
+      >
+        {v > 0 ? <b>{dollars(v)}</b> : null}
+        {straddle ? <i className="tagged">Straddle</i> : null}
+      </span>
+    );
+  };
 
   const seatEl = (s: ViewSeat) => {
     const place = places[s.seat];
@@ -348,13 +381,17 @@ export function Felt({
     // Face-down cards: two small backs, with a count when there are more than two (a draw game:
     // all five, fanned).
     const down = h && !h.folded && !h.shown && live ? h.cardCount - h.faceUp.length : 0;
-    const studPlace = stud ? (place as StudPlace) : null;
+    // Watchers use the ordinary oval, so give their stud rows an inward direction too.
+    const side = stud
+      ? ((place as StudPlace).side ?? (place.seat[0] < 50 ? "r" : place.seat[0] > 50 ? "l" : "b"))
+      : undefined;
     // Face up for everyone: cards they kept (Celestial), and the replacement they're deciding on.
     const pending = isActing && live?.pendingFaceUp ? live.pendingFaceUp : null;
     const up = h && !h.folded && !h.shown && live ? h.faceUp : [];
     // Still in, but the pot went elsewhere.
     const lost = done && !!h && !h.folded && !(hand?.won[s.player] ?? 0);
     const st = stats[s.player];
+    const winning = winningFor(s.player);
     const cls = [
       "seat",
       folded || out ? "folded" : "",
@@ -362,8 +399,6 @@ export function Felt({
       isActing && hurry ? "hurry" : "",
       h?.shown ? "showing" : "",
       lost ? "lost" : "",
-      place.seat[0] > 50 ? "east" : "",
-      place.seat[0] < 15 ? "edge-w" : place.seat[0] > 85 ? "edge-e" : "",
     ]
       .filter(Boolean)
       .join(" ");
@@ -376,73 +411,84 @@ export function Felt({
         key={s.player}
         data-p={s.player}
         data-n={down + up.length}
-        data-side={studPlace?.side}
+        data-side={side}
+        data-edge={place.dealer}
         style={at(place.seat)}
         onClick={() => onSeat(s.player)}
-        aria-label={`${name}, ${dollars(s.stack)}`}
+        aria-label={`${name}, ${dollars(s.stack)}${!stud && button === s.player ? ", dealer" : ""}${h?.shown ? `, shows ${h.shown.map(cardName).join(", ")}` : ""}`}
       >
         <span className="aw">
           <Av name={p?.avatar ?? "shark"} />
           <span className="ring" aria-hidden="true" />
-          {stud ? null : draw && down > 0 ? (
-            <span className="backs" title={`${down} cards`}>
-              {Array.from({ length: Math.min(5, down) }, (_, i) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: card backs are interchangeable.
-                <i key={i} />
-              ))}
-            </span>
-          ) : down > 0 ? (
-            <span className="backs" title={`${down} cards`}>
-              <i />
-              {down > 1 ? <i /> : null}
-              {down > 2 ? <b>{down}</b> : null}
-            </span>
-          ) : null}
-          {drew !== null ? (
-            <span className={drew ? "drew" : "drew pat"}>
-              {drew ? (
-                <>
-                  Drew <b>{drew}</b>
-                </>
-              ) : (
-                "Pat"
-              )}
-            </span>
-          ) : null}
-          {!stud && (up.length || pending) ? (
-            <span
-              className="faceup"
-              role="img"
-              aria-label={`Face up: ${[...up, ...(pending ? [pending] : [])].map(cardName).join(", ")}`}
-            >
-              {up.map((c) => (
-                <CardFace key={c} card={c} />
-              ))}
-              {pending ? <CardFace key={pending} card={pending} className="pending" /> : null}
-            </span>
-          ) : null}
-          {h?.shown && !stud ? (
-            <span
-              className={`shown n${h.shown.length}`}
-              role="img"
-              aria-label={`Shows ${h.shown.map(cardName).join(", ")}`}
-            >
-              {h.shown.map((c) => (
-                <Flippable key={c} card={c} className="mini" />
-              ))}
-            </span>
-          ) : null}
-          {st || nits[s.player] ? (
-            <Badges won={st?.handsWon ?? 0} streak={st?.streak ?? 0} nit={nits[s.player]} />
-          ) : null}
+          <span className="seat-hand">
+            {stud ? null : draw && down > 0 ? (
+              <span className="backs" title={`${down} cards`}>
+                {Array.from({ length: Math.min(5, down) }, (_, i) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: card backs are interchangeable.
+                  <i key={i} />
+                ))}
+              </span>
+            ) : down > 0 ? (
+              <span className="backs" title={`${down} cards`}>
+                <i />
+                {down > 1 ? <i /> : null}
+                {down > 2 ? <b>{down}</b> : null}
+              </span>
+            ) : null}
+            {drew !== null ? (
+              <span className={drew ? "drew" : "drew pat"}>
+                {drew ? (
+                  <>
+                    Drew <b>{drew}</b>
+                  </>
+                ) : (
+                  "Pat"
+                )}
+              </span>
+            ) : null}
+            {!stud && (up.length || pending) ? (
+              <span
+                className="faceup"
+                role="img"
+                aria-label={`Face up: ${[...up, ...(pending ? [pending] : [])].map(cardName).join(", ")}`}
+              >
+                {up.map((c) => (
+                  <CardFace key={c} card={c} />
+                ))}
+                {pending ? <CardFace key={pending} card={pending} className="pending" /> : null}
+              </span>
+            ) : null}
+            {h?.shown && !stud ? (
+              <span
+                className={`shown n${h.shown.length}`}
+                role="img"
+                aria-label={`Shows ${h.shown.map(cardName).join(", ")}`}
+              >
+                {h.shown.map((c) => (
+                  <Flippable
+                    key={c}
+                    card={c}
+                    className={winning.includes(c) ? "mini winning" : "mini"}
+                  />
+                ))}
+              </span>
+            ) : null}
+          </span>
+          <span className="badges">
+            {st || nits[s.player] ? (
+              <Badges won={st?.handsWon ?? 0} streak={st?.streak ?? 0} nit={nits[s.player]} />
+            ) : null}
+          </span>
         </span>
+        {disc(s.player, place.dealer)}
+        {h ? bet(h) : null}
         <span className="nm">
           {name}
           {tag ? <em>{tag}</em> : null}
         </span>
         <Count className="stk" id={`stack:${s.player}`} value={s.stack} />
         <span className="clock">{isActing && sec !== null ? `${sec}s` : ""}</span>
-        {stud && h && hand ? <StudRow h={h} why={whyOf(s.player)} /> : null}
+        {stud && h && hand ? <StudRow winning={winning} h={h} why={whyOf(s.player)} /> : null}
       </button>
     );
   };
@@ -455,6 +501,8 @@ export function Felt({
   const myHand = you ? inHand.get(you) : undefined;
   // A draw game: your five sorted low to high, as they settle after each draw (4A).
   const myCards = draw ? lowToHigh(hand?.you?.cards ?? []) : (hand?.you?.cards ?? []);
+  const myWinning = you ? winningFor(you) : [];
+  const banner = hand && !myHand?.folded ? strength(hand) : "";
   // Your cards everyone can see (kept face up in Celestial).
   const myUp = myHand?.faceUp ?? [];
   const myTurn = acting !== null && acting === you;
@@ -468,7 +516,7 @@ export function Felt({
   if (actingPlace) spotAt.current = actingPlace.seat;
 
   return (
-    <div className="room" id="room">
+    <div className="room" id="room" data-count={places.length}>
       <div className="rim" aria-hidden="true" />
       {/* A pool of amber light under whoever's acting; it glides to the next seat. */}
       <div
@@ -512,6 +560,7 @@ export function Felt({
                 // biome-ignore lint/suspicious/noArrayIndexKey: boards are in order and never move.
                 key={i}
                 cards={b}
+                winning={awards.filter((a) => a.board === i).flatMap((a) => a.cards)}
                 slots={slots}
                 run={
                   twice
@@ -548,38 +597,6 @@ export function Felt({
         );
       })}
 
-      {/* Every bet in front of a seat: a chip and a pale pill (always there, hidden at none). A
-          straddle, until its straddler acts again, is labelled. */}
-      {(hand?.seats ?? []).map((h) => {
-        const s = view.seats.find((x) => x?.player === h.id);
-        const place = s ? places[s.seat] : undefined;
-        if (!place) return null;
-        const v = live ? h.committed : 0;
-        const straddle =
-          v > 0 && preflop && hand?.straddles.some((st) => st.player === h.id && st.amount === v);
-        return (
-          <span
-            className={v > 0 ? (straddle ? "bet straddle" : "bet") : "bet off"}
-            key={`b-${h.id}`}
-            data-p={h.id}
-            style={at(place.bet)}
-          >
-            {v > 0 ? <b>{dollars(v)}</b> : null}
-            {straddle ? <i className="tagged">Straddle</i> : null}
-          </span>
-        );
-      })}
-
-      {!stud && buttonSeat >= 0 && places[buttonSeat] ? (
-        <span
-          className="dbtn"
-          title={`Dealer: ${button ? firstName(players, button) : ""}`}
-          style={at((places[buttonSeat] as Place).dealer)}
-        >
-          D
-        </span>
-      ) : null}
-
       {mySeat && you ? (
         <div
           className={[
@@ -591,8 +608,10 @@ export function Felt({
             .join(" ")}
           id="me"
         >
+          {myHand && bet(myHand)}
           {stud && myCards.length ? (
             <StudHole
+              winning={myWinning}
               cards={myCards}
               up={myUp}
               folded={!!myHand?.folded}
@@ -624,7 +643,13 @@ export function Felt({
               aria-label={`Your cards${myHand?.folded ? ", folded" : ""}: ${myCards.map(cardName).join(", ")}`}
             >
               {myCards.map((c) => (
-                <Flippable key={c} card={c} className={myUp.includes(c) ? "up" : undefined} />
+                <Flippable
+                  key={c}
+                  card={c}
+                  className={
+                    myWinning.includes(c) ? "winning" : myUp.includes(c) ? "up" : undefined
+                  }
+                />
               ))}
             </div>
           ) : null}
@@ -632,12 +657,13 @@ export function Felt({
             type="button"
             className={myTurn && hurry ? "plate hurry" : "plate"}
             onClick={onMine}
-            aria-label="Your seat"
+            aria-label={button === you && !stud ? "Your seat, dealer" : "Your seat"}
           >
             <span className={myTurn ? `aw-me acting${hurry ? " hurry" : ""}` : "aw-me"}>
               <Av name={players[you]?.avatar ?? "shark"} />
               <span className="ring" aria-hidden="true" />
             </span>
+            {disc(you, "above")}
             <b>You</b>
             <Count className="fig" id={`stack:${you}`} value={mySeat.stack} />
             {mine || nits[you] ? (
@@ -649,6 +675,7 @@ export function Felt({
               <em>Sitting this one out</em>
             ) : null}
           </button>
+          {banner && <span className="strength">{banner}</span>}
           <div
             className={[
               "turn",
@@ -693,6 +720,7 @@ function countShared(a: Card[], b: Card[]): number {
  * says why.
  */
 function StudHole({
+  winning,
   cards,
   up,
   folded,
@@ -701,6 +729,7 @@ function StudHole({
 }: {
   cards: Card[];
   up: Card[];
+  winning: Card[];
   folded: boolean;
   shown: boolean;
   why: string | null;
@@ -720,7 +749,7 @@ function StudHole({
         </span>
         <div className="cards">
           {down.map((c) => (
-            <Flippable key={c} card={c} />
+            <Flippable key={c} card={c} className={winning.includes(c) ? "winning" : undefined} />
           ))}
         </div>
       </div>
@@ -734,7 +763,7 @@ function StudHole({
         </span>
         <div className="cards">
           {up.map((c) => (
-            <Flippable key={c} card={c} />
+            <Flippable key={c} card={c} className={winning.includes(c) ? "winning" : undefined} />
           ))}
         </div>
       </div>

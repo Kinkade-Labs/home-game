@@ -21,7 +21,14 @@
 import type { LogEvent, TableView } from "@home-game/dealer";
 import { dollars } from "../money";
 import type { CountPlans } from "./count";
-import { lengthOf, type Moment, momentsFor, type Timed, timeline } from "./moments";
+import {
+  fitShowdown,
+  type Moment,
+  momentsFor,
+  type Timed,
+  timeline,
+  winIntensity,
+} from "./moments";
 import { buzz, play } from "./sound";
 import { reducedMotion, type SoundName, TUNE } from "./tune";
 
@@ -78,6 +85,7 @@ export class Director {
   private running: Timed[] = [];
   private lastButton: Box | null = null;
   private you: string | null = null;
+  private intensity = 0;
 
   constructor(
     private root: HTMLElement,
@@ -102,16 +110,15 @@ export class Director {
         : name;
     });
     const tl = timeline(moments);
-    // The next hand deals on the table's clock: a long runout (run twice, from preflop) is
-    // played quicker so it's over before the cards come again.
-    const last = tl[tl.length - 1];
-    if (last && next.nextDealAt !== null) {
-      const end = last.at + lengthOf(last.m, false);
-      const budget = next.nextDealAt - (Date.now() + this.hooks.offset()) - 700;
-      if (budget > 0 && end > budget) {
-        const k = Math.max(0.3, budget / end);
-        for (const t of tl) t.at = Math.round(t.at * k);
-      }
+    if (next.hand?.phase === "done") {
+      const stakes = next.stakesByGame?.[next.hand.game];
+      const pot = Object.values(next.hand.won).reduce((sum, amount) => sum + amount, 0);
+      this.intensity = winIntensity(
+        pot,
+        stakes?.blinds?.big ?? stakes?.smallBet ?? next.settings.stakes.bigBlind,
+      );
+      if (next.nextDealAt !== null)
+        fitShowdown(tl, next.nextDealAt - Date.now() - this.hooks.offset());
     }
     this.planCounts(prev, next, tl);
     const turn = tl.find((t) => t.m.k === "turn");
@@ -318,6 +325,12 @@ export class Director {
 
   /** At the start of an update: hide each card and bet until the moment that brings it. */
   private holdBack(tl: Timed[]) {
+    const reveal = tl.findLast((t) => t.m.k === "win");
+    if (reveal) {
+      for (const row of this.$$(".awards, .winner")) {
+        this.hold(row, reveal.at, { opacity: 0 }, [{ opacity: 0 }, { opacity: 1 }], 150);
+      }
+    }
     const RM = reducedMotion();
     for (const { at, m } of tl) {
       if (m.k === "board") {
@@ -409,7 +422,8 @@ export class Director {
     for (const p of m.to) {
       const up = m.up[p]?.length ?? 0;
       if (p === this.you) {
-        const downs = this.$$("#h-down .cards .pc").slice(-m.down);
+        // slice(-0) would turn every old down card over again on an up-only street.
+        const downs = m.down ? this.$$("#h-down .cards .pc").slice(-m.down) : [];
         const ups = up ? this.$$("#h-up .cards .pc").slice(-up) : [];
         for (const el of [...downs, ...ups]) {
           this.hold(
@@ -540,6 +554,7 @@ export class Director {
           "linear",
         );
     }
+    if (!this.you || !m.to.includes(this.you)) return;
     const hole = this.$$(".hole .pc");
     for (const el of hole) {
       this.hold(el, land, { opacity: 0 }, [{ opacity: 0 }, { opacity: 1 }], RM ? 150 : 1, "linear");
@@ -619,7 +634,9 @@ export class Director {
         }
         return;
       case "names":
-        for (const [p, name] of Object.entries(m.names)) this.say(p, "hand", name, undefined, 820);
+        if (!this.$(".awards"))
+          for (const [p, name] of Object.entries(m.names))
+            this.say(p, "hand", name, undefined, 820);
         return;
       case "win":
         return this.win(m);
@@ -875,7 +892,7 @@ export class Director {
     play("gather");
     const pot = mid(fig);
     const dest = mid(av);
-    const n = half ? 5 : 7;
+    const n = Math.round(3 + this.intensity * (half ? 8 : 12));
     for (let i = 0; i < n; i++) {
       this.later(
         () =>
@@ -891,16 +908,21 @@ export class Director {
       );
     }
     this.later(() => {
-      play(you ? "youWin" : half && m.board === 1 ? "winSoft" : "win");
+      play(
+        you ? "youWin" : half && m.board === 1 ? "winSoft" : "win",
+        0,
+        1,
+        0.68 + this.intensity * 0.52,
+      );
       play("count", 0.12);
-      this.say(m.player, "win", "Wins ", m.amount, half ? 2400 : 2600);
+      const scale = 1.04 + this.intensity * 0.12;
       if (you) {
         buzz("youWin");
-        this.bump(this.$(".plate"), half ? 1.08 : 1.1, half ? 300 : 320);
+        this.bump(this.$(".plate"), scale, 320);
         const stk = this.$(".plate .fig");
         stk?.classList.add("won");
         this.later(() => stk?.classList.remove("won"), half ? 1600 : 1800);
-      } else this.bump(av, half ? 1.1 : 1.12, half ? 300 : 320);
+      } else this.bump(this.seatEl(m.player)?.querySelector(".shown") ?? av, scale, 320);
       // Hands won and the streak count the first run only.
       if (m.board === 0) this.later(() => this.badges(m.player), TUNE.ms.count * 0.6);
     }, TUNE.ms.winChip + 40);

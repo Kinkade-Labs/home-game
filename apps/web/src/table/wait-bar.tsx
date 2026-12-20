@@ -11,6 +11,7 @@ import { Av } from "../avatars";
 import { dollars } from "../money";
 import type { Ahead } from "./bet";
 import { seconds, useLeft } from "./clock";
+import type { Result } from "./hands";
 import { CheckIcon } from "./icons";
 import { firstName } from "./log-view";
 
@@ -46,6 +47,7 @@ function splitAsk(text: string): [string, string] {
 }
 
 export function WaitBar({
+  awards = [],
   view,
   you,
   players,
@@ -56,6 +58,7 @@ export function WaitBar({
   onSitIn,
   onRebuy,
 }: {
+  awards?: Result[];
   view: TableView;
   you: string | null;
   players: Record<string, PublicPlayer>;
@@ -228,6 +231,20 @@ export function WaitBar({
 
   return (
     <div className="waitbar" id="waitbar">
+      {awards.length ? (
+        <div className="awards" role="status">
+          {awards.map((a) => (
+            <div className="award" key={`${a.player}-${a.board}-${a.label}`}>
+              <span>
+                <b>{name(a.player)}</b>
+                {a.label && <em> · {a.label}</em>}
+                {a.name && <> · {a.name}</>}
+              </span>
+              <strong className="fig">+{dollars(a.amount)}</strong>
+            </div>
+          ))}
+        </div>
+      ) : null}
       <div className="who">{who}</div>
       {buttons}
     </div>

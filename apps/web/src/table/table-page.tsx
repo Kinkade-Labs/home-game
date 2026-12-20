@@ -45,6 +45,7 @@ import { toggleMark } from "./draw";
 import { DrawBar } from "./draw-bar";
 import { Felt } from "./felt";
 import { drawRounds, gameKind, lowName } from "./game-kind";
+import { results } from "./hands";
 import { BackIcon, ChatIcon, InfoIcon, LineupIcon, LogIcon, SettingsIcon } from "./icons";
 import { type Place, placesFor, studPlacesFor } from "./layout";
 import { LimitControl, type LimitOptions } from "./limit-control";
@@ -401,6 +402,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
 
   const you = data?.you ?? null;
   const hand = view?.hand ?? null;
+  const awards = useMemo(() => results(hand, data?.log ?? []), [hand, data?.log]);
   const live = hand && hand.phase !== "done" ? hand : null;
   const options = live?.options?.kind === "bet" ? live.options : null;
   const drawOptions = live?.options?.kind === "draw" ? live.options : null;
@@ -829,6 +831,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
                 />
               ) : (
                 <Felt
+                  awards={awards}
                   view={view}
                   you={you}
                   players={data.players}
@@ -951,6 +954,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
                 />
                 {destino ? null : (
                   <WaitBar
+                    awards={awards}
                     view={view}
                     you={you}
                     players={data.players}

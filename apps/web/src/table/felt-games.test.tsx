@@ -1,8 +1,11 @@
 import type { HandView, SeatInHand, TableView } from "@home-game/dealer";
 import type { PublicPlayer } from "@home-game/protocol";
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { CountPlans } from "./count";
+import { Director } from "./director";
 import { Felt } from "./felt";
+import { type Result, results, strength } from "./hands";
 import { placesFor, studPlacesFor } from "./layout";
 
 const person = (username: string): PublicPlayer => ({
@@ -77,10 +80,11 @@ function table(h: HandView): TableView {
   } as unknown as TableView;
 }
 
-const felt = (view: TableView, places = placesFor(3, 0, true)) =>
+const felt = (view: TableView, places = placesFor(3, 0, true), awards: Result[] = []) =>
   render(
     <Felt
       view={view}
+      awards={awards}
       you="hunter"
       players={players}
       places={places}
@@ -188,4 +192,157 @@ describe("triple draw at the table (4A)", () => {
       [...container.querySelectorAll(".hole .pc")].map((e) => e.getAttribute("data-c")),
     ).toEqual(["2s", "4d", "7c", "9h", "Ks"]);
   });
+});
+
+describe("what the table can say about a hand", () => {
+  const celestial = hand({
+    game: "celestial",
+    boards: [["Kh", "5d", "2c", "9s", "Ts"]],
+    seats: [seat("hunter"), seat("marcus", { cardCount: 5, faceUp: ["Jd"] })],
+    you: { id: "hunter", cards: ["Ks", "5s", "Ac", "Qd", "8h"] },
+  });
+  it("keeps the public replacement in the hand, with badges in a separate row", () => {
+    const view = table(celestial);
+    view.stats = { marcus: { handsWon: 4, streak: 2 } };
+    view.sideCounts = { nit: { marcus: 3 } };
+    const { container } = felt(view);
+    const other = container.querySelector('.seat[data-p="marcus"]');
+    expect(other?.querySelector(".seat-hand .backs b")).toHaveTextContent("4");
+    expect(other?.querySelector(".seat-hand .faceup")).toHaveAccessibleName("Face up: J diamonds");
+    expect(other?.querySelector(".badges .nitb")).toHaveTextContent("3");
+    expect(other?.querySelector(".badges .streak")).toHaveTextContent("2");
+    expect(other?.querySelector(".dbtn")).toHaveAttribute("data-edge", "left");
+    expect(container.querySelector(".strength")).toHaveTextContent(
+      "Board: Two pair · Hand: High card",
+    );
+  });
+
+  it("never uses a private hand to explain a public award, even to the winner", () => {
+    const done = { ...celestial, phase: "done" as const, won: { hunter: 200 } };
+    const log = [award("hunter", "uncontested")];
+    expect(results(done, log)[0]).toMatchObject({ name: "", cards: [] });
+    expect(strength(done)).toBe("");
+    const shown = { ...done, seats: [seat("hunter", { shown: celestial.you?.cards })] };
+    expect(results(shown, log)[0]?.name).toContain("Two pair, kings and fives");
+  });
+
+  it("scores each Celestial half with its own evaluator and lights only the cards that won", () => {
+    const done = hand({
+      ...celestial,
+      phase: "done",
+      won: { hunter: 100, marcus: 100 },
+      seats: [
+        seat("hunter", { shown: celestial.you?.cards }),
+        seat("marcus", { shown: ["Jd", "Jh", "Jc", "4c", "3s"] }),
+      ],
+    });
+    const awards = results(done, [award("hunter", "hi"), award("marcus", "own")]);
+    expect(awards[0]).toMatchObject({
+      label: "Board half · Omaha",
+      name: "Two pair, kings and fives",
+    });
+    expect(awards[1]).toMatchObject({ label: "Hand half", name: "Three of a kind, jacks" });
+    const { container } = felt(table(done), placesFor(3, 0, true), awards);
+    expect(container.querySelectorAll(".board .winning")).toHaveLength(3);
+    expect(container.querySelectorAll(".hole .winning")).toHaveLength(2);
+    expect(container.querySelectorAll(".shown .winning")).toHaveLength(5);
+  });
+
+  it("distinguishes a tie from two boards, separate runs and a side pot", () => {
+    const done = hand({
+      game: "nlhe",
+      phase: "done",
+      boards: [
+        ["Ah", "Kh", "Qh", "Jh", "Th"],
+        ["Ks", "Kc", "3h", "5d", "8s"],
+      ],
+      seats: [seat("hunter", { shown: ["Kd", "Qs"] }), seat("marcus", { shown: ["7c", "8d"] })],
+    });
+    const log = [
+      award("hunter", "hi"),
+      award("marcus", "hi"),
+      award("hunter", "hi", 1),
+      award("hunter", "hi", 1, 1),
+    ];
+    expect(results(done, log).map((a) => a.label)).toEqual([
+      "Main pot · Board 1 · Split",
+      "Main pot · Board 1 · Split",
+      "Main pot · Board 2",
+      "Side pot 1 · Board 2",
+    ]);
+    expect(results({ ...done, runs: 2 }, log)[2]).toMatchObject({
+      label: "Main pot · Run 2",
+      name: "Three of a kind, kings",
+    });
+    expect(results(done, log)[0]?.cards).not.toContain("Kd");
+  });
+
+  it("uses only your cards for lowball and respects Omaha's two-card rule", () => {
+    const cards = ["7s", "5c", "4s", "3d", "2s"];
+    expect(strength(hand({ game: "27td", you: { id: "hunter", cards } }))).toBe("Seven-five low");
+    expect(
+      strength(
+        hand({
+          game: "plo",
+          boards: [["Ah", "Kh", "Qh", "Jh", "Th"]],
+          you: { id: "hunter", cards: cards.slice(0, 4) },
+        }),
+      ),
+    ).not.toBe("Royal flush");
+    expect(strength(hand({ game: "nlhe", you: { id: "hunter", cards: ["Jc", "Jd"] } }))).toBe(
+      "Pair of jacks",
+    );
+    expect(strength(hand({ you: null }))).toBe("");
+  });
+
+  it("anchors the disc toward the middle for every seat and rotation", () => {
+    for (const phone of [false, true])
+      for (let n = 2; n <= 10; n++)
+        for (let bottom = 0; bottom < n; bottom++) {
+          const places = placesFor(n, bottom, phone);
+          expect(places[bottom]?.dealer).toBe("above");
+          for (const {
+            seat: [x, y],
+            dealer,
+          } of places) {
+            expect(dealer).toBe(x < 50 ? "right" : x > 50 ? "left" : y < 50 ? "below" : "above");
+          }
+        }
+  });
+});
+
+function award(player: string, way: string, board = 0, pot = 0) {
+  return { event: { type: "award" as const, player, amount: 100, board, pot, way, hand: null } };
+}
+
+it("an up-only stud street leaves your down cards alone", () => {
+  const prev = table(
+    hand({ seats: [seat("hunter")], you: { id: "hunter", cards: ["As", "Kd", "7c"] } }),
+  );
+  const next = table(
+    hand({
+      seats: [seat("hunter", { faceUp: ["7c", "5s"], cardCount: 4 })],
+      you: { id: "hunter", cards: ["As", "Kd", "7c", "5s"] },
+    }),
+  );
+  const { container } = felt(next);
+  const down = container.querySelectorAll<HTMLElement>("#h-down .pc");
+  const up = container.querySelectorAll<HTMLElement>("#h-up .pc");
+  const animate = vi.fn(() => ({ finished: Promise.resolve(), finish: vi.fn() }));
+  for (const card of [...down, ...up]) Object.defineProperty(card, "animate", { value: animate });
+  const director = new Director(container, document.createElement("div"), new CountPlans(), {
+    you: () => "hunter",
+    setTurn: () => {},
+    potOf: () => 0,
+    handName: () => "",
+    offset: () => 0,
+  });
+  try {
+    director.prepare(prev, next, [{ type: "up", player: "hunter", cards: ["5s"] }]);
+    director.play();
+    expect(animate.mock.contexts.length).toBeGreaterThan(0);
+    expect(animate.mock.contexts.every((el) => el === up[1])).toBe(true);
+  } finally {
+    director.destroy();
+  }
 });
