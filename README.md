@@ -61,6 +61,15 @@ account. Deletion removes the Google connection and invalidates sessions and res
 keeps the account in place so its history and settle-up stay attached to the right person.
 Remove an admin from `ADMINS` before deleting their account so a new signup cannot inherit the role.
 
+## Feedback
+
+Tap **Note an issue** in Game info or go to **Feedback** on Home. Everyone signed in can
+read the notes. Admins can mark them done or reopen them. Real tables attach the game link.
+Deleting a game clears that link. Deleting an unused account removes the notes it wrote.
+
+With Wrangler signed in, run `bun run feedback` from the repo root to read open notes from
+remote D1 as JSON, newest first. The command runs a single SELECT.
+
 ## The rule about cards
 
 Nobody, the host and admins included, ever sees another player's hole cards unless they were

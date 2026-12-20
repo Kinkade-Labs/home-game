@@ -4,10 +4,10 @@
  * must come from this site (the Origin check) as JSON, besides the SameSite session cookie.
  */
 
-import { gameResults, games, players } from "@home-game/db";
+import { feedbackNotes, gameResults, games, players } from "@home-game/db";
 import { TableError } from "@home-game/dealer";
-import type { BuildInfo } from "@home-game/protocol";
-import { and, eq, notExists } from "drizzle-orm";
+import { type BuildInfo, FEEDBACK_LIMIT, type FeedbackNote } from "@home-game/protocol";
+import { and, desc, eq, getTableColumns, notExists, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { type Context, Hono } from "hono";
 import { deleteCookie, getCookie } from "hono/cookie";
@@ -41,6 +41,7 @@ import {
 } from "./google";
 import { group, home, markPayment, pastGame } from "./home";
 import { sha256 } from "./passwords";
+import { displayNameOf } from "./players";
 import { gameId, parseSettings } from "./settings";
 import { PLAYER_HEADER, SESSION_HEADER } from "./table-room";
 
@@ -198,6 +199,69 @@ app.post("/api/me/password", async (c) => {
 app.get("/api/home", async (c) => c.json(await home(c.env, c.get("user"), now())));
 
 app.get("/api/group", async (c) => c.json(await group(c.env, now())));
+
+app.post("/api/feedback", async (c) => {
+  const body = await json(c);
+  const text = typeof body.text === "string" ? body.text.trim() : "";
+  if (!text || text.length > FEEDBACK_LIMIT)
+    return c.json({ error: `Write a note of 1 to ${FEEDBACK_LIMIT} characters.` }, 400);
+  const game = body.gameId ?? null;
+  if (game !== null && (typeof game !== "string" || !game))
+    return c.json({ error: "Invalid game." }, 400);
+
+  const db = drizzle(c.env.DB);
+  const author = c.get("user");
+  const id = crypto.randomUUID();
+  const at = now();
+  // Count and insert in one statement so simultaneous saves share the same rolling limit.
+  const result = await db.run(sql`
+    INSERT INTO feedback_notes (id, author, text, game_id, created_at)
+    SELECT ${id}, ${author}, ${text}, ${game}, ${at}
+    WHERE (${game} IS NULL OR EXISTS (SELECT 1 FROM games WHERE id = ${game}))
+      AND (SELECT count(*) FROM feedback_notes
+           WHERE author = ${author} AND created_at > ${at - 3_600_000}) < 20
+  `);
+  if (result.meta.changes) return c.json({ id }, 201);
+  if (game && !(await db.select({ id: games.id }).from(games).where(eq(games.id, game)).get()))
+    return c.json({ error: "No such game." }, 404);
+  return c.json({ error: "You can save 20 notes an hour. Try again later." }, 429);
+});
+
+app.get("/api/feedback", async (c) => {
+  const rows = await drizzle(c.env.DB)
+    .select({
+      ...getTableColumns(feedbackNotes),
+      player: { username: players.username, name: players.name, displayName: players.displayName },
+      gameName: games.name,
+    })
+    .from(feedbackNotes)
+    .innerJoin(players, eq(players.username, feedbackNotes.author))
+    .leftJoin(games, eq(games.id, feedbackNotes.gameId))
+    .orderBy(
+      sql`${feedbackNotes.doneAt} IS NOT NULL`,
+      desc(feedbackNotes.createdAt),
+      desc(sql`feedback_notes.rowid`),
+    );
+  return c.json(
+    rows.map(
+      ({ player, ...note }): FeedbackNote => ({ ...note, displayName: displayNameOf(player) }),
+    ),
+  );
+});
+
+app.patch("/api/feedback/:id", async (c) => {
+  requireAdmin(c);
+  const { done } = await json(c);
+  if (typeof done !== "boolean") return c.json({ error: "Choose done or open." }, 400);
+  const changed = await drizzle(c.env.DB)
+    .update(feedbackNotes)
+    .set({ doneAt: done ? now() : null, doneBy: done ? c.get("user") : null })
+    .where(eq(feedbackNotes.id, c.req.param("id")))
+    .returning({ id: feedbackNotes.id })
+    .get();
+  if (!changed) return c.json({ error: "No such note." }, 404);
+  return c.json({ ok: true });
+});
 
 app.post("/api/games", async (c) => {
   const body = await json(c);

@@ -2957,3 +2957,89 @@ body:has(.install-card dialog[open]) {
 .home .google-choice .btn[aria-pressed="true"] {
   border-color: currentColor;
 }
+
+.home .feedback-entry {
+  text-align: right;
+  margin-top: 8px;
+}
+.home .view.feedback {
+  max-width: 680px;
+  margin-inline: auto;
+}
+.home.feedback-dialog {
+  width: min(420px, calc(100% - 32px));
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  border-radius: 16px;
+  color: var(--text);
+}
+.feedback-dialog::backdrop {
+  background: rgb(4 8 15 / 72%);
+}
+.feedback-dialog h2 {
+  margin: 0 0 12px;
+  font-size: var(--t-18);
+}
+.feedback-dialog textarea {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-ctl);
+  background: var(--bg-sunk);
+  color: var(--text);
+  font: 400 16px / 1.5 var(--sans);
+  resize: vertical;
+  outline-color: var(--amber);
+}
+.feedback-dialog textarea::placeholder {
+  color: var(--text-3);
+}
+.feedback-actions,
+.feedback-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 8px;
+}
+.feedback-actions {
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.feedback-meta {
+  font-size: var(--t-13);
+  color: var(--text-2);
+}
+.feedback-meta > :last-child {
+  margin-left: auto;
+}
+.feedback-meta strong {
+  color: var(--text);
+  font-size: var(--t-15);
+}
+.home .feedback-meta a {
+  color: var(--amber);
+}
+.feedback-meta label {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 6px;
+  cursor: pointer;
+}
+.feedback-meta input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--amber);
+}
+.feedback article {
+  padding-block: 8px 16px;
+  border-top: 1px solid var(--line-2);
+  overflow-wrap: anywhere;
+}
+.feedback article p {
+  margin: 6px 0 0;
+  white-space: pre-wrap;
+}

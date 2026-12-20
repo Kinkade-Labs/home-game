@@ -10,6 +10,7 @@ import { Av } from "../avatars";
 import { Foot } from "../foot";
 import { useMe } from "../me";
 import { useLoad } from "./data";
+import { FeedbackView } from "./feedback";
 import { peopleOf } from "./format";
 import { GamesView } from "./games";
 import { GroupView } from "./group";
@@ -36,6 +37,7 @@ function HomeFor({ me }: { me: Me }) {
   const hand = matchPath("/past/:id/hand/:n", pathname);
   const past = hand ?? matchPath("/past/:id", pathname);
   const starting = pathname === "/new";
+  const feedback = pathname === "/feedback";
   const practicing = pathname === "/practice";
 
   const home = useLoad<Home>("/api/home");
@@ -54,13 +56,14 @@ function HomeFor({ me }: { me: Me }) {
   }, [tab, reloadHome]);
 
   useEffect(() => {
-    document.title =
-      tab === "group"
+    document.title = feedback
+      ? "Feedback · Home Game"
+      : tab === "group"
         ? "The group · Home Game"
         : tab === "me"
           ? "My profile · Home Game"
           : "Home Game";
-  }, [tab]);
+  }, [tab, feedback]);
 
   const go = (to: string) => (e: React.MouseEvent) => {
     e.preventDefault();
@@ -110,7 +113,8 @@ function HomeFor({ me }: { me: Me }) {
             <PracticeView />
           </section>
         )}
-        {tab === "games" && !practicing && (
+        {feedback && <FeedbackView admin={me.admin} />}
+        {tab === "games" && !practicing && !feedback && (
           <section className="view" aria-label="Games">
             {pathname === "/" && <InstallCard />}
             {home.data ? (

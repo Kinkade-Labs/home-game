@@ -107,3 +107,30 @@ it.each([true, false])(
     }
   },
 );
+
+it.each([true, false])(
+  "saves feedback from Game info without leaving practice (phone %s)",
+  async (phone) => {
+    const request = vi.fn().mockResolvedValue(Response.json({ id: "one" }));
+    vi.stubGlobal("fetch", request);
+    HTMLDialogElement.prototype.showModal = function () {
+      this.open = true;
+    };
+    HTMLDialogElement.prototype.close = function () {
+      this.open = false;
+    };
+    const { container } = renderPractice(phone);
+    fireEvent.click(screen.getByRole("button", { name: "Game info" }));
+    fireEvent.click(screen.getByRole("button", { name: "Note an issue" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Feedback note" }), {
+      target: { value: "Try a bigger clock" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText("Note saved.")).toBeVisible();
+    expect(container.querySelector(".room")).not.toHaveAttribute("data-panel", "info");
+    expect(request).toHaveBeenCalledWith(
+      "/api/feedback",
+      expect.objectContaining({ body: JSON.stringify({ text: "Try a bigger clock" }) }),
+    );
+  },
+);

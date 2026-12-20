@@ -600,6 +600,7 @@ export function bombLine(bomb: {
 }
 
 export function InfoSheet({
+  feedback,
   beaconGame,
   details,
   view,
@@ -609,6 +610,7 @@ export function InfoSheet({
   onCommand,
   onClose,
 }: {
+  feedback?: ReactNode;
   beaconGame?: string;
   details?: ReactNode;
   view: TableView;
@@ -732,6 +734,12 @@ export function InfoSheet({
               </div>
             )}
           </>
+        )}
+        {feedback && (
+          <div className="opt">
+            <span className="grow">Feedback</span>
+            {feedback}
+          </div>
         )}
         <h3>The game</h3>
         <div className="opt">

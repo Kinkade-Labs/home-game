@@ -34,6 +34,7 @@ import "../styles/table-2g.css";
 import "../styles/table-games.css";
 import "../styles/hand-feed.css";
 import "../styles/table-rooms.css";
+import { NoteButton } from "../home/feedback";
 import { SitOutBar, StraddleBar } from "./asks";
 import {
   type Ahead,
@@ -1105,6 +1106,15 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
           />
         ) : null}
         <InfoSheet
+          feedback={
+            <NoteButton
+              gameId={practice ? undefined : id}
+              onSaved={() => {
+                closePanel();
+                say("Note saved.");
+              }}
+            />
+          }
           beaconGame={!practice && panel === "info" ? id : undefined}
           details={phone ? tableDetails : null}
           view={view}
