@@ -575,6 +575,12 @@ export function InfoSheet({
   const st = shape ? view.stakesByGame[shape.id] : undefined;
   const limit = shape?.betting === "fixed-limit";
   const stud = shape?.actsFirst === "stud";
+  const gameLabel = (g: NonNullable<typeof game>) => {
+    if (g.betting === "fixed-limit") return `${g.name}, limit`;
+    if (g.betting === "pot-limit" && !g.name.toLowerCase().includes("pot-limit"))
+      return `${g.name}, pot-limit`;
+    return g.name;
+  };
   const destino = destinoStake(view);
   return (
     <section className="sheet panel" id="sh-info" aria-label="Game info">
@@ -587,25 +593,23 @@ export function InfoSheet({
             {s.game.mode === "dealers-choice"
               ? "Dealer’s choice"
               : game
-                ? `${game.name}${game.betting === "fixed-limit" ? ", limit" : ""}`
+                ? gameLabel(game)
                 : view.game || "Not picked yet"}
           </span>
         </div>
         {shape && shape !== game ? (
           <div className="opt">
             <span className="grow">Playing now</span>
-            <span className="soft">
-              {shape.name}
-              {limit ? ", limit" : ""}
-            </span>
+            <span className="soft">{gameLabel(shape)}</span>
           </div>
         ) : null}
-        {limit && st && !st.blinds ? (
+        {(limit || stud) && st && !st.blinds ? (
           <>
             <div className="opt">
-              <span className="grow">Stakes</span>
+              <span className="grow">{limit ? "Stakes" : "Smallest bet"}</span>
               <span className="soft fig">
-                {dollars(st.smallBet)}/{dollars(st.bigBet)}
+                {dollars(st.smallBet)}
+                {limit ? `/${dollars(st.bigBet)}` : ""}
               </span>
             </div>
             <div className="opt">
@@ -734,8 +738,8 @@ export function InfoSheet({
               </span>
             </div>
             <p className="fine">
-              Stakes come from the game's blinds: an ante a quarter of the big blind, the bring-in
-              half, limit bets one and two big blinds.
+              By default the ante is a quarter of the big blind, the bring-in is half, and the
+              smallest bet is one big blind.
             </p>
           </>
         ) : null}

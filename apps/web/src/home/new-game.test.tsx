@@ -132,11 +132,11 @@ describe("start a game: stud and triple draw", () => {
     const d = { ...initialDraft(), name: "Sunday", smallBlind: "1", bigBlind: "2" };
     const text = (draft: typeof d, id: string) =>
       gameStakes(draft).find((l) => l.game.id === id)?.text;
-    expect(text(d, "stud")).toBe("$0.50 ante · $1 bring-in · $2/$4 limit");
-    expect(text(d, "27td")).toBe("$1/$2 blinds · $2/$4 limit");
+    expect(text(d, "stud")).toBe("$0.50 ante · $1 bring-in · $2 smallest bet");
+    expect(text(d, "27td")).toBe("$1/$2 blinds");
     expect(gameStakes(d).some((l) => l.game.id === "destino")).toBe(false);
     const edited = { ...d, amounts: { stud: { ante: "1", smallBet: "4" } } };
-    expect(text(edited, "stud")).toBe("$1 ante · $1 bring-in · $4/$8 limit");
+    expect(text(edited, "stud")).toBe("$1 ante · $1 bring-in · $4 smallest bet");
     expect(toSettings(edited).stakesByGame).toEqual({ stud: { ante: 100, smallBet: 400 } });
   });
 
