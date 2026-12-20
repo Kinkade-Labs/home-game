@@ -59,6 +59,7 @@ export const BOUNTY: SideGame<BountyConfig, BountyState> = {
     return { state: { streaks }, transfers, notes };
   },
   held: () => 0,
+  counts: (_config, state) => ({ ...state.streaks }),
   strip(_config, state, name) {
     const [leader, count] = Object.entries(state.streaks).sort((a, b) => b[1] - a[1])[0] ?? [];
     if (!leader || !count) return null;
@@ -339,7 +340,7 @@ export const NIT: SideGame<NitConfig, NitState> = {
       : state.total === null
         ? "starts next hand"
         : `${state.total - taken(state)} left`,
-  counts: (_config, state) => ({ ...state.taken }),
+  counts: (_config, state) => (state.over ? {} : { ...state.taken }),
 };
 
 /** Every side game a host can switch on, by id. */

@@ -955,13 +955,13 @@ export class Director {
   /** A nit button flies from the strip to the taker's seat; their count pops. */
   private nitButton(player: string) {
     const host =
-      player === this.you ? this.$(".plate") : this.$(`.seat[data-p="${quote(player)}"] .aw`);
+      player === this.you ? this.$(".plate") : this.$(`.seat[data-p="${quote(player)}"]`);
     const badge = host?.querySelector<HTMLElement>(".nitb") ?? null;
     const av = this.avEl(player);
     if (!av) return;
     play("nitButton");
     this.say(player, "nit", "Nit button", undefined, 1100);
-    const from = this.$('.strip [data-id="nit"]') ?? this.$(".pot");
+    const from = this.$('.side-chip[data-id="nit"]') ?? this.$(".pot");
     const land = () => {
       if (!badge || !has(badge) || reducedMotion()) return;
       badge.animate(
@@ -1035,8 +1035,8 @@ export class Director {
     const host =
       player === this.you ? this.$(".plate") : this.$(`.seat[data-p="${quote(player)}"] .aw`);
     if (!host) return;
-    this.bump(host.querySelector(".wins .won"), 1.25, 220);
-    const st = host.querySelector<HTMLElement>(".streak:not(.none)");
+    this.bump(host.querySelector(".wins"), 1.25, 220);
+    const st = host.querySelector<HTMLElement>(".streak");
     if (st && has(st) && !reducedMotion()) {
       st.animate(
         [

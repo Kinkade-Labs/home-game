@@ -240,6 +240,7 @@ describe("the end", () => {
     });
     expect(nit(t).over).toBe(true);
     expect(view(t).strip).toEqual([]);
+    expect(view(t).sideCounts.nit).toEqual({});
     // Over: nothing more is taken, and nobody's asked to show for it.
     t.foldTo("ann");
     expect(view(t).showAsks).toEqual([]);

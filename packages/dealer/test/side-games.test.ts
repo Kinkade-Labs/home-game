@@ -57,6 +57,7 @@ describe("bounty", () => {
       bob: (before.bob?.stack ?? 0) - 300,
       hunter: (before.hunter?.stack ?? 0) - 300,
     });
+    expect(tableView(t.state, null).sideCounts.bounty?.ann).toBe(0);
     expect(t.state.sideGames.bounty).toEqual({ streaks: { ann: 0, bob: 0, hunter: 0 } });
   });
 
@@ -65,6 +66,7 @@ describe("bounty", () => {
     t.deal();
     t.foldTo("ann");
     t.deal();
+    expect(tableView(t.state, null).sideCounts.bounty?.ann).toBe(1);
     expect(tableView(t.state, null).strip).toEqual([
       { id: "bounty", icon: "🎯", text: "ann 1 in a row" },
     ]);

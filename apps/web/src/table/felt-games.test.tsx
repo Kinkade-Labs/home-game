@@ -228,7 +228,7 @@ describe("what the table can say about a hand", () => {
     const other = container.querySelector('.seat[data-p="marcus"]');
     expect(other?.querySelector(".seat-hand .backs b")).toHaveTextContent("4");
     expect(other?.querySelector(".seat-hand .faceup")).toHaveAccessibleName("Face up: J diamonds");
-    expect(other?.querySelector(".badges .nitb")).toHaveTextContent("3");
+    expect(other?.querySelector(".seat-stack .nitb")).toHaveTextContent("3");
     expect(other?.querySelector(".badges .streak")).toHaveTextContent("2");
     expect(other?.querySelector(".dbtn")).toHaveAttribute("data-edge", "left");
     expect(container.querySelector(".strength")).toHaveTextContent(
@@ -243,6 +243,22 @@ describe("what the table can say about a hand", () => {
     expect(strength(done)).toBe("");
     const shown = { ...done, seats: [seat("hunter", { shown: celestial.you?.cards })] };
     expect(results(shown, log)[0]?.name).toContain("Two pair, kings and fives");
+  });
+
+  it("shows every split share with one hand name on the felt", () => {
+    const done = hand({
+      game: "nlhe",
+      phase: "done",
+      boards: [["Ah", "Kh", "Qh", "Jh", "Th"]],
+      seats: [seat("hunter", { shown: ["2c", "3c"] }), seat("marcus", { shown: ["4c", "5c"] })],
+    });
+    const awards = results(done, [award("hunter", "hi"), award("marcus", "hi")]);
+    const { container } = felt(table(done), placesFor(3, 0, true), awards);
+    const result = container.querySelector(".center .awards");
+    expect(result).toHaveTextContent("Split");
+    expect(result).toHaveTextContent("You $1");
+    expect(result).toHaveTextContent(/marcus \$1/i);
+    expect(result?.textContent?.split(awards[0]?.name ?? "")).toHaveLength(2);
   });
 
   it("scores each Celestial half with its own evaluator and lights only the cards that won", () => {
@@ -265,6 +281,8 @@ describe("what the table can say about a hand", () => {
     expect(container.querySelectorAll(".board .winning")).toHaveLength(3);
     expect(container.querySelectorAll(".hole .winning")).toHaveLength(2);
     expect(container.querySelectorAll(".shown .winning")).toHaveLength(0);
+    expect(container.querySelector(".center .awards")).toHaveTextContent("Board half · Omaha");
+    expect(container.querySelector(".center .awards")).toHaveTextContent("You win");
     const second = felt(table(done), placesFor(3, 0, true), awards.slice(1)).container;
     expect(second.querySelectorAll(".shown .winning")).toHaveLength(5);
     expect(second.querySelectorAll(".board .winning, .hole .winning")).toHaveLength(0);
@@ -363,6 +381,7 @@ describe("what the table can say about a hand", () => {
       placesFor(3, 0, true),
       awards.filter((a) => a.step === "1:0:hi"),
     );
+    expect(container.querySelector(".center .awards")).toHaveTextContent("Run 2");
     const boards = container.querySelectorAll(".board");
     expect(boards[0]?.querySelectorAll(".winning")).toHaveLength(0);
     expect(boards[1]?.querySelectorAll(".winning")).toHaveLength(3);

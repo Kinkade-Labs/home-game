@@ -38,7 +38,11 @@ Install button when available. The shortcut opens Home in its own window. Dismis
 suggestion hides it in that browser.
 
 The table stays fixed on screen. Tap the game title for the table name, hand number,
-side games and practice details. Tap the recent actions at the top right for the full hand log.
+all side games and practice details. Tap the recent actions at the top right for the full hand log.
+
+While Nit is on, the title shows how many buttons are left. The last two turn the count amber.
+Each holder’s count sits beside their stack. At showdown, look above the board for the winner,
+payout and winning hand as each pot or run is awarded.
 
 Tap the chat button above the bottom left of the action
 bar to read messages, then tap the input to type. The badge counts unread messages. On

@@ -51,7 +51,7 @@ import { DestinoDock, DestinoStage, destinoOn, Picado } from "./destino";
 import { bumpEl, Director } from "./director";
 import { toggleMark } from "./draw";
 import { DrawBar } from "./draw-bar";
-import { Felt } from "./felt";
+import { Felt, NIT_BUTTON } from "./felt";
 import { drawRounds, gameKind, lowName } from "./game-kind";
 import { HandFeed } from "./hand-feed";
 import { results } from "./hands";
@@ -208,27 +208,38 @@ function bombIn(view: TableView): number | null {
   return soon.length ? Math.max(0, Math.min(...soon)) : null;
 }
 
+function SideChip({
+  game,
+  compact = false,
+}: {
+  game: TableView["strip"][number];
+  compact?: boolean;
+}) {
+  const name = SIDE_GAMES[game.id]?.name ?? game.id;
+  const nit = game.id === "nit";
+  const value = game.text.startsWith(`${name} `) ? game.text.slice(name.length).trim() : game.text;
+  const bounty = compact && game.id === "bounty";
+  return (
+    <span
+      className="side-chip"
+      data-id={game.id}
+      data-close={(nit && /^[12] left$/.test(value)) || undefined}
+    >
+      {nit ? NIT_BUTTON : game.icon !== name && game.icon}
+      {!bounty && <span>{compact && game.id === "sb-bounty" ? "SB" : name}</span>}{" "}
+      <b>{bounty ? value.replace(/ in a row$/, "") : value}</b>
+    </span>
+  );
+}
+
 function Strip({ view }: { view: TableView }) {
-  const items = view.strip.map((s) => {
-    const game = SIDE_GAMES[s.id];
-    const name = game?.name ?? s.id;
-    const icon = s.icon !== name ? `${s.icon} ` : "";
-    const [lbl, rest] = s.text.startsWith(name)
-      ? [icon ? name : `${name}:`, s.text.slice(name.length).trim()]
-      : [`${name}:`, s.text];
-    return (
-      <span key={s.id} data-id={s.id}>
-        {icon}
-        <span className="lbl">{lbl}</span> <b>{rest}</b>
-      </span>
-    );
-  });
+  const items = view.strip.map((game) => <SideChip key={game.id} game={game} />);
   // A repeating bomb pot on its way (once it's due it's in the lineup, and the Next strip says so).
   const bomb = bombIn(view);
   if (bomb !== null) {
     items.push(
-      <span key="bomb">
-        💣 <span className="lbl">Bomb pot {bomb === 0 ? "" : "in"}</span>{" "}
+      <span className="side-chip" key="bomb">
+        💣 <span>Bomb pot {bomb === 0 ? "" : "in"}</span>{" "}
         <b>{bomb === 0 ? "next hand" : `${bomb + 1} hands`}</b>
       </span>,
     );
@@ -750,7 +761,16 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
         : null;
   const gameTitle = destino ? "¡Destino!" : bomb ? `${short} bomb pot` : short;
   const stakesTitle = titleStakes(view, gameId, destino);
-  const phoneTitle = status ?? `${gameTitle} ${stakesTitle}`.trim();
+  const featured = view.strip.find((game) => game.id === "nit") ?? view.strip[0];
+  const phoneTitle =
+    status ??
+    (featured && !destino ? (
+      <>
+        {gameTitle} <small>{stakesTitle}</small>
+      </>
+    ) : (
+      `${gameTitle} ${stakesTitle}`.trim()
+    ));
 
   const chatButton = (
     <button
@@ -803,7 +823,13 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
             >
               <span className="nm">
                 <span className="gn">{phone ? phoneTitle : view.name}</span> <InfoIcon />
-                {phone && (hasStrip || hasNext) && <span className="info-dot" />}
+                {phone && featured && !destino ? (
+                  <span className="compact-games">
+                    <SideChip game={featured} compact />
+                  </span>
+                ) : phone && (hasStrip || hasNext) ? (
+                  <span className="info-dot" />
+                ) : null}
                 {!phone && practice ? <span className="tag">Practice</span> : null}
                 {requests ? <span className="req">{requests}</span> : null}
               </span>
@@ -1030,7 +1056,6 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
                 />
                 {destino ? null : (
                   <WaitBar
-                    awards={awards}
                     view={view}
                     you={you}
                     players={data.players}

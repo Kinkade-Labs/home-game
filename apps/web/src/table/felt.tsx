@@ -211,44 +211,69 @@ const TROPHY = (
 );
 
 /** A nit button: a small sewing button (a disc with two holes). */
-const NIT_BUTTON = (
+export const NIT_BUTTON = (
   <svg viewBox="0 0 24 24" aria-hidden="true" className="nit-ic">
     <circle cx="12" cy="12" r="8.5" />
-    <circle cx="9.6" cy="12" r="1.3" className="hole" />
-    <circle cx="14.4" cy="12" r="1.3" className="hole" />
+    <circle cx="9.6" cy="12" r="1.3" className="nit-hole" />
+    <circle cx="14.4" cy="12" r="1.3" className="nit-hole" />
   </svg>
 );
 
-/**
- * Hands won this game (a trophy and a number), and the streak from 2 in a row; beside the trophy,
- * the nit buttons they've taken (hidden at 0). A player who hasn't won a hand yet shows none of it
- * (a table of trophies with 0 on them at the start says nothing).
- */
-export function Badges({ won, streak, nit = 0 }: { won: number; streak: number; nit?: number }) {
-  if (!won && !nit) return null;
+export function NitBadge({ count }: { count: number }) {
+  if (!count) return null;
+  return (
+    <span className="nitb" role="img" aria-label={`${count} nit button${count === 1 ? "" : "s"}`}>
+      {NIT_BUTTON}
+      {count}
+    </span>
+  );
+}
+
+/** The bounty resets on payout, independently of the lifetime streak. */
+function Badges({ won, streak, bounty }: { won: number; streak: number; bounty?: number }) {
   return (
     <>
-      <span className="wins">
-        <span className="won" role="img" aria-label={`${won} hands won`}>
+      {won > 0 && (
+        <span className="wins" role="img" aria-label={`${won} hands won`}>
           {TROPHY}
           {won}
         </span>
-        {nit ? (
-          <span className="nitb" role="img" aria-label={`${nit} nit button${nit === 1 ? "" : "s"}`}>
-            {NIT_BUTTON}
-            {nit}
-          </span>
-        ) : null}
-      </span>
-      <span
-        className={streak >= 2 ? "streak" : "streak none"}
-        role="img"
-        aria-label={streak >= 2 ? `${streak} in a row` : undefined}
-        aria-hidden={streak >= 2 ? undefined : true}
-      >
-        🔥{streak}
-      </span>
+      )}
+      {bounty ? (
+        <span className="streak bounty" role="img" aria-label={`Bounty: ${bounty} in a row`}>
+          🎯{bounty}
+        </span>
+      ) : streak >= 2 ? (
+        <span className="streak" role="img" aria-label={`${streak} in a row`}>
+          🔥{streak}
+        </span>
+      ) : null}
     </>
+  );
+}
+
+function Awards({
+  awards,
+  you,
+  players,
+}: Pick<FeltProps, "you" | "players"> & { awards: Result[] }) {
+  const first = awards[0];
+  if (!first) return null;
+  const hands = [...new Set(awards.map((a) => a.name).filter(Boolean))];
+  return (
+    <div className="awards" role="status">
+      {first.label && <small>{first.label}</small>}
+      <div className="payouts">
+        {awards.map((a) => (
+          <span key={a.player}>
+            <b>{a.player === you ? "You" : firstName(players, a.player)}</b>{" "}
+            {awards.length === 1 && (a.player === you ? "win " : "wins ")}
+            <strong className="fig">{dollars(a.amount)}</strong>
+          </span>
+        ))}
+      </div>
+      {hands.length > 0 && <div>{hands.join(" · ")}</div>}
+    </div>
   );
 }
 
@@ -529,8 +554,12 @@ export function Felt({
             ) : null}
           </span>
           <span className="badges">
-            {st || nits[s.player] ? (
-              <Badges won={st?.handsWon ?? 0} streak={st?.streak ?? 0} nit={nits[s.player]} />
+            {st || view.sideCounts?.bounty?.[s.player] ? (
+              <Badges
+                won={st?.handsWon ?? 0}
+                streak={st?.streak ?? 0}
+                bounty={view.sideCounts?.bounty?.[s.player]}
+              />
             ) : null}
           </span>
         </span>
@@ -540,7 +569,10 @@ export function Felt({
           {name}
           {tag ? <em>{tag}</em> : null}
         </span>
-        <Count className="stk" id={`stack:${s.player}`} value={s.stack} />
+        <span className="seat-stack">
+          <Count className="stk" id={`stack:${s.player}`} value={s.stack} />
+          <NitBadge count={nits[s.player] ?? 0} />
+        </span>
         <span className="clock">{isActing && sec !== null ? `${sec}s` : ""}</span>
         {stud && h && hand ? <StudRow winning={winning} h={h} why={whyOf(s.player)} /> : null}
       </button>
@@ -589,6 +621,7 @@ export function Felt({
           .filter(Boolean)
           .join(" ")}
       >
+        <Awards awards={awards} players={players} you={you} />
         <div className="pot">
           Pot <Count className="fig" id="pot" value={pot} />
           {/* The running total, bets not yet swept in included (Hunter, Dec 20). */}
@@ -740,8 +773,13 @@ export function Felt({
             </span>
             <b>You</b>
             <Count className="fig" id={`stack:${you}`} value={mySeat.stack} />
-            {mine || nits[you] ? (
-              <Badges won={mine?.handsWon ?? 0} streak={mine?.streak ?? 0} nit={nits[you]} />
+            <NitBadge count={nits[you] ?? 0} />
+            {mine || view.sideCounts?.bounty?.[you] ? (
+              <Badges
+                won={mine?.handsWon ?? 0}
+                streak={mine?.streak ?? 0}
+                bounty={view.sideCounts?.bounty?.[you]}
+              />
             ) : null}
             {mySeat.sittingOut ? (
               <em>{mySeat.stack === 0 ? "Out of chips" : "Sitting out"}</em>

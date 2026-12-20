@@ -14,7 +14,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function renderPractice(phone: boolean) {
+function renderPractice(phone: boolean, nit = false) {
   vi.stubGlobal("matchMedia", (query: string) => ({
     matches: phone && query.includes("max-width"),
     addEventListener: vi.fn(),
@@ -24,6 +24,7 @@ function renderPractice(phone: boolean) {
   vi.stubGlobal("innerHeight", 844);
   vi.stubGlobal("visualViewport", viewport);
   const scenario = practice.freePlay("nlhe-9");
+  if (nit) scenario.settings.sideGames.push({ id: "nit", config: { buttons: 2, amount: 100 } });
   const table = practice.openPractice("t", scenario, "hunter", 0);
   const first = wake(table.state, { now: 0, random: seededRandom(1) });
   const data = {
@@ -86,7 +87,7 @@ it.each([true, false])("opens one chat and clears unread messages (phone %s)", (
 });
 
 it.each([true, false])(
-  "keeps practice and side games in Game info only on phones (phone %s)",
+  "keeps practice and the full side-game strip in Game info on phones (phone %s)",
   (phone) => {
     const { container } = renderPractice(phone);
     const title = screen.getByRole("button", { name: "Game info" });
@@ -105,5 +106,16 @@ it.each([true, false])(
       fireEvent.click(screen.getByRole("button", { name: /Playing with bots/ }));
       expect(info).toHaveTextContent("The bots rebuy");
     }
+  },
+);
+
+it.each([true, false])(
+  "features the last two nit buttons alongside other games (phone %s)",
+  (phone) => {
+    const { container } = renderPractice(phone, true);
+    const chip = container.querySelector(`${phone ? ".top" : ".main"} [data-id="nit"]`);
+    expect(chip).toHaveTextContent("Nit 2 left");
+    expect(chip).toHaveAttribute("data-close", "true");
+    expect(container.querySelector('.strip [data-id="seven-deuce"]')).toHaveTextContent("7-2 $2");
   },
 );
