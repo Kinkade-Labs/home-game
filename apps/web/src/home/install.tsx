@@ -77,12 +77,12 @@ export function InstallCard() {
 
   const iphone = (
     <p>
-      <strong>iPhone · Safari</strong>Tap Share, then “Add to Home Screen”, then Add.
+      <strong>iPhone · Safari</strong>Tap ••• or Share, then “Add to Home Screen”.
     </p>
   );
   const android = (
     <p>
-      <strong>Android · Chrome</strong>Tap ⋮, then “Add to Home screen” or “Install app”.
+      <strong>Android · Chrome</strong>Tap ⋮, then “Install app” or “Add to Home screen”.
     </p>
   );
   const androidFirst = /Android/i.test(navigator.userAgent);
@@ -91,13 +91,14 @@ export function InstallCard() {
     <div className="install-card">
       <button type="button" onClick={() => dialog.current?.showModal()}>
         <img src="/favicon.svg" alt="" width="30" height="30" />
-        Add Home Game to your home screen
+        Make Home Game an app on your phone
       </button>
       <button type="button" aria-label="Dismiss install suggestion" onClick={dismiss}>
         <Icon name="close" />
       </button>
-      <dialog ref={dialog} aria-label="Add Home Game to your home screen">
-        <h2>Add to Home Screen</h2>
+      <dialog ref={dialog} aria-label="Make Home Game an app on your phone">
+        <h2>Make it an app</h2>
+        <p>It opens full screen from your home screen, like any other app.</p>
         {androidFirst ? android : iphone}
         {androidFirst ? iphone : android}
         {direct && (
