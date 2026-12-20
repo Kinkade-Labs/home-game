@@ -52,6 +52,7 @@ export type HandEvent =
   /** `to` is their total bet this round. */
   | { type: "bet"; player: string; to: number; allIn: boolean }
   | { type: "raise"; player: string; to: number; allIn: boolean }
+  | { type: "rabbit"; boards: Card[][] }
   | { type: "board"; board: number; street: string; cards: Card[] }
   /** They threw away `count` cards and were dealt as many (face down). */
   | { type: "draw"; player: string; count: number }

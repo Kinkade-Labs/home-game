@@ -103,8 +103,8 @@ export function handsOf(log: LogEvent[]): LoggedHand[] {
     } else if (current && isHandEvent(e)) {
       current.events.push(e);
       if (e.type === "hand-end") current = null;
-    } else if (!current && e.type === "show") {
-      // A player showing between hands: it belongs to the hand that just ended.
+    } else if (!current && (e.type === "show" || e.type === "rabbit")) {
+      // A reveal between hands: it belongs to the hand that just ended.
       hands.at(-1)?.events.push(e);
     }
   }
@@ -122,6 +122,7 @@ const HAND_EVENT_TYPES = new Set<string>([
   "bet",
   "raise",
   "board",
+  "rabbit",
   "draw",
   "face-up",
   "keep",

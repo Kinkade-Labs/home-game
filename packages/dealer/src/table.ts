@@ -34,9 +34,11 @@ import type { HandEvent, Whisper } from "./events";
 import {
   type Action,
   answerRunTwice,
+  canRabbit,
   act as dealerAct,
   type HandState,
   options,
+  rabbitHunt,
   runTwiceTimeout,
   showCards,
   startHand,
@@ -160,7 +162,11 @@ export function normalizeSettings(input: SettingsInput): TableSettings {
   };
 }
 
+export const SEAT_STATUSES = ["🔥", "😎", "☕", "🍀", "🤔"] as const;
+export type SeatStatus = (typeof SEAT_STATUSES)[number];
+
 export interface SeatState {
+  status?: SeatStatus;
   player: string;
   /** Chips behind, between hands. During a hand, the hand holds the live stack. */
   stack: number;
@@ -310,6 +316,8 @@ export type Command =
   | { type: "deny-rebuy"; by: string; player: string }
   | { type: "act"; player: string; action: Action }
   | { type: "run-twice"; player: string; yes: boolean }
+  | { type: "rabbit"; hand: number }
+  | { type: "seat-status"; player: string; status: SeatStatus | null }
   | { type: "show"; player: string }
   | { type: "pick-game"; player: string; game: string }
   | { type: "react"; from: string; to: string; kind: Reaction }
@@ -480,6 +488,21 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
     }
     case "run-twice": {
       handRunTwice(state, r, ctx, command.player, command.yes === true);
+      break;
+    }
+    case "seat-status": {
+      const seat = requireSeat(state, command.player);
+      if (command.status === null) delete seat.status;
+      else if (SEAT_STATUSES.includes(command.status)) seat.status = command.status;
+      else throw new TableError("Unknown seat status.");
+      break;
+    }
+    case "rabbit": {
+      if (!state.hand || state.hand.number !== command.hand || !canRabbit(state.hand))
+        throw new TableError("No rabbit hunt available.");
+      const out = rabbitHunt(state.hand);
+      state.hand = out.state;
+      r.events.push(...out.events);
       break;
     }
     case "show": {
@@ -1479,6 +1502,7 @@ export interface TableView {
   settings: TableSettings;
   seats: ({
     seat: number;
+    status?: SeatStatus;
     player: string;
     stack: number;
     sittingOut: boolean;
@@ -1561,6 +1585,7 @@ export function tableView(
       const inHand = live?.players[seat.player];
       return {
         seat: i,
+        status: seat.status,
         player: seat.player,
         stack: inHand ? inHand.stack : seat.stack,
         sittingOut: seat.sittingOut,

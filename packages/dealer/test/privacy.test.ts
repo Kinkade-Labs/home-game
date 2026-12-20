@@ -24,6 +24,7 @@ import {
   tableView,
   wake,
 } from "../src/table";
+import { Table } from "./helpers";
 
 /** Every game a table plays hand after hand (¡Destino! only comes up through the lineup). */
 const PLAYABLE = Object.values(GAME_TYPES)
@@ -31,7 +32,7 @@ const PLAYABLE = Object.values(GAME_TYPES)
   .map((g) => g.id);
 
 /** The only public events that may carry a card. */
-const CARD_EVENTS = new Set(["board", "show", "face-up", "keep", "reject", "up"]);
+const CARD_EVENTS = new Set(["board", "rabbit", "show", "face-up", "keep", "reject", "up"]);
 
 const PLAYERS = ["host", "ann", "bob", "cal", "dee", "eve", "fay"];
 
@@ -109,6 +110,13 @@ function playAndCheck(seed: number, handsWanted: number): Checked {
       const found = cardsIn(e);
       if (!CARD_EVENTS.has(e.type)) {
         if (found.length) note(`a ${e.type} event carries ${found.join(" ")}`);
+      } else if (e.type === "rabbit") {
+        const deck = before.hand?.deck.slice().reverse() ?? [];
+        if (
+          !before.hand?.originalDeck ||
+          found.some((card) => !deck.slice(0, found.length).includes(card))
+        )
+          note("Rabbit revealed a card outside the top of the undealt deck");
       } else if (e.type === "up") {
         // Up cards: only cards now face up at that player's seat.
         const up = hand?.players[e.player]?.faceUp ?? [];
@@ -180,6 +188,7 @@ function playAndCheck(seed: number, handsWanted: number): Checked {
     now += 500;
     const hand = state.hand;
     const someone = pick(PLAYERS);
+    if (hand?.phase === "done" && !hand.rabbit) run({ type: "rabbit", hand: hand.number });
     if (chance(60)) run({ type: "react", from: someone, to: pick(PLAYERS), kind: "clown" });
     // The host steers the lineup now and then (and someone else tries to).
     if (chance(20)) run(randomLineupCommand(state, PLAYABLE, r));
@@ -278,6 +287,7 @@ function playAndCheck(seed: number, handsWanted: number): Checked {
 function publicCards(hand: HandState): Set<Card> {
   return new Set<Card>([
     ...hand.boards.flat(),
+    ...(hand.rabbit?.flat() ?? []),
     ...Object.values(hand.shown).flat(),
     ...Object.values(hand.players).flatMap((p) => p.faceUp),
     ...(hand.pendingFaceUp ? [hand.pendingFaceUp] : []),
@@ -378,4 +388,28 @@ describe("privacy", () => {
       ]),
     );
   });
+});
+
+test("Celestial rabbit exposes only the undealt river after a private replacement", () => {
+  const t = new Table(defaultSettings({ game: { mode: "fixed", gameType: "celestial" } }));
+  t.sit("hunter", 0);
+  t.sit("ann", 1);
+  t.deal();
+  t.check(t.toAct);
+  t.check(t.toAct);
+  const player = t.toAct;
+  t.act(player, { type: "draw", discard: t.hand.players[player]?.hole.slice(0, 1) ?? [] });
+  t.act(player, { type: "reject" });
+  t.act(t.toAct, { type: "draw", discard: [] });
+  t.fold(t.toAct);
+  const river = t.hand.deck.at(-1) as Card;
+  const hunt = { type: "rabbit", hand: 1 } as const;
+  const before = structuredClone(t.state);
+  const whispers = t.whispers.length;
+  expect(cardsIn(t.do(hunt))).toEqual([river]);
+  expect(t.whispers).toHaveLength(whispers);
+  expect(tableView(t.state, null).hand?.rabbit).toEqual([[river]]);
+  t.state = before;
+  t.hand.originalDeck = false;
+  expect(() => t.do(hunt)).toThrow();
 });

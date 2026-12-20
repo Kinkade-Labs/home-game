@@ -77,6 +77,9 @@ export interface HandState {
   players: Record<string, HandPlayer>;
   /** Private: the cards still to deal. The top is the end. */
   deck: Card[];
+  /** False after recycling discards. Older stored hands lack this guarantee. */
+  originalDeck?: boolean;
+  rabbit?: Card[][];
   /** Private: discarded cards, reshuffled if the deck runs out in a draw game. */
   discards: Card[];
   boards: Card[][];
@@ -261,6 +264,7 @@ export function startHand(
     order,
     players,
     deck: shuffledDeck(random),
+    originalDeck: true,
     discards: [],
     boards: Array.from({ length: plan.boards }, () => []),
     step: 0,
@@ -827,6 +831,34 @@ function lastBoardStreet(state: HandState): string {
 // Moving the hand along
 // ---------------------------------------------------------------------------------------------
 
+/** Only planned board steps consume cards here. An unplayed draw takes no replacements. */
+export function canRabbit(state: HandState): boolean {
+  if (state.phase !== "done" || state.rabbit || !state.originalDeck || inHand(state).length !== 1)
+    return false;
+  const count = state.plan.steps
+    .slice(state.step)
+    .reduce(
+      (n, step) => n + (step.kind === "deal-board" ? step.cards * state.boards.length : 0),
+      0,
+    );
+  return count > 0 && count <= state.deck.length;
+}
+
+export function rabbitHunt(previous: HandState): { state: HandState } & Output {
+  if (!canRabbit(previous)) throw new DealerError("No rabbit hunt available.");
+  const state = structuredClone(previous);
+  const boards = state.boards.map((): Card[] => []);
+  for (const step of state.plan.steps.slice(state.step)) {
+    if (step.kind !== "deal-board") continue;
+    // Same order as advance: each board gets the whole street before the next one.
+    for (const board of boards) {
+      for (let i = 0; i < step.cards; i++) board.push(state.deck.pop() as Card);
+    }
+  }
+  state.rabbit = boards;
+  return { state, events: [{ type: "rabbit", boards }], whispers: [] };
+}
+
 function afterBet(state: HandState, gameType: GameType, random: Random, out: Output) {
   if (inHand(state).length === 1) {
     closeRound(state, out);
@@ -1289,6 +1321,7 @@ export function potTotal(state: HandState): number {
 function draw(state: HandState, random: Random, out: Output): Card {
   if (state.deck.length === 0) {
     if (state.discards.length === 0) throw new DealerError("The deck ran out.");
+    state.originalDeck = false;
     state.deck = shuffle(state.discards, random);
     out.events.push({ type: "reshuffle", count: state.deck.length });
     state.discards = [];

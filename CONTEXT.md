@@ -1,5 +1,5 @@
 ---
-checked: 2026-12-09
+checked: 2026-12-20
 covers: [packages/dealer/src/table.ts, packages/dealer/src/hand.ts, packages/dealer/src/lineup.ts, packages/dealer/src/stakes.ts, packages/dealer/src/stats.ts, packages/dealer/src/rules/types.ts, packages/dealer/src/rules/stud.ts, packages/dealer/src/rules/triple-draw.ts, packages/dealer/src/rules/destino.ts, packages/dealer/src/side-games/types.ts, packages/dealer/src/side-games/games.ts]
 ---
 
@@ -103,6 +103,9 @@ as the code uses them.
   switched off) before the last button ends it with nobody paying.
 - **Show to take**: between hands, a side game may ask a player to show their cards to claim
   something (`SideGame.asksToShow`); showing is the same `show` that claims a 7-2.
+- **Rabbit hunt**: after everyone but one folds, anyone at the table can reveal the undealt
+  board cards before the next deal. Everyone sees them dimmed. They never count toward a win.
+- **Seat status**: an emoji you set or clear on your seat. Everyone sees it while you sit there.
 - **Game log**: everything the table saw, in order (`LogEvent`): every hand's public events and
   everything between hands. Chat is kept beside it, not in it.
 - **Whisper**: a player's own cards (`PrivateEvent`), sent only to them and stored only in their

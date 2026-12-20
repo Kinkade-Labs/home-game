@@ -444,6 +444,10 @@ export function toCommand(player: string, cmd: ClientCommand): Command {
       return { type: "main-game", by: player, game: cmd.game };
     case "pick-game":
       return { type: "pick-game", player, game: cmd.game };
+    case "rabbit":
+      return { type: "rabbit", hand: cmd.hand };
+    case "seat-status":
+      return { type: "seat-status", player, status: cmd.status };
     case "react":
       return { type: "react", from: player, to: cmd.to, kind: cmd.kind };
     case "settings":

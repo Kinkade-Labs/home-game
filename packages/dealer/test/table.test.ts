@@ -618,3 +618,53 @@ describe("bomb pots as another game, and ante games", () => {
     ).not.toThrow();
   });
 });
+
+describe("between hands and seat status", () => {
+  test("rabbit is public once, tied to this deal, and leaves the scored board alone", () => {
+    const t = seated(["hunter", "ann"]);
+    t.deal();
+    const hunt = { type: "rabbit", hand: 1 } as const;
+    expect(() => t.do(hunt)).toThrow(TableError);
+    t.fold(t.toAct);
+    const cards = t.hand.deck.slice(-5).reverse();
+    expect(tableView(t.state, null).hand?.canRabbit).toBe(true);
+    expect(t.do(hunt)).toEqual([{ type: "rabbit", boards: [cards] }]);
+    expect(tableView(t.state, null).hand?.rabbit).toEqual([cards]);
+    expect(t.hand.boards).toEqual([[]]);
+    expect(() => t.do(hunt)).toThrow(TableError);
+    t.deal();
+    expect(t.hand.rabbit).toBeUndefined();
+    t.fold(t.toAct);
+    expect(() => t.do(hunt)).toThrow(TableError);
+  });
+
+  test("a double-board bomb pot alternates turns and rivers", () => {
+    const t = seated(["hunter", "ann"], {
+      game: { mode: "fixed", gameType: "plo", bomb: { boards: 2, ante: 200 } },
+    });
+    t.deal();
+    t.fold(t.toAct);
+    const [a, b, c, d] = t.hand.deck.slice(-4).reverse() as [string, string, string, string];
+    expect(t.do({ type: "rabbit", hand: 1 })).toEqual([
+      {
+        type: "rabbit",
+        boards: [
+          [a, c],
+          [b, d],
+        ],
+      },
+    ]);
+  });
+
+  test("seat status requires a seat, is public without logging, and clears", () => {
+    const t = seated(["hunter", "ann"]);
+    const set = { type: "seat-status", player: "ann", status: "🔥" } as const;
+    expect(() => t.do({ ...set, player: "watcher" })).toThrow(TableError);
+    expect(() => t.do({ ...set, status: "invalid" as never })).toThrow(TableError);
+    expect(t.do(set)).toEqual([]);
+    t.deal();
+    expect(tableView(t.state, null).seats[1]?.status).toBe("🔥");
+    expect(t.do({ ...set, status: null })).toEqual([]);
+    expect(tableView(t.state, null).seats[1]?.status).toBeUndefined();
+  });
+});

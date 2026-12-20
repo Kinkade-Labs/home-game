@@ -1,5 +1,5 @@
 ---
-checked: 2026-12-09
+checked: 2026-12-20
 covers: [packages/dealer/src]
 ---
 
@@ -79,6 +79,12 @@ browsers; every rule is here.
   once. The first run alone counts for side games (`summarize`), hands won and streaks.
 - **What a player sees** (`view.ts`): `handView(state, viewer)`, the only way a hand reaches a
   screen. Each player sees their own cards and only cards that were shown or dealt face up.
+- **Rabbit hunt** (`rabbitHunt`): once a fold ends a hand, the `rabbit` command names that hand
+  and reveals only remaining `deal-board` steps, street by street across boards. It skips any
+  unplayed draw and requires enough cards in the original deck, without recycled discards.
+  The public event and view keep rabbit cards separate from boards used for scoring.
+- **Seat status** (`seat-status`): a seated player sets or clears an allowed emoji. The seat
+  carries it across hands, outside chat and the game log. Standing up removes it.
 - **Events** (`events.ts`): public `HandEvent`s go in the game log; `Whisper`s carry a player's
   own cards to them alone.
 - **The table** (`table.ts`): one game from opening to the end: seats, buy-ins and host-approved

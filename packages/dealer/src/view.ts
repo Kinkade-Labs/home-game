@@ -11,6 +11,7 @@
  */
 import type { Card } from "./cards";
 import {
+  canRabbit,
   flippedBest,
   type HandState,
   limitRound,
@@ -49,6 +50,8 @@ export interface HandView {
   phase: HandState["phase"];
   button: string;
   boards: Card[][];
+  canRabbit?: boolean;
+  rabbit?: Card[][];
   toAct: string | null;
   currentBet: number;
   /** Collected from earlier rounds. */
@@ -134,6 +137,8 @@ export function handView(
     street: state.street,
     phase: state.phase,
     button: state.order[0] as string,
+    canRabbit: canRabbit(state),
+    rabbit: state.rabbit?.map((b) => [...b]),
     boards: state.boards.map((b) => [...b]),
     toAct: state.toAct,
     currentBet: state.currentBet,

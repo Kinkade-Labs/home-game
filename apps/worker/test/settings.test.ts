@@ -106,3 +106,12 @@ describe("settings", () => {
     });
   });
 });
+
+test("a seat status always targets the session player and a hunt names its deal", () => {
+  expect(toCommand("ann", { type: "seat-status", status: "☕" })).toEqual({
+    type: "seat-status",
+    player: "ann",
+    status: "☕",
+  });
+  expect(toCommand("ann", { type: "rabbit", hand: 8 })).toEqual({ type: "rabbit", hand: 8 });
+});

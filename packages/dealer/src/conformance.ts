@@ -278,7 +278,7 @@ function randomAction(state: HandState, gameType: GameType, r: Random): Action {
   return { type: opts.opening ? "bet" : "raise", to };
 }
 
-const CARD_EVENTS = new Set(["board", "show", "face-up", "keep", "reject", "up"]);
+const CARD_EVENTS = new Set(["board", "rabbit", "show", "face-up", "keep", "reject", "up"]);
 
 /** Public events carry no card except boards, shows, Celestial's face-up cards and up cards. */
 function checkEvents(events: HandEvent[], note: (p: string) => void) {
@@ -308,6 +308,7 @@ function checkState(
   const shared = state.runs === 2 ? (state.sharedBoard ?? 0) : 0;
   const all: Card[] = [
     ...state.deck,
+    ...(state.rabbit?.flat() ?? []),
     ...state.discards,
     ...players.flatMap((p) => p.hole),
     ...state.boards.flatMap((b, i) => (i === 0 ? b : b.slice(shared))),
@@ -327,6 +328,7 @@ function checkState(
     const view = handView(state, viewer, gameType);
     const visible = new Set<Card>([
       ...state.boards.flat(),
+      ...(state.rabbit?.flat() ?? []),
       ...Object.values(state.shown).flat(),
       ...players.flatMap((p) => p.faceUp),
       ...(state.pendingFaceUp ? [state.pendingFaceUp] : []),
