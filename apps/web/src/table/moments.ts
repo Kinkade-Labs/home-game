@@ -21,6 +21,7 @@
 import type { Card, HandView, LogEvent, ShownHand, TableView, Transfer } from "@home-game/dealer";
 import { GAME_TYPES } from "@home-game/dealer";
 import { gameKind } from "./game-kind";
+import { TUNE } from "./tune";
 
 /** "bring": stud's low card bringing it in; "complete": completing it to the small bet. */
 export type ActKind = "check" | "call" | "bet" | "raise" | "allin" | "fold" | "bring" | "complete";
@@ -505,7 +506,7 @@ export function lengthOf(m: Moment, nextIsBoard: boolean): number {
     case "names":
       return 900;
     case "win":
-      return 1040;
+      return TUNE.ms.showdown;
     case "ask":
     case "answer":
     case "runs":
@@ -554,7 +555,22 @@ export function timeline(moments: Moment[]): Timed[] {
   return moments.map((m, i) => {
     const nextIsBoard = moments.slice(i + 1).some((x) => x.k === "board");
     const t = { at, m };
-    at += lengthOf(m, nextIsBoard);
+    // A split is one celebration. Stagger the chip pushes without waiting a full hold per winner.
+    at += m.k === "win" && i < moments.length - 1 ? TUNE.ms.winChip : lengthOf(m, nextIsBoard);
     return t;
   });
+}
+
+/** Keep the awards together, with time to read even the last split before the server deals. */
+export function fitShowdown(timed: Timed[], remaining: number) {
+  const last = timed.findLast((t) => t.m.k === "win");
+  if (!last?.at) return;
+  const hold = timed.some((t) => t.m.k === "show") ? TUNE.ms.showdownShown : TUNE.ms.showdown;
+  const scale = Math.min(1, Math.max(0, remaining - hold) / last.at);
+  for (const t of timed) t.at = Math.round(t.at * scale);
+}
+
+/** A bounded curve, from a blind steal to a full-stack pot. */
+export function winIntensity(pot: number, blind: number) {
+  return Math.min(1, Math.log1p(pot / Math.max(1, blind)) / Math.log(201));
 }

@@ -1,6 +1,7 @@
 import type { HandView, LogEvent, SeatInHand, TableView } from "@home-game/dealer";
 import { describe, expect, it } from "vitest";
-import { type Moment, momentsFor, timeline } from "./moments";
+import { fitShowdown, type Moment, momentsFor, timeline, winIntensity } from "./moments";
+import { TUNE } from "./tune";
 
 const seat = (id: string, o: Partial<SeatInHand> = {}): SeatInHand => ({
   id,
@@ -844,5 +845,28 @@ describe("¡Destino!'s moments (5A)", () => {
     ]);
     expect(kinds(out)).toEqual(["win", "fiesta"]);
     expect(out[1]).toEqual({ k: "fiesta", win: true, player: "dev" });
+  });
+});
+
+describe("showdown pacing", () => {
+  it("reserves reading time even when the second run and several winners arrive together", () => {
+    const timed = timeline([
+      { k: "show", player: "hunter", cards: ["As", "Ad"], flip: true },
+      { k: "win", player: "hunter", amount: 500, board: 0 },
+      { k: "board", board: 1, cards: ["Qs"], second: true },
+      { k: "win", player: "dev", amount: 250, board: 1 },
+      { k: "win", player: "marcus", amount: 250, board: 1 },
+    ]);
+    // Cards were shown: the server waits AFTER_SHOWDOWN_MS, and the result holds longer.
+    fitShowdown(timed, 10000);
+    expect(timed.at(-1)?.at).toBeLessThanOrEqual(10000 - TUNE.ms.showdownShown);
+    expect(TUNE.ms.showdownShown).toBeGreaterThan(6000);
+    fitShowdown(timed, 300);
+    expect(timed.every((t) => t.at === 0)).toBe(true);
+  });
+  it("scales the celebration by blinds, with a ceiling", () => {
+    expect(winIntensity(10000, 100)).toBe(winIntensity(20000, 200));
+    expect(winIntensity(300, 100)).toBeLessThan(winIntensity(10000, 100));
+    expect(winIntensity(9000000, 100)).toBe(1);
   });
 });

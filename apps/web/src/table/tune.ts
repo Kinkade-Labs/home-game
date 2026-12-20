@@ -17,6 +17,10 @@ export const TUNE = {
     boardGap: 90,
     gather: 240,
     winChip: 300,
+    // Reserve this much of the time before the next deal for reading every award.
+    showdown: 3800,
+    // After cards are shown the server waits longer (AFTER_SHOWDOWN_MS): hold the result longer.
+    showdownShown: 7500,
     count: 900,
     hold: 1000,
   },

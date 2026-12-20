@@ -537,7 +537,7 @@ const SOUNDS: Record<SoundName, Fn> = {
  * Plays a sound now (or `when` seconds from now), if the player has sound on and has tapped.
  * `pitch` scales it (a mark's tick goes down when you unmark).
  */
-export function play(name: SoundName, when = 0, pitch = 1) {
+export function play(name: SoundName, when = 0, pitch = 1, level = 1) {
   if (!prefs.on || !AC || !master) return;
   if (AC.state !== "running") {
     // Woken from the background: resume, but don't save this one up for later.
@@ -546,7 +546,7 @@ export function play(name: SoundName, when = 0, pitch = 1) {
   }
   const cfg = TUNE.sounds[name];
   const out = AC.createGain();
-  out.gain.value = cfg.vol;
+  out.gain.value = cfg.vol * level;
   out.connect(master);
   SOUNDS[name](out, AC.currentTime + 0.005 + when, cfg.pitch * pitch);
 }

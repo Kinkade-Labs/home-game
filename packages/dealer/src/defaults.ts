@@ -9,6 +9,12 @@ export const TURN_SECONDS = 30;
 /** The pause between hands, in milliseconds: time to see the result and to show cards. */
 export const BETWEEN_HANDS_MS = 5_000;
 
+/**
+ * The pause after a hand that ended with cards shown: long enough to read who won what, and with
+ * which hand (Hunter, Dec 20: the showdown went by far too fast to see).
+ */
+export const AFTER_SHOWDOWN_MS = 10_000;
+
 /** Seconds the button has to pick the game in dealer's choice; then the last game carries on. */
 export const PICK_SECONDS = 30;
 

@@ -13,6 +13,7 @@
  */
 import type { Card } from "./cards";
 import {
+  AFTER_SHOWDOWN_MS,
   BETWEEN_HANDS_MS,
   DEFAULT_SETTINGS,
   DESTINO_OFFER_SECONDS,
@@ -1265,7 +1266,8 @@ function afterHandStep(state: TableState, r: TableResult, ctx: TableContext) {
       const at = seatOf(state, id);
       if (at !== null) (state.seats[at] as SeatState).stack = hand.players[id]?.stack ?? 0;
     }
-    state.nextDealAt = ctx.now + BETWEEN_HANDS_MS;
+    const showdown = Object.keys(hand.shown).length > 0;
+    state.nextDealAt = ctx.now + (showdown ? AFTER_SHOWDOWN_MS : BETWEEN_HANDS_MS);
   }
 }
 

@@ -4,7 +4,7 @@
  * data-state (2G's CSS); the info sheet is this build's own, in the same shape.
  */
 
-import type { LogEvent, PrivateEvent, TableView } from "@home-game/dealer";
+import type { GameType, LogEvent, PrivateEvent, TableView } from "@home-game/dealer";
 import { GAME_TYPES, SIDE_GAMES } from "@home-game/dealer";
 import {
   CARD_BACKS,
@@ -21,6 +21,13 @@ import { dollars, stakes } from "../money";
 import { CloseIcon, SendIcon } from "./icons";
 import { eventText, firstName, LogBody } from "./log-view";
 import { play, setVolume } from "./sound";
+
+function gameLabel(game: GameType) {
+  if (game.betting === "fixed-limit") return `${game.name}, limit`;
+  if (game.betting === "pot-limit" && !game.name.toLowerCase().includes("pot-limit"))
+    return `${game.name}, pot-limit`;
+  return game.name;
+}
 
 const COUNT_WORDS = [
   "none",
@@ -600,12 +607,6 @@ export function InfoSheet({
   const st = shape ? view.stakesByGame[shape.id] : undefined;
   const limit = shape?.betting === "fixed-limit";
   const stud = shape?.actsFirst === "stud";
-  const gameLabel = (g: NonNullable<typeof game>) => {
-    if (g.betting === "fixed-limit") return `${g.name}, limit`;
-    if (g.betting === "pot-limit" && !g.name.toLowerCase().includes("pot-limit"))
-      return `${g.name}, pot-limit`;
-    return g.name;
-  };
   const destino = destinoStake(view);
   return (
     <section className="sheet panel" id="sh-info" aria-label="Game info">
