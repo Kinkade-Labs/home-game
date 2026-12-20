@@ -52,16 +52,28 @@ function audio(): AudioContext | null {
   return AC;
 }
 
-/** Starts the audio on the first tap or key (a browser rule); returns the undo. */
+/**
+ * Starts the audio on the first tap or key (a browser rule); returns the undo.
+ * iPhones only count the end of a touch (or a click) as the tap that may start sound, never
+ * `pointerdown`, so it listens for those too, and plays one silent sample inside the tap.
+ */
 export function unlockOnFirstTap(): () => void {
+  const events = ["pointerdown", "pointerup", "touchend", "click", "keydown"] as const;
   const go = () => {
-    audio();
+    const ac = audio();
+    if (!ac) return;
+    try {
+      const src = ac.createBufferSource();
+      src.buffer = ac.createBuffer(1, 1, ac.sampleRate);
+      src.connect(ac.destination);
+      src.start(0);
+    } catch {
+      // Nothing to unlock with; the next tap tries again.
+    }
   };
-  addEventListener("pointerdown", go, true);
-  addEventListener("keydown", go, true);
+  for (const e of events) addEventListener(e, go, true);
   return () => {
-    removeEventListener("pointerdown", go, true);
-    removeEventListener("keydown", go, true);
+    for (const e of events) removeEventListener(e, go, true);
   };
 }
 
