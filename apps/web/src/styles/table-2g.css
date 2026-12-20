@@ -643,8 +643,19 @@ body:has(.room[data-state]) {
   font-weight: 600;
   min-width: 3ch;
 }
+.room .pot .pot-total {
+  align-self: center;
+  margin-left: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 25%);
+  color: var(--text-3);
+  font-size: var(--t-13, 13px);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 /* an empty pot hides (once its count has reached 0) */
-.room .pot:has(.fig[data-zero]) {
+.room .pot:has(.fig[data-zero]):not(:has(.pot-total)) {
   visibility: hidden;
 }
 .room .board {

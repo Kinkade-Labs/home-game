@@ -301,6 +301,7 @@ export function Felt({
   const hand = view.hand;
   const live = hand && hand.phase !== "done" ? hand : null;
   const done = hand?.phase === "done";
+  const pending = live ? live.seats.reduce((sum, s) => sum + s.committed, 0) : 0;
   const inHand = new Map<string, SeatInHand>((hand?.seats ?? []).map((s) => [s.id, s]));
   const mySeat = view.seats.find((s) => s?.player === you) ?? null;
   const stats = view.stats ?? {};
@@ -590,6 +591,12 @@ export function Felt({
       >
         <div className="pot">
           Pot <Count className="fig" id="pot" value={pot} />
+          {/* The running total, bets not yet swept in included (Hunter, Dec 20). */}
+          {live && pending > 0 ? (
+            <span className="pot-total" data-testid="pot-total">
+              Total <Count id="pot-total" value={pot + pending} />
+            </span>
+          ) : null}
           {hand?.canRabbit && onRabbit ? (
             <button className="btn rabbit" type="button" onClick={onRabbit}>
               Rabbit
