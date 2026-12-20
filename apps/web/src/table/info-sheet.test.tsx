@@ -48,11 +48,7 @@ const rowText = (c: HTMLElement, label: string) =>
 describe("game info", () => {
   it("stud: the game, its smallest bet, the ante and bring-in, and stud at this table (3A)", () => {
     const c = sheet({ game: { mode: "fixed", gameType: "stud" } });
-<<<<<<< HEAD
     expect(screen.getByText("Seven-card stud, pot-limit")).toBeInTheDocument();
-=======
-    expect(screen.getByText("Seven-card stud")).toBeInTheDocument();
->>>>>>> t3/table-controls-admin-management
     expect(rowText(c, "Smallest bet")).toBe("Smallest bet$2");
     expect(rowText(c, "Ante · bring-in")).toBe("Ante · bring-in$0.50 · $1");
     expect(screen.getByRole("heading", { name: "Stud at this table" })).toBeInTheDocument();
@@ -65,11 +61,7 @@ describe("game info", () => {
 
   it("triple draw: the blinds without a fixed limit", () => {
     const c = sheet({ game: { mode: "fixed", gameType: "27td" } });
-<<<<<<< HEAD
     expect(screen.getByText("2-7 triple draw, pot-limit")).toBeInTheDocument();
-=======
-    expect(screen.getByText("2-7 triple draw")).toBeInTheDocument();
->>>>>>> t3/table-controls-admin-management
     expect(rowText(c, "Blinds")).toBe("Blinds$1/$2");
     expect(c.textContent).not.toContain("$2/$4");
     expect(c.textContent).not.toContain("Stud at this table");

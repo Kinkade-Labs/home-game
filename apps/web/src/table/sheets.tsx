@@ -706,21 +706,13 @@ export function InfoSheet({
             <span className="soft">{gameLabel(shape)}</span>
           </div>
         ) : null}
-<<<<<<< HEAD
         {(limit || stud) && st && !st.blinds ? (
-=======
-        {(stud || limit) && st && !st.blinds ? (
->>>>>>> t3/table-controls-admin-management
           <>
             <div className="opt">
               <span className="grow">{limit ? "Stakes" : "Smallest bet"}</span>
               <span className="soft fig">
                 {dollars(st.smallBet)}
-<<<<<<< HEAD
                 {limit ? `/${dollars(st.bigBet)}` : ""}
-=======
-                {limit && `/${dollars(st.bigBet)}`}
->>>>>>> t3/table-controls-admin-management
               </span>
             </div>
             <div className="opt">

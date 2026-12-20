@@ -418,11 +418,7 @@ describe("¡Destino! in the lineup, from the table's view", () => {
     });
   });
 
-<<<<<<< HEAD
   it("says a pot-limit main game's stakes", () => {
-=======
-  it("says pot-limit stud and draw stakes", () => {
->>>>>>> t3/table-controls-admin-management
     const stud = {
       ...view,
       lineup: { ...view.lineup, main: { mode: "fixed", gameType: "stud" } },
