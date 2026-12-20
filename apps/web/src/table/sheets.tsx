@@ -15,7 +15,14 @@ import {
   type PublicPlayer,
   ROOMS,
 } from "@home-game/protocol";
-import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  type FormEvent,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { Av } from "../avatars";
 import { dollars, stakes } from "../money";
 import { CloseIcon, SendIcon } from "./icons";
@@ -592,6 +599,7 @@ export function bombLine(bomb: {
 }
 
 export function InfoSheet({
+  details,
   view,
   you,
   players,
@@ -599,6 +607,7 @@ export function InfoSheet({
   onCommand,
   onClose,
 }: {
+  details?: ReactNode;
   view: TableView;
   you: string | null;
   players: Record<string, PublicPlayer>;
@@ -634,6 +643,12 @@ export function InfoSheet({
     <section className="sheet panel" id="sh-info" aria-label="Game info">
       <Head title={view.name} onClose={onClose} />
       <div className="sh-b set">
+        {details && (
+          <div className="table-details">
+            <h3>{view.handNumber ? `Hand ${view.handNumber}` : "Not started"}</h3>
+            {details}
+          </div>
+        )}
         {seat && view.status === "open" && (
           <div className="opt">
             <span className="grow">

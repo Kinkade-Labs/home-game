@@ -77,7 +77,7 @@ const DESK: Record<number, Pt[]> = {
 
 export interface Place {
   seat: Pt;
-  rail?: "high" | "mid";
+  rail?: "high" | "mid" | "low";
   dealer: "left" | "right" | "above" | "below";
 }
 
@@ -100,7 +100,8 @@ export function placesFor(count: number, bottom: number, phone: boolean): Place[
   return ring.map((_, index) => {
     const seat = ring[(index - bottom + n) % n] as Pt;
     const y = seat[1];
-    const rail = y < 25 || y > (phone ? 55 : 65) ? undefined : y < 35 ? "high" : "mid";
+    const rail =
+      y < 25 || y > 80 ? undefined : y < 35 ? "high" : y > (phone ? 55 : 65) ? "low" : "mid";
     return { seat, dealer: dealerFor(seat), rail };
   });
 }

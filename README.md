@@ -37,7 +37,10 @@ On Home, tap **Add Home Game to your home screen** for installation steps or a d
 Install button when available. The shortcut opens Home in its own window. Dismissing the
 suggestion hides it in that browser.
 
-The table stays fixed on screen. Tap the chat button above the bottom left of the action
+The table stays fixed on screen. Tap the game title for the table name, hand number,
+side games and practice details. Tap the recent actions at the top right for the full hand log.
+
+Tap the chat button above the bottom left of the action
 bar to read messages, then tap the input to type. The badge counts unread messages. On
 desktop, use the top bar or press `/` to open chat.
 

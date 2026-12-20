@@ -1,7 +1,7 @@
 /**
  * A game's table, at its permanent link /g/:id: 1C (the agreed feel and finish) on 2G's layout, on
  * the table's live socket. Phone first: the title row with chat / log / settings, the side-game
- * strip, the table with your cards on your seat, and under it the dock: the bet control, which
+ * strip (on phones the details live in Game info), the table and the dock: the bet control, which
  * springs up on your turn, over the bar that says who's acting. On desktop the table fills the
  * screen, the bet control a bar under your seat, and chat, the log, settings and the game's info a
  * right panel the table shrinks to make room for. The panel stays open while you play: tapping a
@@ -661,7 +661,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
   const lineup = showOf(view, nameOf);
   const hasNext = lineup.rows.length > 0;
   // The rows above the table: the practice banner, the Next strip, the side-game strip.
-  const topRows = (data.practice ? 1 : 0) + (hasNext ? 1 : 0) + (hasStrip ? 1 : 0);
+  const topRows = phone ? 0 : (data.practice ? 1 : 0) + (hasNext ? 1 : 0) + (hasStrip ? 1 : 0);
   const requests = host ? view.rebuyRequests.length : 0;
 
   const tapSeat = (player: string, el: HTMLElement | null) =>
@@ -733,6 +733,25 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
       "Checked to you"
     );
 
+  const tableDetails = (
+    <>
+      {data.practice && <PracticeBanner info={data.practice} phone={phone} />}
+      <NextStrip show={lineup} host={host} onOpen={() => open("lineup")} />
+      {!destino && <Strip view={view} />}
+    </>
+  );
+  const status =
+    connection === "reconnecting"
+      ? "Reconnecting…"
+      : view.paused
+        ? live
+          ? "Pausing after this hand"
+          : "Paused"
+        : null;
+  const gameTitle = destino ? "¡Destino!" : bomb ? `${short} bomb pot` : short;
+  const stakesTitle = titleStakes(view, gameId, destino);
+  const phoneTitle = status ?? `${gameTitle} ${stakesTitle}`.trim();
+
   const chatButton = (
     <button
       type="button"
@@ -783,47 +802,42 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
               onClick={() => open("info")}
             >
               <span className="nm">
-                <span className="gn">{view.name}</span> <InfoIcon />
-                {practice ? <span className="tag">Practice</span> : null}
+                <span className="gn">{phone ? phoneTitle : view.name}</span> <InfoIcon />
+                {phone && (hasStrip || hasNext) && <span className="info-dot" />}
+                {!phone && practice ? <span className="tag">Practice</span> : null}
                 {requests ? <span className="req">{requests}</span> : null}
               </span>
-              <span className="sub">
-                {connection === "reconnecting" ? (
-                  "Reconnecting…"
-                ) : view.paused ? (
-                  live ? (
-                    "Pausing after this hand"
-                  ) : (
-                    "Paused"
-                  )
-                ) : (
-                  <>
-                    {[
-                      destino ? "¡Destino!" : bomb ? `${short} bomb pot` : short,
-                      titleStakes(view, gameId, destino),
-                      view.handNumber ? `hand ${view.handNumber}` : "not started",
-                      destino ? "winner takes all" : "",
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                    {dealersChoice ? (
-                      <>
-                        {" · "}
-                        <span className="long">dealer’s choice, </span>
-                        {view.picker
-                          ? `${view.picker === you ? "your" : `${firstName(data.players, view.picker)}’s`} pick`
-                          : orbit
-                            ? `${orbit === you ? "your" : `${firstName(data.players, orbit)}’s`} orbit`
-                            : "first pick"}
-                      </>
-                    ) : null}
-                    <span className="long">
-                      {" · hosted by "}
-                      {host ? "you" : firstName(data.players, view.host)}
-                    </span>
-                  </>
-                )}
-              </span>
+              {!phone && (
+                <span className="sub">
+                  {status ?? (
+                    <>
+                      {[
+                        gameTitle,
+                        stakesTitle,
+                        view.handNumber ? `hand ${view.handNumber}` : "not started",
+                        destino ? "winner takes all" : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                      {dealersChoice ? (
+                        <>
+                          {" · "}
+                          <span className="long">dealer’s choice, </span>
+                          {view.picker
+                            ? `${view.picker === you ? "your" : `${firstName(data.players, view.picker)}’s`} pick`
+                            : orbit
+                              ? `${orbit === you ? "your" : `${firstName(data.players, orbit)}’s`} orbit`
+                              : "first pick"}
+                        </>
+                      ) : null}
+                      <span className="long">
+                        {" · hosted by "}
+                        {host ? "you" : firstName(data.players, view.host)}
+                      </span>
+                    </>
+                  )}
+                </span>
+              )}
             </button>
             <HandFeed
               key={view.handNumber}
@@ -876,9 +890,8 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
                 : undefined
             }
           >
-            {data.practice ? <PracticeBanner info={data.practice} phone={phone} /> : null}
-            <NextStrip show={lineup} host={host} onOpen={() => open("lineup")} />
-            {destino ? <Picado phone={phone} /> : <Strip view={view} />}
+            {!phone && tableDetails}
+            {destino && !phone && <Picado phone={phone} />}
             <main className="stage" id="stage">
               {destino ? (
                 <DestinoStage
@@ -1092,6 +1105,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
           />
         ) : null}
         <InfoSheet
+          details={phone ? tableDetails : null}
           view={view}
           you={you}
           players={data.players}

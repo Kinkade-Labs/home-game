@@ -2209,7 +2209,7 @@ body:has(.room[data-state]) {
 /* ===== phone (the main layout): 1C at 390 wide ===== */
 @media (max-width: 760px) {
   .room:where(:not(#room)) {
-    --head-h: 64px;
+    --head-h: 50px;
     --pool-size: 150px;
     --spot-size: 190px;
   }
@@ -2228,8 +2228,36 @@ body:has(.room[data-state]) {
   .room .tools {
     gap: 0;
   }
+  .room .title {
+    height: 44px;
+  }
   .room .title .nm {
     font-size: var(--t-16);
+  }
+  .room .title .info-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--amber);
+  }
+  .room .table-details .strip {
+    height: auto;
+    padding: 8px 0;
+    flex-wrap: wrap;
+    white-space: normal;
+    gap: 4px 12px;
+    mask-image: none;
+  }
+  .room .table-details .practice .ph,
+  .room .table-details .practice .pb {
+    padding-inline: 0;
+  }
+  .room .table-details .practice .pb {
+    overflow: visible;
+    max-height: none;
+  }
+  .room .app:has(.hand-feed) .stage {
+    padding-top: 37px;
   }
   .room .title .sub {
     font-size: var(--t-12);
@@ -3961,6 +3989,9 @@ button.nextup:hover {
   #room.oval .seat[data-edge="left"][data-rail] .bet {
     left: calc(50% - 8cqw);
   }
+  #room.oval .seat[data-rail="low"] .bet {
+    top: 10%;
+  }
 }
 @media (max-width: 760px) {
   #room.oval {
@@ -3970,8 +4001,32 @@ button.nextup:hover {
     --avatar: clamp(29px, 8cqh, 42px);
   }
   #room.oval .rim {
-    inset: 6% 9% 12%;
+    inset: 7% 9% 5%;
     border-radius: 50% / 34%;
+  }
+  #room.oval .strength {
+    width: max-content;
+    line-height: 15px;
+    text-wrap: balance;
+  }
+  /* A short display still needs clearance below the feed for a crown or shown hand. */
+  #room.oval .seat {
+    top: max(var(--y), 49px);
+  }
+  #room.oval .seat.showing:has(.badges:not(:empty)) {
+    top: max(var(--y), 64px);
+  }
+  #room.oval .hole.n2 .pc {
+    width: 54px;
+    height: 75px;
+    font-size: 23px;
+  }
+  #room.oval .hole.n2 .pc .big {
+    font-size: 29px;
+  }
+  #room.oval .hole:is(.n4, .n5) .pc {
+    width: 44px;
+    height: 62px;
   }
   #room.oval .seat .bet::before {
     width: clamp(7px, 2cqh, 9px);
@@ -4026,6 +4081,13 @@ button.nextup:hover {
     left: calc(50% - 14cqw);
   }
   #room.oval .seat[data-rail="mid"] .bet {
-    top: calc(50% + 54cqh - var(--rail-y));
+    top: calc(50% + 53cqh - var(--rail-y));
+  }
+  #room.oval .seat[data-rail="low"] .bet {
+    top: calc(50% + 60cqh - var(--rail-y));
+  }
+  /* Two cards leave space beside the hand for the lower players’ bets. */
+  #room.oval:has(.hole.n2) .seat[data-rail="low"] .bet {
+    top: min(40%, calc(50% + 67cqh - var(--rail-y)));
   }
 }

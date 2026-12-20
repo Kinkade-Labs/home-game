@@ -1,4 +1,4 @@
-import { defaultSettings, openTable, tableView } from "@home-game/dealer";
+import { practice, seededRandom, tableView, wake } from "@home-game/dealer";
 import { DEFAULT_PLAYER_SETTINGS } from "@home-game/protocol";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -14,7 +14,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it.each([true, false])("opens one chat and clears unread messages (phone %s)", (phone) => {
+function renderPractice(phone: boolean) {
   vi.stubGlobal("matchMedia", (query: string) => ({
     matches: phone && query.includes("max-width"),
     addEventListener: vi.fn(),
@@ -23,10 +23,14 @@ it.each([true, false])("opens one chat and clears unread messages (phone %s)", (
   const viewport = Object.assign(new EventTarget(), { height: 844, offsetTop: 0 });
   vi.stubGlobal("innerHeight", 844);
   vi.stubGlobal("visualViewport", viewport);
+  const scenario = practice.freePlay("nlhe-9");
+  const table = practice.openPractice("t", scenario, "hunter", 0);
+  const first = wake(table.state, { now: 0, random: seededRandom(1) });
   const data = {
-    view: tableView(openTable("t", "Sunday", "hunter", defaultSettings()).state, "hunter"),
+    view: tableView(first.state, "hunter"),
     you: "hunter",
     players: {},
+    practice: { ...scenario, scenario: scenario.id },
     chat: [{ seq: 1, username: "ann", text: "Hey", at: 1 }],
     log: [],
     mine: {},
@@ -41,9 +45,14 @@ it.each([true, false])("opens one chat and clears unread messages (phone %s)", (
   });
   const { container } = render(
     <MemoryRouter>
-      <TablePage />
+      <TablePage practice />
     </MemoryRouter>,
   );
+  return { container, data, viewport };
+}
+
+it.each([true, false])("opens one chat and clears unread messages (phone %s)", (phone) => {
+  const { container, data, viewport } = renderPractice(phone);
   act(() =>
     vi
       .mocked(useTable)
@@ -75,3 +84,26 @@ it.each([true, false])("opens one chat and clears unread messages (phone %s)", (
     expect(input).toHaveFocus();
   }
 });
+
+it.each([true, false])(
+  "keeps practice and side games in Game info only on phones (phone %s)",
+  (phone) => {
+    const { container } = renderPractice(phone);
+    const title = screen.getByRole("button", { name: "Game info" });
+    expect(title).toHaveTextContent(phone ? "NLHE $1/$2" : "9-handed Hold'em");
+    const main = container.querySelector(".main");
+    const info = screen.getByRole("region", { name: "Game info" });
+    for (const selector of [".practice", ".strip"]) {
+      expect(Boolean(main?.querySelector(selector))).toBe(!phone);
+      expect(Boolean(info.querySelector(selector))).toBe(phone);
+    }
+    if (phone) {
+      expect(title).not.toHaveTextContent(/hand 1/i);
+      fireEvent.click(title);
+      expect(info).toHaveTextContent("9-handed Hold'em");
+      expect(info).toHaveTextContent("Hand 1");
+      fireEvent.click(screen.getByRole("button", { name: /Playing with bots/ }));
+      expect(info).toHaveTextContent("The bots rebuy");
+    }
+  },
+);
