@@ -7,6 +7,7 @@ import { cards } from "../src/cards";
 import { evaluateDeuceSeven5 } from "../src/evaluate/deuce-seven";
 import { options } from "../src/hand";
 import { TRIPLE_DRAW } from "../src/rules/triple-draw";
+import type { GameType } from "../src/rules/types";
 import { stakesFromBlinds } from "../src/stakes";
 import { statsOf } from "../src/stats";
 import { handView } from "../src/view";
@@ -22,9 +23,22 @@ const HOLES = {
   ann: "7d 5s 4h 3c Kd",
 };
 
-function draw(extra = "2d Qs Jh Td 9c 8c 7h 6s") {
+/**
+ * Triple draw as the design first had it, fixed limit (the small bet on the first two rounds,
+ * the big bet on the last two). The group plays it pot-limit; the dealer still plays limit.
+ */
+const LIMIT_DRAW: GameType = {
+  ...TRIPLE_DRAW,
+  id: "27td-limit",
+  betting: "fixed-limit",
+  steps: TRIPLE_DRAW.steps.map((s, i) =>
+    s.kind === "bet" ? { ...s, size: i < 3 ? "small" : "big" } : s,
+  ),
+};
+
+function draw(extra = "2d Qs Jh Td 9c 8c 7h 6s", game: GameType = TRIPLE_DRAW) {
   return new Play({
-    game: TRIPLE_DRAW,
+    game,
     players: [
       ["ann", DEEP],
       ["bob", DEEP],
@@ -46,7 +60,7 @@ function checkStreet(hand: Play) {
 }
 
 describe("2-7 triple draw", () => {
-  test("its stakes at $1/$2: the blinds and a $2/$4 limit", () => {
+  test("its stakes at $1/$2: the blinds", () => {
     expect(stakesFromBlinds(TRIPLE_DRAW, STAKES)).toEqual({
       blinds: { small: 100, big: 200 },
       ante: 0,
@@ -56,8 +70,19 @@ describe("2-7 triple draw", () => {
     });
   });
 
-  test("blinds, five cards each, and the big blind is the round's bet: three raises cap it", () => {
+  test("pot-limit: blinds, five cards each, and raises up to the pot", () => {
     const hand = draw();
+    expect(hand.of("deal").every((e) => e.count === 5)).toBe(true);
+    expect(hand.toAct).toBe("ann");
+    // $3 of blinds: the pot raise is $2 + $3 + $2.
+    expect(hand.options).toMatchObject({ toCall: 200, minTo: 400, maxTo: 700, opening: false });
+    hand.raise("ann", 700);
+    hand.raise("bob", 2200);
+    expect(hand.options).toMatchObject({ canRaise: true });
+  });
+
+  test("fixed limit: blinds, five cards each, and the big blind is the round's bet: three raises cap it", () => {
+    const hand = draw(undefined, LIMIT_DRAW);
     expect(hand.of("post").map((e) => [e.player, e.blind, e.amount])).toEqual([
       ["bob", "small", 100],
       ["cal", "big", 200],
@@ -102,8 +127,8 @@ describe("2-7 triple draw", () => {
     expect(hand.options).toMatchObject({ minTo: 200, opening: true });
   });
 
-  test("the big bet after the second draw; the counts clear at each draw", () => {
-    const hand = draw();
+  test("fixed limit: the big bet after the second draw; the counts clear at each draw", () => {
+    const hand = draw(undefined, LIMIT_DRAW);
     checkStreet(hand);
     for (const p of ["bob", "cal", "ann"]) hand.act(p, { type: "draw", discard: [] });
     checkStreet(hand);

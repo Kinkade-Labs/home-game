@@ -444,7 +444,7 @@ export function options(state: HandState, gameType: GameType): Options | null {
   const fixed = gameType.betting === "fixed-limit";
   const capped = fixed && state.bets >= LIMIT_CAP;
   const canRaise = p.mayRaise && p.stack > toCall && others.length > 0 && !capped;
-  let minTo = fixed ? fixedRaiseTo(state) : state.currentBet + state.lastRaise;
+  let minTo = fullRaiseTo(state, gameType);
   let maxTo: number;
   if (fixed) maxTo = minTo;
   else if (gameType.betting === "pot-limit") {
@@ -597,10 +597,7 @@ export function act(
         }
         if (to <= state.currentBet) throw new DealerError("A raise must be more than the bet.");
         // A full bet or raise reopens the betting; an all-in for less doesn't.
-        const fullTo =
-          gameType.betting === "fixed-limit"
-            ? fixedRaiseTo(state)
-            : state.currentBet + state.lastRaise;
+        const fullTo = fullRaiseTo(state, gameType);
         const opening = state.currentBet === 0 || completing(state);
         const add = to - p.committed;
         p.stack -= add;
@@ -622,7 +619,8 @@ export function act(
             o.mayRaise = false;
           }
         }
-        if (full) state.lastRaise = size;
+        // Completing a bring-in is the round's opening bet: its whole size sets the next raise.
+        if (full) state.lastRaise = opening ? to : size;
         out.events.push({
           type: opening ? "bet" : "raise",
           player: p.id,
@@ -1259,6 +1257,16 @@ export const LIMIT_CAP = 4;
 function fixedRaiseTo(state: HandState): number {
   const size = roundSize(state);
   return state.bets === 0 && state.currentBet < size ? size : state.currentBet + size;
+}
+
+/**
+ * The least a full bet or raise goes to. Fixed limit: one bet more. No-limit and pot-limit: the
+ * bet plus the last raise, except that completing stud's bring-in goes to the smallest bet.
+ */
+function fullRaiseTo(state: HandState, gameType: GameType): number {
+  if (gameType.betting === "fixed-limit") return fixedRaiseTo(state);
+  if (completing(state) && state.plan.minBet > state.currentBet) return state.plan.minBet;
+  return state.currentBet + state.lastRaise;
 }
 
 /** Stud: the round opened with the bring-in and nobody has completed it yet. */

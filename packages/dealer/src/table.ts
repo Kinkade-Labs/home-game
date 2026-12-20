@@ -947,8 +947,10 @@ function prepareNext(
     };
   }
   const main = state.settings.game;
-  if (main.mode === "fixed")
-    return { gameType: main.gameType, bomb: null, main: true, entryId: null };
+  if (main.mode === "fixed") {
+    const bomb = main.bomb ? { boards: main.bomb.boards, ante: main.bomb.ante } : null;
+    return { gameType: main.gameType, bomb, main: true, entryId: null };
+  }
   return null;
 }
 
@@ -1033,9 +1035,16 @@ function cleanPlay(play: LineupPlay): LineupPlay {
 
 /** A main game with only its own fields. */
 function cleanChoice(game: GameChoice): GameChoice {
-  return game.mode === "fixed"
-    ? { mode: "fixed", gameType: game.gameType }
-    : { mode: "dealers-choice", gameTypes: [...game.gameTypes] };
+  if (game.mode === "fixed") {
+    return game.bomb
+      ? {
+          mode: "fixed",
+          gameType: game.gameType,
+          bomb: { boards: game.bomb.boards, ante: game.bomb.ante },
+        }
+      : { mode: "fixed", gameType: game.gameType };
+  }
+  return { mode: "dealers-choice", gameTypes: [...game.gameTypes] };
 }
 
 /** Whether a lineup entry can be played here; throws TableError when not. */
@@ -1729,6 +1738,9 @@ function checkSettings(
     const g = gameTypes[t];
     if (!g) throw new TableError(`No game type ${t}.`);
     if (g.special) throw new TableError(`${g.name} is a hand of its own: line it up.`);
+  }
+  if (game?.mode === "fixed" && game.bomb) {
+    checkBomb({ gameType: game.gameType, ...game.bomb }, settings.seats, gameTypes);
   }
   checkBomb(settings.bombPot, settings.seats, gameTypes);
   if (!Array.isArray(settings.repeatingBombPots)) throw new TableError("Check the bomb pots.");

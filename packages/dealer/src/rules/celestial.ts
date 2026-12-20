@@ -3,8 +3,9 @@ import type { GameType } from "./types";
 
 /**
  * Celestial (session.md, Notes): everyone antes and gets five cards; the flop comes out at once;
- * bet; draw (discard exactly one and its replacement comes face up: keep it or reject it); turn,
- * bet; river, bet. The pot splits between the best Omaha hand (two from your hand, three from the
+ * bet; draw (discard any number; discard exactly one and its replacement comes face up: keep it or
+ * reject it); then straight to the turn, with no betting round after the draw (Hunter, Dec 20);
+ * turn, bet; river, bet. The pot splits between the best Omaha hand (two from your hand, three from the
  * board) and the best five-card hand from your hand alone.
  *
  * OPEN CHOICE: what happens after a rejected face-up card isn't decided yet. This spec takes the
@@ -27,7 +28,6 @@ export const CELESTIAL: GameType = {
       maxDiscard: 5,
       faceUpSingle: { afterReject: "face-down" },
     },
-    { kind: "bet", street: "Draw" },
     { kind: "deal-board", street: "Turn", cards: 1 },
     { kind: "bet", street: "Turn" },
     { kind: "deal-board", street: "River", cards: 1 },

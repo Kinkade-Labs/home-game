@@ -26,12 +26,13 @@ as the code uses them.
   Hold'em, PLO, Celestial, seven-card stud and 2-7 triple draw, played hand after hand; and
   ¡Destino!, a **special hand** (`special`) that's only ever lined up on its own.
 - **Stakes**: the table's blinds. Each game type's stakes are worked out from them
-  (`stakesFromBlinds`: at $1/$2, Hold'em, PLO and Celestial play the blinds, 2-7 triple draw
-  adds a $2/$4 limit, seven-card stud a $0.50 ante, $1 bring-in and $2/$4 limit); the host
+  (`stakesFromBlinds`: at $1/$2, Hold'em, PLO, Celestial and 2-7 triple draw play the blinds,
+  seven-card stud a $0.50 ante, a $1 bring-in and a $2 smallest bet); the host
   overrides a game type's only if they want (`stakesByGame`).
 - **Limit** (fixed limit): one bet size a round, the **small bet** (the big blind) on the early
   rounds and the **big bet** (twice it) on the later ones; a bet and three raises **cap** a round.
-  Stud and triple draw are limit; their control is Fold / Call / Raise to, no slider.
+  No game the group plays is limit any more: stud and triple draw are pot-limit (Hunter, Dec 20),
+  but the dealer still plays limit for a rules package that asks for it.
 - **Up cards** and **down cards** (stud): cards dealt face up for everyone, and face down for the
   player alone. 3rd street is two down and one up, 4th to 6th one up each, 7th one down.
 - **Bring-in** (stud): on 3rd street the lowest up card (ties by suit: clubs, diamonds, hearts,
@@ -44,9 +45,10 @@ as the code uses them.
   goes face up in the middle for everyone instead.
 - **Draw** (triple draw, Celestial): in turn from the button's left, throw away cards and get as
   many new ones; everyone else sees only how many (`SeatInHand.drew`). Triple draw has three
-  **draw rounds** between four betting rounds. When the deck runs out, the cards already thrown
+  **draw rounds** between four betting rounds; Celestial's one draw goes straight to the turn. When the deck runs out, the cards already thrown
   away are shuffled into a new one, never the drawing player's own from that draw.
-- **Main game**: what's played when the lineup is empty: one game type, or dealer's choice.
+- **Main game**: what's played when the lineup is empty: one game type (Hold'em or PLO may be
+  played as a bomb pot every hand, `GameChoice.bomb`), or dealer's choice.
 - **Lineup**: what's played in the coming hands, in order, and only the host changes it
   (`LineupEntry`): a game type for one hand, N hands, an orbit, or **from now on** (it becomes
   the main game), a bomb pot, or one hand of ¡Destino! with a stake. Each starts next hand, in N

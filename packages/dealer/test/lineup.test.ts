@@ -215,6 +215,27 @@ describe("the lineup", () => {
     expect(tableView(t.state, null).lineup.main).toEqual({ mode: "fixed", gameType: "plo" });
   });
 
+  test("the main game can be a bomb pot: every hand double-board PLO, no sit-out ask", () => {
+    const t = seated(["hunter", "ann", "bob"]);
+    t.do({
+      type: "main-game",
+      by: "hunter",
+      game: { mode: "fixed", gameType: "plo", bomb: { boards: 2, ante: 500 } },
+    });
+    t.deal();
+    finish(t);
+    t.deal();
+    expect(games(t)).toEqual(["plo bomb", "plo bomb"]);
+    expect(t.of("sit-out-ask")).toEqual([]);
+    expect(() =>
+      t.do({
+        type: "main-game",
+        by: "hunter",
+        game: { mode: "fixed", gameType: "27td", bomb: { boards: 2, ante: 500 } },
+      }),
+    ).toThrow("can't be a bomb pot");
+  });
+
   test("it refuses what can't be played", () => {
     const t = seated(["hunter", "ann"], { seats: 9 });
     const add = (play: LineupPlay) =>

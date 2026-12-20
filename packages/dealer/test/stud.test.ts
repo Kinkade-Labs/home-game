@@ -56,9 +56,26 @@ const HOLES = {
 };
 const ORDER = ["bob", "cal", "dee", "ann"];
 
-function stud(holes: Record<string, string> = HOLES, dealt: Record<string, number> = {}) {
+/**
+ * Stud as the design first had it, fixed limit (the small bet on 3rd and 4th, the big bet from
+ * 5th). The group plays it pot-limit, but the dealer still plays limit for any package that asks.
+ */
+const STUD_LIMIT: GameType = {
+  ...STUD,
+  id: "stud-limit",
+  betting: "fixed-limit",
+  steps: STUD.steps.map((s) =>
+    s.kind === "bet" ? { ...s, size: /^[34]/.test(s.street) ? "small" : "big" } : s,
+  ),
+};
+
+function stud(
+  holes: Record<string, string> = HOLES,
+  dealt: Record<string, number> = {},
+  game: GameType = STUD,
+) {
   return new Play({
-    game: STUD,
+    game,
     players: players(["ann", "bob", "cal", "dee"]),
     button: "ann",
     random: studDeck(ORDER, holes, dealt),
@@ -66,7 +83,7 @@ function stud(holes: Record<string, string> = HOLES, dealt: Record<string, numbe
 }
 
 describe("seven-card stud", () => {
-  test("its stakes at $1/$2: a $0.50 ante, a $1 bring-in and a $2/$4 limit", () => {
+  test("its stakes at $1/$2: a $0.50 ante, a $1 bring-in and a $2 smallest bet", () => {
     expect(stakesFromBlinds(STUD, STAKES)).toEqual({
       blinds: null,
       ante: 50,
@@ -120,8 +137,31 @@ describe("seven-card stud", () => {
     expect(() => hand.bet("cal", 300)).toThrow("Complete to 200, or bring it in.");
   });
 
-  test("after the bring-in: complete to the small bet, then a bet and three raises", () => {
+  test("pot-limit: after the bring-in, complete to the smallest bet or raise up to the pot", () => {
     const hand = stud();
+    hand.act("cal", { type: "bring-in" });
+    // Antes $2 and the $1 bring-in: completing is $2, the pot raise $1 + $3 + $1.
+    expect(hand.options).toMatchObject({ toCall: 100, minTo: 200, maxTo: 500, opening: true });
+    expect(hand.bet("dee", 200)).toEqual([{ type: "bet", player: "dee", to: 200, allIn: false }]);
+    // The completion sets the raise: at least $2 more; the pot is $5, so up to $2 + $5 + $2.
+    expect(hand.options).toMatchObject({ toCall: 200, minTo: 400, maxTo: 900, opening: false });
+    hand.raise("ann", 900);
+    hand.raise("bob", 3200);
+    // No cap in pot-limit.
+    expect(hand.options).toMatchObject({ canRaise: true });
+  });
+
+  test("pot-limit from 4th street: the big blind is the smallest bet, the pot the most", () => {
+    const hand = stud();
+    hand.act("cal", { type: "bring-in" });
+    for (const p of ["dee", "ann", "bob"]) hand.call(p);
+    expect(hand.state.street).toBe("4th street");
+    // Antes $2 and four $1 calls: $6 in the middle.
+    expect(hand.options).toMatchObject({ minTo: 200, maxTo: 600, opening: true });
+  });
+
+  test("fixed limit: after the bring-in, complete to the small bet, then a bet and three raises", () => {
+    const hand = stud(HOLES, {}, STUD_LIMIT);
     expect(hand.act("cal", { type: "bring-in" })).toEqual([
       { type: "post", player: "cal", blind: "bring-in", amount: 100, allIn: false },
     ]);
@@ -161,7 +201,7 @@ describe("seven-card stud", () => {
   });
 
   test("from 4th street the best hand showing acts first; ties go to the first from the button's left", () => {
-    const hand = stud();
+    const hand = stud(HOLES, {}, STUD_LIMIT);
     hand.act("cal", { type: "bring-in" });
     for (const p of ["dee", "ann", "bob"]) hand.call(p);
     // 4th: ann shows A♣ A♠, bob 9♣ 9♥.
@@ -192,8 +232,8 @@ describe("seven-card stud", () => {
     expect(tie.state.opener?.player).toBe("bob");
   });
 
-  test("the big bet from 5th street; 7th comes down and only its owner sees it", () => {
-    const hand = stud();
+  test("fixed limit: the big bet from 5th street; 7th comes down and only its owner sees it", () => {
+    const hand = stud(HOLES, {}, STUD_LIMIT);
     hand.act("cal", { type: "bring-in" });
     for (const p of ["dee", "ann", "bob"]) hand.call(p);
     // 4th and on: check it round.
@@ -209,7 +249,7 @@ describe("seven-card stud", () => {
     const last = hand.whispers.filter((w) => w.to === "bob").at(-1);
     expect(last?.event).toEqual({ type: "hole", hand: 1, cards: cards(HOLES.bob) });
     // Up cards are everyone's; down cards only their owner's.
-    const view = handView(hand.state, "ann", STUD);
+    const view = handView(hand.state, "ann", STUD_LIMIT);
     const up = Object.values(hand.state.players).flatMap((p) => p.faceUp);
     expect(up).toHaveLength(16);
     for (const card of cardsIn(view)) {
@@ -217,7 +257,7 @@ describe("seven-card stud", () => {
     }
     const bob = view.seats.find((s) => s.id === "bob");
     expect(bob).toMatchObject({ cardCount: 7, faceUp: ["9c", "9h", "2s", "3s"], shown: null });
-    expect(cardsIn(handView(hand.state, null, STUD)).sort()).toEqual([...up].sort());
+    expect(cardsIn(handView(hand.state, null, STUD_LIMIT)).sort()).toEqual([...up].sort());
   });
 
   test("showdown: the best five of seven", () => {

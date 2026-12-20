@@ -16,13 +16,14 @@ import { DEUCE_SEVEN_TRIPLE_DRAW } from "./paper/specs";
 
 const ONE_TWO = { smallBlind: 100, bigBlind: 200, ante: 0 };
 
-/** Seven-card stud's shape, for the sums only: antes, a bring-in, fixed limit. Not built yet. */
+/** A fixed-limit ante game's shape, for the sums only: antes, a bring-in, fixed limit. */
 const STUD_SHAPE: GameType = {
   ...DEUCE_SEVEN_TRIPLE_DRAW,
-  id: "stud",
+  id: "stud-limit",
   name: "Seven-card stud",
   short: "Stud",
   forced: "antes",
+  betting: "fixed-limit",
 };
 
 describe("stakes per game type", () => {

@@ -14,7 +14,7 @@ scorekeeper, not a gambling site: chips and a ledger, with money settled outside
 One permanent link: Home shows the live games, your money, past games, the group and your
 profile. Each game has its own permanent link and is played at its table. The games: No-limit
 Hold'em, PLO (and double-board PLO bomb pots in a Hold'em game), Celestial, seven-card stud and
-2-7 triple draw (both limit), with the bounty, SB bounty, 7-2 and nit side games. The host steers
+2-7 triple draw (both pot-limit), with the bounty, SB bounty, 7-2 and nit side games. The host steers
 what's played hand to hand with the **lineup** (a few hands or an orbit of another game, bomb pots
 now or every N hands, and ¡Destino!, the end-of-night flip for a stake that everyone opts into),
 everyone may sit a lineup hand out, and Hold'em and PLO can be straddled. Stud's table lays the

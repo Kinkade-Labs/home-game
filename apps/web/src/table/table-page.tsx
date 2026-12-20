@@ -894,7 +894,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
                     onClear={() => setMarked([])}
                     onAct={onAct}
                   />
-                ) : mySeat && limit && restLimit.current ? (
+                ) : mySeat && (limit || bringIn) && restLimit.current ? (
                   <LimitControl
                     key={restLimit.current.key}
                     options={restLimit.current.options}

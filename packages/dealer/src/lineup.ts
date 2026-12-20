@@ -21,7 +21,11 @@
 
 /** The main game: one game type, or dealer's choice from a menu. */
 export type GameChoice =
-  | { mode: "fixed"; gameType: string }
+  /**
+   * One game type. With `bomb`, every main-game hand is a bomb pot of it (the group's double-board
+   * PLO bomb pots as the main game, Hunter, Dec 20).
+   */
+  | { mode: "fixed"; gameType: string; bomb?: MainBomb | null }
   /** The button picks from `gameTypes` when the lineup runs out: an orbit of it joins the lineup. */
   | { mode: "dealers-choice"; gameTypes: string[] };
 
@@ -31,6 +35,12 @@ export interface BombPot {
   gameType: string | null;
   boards: 1 | 2;
   /** What everyone antes, in cents. */
+  ante: number;
+}
+
+/** A main game played as bomb pots: its boards and ante (the game is the main game's). */
+export interface MainBomb {
+  boards: 1 | 2;
   ante: number;
 }
 
