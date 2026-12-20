@@ -41,12 +41,15 @@ import type {
   PublicPlayer,
   ServerMessage,
 } from "@home-game/protocol";
+import { drizzle } from "drizzle-orm/d1";
+import { sessionUserByHash } from "./accounts";
 import type { Env } from "./env";
 import { finishGame } from "./finish";
 import { publicPlayers } from "./players";
 import { parseSettings } from "./settings";
 
 /** Set by the Worker on the upgrade request: the signed-in player. Browsers can't set it. */
+export const SESSION_HEADER = "X-Home-Game-Session-Hash";
 export const PLAYER_HEADER = "X-Home-Game-Player";
 
 const CHAT_MAX = 300;
@@ -97,6 +100,24 @@ export class TableRoom extends DurableObject<Env> {
     await this.commit(result);
   }
 
+  // Prevent a spectator buying in between a live ledger check and account deletion.
+  private deleting = new Map<string, string>();
+  prepareAccountDeletion(username: string, requestId: string): boolean {
+    if (!this.table) throw new Error("No such game.");
+    if (Object.hasOwn(this.table.ledger, username) || this.deleting.has(username)) return true;
+    this.deleting.set(username, requestId);
+    // A failed Worker request must not leave a spectator permanently locked out.
+    setTimeout(() => this.finishAccountDeletion(username, requestId, false), 30000);
+    return false;
+  }
+
+  finishAccountDeletion(username: string, requestId: string, deleted: boolean) {
+    if (this.deleting.get(username) !== requestId) return;
+    this.deleting.delete(username);
+    if (!deleted) return;
+    for (const socket of this.ctx.getWebSockets(username)) socket.close(1008, "Account removed");
+  }
+
   /** What Home shows of a live game. */
   summary(): LiveGame | null {
     const t = this.table;
@@ -122,6 +143,7 @@ export class TableRoom extends DurableObject<Env> {
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair) as [WebSocket, WebSocket];
     this.ctx.acceptWebSocket(server, [player]);
+    server.serializeAttachment(request.headers.get(SESSION_HEADER));
     // Their own name fresh (they may have changed it), everyone seated's if missing.
     await this.learnNames([player], true);
     await this.learnNames(this.seated());
@@ -137,6 +159,23 @@ export class TableRoom extends DurableObject<Env> {
 
   async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer) {
     const player = this.playerOf(ws);
+    // Practice and spectators can outlive their account. Check their original
+    // session even if someone has since signed up with the same username.
+    if (
+      this.table?.status === "ended" ||
+      !this.table ||
+      !Object.hasOwn(this.table.ledger, player) ||
+      this.table.id.startsWith("practice-")
+    ) {
+      const hash = ws.deserializeAttachment();
+      if (
+        typeof hash !== "string" ||
+        (await sessionUserByHash(drizzle(this.env.DB), hash, Date.now())) !== player
+      ) {
+        ws.close(1008, "Session ended");
+        return;
+      }
+    }
     let message: ClientMessage;
     try {
       message = JSON.parse(typeof raw === "string" ? raw : new TextDecoder().decode(raw));
@@ -148,7 +187,11 @@ export class TableRoom extends DurableObject<Env> {
     if (message.t !== "cmd") return;
     try {
       const command = toCommand(player, message.cmd);
-      if (command.type === "sit") await this.learnNames([player]);
+      if (command.type === "sit") {
+        await this.learnNames([player]);
+        if (ws.readyState !== WebSocket.OPEN || this.deleting.has(player))
+          throw new TableError("Account unavailable.");
+      }
       await this.run(command);
       this.send(ws, { t: "ok", id: message.id });
     } catch (error) {

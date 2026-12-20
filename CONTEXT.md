@@ -1,5 +1,5 @@
 ---
-checked: 2026-12-09
+checked: 2026-12-20
 covers: [packages/dealer/src/table.ts, packages/dealer/src/hand.ts, packages/dealer/src/lineup.ts, packages/dealer/src/stakes.ts, packages/dealer/src/stats.ts, packages/dealer/src/rules/types.ts, packages/dealer/src/rules/stud.ts, packages/dealer/src/rules/triple-draw.ts, packages/dealer/src/rules/destino.ts, packages/dealer/src/side-games/types.ts, packages/dealer/src/side-games/games.ts]
 ---
 
@@ -13,14 +13,17 @@ as the code uses them.
 - **Crew** and **guest**: the core friends, and someone who plays now and then. Same account,
   same leaderboard; the code makes no difference.
 - **Admin**: a player whose username is in the `ADMINS` setting. Sees and changes the invite
-  key; makes one-time password reset links. Nothing else.
+  key, makes one-time password reset links and can delete finished test games and other players’
+  unused accounts. Hosting or buying into a game keeps that account tied to its history.
 - **Invite key**: the one key sign-up needs, carried by an invite link (`/join?key=…`).
   Changing it stops old links.
 - **Game**: one night's play, with its own permanent link (`/g/<id>`), opened by its **host**
   and ended by them. Played at its **table** (`TableRoom`, a Durable Object; `TableState` in the
   dealer).
 - **Host**: whoever opened the game. Approves rebuys, changes the settings, steers the lineup
-  (and calls bomb pots), ends the game.
+  (and calls bomb pots), pauses, resumes and ends the game.
+- **Paused**: the current hand plays out on its normal clock. The next deal waits for the host
+  to resume. Sitting out affects only your own seat.
 - **Hand**: one deal. The **dealer** (`packages/dealer/src/hand.ts`) runs it from a **hand plan**.
 - **Game type**: the poker itself, written as a **rules package** (`GameType`): No-limit
   Hold'em, PLO, Celestial, seven-card stud and 2-7 triple draw, played hand after hand; and

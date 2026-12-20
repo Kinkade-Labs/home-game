@@ -5,6 +5,7 @@ import { useState } from "react";
 import { post } from "../api";
 import { Av } from "../avatars";
 import { tone } from "../money";
+import { AdminDelete } from "./admin-delete";
 import { plural, tankText } from "./format";
 import { CopyButton, errorText, Icon, Msg, Signed } from "./ui";
 
@@ -37,7 +38,9 @@ export function GroupView({
   group,
   error,
   me,
+  onDeleted,
 }: {
+  onDeleted: () => void;
   group: GroupMember[] | null;
   error: string | null;
   me: Me;
@@ -150,7 +153,13 @@ export function GroupView({
                   <b>{n.tank.average}</b>tank avg
                 </div>
               </div>
-              {isOpen && <ResetLink username={m.username} name={m.displayName} />}
+              {isOpen && (
+                <PlayerAdmin
+                  username={m.username}
+                  name={m.displayName}
+                  onDeleted={you ? undefined : onDeleted}
+                />
+              )}
             </article>
           );
         })}
@@ -159,7 +168,7 @@ export function GroupView({
       {me.admin && (
         <p className="admin-line">
           <Icon name="lock" />
-          You're an admin: open a player's profile to make a password reset link for them.
+          Open a player’s profile to make a reset link or delete an unused account.
         </p>
       )}
     </>
@@ -167,7 +176,15 @@ export function GroupView({
 }
 
 /** An admin makes a one-time password reset link for a player and passes it on themselves. */
-function ResetLink({ username, name }: { username: string; name: string }) {
+function PlayerAdmin({
+  username,
+  name,
+  onDeleted,
+}: {
+  username: string;
+  name: string;
+  onDeleted: (() => void) | undefined;
+}) {
   const [link, setLink] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -204,6 +221,7 @@ function ResetLink({ username, name }: { username: string; name: string }) {
         </>
       )}
       <Msg error={error} />
+      {onDeleted && <AdminDelete kind="players" id={username} name={name} onDeleted={onDeleted} />}
     </div>
   );
 }

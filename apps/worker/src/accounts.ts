@@ -161,12 +161,11 @@ export async function endSession(db: Db, token: string) {
 }
 
 /** Who a session token belongs to, or null. */
-export async function sessionUser(db: Db, token: string | undefined, now: number) {
-  if (!token) return null;
+export async function sessionUserByHash(db: Db, tokenHash: string, now: number) {
   const row = await db
     .select({ username: sessions.username })
     .from(sessions)
-    .where(and(eq(sessions.tokenHash, await sha256(token)), gt(sessions.expiresAt, now)))
+    .where(and(eq(sessions.tokenHash, tokenHash), gt(sessions.expiresAt, now)))
     .get();
   return row?.username ?? null;
 }

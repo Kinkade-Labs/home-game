@@ -122,7 +122,15 @@ function HomeFor({ me }: { me: Me }) {
         )}
         {tab === "group" && (
           <section className="view" aria-label="The group">
-            <GroupView group={group.data} error={group.error} me={me} />
+            <GroupView
+              onDeleted={() => {
+                group.reload();
+                reloadHome();
+              }}
+              group={group.data}
+              error={group.error}
+              me={me}
+            />
           </section>
         )}
         {tab === "me" && (
@@ -148,6 +156,7 @@ function HomeFor({ me }: { me: Me }) {
           id={past.params.id}
           hand={hand?.params.n ? Number(hand.params.n) : null}
           me={me.username}
+          admin={me.admin}
           summary={home.data?.past.find((g) => g.id === past.params.id)}
           people={people}
           onClose={close}

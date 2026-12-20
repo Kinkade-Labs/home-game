@@ -98,6 +98,11 @@ describe("settings", () => {
     });
   });
 
+  test("pause, resume and end use the signed-in identity", () => {
+    for (const type of ["pause", "resume", "end"] as const)
+      expect(toCommand("ann", { type })).toEqual({ type, by: "ann" });
+  });
+
   test("a browser's run-it-twice answer is the signed-in player's", () => {
     expect(toCommand("ann", { type: "run-twice", yes: true })).toEqual({
       type: "run-twice",

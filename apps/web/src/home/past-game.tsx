@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Av } from "../avatars";
 import { dollars, shortDate, tone } from "../money";
+import { AdminDelete } from "./admin-delete";
 import { useLoad } from "./data";
 import {
   avatarOf,
@@ -30,6 +31,7 @@ export function PastGameSheet({
   id,
   hand,
   me,
+  admin,
   summary,
   people: homePeople,
   onClose,
@@ -40,6 +42,7 @@ export function PastGameSheet({
   hand: number | null;
   me: string;
   /** Home's line for this game, to draw the head while the rest loads. */
+  admin: boolean;
   summary: PastGame | undefined;
   people: People;
   onClose: () => void;
@@ -175,7 +178,22 @@ export function PastGameSheet({
                 <p className="loading">Loading the game…</p>
               )
             ) : hand === null ? (
-              <Results detail={detail} me={me} people={people} onChange={changed} />
+              <>
+                <Results detail={detail} me={me} people={people} onChange={changed} />
+                {admin && (
+                  <div className="p-admin">
+                    <AdminDelete
+                      kind="games"
+                      id={detail.id}
+                      name={detail.name}
+                      onDeleted={() => {
+                        onChange();
+                        onClose();
+                      }}
+                    />
+                  </div>
+                )}
+              </>
             ) : shown ? (
               <HandReplay
                 key={shown.number}

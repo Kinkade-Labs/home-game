@@ -11,6 +11,7 @@ const { app } = await import("../src/app");
 export function testApp(admins = "hunter") {
   const d1 = new TestD1();
   const opened: unknown[] = [];
+  const livePlayers = new Set<string>();
   const env = {
     DB: d1.asD1(),
     ADMINS: admins,
@@ -22,6 +23,8 @@ export function testApp(admins = "hunter") {
           opened.push(input);
         },
         summary: async () => null,
+        prepareAccountDeletion: async (username: string) => livePlayers.has(username),
+        finishAccountDeletion: async () => {},
       }),
     },
   };
@@ -56,6 +59,7 @@ export function testApp(admins = "hunter") {
     d1,
     env,
     opened,
+    livePlayers,
     call,
     signOutLocally: () => {
       cookie = "";
