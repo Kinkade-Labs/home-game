@@ -10,20 +10,20 @@ import type { BuildInfo } from "@home-game/protocol";
 import { and, eq, notExists } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { Hono } from "hono";
-import { deleteCookie, getCookie, setCookie } from "hono/cookie";
+import { deleteCookie, getCookie } from "hono/cookie";
 import {
   AccountError,
   changePassword,
   currentKey,
   endSession,
+  linkGoogle,
   makeKey,
   makeResetLink,
   me,
   normalizeUsername,
+  renewSession,
   resetLinkUser,
   SESSION_COOKIE,
-  SESSION_DAYS,
-  sessionUserByHash,
   setKey,
   signIn,
   signUp,
@@ -31,14 +31,21 @@ import {
   updateProfile,
   useResetLink,
 } from "./accounts";
-import { admins, type Env } from "./env";
+import { type AppEnv, admins, type Env } from "./env";
+import {
+  authOptions,
+  clearPending,
+  googleCallback,
+  googleStart,
+  pendingGoogle,
+  startCookie,
+} from "./google";
 import { group, home, markPayment, pastGame } from "./home";
 import { sha256 } from "./passwords";
 import { gameId, parseSettings } from "./settings";
 import { PLAYER_HEADER, SESSION_HEADER } from "./table-room";
 
-type Vars = { user: string; sessionHash: string };
-export const app = new Hono<{ Bindings: Env; Variables: Vars }>();
+export const app = new Hono<AppEnv>();
 
 const now = () => Date.now();
 const json = async (c: { req: { json: () => Promise<unknown> } }) =>
@@ -68,19 +75,9 @@ app.use("/api/*", async (c, next) => {
 app.onError((error, c) => {
   if (error instanceof AccountError) return c.json({ error: error.message }, error.status);
   if (error instanceof TableError) return c.json({ error: error.message }, 400);
-  console.error("request failed", c.req.method, new URL(c.req.url).pathname, error.message);
+  console.error("request failed", c.req.method, new URL(c.req.url).pathname);
   return c.json({ error: "Something went wrong." }, 500);
 });
-
-function startCookie(c: Parameters<typeof setCookie>[0], token: string) {
-  setCookie(c, SESSION_COOKIE, token, {
-    httpOnly: true,
-    sameSite: "Lax",
-    secure: new URL(c.req.url).protocol === "https:",
-    path: "/",
-    maxAge: SESSION_DAYS * 86_400,
-  });
-}
 
 // ---------------------------------------------------------------------------------------------
 // Open routes
@@ -96,25 +93,34 @@ app.get("/api/build", (c) => {
   return c.json(info);
 });
 
-/** Whether an invite link works, and whether this is the very first account. */
-app.get("/api/auth/invite", async (c) => {
-  const db = drizzle(c.env.DB);
-  const anyone = await db.select({ u: players.username }).from(players).limit(1).get();
-  if (!anyone) return c.json({ ok: true, firstAccount: true });
-  const key = await currentKey(db);
-  return c.json({ ok: !!key && c.req.query("key") === key, firstAccount: false });
-});
+app.get("/auth/google/start", googleStart);
+app.get("/auth/google/callback", googleCallback);
+app.get("/api/auth/options", authOptions);
 
 app.post("/api/auth/sign-up", async (c) => {
   const db = drizzle(c.env.DB);
-  const username = await signUp(db, c.env, await json(c), now());
+  const body = await json(c);
+  const identity = body.google === true ? await pendingGoogle(c) : undefined;
+  const username = await signUp(
+    db,
+    c.env,
+    body,
+    now(),
+    await sha256(c.req.header("CF-Connecting-IP") ?? "local"),
+    identity,
+  );
+  clearPending(c);
   startCookie(c, await startSession(db, username, now()));
   return c.json({ me: await me(db, c.env, username) });
 });
 
 app.post("/api/auth/sign-in", async (c) => {
   const db = drizzle(c.env.DB);
-  const username = await signIn(db, await json(c), now());
+  const body = await json(c);
+  const identity = body.connectGoogle === true ? await pendingGoogle(c) : undefined;
+  const username = await signIn(db, body, now());
+  if (identity) await linkGoogle(db, username, identity);
+  clearPending(c);
   startCookie(c, await startSession(db, username, now()));
   return c.json({ me: await me(db, c.env, username) });
 });
@@ -122,6 +128,7 @@ app.post("/api/auth/sign-in", async (c) => {
 app.post("/api/auth/sign-out", async (c) => {
   const token = getCookie(c, SESSION_COOKIE);
   if (token) await endSession(drizzle(c.env.DB), token);
+  clearPending(c);
   deleteCookie(c, SESSION_COOKIE, { path: "/" });
   return c.json({ ok: true });
 });
@@ -147,10 +154,11 @@ app.use("/api/*", async (c, next) => {
   const token = getCookie(c, SESSION_COOKIE);
   if (!token) return c.json({ error: "Sign in first." }, 401);
   const hash = await sha256(token);
-  const user = await sessionUserByHash(drizzle(c.env.DB), hash, now());
+  const session = await renewSession(drizzle(c.env.DB), hash, now());
   c.set("sessionHash", hash);
-  if (!user) return c.json({ error: "Sign in first." }, 401);
-  c.set("user", user);
+  if (!session) return c.json({ error: "Sign in first." }, 401);
+  if (session.renew) startCookie(c, token);
+  c.set("user", session.username);
   await next();
 });
 

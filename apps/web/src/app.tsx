@@ -3,7 +3,7 @@
  * each have their own folder; sign-up, sign-in and the reset link are in auth/.
  *
  *   /                 Home: Games            /g/:id        a game's table (its permanent link)
- *   /group            Home: The group        /join?key=…   sign up with the invite link
+ *   /group            Home: The group        /join?key=…   create an account
  *   /me               Home: My profile       /sign-in      sign in
  *   /past/:id[/hand/:n]  a past game over Home   /reset?token=…  an admin's reset link
  *   /new              Start a game, over Home
@@ -24,6 +24,7 @@ export function App() {
     <>
       <AvatarSprite />
       <Routes>
+        <Route path="/sign-up" element={<JoinPage />} />
         <Route path="/join" element={<JoinPage />} />
         <Route path="/sign-in" element={<SignInPage />} />
         <Route path="/reset" element={<ResetPage />} />

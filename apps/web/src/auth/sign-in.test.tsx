@@ -43,9 +43,9 @@ function setup(signIn: (body: { username: string; password: string }) => Promise
 afterEach(() => vi.unstubAllGlobals());
 
 describe("the sign-in form", () => {
-  it("has a labelled username, password and a Sign in button", () => {
+  it("has a labelled username, password and a Sign in button", async () => {
     setup(() => reply(200, { me: hunter }));
-    expect(screen.getByRole("heading", { name: "Sign in" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Sign in" })).toBeInTheDocument();
     expect(screen.getByLabelText("Username")).toHaveAttribute("autocomplete", "username");
     expect(screen.getByLabelText("Password")).toHaveAttribute("type", "password");
     expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
@@ -53,7 +53,7 @@ describe("the sign-in form", () => {
 
   it("signs in and goes on to where you were going", async () => {
     const fetch = setup(() => reply(200, { me: hunter }));
-    await userEvent.type(screen.getByLabelText("Username"), "hunter");
+    await userEvent.type(await screen.findByLabelText("Username"), "hunter");
     await userEvent.type(screen.getByLabelText("Password"), "password123");
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(await screen.findByText("At the table")).toBeInTheDocument();
@@ -66,7 +66,7 @@ describe("the sign-in form", () => {
 
   it("says so when the password is wrong, and stays put", async () => {
     setup(() => reply(401, { error: "That username and password don't match." }));
-    await userEvent.type(screen.getByLabelText("Username"), "hunter");
+    await userEvent.type(await screen.findByLabelText("Username"), "hunter");
     await userEvent.type(screen.getByLabelText("Password"), "nope-nope");
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(

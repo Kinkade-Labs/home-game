@@ -9,13 +9,16 @@ export interface Env {
   PRACTICE: DurableObjectNamespace<PracticeRoom>;
   /** Admins' usernames, comma-separated (.env.example). */
   ADMINS: string;
+  INITIAL_PASSCODE?: string;
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
   DEPLOY_COMMIT?: string;
   DEPLOY_RUN_URL?: string;
   DEPLOY_REPO_URL?: string;
   DEPLOYED_AT?: string;
 }
 
-/** The admins: usernames in the ADMINS setting. Only they see the invite key and make reset links. */
+/** The admins: usernames in the ADMINS setting. Only they see the group passcode and make reset links. */
 export function admins(env: Pick<Env, "ADMINS">): Set<string> {
   return new Set(
     (env.ADMINS ?? "")
@@ -24,3 +27,5 @@ export function admins(env: Pick<Env, "ADMINS">): Set<string> {
       .filter(Boolean),
   );
 }
+
+export type AppEnv = { Bindings: Env; Variables: { user: string; sessionHash: string } };

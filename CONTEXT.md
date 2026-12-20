@@ -9,14 +9,16 @@ The design sessions' terms ([session.md](design-sessions/2026-12-07-home-game/se
 Terms; [choosing the game](design-sessions/2026-12-10-the-table-feel-and-finish/designs/2-choosing-the-game/brief.md)),
 as the code uses them.
 
-- **Player**: anyone with an account, made with the invite key. Their username never changes.
+- **Player**: anyone with an account, made with the group passcode. Their username never changes.
 - **Crew** and **guest**: the core friends, and someone who plays now and then. Same account,
   same leaderboard; the code makes no difference.
-- **Admin**: a player whose username is in the `ADMINS` setting. Sees and changes the invite
-  key, makes one-time password reset links and can delete finished test games and other players’
+- **Admin**: a player whose username is in the `ADMINS` setting. Sees and changes the group
+  passcode, makes one-time password reset links and can delete finished test games and other players’
   unused accounts. Hosting or buying into a game keeps that account tied to its history.
-- **Invite key**: the one key sign-up needs, carried by an invite link (`/join?key=…`).
-  Changing it stops old links.
+- **Group passcode**: the shared secret required to create an account with Google or a password.
+  Old invite links (`/join?key=…`) prefill it. Changing it leaves existing accounts alone.
+- **Connect Google**: link one verified Google identity to an existing player after signing in.
+  Their email is private. An unlinked Google sign-in offers this choice alongside signing up.
 - **Game**: one night's play, with its own permanent link (`/g/<id>`), opened by its **host**
   and ended by them. Played at its **table** (`TableRoom`, a Durable Object; `TableState` in the
   dealer).

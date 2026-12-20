@@ -1,13 +1,14 @@
 import { describe, expect, test } from "bun:test";
 import { testApp } from "./support";
 
-const signUp = (t: ReturnType<typeof testApp>, username: string, key?: string) =>
+const signUp = (t: ReturnType<typeof testApp>, username: string, key = "initial") =>
   t.call("POST", "/api/auth/sign-up", { username, password: "correct horse", key });
 
 describe("sign-up and sign-in", () => {
-  test("the first account needs no key but must be an admin's", async () => {
+  test("the first account needs the bootstrap passcode and must be an admin's", async () => {
     const t = testApp("hunter");
     expect((await signUp(t, "marcus")).status).toBe(403);
+    expect((await signUp(t, "hunter", "")).status).toBe(403);
     const first = await signUp(t, "Hunter");
     expect(first.status).toBe(200);
     expect((first.data.me as { username: string; admin: boolean }).username).toBe("hunter");
@@ -17,13 +18,13 @@ describe("sign-up and sign-in", () => {
     expect(first.set).toContain("SameSite=Lax");
   });
 
-  test("after that, sign-up needs the current invite key, and changing it stops old links", async () => {
+  test("after that, sign-up needs the current group passcode, and changing it stops old links", async () => {
     const t = testApp();
     await signUp(t, "hunter");
     const key = (await t.call("GET", "/api/admin/invite")).data.key as string;
     t.signOutLocally();
     expect((await signUp(t, "marcus", "wrong")).status).toBe(403);
-    expect((await t.call("GET", `/api/auth/invite?key=${key}`)).data.ok).toBe(true);
+    expect((await t.call("GET", `/api/auth/invite?key=${key}`)).status).toBe(401);
     expect((await signUp(t, "marcus", key)).status).toBe(200);
     expect((await signUp(t, "marcus", key)).status).toBe(409);
     t.signOutLocally();
@@ -34,7 +35,7 @@ describe("sign-up and sign-in", () => {
     expect((await signUp(t, "dev", key)).status).toBe(403);
   });
 
-  test("only admins see the invite key or make reset links", async () => {
+  test("only admins see the group passcode or make reset links", async () => {
     const t = testApp();
     await signUp(t, "hunter");
     const key = (await t.call("GET", "/api/admin/invite")).data.key as string;

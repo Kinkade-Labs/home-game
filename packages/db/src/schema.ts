@@ -1,5 +1,5 @@
 /**
- * Home Game's database (D1): players and their sign-in, the invite key, games once they're
+ * Home Game's database (D1): players and their sign-in, the group passcode, games once they're
  * opened, each finished game's log and results, each player's own hole cards, and the settle-ups.
  * A game being played lives in its table's Durable Object; when the host ends it, the table copies
  * its log, results and settle-up here.
@@ -8,7 +8,7 @@
  */
 import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
-/** A player: anyone with an account, made with the invite key. The username never changes. */
+/** A player: anyone with an account, made with the group passcode. The username never changes. */
 export const players = sqliteTable("players", {
   username: text("username").primaryKey(),
   /** Real name; empty until they finish signing up. Shown on the settle-up and their card. */
@@ -20,7 +20,10 @@ export const players = sqliteTable("players", {
   displayName: text("display_name").notNull().default(""),
   venmo: text("venmo").notNull().default(""),
   avatar: text("avatar").notNull().default("shark"),
-  /** `pbkdf2-sha256$<iterations>$<salt>$<hash>` (apps/worker/src/passwords.ts). */
+  /** Private Google identity. Public views select profile fields explicitly. */
+  googleSub: text("google_sub").unique(),
+  googleEmail: text("google_email"),
+  /** PBKDF2 hash or empty for Google-only accounts. */
   passwordHash: text("password_hash").notNull(),
   /**
    * Their table settings (bet sizes, deck, felt, room, sound and vibrate, bubbles, reactions, who
@@ -30,6 +33,13 @@ export const players = sqliteTable("players", {
   failedSignIns: integer("failed_sign_ins").notNull().default(0),
   lockedUntil: integer("locked_until"),
   createdAt: integer("created_at").notNull(),
+});
+
+/** Failed sign-up attempts per hashed client address, shared across Worker instances. */
+export const joinAttempts = sqliteTable("join_attempts", {
+  client: text("client").primaryKey(),
+  until: integer("until").notNull(),
+  attempts: integer("attempts").notNull(),
 });
 
 /** A signed-in browser. Only the token's SHA-256 is stored; the cookie holds the token. */
@@ -46,7 +56,7 @@ export const sessions = sqliteTable(
   (t) => [index("sessions_username").on(t.username)],
 );
 
-/** The one invite key (id 1). Changing it stops old invite links. Admins only. */
+/** The one group passcode (id 1). Changing it stops old invite links. Admins only. */
 export const invite = sqliteTable("invite", {
   id: integer("id").primaryKey(),
   key: text("key").notNull(),

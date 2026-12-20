@@ -13,7 +13,10 @@ export default defineConfig({
     host: "127.0.0.1",
     port: 6200,
     strictPort: true,
-    proxy: { "/api": { target: "http://127.0.0.1:6210", ws: true } },
+    proxy: {
+      "/auth/google": "http://127.0.0.1:6210",
+      "/api": { target: "http://127.0.0.1:6210", ws: true },
+    },
   },
   test: {
     environment: "jsdom",

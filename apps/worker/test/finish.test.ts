@@ -90,7 +90,11 @@ function playGame() {
 describe("a finished game in the database", () => {
   test("results, settle-up, past game and each player's own cards", async () => {
     const t = testApp();
-    await t.call("POST", "/api/auth/sign-up", { username: "hunter", password: "correct horse" });
+    await t.call("POST", "/api/auth/sign-up", {
+      key: "initial",
+      username: "hunter",
+      password: "correct horse",
+    });
     for (const u of ["marcus", "dev"]) {
       t.d1.db
         .query(

@@ -103,6 +103,8 @@ export interface PublicPlayer {
 }
 
 export interface Me extends PublicPlayer {
+  googleConnected?: boolean;
+  hasPassword?: boolean;
   admin: boolean;
   /** Signed up but hasn't set a name yet: show the profile step. */
   needsProfile: boolean;

@@ -1,16 +1,4 @@
-/**
- * Accounts: sign-up with the invite key, sign-in with a username and password, sessions, the
- * invite key and admins' one-time password reset links. There is no email.
- *
- * Sign-up: an invite link (/join?key=…) carries the key; the player picks a username and password,
- * then sets their real name, Venmo handle and avatar. The very first account needs no key, but
- * its username must be an admin's (ADMINS), so a new deployment can be set up.
- *
- * Sessions: a random token in an HttpOnly, SameSite=Lax cookie (`hg_session`, Secure over HTTPS),
- * 90 days; the database keeps only the token's SHA-256. Ten wrong passwords lock an account for
- * 15 minutes.
- */
-import { invite, players, resetLinks, sessions } from "@home-game/db";
+import { invite, joinAttempts, players, resetLinks, sessions } from "@home-game/db";
 import {
   AVATARS,
   CARD_BACKS,
@@ -20,7 +8,7 @@ import {
   type PlayerSettings,
   ROOMS,
 } from "@home-game/protocol";
-import { and, count, eq, gt, isNull, ne, sql } from "drizzle-orm";
+import { and, eq, gt, isNull, lte, ne, or, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { admins, type Env } from "./env";
 import { checkPassword, hashPassword, newToken, passwordProblem, sha256 } from "./passwords";
@@ -29,7 +17,7 @@ import { displayNameOf } from "./players";
 export type Db = DrizzleD1Database<Record<string, never>>;
 
 export const SESSION_COOKIE = "hg_session";
-export const SESSION_DAYS = 90;
+export const SESSION_DAYS = 365;
 const RESET_HOURS = 48;
 const LOCK_AFTER = 10;
 const LOCK_MINUTES = 15;
@@ -57,19 +45,14 @@ export async function currentKey(db: Db): Promise<string | null> {
   return row?.key ?? null;
 }
 
-/** A new invite key: three short words and a number, easy to read out. */
 export function makeKey(): string {
-  const words = ["river", "rat", "flop", "nuts", "ace", "fish", "shark", "bluff", "tilt", "chip"];
-  const pick = () =>
-    words[(crypto.getRandomValues(new Uint32Array(1))[0] as number) % words.length];
-  const n = (crypto.getRandomValues(new Uint32Array(1))[0] as number) % 100;
-  return `${pick()}-${pick()}-${n}`;
+  return crypto.randomUUID().slice(0, 13);
 }
 
 export async function setKey(db: Db, key: string, by: string, now: number) {
   const clean = key.trim();
   if (!/^[A-Za-z0-9-]{4,40}$/.test(clean)) {
-    throw new AccountError("Keys are 4 to 40 letters, numbers or dashes.");
+    throw new AccountError("Passcodes are 4 to 40 letters, numbers or dashes.");
   }
   await db
     .insert(invite)
@@ -78,34 +61,133 @@ export async function setKey(db: Db, key: string, by: string, now: number) {
   return clean;
 }
 
+export type GoogleIdentity = { sub: string; email: string; name: string };
+
+export async function linkGoogle(db: Db, username: string, identity: GoogleIdentity) {
+  const conflict = new AccountError(
+    "This Google account is already connected to another player.",
+    409,
+  );
+  // The conditional write prevents replacing a link even if another tab just connected.
+  try {
+    const linked = await db
+      .update(players)
+      .set({ googleSub: identity.sub, googleEmail: identity.email })
+      .where(
+        and(
+          eq(players.username, username),
+          or(isNull(players.googleSub), eq(players.googleSub, identity.sub)),
+        ),
+      )
+      .returning({ username: players.username })
+      .get();
+    if (!linked)
+      throw new AccountError("This player already has a different Google account connected.", 409);
+  } catch (error) {
+    if (error instanceof AccountError) throw error;
+    if (await googleUser(db, identity.sub)) throw conflict;
+    throw error;
+  }
+}
+
+export async function googleUser(db: Db, sub: string) {
+  return (
+    await db
+      .select({ username: players.username })
+      .from(players)
+      .where(eq(players.googleSub, sub))
+      .get()
+  )?.username;
+}
+
+async function checkPasscode(
+  db: Db,
+  client: string,
+  now: number,
+  expected: string | null | undefined,
+  supplied: unknown,
+) {
+  await db.delete(joinAttempts).where(lte(joinAttempts.until, now));
+  const correct = !!expected && typeof supplied === "string" && supplied.trim() === expected;
+  const failed = correct ? 0 : 1;
+  // Check the limit and count failures in one statement even for concurrent requests.
+  const allowed = await db
+    .insert(joinAttempts)
+    .values({ client, until: now + LOCK_MINUTES * 60_000, attempts: failed })
+    .onConflictDoUpdate({
+      target: joinAttempts.client,
+      set: { attempts: sql`${joinAttempts.attempts} + ${failed}` },
+      setWhere: sql`${joinAttempts.attempts} < ${LOCK_AFTER}`,
+    })
+    .returning({ attempts: joinAttempts.attempts })
+    .get();
+  if (!allowed) throw new AccountError("Too many tries. Wait 15 minutes and try again.", 429);
+  if (correct) return;
+  throw new AccountError("That group passcode isn't right. Ask an admin for the current one.", 403);
+}
+
 export async function signUp(
   db: Db,
-  env: Pick<Env, "ADMINS">,
-  input: { key?: unknown; username?: unknown; password?: unknown },
+  env: Pick<Env, "ADMINS" | "INITIAL_PASSCODE">,
+  input: Record<string, unknown>,
   now: number,
+  client: string,
+  google?: GoogleIdentity,
 ): Promise<string> {
-  const username = normalizeUsername(input.username);
-  const problem = passwordProblem(input.password);
-  if (problem) throw new AccountError(problem);
-  const [{ value: existing } = { value: 0 }] = await db.select({ value: count() }).from(players);
-  if (existing === 0) {
-    if (!admins(env).has(username)) {
-      throw new AccountError("The first account must be an admin's (the ADMINS setting).", 403);
-    }
+  const first = !(await db.select({ u: players.username }).from(players).limit(1).get());
+  await checkPasscode(
+    db,
+    client,
+    now,
+    first ? env.INITIAL_PASSCODE : await currentKey(db),
+    input.key,
+  );
+  let username: string;
+  let passwordHash = "";
+  let profile: Partial<typeof players.$inferInsert> = {};
+  if (google) {
+    if (first) throw new AccountError("Set up the first admin with a username and password.", 403);
+    const base =
+      google.name
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "")
+        .slice(0, 12) || "player";
+    do {
+      username = `${base}-${crypto.randomUUID().slice(0, 7)}`;
+    } while (admins(env).has(username));
+    profile = await profileValues(db, username, {
+      name: input.name ?? google.name,
+      displayName: input.displayName,
+      venmo: input.venmo,
+      avatar: input.avatar,
+    });
+    profile.googleSub = google.sub;
+    profile.googleEmail = google.email;
   } else {
-    const key = await currentKey(db);
-    if (!key || input.key !== key) {
-      throw new AccountError("That invite link doesn't work any more. Ask for a new one.", 403);
-    }
+    username = normalizeUsername(input.username);
+    if (first && !admins(env).has(username))
+      throw new AccountError("The first account must be an admin's (the ADMINS setting).", 403);
+    const problem = passwordProblem(input.password);
+    if (problem) throw new AccountError(problem);
+    passwordHash = await hashPassword(input.password as string);
   }
-  const taken = await db.select().from(players).where(eq(players.username, username)).get();
-  if (taken) throw new AccountError("That username is taken.", 409);
-  await db.insert(players).values({
-    username,
-    passwordHash: await hashPassword(input.password as string),
-    settings: JSON.stringify(DEFAULT_PLAYER_SETTINGS),
-    createdAt: now,
-  });
+  const created = await db
+    .insert(players)
+    .values({
+      ...profile,
+      username,
+      passwordHash,
+      settings: JSON.stringify(DEFAULT_PLAYER_SETTINGS),
+      createdAt: now,
+    })
+    .onConflictDoNothing()
+    .returning({ username: players.username })
+    .get();
+  if (!created)
+    throw new AccountError(
+      google ? "Account already exists. Sign in with Google." : "That username is taken.",
+      409,
+    );
   return username;
 }
 
@@ -160,6 +242,20 @@ export async function endSession(db: Db, token: string) {
   await db.delete(sessions).where(eq(sessions.tokenHash, await sha256(token)));
 }
 
+/** Renew once per day of use, including existing 90-day sessions. */
+export async function renewSession(db: Db, tokenHash: string, now: number) {
+  const expiresAt = now + SESSION_DAYS * 86_400_000;
+  const row = await db
+    .select()
+    .from(sessions)
+    .where(and(eq(sessions.tokenHash, tokenHash), gt(sessions.expiresAt, now)))
+    .get();
+  if (!row) return null;
+  const renew = row.expiresAt <= expiresAt - 86_400_000;
+  if (renew) await db.update(sessions).set({ expiresAt }).where(eq(sessions.tokenHash, tokenHash));
+  return { username: row.username, renew };
+}
+
 /** Who a session token belongs to, or null. */
 export async function sessionUserByHash(db: Db, tokenHash: string, now: number) {
   const row = await db
@@ -181,6 +277,8 @@ export async function me(db: Db, env: Pick<Env, "ADMINS">, username: string): Pr
     avatar: (AVATARS as readonly string[]).includes(p.avatar)
       ? (p.avatar as Me["avatar"])
       : "shark",
+    googleConnected: !!p.googleSub,
+    hasPassword: !!p.passwordHash,
     admin: admins(env).has(p.username),
     needsProfile: !p.name,
     // Older profiles can still have retired room names.
@@ -188,7 +286,7 @@ export async function me(db: Db, env: Pick<Env, "ADMINS">, username: string): Pr
   };
 }
 
-export async function updateProfile(
+async function profileValues(
   db: Db,
   username: string,
   input: {
@@ -238,6 +336,15 @@ export async function updateProfile(
     set.avatar = input.avatar as string;
   }
   if (input.settings !== undefined) set.settings = JSON.stringify(cleanSettings(input.settings));
+  return set;
+}
+
+export async function updateProfile(
+  db: Db,
+  username: string,
+  input: Parameters<typeof profileValues>[2],
+) {
+  const set = await profileValues(db, username, input);
   if (Object.keys(set).length)
     await db.update(players).set(set).where(eq(players.username, username));
 }

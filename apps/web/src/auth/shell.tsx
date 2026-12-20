@@ -32,5 +32,5 @@ export function AuthShell({
 /** `next` from the query, kept to this site's own paths. */
 export function nextPath(search: string): string {
   const next = new URLSearchParams(search).get("next");
-  return next?.startsWith("/") && !next.startsWith("//") ? next : "/";
+  return next?.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : "/";
 }

@@ -6,7 +6,7 @@
  *   bun run seed:dev [--worker http://127.0.0.1:6210] [--hands 40]
  *
  * It signs up `hunter` first (an admin: put hunter in ADMINS in .dev.env), then the others with
- * the invite key. Every password is "password123". Then it plays "Thursday Hold'em" to the end
+ * the group passcode. Every password is "password123". Then it plays "Thursday Hold'em" to the end
  * (with a bounty and the 7-2 game), and leaves "Sunday Hold'em" live with five seated.
  */
 import type { ClientMessage, ServerMessage } from "@home-game/protocol";
@@ -145,10 +145,11 @@ async function play(gameId: string, seats: Seat[], hands: number, chat: [string,
 
 const clients: Record<string, Client> = {};
 const first = GROUP[0] as (typeof GROUP)[number];
-clients.hunter = await account(first, null);
+// biome-ignore lint/suspicious/noUndeclaredEnvVars: seed:dev runs directly in Bun, outside Turbo.
+clients.hunter = await account(first, process.env.INITIAL_PASSCODE ?? null);
 const { key } = await clients.hunter.call<{ key: string }>("GET", "/api/admin/invite");
 for (const person of GROUP.slice(1)) clients[person.username] = await account(person, key);
-console.log(`Signed up ${GROUP.length} players. Invite key: ${key}. Password: ${PASSWORD}`);
+console.log(`Signed up ${GROUP.length} players. Password: ${PASSWORD}`);
 
 // A finished game.
 const thursday = await clients.hunter.call<{ id: string }>("POST", "/api/games", {

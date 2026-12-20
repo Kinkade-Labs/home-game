@@ -8,13 +8,16 @@ mock.module("cloudflare:workers", () => ({ DurableObject: class {} }));
 const { app } = await import("../src/app");
 
 /** The Worker's app on an in-memory D1 with the real migrations, and a cookie jar. */
-export function testApp(admins = "hunter") {
+export function testApp(admins = "hunter", origin = "http://localhost") {
   const d1 = new TestD1();
   const opened: unknown[] = [];
   const livePlayers = new Set<string>();
   const env = {
     DB: d1.asD1(),
     ADMINS: admins,
+    INITIAL_PASSCODE: "initial",
+    GOOGLE_CLIENT_ID: "",
+    GOOGLE_CLIENT_SECRET: "",
     ASSETS: { fetch: async () => new Response("<html>home</html>") },
     TABLES: {
       idFromName: (name: string) => name,
@@ -28,7 +31,7 @@ export function testApp(admins = "hunter") {
       }),
     },
   };
-  let cookie = "";
+  const cookies = new Map<string, string>();
   async function call(
     method: string,
     path: string,
@@ -36,12 +39,12 @@ export function testApp(admins = "hunter") {
     headers: Record<string, string> = {},
   ) {
     const response = await app.request(
-      `http://localhost${path}`,
+      `${origin}${path}`,
       {
         method,
         headers: {
           ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-          ...(cookie ? { Cookie: cookie } : {}),
+          Cookie: [...cookies].map(([k, v]) => `${k}=${v}`).join("; "),
           ...headers,
         },
         body: body === undefined ? undefined : JSON.stringify(body),
@@ -49,20 +52,30 @@ export function testApp(admins = "hunter") {
       env,
     );
     const set = response.headers.get("Set-Cookie");
-    if (set) cookie = set.split(";")[0] as string;
+    for (const header of response.headers.getSetCookie()) {
+      const [name = "", value] = (header.split(";")[0] ?? "").split("=");
+      if (value) cookies.set(name, value);
+      else cookies.delete(name);
+    }
     const data = response.headers.get("Content-Type")?.includes("json")
       ? await response.json()
       : await response.text();
-    return { status: response.status, data: data as Record<string, unknown>, set };
+    return {
+      location: response.headers.get("Location"),
+      status: response.status,
+      data: data as Record<string, unknown>,
+      set,
+    };
   }
   return {
     d1,
+    cookies,
     env,
     opened,
     livePlayers,
     call,
     signOutLocally: () => {
-      cookie = "";
+      cookies.clear();
     },
   };
 }

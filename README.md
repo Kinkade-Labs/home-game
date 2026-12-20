@@ -57,7 +57,7 @@ host. Pausing lets the current hand finish and holds the next deal.
 Admins can open a finished game's results in Past games and confirm **Delete test game**.
 This removes the whole game from D1, including hands, card records, chat, payments and results
 that feed stats and leaderboards. In The group, open another player's card to delete an unused
-account. Deletion invalidates sessions and reset links. A game the player hosted or bought into
+account. Deletion removes the Google connection and invalidates sessions and reset links. A game the player hosted or bought into
 keeps the account in place so its history and settle-up stay attached to the right person.
 Remove an admin from `ADMINS` before deleting their account so a new signup cannot inherit the role.
 
@@ -99,6 +99,7 @@ bun run lint && bun run typecheck && bun run build
 ```
 
 `bun run dev` needs `ADMINS` in `.dev.env` (your username: the first account must be an admin's).
+For a fresh database, also set `INITIAL_PASSCODE` for that first password signup or `seed:dev`.
 
 ## How it's built
 
@@ -106,14 +107,46 @@ One Cloudflare Worker (`apps/worker`, Hono) serves the front end (`apps/web`, Vi
 with Home Game's own CSS lifted from the agreed designs), the API and the tables. Each game is one
 Durable Object, `TableRoom`: its live state, its WebSockets (hibernating), its log, chat and
 each player's private card record, and the clock (alarms). D1 (`packages/db`, Drizzle) holds
-players, sessions, the invite key, reset links, games, and each finished game's log, results,
+players, sessions, the group passcode, reset links, games, and each finished game's log, results,
 chat, private card records and settle-up. Every rule of the game is in the dealer
 (`packages/dealer`), pure TypeScript with no I/O; the Worker only stores, times and sends.
 
-Sign-in is Home Game's own: username and password (PBKDF2-SHA256, 100,000 iterations, a salt
-each), a random session token in an HttpOnly SameSite=Lax cookie (only its SHA-256 stored), an
-invite key for sign-up, and admins (`ADMINS`) who see the key and make one-time reset links.
-There's no email.
+## Sign-in
+
+Share the home address. Signed-in players go straight to Home, even from sign-in or an old
+`/join?key=…` link. New players choose **Create an account** and enter the group passcode.
+Admins can copy or change it in **My profile**. Old links prefill the password signup form
+with the previous invite key, which works until the passcode changes. Ten failed attempts
+from an address block both signup methods for the rest of a 15-minute window.
+
+Players can sign in with a username and password or Google. Connect Google to an existing
+player in **My profile**, or choose **Sign in to connect Google** after Google returns and
+enter the existing password. Each Google identity belongs to one player. An unlinked Google
+login creates nothing until the player submits the passcode and profile. The Worker keeps
+the pending identity in a signed HttpOnly cookie for ten minutes. Google email stays private.
+The Worker uses authorization code flow with state, S256 PKCE and verified UserInfo.
+
+Passwords use PBKDF2-SHA256 with 100,000 iterations and individual salts. Admins make
+one-time reset links. Sessions use random HttpOnly SameSite=Lax cookies, Secure over HTTPS.
+D1 stores only the token hash. Both expirations roll forward to one year once a day on use.
+
+### Enable Google
+
+In a Google Cloud project, open Google Auth Platform and configure Branding and an External
+audience. Select only `openid`, `email` and `profile` under Data Access. Publish the app under
+Audience. Create a Web application OAuth client under Clients with these authorized redirect URIs.
+
+- `https://home-game.hhop.workers.dev/auth/google/callback`
+- `http://127.0.0.1:6200/auth/google/callback` (open Vite at this host)
+
+Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.dev.env` for local development and
+in `.prod.env` for production. The existing `bun run secrets:push` path puts both directly on
+the Worker like `ADMINS`. No new GitHub settings are needed. Google buttons stay hidden when
+either credential is missing. The first admin on an empty database uses a password and
+`INITIAL_PASSCODE`, then opens **My profile** to get the group passcode. Existing groups
+do not need that initial setting.
+
+## Deployment
 
 Production deploys only from [the workflow](.github/workflows/home-game.yml), started by hand on
 `main` while `DEPLOY_HOME_GAME` is `on`. It applies the D1 migrations, then deploys with the
