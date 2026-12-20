@@ -12,6 +12,8 @@ import { errorText, Msg } from "./ui";
 /** One line on what each free-play table is. */
 const FREE_PLAY_LINES: Record<string, string> = {
   nlhe: "Five bots, blinds $1/$2. The bots rebuy when they go broke.",
+  "nlhe-9": "Eight bots, blinds $1/$2.",
+  "nlhe-10": "Nine bots, blinds $1/$2.",
   "nlhe-plo-bombs": "Hold'em, and every sixth hand a double-board PLO bomb pot.",
   plo: "Four cards, pot-limit. Use exactly two of them.",
   celestial: "Five cards, antes, a draw where one card comes back face up.",

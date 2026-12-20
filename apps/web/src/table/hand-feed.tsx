@@ -67,7 +67,7 @@ export function HandFeed({
   });
 
   if (!hand) return null;
-  const recent = hand.rows.flatMap((row) => row.items).slice(phone ? -1 : -3);
+  const recent = hand.rows.flatMap((row) => row.items).slice(phone ? -2 : -3);
   if (!recent.length) return null;
   return (
     <div

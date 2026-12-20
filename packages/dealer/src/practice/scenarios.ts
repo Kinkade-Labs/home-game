@@ -7,7 +7,7 @@
 import type { Action } from "../hand";
 import type { LineupPlay } from "../lineup";
 import { defaultSettings, type TableSettings } from "../table";
-import type { BotStyle } from "./bots";
+import { BOTS, type BotStyle } from "./bots";
 
 export interface ScenarioSeat {
   /** "you", or a bot's id (bots.ts). */
@@ -286,10 +286,12 @@ export const SCENARIOS: Scenario[] = [
   },
 ];
 
-/** Free play: a table of five bots at the game you pick. */
+/** Free play: a table of bots at the game you pick. */
 export const FREE_PLAY_GAMES: Record<string, { title: string; settings: Partial<TableSettings> }> =
   {
     nlhe: { title: "No-limit Hold'em", settings: {} },
+    "nlhe-9": { title: "9-handed Hold'em", settings: { seats: 9 } },
+    "nlhe-10": { title: "10-handed Hold'em", settings: { seats: 10 } },
     "nlhe-plo-bombs": {
       title: "Hold'em with double-board PLO bomb pots",
       settings: { repeatingBombPots: [{ every: 6, gameType: "plo", boards: 2, ante: 500 }] },
@@ -312,6 +314,7 @@ export const FREE_PLAY_GAMES: Record<string, { title: string; settings: Partial<
 export function freePlay(game: string): Scenario {
   const choice =
     FREE_PLAY_GAMES[game] ?? (FREE_PLAY_GAMES.nlhe as (typeof FREE_PLAY_GAMES)[string]);
+  const seats = choice.settings.seats ?? 6;
   return {
     id: `free-${game}`,
     title: choice.title,
@@ -319,14 +322,14 @@ export function freePlay(game: string): Scenario {
     steps: ["Play. The bots rebuy when they go broke."],
     expect: "",
     settings: practice({
-      seats: 6,
+      seats,
       sideGames: [
         { id: "bounty", config: { streak: 3, amount: 500 } },
         // The small-blind bounty needs blinds: not Celestial's or stud's antes.
         ...(game === "celestial" || game === "stud"
           ? []
           : [{ id: "sb-bounty", config: { amount: 50 } }]),
-        ...(game === "nlhe" || game === "nlhe-plo-bombs"
+        ...(game === "nlhe" || game.startsWith("nlhe-")
           ? [{ id: "seven-deuce", config: { amount: 200 } }]
           : []),
       ],
@@ -334,11 +337,7 @@ export function freePlay(game: string): Scenario {
     }),
     seats: [
       { who: "you", stack: 20_000 },
-      { who: "bot:ace", stack: 20_000 },
-      { who: "bot:brick", stack: 20_000 },
-      { who: "bot:chip", stack: 20_000 },
-      { who: "bot:dice", stack: 20_000 },
-      { who: "bot:gus", stack: 20_000 },
+      ...BOTS.slice(0, seats - 1).map((bot) => ({ who: bot.id, stack: 20_000 })),
     ],
     hands: [],
     autoApproveRebuys: true,

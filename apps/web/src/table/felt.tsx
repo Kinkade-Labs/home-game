@@ -29,7 +29,7 @@ import { TUNE } from "./tune";
 type ViewSeat = NonNullable<TableView["seats"][number]>;
 
 const at = (p: readonly [number, number]) =>
-  ({ "--x": `${p[0]}%`, "--y": `${p[1]}%` }) as CSSProperties;
+  ({ "--x": `${p[0]}%`, "--y": `${p[1]}%`, "--rail-y": `${p[1]}cqh` }) as CSSProperties;
 
 /** A card as a button's content (the draw): the face without its own `.pc` box. */
 function CardInner({ card }: { card: Card }) {
@@ -464,6 +464,7 @@ export function Felt({
         data-n={down + up.length}
         data-side={side}
         data-edge={place.dealer}
+        data-rail={place.rail}
         style={at(place.seat)}
         onClick={() => onSeat(s.player)}
         aria-label={`${name}, ${dollars(s.stack)}${s.status ? `, ${s.status}` : ""}${!stud && button === s.player ? ", dealer" : ""}${h?.shown ? `, shows ${h.shown.map(cardName).join(", ")}` : ""}`}
@@ -569,7 +570,7 @@ export function Felt({
 
   return (
     <div
-      className="room"
+      className={stud ? "room" : "room oval"}
       id="room"
       data-award={awards.some((a) => a.cards.length === 5) || undefined}
       data-count={places.length}

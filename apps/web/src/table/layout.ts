@@ -1,70 +1,83 @@
-/**
- * Where the seats go round the table, for 2 to 10 places, with your own seat at the bottom.
- * 2G lays out eight (you and seven others); its positions are slots A–G here, and the
- * other counts use those slots and a few more in between. Positions are % of the table (`.room`):
- * the seat's centre. Bets and the dealer button travel with the seat.
- */
-
+/** Seat centres in percentages of the felt container. The hero stays at the bottom. */
 type Pt = readonly [number, number];
-interface Slot {
-  seat: Pt;
-}
 
-// Desktop: 1C's seat positions (2G's, the top seats a little lower), clockwise from your left.
-const DESK: Record<string, Slot> = {
-  bottom: { seat: [50, 89] },
-  A: { seat: [21, 74] }, // Chris
-  B1: { seat: [7, 60] },
-  B: { seat: [6, 44] }, // Sam
-  B2: { seat: [9, 25] },
-  C: { seat: [24, 15] }, // Alex
-  C9: { seat: [28, 11] },
-  Cp: { seat: [37, 9] },
-  D: { seat: [50, 11] }, // Marcus
-  Ep: { seat: [63, 9] },
-  E9: { seat: [72, 11] },
-  E: { seat: [76, 15] }, // Dev
-  F2: { seat: [91, 25] },
-  F: { seat: [94, 44] }, // Tyler
-  F1: { seat: [93, 60] },
-  G: { seat: [79, 74] }, // Nate
+// Walk up the left rail, then mirror it on the right. Even counts have one more
+// opponent at the head. Keep the lower middle free for a five-card hand.
+const PHONE: Record<number, Pt[]> = {
+  2: [],
+  3: [[24, 13]],
+  4: [[12, 46]],
+  5: [
+    [12, 58],
+    [26, 14],
+  ],
+  6: [
+    [13, 65],
+    [13, 27],
+  ],
+  7: [
+    [14, 70],
+    [12, 40],
+    [28, 13],
+  ],
+  8: [
+    [14, 70],
+    [12, 42],
+    [22, 15],
+  ],
+  9: [
+    [13, 73],
+    [12, 51],
+    [13, 29],
+    [33, 11],
+  ],
+  10: [
+    [13, 73],
+    [12, 53],
+    [13, 32],
+    [23, 12],
+  ],
 };
 
-// Three top seats and up to three on each rail. Leave the lower middle for the viewer.
-const PHONE: Record<string, Slot> = {
-  bottom: { seat: [50, 88] },
-  A: { seat: [12, 70] },
-  B1: { seat: [12, 50] },
-  B: { seat: [12, 40] },
-  B2: { seat: [12, 29] },
-  C: { seat: [15, 10] },
-  C9: { seat: [15, 9] },
-  Cp: { seat: [38, 10] },
-  D: { seat: [50, 10] },
-  Ep: { seat: [62, 10] },
-  E9: { seat: [85, 9] },
-  E: { seat: [85, 10] },
-  F2: { seat: [88, 29] },
-  F: { seat: [88, 40] },
-  F1: { seat: [88, 50] },
-  G: { seat: [88, 70] },
-};
-
-/** The slots for the other seats, clockwise from your left, by how many others there are. */
-const OTHERS: Record<number, string[]> = {
-  1: ["D"],
-  2: ["C", "E"],
-  3: ["B", "D", "F"],
-  4: ["B", "C", "E", "F"],
-  5: ["B", "C", "D", "E", "F"],
-  6: ["A", "B", "C", "E", "F", "G"],
-  7: ["A", "B", "C", "D", "E", "F", "G"],
-  8: ["A", "B", "C", "Cp", "Ep", "E", "F", "G"],
-  9: ["A", "B1", "B2", "C9", "D", "E9", "F2", "F1", "G"],
+const DESK: Record<number, Pt[]> = {
+  2: [],
+  3: [[20, 22]],
+  4: [[8, 46]],
+  5: [
+    [13, 62],
+    [25, 17],
+  ],
+  6: [
+    [14, 65],
+    [14, 27],
+  ],
+  7: [
+    [22, 73],
+    [8, 43],
+    [29, 15],
+  ],
+  8: [
+    [21, 72],
+    [8, 46],
+    [21, 20],
+  ],
+  9: [
+    [24, 74],
+    [10, 61],
+    [10, 30],
+    [30, 14],
+  ],
+  10: [
+    [24, 74],
+    [10, 61],
+    [10, 30],
+    [25, 17],
+  ],
 };
 
 export interface Place {
   seat: Pt;
+  rail?: "high" | "mid";
   dealer: "left" | "right" | "above" | "below";
 }
 
@@ -80,15 +93,16 @@ function dealerFor([x, y]: Pt): Place["dealer"] {
  */
 export function placesFor(count: number, bottom: number, phone: boolean): Place[] {
   const n = Math.max(2, Math.min(10, count));
-  const slots = phone ? PHONE : DESK;
-  const names = ["bottom", ...(OTHERS[n - 1] ?? [])];
-  const places: Place[] = [];
-  for (let seat = 0; seat < n; seat++) {
-    const k = (((seat - bottom) % n) + n) % n;
-    const slot = slots[names[k] as string] as Slot;
-    places.push({ seat: slot.seat, dealer: dealerFor(slot.seat) });
-  }
-  return places;
+  const left = (phone ? PHONE : DESK)[n] ?? [];
+  const ring: Pt[] = [[50, 88], ...left];
+  if (n % 2 === 0) ring.push([50, phone ? 10 : 12]);
+  for (const [x, y] of left.toReversed()) ring.push([100 - x, y]);
+  return ring.map((_, index) => {
+    const seat = ring[(index - bottom + n) % n] as Pt;
+    const y = seat[1];
+    const rail = y < 25 || y > (phone ? 55 : 65) ? undefined : y < 35 ? "high" : "mid";
+    return { seat, dealer: dealerFor(seat), rail };
+  });
 }
 
 // ---------------------------------------------------------------------------------------------
