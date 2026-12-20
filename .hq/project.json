@@ -1,0 +1,46 @@
+{
+  "id": "home-game",
+  "name": "Home Game",
+  "icon": "HG",
+  "color": "#287855",
+  "description": "A private poker room for one group of friends.",
+  "links": {
+    "repo": "Kinkade-Labs/home-game",
+    "production": [
+      {
+        "name": "Site",
+        "url": "https://home-game.hhop.workers.dev"
+      }
+    ]
+  },
+  "processes": [
+    {
+      "id": "dev",
+      "name": "Home Game",
+      "command": "bun scripts/require-settings.ts && bun run db:migrate:dev && bunx turbo run dev --filter='./apps/*' --filter='./packages/*' --ui=stream",
+      "port": 6200,
+      "logs": "turbo",
+      "services": [
+        {
+          "name": "web",
+          "port": 6200,
+          "match": "@home-game/web",
+          "url": "http://127.0.0.1:6200/"
+        },
+        {
+          "name": "worker",
+          "port": 6210,
+          "match": "@home-game/worker"
+        }
+      ],
+      "previews": [
+        {
+          "name": "Poker room",
+          "service": "web",
+          "path": "/"
+        }
+      ],
+      "otherPorts": [9630]
+    }
+  ]
+}
