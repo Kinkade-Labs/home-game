@@ -135,7 +135,22 @@
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
 }
+/* The route owns the viewport only while its outer room is mounted. */
+html:has(.room[data-state]),
+body:has(.room[data-state]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+  min-height: 0;
+  height: 100%;
+}
+body:has(.room[data-state]) {
+  position: fixed;
+  inset: 0;
+}
 .room:where(:not(#room)) {
+  position: fixed;
+  inset: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
   margin: 0;
   background: var(--bg);
   color: var(--text);
@@ -1493,6 +1508,7 @@
   font-weight: 400;
 }
 .room .sheet .sh-b {
+  overscroll-behavior: contain;
   overflow: auto;
   padding: 0 var(--s-24) var(--s-24);
   min-height: 0;
@@ -2430,8 +2446,33 @@
   }
 
   /* the dock: full width, the bars on the room's dark */
+  .room .chat-anchor {
+    position: relative;
+    flex: none;
+    z-index: 4;
+  }
+  .room .chat-anchor .ib {
+    position: absolute;
+    bottom: 6px;
+    left: 10px;
+    background: var(--surface-3);
+    border: 1px solid var(--line-2);
+    color: var(--text);
+    box-shadow: 0 3px 10px rgb(0 0 0 / 30%);
+  }
+  .room .me .strength {
+    max-width: calc(100vw - 124px);
+  }
+  .room .say-form input {
+    font-size: 16px;
+  }
   .room .dock {
+    margin-top: auto;
     width: 100%;
+  }
+  /* Hidden controls still size the grid. Pin shorter bars to its bottom edge. */
+  .room .dock > * {
+    align-self: end;
   }
   .room .betbar,
   .room .waitbar,
@@ -2528,6 +2569,9 @@
   }
   .room .sheet .sh-b {
     padding: 0 var(--s-20) var(--s-20);
+  }
+  .room .sheet .sh-b:last-child {
+    padding-bottom: calc(var(--s-20) + env(safe-area-inset-bottom));
   }
   .room .say-form {
     padding: var(--s-12) var(--s-16) calc(var(--s-16) + env(safe-area-inset-bottom));

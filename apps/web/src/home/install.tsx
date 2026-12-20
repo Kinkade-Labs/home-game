@@ -1,0 +1,114 @@
+import { useEffect, useRef, useState } from "react";
+import { Icon } from "./ui";
+
+const dismissedKey = "home-game.install-dismissed";
+type InstallPrompt = Event & { prompt(): Promise<{ outcome: "accepted" | "dismissed" }> };
+
+// Chrome can offer installation during sign-in, before Home mounts.
+let offer: InstallPrompt | undefined;
+let installed = false;
+window.addEventListener("beforeinstallprompt", (event) => {
+  if (!matchMedia("(max-width: 760px)").matches) return;
+  event.preventDefault();
+  offer = event as InstallPrompt;
+});
+window.addEventListener("appinstalled", () => {
+  installed = true;
+  offer = undefined;
+});
+
+function dismissed() {
+  try {
+    return !!localStorage.getItem(dismissedKey);
+  } catch {
+    return false;
+  }
+}
+
+export function InstallCard() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [hidden, setHidden] = useState(dismissed);
+  const [available, setAvailable] = useState(false);
+  const [direct, setDirect] = useState(false);
+
+  useEffect(() => {
+    const mobile = matchMedia("(max-width: 760px)");
+    const standalone = matchMedia("(display-mode: standalone)");
+    const update = () => {
+      const ios = (navigator as Navigator & { standalone?: boolean }).standalone;
+      setAvailable(mobile.matches && !standalone.matches && !ios && !installed);
+      setDirect(!!offer);
+    };
+    update();
+    mobile.addEventListener("change", update);
+    standalone.addEventListener("change", update);
+    window.addEventListener("beforeinstallprompt", update);
+    window.addEventListener("appinstalled", update);
+    return () => {
+      mobile.removeEventListener("change", update);
+      standalone.removeEventListener("change", update);
+      window.removeEventListener("beforeinstallprompt", update);
+      window.removeEventListener("appinstalled", update);
+    };
+  }, []);
+
+  if (hidden || !available) return null;
+
+  function dismiss() {
+    setHidden(true);
+    try {
+      localStorage.setItem(dismissedKey, "1");
+    } catch {
+      // Storage may be disabled. Still hide the card for this visit.
+    }
+  }
+
+  async function install() {
+    const prompt = offer;
+    if (!prompt) return;
+    offer = undefined;
+    setDirect(false);
+    try {
+      if ((await prompt.prompt()).outcome === "accepted") setHidden(true);
+    } catch {
+      // A stale prompt leaves the manual steps available.
+    }
+  }
+
+  const iphone = (
+    <p>
+      <strong>iPhone · Safari</strong>Tap Share, then “Add to Home Screen”, then Add.
+    </p>
+  );
+  const android = (
+    <p>
+      <strong>Android · Chrome</strong>Tap ⋮, then “Add to Home screen” or “Install app”.
+    </p>
+  );
+  const androidFirst = /Android/i.test(navigator.userAgent);
+
+  return (
+    <div className="install-card">
+      <button type="button" onClick={() => dialog.current?.showModal()}>
+        <img src="/favicon.svg" alt="" width="30" height="30" />
+        Add Home Game to your home screen
+      </button>
+      <button type="button" aria-label="Dismiss install suggestion" onClick={dismiss}>
+        <Icon name="close" />
+      </button>
+      <dialog ref={dialog} aria-label="Add Home Game to your home screen">
+        <h2>Add to Home Screen</h2>
+        {androidFirst ? android : iphone}
+        {androidFirst ? iphone : android}
+        {direct && (
+          <button type="button" className="btn primary" onClick={install}>
+            Install
+          </button>
+        )}
+        <button type="button" className="btn ghost" onClick={() => dialog.current?.close()}>
+          Done
+        </button>
+      </dialog>
+    </div>
+  );
+}

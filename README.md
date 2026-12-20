@@ -31,6 +31,16 @@ the settle-up.
 - The design session it's built from: [design-sessions/2026-12-07-home-game/session.md](design-sessions/2026-12-07-home-game/session.md)
 - Open work: the [workspace tracker](../../../hq-home/tracker/README.md), area `home-game`
 
+## On a phone
+
+On Home, tap **Add Home Game to your home screen** for installation steps or a direct
+Install button when available. The shortcut opens Home in its own window. Dismissing the
+suggestion hides it in that browser.
+
+The table stays fixed on screen. Tap the chat button above the bottom left of the action
+bar to type a message. Its badge counts unread messages. On desktop, use the top bar or
+press `/` to open chat.
+
 ## During and after a game
 
 Home keeps a live mini-table for each game you host or sit in. Tap it to return. The host can

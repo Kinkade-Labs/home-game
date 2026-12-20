@@ -15,7 +15,7 @@ import {
   type PublicPlayer,
   ROOMS,
 } from "@home-game/protocol";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Av } from "../avatars";
 import { dollars, stakes } from "../money";
 import { CloseIcon, SendIcon } from "./icons";
@@ -104,6 +104,11 @@ export function ChatSheet({
 }) {
   const [text, setText] = useState("");
   const end = useRef<HTMLLIElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  // Focus in the tap's commit so iOS can open the keyboard.
+  useLayoutEffect(() => {
+    if (open) input.current?.focus({ preventScroll: true });
+  }, [open]);
   // Chat, with the reactions thrown in among it (2G).
   const items: ({ at: number; key: string } & (
     | { m: ChatMessage }
@@ -154,6 +159,7 @@ export function ChatSheet({
       </div>
       <form className="say-form" id="sayform" autoComplete="off" onSubmit={submit}>
         <input
+          ref={input}
           id="sayin"
           placeholder="Say something"
           aria-label="Message"

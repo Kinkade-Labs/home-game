@@ -1421,7 +1421,12 @@
   .room[data-game="destino"] .dock {
     width: 100%;
   }
+  /* Full-width lanes need their own clearance above chat. */
+  .room[data-game="destino"] .chat-anchor {
+    height: 56px;
+  }
   .room .dbar {
+    padding-bottom: calc(var(--s-16) + env(safe-area-inset-bottom));
     border: 0;
     border-top: 1px solid var(--line);
     border-radius: 0;

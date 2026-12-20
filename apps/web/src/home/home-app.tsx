@@ -13,6 +13,7 @@ import { useLoad } from "./data";
 import { peopleOf } from "./format";
 import { GamesView } from "./games";
 import { GroupView } from "./group";
+import { InstallCard } from "./install";
 import { MiniTable } from "./mini-table";
 import { NewGameSheet } from "./new-game";
 import { PastGameSheet } from "./past-game";
@@ -111,6 +112,7 @@ function HomeFor({ me }: { me: Me }) {
         )}
         {tab === "games" && !practicing && (
           <section className="view" aria-label="Games">
+            {pathname === "/" && <InstallCard />}
             {home.data ? (
               <GamesView home={home.data} me={me} people={people} reload={reloadHome} />
             ) : home.error ? (

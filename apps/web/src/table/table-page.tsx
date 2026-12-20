@@ -733,6 +733,25 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
       "Checked to you"
     );
 
+  const chatButton = (
+    <button
+      type="button"
+      className="ib"
+      aria-label={unread ? `Chat, ${unread} unread` : "Chat"}
+      aria-keyshortcuts={phone ? undefined : "/"}
+      title={phone ? "Chat" : "Chat (/)"}
+      aria-pressed={panel === "chat"}
+      onClick={() => open("chat")}
+    >
+      <ChatIcon />
+      {unread ? (
+        <span className="badge" id="unread">
+          {unread}
+        </span>
+      ) : null}
+    </button>
+  );
+
   return (
     <PlansContext.Provider value={plans}>
       <div
@@ -826,22 +845,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
                   <LineupIcon />
                 </button>
               ) : null}
-              <button
-                type="button"
-                className="ib"
-                aria-label={unread ? `Chat, ${unread} unread` : "Chat"}
-                aria-keyshortcuts="/"
-                title="Chat (/)"
-                aria-pressed={panel === "chat"}
-                onClick={() => open("chat")}
-              >
-                <ChatIcon />
-                {unread ? (
-                  <span className="badge" id="unread">
-                    {unread}
-                  </span>
-                ) : null}
-              </button>
+              {!phone && chatButton}
               <button
                 type="button"
                 className="ib"
@@ -927,6 +931,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
                   turnLabel={drawOptions && kind === "draw" ? "Your draw" : undefined}
                 />
               )}
+              {phone && <div className="chat-anchor">{chatButton}</div>}
               <div className="dock">
                 {destino ? (
                   <DestinoDock

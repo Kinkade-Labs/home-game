@@ -1832,7 +1832,7 @@ body:has(.home .scrim) {
   }
   /* sheet becomes full screen */
   .home .scrim {
-    padding: 0;
+    padding: env(safe-area-inset-top) 0 0;
   }
   .home .sheet {
     width: 100%;
@@ -2878,4 +2878,62 @@ body:has(.home .scrim) {
 .home .mini-table > p {
   grid-column: 1 / -1;
   padding-left: 12px;
+}
+
+.home .top,
+.home.auth {
+  padding-top: env(safe-area-inset-top);
+}
+.home .install-card {
+  display: flex;
+  align-items: center;
+  margin-bottom: var(--s-16);
+  background: var(--surface);
+  border: 1px solid var(--amber-line);
+  border-radius: 14px;
+}
+.home .install-card > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 44px;
+  min-height: 48px;
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.home .install-card > button:first-child {
+  flex: 1;
+  justify-content: start;
+  padding-left: 10px;
+  text-align: left;
+  font-size: var(--t-14);
+  font-weight: 600;
+  color: var(--amber);
+}
+body:has(.install-card dialog[open]) {
+  overflow: hidden;
+}
+.home .install-card dialog {
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 100%;
+  padding: 24px 20px calc(16px + env(safe-area-inset-bottom));
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  background: var(--surface);
+  color: var(--text);
+}
+.home .install-card dialog::backdrop {
+  background: rgb(3 6 12 / 65%);
+}
+.home .install-card strong {
+  display: block;
+  color: var(--amber);
+}
+.home .install-card .btn {
+  width: 100%;
+  min-height: 44px;
 }
