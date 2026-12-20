@@ -420,11 +420,13 @@ export class Director {
   private holdStreet(m: Extract<Moment, { k: "street" }>, at: number, RM: boolean) {
     const land = at + (RM ? 0 : 3 * 70 + m.to.length * 8 + TUNE.ms.card + 60);
     for (const p of m.to) {
-      const up = m.up[p]?.length ?? 0;
+      // A runout can deliver several streets in one update. Match the public cards of
+      // this street instead of repeatedly flipping the final card in the rendered row.
+      const dealtUp = (el: HTMLElement) => m.up[p]?.includes(el.dataset.c ?? "");
       if (p === this.you) {
         // slice(-0) would turn every old down card over again on an up-only street.
         const downs = m.down ? this.$$("#h-down .cards .pc").slice(-m.down) : [];
-        const ups = up ? this.$$("#h-up .cards .pc").slice(-up) : [];
+        const ups = this.$$("#h-up .cards .pc").filter(dealtUp);
         for (const el of [...downs, ...ups]) {
           this.hold(
             el,
@@ -453,7 +455,7 @@ export class Director {
       const backs = m.down
         ? [...seat.querySelectorAll<HTMLElement>(".ups .dn i")].slice(-m.down)
         : [];
-      const ups = up ? [...seat.querySelectorAll<HTMLElement>(".ups .uc .pc")].slice(-up) : [];
+      const ups = [...seat.querySelectorAll<HTMLElement>(".ups .uc .pc")].filter(dealtUp);
       for (const el of [...backs, ...ups]) {
         this.hold(
           el,

@@ -315,14 +315,14 @@ function award(player: string, way: string, board = 0, pot = 0) {
   return { event: { type: "award" as const, player, amount: 100, board, pot, way, hand: null } };
 }
 
-it("an up-only stud street leaves your down cards alone", () => {
+it("a stud runout flips each new up card once and leaves your down cards alone", () => {
   const prev = table(
     hand({ seats: [seat("hunter")], you: { id: "hunter", cards: ["As", "Kd", "7c"] } }),
   );
   const next = table(
     hand({
-      seats: [seat("hunter", { faceUp: ["7c", "5s"], cardCount: 4 })],
-      you: { id: "hunter", cards: ["As", "Kd", "7c", "5s"] },
+      seats: [seat("hunter", { faceUp: ["7c", "5s", "Kh"], cardCount: 5 })],
+      you: { id: "hunter", cards: ["As", "Kd", "7c", "5s", "Kh"] },
     }),
   );
   const { container } = felt(next);
@@ -338,10 +338,14 @@ it("an up-only stud street leaves your down cards alone", () => {
     offset: () => 0,
   });
   try {
-    director.prepare(prev, next, [{ type: "up", player: "hunter", cards: ["5s"] }]);
+    director.prepare(prev, next, [
+      { type: "up", player: "hunter", cards: ["5s"] },
+      { type: "street", street: "4th street" },
+      { type: "up", player: "hunter", cards: ["Kh"] },
+    ]);
     director.play();
-    expect(animate.mock.contexts.length).toBeGreaterThan(0);
-    expect(animate.mock.contexts.every((el) => el === up[1])).toBe(true);
+    // One animation to land each card and one to turn it over.
+    expect(animate.mock.contexts).toEqual([up[1], up[1], up[2], up[2]]);
   } finally {
     director.destroy();
   }
