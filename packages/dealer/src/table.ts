@@ -747,6 +747,14 @@ export function nextAlarm(state: TableState): number | null {
   return times.length ? Math.min(...times) : null;
 }
 
+/**
+ * A table opened before auto-end has no idle clock: start it from its last deal (or its opening),
+ * so a game left untouched since then ends as soon as the table next wakes.
+ */
+export function startIdleClock(state: TableState, lastDealAt: number): void {
+  if (state.status === "open" && state.idleEndsAt == null) state.idleEndsAt = idleEnd(lastDealAt);
+}
+
 /** When a game that deals nothing from `now` on ends for being idle. */
 function idleEnd(now: number): number {
   return now + IDLE_END_MINUTES * 60_000;

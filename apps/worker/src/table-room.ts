@@ -23,6 +23,7 @@ import {
   openTable,
   type PrivateEvent,
   type Random,
+  startIdleClock,
   TableError,
   type TableResult,
   type TableSettings,
@@ -84,6 +85,15 @@ export class TableRoom extends DurableObject<Env> {
           this.allLog().map((e) => e.event),
         );
         await ctx.storage.put("table", this.table);
+      }
+      // A game opened before auto-end: start its idle clock from its last deal and wake it then,
+      // so one already left idle ends without anyone having to touch it first.
+      if (this.table?.status === "open" && this.table.idleEndsAt == null) {
+        startIdleClock(this.table, this.lastActivity());
+        await ctx.storage.put("table", this.table);
+        const due = nextAlarm(this.table);
+        const current = await ctx.storage.getAlarm();
+        if (due !== null && (current === null || current > due)) await ctx.storage.setAlarm(due);
       }
       this.names = (await ctx.storage.get<Record<string, PublicPlayer>>("names")) ?? {};
     });
@@ -289,6 +299,18 @@ export class TableRoom extends DurableObject<Env> {
       await this.finish(now);
     }
     await this.afterCommit();
+  }
+
+  /** When the last hand was dealt, or the game opened if none was. */
+  private lastActivity(): number {
+    const sql = this.ctx.storage.sql;
+    const deal = sql
+      .exec<{ at: number }>(
+        `SELECT at FROM log WHERE event LIKE '{"type":"hand-start"%' ORDER BY seq DESC LIMIT 1`,
+      )
+      .toArray()[0];
+    const open = sql.exec<{ at: number }>("SELECT at FROM log ORDER BY seq LIMIT 1").toArray()[0];
+    return deal?.at ?? open?.at ?? Date.now();
   }
 
   /**

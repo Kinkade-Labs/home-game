@@ -11,6 +11,7 @@ import {
   defaultSettings,
   nextAlarm,
   type SettingsInput,
+  startIdleClock,
   TableError,
   tableView,
 } from "../src/table";
@@ -765,6 +766,26 @@ describe("ending an idle game", () => {
     const cashed = ledger.reduce((sum, l) => sum + l.cashedOut, 0);
     const bought = ledger.reduce((sum, l) => sum + l.boughtIn, 0);
     expect(cashed).toBe(bought);
+  });
+
+  test("a game opened before auto-end starts its clock from its last deal", () => {
+    const t = seated(["hunter", "ann"]);
+    t.deal();
+    const dealtAt = t.now;
+    t.foldTo("hunter");
+    t.do({ type: "pause", by: "hunter" });
+    t.wake(BETWEEN_HANDS_MS);
+    // As stored before auto-end: no clock.
+    delete t.state.idleEndsAt;
+    t.now = dealtAt + 2 * IDLE_MS;
+    startIdleClock(t.state, dealtAt);
+    expect(nextAlarm(t.state)).toBe(dealtAt + IDLE_MS);
+    expect(t.wake().map((e) => e.type)).toEqual(["idle-end", "game-end"]);
+    // Only a clock that's missing: a running one is left alone.
+    const u = new Table(defaultSettings());
+    const running = u.state.idleEndsAt;
+    startIdleClock(u.state, 0);
+    expect(u.state.idleEndsAt).toBe(running);
   });
 
   test("a new hand pushes the end back", () => {
