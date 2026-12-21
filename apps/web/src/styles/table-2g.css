@@ -922,15 +922,20 @@ body:has(.room[data-state]) {
   pointer-events: none;
   transform: translate(-50%, -50%);
   box-sizing: border-box;
-  outline: 2px solid var(--amber);
+  display: grid;
+  place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 50%;
-  background: var(--card-face);
-  color: var(--card-black);
-  font: 700 15px / 28px var(--fig);
-  text-align: center;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+  border-radius: 28%;
+  background: linear-gradient(150deg, #fff3a1, #ffd348 46%, #ffad20);
+  color: #281703;
+  font: 900 18px / 1 var(--sans);
+  box-shadow:
+    inset 0 0 0 1px #fff1a1,
+    inset 0 0 0 2px #b4730b,
+    0 0 0 2px #14111c,
+    0 3px 0 1px #875006,
+    0 4px 7px #0007;
 }
 
 /* hands won this game, and the win streak from 2 up (both from the game log) */
@@ -2527,8 +2532,7 @@ body:has(.room[data-state]) {
   .room .dbtn {
     width: 20px;
     height: 20px;
-    font-size: 12px;
-    line-height: 20px;
+    font-size: 13px;
   }
   .room .me {
     bottom: 6px;
@@ -4178,7 +4182,7 @@ button.nextup:hover {
   #room.oval .dbtn {
     width: clamp(16px, 4.5cqh, 20px);
     height: clamp(16px, 4.5cqh, 20px);
-    line-height: clamp(16px, 4.5cqh, 20px);
+    font-size: clamp(11px, 3cqh, 13px);
   }
   #room.oval .seat .nm {
     max-width: 19cqw;
