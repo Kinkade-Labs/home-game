@@ -45,19 +45,32 @@ function renderPractice(phone: boolean, nit = false) {
     mine: {},
     offset: 0,
   };
+  const command = vi.fn().mockResolvedValue(undefined);
   vi.mocked(useTable).mockReturnValue({
     data,
     connection: "open",
     failures: 0,
-    command: vi.fn(),
+    command,
     say: vi.fn(),
   });
-  const { container, unmount } = render(
+  const { container, unmount, rerender } = render(
     <MemoryRouter>
       <TablePage practice />
     </MemoryRouter>,
   );
-  return { container, data, viewport, unmount };
+  return {
+    container,
+    data,
+    viewport,
+    unmount,
+    command,
+    redraw: () =>
+      rerender(
+        <MemoryRouter>
+          <TablePage practice />
+        </MemoryRouter>,
+      ),
+  };
 }
 
 it.each([true, false])("opens one chat and clears unread messages (phone %s)", (phone) => {
@@ -217,3 +230,58 @@ it.each([true, false])(
     expect(container.querySelector('.strip [data-id="seven-deuce"]')).toHaveTextContent("7-2 $2");
   },
 );
+
+it.each([true, false])(
+  "another viewer's rabbit hunt waits for a local tap each hand (phone %s)",
+  (phone) => {
+    const { container, data, redraw, command } = renderPractice(phone);
+    const hand = data.view.hand;
+    if (!hand) throw new Error("Expected a practice hand");
+    data.view.hand = {
+      ...hand,
+      phase: "done",
+      toAct: null,
+      options: null,
+      boards: [["Ac", "7s", "4h"]],
+      rabbit: [["5c", "6d"]],
+      canRabbit: false,
+    };
+    data.log = [
+      ...data.log,
+      { event: { type: "rabbit", boards: [["5c", "6d"]] }, seq: 100, at: 100 },
+    ];
+    redraw();
+    expect(container.querySelectorAll(".rabbit-back")).toHaveLength(2);
+    expect(container.querySelector(".rabbit-card")).toBeNull();
+    expect(container.querySelector(".hand-feed")).not.toHaveTextContent("Rabbit");
+    fireEvent.click(screen.getAllByRole("button", { name: /Rabbit hunt/ })[0] as HTMLElement);
+    expect(container.querySelectorAll(".rabbit-card")).toHaveLength(2);
+    expect(command).not.toHaveBeenCalled();
+    data.view.hand = { ...data.view.hand, number: hand.number + 1 };
+    redraw();
+    expect(container.querySelectorAll(".rabbit-back")).toHaveLength(2);
+    expect(container.querySelector(".rabbit-card")).toBeNull();
+  },
+);
+
+it("the first tap requests the runout and displays it when the dealer responds", () => {
+  const { container, data, redraw, command } = renderPractice(false);
+  const hand = data.view.hand;
+  if (!hand) throw new Error("Expected a practice hand");
+  data.view.hand = {
+    ...hand,
+    phase: "done",
+    toAct: null,
+    options: null,
+    boards: [["Ac", "7s", "4h"]],
+    canRabbit: true,
+  };
+  redraw();
+  expect(command).not.toHaveBeenCalled();
+  fireEvent.click(screen.getAllByRole("button", { name: /Rabbit hunt/ })[1] as HTMLElement);
+  expect(command).toHaveBeenCalledWith({ type: "rabbit", hand: hand.number });
+  expect(container.querySelectorAll(".rabbit-card")).toHaveLength(0);
+  data.view.hand = { ...data.view.hand, canRabbit: false, rabbit: [["5c", "6d"]] };
+  redraw();
+  expect(container.querySelectorAll(".rabbit-card")).toHaveLength(2);
+});

@@ -458,6 +458,16 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
 
   const you = data?.you ?? null;
   const hand = view?.hand ?? null;
+  // A hunt is recorded once for the table. Each screen opts in separately, per deal.
+  const [revealedRabbit, setRevealedRabbit] = useState<string | null>(null);
+  const rabbitKey = JSON.stringify([view?.id, hand?.number, you]);
+  const hideRabbit = !!hand?.rabbit && revealedRabbit !== rabbitKey;
+  const displayLog = useMemo(() => {
+    const log = data?.log ?? [];
+    if (!hideRabbit) return log;
+    const start = log.findLastIndex(({ event }) => event.type === "hand-start");
+    return log.filter(({ event }, i) => i < start || event.type !== "rabbit");
+  }, [data?.log, hideRabbit]);
   const allAwards = useMemo(() => results(hand, data?.log ?? []), [hand, data?.log]);
   const awards = allAwards.filter((a) => a.step === (awardStep ?? allAwards[0]?.step));
   const live = hand && hand.phase !== "done" ? hand : null;
@@ -810,7 +820,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
   const feed = (
     <HandFeed
       key={view.handNumber}
-      log={data.log}
+      log={displayLog}
       names={{ you, players: data.players }}
       liveHand={live?.number ?? null}
       youToAct={myTurn}
@@ -986,7 +996,11 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
                 <TableSpace phone={phone}>
                   <Felt
                     awards={awards}
-                    view={view}
+                    view={
+                      hideRabbit && hand
+                        ? { ...view, hand: { ...hand, rabbit: undefined, canRabbit: true } }
+                        : view
+                    }
                     you={you}
                     players={data.players}
                     places={places}
@@ -1002,7 +1016,11 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
                       tapSeat(p, el);
                     }}
                     onEmpty={(seat) => setOverlay({ kind: "dlg", dlg: { t: "sit", seat } })}
-                    onRabbit={() => hand && send({ type: "rabbit", hand: hand.number })}
+                    onRabbit={() => {
+                      if (!hand) return;
+                      setRevealedRabbit(rabbitKey);
+                      if (!hand.rabbit) send({ type: "rabbit", hand: hand.number });
+                    }}
                     onMine={() => setOverlay({ kind: "dlg", dlg: { t: "mine" } })}
                     marked={marked}
                     skipping={skippingHand(data.log, live?.number ?? null)}
@@ -1140,7 +1158,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
           phone={phone}
           open={panel === "chat"}
           chat={data.chat}
-          log={data.log}
+          log={displayLog}
           you={you}
           players={data.players}
           onSay={(text) => {
@@ -1154,7 +1172,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
         <LogSheet
           key={panel === "log" ? "open" : "closed"}
           open={panel === "log"}
-          log={data.log}
+          log={displayLog}
           mine={data.mine}
           you={you}
           players={data.players}

@@ -635,7 +635,8 @@ describe("between hands and seat status", () => {
     expect(t.do(hunt)).toEqual([{ type: "rabbit", boards: [cards] }]);
     expect(tableView(t.state, null).hand?.rabbit).toEqual([cards]);
     expect(t.hand.boards).toEqual([[]]);
-    expect(() => t.do(hunt)).toThrow(TableError);
+    expect(t.do(hunt)).toEqual([]);
+    expect(t.of("rabbit")).toHaveLength(1);
     t.deal();
     expect(t.hand.rabbit).toBeUndefined();
     t.fold(t.toAct);

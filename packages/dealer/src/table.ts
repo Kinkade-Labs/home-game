@@ -506,6 +506,8 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
       break;
     }
     case "rabbit": {
+      // Two viewers may tap before either receives the first reveal.
+      if (state.hand?.number === command.hand && state.hand?.rabbit) break;
       if (!state.hand || state.hand.number !== command.hand || !canRabbit(state.hand))
         throw new TableError("No rabbit hunt available.");
       const out = rabbitHunt(state.hand);
