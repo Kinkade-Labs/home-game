@@ -1,5 +1,5 @@
 ---
-checked: 2026-12-20
+checked: 2026-12-21
 covers: [packages/dealer/src]
 ---
 
@@ -93,7 +93,9 @@ browsers; every rule is here.
   rebuys, the button, the lineup, "sit this one out", side games, the turn timer and the
   straddle and sit-out windows (`wake`, `nextAlarm`), standing up and away players, and the
   **ledger**. Host `pause` and `resume` commands are logged. A pause lets the hand and show
-  window finish, then holds the deal. Pre-deal offers restart on resume. `tableView` is the table as one person may see it. Defaults the design hasn't
+  window finish, then holds the deal. Pre-deal offers restart on resume. A game that deals no
+  hand for `IDLE_END_MINUTES` ends itself (`idleEndsAt`, reset at each deal; `idle-end` in the
+  log, then the end as the host's, after any hand in play). `tableView` is the table as one person may see it. Defaults the design hasn't
   settled yet are in `defaults.ts`.
 - **The lineup** (`lineup.ts`, run by `table.ts`): the main game (`settings.game`) plays when
   the lineup is empty. The host adds (`lineup-add`: a game for N hands, an orbit or from now on,

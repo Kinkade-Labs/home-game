@@ -96,7 +96,9 @@ export class TableRoom extends DurableObject<Env> {
   /** The host opens the game. */
   async open(input: { id: string; name: string; host: string; settings: TableSettings }) {
     if (this.table) throw new TableError("This game is already open.");
-    const result = openTable(input.id, input.name, input.host, input.settings);
+    const result = openTable(input.id, input.name, input.host, input.settings, {
+      now: Date.now(),
+    });
     await this.commit(result);
   }
 

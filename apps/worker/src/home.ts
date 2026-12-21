@@ -23,6 +23,7 @@ import { and, desc, eq, inArray, isNull, or } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import type { Env } from "./env";
 import { publicPlayers } from "./players";
+import { storedSettings } from "./settings";
 
 /** A game's stored stats; ones stored before tank time read it as 0. */
 function storedStats(json: string): PlayerStats {
@@ -43,9 +44,12 @@ export async function liveGames(env: Env): Promise<LiveGame[]> {
     .orderBy(desc(games.createdAt))
     .all();
   const out = await Promise.all(
-    rows.map(async (g) => {
+    rows.map(async (g): Promise<LiveGame | null> => {
       try {
-        return (await env.TABLES.get(env.TABLES.idFromName(g.id)).summary()) as LiveGame | null;
+        const live = (await env.TABLES.get(
+          env.TABLES.idFromName(g.id),
+        ).summary()) as LiveGame | null;
+        return live ? { ...live, createdAt: g.createdAt } : null;
       } catch {
         return null;
       }
@@ -62,6 +66,7 @@ function toPayment(p: PaymentRow, game: GameRow | undefined): Payment {
     id: p.id,
     gameId: p.gameId,
     gameName: game?.name ?? "",
+    gameSettings: game ? storedSettings(game.settings) : null,
     gameDate: game?.endedAt ?? game?.createdAt ?? 0,
     from: p.fromUser,
     to: p.toUser,

@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { api, post } from "../api";
 import { useLoad } from "./data";
+import { gameTitle } from "./format";
 import { errorText, Msg } from "./ui";
 
 export function NoteButton({
@@ -176,7 +177,13 @@ function NoteRow({
         >
           {ago(note.createdAt, now)}
         </time>
-        {note.gameId && <Link to={`/g/${note.gameId}`}>{note.gameName || "Game"}</Link>}
+        {note.gameId && (
+          <Link to={`/g/${note.gameId}`}>
+            {note.gameSettings
+              ? gameTitle(note.gameName, note.gameSettings)
+              : note.gameName || "Game"}
+          </Link>
+        )}
         {admin ? (
           <label>
             <input type="checkbox" checked={done} disabled={busy} onChange={toggle} /> Done

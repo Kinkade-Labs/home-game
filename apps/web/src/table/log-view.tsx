@@ -529,6 +529,8 @@ export function eventText(e: LogEvent, n: Names, ctx: LogContext = {}): ReactNod
       return <>{nm(e.by)} resumed the game</>;
     case "ending":
       return <>{nm(e.by)} is ending the game after this hand</>;
+    case "idle-end":
+      return <>No hand for {e.minutes} minutes, so the game is ending</>;
     case "game-end":
       return <>The game is over</>;
     default:

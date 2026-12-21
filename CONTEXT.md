@@ -1,5 +1,5 @@
 ---
-checked: 2026-12-20
+checked: 2026-12-21
 covers: [packages/dealer/src/table.ts, packages/dealer/src/hand.ts, packages/dealer/src/lineup.ts, packages/dealer/src/stakes.ts, packages/dealer/src/stats.ts, packages/dealer/src/rules/types.ts, packages/dealer/src/rules/stud.ts, packages/dealer/src/rules/triple-draw.ts, packages/dealer/src/rules/destino.ts, packages/dealer/src/side-games/types.ts, packages/dealer/src/side-games/games.ts]
 ---
 
@@ -21,8 +21,10 @@ as the code uses them.
 - **Connect Google**: link one verified Google identity to an existing player after signing in.
   Their email is private. An unlinked Google sign-in offers this choice alongside signing up.
 - **Game**: one night's play, with its own permanent link (`/g/<id>`), opened by its **host**
-  and ended by them. Played at its **table** (`TableRoom`, a Durable Object; `TableState` in the
-  dealer).
+  and ended by them, or by the table itself once no hand has been dealt for 45 minutes
+  (`IDLE_END_MINUTES`; a paused game counts as idle). Its name is optional: without one it's
+  known by what it plays and the stakes ("PLO $1/$2", `gameTitle`). Played at its **table**
+  (`TableRoom`, a Durable Object; `TableState` in the dealer).
 - **Host**: whoever opened the game. Approves top-ups for players with chips, changes the settings, steers the lineup
   (and calls bomb pots), pauses, resumes and ends the game.
 - **Beacon**: the host’s call to the group. A push notification goes to every other player who

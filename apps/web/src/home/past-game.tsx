@@ -2,7 +2,7 @@
  * A past game over the page (1G's sheet): the hands down the side, "Results and stats" (who won,
  * the results table, the settle-up with my payment actions) or one hand's replay.
  */
-import { handsOf, type LoggedHand, rates } from "@home-game/dealer";
+import { handsOf, type LoggedHand, rates, type TableSettings } from "@home-game/dealer";
 import type { PastGame, PastGameDetail } from "@home-game/protocol";
 import { useEffect, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
@@ -15,6 +15,7 @@ import {
   duration,
   firstName,
   gameLine,
+  gameTitle,
   type People,
   peopleOf,
   plural,
@@ -25,7 +26,7 @@ import { actionsFor, PaymentActions } from "./payments";
 import { buildReplay, handLine } from "./replay";
 import { Icon, Signed } from "./ui";
 
-type Detail = PastGameDetail | { id: string; name: string; live: true };
+type Detail = PastGameDetail | { id: string; name: string; settings: TableSettings; live: true };
 
 export function PastGameSheet({
   id,
@@ -128,7 +129,11 @@ export function PastGameSheet({
         <header className="sh-head">
           <div className="t">
             <h2 id="sh-title">
-              {game?.name ?? (data && "live" in data ? data.name : "A past game")}
+              {game
+                ? gameTitle(game.name, game.settings)
+                : data && "live" in data
+                  ? gameTitle(data.name, data.settings)
+                  : "A past game"}
             </h2>
             <p id="sh-meta">{meta}</p>
           </div>
@@ -162,7 +167,7 @@ export function PastGameSheet({
           <div className="pane" ref={pane}>
             {data && "live" in data ? (
               <div className="nodata">
-                <h3>{data.name} is still going</h3>
+                <h3>{gameTitle(data.name, data.settings)} is still going</h3>
                 <p>Its results and hands show here once the host ends it.</p>
                 <button type="button" className="btn primary" onClick={() => navigate(`/g/${id}`)}>
                   Go to the table

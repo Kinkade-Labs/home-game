@@ -131,12 +131,16 @@ export interface LiveGame {
   handNumber: number;
   seats: ({ player: string; stack: number } | null)[];
   status: "open" | "ending" | "ended";
+  /** When the host opened it (Home adds it from the database). */
+  createdAt?: number;
 }
 
 export interface Payment {
   id: string;
   gameId: string;
+  /** "" when the game has no name: it's known by what it played (`gameSettings`). */
   gameName: string;
+  gameSettings: TableSettings | null;
   gameDate: number;
   from: string;
   to: string;
@@ -351,6 +355,7 @@ export interface FeedbackNote {
   text: string;
   gameId: string | null;
   gameName: string | null;
+  gameSettings: TableSettings | null;
   createdAt: number;
   doneAt: number | null;
   doneBy: string | null;

@@ -35,6 +35,7 @@ import "../styles/table-games.css";
 import "../styles/hand-feed.css";
 import "../styles/table-rooms.css";
 import { NoteButton } from "../home/feedback";
+import { gameTitle as titleOf } from "../home/format";
 import { SitOutBar, StraddleBar } from "./asks";
 import {
   type Ahead,
@@ -908,7 +909,8 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
               onClick={() => open("info")}
             >
               <span className="nm">
-                <span className="gn">{phone ? phoneTitle : view.name}</span> <InfoIcon />
+                <span className="gn">{phone ? phoneTitle : titleOf(view.name, view.settings)}</span>{" "}
+                <InfoIcon />
                 {phone && featured && !destino ? (
                   <span className="compact-games">
                     {alert ? (

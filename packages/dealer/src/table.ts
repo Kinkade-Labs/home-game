@@ -18,6 +18,7 @@ import {
   DEFAULT_SETTINGS,
   DESTINO_OFFER_SECONDS,
   FLIP_SECONDS,
+  IDLE_END_MINUTES,
   LINEUP_MAX,
   PICK_SECONDS,
   REACTIONS,
@@ -207,6 +208,11 @@ export interface TableState {
   nextDealAt: number | null;
   /** When the player to act (or the dealer's-choice picker) runs out of time. */
   deadline: number | null;
+  /**
+   * When the game ends for being idle: `IDLE_END_MINUTES` after it opened or last dealt a hand.
+   * Missing on a table opened before auto-end: its next command or wake sets it.
+   */
+  idleEndsAt?: number | null;
   sideGames: Record<string, unknown>;
   /** What's lined up for the coming hands, in order (lineup.ts). */
   lineup: LineupEntry[];
@@ -306,6 +312,8 @@ export type TableEvent =
     }
   | { type: "pause" | "resume"; by: string }
   | { type: "ending"; by: string }
+  /** No hand was dealt for `minutes`, so the table ended the game itself. */
+  | { type: "idle-end"; minutes: number }
   | { type: "game-end"; stacks: Record<string, number>; ledger: Record<string, Ledger> };
 
 /** One entry in the game log. */
@@ -365,7 +373,7 @@ export function openTable(
   name: string,
   host: string,
   settings: TableSettings,
-  ctx: Pick<TableContext, "gameTypes" | "sideGames"> = {},
+  ctx: Pick<TableContext, "gameTypes" | "sideGames"> & { now?: number } = {},
 ): TableResult {
   settings = normalizeSettings(settings);
   checkSettings(settings, ctx);
@@ -384,6 +392,7 @@ export function openTable(
     handClosed: true,
     nextDealAt: null,
     deadline: null,
+    idleEndsAt: ctx.now === undefined ? null : idleEnd(ctx.now),
     sideGames: Object.fromEntries(
       settings.sideGames.map((s) => [s.id, sideGames[s.id]?.initial(s.config)]),
     ),
@@ -408,6 +417,7 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
   const state = upgradeTable(structuredClone(previous));
   const r: TableResult = { state, events: [], whispers: [] };
   if (state.status === "ended") throw new TableError("This game is over.");
+  state.idleEndsAt ??= idleEnd(ctx.now);
 
   switch (command.type) {
     case "sit": {
@@ -684,6 +694,7 @@ export function wake(previous: TableState, ctx: TableContext): TableResult {
   const state = upgradeTable(structuredClone(previous));
   const r: TableResult = { state, events: [], whispers: [] };
   if (state.status === "ended") return r;
+  state.idleEndsAt ??= idleEnd(ctx.now);
   if (state.deadline !== null && ctx.now >= state.deadline) {
     if (state.hand?.phase === "run-twice") {
       // Silence is a no: the board runs once.
@@ -719,13 +730,26 @@ export function wake(previous: TableState, ctx: TableContext): TableResult {
     }
   }
   if (state.nextDealAt !== null && ctx.now >= state.nextDealAt) deal(state, r, ctx);
+  if (state.status === "open" && state.idleEndsAt && ctx.now >= state.idleEndsAt) {
+    // Nobody has dealt a hand for a while: end it as the host would, after any hand in play.
+    state.paused = false;
+    state.status = "ending";
+    r.events.push({ type: "idle-end", minutes: IDLE_END_MINUTES });
+    if (!handInPlay(state)) endGame(state, r, ctx);
+  }
   return tallied(r);
 }
 
 /** When the table next needs waking, or null. */
 export function nextAlarm(state: TableState): number | null {
-  const times = [state.deadline, state.nextDealAt].filter((t): t is number => t !== null);
+  const idle = state.status === "open" ? (state.idleEndsAt ?? null) : null;
+  const times = [state.deadline, state.nextDealAt, idle].filter((t): t is number => t !== null);
   return times.length ? Math.min(...times) : null;
+}
+
+/** When a game that deals nothing from `now` on ends for being idle. */
+function idleEnd(now: number): number {
+  return now + IDLE_END_MINUTES * 60_000;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -909,6 +933,7 @@ function deal(state: TableState, r: TableResult, ctx: TableContext) {
   // A side game can't knock the button out of the hand, but if chips ran out, move it on.
   const dealtButton = buttonAt(inHand);
   state.handNumber += 1;
+  state.idleEndsAt = idleEnd(ctx.now);
   const out = startHand(
     {
       number: state.handNumber,

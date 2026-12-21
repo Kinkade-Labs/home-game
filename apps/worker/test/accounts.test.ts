@@ -168,6 +168,21 @@ describe("the API's guards", () => {
     expect(opened.settings.sideGames.map((s) => s.id)).toEqual(["bounty"]);
   });
 
+  test("a game needs no name: its link says what it plays", async () => {
+    const t = testApp();
+    await signUp(t, "hunter");
+    const made = await t.call("POST", "/api/games", {
+      name: "  ",
+      settings: {
+        game: { mode: "fixed", gameType: "plo" },
+        stakes: { smallBlind: 50, bigBlind: 100 },
+      },
+    });
+    expect(made.status).toBe(200);
+    expect(made.data.id).toMatch(/^plo-0-5-1-[a-z0-9]{4}$/);
+    expect((t.opened.at(-1) as { name: string }).name).toBe("");
+  });
+
   test("the build info for the footer", async () => {
     const t = testApp();
     expect((await t.call("GET", "/api/build")).data).toEqual({

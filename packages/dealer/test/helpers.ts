@@ -228,7 +228,10 @@ export class Table {
   ) {
     this.random = opts.random ?? seededRandom(1);
     this.ctx = opts.gameTypes ? { gameTypes: opts.gameTypes } : {};
-    const out = openTable("t1", "Sunday", opts.host ?? "hunter", settings, this.ctx);
+    const out = openTable("t1", "Sunday", opts.host ?? "hunter", settings, {
+      ...this.ctx,
+      now: this.now,
+    });
     this.state = out.state;
     this.log = [...out.events];
   }

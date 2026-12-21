@@ -49,8 +49,8 @@ describe("start a game: the draft", () => {
 
   it("each step says what's wrong before moving on", () => {
     const d = initialDraft();
-    expect(stepProblem(d, 0)).toBe("Give the game a name.");
-    expect(stepProblem({ ...d, name: "Sunday" }, 0)).toBeNull();
+    // The name is optional: a game without one is known by what it plays.
+    expect(stepProblem(d, 0)).toBeNull();
     expect(stepProblem({ ...d, smallBlind: "2", bigBlind: "1" }, 1)).toMatch(/big blind/);
     expect(stepProblem({ ...d, buyMin: "200", buyMax: "40" }, 1)).toMatch(/buy-in/);
     expect(stepProblem({ ...d, bomb: { ...d.bomb, mode: "every", every: 1 } }, 3)).toMatch(
@@ -181,9 +181,7 @@ describe("start a game: the steps", () => {
     post.mockResolvedValue({ id: "g1" });
     sheet();
     expect(step()).toMatch(/1 of 6 · The game/);
-    // A name first.
-    next();
-    expect(screen.getByRole("alert")).toHaveTextContent("Give the game a name.");
+    // A name if you like (it's optional).
     fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Sunday Hold'em" } });
     fireEvent.click(screen.getByRole("button", { name: "Pot-limit Omaha" }));
     next();

@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { dollars } from "../money";
 import { useTable } from "../table/use-table";
-import { firstName } from "./format";
+import { firstName, gameTitle } from "./format";
 import { errorText, Msg } from "./ui";
 
 export function MiniTable({
@@ -35,7 +35,7 @@ export function MiniTable({
   const end = async () => {
     if (
       !window.confirm(
-        `End ${game.name}? The current hand will finish, then the settle-up will open.`,
+        `End ${gameTitle(game.name, game.settings)}? The current hand will finish, then the settle-up will open.`,
       )
     )
       return;
@@ -65,7 +65,7 @@ export function MiniTable({
     <aside className={connected && turn === me ? "mini-table acting" : "mini-table"}>
       <Link to={`/g/${game.id}`}>
         <span>
-          <strong>{game.name}</strong>
+          <strong>{gameTitle(game.name, game.settings)}</strong>
           <b>{label}</b>
         </span>
         <span className="num">

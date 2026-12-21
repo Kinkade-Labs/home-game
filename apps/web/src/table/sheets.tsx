@@ -26,6 +26,7 @@ import {
   useState,
 } from "react";
 import { Av } from "../avatars";
+import { gameTitle } from "../home/format";
 import { dollars, signed, stakes, tone } from "../money";
 import { BeaconControl } from "./beacon";
 import { useChatWindow } from "./chat-window";
@@ -873,7 +874,7 @@ export function InfoSheet({
   const destino = destinoStake(view);
   return (
     <section className="sheet panel" id="sh-info" aria-label="Game info">
-      <Head title={view.name} onClose={onClose} />
+      <Head title={gameTitle(view.name, view.settings)} onClose={onClose} />
       <div className="sh-b set">
         {details && (
           <div className="table-details">

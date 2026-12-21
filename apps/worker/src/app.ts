@@ -42,7 +42,7 @@ import {
 import { group, home, markPayment, pastGame } from "./home";
 import { sha256 } from "./passwords";
 import { displayNameOf } from "./players";
-import { gameId, parseSettings } from "./settings";
+import { gameId, parseSettings, storedSettings } from "./settings";
 import { PLAYER_HEADER, SESSION_HEADER } from "./table-room";
 
 export const app = new Hono<AppEnv>();
@@ -233,6 +233,7 @@ app.get("/api/feedback", async (c) => {
       ...getTableColumns(feedbackNotes),
       player: { username: players.username, name: players.name, displayName: players.displayName },
       gameName: games.name,
+      gameSettings: games.settings,
     })
     .from(feedbackNotes)
     .innerJoin(players, eq(players.username, feedbackNotes.author))
@@ -244,7 +245,11 @@ app.get("/api/feedback", async (c) => {
     );
   return c.json(
     rows.map(
-      ({ player, ...note }): FeedbackNote => ({ ...note, displayName: displayNameOf(player) }),
+      ({ player, gameSettings, ...note }): FeedbackNote => ({
+        ...note,
+        displayName: displayNameOf(player),
+        gameSettings: gameSettings === null ? null : storedSettings(gameSettings),
+      }),
     ),
   );
 });
@@ -265,10 +270,10 @@ app.patch("/api/feedback/:id", async (c) => {
 
 app.post("/api/games", async (c) => {
   const body = await json(c);
+  // The name is optional: a game without one is known by what it plays.
   const name = typeof body.name === "string" ? body.name.trim().slice(0, 60) : "";
-  if (!name) throw new AccountError("Give the game a name.");
   const settings = parseSettings(body.settings);
-  const id = gameId(name);
+  const id = gameId(name, settings);
   const stub = c.env.TABLES.get(c.env.TABLES.idFromName(id));
   try {
     await stub.open({ id, name, host: c.get("user"), settings });
@@ -294,7 +299,8 @@ app.get("/api/games/:id", async (c) => {
   const id = c.req.param("id");
   const row = await drizzle(c.env.DB).select().from(games).where(eq(games.id, id)).get();
   if (!row) return c.json({ error: "No such game." }, 404);
-  if (row.status === "live") return c.json({ id, name: row.name, live: true });
+  if (row.status === "live")
+    return c.json({ id, name: row.name, settings: storedSettings(row.settings), live: true });
   return c.json(await pastGame(c.env, id, c.get("user")));
 });
 

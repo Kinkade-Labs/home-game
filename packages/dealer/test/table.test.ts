@@ -3,7 +3,7 @@
  * the host's powers and the end. Hands are played through commands, as the app will.
  */
 import { describe, expect, test } from "bun:test";
-import { BETWEEN_HANDS_MS, PICK_SECONDS } from "../src/defaults";
+import { BETWEEN_HANDS_MS, IDLE_END_MINUTES, PICK_SECONDS } from "../src/defaults";
 import { NLHE } from "../src/rules/nlhe";
 import type { GameType } from "../src/rules/types";
 import { nets } from "../src/settle";
@@ -693,7 +693,8 @@ describe("host pause", () => {
     expect(t.state.handClosed).toBe(true);
     t.do({ type: "sit-out", player: "ann" });
     t.do({ type: "sit-in", player: "ann" });
-    expect(nextAlarm(t.state)).toBeNull();
+    // Nothing deals; only the idle end is due.
+    expect(nextAlarm(t.state)).toBe(t.state.idleEndsAt ?? null);
     expect(() => t.do({ type: "resume", by: "ann" })).toThrow(TableError);
     expect(t.do({ type: "resume", by: "hunter" })).toEqual([{ type: "resume", by: "hunter" }]);
     t.wake();
@@ -706,7 +707,7 @@ describe("host pause", () => {
     t.wake();
     expect(t.state.sitOut).toBeTruthy();
     t.do({ type: "pause", by: "hunter" });
-    expect(nextAlarm(t.state)).toBeNull();
+    expect(nextAlarm(t.state)).toBe(t.state.idleEndsAt ?? null);
     t.wake(60000);
     expect(t.state.handNumber).toBe(0);
     t.do({ type: "resume", by: "hunter" });
@@ -726,4 +727,55 @@ test("a caller doesn't replace the raiser, and the next street clears the wager"
   expect(tableView(t.state, "bob").hand?.wager).toEqual({ player: "hunter", kind: "raise" });
   t.call("bob");
   expect(tableView(t.state, "bob").hand?.wager).toBeUndefined();
+});
+
+describe("ending an idle game", () => {
+  const IDLE_MS = IDLE_END_MINUTES * 60_000;
+
+  test("a game nobody plays at ends itself", () => {
+    const t = new Table(defaultSettings());
+    expect(nextAlarm(t.state)).toBe(t.now + IDLE_MS);
+    expect(t.wake(IDLE_MS - 1)).toEqual([]);
+    expect(t.state.status).toBe("open");
+    const events = t.wake(1);
+    expect(events.map((e) => e.type)).toEqual(["idle-end", "game-end"]);
+    expect(events[0]).toEqual({ type: "idle-end", minutes: IDLE_END_MINUTES });
+    expect(t.state.status).toBe("ended");
+    expect(nextAlarm(t.state)).toBeNull();
+  });
+
+  test("only a dealt hand keeps it going; a paused game is idle too", () => {
+    const t = seated(["hunter", "ann"]);
+    t.deal();
+    const dealtAt = t.now;
+    t.do({ type: "pause", by: "hunter" });
+    t.foldTo("hunter");
+    t.wake(BETWEEN_HANDS_MS);
+    // Sitting down and chat-like comings and goings don't count.
+    t.wake(10 * 60_000);
+    t.sit("bea", 2);
+    expect(nextAlarm(t.state)).toBe(dealtAt + IDLE_MS);
+    t.wake(dealtAt + IDLE_MS - 1 - t.now);
+    expect(t.state.status).toBe("open");
+    const events = t.wake(1);
+    expect(events.map((e) => e.type)).toEqual(["idle-end", "game-end"]);
+    expect(t.state.status).toBe("ended");
+    // Everyone cashes out what they have, as when the host ends it.
+    const ledger = Object.values(t.state.ledger);
+    const cashed = ledger.reduce((sum, l) => sum + l.cashedOut, 0);
+    const bought = ledger.reduce((sum, l) => sum + l.boughtIn, 0);
+    expect(cashed).toBe(bought);
+  });
+
+  test("a new hand pushes the end back", () => {
+    const t = seated(["hunter", "ann"]);
+    t.deal();
+    t.foldTo("hunter");
+    t.wake(IDLE_MS / 2);
+    t.foldTo("ann");
+    const lastDeal = t.state.hand?.number;
+    expect(t.state.handNumber).toBe(2);
+    expect(lastDeal).toBe(2);
+    expect(t.state.idleEndsAt).toBe(t.now + IDLE_MS);
+  });
 });

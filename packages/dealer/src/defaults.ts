@@ -42,6 +42,12 @@ export const DESTINO_OFFER_SECONDS = 15;
 /** Seconds a Destino chaser has to turn their next card before the table turns it for them. */
 export const FLIP_SECONDS = 8;
 
+/**
+ * Minutes a game may go without dealing a hand before the table ends it itself (Hunter, Dec 21:
+ * a forgotten game shouldn't stay live; a paused one counts as idle too).
+ */
+export const IDLE_END_MINUTES = 45;
+
 /** The most entries the lineup holds. */
 export const LINEUP_MAX = 20;
 

@@ -95,6 +95,25 @@ export function gameLine(settings: TableSettings): string {
   return `${gameShort(settings)}${bomb} · ${stakesText(settings)}`;
 }
 
+/** What a game plays, as its title when it has no name: "No-limit Hold'em $1/$2". */
+export function playedTitle(settings: TableSettings): string {
+  const game =
+    settings.game.mode === "dealers-choice"
+      ? "Dealer's choice"
+      : (GAME_TYPES[settings.game.gameType]?.name ?? settings.game.gameType);
+  return `${game} ${stakesText(settings)}`;
+}
+
+/** A game's title: its name if the host gave one (it's optional), or what it plays. */
+export function gameTitle(name: string | null | undefined, settings: TableSettings): string {
+  return name?.trim() || playedTitle(settings);
+}
+
+/** "8:14 pm": when a game started. */
+export function clockTime(at: number): string {
+  return new Date(at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
 /** "buy-in $200", or "buy-in $100–$400". */
 export function buyInText(settings: TableSettings): string {
   const { min, max } = settings.buyIn;

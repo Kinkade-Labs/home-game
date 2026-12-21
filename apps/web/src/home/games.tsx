@@ -7,9 +7,11 @@ import {
   avatarOf,
   bombText,
   buyInText,
+  clockTime,
   firstName,
   gameLine,
   gameLong,
+  gameTitle,
   type People,
   plural,
   stakesText,
@@ -129,16 +131,35 @@ function liveGameType(game: LiveGame): string {
   return gameLong(game.settings);
 }
 
+/**
+ * A live game's line under its title. An unnamed game's title already says what it plays and at
+ * what stakes, so the line leaves those out (dealer's choice still lists its menu).
+ */
+function liveMeta(game: LiveGame, people: People): { strong: string[]; rest: string[] } {
+  const named = Boolean(game.name.trim());
+  const strong = named || game.settings.game.mode === "dealers-choice" ? [liveGameType(game)] : [];
+  if (named) strong.push(stakesText(game.settings));
+  const bomb = bombText(game.settings);
+  const rest = [
+    ...(bomb ? [bomb] : []),
+    buyInText(game.settings),
+    ...(game.createdAt ? [`started ${clockTime(game.createdAt)}`] : []),
+    `hosted by ${firstName(people, game.host)}`,
+  ];
+  return { strong, rest };
+}
+
 function LiveTable({ game, me, people }: { game: LiveGame; me: string; people: People }) {
   const navigate = useNavigate();
   const taken = game.seats.filter(Boolean).length;
   const onTable = game.seats.reduce((sum, s) => sum + (s?.stack ?? 0), 0);
   const seated = game.seats.some((s) => s?.player === me);
-  const bomb = bombText(game.settings);
+  const title = gameTitle(game.name, game.settings);
+  const meta = liveMeta(game, people);
   const link = `${location.host}/g/${game.id}`;
   const n = game.seats.length;
   return (
-    <article className="table" aria-label={game.name}>
+    <article className="table" aria-label={title}>
       <div className="t-head">
         <div className="t-title">
           <div className="live-line">
@@ -146,11 +167,14 @@ function LiveTable({ game, me, people }: { game: LiveGame; me: string; people: P
             {game.status === "ending" ? "Ending" : "Live"} ·{" "}
             {game.handNumber ? `hand ${game.handNumber}` : "no hands yet"}
           </div>
-          <h3>{game.name}</h3>
+          <h3>{title}</h3>
           <div className="t-meta">
-            <b>{liveGameType(game)}</b>
-            {bomb && ` · ${bomb}`} · <b>{stakesText(game.settings)}</b> · {buyInText(game.settings)}{" "}
-            · hosted by {firstName(people, game.host)}
+            {meta.strong.map((s) => (
+              <span key={s}>
+                <b>{s}</b> ·{" "}
+              </span>
+            ))}
+            {meta.rest.join(" · ")}
           </div>
         </div>
         <div className="t-sum">
@@ -211,15 +235,18 @@ function OtherGame({ game, me, people }: { game: LiveGame; me: string; people: P
   const navigate = useNavigate();
   const players = game.seats.flatMap((s) => (s ? [s.player] : []));
   const seated = players.includes(me);
+  const title = gameTitle(game.name, game.settings);
+  const named = Boolean(game.name.trim());
   const meta = [
-    liveGameType(game),
-    stakesText(game.settings),
+    ...(named || game.settings.game.mode === "dealers-choice" ? [liveGameType(game)] : []),
+    ...(named ? [stakesText(game.settings)] : []),
     game.handNumber ? `hand ${game.handNumber}` : "no hands yet",
+    ...(game.createdAt ? [`started ${clockTime(game.createdAt)}`] : []),
     `hosted by ${firstName(people, game.host)}`,
     `${players.length} of ${game.seats.length} seats`,
   ];
   return (
-    <article className="other" aria-label={game.name}>
+    <article className="other" aria-label={title}>
       <div className="pile">
         {players.slice(0, 4).map((p) => (
           <Av key={p} name={avatarOf(people, p)} size="m" />
@@ -228,7 +255,7 @@ function OtherGame({ game, me, people }: { game: LiveGame; me: string; people: P
       <div className="info">
         <h4>
           <span className="dot" />
-          {game.name}
+          {title}
         </h4>
         <p>{meta.join(" · ")}</p>
       </div>
@@ -267,7 +294,7 @@ function EmptyRoom({ last, people }: { last: PastGame | undefined; people: Peopl
               navigate(`/past/${last.id}`);
             }}
           >
-            {last.name}, {shortDate(last.endedAt ?? last.createdAt)}
+            {gameTitle(last.name, last.settings)}, {shortDate(last.endedAt ?? last.createdAt)}
           </a>
           {last.winner &&
             ` · ${firstName(people, last.winner.username)} ${signed(last.winner.net)}`}
@@ -324,7 +351,7 @@ function PastTable({ past, people }: { past: PastGame[]; people: People }) {
               key={g.id}
               className="row-link"
               tabIndex={0}
-              aria-label={`${g.name}, ${date}`}
+              aria-label={`${gameTitle(g.name, g.settings)}, ${date}`}
               onClick={() => open(g.id)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
@@ -334,7 +361,7 @@ function PastTable({ past, people }: { past: PastGame[]; people: People }) {
               }}
             >
               <td>
-                <div className="g">{g.name}</div>
+                <div className="g">{gameTitle(g.name, g.settings)}</div>
                 <div className="gm">
                   {pastGameMeta(g)}
                   <span className="phone-only inl"> · {date}</span>

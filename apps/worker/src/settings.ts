@@ -3,9 +3,11 @@ import {
   defaultSettings,
   GAME_TYPES,
   type GameStakes,
+  normalizeSettings,
   type RepeatingBombPot,
   RUN_IT_TWICE,
   type RunItTwice,
+  type SettingsInput,
   SIDE_GAMES,
   STRADDLE_LIMITS,
   type StakesOverride,
@@ -128,10 +130,14 @@ function stakesByGame(
   return out;
 }
 
-/** A game's link: its name in lowercase words, and four random characters. */
-export function gameId(name: string): string {
+/**
+ * A game's link: its name in lowercase words, and four random characters. A game with no name
+ * takes what it plays instead: "plo-1-2-x7k2", "dealers-choice-1-2-x7k2".
+ */
+export function gameId(name: string, settings?: TableSettings): string {
+  const words = name || (settings ? playedWords(settings) : "");
   const slug =
-    name
+    words
       .toLowerCase()
       .replace(/['’]/g, "")
       .replace(/[^a-z0-9]+/g, "-")
@@ -140,4 +146,19 @@ export function gameId(name: string): string {
   const letters = "abcdefghjkmnpqrstuvwxyz23456789";
   const bytes = crypto.getRandomValues(new Uint8Array(4));
   return `${slug}-${[...bytes].map((b) => letters[b % letters.length]).join("")}`;
+}
+
+/** "PLO 1 2" or "Dealer's choice 0.5 1": what an unnamed game's link is made from. */
+function playedWords(settings: TableSettings): string {
+  const game =
+    settings.game.mode === "fixed"
+      ? (GAME_TYPES[settings.game.gameType]?.short ?? settings.game.gameType)
+      : "Dealer's choice";
+  const { smallBlind, bigBlind } = settings.stakes;
+  return `${game} ${smallBlind / 100} ${bigBlind / 100}`;
+}
+
+/** A game's settings as the database keeps them; games stored before the lineup kept `bombPots`. */
+export function storedSettings(json: string): TableSettings {
+  return normalizeSettings(JSON.parse(json) as SettingsInput);
 }

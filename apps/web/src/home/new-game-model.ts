@@ -263,7 +263,6 @@ export function stepProblem(d: Draft, step: Step): string | null {
   const money = (t: string) => toCents(t);
   switch (step) {
     case 0:
-      if (!d.name.trim()) return "Give the game a name.";
       if (d.mode === "dealers-choice" && d.menu.length < 2)
         return "Put at least two games on the menu for dealer's choice.";
       return null;

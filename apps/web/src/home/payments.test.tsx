@@ -33,6 +33,7 @@ function payment(over: Partial<Payment>): Payment {
     id: "p1",
     gameId: "g",
     gameName: "Bomb pot night",
+    gameSettings: null,
     gameDate: now - 7 * DAY,
     from: "hunter",
     to: "marcus",

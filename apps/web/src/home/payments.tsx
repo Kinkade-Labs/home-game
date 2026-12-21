@@ -8,7 +8,7 @@ import { useState } from "react";
 import { post } from "../api";
 import { Av } from "../avatars";
 import { dollars, shortDate } from "../money";
-import { avatarOf, firstName, type People } from "./format";
+import { avatarOf, firstName, gameTitle, type People } from "./format";
 import { errorText, Msg } from "./ui";
 
 const DAY = 86_400_000;
@@ -18,6 +18,11 @@ export function venmoUrl(handle: string, cents: number, note: string): string {
   const who = handle.replace(/^@/, "");
   const amount = (cents / 100).toFixed(2);
   return `https://venmo.com/${encodeURIComponent(who)}?txn=pay&amount=${amount}&note=${encodeURIComponent(note)}`;
+}
+
+/** The game a payment squares, by name, or by what it played when it had none. */
+function paymentGame(p: Payment): string {
+  return p.gameSettings ? gameTitle(p.gameName, p.gameSettings) : p.gameName;
 }
 
 type Act = "pay" | "paid" | "nudge" | "received" | "disputed";
@@ -49,7 +54,7 @@ export function sentence(
 }
 
 function subLine(p: Payment, me: string, people: People, now: number): string {
-  const parts = [p.gameName, shortDate(p.gameDate)];
+  const parts = [paymentGame(p), shortDate(p.gameDate)];
   if (p.from === me) {
     const handle = people[p.to]?.venmo;
     if (p.disputedAt) parts.push(`${firstName(people, p.to)} says it didn't arrive`);
@@ -106,7 +111,7 @@ export function PaymentActions({
         (handle ? (
           <a
             className={`btn outline${sz}`}
-            href={venmoUrl(handle, p.amount, p.gameName)}
+            href={venmoUrl(handle, p.amount, paymentGame(p))}
             target="_blank"
             rel="noreferrer"
           >

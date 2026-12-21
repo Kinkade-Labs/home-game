@@ -9,6 +9,7 @@ import { GAME_TYPES } from "@home-game/dealer";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { post } from "../api";
+import { gameTitle } from "./format";
 import {
   asDollars,
   BOMB_GAMES,
@@ -202,7 +203,7 @@ function GameStep({ d, set }: StepProps) {
           id={`${id}-name`}
           value={d.name}
           maxLength={60}
-          placeholder="Sunday Hold'em"
+          placeholder="Optional: it says what's played without one"
           onChange={(e) => set({ name: e.target.value })}
         />
       </div>
@@ -570,10 +571,19 @@ function SideStep({ d, set }: StepProps) {
 
 // ---- 6 · review -----------------------------------------------------------------------------
 
+/** The name, or what it plays (an amount still being typed leaves it at the name). */
+function draftTitle(d: Draft): string {
+  try {
+    return gameTitle(d.name, toSettings(d));
+  } catch {
+    return d.name.trim();
+  }
+}
+
 function ReviewStep({ d, onEdit }: { d: Draft; onEdit: (step: Step) => void }) {
   return (
     <>
-      <h3 className="ng-name">{d.name.trim() || "Untitled game"}</h3>
+      <h3 className="ng-name">{draftTitle(d)}</h3>
       <dl className="review">
         {reviewLines(d).map((l) => (
           <div key={l.label}>
