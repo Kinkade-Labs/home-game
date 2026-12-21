@@ -312,6 +312,33 @@ it.each([true, false])("shows live ledger balances and former players (phone %s)
   seat.stack = 7000;
   redraw();
   expect(screen.getByText("Net −$10")).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Whole game" }));
+  fireEvent.click(screen.getByRole("button", { name: "Hands" }));
   expect(screen.queryByText("Table totals")).toBeNull();
+});
+
+it("pages through one hand at a time and holds the selection as new hands arrive", () => {
+  const { data, redraw, container } = renderPractice(true);
+  const add = (hand: number) => {
+    const start = data.log.find((e) => e.event.type === "hand-start");
+    if (start?.event.type !== "hand-start") throw Error("Missing deal");
+    data.log = [...data.log, { ...start, seq: data.log.length, event: { ...start.event, hand } }];
+    redraw();
+  };
+  add(2);
+  fireEvent.click(screen.getByRole("button", { name: "Hand and game log" }));
+  const visible = () => [...container.querySelectorAll("#log h3 .fig")].map((el) => el.textContent);
+  expect(visible()).toEqual(["2"]);
+  fireEvent.click(screen.getByRole("button", { name: "Previous hand" }));
+  expect(visible()).toEqual(["1"]);
+  add(3);
+  expect(visible()).toEqual(["1"]);
+  fireEvent.click(screen.getByRole("button", { name: "Next hand" }));
+  expect(visible()).toEqual(["2"]);
+  fireEvent.click(screen.getByRole("button", { name: "Jump to latest" }));
+  expect(visible()).toEqual(["3"]);
+  const panel = container.querySelector("#log");
+  if (!panel) throw Error("Missing panel");
+  fireEvent.touchStart(panel, { touches: [{ clientX: 50, clientY: 50 }] });
+  fireEvent.touchEnd(panel, { changedTouches: [{ clientX: 200, clientY: 60 }] });
+  expect(visible()).toEqual(["2"]);
 });

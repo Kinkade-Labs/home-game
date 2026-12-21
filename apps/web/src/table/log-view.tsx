@@ -579,7 +579,7 @@ function GroupView({
       </h3>
       {g.rows.map((r, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: a hand's rows only ever grow at the end.
-        <div className="street" key={i}>
+        <div className="log-street" key={i}>
           <span>{r.label}</span>
           <div>
             {r.items.map((item, j) => (
@@ -609,6 +609,7 @@ function GroupView({
 export function LogBody({
   log,
   currentOnly = false,
+  page,
   mine,
   names,
   liveHand,
@@ -616,6 +617,7 @@ export function LogBody({
 }: {
   log: LogEntry[];
   currentOnly?: boolean;
+  page?: { start: number; end: number | undefined };
   mine: Record<number, PrivateEvent[]>;
   names: Names;
   /** The hand in play, if any: its heading says "now". */
@@ -627,11 +629,16 @@ export function LogBody({
   if (start < 0) return <p className="lead">Waiting for the first deal.</p>;
   const groups = currentOnly
     ? logView(log.slice(start), names.you, {}).filter((g) => g.kind === "hand")
-    : logView(log, names.you, mine);
+    : page
+      ? logView(log.slice(page.start, page.end), names.you, mine).sort(
+          (a, b) => Number(b.kind === "hand") - Number(a.kind === "hand"),
+        )
+      : logView(log, names.you, mine);
   const ctx: LogContext = { offers: destinoOffers(log) };
   return (
     <>
-      {!currentOnly && (
+      {page && !groups.length && <p className="lead">Waiting for the first deal.</p>}
+      {!page && !currentOnly && (
         <p className="lead">
           The whole game, newest first. Your own cards show; nobody else’s unless shown.
         </p>

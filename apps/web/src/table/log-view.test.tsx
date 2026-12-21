@@ -168,7 +168,7 @@ describe("the game log", () => {
     }
     const heads = [...container.querySelectorAll("h3")].map((h) => h.textContent);
     expect(heads).toEqual(["Hand 86 PLO · Bomb pot · double board", "Hand 85 Celestial"]);
-    const rows = [...container.querySelectorAll(".street > span")].map((s) => s.textContent);
+    const rows = [...container.querySelectorAll(".log-street > span")].map((s) => s.textContent);
     expect(rows).toEqual(["Antes", "Flop", "Draw"]);
   });
 
@@ -318,7 +318,7 @@ describe("the game log: stud, triple draw and ¡Destino!", () => {
       />,
     ).container;
   const rowsOf = (c: HTMLElement) =>
-    [...c.querySelectorAll(".street")].map(
+    [...c.querySelectorAll(".log-street")].map(
       (s) =>
         `${s.querySelector(":scope > span")?.textContent}: ${[
           ...s.querySelectorAll(":scope > div > .a"),

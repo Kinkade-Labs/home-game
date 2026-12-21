@@ -21,6 +21,7 @@ import {
   type ReactNode,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -28,7 +29,7 @@ import { Av } from "../avatars";
 import { dollars, signed, stakes, tone } from "../money";
 import { BeaconControl } from "./beacon";
 import { useChatWindow } from "./chat-window";
-import { CloseIcon, DockIcon, PopOutIcon, SendIcon } from "./icons";
+import { BackIcon, CloseIcon, DockIcon, PopOutIcon, SendIcon } from "./icons";
 import { eventText, firstName, LogBody } from "./log-view";
 import { play, setVolume } from "./sound";
 
@@ -373,32 +374,95 @@ export function LogSheet({
   youToAct: boolean;
   onClose: () => void;
 }) {
-  const [scope, setScope] = useState<"hand" | "game" | "ledger">("hand");
-  const current = scope === "hand";
+  const [ledger, setLedger] = useState(false);
+  // A null selection follows new deals. Keep an older hand pinned by number.
+  const [selected, select] = useState<number | null>(null);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const hands = useMemo(
+    () =>
+      open
+        ? log.flatMap(({ event }, start) =>
+            event.type === "hand-start" ? [{ number: event.hand, start }] : [],
+          )
+        : [],
+    [log, open],
+  );
+  const found = selected === null ? -1 : hands.findIndex((h) => h.number === selected);
+  const index = found < 0 ? hands.length - 1 : found;
+  const hand = hands[index];
+  const latest = index === hands.length - 1;
+  function move(delta: number) {
+    const target = hands[index + delta];
+    if (target) select(index + delta === hands.length - 1 ? null : target.number);
+  }
   return (
     <section className="sheet panel" id="sh-log" aria-label="Game log">
       <Head title="Game log" onClose={onClose} />
       <div className="log-scope">
-        <button type="button" aria-pressed={current} onClick={() => setScope("hand")}>
-          This hand
+        {!ledger && (
+          <button
+            type="button"
+            className="log-arrow"
+            aria-label="Previous hand"
+            disabled={index <= 0}
+            onClick={() => move(-1)}
+          >
+            <BackIcon />
+          </button>
+        )}
+        <button
+          type="button"
+          aria-label={ledger ? "Hands" : latest ? "Latest hand" : "Jump to latest"}
+          onClick={() => (ledger ? setLedger(false) : select(null))}
+        >
+          {ledger || !hand ? (
+            "Hands"
+          ) : (
+            <>
+              Hand {hand.number}
+              {!latest && <small>Jump to latest</small>}
+            </>
+          )}
         </button>
-        <button type="button" aria-pressed={scope === "game"} onClick={() => setScope("game")}>
-          Whole game
-        </button>
-        <button type="button" aria-pressed={scope === "ledger"} onClick={() => setScope("ledger")}>
+        {!ledger && (
+          <button
+            type="button"
+            className="log-arrow next"
+            aria-label="Next hand"
+            disabled={latest}
+            onClick={() => move(1)}
+          >
+            <BackIcon />
+          </button>
+        )}
+        <button type="button" aria-pressed={ledger} onClick={() => setLedger(true)}>
           Ledger
         </button>
       </div>
       <div
-        className={scope === "ledger" ? "sh-b game-ledger" : "sh-b lg"}
+        className={ledger ? "sh-b game-ledger" : "sh-b lg"}
         id="log"
-        key={current ? (liveHand ?? "done") : scope}
+        key={ledger ? "ledger" : (hand?.number ?? "waiting")}
+        onTouchStart={(e) => {
+          const t = e.touches[0];
+          swipe.current =
+            !ledger && t && e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+        }}
+        onTouchEnd={(e) => {
+          const t = e.changedTouches[0],
+            start = swipe.current;
+          swipe.current = null;
+          if (!t || !start || ledger) return;
+          const dx = t.clientX - start.x;
+          if (Math.abs(dx) > 55 && Math.abs(dx) > 2 * Math.abs(t.clientY - start.y))
+            move(dx > 0 ? -1 : 1);
+        }}
       >
-        {open && scope === "ledger" ? (
+        {open && ledger ? (
           <GameLedger view={view} players={players} you={you} />
         ) : open ? (
           <LogBody
-            currentOnly={current}
+            page={{ start: index > 0 ? (hand?.start ?? 0) : 0, end: hands[index + 1]?.start }}
             log={log}
             mine={mine}
             names={{ you, players }}
