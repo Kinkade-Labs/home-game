@@ -16,7 +16,7 @@
  * log, and your own private record of cards. Each update's moments (sound and motion) are worked
  * out from the update itself (moments.ts) and played by the director (director.ts).
  */
-import type { Action, Card, LogEvent, TableView } from "@home-game/dealer";
+import type { Action, Card, LogEvent, TableView, Transfer } from "@home-game/dealer";
 import { FLIP_SECONDS, GAME_TYPES, SIDE_GAMES } from "@home-game/dealer";
 import {
   type ClientCommand,
@@ -46,6 +46,7 @@ import {
   spotFrom,
 } from "./bet";
 import { BetControl } from "./bet-control";
+import { BountyAlert, BountyPayout, bountyAlert } from "./bounty";
 import { Bubbles } from "./bubbles";
 import { CountPlans, PlansContext } from "./count";
 import { DestinoDock, DestinoStage, destinoOn, Picado } from "./destino";
@@ -241,8 +242,11 @@ function SideChip({
   );
 }
 
-function Strip({ view }: { view: TableView }) {
-  const items = view.strip.map((game) => <SideChip key={game.id} game={game} />);
+function Strip({ view, alert }: { view: TableView; alert: ReturnType<typeof bountyAlert> }) {
+  const items = view.strip
+    .filter((game) => !alert || game.id !== "bounty")
+    .map((game) => <SideChip key={game.id} game={game} />);
+  if (alert) items.unshift(<BountyAlert key="bounty" alert={alert} />);
   // A repeating bomb pot on its way (once it's due it's in the lineup, and the Next strip says so).
   const bomb = bombIn(view);
   if (bomb !== null) {
@@ -295,6 +299,12 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
   const feedbackDialog = useRef<HTMLDialogElement>(null);
   const fxRef = useRef<HTMLDivElement>(null);
   const bubbles = useRef<Bubbles | null>(null);
+  const [payments, setPayments] = useState<Transfer[] | null>(null);
+  useEffect(() => {
+    if (!payments) return;
+    const timeout = setTimeout(() => setPayments(null), 2400);
+    return () => clearTimeout(timeout);
+  }, [payments]);
   const [awardStep, setAward] = useState<string | null>(null);
   const director = useRef<Director | null>(null);
   const plans = useMemo(() => new CountPlans(), []);
@@ -361,6 +371,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
           b.throwAt(REACTION_EMOJI[e.kind], e.from, e.to, name(e.from));
         } else if (
           e.type === "side-game" &&
+          e.game !== "bounty" &&
           e.player &&
           e.transfers.some((t) => t.to === e.player && t.amount > 0)
         ) {
@@ -425,8 +436,12 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
     bubbles.current = b;
     const d = new Director(root, fx, plans, {
       you: () => youRef.current,
-      setTurn,
+      setTurn: (player) => {
+        if (player) setPayments(null);
+        setTurn(player);
+      },
       setAward,
+      onBounty: setPayments,
       potOf,
       handName: shownNames,
       offset: () => offsetRef.current,
@@ -789,11 +804,13 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
       "Checked to you"
     );
 
+  const bountyName = (id: string) => firstName(data.players, id);
+  const alert = bountyAlert(view, bountyName);
   const tableDetails = (
     <>
       {data.practice && <PracticeBanner info={data.practice} phone={phone} />}
       <NextStrip show={lineup} host={host} onOpen={() => open("lineup")} />
-      {!destino && <Strip view={view} />}
+      {!destino && <Strip view={view} alert={alert} />}
     </>
   );
   const status =
@@ -894,7 +911,11 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
                 <span className="gn">{phone ? phoneTitle : view.name}</span> <InfoIcon />
                 {phone && featured && !destino ? (
                   <span className="compact-games">
-                    <SideChip game={featured} compact />
+                    {alert ? (
+                      <BountyAlert alert={alert} compact />
+                    ) : (
+                      <SideChip game={featured} compact />
+                    )}
                   </span>
                 ) : phone && (hasStrip || hasNext) ? (
                   <span className="info-dot" />
@@ -994,6 +1015,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
                 />
               ) : (
                 <TableSpace phone={phone}>
+                  {payments && <BountyPayout payments={payments} name={bountyName} />}
                   <Felt
                     awards={awards}
                     view={
@@ -1170,6 +1192,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
           onClose={closePanel}
         />
         <LogSheet
+          view={view}
           key={panel === "log" ? "open" : "closed"}
           open={panel === "log"}
           log={displayLog}

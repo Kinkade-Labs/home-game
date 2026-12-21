@@ -385,7 +385,10 @@ export function momentsFor(
       case "side-game":
         if (e.game === "nit" && e.kind === "button" && e.player) {
           out.push({ k: "nit-button", player: e.player });
-        } else if (e.player && ["bounty", "sb-bounty", "seven-deuce"].includes(e.game)) {
+        } else if (e.game === "bounty" || e.kind === "settle") {
+          const transfers = e.transfers.filter((t) => t.from && t.to && t.amount > 0);
+          if (transfers.length) out.push({ k: "transfers", game: e.game, transfers });
+        } else if (e.player && ["sb-bounty", "seven-deuce"].includes(e.game)) {
           // Paid amounts can be capped by a short stack. Sum actual transfers per
           // winner. Contributions have no recipient and refunds have no player.
           const paid = new Map<string, number>();
@@ -394,12 +397,6 @@ export function momentsFor(
           }
           for (const [player, amount] of paid)
             out.push({ k: "side-win", game: e.game, player, amount });
-        } else if (e.kind === "settle" && e.transfers.some((t) => t.from && t.to)) {
-          out.push({
-            k: "transfers",
-            game: e.game,
-            transfers: e.transfers.filter((t) => t.from && t.to && t.amount > 0),
-          });
         }
         break;
       default:
@@ -478,8 +475,10 @@ function you(view: TableView): string | null {
 /** The board event that copies a run-twice's shared cards onto the second board. */
 function sharedCopy(e: Extract<LogEvent, { type: "board" }>, events: LogEvent[]): boolean {
   if (e.board !== 1) return false;
-  const i = events.indexOf(e);
-  return i > 0 && events[i - 1]?.type === "runs";
+  // Since voting moved before the reveal, show events can separate the decision and copy.
+  let i = events.indexOf(e) - 1;
+  while (events[i]?.type === "show") i--;
+  return events[i]?.type === "runs";
 }
 
 /** "Pair of kings" (the first way's name on that board); with two runs, "Run 2 · pair of kings". */

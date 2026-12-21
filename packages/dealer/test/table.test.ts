@@ -287,6 +287,11 @@ describe("buy-ins and rebuys", () => {
     t.deal();
     t.do({ type: "rebuy", player: "ann", amount: 5_000 });
     t.do({ type: "approve-rebuy", by: "hunter", player: "ann" });
+    expect(tableView(t.state, null).seats[1]).toMatchObject({
+      inPot: 200,
+      queuedRebuy: 5000,
+      stack: 9800,
+    });
     expect(t.seat("ann")?.queuedRebuy).toBe(5_000);
     expect(t.hand.players.ann?.stack).toBe(9_800);
     expect(t.state.ledger.ann?.boughtIn).toBe(15_000);

@@ -1581,6 +1581,9 @@ export interface TableView {
     seat: number;
     canSelfRebuy?: boolean;
     rebuyQueued?: boolean;
+    /** Public commitments and approved chips awaiting the next deal, both excluded from stack. */
+    inPot?: number;
+    queuedRebuy?: number;
     status?: SeatStatus;
     player: string;
     stack: number;
@@ -1672,6 +1675,8 @@ export function tableView(
         status: seat.status,
         player: seat.player,
         stack: inHand ? inHand.stack : seat.stack,
+        ...(inHand?.total ? { inPot: inHand.total } : {}),
+        ...(seat.queuedRebuy ? { queuedRebuy: seat.queuedRebuy } : {}),
         sittingOut: seat.sittingOut,
         away: seat.away,
         leaving: seat.leaving,

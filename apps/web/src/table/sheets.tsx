@@ -25,7 +25,7 @@ import {
   useState,
 } from "react";
 import { Av } from "../avatars";
-import { dollars, stakes } from "../money";
+import { dollars, signed, stakes, tone } from "../money";
 import { BeaconControl } from "./beacon";
 import { useChatWindow } from "./chat-window";
 import { CloseIcon, DockIcon, PopOutIcon, SendIcon } from "./icons";
@@ -257,7 +257,103 @@ export function ChatSheet({
 
 // ---------------------------------------------------------------------------------------------
 
+function GameLedger({
+  view,
+  players,
+  you,
+}: {
+  view: TableView;
+  players: Record<string, PublicPlayer>;
+  you: string | null;
+}) {
+  const rows = Object.entries(view.ledger).map(([id, { boughtIn, cashedOut }]) => {
+    const seat = view.seats.find((s) => s?.player === id);
+    const stack = seat?.stack ?? 0;
+    const committed = seat?.inPot ?? 0;
+    const queued = seat?.queuedRebuy ?? 0;
+    const net = stack + committed + queued + cashedOut - boughtIn;
+    return {
+      id,
+      boughtIn,
+      cashedOut,
+      stack,
+      net,
+      detail: [
+        !seat ? "Cashed out" : seat.sittingOut ? "Sitting out" : null,
+        committed ? `${dollars(committed)} in pot` : null,
+        queued ? `${dollars(queued)} queued` : null,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    };
+  });
+  if (!rows.length) return <p>No buy-ins yet.</p>;
+  const pot = view.hand && view.hand.phase !== "done" ? view.hand.potTotal : 0;
+  const bountyPot = view.strip.find((game) => game.id === "sb-bounty")?.text;
+  const pending = view.seats.reduce((sum, seat) => sum + (seat?.queuedRebuy ?? 0), 0);
+  const totals = rows.reduce(
+    (a, r) => ({
+      boughtIn: a.boughtIn + r.boughtIn,
+      stack: a.stack + r.stack,
+      cashedOut: a.cashedOut + r.cashedOut,
+    }),
+    { boughtIn: 0, stack: 0, cashedOut: 0 },
+  );
+  function amounts(r: typeof totals) {
+    return (
+      <dl>
+        <div>
+          <dt>Buy-ins</dt>
+          <dd>{dollars(r.boughtIn)}</dd>
+        </div>
+        <div>
+          <dt>Stack</dt>
+          <dd>{dollars(r.stack)}</dd>
+        </div>
+        <div>
+          <dt>Cashouts</dt>
+          <dd>{dollars(r.cashedOut)}</dd>
+        </div>
+      </dl>
+    );
+  }
+  return (
+    <>
+      <section>
+        <strong>Table totals</strong>
+        {amounts(totals)}
+        {pot || pending || bountyPot ? (
+          <p>
+            {[
+              pot ? `In pot ${dollars(pot)}` : null,
+              pending ? `Queued ${dollars(pending)}` : null,
+              bountyPot,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+        ) : null}
+        <p>
+          Stacks exclude bets and queued rebuys. Net includes both until the pot is awarded or the
+          rebuy lands.
+        </p>
+      </section>
+      {rows.map((r) => (
+        <section key={r.id}>
+          <div className="ledger-name">
+            <strong>{r.id === you ? "You" : firstName(players, r.id)}</strong>
+            <b className={tone(r.net)}>Net {signed(r.net)}</b>
+          </div>
+          {amounts(r)}
+          {r.detail && <p>{r.detail}</p>}
+        </section>
+      ))}
+    </>
+  );
+}
+
 export function LogSheet({
+  view,
   open,
   log,
   mine,
@@ -267,6 +363,7 @@ export function LogSheet({
   youToAct,
   onClose,
 }: {
+  view: TableView;
   open: boolean;
   log: LogEntry[];
   mine: Record<number, PrivateEvent[]>;
@@ -276,20 +373,30 @@ export function LogSheet({
   youToAct: boolean;
   onClose: () => void;
 }) {
-  const [current, setCurrent] = useState(true);
+  const [scope, setScope] = useState<"hand" | "game" | "ledger">("hand");
+  const current = scope === "hand";
   return (
     <section className="sheet panel" id="sh-log" aria-label="Game log">
       <Head title="Game log" onClose={onClose} />
       <div className="log-scope">
-        <button type="button" aria-pressed={current} onClick={() => setCurrent(true)}>
+        <button type="button" aria-pressed={current} onClick={() => setScope("hand")}>
           This hand
         </button>
-        <button type="button" aria-pressed={!current} onClick={() => setCurrent(false)}>
+        <button type="button" aria-pressed={scope === "game"} onClick={() => setScope("game")}>
           Whole game
         </button>
+        <button type="button" aria-pressed={scope === "ledger"} onClick={() => setScope("ledger")}>
+          Ledger
+        </button>
       </div>
-      <div className="sh-b lg" id="log" key={current ? (liveHand ?? "done") : "all"}>
-        {open ? (
+      <div
+        className={scope === "ledger" ? "sh-b game-ledger" : "sh-b lg"}
+        id="log"
+        key={current ? (liveHand ?? "done") : scope}
+      >
+        {open && scope === "ledger" ? (
+          <GameLedger view={view} players={players} you={you} />
+        ) : open ? (
           <LogBody
             currentOnly={current}
             log={log}

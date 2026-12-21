@@ -18,10 +18,11 @@
  * Like the bubbles (bubbles.ts) it works on the page's DOM: seats carry `data-p` (their
  * username), bets `data-p` too, your own seat is `.plate`.
  */
-import type { LogEvent, TableView } from "@home-game/dealer";
+import type { LogEvent, TableView, Transfer } from "@home-game/dealer";
 import { dollars } from "../money";
 import { rankText, suitOf, suitSymbol } from "./cards";
 import type { CountPlans } from "./count";
+import { actionLabelPosition } from "./layout";
 import {
   fitShowdown,
   type Moment,
@@ -70,6 +71,7 @@ export interface DirectorHooks {
   setTurn: (player: string | null) => void;
   /** Empty during the reveal, then one public award key. Null on a static snapshot. */
   setAward: (step: string | null) => void;
+  onBounty?: (payments: Transfer[]) => void;
   /** What the table's pot shows for a view: the chips collected, until the pot is pushed. */
   potOf: (view: TableView) => number;
   /** "Pair of kings", "Omaha high: Flush" for a shown hand (log-view's names). */
@@ -607,7 +609,7 @@ export class Director {
           return;
         }
         play("call");
-        this.say(m.player, "post", "Posts", m.amount);
+        this.say(m.player, "post", "Post", undefined, 650);
         this.chips(m.player, 2);
         return;
       case "act":
@@ -623,9 +625,10 @@ export class Director {
         return;
       case "straddle":
         play("bet");
-        this.say(m.player, "straddle", "Straddle ", m.amount);
+        if (!this.betEl(m.player)?.querySelector(".tagged"))
+          this.say(m.player, "straddle", "Straddle", undefined, 650);
         this.bump(this.avEl(m.player), 1.08);
-        this.chips(m.player, 3, m.amount);
+        this.chips(m.player, 3);
         return;
       case "no-straddle":
         if (m.player !== you) play("ui");
@@ -714,11 +717,10 @@ export class Director {
         this.bump(this.$(".nextup"), 1.03, 260);
         return;
       case "side-win": {
-        const label =
-          m.game === "bounty" ? "🎯 Bounty" : m.game === "sb-bounty" ? "SB bounty" : "7-2";
+        const label = m.game === "sb-bounty" ? "SB bounty" : "7-2";
         const av = this.avEl(m.player);
         if (!av) return;
-        this.say(m.player, "win", label + " +", m.amount, 1800);
+        this.say(m.player, "win", `${label} +`, m.amount, 1800);
         this.bump(this.$(`.side-chip[data-id="${m.game}"]`), 1.14, 380);
         this.bump(av, 1.18, 400);
         const [x, y] = mid(av);
@@ -774,25 +776,26 @@ export class Director {
     }
   }
 
+  private clearActionLabels() {
+    this.fx.querySelectorAll(".say[data-bet]").forEach((el) => {
+      el.remove();
+    });
+  }
+
   private act(m: Extract<Moment, { k: "act" }>) {
+    this.clearActionLabels();
     play(SND[m.kind] as SoundName);
-    const label =
-      m.kind === "check"
-        ? ["Check", null]
-        : m.kind === "fold"
-          ? ["Fold", null]
-          : m.kind === "call"
-            ? ["Call ", m.figure]
-            : m.kind === "bet"
-              ? ["Bet ", m.figure]
-              : m.kind === "raise"
-                ? ["Raise to ", m.figure]
-                : m.kind === "bring"
-                  ? ["Brings in ", m.figure]
-                  : m.kind === "complete"
-                    ? ["Completes to ", m.figure]
-                    : ["All in ", m.figure];
-    this.say(m.player, m.kind, label[0] as string, label[1] as number | null);
+    const label = {
+      check: "Check",
+      fold: "Fold",
+      call: "Call",
+      bet: "Bet",
+      raise: "Raise",
+      bring: "Bring-in",
+      complete: "Complete",
+      allin: "All in",
+    };
+    this.say(m.player, m.kind, label[m.kind], undefined, 650);
     this.bump(
       this.avEl(m.player),
       m.kind === "allin" ? 1.12 : m.kind === "raise" || m.kind === "complete" ? 1.1 : 1.06,
@@ -829,12 +832,11 @@ export class Director {
         : m.kind === "raise" || m.kind === "bet" || m.kind === "complete"
           ? 3
           : 2,
-      m.to,
     );
   }
 
   /** Chips from a player to their bet; the bet bumps as they land. */
-  private chips(player: string, n: number, to?: number) {
+  private chips(player: string, n: number) {
     const av = this.avEl(player);
     const bet = this.betEl(player);
     if (!av || !bet) return;
@@ -860,12 +862,10 @@ export class Director {
       );
     }
     this.later(() => {
-      const ghost = this.ghosts.get(player);
-      if (bet.classList.contains("off") && to) {
-        // The view swept this bet up already (it closed the round): draw it until it's gathered.
-        this.bump(this.ghost(player, to), 1.15, 180);
-      } else this.bump(ghost ?? bet, 1.15, 180);
-    }, TUNE.ms.chip * 1.8);
+      // holdBack owns temporary bets. A late chip must never recreate a gathered bet.
+      const target = this.ghosts.get(player) ?? (bet.classList.contains("off") ? null : bet);
+      this.bump(target, 1.15, 180);
+    }, TUNE.ms.chip);
   }
 
   /** A bet the view no longer shows, drawn where it was. */
@@ -890,8 +890,13 @@ export class Director {
   }
 
   private gather(m: Extract<Moment, { k: "gather" }>) {
+    this.clearActionLabels();
     const fig = this.$(".pot .fig");
-    if (!fig) return;
+    if (!fig) {
+      for (const ghost of this.ghosts.values()) ghost.remove();
+      this.ghosts.clear();
+      return;
+    }
     play("gather");
     const pot = mid(fig);
     const RM = reducedMotion();
@@ -900,7 +905,7 @@ export class Director {
       if (!g) return;
       const at = mid(g);
       this.ghosts.delete(p);
-      if (RM) g.remove();
+      if (RM || !has(g)) g.remove();
       else
         g.animate(
           [
@@ -1009,6 +1014,16 @@ export class Director {
 
   /** A settle-up: each payer's chips fly to everyone they pay, a payer at a time. */
   private transfers(m: Extract<Moment, { k: "transfers" }>) {
+    if (m.game === "bounty") {
+      this.hooks.onBounty?.(m.transfers);
+      play("winSoft");
+      for (const winner of new Set(m.transfers.map((t) => t.to))) {
+        const av = winner && this.avEl(winner);
+        if (!av) continue;
+        const [x, y] = mid(av);
+        this.confetti(20, x, y, { up: y > innerHeight / 2, v: 98, fall: 110 });
+      }
+    }
     const got = new Map<string, number>();
     payers(m.transfers).forEach((from, j) => {
       this.later(() => {
@@ -1038,9 +1053,9 @@ export class Director {
               k * 50 + i * 40,
             );
           }
-          got.set(to, (got.get(to) ?? 0) + t.amount);
           this.later(
             () => {
+              got.set(to, (got.get(to) ?? 0) + t.amount);
               play("count");
               this.bump(b, 1.1, 300);
               this.say(to, "win", "Gets ", got.get(to) ?? t.amount, 1500);
@@ -1563,9 +1578,42 @@ export class Director {
         : under
           ? rect(seat).bottom + 2
           : r.top + r.height / 2 - h / 2;
+    const amount = this.ghosts.get(player) ?? bet;
+    if (bet && amount) {
+      // The dock changes height as the turn passes. Follow the live chip position
+      // during the badge's brief lifetime, without restarting its animation.
+      let previous: DOMRect | undefined;
+      const follow = () => {
+        const box = amount.getBoundingClientRect();
+        if (
+          !previous ||
+          box.left !== previous.left ||
+          box.top !== previous.top ||
+          box.width !== previous.width ||
+          box.height !== previous.height
+        ) {
+          previous = box;
+          const obstacles = this.$$(
+            ".seat .nm,.seat-stack,.seat .av,.seat-hand,.badges,.board,.pot,.hole,.plate,.dbtn,.bet:not(.off),.tagged,.say[data-bet]",
+          )
+            .filter((node) => node !== el && node !== amount)
+            .map(rect);
+          const [left, top] = amount.classList.contains("off")
+            ? [box.left + (box.width - w) / 2, box.top + (box.height - h) / 2]
+            : actionLabelPosition(box, w, h, obstacles, [innerWidth, innerHeight]);
+          el.style.translate = `${left - x}px ${top - y}px`;
+        }
+        if (el.isConnected && amount.isConnected && typeof requestAnimationFrame === "function")
+          requestAnimationFrame(follow);
+      };
+      follow();
+    }
     const at = (s: number) => `translate(${x}px,${y}px) scale(${s})`;
     el.style.transform = at(1);
-    if (!has(el)) return;
+    if (typeof el.animate !== "function") {
+      if (Number.isFinite(hold)) setTimeout(() => el.remove(), hold);
+      return;
+    }
     if (reducedMotion())
       el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, fill: "forwards" });
     else
@@ -1586,7 +1634,7 @@ export class Director {
             { opacity: 1, transform: at(1) },
             {
               opacity: 0,
-              transform: `translate(${x}px,${y - (reducedMotion() ? 0 : 8)}px) scale(1)`,
+              transform: `translate(${x}px,${y - (bet || reducedMotion() ? 0 : 8)}px) scale(1)`,
             },
           ],
           { duration: 180, easing: TUNE.ease.in, fill: "forwards" },

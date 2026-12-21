@@ -285,3 +285,33 @@ it("the first tap requests the runout and displays it when the dealer responds",
   redraw();
   expect(container.querySelectorAll(".rabbit-card")).toHaveLength(2);
 });
+
+it.each([true, false])("features the configured one-away bounty above Nit (phone %s)", (phone) => {
+  const { container, data, redraw } = renderPractice(phone, true);
+  data.view.settings.sideGames = [{ id: "bounty", config: { streak: 4, amount: 500 } }];
+  data.view.sideCounts.bounty = { hunter: 3 };
+  redraw();
+  const alert = container.querySelector(phone ? ".top .bounty-alert" : ".main .bounty-alert");
+  expect(alert).toHaveAttribute("aria-label", "3-button alert · hunter · One win from the bounty");
+  data.view.sideCounts.bounty = { hunter: 0 };
+  redraw();
+  expect(container.querySelector(".bounty-alert")).toBeNull();
+});
+
+it.each([true, false])("shows live ledger balances and former players (phone %s)", (phone) => {
+  const { data, redraw } = renderPractice(phone);
+  const seat = data.view.seats.find((s) => s?.player === "hunter");
+  if (!seat) throw Error("missing seat");
+  Object.assign(seat, { stack: 8000, inPot: 2000, queuedRebuy: 5000 });
+  data.view.ledger.hunter = { boughtIn: 15000, cashedOut: 0 };
+  data.view.ledger.ann = { boughtIn: 2000, cashedOut: 3300 };
+  fireEvent.click(screen.getByRole("button", { name: "Hand and game log" }));
+  fireEvent.click(screen.getByRole("button", { name: "Ledger" }));
+  expect(screen.getByText("$20 in pot · $50 queued")).toBeTruthy();
+  expect(screen.getByText("Net +$13")).toBeTruthy();
+  seat.stack = 7000;
+  redraw();
+  expect(screen.getByText("Net −$10")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Whole game" }));
+  expect(screen.queryByText("Table totals")).toBeNull();
+});

@@ -269,3 +269,43 @@ export function fitTable(width: number, height: number, phone: boolean) {
     height: Math.min(height / scale, phone ? 680 : 710),
   };
 }
+
+/** Prefer the gap below the amount. On crowded rails try either side before going above. */
+export function actionLabelPosition(
+  bet: Box,
+  width: number,
+  height: number,
+  obstacles: Box[],
+  viewport: Pt,
+): Pt {
+  const x = (bet.left + bet.right - width) / 2;
+  const y = (bet.top + bet.bottom - height) / 2;
+  const below = bet.bottom + 3;
+  const left = bet.left - width - 5,
+    right = bet.right + 5;
+  const candidates: Pt[] = [
+    [x, below],
+    [left, below],
+    [right, below],
+    [left, y],
+    [right, y],
+    [x, bet.top - height - 3],
+  ];
+  let best = candidates[0] as Pt;
+  let least = Infinity;
+  for (const [cx, cy] of candidates) {
+    if (cx < 2 || cx + width > viewport[0] - 2 || cy < 2 || cy + height > viewport[1] - 2) continue;
+    let area = 0;
+    for (const b of obstacles) {
+      area +=
+        Math.max(0, Math.min(cx + width, b.right + 1) - Math.max(cx, b.left - 1)) *
+        Math.max(0, Math.min(cy + height, b.bottom + 1) - Math.max(cy, b.top - 1));
+    }
+    if (area === 0) return [cx, cy];
+    if (area < least) {
+      least = area;
+      best = [cx, cy];
+    }
+  }
+  return best;
+}

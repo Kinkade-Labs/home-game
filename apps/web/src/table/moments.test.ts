@@ -275,7 +275,7 @@ describe("the moments of an update", () => {
     const prev = view(
       hand({
         boards: [["Ks", "9h", "4s", "2d"]],
-        seats: shown,
+        seats: [seat("marcus"), seat("hunter")],
         runTwice: { asked: ["marcus", "hunter"], answers: { marcus: true }, deadline: 5 },
       }),
     );
@@ -293,6 +293,8 @@ describe("the moments of an update", () => {
     const out = momentsFor(prev, next, [
       { type: "run-twice-answer", player: "hunter", yes: true },
       { type: "runs", runs: 2, reason: "agreed" },
+      { type: "show", player: "hunter", cards: ["Ah", "Kh"], hands: [] },
+      { type: "show", player: "marcus", cards: ["Kc", "Qc"], hands: [] },
       { type: "board", board: 1, street: "Turn", cards: ["Ks", "9h", "4s", "2d"] },
       { type: "board", board: 0, street: "River", cards: ["7c"] },
       { type: "board", board: 1, street: "River", cards: ["Qd"] },
@@ -318,6 +320,8 @@ describe("the moments of an update", () => {
     expect(out).toEqual([
       { k: "answer", player: "hunter", yes: true },
       { k: "runs", runs: 2 },
+      { k: "show", player: "hunter", cards: ["Ah", "Kh"], flip: true },
+      { k: "show", player: "marcus", cards: ["Kc", "Qc"], flip: true },
       { k: "board", board: 0, cards: ["7c"], second: false },
       { k: "names", board: 0, names: { hunter: "Run 1 · pair of kings" } },
       { k: "win", step: "0:0:hi", player: "hunter", amount: 30_600, board: 0 },
@@ -616,11 +620,11 @@ describe("the nit game's moments", () => {
           { from: "marcus", to: "dev", amount: 400 },
         ],
       },
-      { k: "side-win", game: "bounty", player: "dev", amount: 500 },
+      { k: "transfers", game: "bounty", transfers: [{ from: "hunter", to: "dev", amount: 500 }] },
     ]);
     // Each has its own time on the table before what comes next.
     const tl = timeline([...ms, { k: "turn", player: "dev" }]);
-    expect(tl.map((t) => t.at)).toEqual([0, 520, 1960, 2960]);
+    expect(tl.map((t) => t.at)).toEqual([0, 520, 1960, 3260]);
   });
 
   it("celebrates only paid prizes, once per recipient", () => {
@@ -1028,3 +1032,39 @@ it.each(["keep", "reject"] as const)(
     }
   },
 );
+
+it("never recreates a call badge after the chips have gone into the pot", () => {
+  vi.useFakeTimers();
+  const root = document.createElement("div");
+  root.innerHTML =
+    '<div class="pot"><span class="fig"></span></div><div class="plate"><i class="av"></i></div><span class="bet off" data-p="hunter"></span>';
+  const fx = document.createElement("div");
+  const director = new Director(root, fx, new CountPlans(), {
+    you: () => "hunter",
+    setTurn: vi.fn(),
+    setAward: vi.fn(),
+    potOf: () => 0,
+    handName: () => "",
+    offset: () => 0,
+  });
+  const prev = view(hand({ toAct: "hunter", street: "Preflop", boards: [], currentBet: 500 }), {
+    seats: [],
+  });
+  const next = view(hand({ toAct: "dev" }), { seats: [] });
+  try {
+    director.prepare(prev, next, [
+      { type: "call", player: "hunter", amount: 500, allIn: false },
+      { type: "board", board: 0, street: "Flop", cards: ["Ks", "9h", "4s"] },
+      { type: "street", street: "Flop" },
+    ]);
+    director.play();
+    expect(fx.querySelector(".say")?.textContent).toBe("Call");
+    expect(fx.querySelector(".ghost")).toBeTruthy();
+    vi.advanceTimersByTime(500);
+    expect(fx.querySelector(".say[data-bet]")).toBeNull();
+    expect(fx.querySelector(".ghost")).toBeNull();
+  } finally {
+    director.destroy();
+    vi.useRealTimers();
+  }
+});
