@@ -3,18 +3,21 @@ import {
   apply,
   type Command,
   defaultSettings,
+  handsOf,
   type LogEvent,
   openTable,
   type PrivateEvent,
+  replayHand,
   seededRandom,
   type TableState,
   wake,
 } from "@home-game/dealer";
 import { cardsIn } from "@home-game/dealer/conformance";
+import type { GameReplayData } from "@home-game/protocol";
 import { testApp } from "./support";
 
 const { finishGame } = await import("../src/finish");
-const { home, group, pastGame } = await import("../src/home");
+const { home, group, pastGame, gameReplay } = await import("../src/home");
 
 /** Plays a short game with three players and ends it, as the table would. */
 function playGame() {
@@ -158,6 +161,34 @@ describe("a finished game in the database", () => {
         expect(cardsIn(e)).toEqual([]);
       }
     }
+
+    // The hand replayer's data: the whole public log, and only the asker's own cards.
+    const replay = await t.call("GET", "/api/games/thursday-abcd/replay");
+    expect(replay.status).toBe(200);
+    const data = replay.data as unknown as GameReplayData;
+    expect(data.you).toBe("hunter");
+    expect(data.log.length).toBe(game.log.length);
+    const hunterCards = new Set(
+      game.privateRecords.filter((r) => r.player === "hunter").flatMap((r) => cardsIn(r.event)),
+    );
+    expect(cardsIn(data.mine).length).toBeGreaterThan(0);
+    for (const card of cardsIn(data.mine)) expect(hunterCards.has(card)).toBe(true);
+    for (const hand of handsOf(data.log.map((e) => e.event))) {
+      const frames = replayHand({
+        gameId: data.id,
+        log: data.log.map((e) => e.event),
+        hand: hand.number,
+        viewer: "hunter",
+        mine: data.mine[hand.number] ?? [],
+      });
+      expect(frames.length).toBeGreaterThan(1);
+      // Every card on screen was public in that hand, or hunter's own.
+      const own = new Set(cardsIn(data.mine[hand.number]));
+      const shown = new Set(cardsIn(hand.events));
+      for (const c of cardsIn(frames)) expect(own.has(c) || shown.has(c)).toBe(true);
+    }
+    expect(await gameReplay(t.env as never, "nope", "hunter")).toBeNull();
+    expect((await t.call("GET", "/api/games/nope/replay")).status).toBe(404);
 
     // Tank time from the log's timestamps: most decisions here took a second (the last hand's,
     // played out as the game ends, none).

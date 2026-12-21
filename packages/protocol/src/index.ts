@@ -279,6 +279,18 @@ export interface LogEntry {
   event: LogEvent;
 }
 
+/**
+ * What the hand replayer needs of a game, live or past: its whole public log and the asker's own
+ * cards (only ever theirs), for `replayHand` to play a hand back from.
+ */
+export interface GameReplayData {
+  id: string;
+  you: string;
+  log: LogEntry[];
+  mine: Record<number, PrivateEvent[]>;
+  players: Record<string, PublicPlayer>;
+}
+
 export interface ChatMessage {
   seq: number;
   at: number;

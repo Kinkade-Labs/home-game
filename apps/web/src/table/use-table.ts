@@ -6,7 +6,7 @@
  * Only what the server sends is kept: the view (your own cards and nobody else's), the public log,
  * and `mine`, your own private card record.
  */
-import type { PrivateEvent, TableView } from "@home-game/dealer";
+import type { PrivateEvent, ReplayFrame, TableView } from "@home-game/dealer";
 import type {
   ChatMessage,
   ClientCommand,
@@ -65,8 +65,23 @@ function handoff(gameId: string, socket: WebSocket) {
 
 const BACKOFF = [500, 1000, 2000, 4000, 8000];
 
-/** `practice`: a practice table (bots and demos), on its own socket. */
-export function useTable(gameId: string, live: Live, practice = false) {
+/**
+ * A hand being watched again (the hand replayer): the table at each step, and the step showing.
+ * The table is fed from these instead of the socket, and nothing can be sent.
+ */
+export interface ReplayFeed {
+  you: string;
+  players: Record<string, PublicPlayer>;
+  mine: Record<number, PrivateEvent[]>;
+  frames: ReplayFrame[];
+  step: number;
+}
+
+/**
+ * `practice`: a practice table (bots and demos), on its own socket. `replay`: a hand played back
+ * (no socket at all); each step forward plays its moments, a jump just shows the table.
+ */
+export function useTable(gameId: string, live: Live, practice = false, replay?: ReplayFeed) {
   const [data, setData] = useState<TableData | null>(null);
   const [connection, setConnection] = useState<Connection>("connecting");
   const [failures, setFailures] = useState(0);
@@ -77,7 +92,43 @@ export function useTable(gameId: string, live: Live, practice = false) {
   const pending = useRef(new Map<number, { resolve: () => void; reject: (e: Error) => void }>());
   const nextId = useRef(1);
 
+  const replaying = !!replay;
+  const step = replay?.step ?? 0;
+  const frames = replay?.frames;
+  const replayRef = useRef(replay);
+  replayRef.current = replay;
+  const shownStep = useRef<number | null>(null);
   useEffect(() => {
+    const r = replayRef.current;
+    if (!r || !frames) return;
+    const frame = frames[step];
+    if (!frame) return;
+    let seq = 0;
+    const log: LogEntry[] = frames
+      .slice(1, step + 1)
+      .flatMap((f) => f.events.map((event) => ({ seq: ++seq, at: 0, event })));
+    const next: TableData = {
+      you: r.you,
+      view: frame.view,
+      players: r.players,
+      log,
+      chat: [],
+      mine: r.mine,
+      offset: 0,
+    };
+    const prev = dataRef.current;
+    const forward = prev !== null && shownStep.current === step - 1;
+    const fresh = forward ? log.slice(log.length - frame.events.length) : [];
+    shownStep.current = step;
+    liveRef.current.onUpdate?.(forward ? prev : null, next, fresh);
+    dataRef.current = next;
+    setData(next);
+    setConnection("open");
+    if (fresh.length) liveRef.current.onLog?.(fresh, next);
+  }, [frames, step]);
+
+  useEffect(() => {
+    if (replaying) return;
     let closed = false;
     let attempt = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -212,7 +263,7 @@ export function useTable(gameId: string, live: Live, practice = false) {
       } else socket?.close();
       ws.current = null;
     };
-  }, [gameId, practice]);
+  }, [gameId, practice, replaying]);
 
   const sendRaw = useCallback((message: ClientMessage) => {
     const socket = ws.current;
@@ -225,6 +276,10 @@ export function useTable(gameId: string, live: Live, practice = false) {
   const command = useCallback(
     (cmd: ClientCommand) =>
       new Promise<void>((resolve, reject) => {
+        if (replayRef.current) {
+          reject(new Error("This is a replay."));
+          return;
+        }
         const id = nextId.current++;
         pending.current.set(id, { resolve, reject });
         if (!sendRaw({ t: "cmd", id, cmd })) {

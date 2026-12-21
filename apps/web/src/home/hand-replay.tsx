@@ -10,7 +10,16 @@ import { typeShort } from "./format";
 import type { Replay } from "./replay";
 import { CardBack, CopyButton, Icon, PlayingCard } from "./ui";
 
-export function HandReplay({ replay, shareUrl }: { replay: Replay; shareUrl: string }) {
+export function HandReplay({
+  replay,
+  shareUrl,
+  onWatch,
+}: {
+  replay: Replay;
+  shareUrl: string;
+  /** Play the hand back on the table (the hand replayer). */
+  onWatch?: () => void;
+}) {
   const last = Math.max(0, replay.rows.length - 1);
   const [step, setStep] = useState(last);
   // A different hand starts at its end, as 1G does.
@@ -32,6 +41,11 @@ export function HandReplay({ replay, shareUrl }: { replay: Replay; shareUrl: str
         <div>
           <h3>Hand {replay.number}</h3>
           <div className="meta">{meta}</div>
+          {onWatch ? (
+            <button type="button" className="btn sm watch" onClick={onWatch}>
+              ▶ Watch it on the table
+            </button>
+          ) : null}
         </div>
         <div className="pot">
           <small>Pot</small>

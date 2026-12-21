@@ -4752,3 +4752,45 @@ button.nextup:hover {
   color: var(--amber);
   font-size: 11px;
 }
+
+/* The hand replayer's step controls, where the table's own bar goes (replay-page.tsx). */
+.room .replaybar {
+  align-self: start;
+  display: grid;
+  gap: var(--s-8);
+  padding: 0 var(--s-12) var(--s-8);
+}
+.room .replaybar .where {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-8);
+  height: 28px;
+  font-size: var(--t-13);
+  color: var(--text-3);
+}
+.room .replaybar .where b {
+  color: var(--text);
+  font-weight: 500;
+}
+.room .replaybar .steps {
+  display: grid;
+  grid-template-columns: 1fr 1fr 2fr 1fr 1fr;
+  gap: var(--s-8);
+}
+.room .replaybar .btn {
+  height: 52px;
+  padding: 0;
+  font-size: var(--t-15);
+}
+.room .replaybar .btn:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+.room .lg h3 .watch {
+  margin-left: auto;
+  height: 28px;
+  padding: 0 var(--s-12);
+  font-size: var(--t-13);
+  align-self: center;
+}

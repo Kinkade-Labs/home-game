@@ -298,6 +298,34 @@ describe("the game log", () => {
     expect(container.querySelector("h3")?.textContent).toBe("Hand 84 NLHE · now");
     expect(container.querySelector(".a.now")?.textContent).toBe("you to act");
   });
+
+  it("offers to watch a finished hand on the table, not the hand in play", () => {
+    const onWatch = vi.fn();
+    const live = render(
+      <LogBody
+        log={entries.slice(0, 17)}
+        mine={mine}
+        names={{ you: "hunter", players }}
+        liveHand={84}
+        youToAct={false}
+        onWatch={onWatch}
+      />,
+    );
+    expect(live.queryByRole("button", { name: /Watch/ })).toBeNull();
+    live.unmount();
+    render(
+      <LogBody
+        log={entries}
+        mine={mine}
+        names={{ you: "hunter", players }}
+        liveHand={null}
+        youToAct={false}
+        onWatch={onWatch}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Watch/ }));
+    expect(onWatch).toHaveBeenCalledWith(84);
+  });
 });
 
 describe("the game log: stud, triple draw and ¡Destino!", () => {

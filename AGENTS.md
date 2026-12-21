@@ -17,8 +17,9 @@ never edit them here. Open work is in the [workspace tracker](../../../hq-home/t
 
 - **Cards are private.** Nobody, the host and admins included, sees another player's unshown
   cards: no admin view, no debug route, no log line that carries one. A screen gets a hand only
-  through `tableView` / `handView` (`packages/dealer/src/view.ts`); a player's own cards travel
-  only as their `Whisper`. Keep the privacy tests passing, and add to them when you add a way
+  through `tableView` / `handView` (`packages/dealer/src/view.ts`), or `replayHand`
+  (`packages/dealer/src/rewind.ts`, the hand replayer: the public log and the viewer's own
+  record only); a player's own cards travel only as their `Whisper`. Keep the privacy tests passing, and add to them when you add a way
   for cards to move.
 - **Every rule of the game is in the dealer** (`packages/dealer`), pure and deterministic, with
   no I/O. The table's Durable Object (`apps/worker/src/table-room.ts`) only stores, times and

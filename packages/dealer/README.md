@@ -81,6 +81,11 @@ browsers; every rule is here.
   once. The first run alone counts for side games (`summarize`), hands won and streaks.
 - **What a player sees** (`view.ts`): `handView(state, viewer)`, the only way a hand reaches a
   screen. Each player sees their own cards and only cards that were shown or dealt face up.
+- **The hand replayer** (`rewind.ts`, `replayHand`): one hand of a game's log turned back into
+  the table as the viewer saw it at each step (a `TableView` per decision, with the log events
+  that led there), for the table screen to play with its own moments. Built only from public
+  events and the viewer's own record; nothing is dealt again. `test/rewind.test.ts` plays random
+  games of every game type and checks each step against the view the table really showed.
 - **Rabbit hunt** (`rabbitHunt`): once a fold ends a hand, the `rabbit` command names that hand
   and reveals only remaining `deal-board` steps, street by street across boards. It skips any
   unplayed draw and requires enough cards in the original deck, without recycled discards.

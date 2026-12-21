@@ -363,6 +363,7 @@ export function LogSheet({
   players,
   liveHand,
   youToAct,
+  onWatch,
   onClose,
 }: {
   view: TableView;
@@ -373,6 +374,7 @@ export function LogSheet({
   players: Record<string, PublicPlayer>;
   liveHand: number | null;
   youToAct: boolean;
+  onWatch?: (hand: number) => void;
   onClose: () => void;
 }) {
   const [ledger, setLedger] = useState(false);
@@ -469,6 +471,7 @@ export function LogSheet({
             names={{ you, players }}
             liveHand={liveHand}
             youToAct={youToAct}
+            onWatch={onWatch}
           />
         ) : null}
       </div>

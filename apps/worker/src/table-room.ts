@@ -130,6 +130,12 @@ export class TableRoom extends DurableObject<Env> {
     for (const socket of this.ctx.getWebSockets(username)) socket.close(1008, "Account removed");
   }
 
+  /** For the hand replayer: the whole public log, and only this player's own cards. */
+  replayData(player: string): { log: LogEntry[]; mine: Record<number, PrivateEvent[]> } | null {
+    if (!this.table) return null;
+    return { log: this.allLog(), mine: this.mine(player) };
+  }
+
   /** What Home shows of a live game. */
   summary(): LiveGame | null {
     const t = this.table;

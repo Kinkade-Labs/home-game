@@ -61,6 +61,7 @@ import { results } from "./hands";
 import {
   BackIcon,
   ChatIcon,
+  CloseIcon,
   FeedbackIcon,
   InfoIcon,
   LineupIcon,
@@ -75,12 +76,13 @@ import { firstName, shownNames } from "./log-view";
 import { AmountDialog, MyMenu, PickDialog, PlayerMenu } from "./menus";
 import { PracticeBanner } from "./practice-banner";
 import { REACTION_EMOJI } from "./reactions";
+import { ReplayModal } from "./replay-modal";
 import { RunTwiceBar } from "./run-twice";
 import { ChatSheet, InfoSheet, LogSheet, SettingsSheet } from "./sheets";
 import { configureSound, play, unlockOnFirstTap } from "./sound";
 import { TUNE } from "./tune";
 import { useTurnClock } from "./turn-clock";
-import { type TableData, useTable } from "./use-table";
+import { type ReplayFeed, type TableData, useTable } from "./use-table";
 import { WaitBar } from "./wait-bar";
 
 type Panel = "sizes" | "chat" | "log" | "settings" | "info" | "lineup";
@@ -291,8 +293,26 @@ function TableSpace({ phone, children }: { phone: boolean; children: React.React
 }
 
 /** `practice`: a practice table (/practice/:id): bots and demos, on its own socket. */
-export function TablePage({ practice = false }: { practice?: boolean }) {
-  const { id = "" } = useParams();
+/**
+ * The hand replayer's table: a hand fed in step by step, with its own controls in place of the
+ * table's, and nothing to open or send.
+ */
+export interface ReplayTable extends ReplayFeed {
+  gameId: string;
+  /** The step controls, where the table's own bar goes. */
+  bar: React.ReactNode;
+  onClose: () => void;
+}
+
+export function TablePage({
+  practice = false,
+  replay,
+}: {
+  practice?: boolean;
+  replay?: ReplayTable;
+}) {
+  const params = useParams();
+  const id = replay?.gameId ?? params.id ?? "";
   const navigate = useNavigate();
   const { me, setMe } = useMe();
   const phone = usePhone();
@@ -309,8 +329,14 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
   const [awardStep, setAward] = useState<string | null>(null);
   const director = useRef<Director | null>(null);
   const plans = useMemo(() => new CountPlans(), []);
-  const [panel, setPanel] = useState<Panel | null>(null);
-  const [overlay, setOverlay] = useState<Overlay | null>(null);
+  const [panelState, setPanel] = useState<Panel | null>(null);
+  // The hand being watched again over the table (the hand replayer), if any.
+  const [watching, setWatching] = useState<number | null>(null);
+  const closeWatching = useCallback(() => setWatching(null), []);
+  const [overlayState, setOverlay] = useState<Overlay | null>(null);
+  // Watching a replay: no sheets or menus open.
+  const panel = replay ? null : panelState;
+  const overlay = replay ? null : overlayState;
   const [ahead, setAhead] = useState<Ahead>(null);
   const [unread, setUnread] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
@@ -411,13 +437,16 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
       onEnded: (gameId) => navigate(practice ? "/practice" : `/past/${gameId}`, { replace: true }),
     },
     practice,
+    replay,
   );
 
+  const replaying = !!replay;
   const send = useCallback(
     (cmd: ClientCommand) => {
+      if (replaying) return;
       command(cmd).catch((e: Error) => say(e.message));
     },
-    [command, say],
+    [command, say, replaying],
   );
 
   youRef.current = data?.you ?? null;
@@ -496,11 +525,13 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
   // The control comes up when the table shows your turn.
   const upNow = myTurn && turn === you;
   const ask = live?.runTwice ?? null;
-  const asked = !!ask && !!you && ask.asked.includes(you);
+  // A replay asks nothing: it only shows what happened.
+  const asked = !replay && !!ask && !!you && ask.asked.includes(you);
   // Before the cards: may you straddle? And before a hand that isn't the main game: sit it out?
   const straddleOffer =
-    live?.phase === "straddle" && live.straddle?.player === you ? live.straddle : null;
-  const sitOut = view?.sitOut && you && view.sitOut.asked.includes(you) ? view.sitOut : null;
+    !replay && live?.phase === "straddle" && live.straddle?.player === you ? live.straddle : null;
+  const sitOut =
+    !replay && view?.sitOut && you && view.sitOut.asked.includes(you) ? view.sitOut : null;
 
   // Your draw: the cards marked to throw away, cleared whenever the draw moves on.
   const [marked, setMarked] = useState<Card[]>([]);
@@ -749,7 +780,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
     ? "rit"
     : turn === null
       ? "none"
-      : turn === you && !straddling
+      : turn === you && !straddling && !replaying
         ? "you"
         : "other";
   const dataAsk = straddleOffer ? "straddle" : sitOut && !destino ? "sit" : undefined;
@@ -894,13 +925,24 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
       >
         <div className="app">
           <header className="top">
-            <Link
-              className="ib back"
-              to={practice ? "/practice" : "/"}
-              aria-label={practice ? "Back to Practice" : "Back to Home"}
-            >
-              <BackIcon />
-            </Link>
+            {replay ? (
+              <button
+                type="button"
+                className="ib back"
+                aria-label="Close the replay"
+                onClick={replay.onClose}
+              >
+                <CloseIcon />
+              </button>
+            ) : (
+              <Link
+                className="ib back"
+                to={practice ? "/practice" : "/"}
+                aria-label={practice ? "Back to Practice" : "Back to Home"}
+              >
+                <BackIcon />
+              </Link>
+            )}
             <button
               type="button"
               className="title"
@@ -958,7 +1000,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
               )}
             </button>
             {phone && feed}
-            <div className="tools">
+            <div className="tools" hidden={replaying}>
               {host ? (
                 <button
                   type="button"
@@ -1068,7 +1110,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
                   />
                 </TableSpace>
               )}
-              {phone && (
+              {phone && !replaying && (
                 <div className="chat-anchor">
                   {chatButton}
                   {feedbackButton}
@@ -1086,7 +1128,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
                     onAnswer={(inn) => send({ type: "sit-this-out", out: !inn })}
                     onFlip={() => onAct({ type: "flip" })}
                   />
-                ) : drawOptions && myTurn && myHandSeat ? (
+                ) : replaying ? null : drawOptions && myTurn && myHandSeat ? (
                   <DrawBar
                     key={drawKey}
                     options={drawOptions}
@@ -1157,7 +1199,9 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
                   offset={data.offset}
                   onAnswer={(yes) => send({ type: "run-twice", yes })}
                 />
-                {destino ? null : (
+                {replay ? (
+                  replay.bar
+                ) : destino ? null : (
                   <WaitBar
                     view={view}
                     you={you}
@@ -1203,8 +1247,10 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
           players={data.players}
           liveHand={live ? live.number : null}
           youToAct={myTurn}
+          onWatch={practice ? undefined : setWatching}
           onClose={closePanel}
         />
+        {watching !== null && <ReplayModal gameId={id} hand={watching} onClose={closeWatching} />}
         <SettingsSheet
           sizesOnly={panel === "sizes"}
           settings={settings}

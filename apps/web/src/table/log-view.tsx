@@ -549,12 +549,14 @@ function GroupView({
   ctx,
   live,
   youToAct,
+  onWatch,
 }: {
   g: Group;
   n: Names;
   ctx: LogContext;
   live: number | null;
   youToAct: boolean;
+  onWatch?: (hand: number) => void;
 }) {
   if (g.kind === "between") {
     return (
@@ -578,6 +580,11 @@ function GroupView({
     <>
       <h3>
         Hand <span className="fig">{g.hand}</span> <small>{small.join(" · ")}</small>
+        {onWatch && !now ? (
+          <button type="button" className="btn sm watch" onClick={() => onWatch(g.hand)}>
+            ▶ Watch
+          </button>
+        ) : null}
       </h3>
       {g.rows.map((r, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: a hand's rows only ever grow at the end.
@@ -616,6 +623,7 @@ export function LogBody({
   names,
   liveHand,
   youToAct,
+  onWatch,
 }: {
   log: LogEntry[];
   currentOnly?: boolean;
@@ -626,6 +634,8 @@ export function LogBody({
   liveHand: number | null;
   /** It's your turn in the hand in play: "you to act" ends its last row. */
   youToAct: boolean;
+  /** Watch a finished hand played back on the table (the hand replayer). */
+  onWatch?: (hand: number) => void;
 }) {
   const start = currentOnly ? log.findLastIndex((e) => e.event.type === "hand-start") : 0;
   if (start < 0) return <p className="lead">Waiting for the first deal.</p>;
@@ -653,6 +663,7 @@ export function LogBody({
           ctx={ctx}
           live={liveHand}
           youToAct={youToAct}
+          onWatch={onWatch}
         />
       ))}
     </>

@@ -9,6 +9,8 @@
  *   /new              Start a game, over Home
  *   /practice         Practice: demos and free play against bots (Home)
  *   /practice/:id     a practice table (TablePage with `practice`)
+ *   /replay/:id/:n    hand n of a game played back on the table (in a frame over the table or
+ *                     a past game: ReplayModal)
  */
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { JoinPage } from "./auth/join";
@@ -17,6 +19,7 @@ import { SignInPage } from "./auth/sign-in";
 import { AvatarSprite } from "./avatars";
 import { HomeApp } from "./home/home-app";
 import { useMe } from "./me";
+import { ReplayPage } from "./table/replay-page";
 import { TablePage } from "./table/table-page";
 
 export function App() {
@@ -33,6 +36,14 @@ export function App() {
           element={
             <SignedIn>
               <TablePage practice />
+            </SignedIn>
+          }
+        />
+        <Route
+          path="/replay/:id/:hand"
+          element={
+            <SignedIn>
+              <ReplayPage />
             </SignedIn>
           }
         />

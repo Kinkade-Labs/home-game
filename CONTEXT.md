@@ -121,6 +121,9 @@ as the code uses them.
   admins can mark them done or reopen them.
 - **Game log**: everything the table saw, in order (`LogEvent`): every hand's public events and
   everything between hands. Chat is kept beside it, not in it.
+- **Hand replayer**: a finished hand played back on the real table, step by step (Watch in the
+  game log at the table, or "Watch it on the table" in a past game). Built from the game log and
+  your own cards only (`replayHand`), so it shows exactly what the table showed you.
 - **Whisper**: a player's own cards (`PrivateEvent`), sent only to them and stored only in their
   record.
 - **View**: what one person may see of the table (`tableView`, `handView`).

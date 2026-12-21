@@ -12,6 +12,7 @@ import {
   type SettingsInput,
 } from "@home-game/dealer";
 import type {
+  GameReplayData,
   GroupMember,
   Home,
   LiveGame,
@@ -241,6 +242,44 @@ export async function pastGame(
     myCards: Object.fromEntries(cards.map((c) => [c.hand, JSON.parse(c.events)])),
     people: Object.values(people),
   };
+}
+
+/**
+ * A game for the hand replayer: its public log and the viewer's own cards, from the table while
+ * it's live, from the database once it's over. Null when there's no such game.
+ */
+export async function gameReplay(
+  env: Env,
+  id: string,
+  viewer: string,
+): Promise<GameReplayData | null> {
+  const db = drizzle(env.DB);
+  const game = await db.select().from(games).where(eq(games.id, id)).get();
+  if (!game) return null;
+  let data: Pick<GameReplayData, "log" | "mine"> | null;
+  if (game.status === "live") {
+    data = (await env.TABLES.get(env.TABLES.idFromName(id)).replayData(viewer)) as Pick<
+      GameReplayData,
+      "log" | "mine"
+    > | null;
+  } else {
+    const [log, cards] = await Promise.all([
+      db.select().from(gameLog).where(eq(gameLog.gameId, id)).orderBy(gameLog.seq).all(),
+      db
+        .select()
+        .from(holeCards)
+        .where(and(eq(holeCards.gameId, id), eq(holeCards.username, viewer)))
+        .all(),
+    ]);
+    data = {
+      log: log.map((e) => ({ seq: e.seq, at: e.at, event: JSON.parse(e.event) })),
+      mine: Object.fromEntries(cards.map((c) => [c.hand, JSON.parse(c.events)])),
+    };
+  }
+  if (!data) return null;
+  const usernames = new Set<string>();
+  for (const { event } of data.log) if (event.type === "sit") usernames.add(event.player);
+  return { id, you: viewer, ...data, players: await publicPlayers(env, [...usernames]) };
 }
 
 /** Marks a payment: the payer paid, the receiver got it, or it didn't arrive, or a nudge. */

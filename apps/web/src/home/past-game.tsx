@@ -4,10 +4,11 @@
  */
 import { handsOf, type LoggedHand, rates, type TableSettings } from "@home-game/dealer";
 import type { PastGame, PastGameDetail } from "@home-game/protocol";
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Av } from "../avatars";
 import { dollars, shortDate, tone } from "../money";
+import { ReplayModal } from "../table/replay-modal";
 import { AdminDelete } from "./admin-delete";
 import { useLoad } from "./data";
 import {
@@ -50,6 +51,9 @@ export function PastGameSheet({
   onChange: () => void;
 }) {
   const navigate = useNavigate();
+  // A hand played back on the table, over this sheet (the hand replayer).
+  const [watching, setWatching] = useState<number | null>(null);
+  const closeWatching = useCallback(() => setWatching(null), []);
   const { data, error, reload } = useLoad<Detail>(`/api/games/${encodeURIComponent(id)}`);
   const detail = data && !("live" in data) ? data : null;
   const game: PastGame | undefined = detail ?? summary;
@@ -65,11 +69,12 @@ export function PastGameSheet({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      // Escape over a replay closes the replay only.
+      if (e.key === "Escape" && watching === null) onClose();
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [onClose, watching]);
 
   // Keep the chosen hand in view in the list (sideways on a phone).
   const nav = useRef<HTMLElement>(null);
@@ -116,105 +121,113 @@ export function PastGameSheet({
   const shown = hand === null ? null : (hands.find((h) => h.number === hand) ?? null);
 
   return (
-    // Escape closes too (the keydown listener above); a click on the dimmed page is a shortcut.
-    // biome-ignore lint/a11y/noStaticElementInteractions: see above.
-    <div
-      className="scrim"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-      role="presentation"
-    >
-      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title">
-        <header className="sh-head">
-          <div className="t">
-            <h2 id="sh-title">
-              {game
-                ? gameTitle(game.name, game.settings)
-                : data && "live" in data
-                  ? gameTitle(data.name, data.settings)
-                  : "A past game"}
-            </h2>
-            <p id="sh-meta">{meta}</p>
-          </div>
-          <button type="button" className="btn" aria-label="Close" onClick={onClose}>
-            <Icon name="close" />
-            <span className="lbl">Close</span>
-          </button>
-        </header>
-        <div className="sh-body">
-          <nav className="hands" aria-label="Results and hands" ref={nav}>
-            <button
-              type="button"
-              className="hand-btn"
-              aria-current={hand === null}
-              onClick={() => go(null)}
-            >
-              <span className="hw">Results and stats</span>
+    <>
+      {/* Escape closes too (the keydown listener above); a click on the dimmed page is a shortcut. */}
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: see above. */}
+      <div
+        className="scrim"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+        role="presentation"
+      >
+        <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title">
+          <header className="sh-head">
+            <div className="t">
+              <h2 id="sh-title">
+                {game
+                  ? gameTitle(game.name, game.settings)
+                  : data && "live" in data
+                    ? gameTitle(data.name, data.settings)
+                    : "A past game"}
+              </h2>
+              <p id="sh-meta">{meta}</p>
+            </div>
+            <button type="button" className="btn" aria-label="Close" onClick={onClose}>
+              <Icon name="close" />
+              <span className="lbl">Close</span>
             </button>
-            {hands.length > 0 && <div className="hl">Hands</div>}
-            {hands.map((h) => (
-              <HandButton
-                key={h.number}
-                hand={h}
-                current={h.number === hand}
-                name={name}
-                go={go}
-                tableGame={tableGame}
-              />
-            ))}
-          </nav>
-          <div className="pane" ref={pane}>
-            {data && "live" in data ? (
-              <div className="nodata">
-                <h3>{gameTitle(data.name, data.settings)} is still going</h3>
-                <p>Its results and hands show here once the host ends it.</p>
-                <button type="button" className="btn primary" onClick={() => navigate(`/g/${id}`)}>
-                  Go to the table
-                </button>
-              </div>
-            ) : !detail ? (
-              error ? (
+          </header>
+          <div className="sh-body">
+            <nav className="hands" aria-label="Results and hands" ref={nav}>
+              <button
+                type="button"
+                className="hand-btn"
+                aria-current={hand === null}
+                onClick={() => go(null)}
+              >
+                <span className="hw">Results and stats</span>
+              </button>
+              {hands.length > 0 && <div className="hl">Hands</div>}
+              {hands.map((h) => (
+                <HandButton
+                  key={h.number}
+                  hand={h}
+                  current={h.number === hand}
+                  name={name}
+                  go={go}
+                  tableGame={tableGame}
+                />
+              ))}
+            </nav>
+            <div className="pane" ref={pane}>
+              {data && "live" in data ? (
                 <div className="nodata">
-                  <h3>That didn't load</h3>
-                  <p>{error}</p>
+                  <h3>{gameTitle(data.name, data.settings)} is still going</h3>
+                  <p>Its results and hands show here once the host ends it.</p>
+                  <button
+                    type="button"
+                    className="btn primary"
+                    onClick={() => navigate(`/g/${id}`)}
+                  >
+                    Go to the table
+                  </button>
                 </div>
-              ) : (
-                <p className="loading">Loading the game…</p>
-              )
-            ) : hand === null ? (
-              <>
-                <Results detail={detail} me={me} people={people} onChange={changed} />
-                {admin && (
-                  <div className="p-admin">
-                    <AdminDelete
-                      kind="games"
-                      id={detail.id}
-                      name={detail.name}
-                      onDeleted={() => {
-                        onChange();
-                        onClose();
-                      }}
-                    />
+              ) : !detail ? (
+                error ? (
+                  <div className="nodata">
+                    <h3>That didn't load</h3>
+                    <p>{error}</p>
                   </div>
-                )}
-              </>
-            ) : shown ? (
-              <HandReplay
-                key={shown.number}
-                replay={buildReplay(shown, me, name, detail.myCards[shown.number])}
-                shareUrl={`${location.origin}/past/${id}/hand/${shown.number}`}
-              />
-            ) : (
-              <div className="missing">
-                <h3>Hand {hand}</h3>
-                <p>This game has no hand {hand}.</p>
-              </div>
-            )}
+                ) : (
+                  <p className="loading">Loading the game…</p>
+                )
+              ) : hand === null ? (
+                <>
+                  <Results detail={detail} me={me} people={people} onChange={changed} />
+                  {admin && (
+                    <div className="p-admin">
+                      <AdminDelete
+                        kind="games"
+                        id={detail.id}
+                        name={detail.name}
+                        onDeleted={() => {
+                          onChange();
+                          onClose();
+                        }}
+                      />
+                    </div>
+                  )}
+                </>
+              ) : shown ? (
+                <HandReplay
+                  key={shown.number}
+                  replay={buildReplay(shown, me, name, detail.myCards[shown.number])}
+                  shareUrl={`${location.origin}/past/${id}/hand/${shown.number}`}
+                  onWatch={() => setWatching(shown.number)}
+                />
+              ) : (
+                <div className="missing">
+                  <h3>Hand {hand}</h3>
+                  <p>This game has no hand {hand}.</p>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
-    </div>
+      {watching !== null && <ReplayModal gameId={id} hand={watching} onClose={closeWatching} />}
+    </>
   );
 }
 

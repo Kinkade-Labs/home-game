@@ -246,7 +246,8 @@ function playRandomHand(
   return { state, events };
 }
 
-function randomAction(state: HandState, gameType: GameType, r: Random): Action {
+/** A random legal action for the player to act (tests and the replayer's tests). */
+export function randomAction(state: HandState, gameType: GameType, r: Random): Action {
   const opts = options(state, gameType);
   if (!opts) throw new Error("nobody to act");
   if (opts.kind === "flip") return { type: "flip" };

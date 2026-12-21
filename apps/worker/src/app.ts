@@ -39,7 +39,7 @@ import {
   pendingGoogle,
   startCookie,
 } from "./google";
-import { group, home, markPayment, pastGame } from "./home";
+import { gameReplay, group, home, markPayment, pastGame } from "./home";
 import { sha256 } from "./passwords";
 import { displayNameOf } from "./players";
 import { gameId, parseSettings, storedSettings } from "./settings";
@@ -55,7 +55,9 @@ app.use("*", async (c, next) => {
   await next();
   c.header("X-Content-Type-Options", "nosniff");
   c.header("Referrer-Policy", "same-origin");
-  c.header("X-Frame-Options", "DENY");
+  // Only this site may frame its pages: the hand replayer opens in a frame over the table.
+  c.header("X-Frame-Options", "SAMEORIGIN");
+  c.header("Content-Security-Policy", "frame-ancestors 'self'");
 });
 
 // Writes only from this site.
@@ -302,6 +304,13 @@ app.get("/api/games/:id", async (c) => {
   if (row.status === "live")
     return c.json({ id, name: row.name, settings: storedSettings(row.settings), live: true });
   return c.json(await pastGame(c.env, id, c.get("user")));
+});
+
+/** A game's log and the asker's own cards, for the hand replayer. */
+app.get("/api/games/:id/replay", async (c) => {
+  const data = await gameReplay(c.env, c.req.param("id"), c.get("user"));
+  if (!data) return c.json({ error: "No such game." }, 404);
+  return c.json(data);
 });
 
 /** The table's socket. The player is the session's; the table trusts only this header. */
