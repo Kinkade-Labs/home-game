@@ -1,6 +1,6 @@
 import type { HandView, SeatInHand, TableView } from "@home-game/dealer";
 import type { PublicPlayer } from "@home-game/protocol";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { CountPlans } from "./count";
 import { Director } from "./director";
@@ -81,11 +81,17 @@ function table(h: HandView): TableView {
   } as unknown as TableView;
 }
 
-const felt = (view: TableView, places = placesFor(3, 0, true), awards: Result[] = []) =>
+const felt = (
+  view: TableView,
+  places = placesFor(3, 0, true),
+  awards: Result[] = [],
+  onRabbit?: () => void,
+) =>
   render(
     <Felt
       view={view}
       awards={awards}
+      onRabbit={onRabbit}
       you="hunter"
       players={players}
       places={places}
@@ -575,4 +581,59 @@ it("a stud runout flips each new up card once and leaves your down cards alone",
   } finally {
     director.destroy();
   }
+});
+
+it("turns the two missing cards into rabbit hunt buttons after a fold on the flop", () => {
+  const reveal = vi.fn();
+  const { container } = felt(
+    table(
+      hand({
+        game: "nlhe",
+        phase: "done",
+        toAct: null,
+        boards: [["Ac", "2h", "3d"]],
+        canRabbit: true,
+      }),
+    ),
+    undefined,
+    [],
+    reveal,
+  );
+  expect(container.querySelectorAll(".board .pc")).toHaveLength(5);
+  const backs = screen.getAllByRole("button", { name: /Rabbit hunt/ });
+  expect(backs).toHaveLength(2);
+  fireEvent.click(backs[0] as HTMLElement);
+  expect(reveal).toHaveBeenCalledTimes(1);
+});
+
+it("marks the raise, not the caller, with the amount still owed", () => {
+  const { container } = felt(
+    table(
+      hand({
+        game: "nlhe",
+        toAct: "hunter",
+        currentBet: 900,
+        wager: { player: "chris", kind: "raise" },
+        seats: [
+          seat("hunter", { committed: 200 }),
+          seat("marcus", { committed: 900 }),
+          seat("chris", { committed: 900 }),
+        ],
+        options: {
+          kind: "bet",
+          player: "hunter",
+          toCall: 700,
+          canCheck: false,
+          canRaise: true,
+          minTo: 1600,
+          maxTo: 20000,
+          opening: false,
+          allInTo: 20000,
+        },
+      }),
+    ),
+  );
+  expect(container.querySelector("#turn-lbl")).toHaveTextContent("Chris raised to $9 · $7 to call");
+  expect(container.querySelectorAll(".bet[data-facing]")).toHaveLength(1);
+  expect(container.querySelector(".bet[data-facing]")).toHaveAttribute("data-p", "chris");
 });

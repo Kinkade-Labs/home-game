@@ -72,7 +72,9 @@ browsers; every rule is here.
   starts after the last straddler, who acts last; a raise must add at least the last straddle.
 - **Running it twice** (`hand.ts`, `answerRunTwice`, `runTwiceTimeout`): when the game's
   `runItTwice` is `"ask"` and a single-board hand (not stud's streets or Destino's flip) reaches
-  an all-in runout with board cards to come, the hand waits (phase `"run-twice"`) while everyone still in answers. All yes deals the rest of the
+  an all-in runout with board cards to come, the hand waits (phase `"run-twice"`) while everyone
+  still in answers. Hole cards stay private until the decision, then turn up before the board
+  runs. All yes deals the rest of the
   board twice (`boards[1]` starts with the cards both runs share; a `board` event for board 1
   carries them, so the log builds both boards like a double board) and every pot splits half per
   run, the odd chip to the first. Any no, or the table's clock (`RUN_TWICE_SECONDS`), runs it

@@ -3680,10 +3680,6 @@ button.nextup:hover {
   min-height: 32px;
   padding: 6px 12px;
 }
-.room .board .rabbit-card {
-  opacity: 0.58;
-  filter: grayscale(0.6);
-}
 .room .status-emoji {
   position: absolute;
   right: -5px;
@@ -3769,7 +3765,7 @@ button.nextup:hover {
 
 .room .me .bet {
   top: auto;
-  bottom: calc(100% + 20px);
+  bottom: calc(100% + 26px);
 }
 .room .seat .bet .tagged {
   top: calc(100% + 2px);
@@ -3839,7 +3835,7 @@ button.nextup:hover {
   text-align: center;
   max-width: 94vw;
 }
-.room:not([data-turn="you"]) .me .strength + #turn {
+.room[data-turn]:not([data-turn="you"]) .me .strength + #turn {
   display: none;
 }
 /* Keep the pot mounted as the director's chip target throughout the payout. */
@@ -3973,7 +3969,7 @@ button.nextup:hover {
     gap: 0 6px;
   }
   .room .me .bet {
-    bottom: calc(100% + 14px);
+    bottom: calc(100% + 20px);
   }
   .room .seat .stk {
     font-size: 14px;
@@ -4066,16 +4062,16 @@ button.nextup:hover {
 }
 @media (min-width: 761px) {
   #room.oval .hole.n2 .pc {
-    width: clamp(62px, 14cqh, 92px);
-    height: clamp(86px, 19cqh, 128px);
-    font-size: clamp(25px, 6cqh, 38px);
+    width: clamp(54px, 12cqh, 84px);
+    height: clamp(76px, 16.5cqh, 116px);
+    font-size: clamp(23px, 5cqh, 34px);
   }
   #room.oval .hole.n2 .pc .big {
-    font-size: clamp(34px, 8cqh, 52px);
+    font-size: clamp(30px, 7cqh, 46px);
   }
   #room.oval .center:not(.two, .twice) {
-    top: 45%;
-    gap: 10px;
+    top: 44%;
+    gap: 8px;
   }
   #room.oval .seat.showing .badges {
     top: auto;
@@ -4101,8 +4097,8 @@ button.nextup:hover {
     height: clamp(10px, 2cqh, 14px);
   }
   #room.oval .center:not(.two, .twice) .board .pc {
-    width: clamp(44px, min(7cqw, 13cqh), 78px);
-    height: clamp(62px, min(10cqw, 18cqh), 110px);
+    width: clamp(42px, min(6.5cqw, 11cqh), 73px);
+    height: clamp(59px, min(9cqw, 15.5cqh), 102px);
     font-size: clamp(20px, min(3cqw, 5cqh), 32px);
   }
   #room.oval .center:not(.two, .twice) .board .pc .big {
@@ -4150,9 +4146,9 @@ button.nextup:hover {
     top: max(var(--y), 64px);
   }
   #room.oval .hole.n2 .pc {
-    width: 54px;
-    height: 75px;
-    font-size: 23px;
+    width: clamp(44px, 10cqh, 52px);
+    height: clamp(61px, 14cqh, 72px);
+    font-size: 22px;
   }
   #room.oval .hole.n2 .pc .big {
     font-size: 29px;
@@ -4452,5 +4448,174 @@ button.nextup:hover {
   }
   .room .stage:has(.table-space) .dock {
     zoom: 0.85;
+  }
+}
+
+/* A stack stays on the felt after the flying chips land. */
+.room .bet::before,
+.room .chip {
+  background:
+    radial-gradient(circle, #da493d 40%, #ffe8c7 42% 48%, transparent 50%),
+    repeating-conic-gradient(#fff0d6 0deg 22deg, #c83330 22deg 60deg);
+  box-shadow:
+    0 2px #831e24,
+    0 3px #f3b6a4,
+    0 5px #831e24,
+    0 6px 4px #0006;
+}
+.room .bet::before {
+  scale: 1.2 0.96;
+  translate: 0 -2px;
+}
+.room .bet b {
+  color: #c3ffec;
+  background: #092e2d;
+  box-shadow:
+    0 0 0 1px #6bd8ba99,
+    0 2px 5px #0006;
+}
+.room .bet[data-facing] b {
+  color: #102522;
+  background: #83ffda;
+  box-shadow:
+    0 0 0 2px #11372f,
+    0 0 12px #63ffd96b;
+}
+.room #turn-lbl strong {
+  display: inline-block;
+  vertical-align: bottom;
+  max-width: 11ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.room #turn:has(strong) .bar {
+  width: clamp(24px, 8vw, 88px);
+}
+#room .board .pc.rabbit-back {
+  display: flex;
+  justify-content: center;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #ffda88;
+  background: repeating-linear-gradient(45deg, #ffffff08 0 2px, transparent 2px 5px), #193444;
+  box-shadow:
+    inset 0 0 0 3px #193444,
+    inset 0 0 0 4px #ffe5a24a;
+  color: #ffda88;
+  font-weight: 700;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.room .board .pc.rabbit-back:is(:hover, :focus-visible) {
+  background: #305166;
+}
+.room .board .pc.rabbit-card {
+  outline: 2px dashed var(--amber);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .room .board .rabbit-card {
+    animation: rabbit-turn 420ms ease-out backwards;
+  }
+  .room .board .rabbit-card + .rabbit-card {
+    animation-delay: 120ms;
+  }
+  @keyframes rabbit-turn {
+    from {
+      transform: rotateY(-90deg);
+    }
+    to {
+      transform: rotateY(0);
+    }
+  }
+}
+.room .me .strength + #turn {
+  margin-top: 2px;
+}
+.room[data-turn="you"] #turn:has(strong):not(.hurry) {
+  color: #83ffda;
+}
+@media (max-width: 760px) {
+  .room[data-turn="you"] #turn:has(strong) .bar {
+    display: none;
+  }
+  .room #turn:has(strong) {
+    gap: 4px;
+    font-size: 11px;
+  }
+  .room #turn-lbl strong {
+    max-width: 8ch;
+  }
+}
+
+.room .single-action {
+  display: contents;
+}
+.room .check-bet {
+  grid-area: go;
+  display: grid;
+  grid-template-columns: 0.85fr 1.35fr;
+  gap: 6px;
+}
+.room .check-bet .btn {
+  grid-area: auto;
+  justify-content: center;
+  padding: 0 4px;
+  min-width: 0;
+}
+.room .check-bet .keys {
+  display: none;
+}
+.room .check-bet .go .what {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 4px;
+}
+.room .check-bet .check {
+  color: #83ffda;
+  border-color: #64c8b6;
+}
+@media (max-width: 760px) {
+  .room .acts:has(.check-bet) {
+    grid-template-columns: 0.8fr 2.2fr;
+  }
+  .room .check-bet {
+    grid-area: auto;
+  }
+}
+@media (min-width: 761px) {
+  @container (width < 690px) {
+    .room .check-bet .btn {
+      font-size: 14px;
+    }
+  }
+  @container (width < 505px) {
+    .room .betbar:not(.limbar, .drw):has(.check-bet) {
+      grid-template-columns: 0.8fr 2.2fr;
+    }
+  }
+}
+@media (min-width: 761px) {
+  #room.oval .me .plate {
+    padding-block: 2px;
+  }
+  #room.oval .me .aw-me .av {
+    width: 40px;
+    height: 40px;
+  }
+  #room.oval .hole.n4 .pc {
+    width: 58px;
+    height: 82px;
+  }
+  #room.oval .center.two {
+    top: 46%;
+  }
+}
+@media (max-width: 760px) {
+  #room.oval .me {
+    bottom: 2px;
+  }
+  #room.oval .me .hole:not(.picking) {
+    --lift: -3px;
   }
 }

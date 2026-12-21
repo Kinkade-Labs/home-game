@@ -127,3 +127,14 @@ test("a seat status always targets the session player and a hunt names its deal"
   });
   expect(toCommand("ann", { type: "rabbit", hand: 8 })).toEqual({ type: "rabbit", hand: 8 });
 });
+
+test("editing schedules preserves a main-game bomb and toggles use the session identity", () => {
+  const game = { mode: "fixed", gameType: "plo", bomb: { boards: 2, ante: 300 } } as const;
+  expect(parseSettings({ game }).game).toEqual(game);
+  expect(toCommand("hunter", { type: "side-game-toggle", id: "nit", enabled: true })).toEqual({
+    type: "side-game-toggle",
+    id: "nit",
+    enabled: true,
+    by: "hunter",
+  });
+});

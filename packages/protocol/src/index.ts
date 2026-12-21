@@ -245,6 +245,7 @@ export type ClientCommand =
    * pot they call (`bombPot`), `repeatingBombPots`, `straddles`, side games and the rest.
    */
   | { type: "settings"; settings: TableSettings }
+  | { type: "side-game-toggle"; id: string; enabled: boolean }
   /** Host only: lines up `settings.bombPot` for the next hand (a lineup entry). */
   | { type: "call-bomb-pot" }
   /**

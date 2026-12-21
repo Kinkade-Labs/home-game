@@ -23,7 +23,7 @@ as the code uses them.
 - **Game**: one night's play, with its own permanent link (`/g/<id>`), opened by its **host**
   and ended by them. Played at its **table** (`TableRoom`, a Durable Object; `TableState` in the
   dealer).
-- **Host**: whoever opened the game. Approves rebuys, changes the settings, steers the lineup
+- **Host**: whoever opened the game. Approves top-ups for players with chips, changes the settings, steers the lineup
   (and calls bomb pots), pauses, resumes and ends the game.
 - **Beacon**: the host’s call to the group. A push notification goes to every other player who
   turned it on, with an optional line from the host. Once every 30 minutes per game.

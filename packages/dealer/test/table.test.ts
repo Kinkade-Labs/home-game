@@ -319,8 +319,12 @@ describe("buy-ins and rebuys", () => {
     t.deal();
     expect(t.of("sit-out")).toEqual([{ type: "sit-out", player: "bob", reason: "broke" }]);
     expect(t.hand.order).toEqual(["ann", "hunter"]);
-    t.do({ type: "rebuy", player: "bob", amount: 4_000 });
-    const events = t.do({ type: "approve-rebuy", by: "hunter", player: "bob" });
+    expect(tableView(t.state, "bob").seats[2]?.canSelfRebuy).toBe(true);
+    expect(() => t.do({ type: "rebuy", player: "bob", amount: 1 })).toThrow(TableError);
+    const events = t.do({ type: "rebuy", player: "bob", amount: 4_000 });
+    expect(t.state.rebuyRequests).toEqual([]);
+    expect(tableView(t.state, "bob").seats[2]?.canSelfRebuy).toBe(false);
+    expect(t.state.seats[2]?.queuedRebuy).toBe(4000);
     expect(events.map((e) => e.type)).toEqual(["sit-in", "rebuy"]);
     t.foldTo("hunter");
     t.deal();
@@ -706,4 +710,14 @@ describe("host pause", () => {
     t.do({ type: "end", by: "hunter" });
     expect(t.state.status).toBe("ended");
   });
+});
+
+test("a caller doesn't replace the raiser, and the next street clears the wager", () => {
+  const t = seated(["hunter", "ann", "bob"]);
+  t.deal();
+  t.raise("hunter", 500);
+  t.call("ann");
+  expect(tableView(t.state, "bob").hand?.wager).toEqual({ player: "hunter", kind: "raise" });
+  t.call("bob");
+  expect(tableView(t.state, "bob").hand?.wager).toBeUndefined();
 });

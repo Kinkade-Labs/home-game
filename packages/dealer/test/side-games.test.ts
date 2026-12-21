@@ -224,3 +224,31 @@ describe("7-2", () => {
     ]);
   });
 });
+
+test("host changes take effect only after the current SB bounty has settled", () => {
+  const t = table([{ id: "sb-bounty", config: { amount: 75 } }]);
+  t.deal();
+  const off = { type: "side-game-toggle", by: "hunter", id: "sb-bounty", enabled: false } as const;
+  expect(() => t.do({ ...off, by: "ann" })).toThrow();
+  expect(() => t.do({ ...off, id: "invalid", enabled: true })).toThrow();
+  t.do(off);
+  t.do({ ...off, enabled: true });
+  expect(t.state.settings.sideGames[0]?.config).toEqual({ amount: 75 });
+  t.do(off);
+  t.do({ ...off, id: "bounty", enabled: true });
+  expect(tableView(t.state, null).strip.map((g) => g.id)).toEqual(["sb-bounty"]);
+  expect(t.state.sideGames["sb-bounty"]).toEqual({ pot: 75, paidIn: { hunter: 75 } });
+  t.foldTo("ann");
+  const events = t.deal();
+  expect(
+    events.some(
+      (e) =>
+        e.type === "side-game" &&
+        e.game === "sb-bounty" &&
+        e.transfers.some((x) => x.to === "ann" && x.amount === 75),
+    ),
+  ).toBe(true);
+  expect(t.state.sideGames["sb-bounty"]).toBeUndefined();
+  expect(t.state.sideGames.bounty).toBeDefined();
+  expect(t.state.handSideGames).toBeUndefined();
+});

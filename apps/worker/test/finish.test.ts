@@ -62,8 +62,7 @@ function playGame() {
       for (const seat of state.seats) {
         if (seat && seat.stack === 0) {
           run({ type: "rebuy", player: seat.player, amount: 20_000 });
-          if (seat.player !== "hunter")
-            run({ type: "approve-rebuy", by: "hunter", player: seat.player });
+          expect(state.rebuyRequests.some((r) => r.player === seat.player)).toBe(false);
         }
       }
       run("wake");

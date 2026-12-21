@@ -263,13 +263,10 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: "rebuy",
-    title: "A rebuy waiting for the host",
-    about: "A player who goes broke asks to rebuy; the host approves it.",
-    steps: [
-      "Call Tilt's all-in with your aces.",
-      "Tilt goes broke and asks to rebuy: open ⓘ and approve it.",
-    ],
-    expect: "Tilt is dealt back in with $50 once you approve; the log says who approved it.",
+    title: "Buying back in after a bust",
+    about: "A player who goes broke can buy back in immediately.",
+    steps: ["Call Tilt's all-in with your aces.", "Watch Tilt go broke and rebuy."],
+    expect: "Tilt is dealt back in with $50. The rebuy appears in the log.",
     settings: practice({ seats: 2, buyIn: { min: 1_000, max: 5_000 } }),
     seats: [
       { who: "you", stack: 5_000 },

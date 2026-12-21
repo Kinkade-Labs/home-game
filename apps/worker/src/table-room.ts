@@ -493,6 +493,8 @@ export function toCommand(player: string, cmd: ClientCommand): Command {
       return { type: "seat-status", player, status: cmd.status };
     case "react":
       return { type: "react", from: player, to: cmd.to, kind: cmd.kind };
+    case "side-game-toggle":
+      return { type: cmd.type, by: player, id: cmd.id, enabled: cmd.enabled };
     case "settings":
       return { type: "settings", by: player, settings: parseSettings(cmd.settings) };
     case "call-bomb-pot":

@@ -338,13 +338,20 @@ describe("the end", () => {
       by: "hunter",
       settings: { ...t.state.settings, sideGames: [] },
     });
-    expect(nitEvents(off).map((e) => e.kind)).toEqual(["unfinished"]);
+    expect(nitEvents(off)).toEqual([]);
+    expect(view(t).sideCounts.nit?.ann).toBe(1);
+    t.foldTo("bob");
+    expect(nitEvents(t.deal()).map((e) => e.kind)).toEqual(["unfinished"]);
     const on = {
       ...t.state.settings,
       sideGames: [{ id: "nit", config: { buttons: null, amount: 200 } }],
     };
     t.do({ type: "settings", by: "hunter", settings: on });
-    expect(nit(t)).toEqual({ total: null, taken: {}, players: [], over: false });
+    expect(nit(t)).toBeUndefined();
+    t.foldTo("bob");
+    t.deal();
+    expect(nit(t).taken).toEqual({});
+    expect(nit(t).over).toBe(false);
   });
 });
 

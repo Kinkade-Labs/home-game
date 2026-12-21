@@ -266,7 +266,7 @@ function StakesStep({ d, set }: StepProps) {
           <Money label="Big" value={d.bigBlind} set={(v) => set({ bigBlind: v })} />
         </div>
       </Group>
-      <Group label="Buy-in" help="Rebuys need your approval, up to the most.">
+      <Group label="Buy-in" help="Busted players can rebuy directly. Top-ups need your approval.">
         <div className="ng-pair">
           <Money label="Least" value={d.buyMin} set={(v) => set({ buyMin: v })} />
           <Money label="Most" value={d.buyMax} set={(v) => set({ buyMax: v })} />

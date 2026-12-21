@@ -72,7 +72,7 @@ export function WaitBar({
   const me = you ? hand?.seats.find((s) => s.id === you) : undefined;
   const toAct = live?.toAct ?? null;
   const name = (id: string) => (id === you ? "You" : firstName(players, id));
-  const waitingRebuy = view.rebuyRequests.find((r) => r.player === you);
+  const waitingRebuy = !mySeat?.canSelfRebuy && view.rebuyRequests.find((r) => r.player === you);
 
   let who: ReactNode = null;
   let buttons: ReactNode = null;
@@ -83,8 +83,10 @@ export function WaitBar({
         {view.status === "open" ? "Watching · tap an empty seat to sit down" : "Watching"}
       </span>
     );
-  } else if (mySeat.sittingOut || (mySeat.stack === 0 && !me)) {
-    who = waitingRebuy ? (
+  } else if (mySeat.sittingOut || (mySeat.stack === 0 && (!me || view.betweenHands))) {
+    who = mySeat.rebuyQueued ? (
+      <span>Rebuy ready for the next deal</span>
+    ) : waitingRebuy ? (
       <span>
         Rebuy of <b>{dollars(waitingRebuy.amount)}</b> waiting for {name(view.host)}
       </span>
@@ -106,7 +108,7 @@ export function WaitBar({
         <button
           type="button"
           className="btn ahead plain"
-          disabled={!!waitingRebuy || view.status !== "open"}
+          disabled={mySeat.rebuyQueued || !!waitingRebuy || view.status !== "open"}
           onClick={onRebuy}
         >
           Rebuy

@@ -54,6 +54,7 @@ export interface HandView {
   rabbit?: Card[][];
   toAct: string | null;
   currentBet: number;
+  wager?: HandState["wager"];
   /** Collected from earlier rounds. */
   pot: number;
   /** Everything in the middle, this round's bets included. */
@@ -142,6 +143,7 @@ export function handView(
     boards: state.boards.map((b) => [...b]),
     toAct: state.toAct,
     currentBet: state.currentBet,
+    wager: state.phase === "bet" && state.wager ? { ...state.wager } : undefined,
     pot: potTotal - seats.reduce((sum, s) => sum + s.committed, 0),
     potTotal,
     seats,

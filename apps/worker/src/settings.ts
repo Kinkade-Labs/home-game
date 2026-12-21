@@ -57,6 +57,14 @@ export function parseSettings(raw: unknown): TableSettings {
         ? { mode: "dealers-choice", gameTypes: ids(game.gameTypes) }
         : {
             mode: "fixed",
+            ...(game.bomb && typeof game.bomb === "object"
+              ? {
+                  bomb: {
+                    boards: (game.bomb as Record<string, unknown>).boards === 2 ? 2 : 1,
+                    ante: cents((game.bomb as Record<string, unknown>).ante, d.bombPot.ante),
+                  },
+                }
+              : {}),
             gameType: typeof game.gameType === "string" ? game.gameType : "nlhe",
           },
     stakesByGame: stakesByGame(s.stakesByGame, cents),

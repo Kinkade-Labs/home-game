@@ -6,7 +6,7 @@ import {
   type TableSettings,
   tableView,
 } from "@home-game/dealer";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { vi } from "vitest";
 import { InfoSheet } from "./sheets";
 
@@ -78,4 +78,29 @@ describe("game info", () => {
     expect(c.textContent).toContain("Next hand · everyone opts in · winner takes all");
     expect(c.textContent).toContain("$20 each");
   });
+});
+
+it("lets only the host toggle side games and manage bomb pots", () => {
+  const onCommand = vi.fn(),
+    onLineup = vi.fn();
+  const props = {
+    view: viewOf({}),
+    players: {},
+    orbitBy: null,
+    onCommand,
+    onLineup,
+    onClose: vi.fn(),
+  };
+  const { rerender } = render(<InfoSheet {...props} you="hunter" />);
+  fireEvent.click(screen.getByRole("switch", { name: "7-2" }));
+  expect(onCommand).toHaveBeenCalledWith({
+    type: "side-game-toggle",
+    id: "seven-deuce",
+    enabled: true,
+  });
+  fireEvent.click(screen.getByRole("button", { name: /Manage bomb pots/ }));
+  expect(onLineup).toHaveBeenCalled();
+  rerender(<InfoSheet {...props} you="dev" />);
+  expect(screen.queryByRole("switch", { name: "7-2" })).toBeNull();
+  expect(screen.queryByText(/Manage bomb pots/)).toBeNull();
 });

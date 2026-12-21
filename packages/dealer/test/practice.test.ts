@@ -187,15 +187,15 @@ describe("the practice demos show what they promise", () => {
     expect(state.seats.some((s) => s?.player === YOU)).toBe(true);
   });
 
-  test("rebuy: Tilt goes broke, asks, you approve, Tilt's dealt back in", () => {
+  test("rebuy: Tilt goes broke, rebuys directly, Tilt's dealt back in", () => {
     const you: You = (state) => (state.rebuyRequests.length ? "approve" : callDown(state));
     const { log } = play(scenarioById("rebuy") as Scenario, you, 2);
-    expect(log).toContainEqual({ type: "rebuy-request", player: "bot:tilt", amount: 5_000 });
+    expect(log).not.toContainEqual({ type: "rebuy-request", player: "bot:tilt", amount: 5_000 });
     expect(log).toContainEqual({
       type: "rebuy",
       player: "bot:tilt",
       amount: 5_000,
-      approvedBy: YOU,
+      approvedBy: "bot:tilt",
     });
     const second = log.filter((e) => e.type === "hand-start")[1];
     expect(second?.type === "hand-start" && second.players.map((p) => p.player)).toContain(

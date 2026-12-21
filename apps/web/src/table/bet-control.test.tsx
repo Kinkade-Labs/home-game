@@ -26,13 +26,13 @@ const sizes = quickSizes(spot, ["1/2", "2/3", "pot"], {
   potTotal: 16_500,
 });
 
-function setup(active = true) {
+function setup(active = true, situation = spot) {
   const onSettings = vi.fn();
   const onAct = vi.fn();
   const onNote = vi.fn();
   render(
     <BetControl
-      spot={spot}
+      spot={situation}
       sizes={sizes}
       step={1000}
       active={active}
@@ -47,6 +47,16 @@ function setup(active = true) {
 }
 
 describe("the bet bar", () => {
+  it("keeps one-tap Check even with an all-in selected", () => {
+    const { go, onAct } = setup(true, { ...spot, call: 0, toCall: 0, opening: true, min: 200 });
+    const check = screen.getByRole("button", { name: "Check" });
+    expect(go()).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Bet size"), { target: { value: "26200" } });
+    expect(go()).toHaveTextContent("All in");
+    expect(go()).toBeEnabled();
+    fireEvent.click(check);
+    expect(onAct.mock.calls).toEqual([[{ type: "check" }]]);
+  });
   it("starts at the call and renames its button as the amount moves", () => {
     const { go } = setup();
     expect(go().textContent).toContain("Call$45");

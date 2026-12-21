@@ -181,7 +181,7 @@ export function MyMenu({
 }) {
   const seat = view.seats.find((s) => s?.player === you);
   if (!seat) return null;
-  const waiting = view.rebuyRequests.some((r) => r.player === you);
+  const waiting = !seat.canSelfRebuy && view.rebuyRequests.some((r) => r.player === you);
   return (
     <Dialog label="Your seat">
       <MenuHead
@@ -216,8 +216,16 @@ export function MyMenu({
             Sit out<small className="muted"> from the next hand</small>
           </Row>
         )}
-        <Row icon={<ChipsIcon />} disabled={waiting || view.status !== "open"} onClick={onRebuy}>
-          {waiting ? "Rebuy waiting for the host" : "Rebuy"}
+        <Row
+          icon={<ChipsIcon />}
+          disabled={waiting || seat.rebuyQueued || view.status !== "open"}
+          onClick={onRebuy}
+        >
+          {seat.rebuyQueued
+            ? "Rebuy ready for the next deal"
+            : waiting
+              ? "Rebuy waiting for the host"
+              : "Rebuy"}
         </Row>
         <Row icon={<StandIcon />} onClick={() => onCommand({ type: "stand" })}>
           Stand up<small className="muted"> with {dollars(seat.stack)}</small>

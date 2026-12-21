@@ -91,11 +91,13 @@ export interface HandState {
   currentBet: number;
   /** The size of the last full raise this round (the minimum a raise must add). */
   lastRaise: number;
+  /** Who set the price on this street. Calls never move this marker. */
+  wager?: { player: string; kind: "blind" | "straddle" | "bring-in" | "bet" | "raise" };
   /** Bets and raises this round, for the fixed-limit cap. */
   bets: number;
   /** Celestial: the face-up replacement the player to act is deciding on. */
   pendingFaceUp: Card | null;
-  /** Everyone's cards were turned up because nobody can bet any more. */
+  /** Betting has ended. Cards stay private until any run vote finishes. */
   runout: boolean;
   /** Cards shown so far, per player. Public. */
   shown: Record<string, Card[]>;
@@ -322,6 +324,8 @@ export function startHand(
       p.allIn = p.stack === 0;
       out.events.push({ type: "post", player: id, blind, amount: paid, allIn: p.allIn });
     }
+    if (player(state, bb).committed === plan.blinds.big)
+      state.wager = { player: bb, kind: "blind" };
     // A big blind all-in for less doesn't lower the bet: the others still call the full blind.
     state.currentBet = Math.max(plan.blinds.big, ...order.map((id) => player(state, id).committed));
   }
@@ -494,6 +498,7 @@ export function act(
       p.committed += opts.amount;
       p.total += opts.amount;
       state.currentBet = Math.max(state.currentBet, opts.amount);
+      state.wager = { player: p.id, kind: "straddle" };
       state.straddles?.posted.push({ player: p.id, amount: opts.amount });
       out.events.push({
         type: "post",
@@ -525,6 +530,7 @@ export function act(
       p.allIn = p.stack === 0;
       p.acted = true;
       state.currentBet = Math.max(state.currentBet, opts.amount);
+      state.wager = { player: p.id, kind: "bring-in" };
       state.broughtIn = true;
       out.events.push({
         type: "post",
@@ -543,6 +549,7 @@ export function act(
       p.total += add;
       p.allIn = p.stack === 0;
       p.acted = true;
+      state.wager = { player: p.id, kind: "bet" };
       state.currentBet = opts.completeTo;
       state.bets = 1;
       for (const id of state.order) {
@@ -631,6 +638,7 @@ export function act(
           to,
           allIn: p.allIn,
         });
+        state.wager = { player: p.id, kind: opening ? "bet" : "raise" };
         state.currentBet = to;
         // Only full bets and raises count towards the fixed-limit cap.
         if (full) state.bets += 1;
@@ -807,6 +815,7 @@ function decideRuns(
   state.runs = runs;
   state.phase = "bet";
   out.events.push({ type: "runs", runs, reason });
+  showRunout(state, out);
   if (runs === 2) {
     const shared = [...(state.boards[0] ?? [])];
     state.sharedBoard = shared.length;
@@ -934,6 +943,7 @@ function advance(
     }
     if (step.kind === "draw") {
       // The round's bets are already collected: draw them in the pot while everyone draws.
+      delete state.wager;
       state.currentBet = 0;
       for (const id of state.order) {
         const p = player(state, id);
@@ -951,6 +961,7 @@ function advance(
     // A betting round.
     state.phase = "bet";
     if (!blindRound) {
+      delete state.wager;
       state.currentBet = 0;
       for (const id of state.order) player(state, id).committed = 0;
     }
@@ -1049,6 +1060,10 @@ function maybeRunout(state: HandState, out: Output) {
   if (live.filter((p) => !p.allIn).length > 1) return;
   if (state.plan.steps.slice(state.step).some((s) => s.kind === "draw")) return;
   state.runout = true;
+  if (!shouldOfferRunTwice(state)) showRunout(state, out);
+}
+
+function showRunout(state: HandState, out: Output) {
   for (const p of orderFromLeftOfButton(state)) {
     if (p.folded || state.shown[p.id]) continue;
     state.shown[p.id] = [...p.hole];

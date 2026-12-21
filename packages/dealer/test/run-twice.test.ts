@@ -39,11 +39,21 @@ describe("the question", () => {
     expect(hand.state.toAct).toBeNull();
     expect(hand.state.boards).toEqual([[]]);
     expect(hand.of("run-twice-ask")).toEqual([{ type: "run-twice-ask", players: ["bob", "ann"] }]);
-    // Both hands are turned up first, as at any runout.
-    expect(hand.of("show").map((s) => s.player)).toEqual(["bob", "ann"]);
+    expect(hand.of("show")).toEqual([]);
     const view = handView(hand.state, null, hand.game, 123);
     expect(view.runTwice).toEqual({ asked: ["bob", "ann"], answers: {}, deadline: 123 });
     expect(view.runs).toBe(1);
+  });
+
+  test("a partial vote exposes no cards in views or the public log", () => {
+    const hand = allInPreflop();
+    hand.runTwice("bob", true);
+    for (const viewer of [null, "ann", "bob"]) {
+      const view = handView(hand.state, viewer, hand.game, 123);
+      expect(view.seats.every((s) => s.shown === null)).toBe(true);
+      expect(view.you?.id ?? null).toBe(viewer);
+    }
+    expect(hand.of("show")).toEqual([]);
   });
 
   test("it isn't asked when the game doesn't ask", () => {
@@ -101,6 +111,7 @@ describe("the decision", () => {
     const hand = allInPreflop();
     hand.runTwice("bob", true);
     const events = hand.runTwice("ann", true);
+    expect(events.slice(2, 5).map((e) => e.type)).toEqual(["show", "show", "board"]);
     expect(events.slice(0, 2)).toEqual([
       { type: "run-twice-answer", player: "ann", yes: true },
       { type: "runs", runs: 2, reason: "agreed" },
@@ -122,6 +133,7 @@ describe("the decision", () => {
     const hand = allInPreflop();
     hand.runTwice("bob", true);
     const events = hand.runTwice("ann", false);
+    expect(events.slice(2, 5).map((e) => e.type)).toEqual(["show", "show", "board"]);
     expect(events.slice(0, 2)).toEqual([
       { type: "run-twice-answer", player: "ann", yes: false },
       { type: "runs", runs: 1, reason: "declined" },
@@ -145,6 +157,7 @@ describe("the decision", () => {
     const hand = allInPreflop();
     hand.runTwice("bob", true);
     const out = runTwiceTimeout(hand.state, hand.game, hand.random);
+    expect(out.events.slice(1, 4).map((e) => e.type)).toEqual(["show", "show", "board"]);
     expect(out.events[0]).toEqual({ type: "runs", runs: 1, reason: "time" });
     expect(out.state.phase).toBe("done");
     expect(out.state.boards).toHaveLength(1);

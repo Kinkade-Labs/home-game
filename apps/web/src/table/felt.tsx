@@ -174,8 +174,10 @@ function Board({
   run,
   shared,
   rabbit = [],
+  onRabbit,
 }: {
   rabbit?: Card[];
+  onRabbit?: () => void;
   cards: Card[];
   slots: number;
   winning: Card[];
@@ -185,10 +187,9 @@ function Board({
 }) {
   const empties = Math.max(0, slots - cards.length - rabbit.length);
   return (
-    <div
+    <section
       className="board"
       data-run={run}
-      role="img"
       aria-label={`${run ? `${run}: ` : "Board: "}${cards.map(cardName).join(", ") || "no cards yet"}${rabbit.length ? `, Rabbit: ${rabbit.map(cardName).join(", ")}` : ""}`}
     >
       {cards.map((c, i) => (
@@ -201,11 +202,23 @@ function Board({
       {rabbit.map((c) => (
         <CardFace key={c} card={c} className="rabbit-card" />
       ))}
-      {Array.from({ length: empties }, (_, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: empty slots are interchangeable.
-        <span key={i} className="pc slot" aria-hidden="true" />
-      ))}
-    </div>
+      {Array.from({ length: empties }, (_, i) => {
+        const position = cards.length + i + 1;
+        return onRabbit ? (
+          <button
+            key={position}
+            type="button"
+            className="pc rabbit-back"
+            aria-label={`Rabbit hunt: reveal remaining cards, ${run ?? "board"} position ${position}`}
+            onClick={onRabbit}
+          >
+            ?
+          </button>
+        ) : (
+          <span key={position} className="pc slot" aria-hidden="true" />
+        );
+      })}
+    </section>
   );
 }
 
@@ -372,17 +385,25 @@ export function Felt({
     if (!disc || !seat || !room || !disc.offsetWidth) return;
     const obstacles = [
       ...room.querySelectorAll<HTMLElement>(
-        ".seat, .me, .seat-hand, .badges, .center, .bet:not(.off), .hole, .tagged",
+        ".seat, .me, .seat-hand, .badges, .center, .bet:not(.off), .hole, .tagged, .strength, #turn",
       ),
     ].filter((el) => el !== seat && el.offsetWidth);
     const place = () => {
       const box = seat.getBoundingClientRect();
       const scale = room.getBoundingClientRect().width / room.offsetWidth || 1;
       const [x, y] = discCenter(
-        box,
+        seat.querySelector(".plate")?.getBoundingClientRect() ?? box,
         room.getBoundingClientRect(),
         obstacles.map((el) => {
           const rect = el.getBoundingClientRect();
+          // Reserve the lane between our bet and the board for moving chips.
+          if (el.matches(".me .bet"))
+            return {
+              left: rect.left - 20,
+              right: rect.right + 20,
+              top: rect.top - 36,
+              bottom: rect.bottom,
+            };
           // Leave space for the fan to lift, including the spring at showdown.
           if (el.matches(".hole, .seat-hand:has(.shown)")) {
             return {
@@ -426,6 +447,17 @@ export function Felt({
   // With two runs, the cards both share are the ones the second board started with.
   const shared = twice ? countShared(boards[0] ?? [], boards[1] ?? []) : 0;
 
+  const facing =
+    acting === you && live?.options?.kind === "bet" && live.options.toCall > 0
+      ? live.wager
+      : undefined;
+  const verb = {
+    blind: "posted BB",
+    straddle: "straddled",
+    "bring-in": "brought in",
+    bet: "bet",
+    raise: "raised to",
+  };
   // Keep the bet anchored to the seat, even when the avatar or table changes size.
   const bet = (h: SeatInHand) => {
     const v = live ? h.committed : 0;
@@ -434,6 +466,7 @@ export function Felt({
     return (
       <span
         className={v > 0 ? (straddle ? "bet straddle" : "bet") : "bet off"}
+        data-facing={facing?.player === h.id || undefined}
         key={`b-${h.id}`}
         data-p={h.id}
       >
@@ -642,13 +675,7 @@ export function Felt({
               Total <Count id="pot-total" value={pot + pending} />
             </span>
           ) : null}
-          {hand?.canRabbit && onRabbit ? (
-            <button className="btn rabbit" type="button" onClick={onRabbit}>
-              Rabbit
-            </button>
-          ) : hand?.rabbit ? (
-            <span className="rabbit">Rabbit</span>
-          ) : null}
+          {hand?.rabbit ? <span className="rabbit">Rabbit</span> : null}
         </div>
         {stud ? (
           <Streets
@@ -678,6 +705,7 @@ export function Felt({
                 key={i}
                 cards={b}
                 rabbit={hand?.rabbit?.[i]}
+                onRabbit={hand?.canRabbit ? onRabbit : undefined}
                 winning={awards.filter((a) => a.board === i).flatMap((a) => a.cards)}
                 slots={slots}
                 run={
@@ -812,7 +840,16 @@ export function Felt({
             aria-hidden={!myTurn}
           >
             <span>
-              <span id="turn-lbl">{turnLabel}</span>
+              <span id="turn-lbl">
+                {facing && live?.options?.kind === "bet" && !note?.text ? (
+                  <>
+                    <strong>{firstName(players, facing.player)}</strong> {verb[facing.kind]}{" "}
+                    {dollars(live.currentBet)} · {dollars(live.options.toCall)} to call
+                  </>
+                ) : (
+                  turnLabel
+                )}
+              </span>
               {note?.text ? (
                 <span id="turn-note" className={note.err ? "err" : undefined}>
                   {"\u00a0· "}

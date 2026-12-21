@@ -201,6 +201,8 @@ export interface TableState {
   hand: HandState | null;
   /** The finished hand's side games have run. */
   handClosed: boolean;
+  /** Only present if the host edited side games during an unsettled hand. */
+  handSideGames?: TableSettings["sideGames"];
   /** When the next hand deals (ms since epoch), or null when nothing is scheduled. */
   nextDealAt: number | null;
   /** When the player to act (or the dealer's-choice picker) runs out of time. */
@@ -325,6 +327,7 @@ export type Command =
   | { type: "pick-game"; player: string; game: string }
   | { type: "react"; from: string; to: string; kind: Reaction }
   | { type: "settings"; by: string; settings: TableSettings }
+  | { type: "side-game-toggle"; by: string; id: string; enabled: boolean }
   /** The host lines up their bomb pot (`settings.bombPot`) for the next hand. */
   | { type: "call-bomb-pot"; by: string }
   /** The host adds to the lineup. */
@@ -462,13 +465,13 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
       break;
     }
     case "rebuy": {
-      requireSeat(state, command.player);
+      const seat = requireSeat(state, command.player);
       if (state.status !== "open") throw new TableError("This game is ending.");
       checkBuyIn(state, command.amount);
-      if (command.player === state.host) {
-        approveRebuy(state, r, command.player, command.amount, state.host, ctx);
+      state.rebuyRequests = state.rebuyRequests.filter((q) => q.player !== command.player);
+      if (canSelfRebuy(state, seat)) {
+        approveRebuy(state, r, command.player, command.amount, command.player, ctx);
       } else {
-        state.rebuyRequests = state.rebuyRequests.filter((q) => q.player !== command.player);
         state.rebuyRequests.push({ player: command.player, amount: command.amount });
         r.events.push({ type: "rebuy-request", player: command.player, amount: command.amount });
       }
@@ -539,6 +542,23 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
       if (command.from === command.to) throw new TableError("Aim it at someone else.");
       if (seatOf(state, command.to) === null) throw new TableError("They aren't at the table.");
       r.events.push({ type: "reaction", from: command.from, to: command.to, kind: command.kind });
+      break;
+    }
+    case "side-game-toggle": {
+      requireHost(state, command.by);
+      const game = sideGamesOf(ctx)[command.id];
+      if (!game || game.id !== command.id || typeof command.enabled !== "boolean")
+        throw new TableError("Check the side game.");
+      const current = state.settings.sideGames;
+      if (current.some((g) => g.id === command.id) === command.enabled) break;
+      const entry = state.handSideGames?.find((g) => g.id === command.id) ?? {
+        id: command.id,
+        config: game.defaultConfig,
+      };
+      const sideGames = command.enabled
+        ? [...current, entry]
+        : current.filter((g) => g.id !== command.id);
+      changeSettings(state, r, command.by, { ...state.settings, sideGames }, ctx);
       break;
     }
     case "settings": {
@@ -1295,7 +1315,7 @@ function closeHand(state: TableState, r: TableResult, ctx: TableContext) {
   const gameType = gameTypeOf(state, ctx);
   const sideGames = sideGamesOf(ctx);
   const summary = summarize(hand);
-  for (const entry of state.settings.sideGames) {
+  for (const entry of state.handSideGames ?? state.settings.sideGames) {
     const game = sideGames[entry.id];
     if (!game?.worksWith(gameType)) continue;
     const result = game.afterHand({
@@ -1306,6 +1326,10 @@ function closeHand(state: TableState, r: TableResult, ctx: TableContext) {
     });
     state.sideGames[entry.id] = result.state;
     payOut(state, r, entry.id, result);
+  }
+  if (state.handSideGames) {
+    syncSideGames(state, r, ctx, state.handSideGames, state.settings.sideGames);
+    delete state.handSideGames;
   }
   for (const seat of state.seats) {
     if (seat && seat.stack === 0 && !seat.sittingOut && seat.queuedRebuy === 0) {
@@ -1375,6 +1399,13 @@ function logPayout(state: TableState, r: TableResult, game: string, payout: Side
 // Seats, rebuys, settings, the end
 // ---------------------------------------------------------------------------------------------
 
+function canSelfRebuy(state: TableState, seat: SeatState) {
+  return (
+    seat.player === state.host ||
+    (seat.stack === 0 && seat.queuedRebuy === 0 && !liveInHand(state, seat.player))
+  );
+}
+
 function approveRebuy(
   state: TableState,
   r: TableResult,
@@ -1411,6 +1442,35 @@ function standUp(state: TableState, r: TableResult, player: string) {
   r.events.push({ type: "stand", player, stack });
 }
 
+function syncSideGames(
+  state: TableState,
+  r: TableResult,
+  ctx: TableContext,
+  previous: TableSettings["sideGames"],
+  next: TableSettings["sideGames"],
+) {
+  const sideGames = sideGamesOf(ctx);
+  const kept = new Set(next.map((s) => s.id));
+  for (const old of previous) {
+    if (kept.has(old.id)) continue;
+    const game = sideGames[old.id];
+    if (game?.onGameEnd) {
+      const result = game.onGameEnd({
+        config: old.config,
+        state: state.sideGames[old.id],
+        stacks: stacksNow(state),
+      });
+      payOut(state, r, old.id, result);
+    }
+    delete state.sideGames[old.id];
+  }
+  for (const entry of next) {
+    if (!(entry.id in state.sideGames)) {
+      state.sideGames[entry.id] = sideGames[entry.id]?.initial(entry.config);
+    }
+  }
+}
+
 function changeSettings(
   state: TableState,
   r: TableResult,
@@ -1428,25 +1488,11 @@ function changeSettings(
   } else {
     while (state.seats.length < settings.seats) state.seats.push(null);
   }
-  const sideGames = sideGamesOf(ctx);
-  const kept = new Set(settings.sideGames.map((s) => s.id));
-  for (const old of state.settings.sideGames) {
-    if (kept.has(old.id)) continue;
-    const game = sideGames[old.id];
-    if (game?.onGameEnd) {
-      const result = game.onGameEnd({
-        config: old.config,
-        state: state.sideGames[old.id],
-        stacks: stacksNow(state),
-      });
-      payOut(state, r, old.id, result);
-    }
-    delete state.sideGames[old.id];
-  }
-  for (const entry of settings.sideGames) {
-    if (!(entry.id in state.sideGames)) {
-      state.sideGames[entry.id] = sideGames[entry.id]?.initial(entry.config);
-    }
+  // A hand keeps its original games through the voluntary show window and settlement.
+  if (state.handClosed) {
+    syncSideGames(state, r, ctx, state.settings.sideGames, settings.sideGames);
+  } else if (JSON.stringify(settings.sideGames) !== JSON.stringify(state.settings.sideGames)) {
+    state.handSideGames ??= state.settings.sideGames;
   }
   const choiceChanged = JSON.stringify(settings.game) !== JSON.stringify(state.settings.game);
   // Repeating bomb pots keep their count by place; one removed leaves its queued bomb pot as the
@@ -1528,8 +1574,11 @@ export interface TableView {
   status: Status;
   paused: boolean;
   settings: TableSettings;
+  handSideGames?: TableSettings["sideGames"];
   seats: ({
     seat: number;
+    canSelfRebuy?: boolean;
+    rebuyQueued?: boolean;
     status?: SeatStatus;
     player: string;
     stack: number;
@@ -1609,11 +1658,15 @@ export function tableView(
     status: state.status,
     paused: state.paused,
     settings: state.settings,
+    handSideGames: state.handSideGames,
     seats: state.seats.map((seat, i) => {
       if (!seat) return null;
       const inHand = live?.players[seat.player];
       return {
         seat: i,
+        ...(viewer === seat.player
+          ? { canSelfRebuy: canSelfRebuy(state, seat), rebuyQueued: seat.queuedRebuy > 0 }
+          : {}),
         status: seat.status,
         player: seat.player,
         stack: inHand ? inHand.stack : seat.stack,
@@ -1630,7 +1683,7 @@ export function tableView(
     deadline: state.deadline,
     nextDealAt: state.nextDealAt,
     picker: state.choice.picker,
-    strip: state.settings.sideGames.flatMap((entry) => {
+    strip: (state.handSideGames ?? state.settings.sideGames).flatMap((entry) => {
       const game = sideGames[entry.id];
       if (!game) return [];
       const text = game.strip(
@@ -1642,7 +1695,7 @@ export function tableView(
     }),
     showAsks: showAsks(state, ctx),
     sideCounts: Object.fromEntries(
-      state.settings.sideGames.flatMap((entry) => {
+      (state.handSideGames ?? state.settings.sideGames).flatMap((entry) => {
         const game = sideGames[entry.id];
         return game?.counts
           ? [[entry.id, game.counts(entry.config, state.sideGames[entry.id])]]
@@ -1674,7 +1727,7 @@ export function showAsks(
   if (!gameType) return [];
   const sideGames = sideGamesOf(ctx);
   const summary = summarize(hand);
-  return state.settings.sideGames.flatMap((entry) => {
+  return (state.handSideGames ?? state.settings.sideGames).flatMap((entry) => {
     const game = sideGames[entry.id];
     if (!game?.asksToShow || !game.worksWith(gameType)) return [];
     return game

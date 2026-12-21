@@ -645,6 +645,7 @@ export function bombLine(bomb: {
 }
 
 export function InfoSheet({
+  onLineup,
   feedback,
   beaconGame,
   details,
@@ -655,6 +656,7 @@ export function InfoSheet({
   onCommand,
   onClose,
 }: {
+  onLineup?: () => void;
   feedback?: ReactNode;
   beaconGame?: string;
   details?: ReactNode;
@@ -673,6 +675,15 @@ export function InfoSheet({
   // The table's game (a bomb pot in play can be another).
   const game = GAME_TYPES[s.game.mode === "fixed" ? s.game.gameType : view.game];
   const bomb = s.bombPot;
+  const canEdit = host && view.status === "open";
+  const types = s.game.mode === "fixed" ? [s.game.gameType] : s.game.gameTypes;
+  const games = Object.values(SIDE_GAMES).filter(
+    (g) =>
+      types.some((id) => {
+        const type = GAME_TYPES[id];
+        return type && g.worksWith(type);
+      }) || s.sideGames.some((x) => x.id === g.id),
+  );
   // A bomb pot is next (called, lined up, or a repeating one due).
   const bombNext = !!view.lineup.next?.bomb;
   const repeating = view.lineup.repeating.filter((r) => !r.queued);
@@ -905,6 +916,11 @@ export function InfoSheet({
                 : ""}
           </span>
         </div>
+        {canEdit && onLineup && (
+          <button className="btn ghost" type="button" onClick={onLineup}>
+            Manage bomb pots in Lineup
+          </button>
+        )}
         <div className="opt">
           <span className="grow">
             Straddles
@@ -957,7 +973,41 @@ export function InfoSheet({
         </div>
 
         <h3>Side games</h3>
-        {s.sideGames.length === 0 ? (
+        {canEdit ? (
+          <>
+            <p className="fine">
+              Changes start next hand. Turning a game off ends its streaks. Unfinished Nit buttons
+              pay nothing and unclaimed SB bounties are refunded.
+            </p>
+            {games.map((g) => {
+              const selected = s.sideGames.find((x) => x.id === g.id);
+              const active = (view.handSideGames ?? s.sideGames).find((x) => x.id === g.id);
+              const pending = !!active !== !!selected;
+              return (
+                <div className="opt tall" key={g.id}>
+                  <span className="grow">
+                    {g.icon !== g.name ? `${g.icon} ` : ""}
+                    {g.name}
+                    <small>{g.describe((selected ?? active)?.config ?? g.defaultConfig)}</small>
+                    {pending && (
+                      <small>{selected ? "Starts next hand" : "Ends after this hand"}</small>
+                    )}
+                  </span>
+                  <button
+                    type="button"
+                    className="sw"
+                    role="switch"
+                    aria-checked={!!selected}
+                    aria-label={g.name}
+                    onClick={() =>
+                      onCommand({ type: "side-game-toggle", id: g.id, enabled: !selected })
+                    }
+                  />
+                </div>
+              );
+            })}
+          </>
+        ) : s.sideGames.length === 0 ? (
           <div className="opt">
             <span className="grow muted">None this game</span>
           </div>

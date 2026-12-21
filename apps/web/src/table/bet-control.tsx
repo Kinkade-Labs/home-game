@@ -104,6 +104,8 @@ export function BetControl({
   const typed = editing ? typing(spot, text, amtRef.current) : null;
   const shown = typed ? typed.shown : amt;
   const face = buttonFor(spot, shown);
+  const separateCheck = spot.toCall === 0 && spot.canRaise;
+  const picking = separateCheck && face.action.type === "check";
   const nowFace = buttonFor(spot, amt);
 
   const go = useCallback(() => {
@@ -283,26 +285,39 @@ export function BetControl({
         >
           Fold <kbd>F</kbd>
         </button>
-        <button
-          type="button"
-          className={pressed === "go" ? "btn primary go pressed" : "btn primary go"}
-          id="go"
-          disabled={sent || !active}
-          // Pressing it while typing: the field's blur settles first, then this sends it.
-          onMouseDown={(e) => {
-            if (editing) e.preventDefault();
-          }}
-          onClick={go}
-        >
-          <span className="what">
-            <span id="verb">{face.verb}</span>
-            {face.amount ? <b id="amt">{face.amount}</b> : null}
-          </span>
-          <span className="keys">
-            <kbd id="vk">{face.key}</kbd>
-            <kbd>↵</kbd>
-          </span>
-        </button>
+        <div className={separateCheck ? "check-bet" : "single-action"}>
+          {separateCheck && (
+            <button
+              type="button"
+              className="btn check"
+              disabled={sent || !active}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => act({ type: "check" }, "go")}
+            >
+              Check
+            </button>
+          )}
+          <button
+            type="button"
+            className={pressed === "go" ? "btn primary go pressed" : "btn primary go"}
+            id="go"
+            disabled={sent || !active || picking}
+            // Pressing it while typing: the field's blur settles first, then this sends it.
+            onMouseDown={(e) => {
+              if (editing) e.preventDefault();
+            }}
+            onClick={go}
+          >
+            <span className="what">
+              <span id="verb">{picking ? (spot.opening ? "Bet" : "Raise") : face.verb}</span>
+              {face.amount ? <b id="amt">{face.amount}</b> : null}
+            </span>
+            <span className="keys">
+              <kbd id="vk">{face.key}</kbd>
+              <kbd>↵</kbd>
+            </span>
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -839,16 +839,22 @@ export class Director {
     const bet = this.betEl(player);
     if (!av || !bet) return;
     const from = mid(av);
+    // Land on the chip stack at the leading edge, even for wide bet amounts.
     const dest = mid(bet);
+    const bounds = rect(bet);
+    const stackX = bet.classList.contains("off")
+      ? dest[0] - 10
+      : bounds.left + Math.min(7, bounds.height / 3);
     for (let i = 0; i < n; i++) {
       this.later(
         () =>
           this.fly(
             chip(),
             from,
-            [dest[0] - 10 + (i % 2) * 3, dest[1] - i * 2],
+            [stackX + (i % 2) * 2, dest[1] - i * 2],
             TUNE.ms.chip,
             TUNE.ease.snap,
+            { s0: 1.25, s1: 0.85 },
           ),
         i * 30,
       );

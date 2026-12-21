@@ -1191,6 +1191,7 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
           />
         ) : null}
         <InfoSheet
+          onLineup={() => open("lineup")}
           feedback={
             <NoteButton
               dialogRef={feedbackDialog}
@@ -1264,10 +1265,14 @@ export function TablePage({ practice = false }: { practice?: boolean }) {
         {dlg?.t === "rebuy" ? (
           <AmountDialog
             title="Rebuy"
-            verb={host ? "Rebuy" : "Ask to rebuy"}
+            verb={host || mySeat?.canSelfRebuy ? "Rebuy" : "Ask to rebuy"}
             min={view.settings.buyIn.min}
             max={view.settings.buyIn.max}
-            note={host ? undefined : `${firstName(data.players, view.host)} approves rebuys`}
+            note={
+              host || mySeat?.canSelfRebuy
+                ? undefined
+                : `${firstName(data.players, view.host)} approves top-ups`
+            }
             onSubmit={(amount) => {
               command({ type: "rebuy", amount })
                 .then(closeOverlay)
