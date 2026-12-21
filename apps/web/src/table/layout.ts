@@ -39,46 +39,47 @@ const PHONE: Record<number, Pt[]> = {
   ],
 };
 
-// Approximate equal distances along the wide oval, rather than equal angles
-// (which bunch seats at the ends). Leave the bottom arc for the hero's fan.
-const DESK: Record<number, Pt[]> = {
+// Each left-hand seat has a matching spot inside the betting line. Mirror both
+// across the pot. The upper corners bet diagonally, the low corners up the felt.
+const DESK: Record<number, { seat: Pt; bet: Pt }[]> = {
   2: [],
-  3: [[17, 23]],
-  4: [[8, 47]],
+  3: [{ seat: [15, 22], bet: [26, 34] }],
+  4: [{ seat: [7, 47], bet: [20, 47] }],
   5: [
-    [12, 62],
-    [30, 14],
+    { seat: [10, 64], bet: [23, 56] },
+    { seat: [28, 13], bet: [35, 28] },
   ],
   6: [
-    [20, 74],
-    [20, 19],
+    { seat: [18, 76], bet: [26, 61] },
+    { seat: [18, 17], bet: [26, 32] },
   ],
   7: [
-    [22, 75],
-    [10, 35],
-    [36, 12],
+    { seat: [21, 77], bet: [28, 62] },
+    { seat: [8, 35], bet: [21, 40] },
+    { seat: [35, 12], bet: [39, 28] },
   ],
   8: [
-    [25, 77],
-    [8, 47],
-    [25, 17],
+    { seat: [24, 79], bet: [30, 63] },
+    { seat: [7, 47], bet: [20, 47] },
+    { seat: [24, 15], bet: [31, 30] },
   ],
   9: [
-    [27, 78],
-    [11, 61],
-    [17, 23],
-    [38, 11],
+    { seat: [26, 80], bet: [32, 64] },
+    { seat: [9, 62], bet: [21, 55] },
+    { seat: [15, 22], bet: [26, 35] },
+    { seat: [38, 11], bet: [41, 27] },
   ],
   10: [
-    [29, 79],
-    [13, 65],
-    [13, 28],
-    [29, 14],
+    { seat: [28, 81], bet: [34, 65] },
+    { seat: [11, 66], bet: [22, 56] },
+    { seat: [11, 27], bet: [22, 37] },
+    { seat: [28, 13], bet: [34, 28] },
   ],
 };
 
 export interface Place {
   seat: Pt;
+  bet?: Pt;
   rail?: "high" | "mid" | "low";
   dealer: "left" | "right" | "above" | "below";
 }
@@ -110,15 +111,21 @@ export function placesFor(
     return places;
   }
   const n = Math.max(2, Math.min(10, count));
-  const left = (phone ? PHONE : DESK)[n] ?? [];
-  const ring: Pt[] = [[50, 88], ...left];
-  if (n % 2 === 0) ring.push([50, phone ? 10 : 12]);
-  for (const [x, y] of left.toReversed()) ring.push([100 - x, y]);
+  const left: { seat: Pt; bet?: Pt }[] = phone
+    ? (PHONE[n] ?? []).map((seat) => ({ seat }))
+    : (DESK[n] ?? []);
+  const ring: typeof left = [{ seat: [50, 88] }, ...left];
+  if (n % 2 === 0) ring.push(phone ? { seat: [50, 10] } : { seat: [50, 11], bet: [50, 27] });
+  for (const {
+    seat: [x, y],
+    bet,
+  } of left.toReversed())
+    ring.push({ seat: [100 - x, y], bet: bet ? [100 - bet[0], bet[1]] : undefined });
   return ring.map((_, index) => {
-    const seat = ring[(index - bottom + n) % n] as Pt;
+    const { seat, bet } = ring[(index - bottom + n) % n] as (typeof ring)[number];
+    if (!phone) return { seat, bet, dealer: dealerFor(seat) };
     const y = seat[1];
-    const rail =
-      y < 25 || y > 80 ? undefined : y < 35 ? "high" : y > (phone ? 55 : 65) ? "low" : "mid";
+    const rail = y < 25 || y > 80 ? undefined : y < 35 ? "high" : y > 55 ? "low" : "mid";
     return { seat, dealer: dealerFor(seat), rail };
   });
 }

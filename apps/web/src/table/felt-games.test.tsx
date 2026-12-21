@@ -454,6 +454,30 @@ describe("what the table can say about a hand", () => {
     expect(rails(true).every((rail) => rail === undefined)).toBe(true);
   });
 
+  it("gives each desktop opponent a distinct betting spot inward from their seat", () => {
+    for (let n = 2; n <= 10; n++) {
+      for (let bottom = 0; bottom < n; bottom++) {
+        const spots = new Set<string>();
+        for (const [
+          index,
+          {
+            seat: [x, y],
+            bet,
+          },
+        ] of placesFor(n, bottom, false).entries()) {
+          if (index === bottom) continue;
+          if (!bet) throw new Error("Missing betting spot");
+          const [bx, by] = bet;
+          if (x !== 50) expect(Math.abs(50 - bx)).toBeLessThan(Math.abs(50 - x));
+          expect(Math.abs(47 - by)).toBeLessThanOrEqual(Math.abs(47 - y));
+          expect(((bx - 50) / 40) ** 2 + ((by - 47) / 33) ** 2).toBeLessThan(1);
+          spots.add(bet.join());
+        }
+        expect(spots.size).toBe(n - 1);
+      }
+    }
+  });
+
   it("balances the ring around the viewer at every supported seat count", () => {
     for (const phone of [false, true]) {
       for (let n = 2; n <= 10; n++) {

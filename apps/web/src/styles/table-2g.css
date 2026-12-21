@@ -2137,6 +2137,14 @@ body:has(.room[data-state]) {
   font-weight: 600;
   font-size: var(--t-18);
 }
+.room .say[data-bet] {
+  font-size: clamp(12px, 1.2vw, 15px);
+  line-height: 1.25;
+  padding: 3px 7px;
+}
+.room .say[data-bet] b {
+  font-size: 1.1em;
+}
 .room .say[data-k="fold"] {
   color: var(--text-3);
 }
@@ -4046,7 +4054,7 @@ button.nextup:hover {
   --avatar: clamp(42px, 10cqh, 66px);
 }
 #room.oval .rim {
-  inset: 9% 8% 16%;
+  inset: 14% 10% 20%;
   border-radius: 50%;
 }
 #room.oval .rim::after {
@@ -4108,22 +4116,14 @@ button.nextup:hover {
   #room.oval .seat .shown:not(.n2) .pc + .pc {
     margin-left: max(-17px, -3cqh);
   }
-  /* Angle the side bets toward mid-table and put the lower pair above their seats. */
-  #room.oval .seat[data-rail] .bet {
-    top: clamp(5%, calc(50% + 48cqh - var(--rail-y)), 75%);
-    --inward: max(8cqw, clamp(76px, 16cqh, 92px));
-    left: calc(50% + var(--inward));
+  #room.oval .seat:not([data-edge="above"]) .bet {
+    left: calc(50% + var(--bet-x));
+    top: calc(50% + var(--bet-y));
+    transform: translate(-50%, -50%);
   }
-  #room.oval .seat[data-edge="left"][data-rail] .bet {
-    left: calc(50% - var(--inward));
-  }
-  #room.oval .seat[data-rail="low"] .bet {
+  #room.oval .seat .bet.straddle .tagged {
     top: auto;
-    bottom: 100%;
-    --inward: clamp(0px, 10cqw - 45px, 5cqw);
-  }
-  #room.oval .seat[data-rail="low"]:has(.badges:not(:empty)) .bet {
-    bottom: calc(100% + 8px);
+    bottom: calc(100% + 1px);
   }
 }
 @media (max-width: 760px) {
@@ -4134,7 +4134,7 @@ button.nextup:hover {
     --avatar: clamp(29px, 8cqh, 42px);
   }
   #room.oval .rim {
-    inset: 7% 9% 5%;
+    inset: 10% 9% 6%;
     border-radius: 50% / 34%;
   }
   #room.oval .strength {
@@ -4207,6 +4207,15 @@ button.nextup:hover {
   }
   #room.oval .seat .shown:not(.n2) .pc + .pc {
     margin-left: -9px;
+  }
+  #room.oval .seat:not([data-rail], [data-edge="above"]) .bet {
+    top: calc(100% + 6px);
+  }
+  #room.oval .seat:not([data-rail])[data-edge="right"] .bet {
+    left: calc(50% + 4cqw);
+  }
+  #room.oval .seat:not([data-rail])[data-edge="left"] .bet {
+    left: calc(50% - 4cqw);
   }
   #room.oval .seat[data-rail] .bet {
     /* At pot height on the upper rail and just below the board on the middle rail. */

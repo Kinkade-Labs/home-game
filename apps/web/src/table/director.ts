@@ -1494,7 +1494,7 @@ export class Director {
 
   // ---- the pieces: a label, a chip, a flight, a bump ----
 
-  /** A label springs in over the seat, holds, rises and fades (1C's `say`). */
+  /** Betting actions appear where the chips land. Other labels stay by the seat. */
   private say(
     player: string,
     kind: string,
@@ -1528,18 +1528,35 @@ export class Director {
     const you = player === this.you;
     const under = kind === "hand" || kind === "win";
     const hole = this.$(".hole");
+    const bet = [
+      "post",
+      "straddle",
+      "call",
+      "bet",
+      "raise",
+      "allin",
+      "check",
+      "fold",
+      "complete",
+      "bring",
+    ].includes(kind)
+      ? this.betEl(player)
+      : null;
+    if (bet) el.dataset.bet = "true";
     const w = el.offsetWidth;
     const h = el.offsetHeight;
     const r = rect(av);
-    const cx = you && under && hole ? mid(hole)[0] : mid(av)[0];
+    const cx = bet ? mid(bet)[0] : you && under && hole ? mid(hole)[0] : mid(av)[0];
     const x = Math.max(6, Math.min(innerWidth - w - 6, cx - w / 2));
-    const y = you
-      ? under && hole
-        ? rect(hole).top - h - 8
-        : rect(seat).top - h - 6
-      : under
-        ? rect(seat).bottom + 2
-        : r.top + r.height / 2 - h / 2;
+    const y = bet
+      ? mid(bet)[1] - h / 2
+      : you
+        ? under && hole
+          ? rect(hole).top - h - 8
+          : rect(seat).top - h - 6
+        : under
+          ? rect(seat).bottom + 2
+          : r.top + r.height / 2 - h / 2;
     const at = (s: number) => `translate(${x}px,${y}px) scale(${s})`;
     el.style.transform = at(1);
     if (!has(el)) return;
