@@ -277,8 +277,11 @@ export type ClientCommand =
 export type ClientMessage =
   | { t: "cmd"; id?: number; cmd: ClientCommand }
   | { t: "chat"; text: string }
-  /** Join voice, or turn your microphone on and off once in (`muted`: only listening). */
-  | { t: "voice"; on: true; muted: boolean }
+  /**
+   * Join voice, or say what's changed once in. `muted`: your microphone is off (push to talk
+   * counts as off until the button's held). `deaf`: your sound is off, so your microphone is too.
+   */
+  | { t: "voice"; on: true; muted: boolean; deaf?: boolean }
   | { t: "voice"; on: false }
   /** Sets up the sound between you and another player in voice (`to` is their VoicePeer id). */
   | { t: "signal"; to: string; signal: VoiceSignal }
@@ -290,8 +293,10 @@ export interface VoicePeer {
   player: string;
   /** Their display name: they may be watching, not seated. */
   name: string;
-  /** Only listening: their microphone's off. */
+  /** Their microphone's off. */
   muted: boolean;
+  /** Their sound's off: they're in, but can't hear. */
+  deaf?: boolean;
 }
 
 /** What two browsers tell each other to connect (WebRTC): an offer or answer, or a way in. */

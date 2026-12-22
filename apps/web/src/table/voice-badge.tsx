@@ -1,22 +1,28 @@
-import { MicIcon, MicOffIcon } from "./icons";
+import { MicIcon, MicOffIcon, SoundOffIcon } from "./icons";
 import { useVoiceSeat } from "./voice";
 
 /**
- * At an avatar: in voice with the microphone on, or only listening (crossed out). It lights up
- * while they talk (`useVoice` sets `data-talking`). Nothing for a player who isn't in voice.
+ * At an avatar: in voice with the microphone on, listening (crossed out), or with the sound off. It
+ * lights up while they talk (`useVoice` sets `data-talking`). Nothing for a player who isn't in voice.
  */
 export function VoiceBadge({ player }: { player: string }) {
-  const talks = useVoiceSeat(player);
-  if (talks === undefined) return null;
+  const seat = useVoiceSeat(player);
+  if (seat === undefined) return null;
   return (
     <span
       className="voice-badge"
       data-voice={player}
-      data-mic={talks ? "on" : "off"}
+      data-mic={seat === "talking" ? "on" : "off"}
       role="img"
-      aria-label={talks ? "In voice" : "Listening to voice"}
+      aria-label={
+        seat === "talking"
+          ? "In voice, mic on"
+          : seat === "deaf"
+            ? "In voice, sound off"
+            : "Listening to voice"
+      }
     >
-      {talks ? <MicIcon /> : <MicOffIcon />}
+      {seat === "talking" ? <MicIcon /> : seat === "deaf" ? <SoundOffIcon /> : <MicOffIcon />}
     </span>
   );
 }

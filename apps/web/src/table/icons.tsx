@@ -39,6 +39,11 @@ export const MicOffIcon = () => (
     <path d="M9 9v2a3 3 0 0 0 5 2.2M15 11V6a3 3 0 0 0-5.7-1.3M5 11a7 7 0 0 0 11.5 5.4M19 11a7 7 0 0 1-.6 2.8M12 18v3M4 4l16 16" />
   </I>
 );
+export const SoundOffIcon = () => (
+  <I>
+    <path d="M4 14v-2a8 8 0 0 1 1.4-4.5M8.2 5A8 8 0 0 1 20 12v4M4 14h3v6H5a1 1 0 0 1-1-1zM17 14h3M17 17v3h2M4 4l16 16" />
+  </I>
+);
 export const PopOutIcon = () => (
   <I>
     <path d="M10 4H4v16h16v-6M13 3h8v8M21 3L11 13" />

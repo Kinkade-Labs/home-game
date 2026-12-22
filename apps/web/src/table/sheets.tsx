@@ -34,7 +34,6 @@ import { BackIcon, CloseIcon, DockIcon, PopOutIcon, SendIcon } from "./icons";
 import { eventText, firstName, LogBody } from "./log-view";
 import { finishOf, SitAndGoInfo } from "./sit-and-go";
 import { play, setVolume } from "./sound";
-import type { Voice } from "./voice";
 
 function gameLabel(game: GameType) {
   if (game.betting === "fixed-limit") return `${game.name}, limit`;
@@ -112,41 +111,6 @@ function Head({
 
 // ---------------------------------------------------------------------------------------------
 
-/** Who's in voice, and joining, talking and leaving: over the chat. */
-function VoiceRow({ voice, you }: { voice: Voice; you: string | null }) {
-  const { status, on, peers } = voice;
-  const names = peers.map(
-    (p) => `${p.player === you ? "You" : p.name}${p.muted ? " (listening)" : ""}`,
-  );
-  return (
-    <section className="voice-row" aria-label="Voice">
-      <span className="grow">
-        {status === "talking" ? "You’re talking" : on ? "You’re listening" : "Voice"}
-        <small>{names.length ? names.join(", ") : "Nobody’s in yet. Talk while you play."}</small>
-      </span>
-      <button
-        type="button"
-        className="btn"
-        disabled={status === "joining" || status === "opening"}
-        onClick={voice.tap}
-      >
-        {status === "talking"
-          ? "Mute"
-          : on
-            ? "Talk"
-            : status === "joining"
-              ? "Joining…"
-              : "Listen in"}
-      </button>
-      {on && (
-        <button type="button" className="btn ghost" onClick={voice.leave}>
-          Leave
-        </button>
-      )}
-    </section>
-  );
-}
-
 export function ChatSheet({
   open,
   phone,
@@ -156,10 +120,7 @@ export function ChatSheet({
   players,
   onSay,
   onClose,
-  voice,
 }: {
-  /** Null where there's none (practice, replays). */
-  voice: Voice | null;
   open: boolean;
   phone: boolean;
   chat: ChatMessage[];
@@ -256,7 +217,6 @@ export function ChatSheet({
           </button>
         )}
       </Head>
-      {voice && <VoiceRow voice={voice} you={you} />}
       <div ref={history} className="sh-b">
         <ul className="msgs" id="msgs">
           {items.map((it) =>

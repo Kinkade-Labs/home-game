@@ -393,7 +393,8 @@
   .room[data-game="stud"] .stage:has(.seat:nth-child(9 of .seat)) {
     --chat-left: calc(10vw + 38px);
   }
-  .room[data-game="stud"] .chat-anchor .ib {
+  .room[data-game="stud"] .chat-anchor > .ib,
+  .room[data-game="stud"] .chat-anchor .voice-dock {
     left: var(--chat-left, 10px);
   }
   .room[data-game="stud"] .me .strength {
@@ -1492,9 +1493,11 @@
   .room[data-game="destino"] .chat-anchor {
     height: 56px;
   }
-  .room[data-game="destino"] .chat-anchor .voice-button {
+  .room[data-game="destino"] .chat-anchor .voice-dock {
     bottom: 6px;
     left: 62px;
+    flex-direction: row;
+    align-items: center;
   }
   .room .dbar {
     padding-bottom: calc(var(--s-16) + env(safe-area-inset-bottom));

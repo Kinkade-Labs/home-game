@@ -34,7 +34,6 @@ import {
 import { firstName } from "./log-view";
 import { REACTION_EMOJI, REACTION_LABEL, REACTION_ORDER } from "./reactions";
 import { finishOf } from "./sit-and-go";
-import type { Voice } from "./voice";
 
 function MenuHead({
   avatar,
@@ -169,7 +168,7 @@ export function PlayerMenu({
 }
 
 /** A dialog in the popover's shape: centred on desktop, a sheet on the phone. */
-function Dialog({ label, children }: { label: string; children: ReactNode }) {
+export function Dialog({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="pop dlg open" role="dialog" aria-label={label}>
       <div className="grab" />
@@ -203,7 +202,7 @@ export function MyMenu({
   player,
   onCommand,
   onRebuy,
-  voice,
+  onVoice,
   onClose,
 }: {
   view: TableView;
@@ -211,8 +210,8 @@ export function MyMenu({
   player: PublicPlayer | undefined;
   onCommand: (cmd: import("@home-game/protocol").ClientCommand) => void;
   onRebuy: () => void;
-  /** Null at a practice table: there's none. */
-  voice: Voice | null;
+  /** Opens voice. Null at a practice table: there's none. */
+  onVoice: (() => void) | null;
   onClose: () => void;
 }) {
   const seat = view.seats.find((s) => s?.player === you);
@@ -245,18 +244,9 @@ export function MyMenu({
         </button>
       </fieldset>
       <div className="pm-rows">
-        {voice && (
-          <Row
-            icon={voice.on ? <MicOffIcon /> : <MicIcon />}
-            disabled={voice.status === "joining"}
-            onClick={() => {
-              if (voice.on) voice.leave();
-              else voice.tap();
-              onClose();
-            }}
-          >
-            {voice.on ? "Leave voice" : "Join voice"}
-            {!voice.on && <small className="muted"> to listen; talk if you like</small>}
+        {onVoice && (
+          <Row icon={<MicIcon />} onClick={onVoice}>
+            Voice
           </Row>
         )}
         {out ? null : seat.sittingOut ? (

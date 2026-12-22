@@ -43,7 +43,7 @@ export async function iceServers(env: Env): Promise<unknown[]> {
 /** What a socket remembers through hibernation: whose session it is, and its place in voice. */
 export interface SocketNote {
   session: string | null;
-  voice?: { id: string; muted: boolean };
+  voice?: { id: string; muted: boolean; deaf?: boolean };
 }
 
 type Socket = Pick<WebSocket, "readyState" | "serializeAttachment" | "deserializeAttachment">;

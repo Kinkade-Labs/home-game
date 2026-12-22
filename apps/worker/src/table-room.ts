@@ -459,9 +459,15 @@ export class TableRoom extends DurableObject<Env> {
       for (const p of peers) if (p.player === player) this.dropVoice(p.ws);
       await this.learnNames([player]);
     }
+    const deaf = message.deaf === true;
     ws.serializeAttachment({
       ...note,
-      voice: { id: note.voice?.id ?? crypto.randomUUID(), muted: message.muted === true },
+      voice: {
+        id: note.voice?.id ?? crypto.randomUUID(),
+        // Nobody's heard while they can't hear.
+        muted: deaf || message.muted !== false,
+        deaf,
+      },
     });
     this.sendVoice();
   }
@@ -476,11 +482,12 @@ export class TableRoom extends DurableObject<Env> {
   }
 
   private sendVoice(to: WebSocket[] = this.ctx.getWebSockets(), full = false) {
-    const peers = this.peers().map(({ id, player, muted }) => ({
+    const peers = this.peers().map(({ id, player, muted, deaf }) => ({
       id,
       player,
       name: this.names[player]?.displayName || player,
       muted,
+      deaf: deaf === true,
     }));
     for (const ws of to) {
       const me = noteOf(ws).voice?.id ?? null;

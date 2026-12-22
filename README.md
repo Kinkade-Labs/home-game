@@ -77,15 +77,25 @@ game's. **Call it off** ends it early with every entry returned.
 
 ## Voice
 
-Everyone starts out of voice. Tap the microphone at the table to **listen** (it doesn't ask for your
-microphone), tap again to **talk**, and again to go back to listening. Leave from your own seat's
-menu or the row over the chat, which also lists who's in. Tap another player to mute their voice,
-just for you. Anyone at the table can join, seated or watching, up to ten, on one device each.
-Leaving the table leaves voice. Practice has none.
+Tap the microphone at the table to see who's in and **Join voice**. You join listening, with your
+microphone off and not asked for. Then there are two small controls: the talk button, and a chip that
+says how you are (**Mic off**, **Mic on**, **Sound off**) and how many are in. Tap the chip for the
+rest: who's in and how each of them is, muting someone just for you, your sound, your microphone, and
+leaving.
 
-A badge at each avatar shows who's in: a microphone, or a crossed one for a listener. Everyone at
-the table sees it; for players in voice it also lights up as that person talks, worked out in each
-browser from the sound it receives.
+- **Push to talk** (the default): hold the button, or on a computer your key (V until you change it).
+  Sliding off the button keeps talking; leaving the window stops. The first hold asks for the
+  microphone, which then stays ready so your first word isn't clipped: the device shows it in use,
+  but nothing you say is sent until you hold.
+- **Always on**: tap to turn your microphone on and off. Off lets it go completely.
+- **Sound off**: you stay in but hear nobody, and your microphone is off too.
+
+The choice and the key are remembered on each device. Anyone at the table can join, seated or
+watching, up to ten, on one device each. Leaving the table leaves voice. Practice has none.
+
+A badge at each avatar shows who's in: a microphone, a crossed one for a listener, crossed headphones
+for sound off. Everyone at the table sees it; for players in voice it also lights up as that person
+talks, worked out in each browser from the sound it receives.
 
 The sound goes straight between the players' browsers (WebRTC), encrypted; the table's socket only
 says who's in and connects them (`apps/worker/src/voice.ts`, `apps/web/src/table/voice.ts`).

@@ -67,8 +67,6 @@ import {
   InfoIcon,
   LineupIcon,
   LogIcon,
-  MicIcon,
-  MicOffIcon,
   SettingsIcon,
 } from "./icons";
 import { fitTable, type Place, placesFor, studPlacesFor } from "./layout";
@@ -88,10 +86,16 @@ import { TUNE } from "./tune";
 import { useTurnClock } from "./turn-clock";
 import { type ReplayFeed, type TableData, useTable } from "./use-table";
 import { useVoice, VoiceSeats } from "./voice";
+import { VoiceControl, VoicePanel } from "./voice-panel";
 import { WaitBar } from "./wait-bar";
 
 type Panel = "sizes" | "chat" | "log" | "settings" | "info" | "lineup";
-type Dlg = { t: "sit"; seat: number } | { t: "rebuy" } | { t: "mine" } | { t: "pick" };
+type Dlg =
+  | { t: "sit"; seat: number }
+  | { t: "rebuy" }
+  | { t: "mine" }
+  | { t: "pick" }
+  | { t: "voice" };
 /** What's open over the table: a player's menu or a small dialog (the panel stays as it is). */
 type Overlay =
   | { kind: "player"; who: string; anchor: HTMLElement | null }
@@ -939,29 +943,10 @@ export function TablePage({
     </button>
   );
 
-  // Off, then listening, then talking: a tap moves you on. Leaving is in your own menu and over
-  // the chat.
-  const voiceLabel = {
-    off: voice.peers.length ? `Join voice, ${voice.peers.length} in` : "Join voice",
-    joining: "Joining voice",
-    listening: "Tap to talk",
-    opening: "Opening your microphone",
-    talking: "Mute your microphone",
-  }[voice.status];
+  // Who's in, joining and leaving are in the panel it opens.
+  const openVoice = () => setOverlay({ kind: "dlg", dlg: { t: "voice" } });
   const voiceButton = practice ? null : (
-    <button
-      type="button"
-      className="ib voice-button"
-      data-state={voice.status}
-      aria-label={voiceLabel}
-      title={voiceLabel}
-      disabled={voice.status === "joining" || voice.status === "opening"}
-      onClick={voice.tap}
-    >
-      {voice.status === "listening" ? <MicOffIcon /> : <MicIcon />}
-      {voice.status === "listening" ? <span>Tap to talk</span> : null}
-      {voice.peers.length ? <span className="badge">{voice.peers.length}</span> : null}
-    </button>
+    <VoiceControl voice={voice} phone={phone} open={dlg?.t === "voice"} onOpen={openVoice} />
   );
 
   return (
@@ -1288,7 +1273,6 @@ export function TablePage({
           <div className="scrim over" onClick={closeOverlay} aria-hidden="true" />
 
           <ChatSheet
-            voice={practice || replaying ? null : voice}
             phone={phone}
             open={panel === "chat"}
             chat={data.chat}
@@ -1377,7 +1361,9 @@ export function TablePage({
               anchor={overlay.anchor}
               phone={phone}
               voiceMuted={
-                voice.on && voiceSeats.has(overlay.who) ? voice.silenced.has(overlay.who) : null
+                voice.status === "in" && voiceSeats.has(overlay.who)
+                  ? voice.silenced.has(overlay.who)
+                  : null
               }
               onVoiceMute={() => voice.silence(overlay.who)}
               onThrow={(kind) => {
@@ -1395,6 +1381,9 @@ export function TablePage({
             />
           ) : null}
 
+          {dlg?.t === "voice" ? (
+            <VoicePanel voice={voice} you={you} phone={phone} onClose={closeOverlay} />
+          ) : null}
           {dlg?.t === "mine" && you ? (
             <MyMenu
               view={view}
@@ -1405,7 +1394,7 @@ export function TablePage({
                 closeOverlay();
               }}
               onRebuy={() => setOverlay({ kind: "dlg", dlg: { t: "rebuy" } })}
-              voice={practice ? null : voice}
+              onVoice={practice ? null : openVoice}
               onClose={closeOverlay}
             />
           ) : null}

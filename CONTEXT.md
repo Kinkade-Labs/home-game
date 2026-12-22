@@ -45,8 +45,11 @@ as the code uses them.
 - **Called off**: a sit and go ended without a winner (`called-off`): every entry goes back.
 - **Start**: the host deals the first hand. Until then a new game is open but **not started**
   (`TableView.started`): players sit down and nothing deals.
-- **Voice**: the table's voice chat, browser to browser. Anyone at the table may join. Off, then
-  **listening** (microphone off), then **talking** (microphone on).
+- **Voice**: the table's voice chat, browser to browser. Anyone at the table may join, and everyone
+  there can see who's in and how each of them is: **mic on**, **listening** (microphone off) or
+  **sound off** (hears nobody, so their microphone is off too).
+- **Push to talk** and **always on**: how your microphone works in voice. Push to talk is heard only
+  while you hold the button or your **talk key**; always on, until you turn it off.
 - **Paused**: the current hand plays out on its normal clock. The next deal waits for the host
   to resume. Sitting out affects only your own seat.
 - **Hand**: one deal. The **dealer** (`packages/dealer/src/hand.ts`) runs it from a **hand plan**.

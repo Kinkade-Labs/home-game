@@ -2,9 +2,12 @@
  * Voice at the table: everyone in it hears each other, browser to browser (WebRTC). The table's
  * socket says who's in and carries the messages that connect each pair (apps/worker/src/voice.ts).
  *
- * You're out until you tap in, and then you're **listening**: no microphone, and no asking for
- * one. Tap again and you're **talking**. Going back to listening lets the microphone go, so the
- * phone's own "in use" light goes out too. Leaving the table leaves voice.
+ * You're out until you join, and then you're **listening**: no microphone, and no asking for one.
+ * **Push to talk** sends your voice only while you hold the button (or your key): the first hold
+ * opens the microphone, which then stays ready but silent between holds, so no word is clipped.
+ * **Always on** sends until you turn it off, which lets the microphone go. **Sound off** keeps you
+ * in without hearing anyone, and always turns your microphone off too. Leaving the table leaves
+ * voice.
  */
 import type { ClientMessage, ServerMessage, VoicePeer, VoiceSignal } from "@home-game/protocol";
 import {
@@ -19,8 +22,19 @@ import {
 } from "react";
 import { get } from "../api";
 
-/** "opening": asking for the microphone, on the way from listening to talking. */
-export type VoiceStatus = "off" | "joining" | "listening" | "opening" | "talking";
+export type VoiceStatus = "off" | "joining" | "in";
+/** Your microphone: "opening" while the browser asks for it. Only "on" is heard. */
+export type MicState = "off" | "opening" | "on";
+export type MicMode = "push" | "always";
+/** The push-to-talk key: its place on the keyboard, and what to call it. */
+export interface TalkKey {
+  code: string;
+  label: string;
+}
+/** What everyone sees of someone in voice. */
+export type VoiceSeat = "talking" | "listening" | "deaf";
+export const seatOf = (p: Pick<VoicePeer, "muted" | "deaf">): VoiceSeat =>
+  p.deaf ? "deaf" : p.muted ? "listening" : "talking";
 
 /** The table takes ten in voice: nine besides you. */
 const OTHERS = 9;
@@ -30,6 +44,18 @@ const HOLD_MS = 350;
 /** How long to wait for the table to let you in. */
 const JOIN_MS = 8000;
 const MUTED_KEY = "home-game.voice-muted";
+const MODE_KEY = "home-game.voice-mode";
+const TALK_KEY = "home-game.voice-key";
+const DEFAULT_KEY: TalkKey = { code: "KeyV", label: "V" };
+
+/** Keys the table already uses, or that would press whatever's focused. */
+export function keyTaken(code: string): boolean {
+  return (
+    ["KeyC", "KeyR", "KeyF", "Slash", "Space", "Enter", "NumpadEnter", "Escape", "Tab"].includes(
+      code,
+    ) || /^(Arrow|Meta|Control|Alt|OS)/.test(code)
+  );
+}
 
 interface Line {
   player: string;
@@ -59,6 +85,7 @@ export class VoiceCall {
   private lines = new Map<string, Line>();
   private me: string | null = null;
   private track: MediaStreamTrack | null = null;
+  private deaf = false;
 
   constructor(
     private readonly speakers: HTMLAudioElement[],
@@ -89,7 +116,19 @@ export class VoiceCall {
 
   silence(players: ReadonlySet<string>) {
     this.silenced = players;
-    for (const line of this.lines.values()) line.audio.muted = players.has(line.player);
+    this.hush();
+  }
+
+  /** Your sound off: nobody's heard, whoever joins. */
+  deafen(deaf: boolean) {
+    this.deaf = deaf;
+    this.hush();
+    if (!deaf) this.playAll();
+  }
+
+  private hush() {
+    for (const line of this.lines.values())
+      line.audio.muted = this.deaf || this.silenced.has(line.player);
   }
 
   playAll() {
@@ -139,7 +178,7 @@ export class VoiceCall {
     const pc = new RTCPeerConnection({ iceServers: this.servers });
     const audio = this.speakers.pop() ?? new Audio();
     audio.autoplay = true;
-    audio.muted = this.silenced.has(player);
+    audio.muted = this.deaf || this.silenced.has(player);
     const line: Line = { player, pc, audio, waiting: [], queue: Promise.resolve() };
     this.lines.set(id, line);
     pc.onicecandidate = (e) => {
@@ -235,22 +274,59 @@ function savedSilenced(): Set<string> {
   }
 }
 
+function savedMode(): MicMode {
+  try {
+    return localStorage.getItem(MODE_KEY) === "always" ? "always" : "push";
+  } catch {
+    return "push";
+  }
+}
+
+function savedKey(): TalkKey {
+  try {
+    const k = JSON.parse(localStorage.getItem(TALK_KEY) ?? "null") as TalkKey | null;
+    return typeof k?.code === "string" && typeof k.label === "string" && !keyTaken(k.code)
+      ? k
+      : DEFAULT_KEY;
+  } catch {
+    return DEFAULT_KEY;
+  }
+}
+
+function save(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Kept for as long as the table's open, then.
+  }
+}
+
 export interface Voice {
   status: VoiceStatus;
-  /** You're in: listening or talking. */
-  on: boolean;
+  mic: MicState;
+  /** You hear the others. Off, your microphone is off too. */
+  sound: boolean;
+  mode: MicMode;
+  talkKey: TalkKey;
   /** Everyone in voice, you included. */
   peers: VoicePeer[];
   /** Players you've muted, for you only, on this device. */
   silenced: ReadonlySet<string>;
-  /** The microphone button: in to listen, then between listening and talking. */
-  tap: () => void;
+  join: () => void;
   leave: () => void;
+  /** Push to talk: held, and let go. */
+  press: () => void;
+  release: () => void;
+  /** Always on: the microphone on or off. */
+  toggleMic: () => void;
+  toggleSound: () => void;
+  setMode: (mode: MicMode) => void;
+  setTalkKey: (key: TalkKey) => void;
   silence: (player: string) => void;
 }
 
-/** Who's in voice, for the badge at each seat: true while their microphone's on. */
-export const VoiceSeats = createContext<ReadonlyMap<string, boolean>>(new Map());
+/** Who's in voice, for the badge at each seat. */
+export const VoiceSeats = createContext<ReadonlyMap<string, VoiceSeat>>(new Map());
 export const useVoiceSeat = (player: string) => useContext(VoiceSeats).get(player);
 
 /** `send`: the table's socket (false while it's reconnecting). `root`: where the badges are. */
@@ -260,6 +336,12 @@ export function useVoice(
   root: RefObject<HTMLElement | null>,
 ) {
   const [status, setStatus] = useState<VoiceStatus>("off");
+  const [micState, setMicState] = useState<MicState>("off");
+  const [sound, setSound] = useState(true);
+  const [mode, setModeState] = useState<MicMode>(savedMode);
+  const [talkKey, setKeyState] = useState<TalkKey>(savedKey);
+  /** The same, readable straight away: a hold and its release can come in one frame. */
+  const now = useRef({ sound: true, mode, want: false, on: false });
   const [peers, setPeers] = useState<VoicePeer[]>([]);
   const [silenced, setSilenced] = useState<ReadonlySet<string>>(savedSilenced);
   const silencedRef = useRef(silenced);
@@ -270,6 +352,8 @@ export function useVoice(
   const seated = useRef(false);
   /** Goes up on leaving: whatever was on its way (the connection details, a microphone) is let go. */
   const visit = useRef(0);
+  /** The microphone being asked for: a second press waits for the same one. */
+  const opening = useRef<object | null>(null);
 
   const stop = useCallback(() => {
     visit.current += 1;
@@ -277,9 +361,13 @@ export function useVoice(
     call.current = null;
     mic.current?.close();
     mic.current = null;
+    opening.current = null;
     seated.current = false;
+    Object.assign(now.current, { sound: true, want: false, on: false });
     audioSession("auto");
     setStatus("off");
+    setMicState("off");
+    setSound(true);
   }, []);
 
   const leave = useCallback(() => {
@@ -318,35 +406,70 @@ export function useVoice(
     }
   }, [send, say, stop, leave]);
 
-  const listen = useCallback(() => {
-    mic.current?.close();
+  /** Tells the table how you are now. */
+  const tell = useCallback(() => {
+    const { on, sound } = now.current;
+    return send({ t: "voice", on: true, muted: !on, deaf: !sound });
+  }, [send]);
+
+  /** Heard, or not: the microphone goes quiet before anyone's told. */
+  const transmit = useCallback(
+    (on: boolean) => {
+      if (mic.current) mic.current.track.enabled = on;
+      if (now.current.on === on) return;
+      now.current.on = on;
+      setMicState(on ? "on" : "off");
+      tell();
+    },
+    [tell],
+  );
+
+  /** Lets the microphone go, so the device's own "in use" light goes out. */
+  const closeMic = useCallback(() => {
+    now.current.want = false;
+    opening.current = null;
+    transmit(false);
+    setMicState("off");
+    if (!mic.current) return;
+    mic.current.close();
     mic.current = null;
     audioSession("playback");
     void call.current?.speak(null);
-    send({ t: "voice", on: true, muted: true });
-    setStatus("listening");
-  }, [send]);
+  }, [transmit]);
 
+  /** Wants to be heard: at once if the microphone's ready, else once it's open. */
   const talk = useCallback(async () => {
-    const mine = visit.current;
-    setStatus("opening");
+    if (!call.current || !seated.current || !now.current.sound) return;
+    now.current.want = true;
+    if (mic.current) return transmit(true);
+    if (opening.current) return;
+    const mine = {};
+    opening.current = mine;
+    setMicState("opening");
     try {
       audioSession("play-and-record");
       const opened = await openMic();
-      if (visit.current !== mine) return opened.close();
-      mic.current = opened;
+      if (opening.current !== mine) return opened.close();
+      // Silent until we know it's still wanted.
+      opened.track.enabled = false;
       // The phone took the microphone back (a call, say): show it, rather than silently unheard.
       opened.track.onended = () => {
-        listen();
-        say("Your microphone stopped. Tap to talk again.");
+        closeMic();
+        say("Your microphone stopped. Turn it on again to talk.");
       };
+      mic.current = opened;
       await call.current?.speak(opened.track);
-      if (visit.current !== mine) return;
-      send({ t: "voice", on: true, muted: false });
-      setStatus("talking");
+      if (opening.current !== mine) return;
+      opening.current = null;
+      const { want } = now.current;
+      transmit(want);
+      setMicState(want ? "on" : "off");
+      // Let go while the browser was still asking.
+      if (!want) say("Your mic’s ready. Hold to talk.");
     } catch (e) {
-      if (visit.current !== mine) return;
-      listen();
+      if (opening.current !== mine) return;
+      closeMic();
+      audioSession("playback");
       const { name, message } = e as Error;
       say(
         name === "NotAllowedError"
@@ -356,36 +479,100 @@ export function useVoice(
             : message,
       );
     }
-  }, [send, say, listen]);
+  }, [say, transmit, closeMic]);
 
-  const tap = useCallback(() => {
-    if (status === "off") void join();
-    else if (status === "listening") void talk();
-    else if (status === "talking") listen();
-  }, [status, join, talk, listen]);
+  const press = useCallback(() => void talk(), [talk]);
+  const release = useCallback(() => {
+    if (now.current.mode !== "push") return;
+    now.current.want = false;
+    if (mic.current) transmit(false);
+  }, [transmit]);
+
+  const toggleMic = useCallback(() => {
+    if (now.current.want) closeMic();
+    else void talk();
+  }, [talk, closeMic]);
+
+  const toggleSound = useCallback(() => {
+    if (!call.current) return;
+    const sound = !now.current.sound;
+    if (!sound) closeMic();
+    now.current.sound = sound;
+    setSound(sound);
+    call.current.deafen(!sound);
+    tell();
+  }, [closeMic, tell]);
+
+  const setMode = useCallback(
+    (next: MicMode) => {
+      if (next === now.current.mode) return;
+      closeMic();
+      now.current.mode = next;
+      setModeState(next);
+      save(MODE_KEY, next);
+      // Picking "always on" means on.
+      if (next === "always") void talk();
+    },
+    [closeMic, talk],
+  );
+  const setTalkKey = useCallback((key: TalkKey) => {
+    setKeyState(key);
+    save(TALK_KEY, JSON.stringify(key));
+  }, []);
+
+  // Your key, held to talk (or tapped, always on). Never while you're typing.
+  useEffect(() => {
+    if (status !== "in") return;
+    const down = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (e.code !== talkKey.code || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (t?.isContentEditable || t?.matches?.("input:not([type=range]),textarea,select")) return;
+      e.preventDefault();
+      if (e.repeat) return;
+      if (now.current.mode === "push") press();
+      else toggleMic();
+    };
+    const up = (e: KeyboardEvent) => {
+      if (e.code === talkKey.code) release();
+    };
+    // Gone to another window mid-hold, the key coming up is never heard of here.
+    const hidden = () => {
+      if (document.hidden) release();
+    };
+    addEventListener("keydown", down);
+    addEventListener("keyup", up);
+    addEventListener("blur", release);
+    document.addEventListener("visibilitychange", hidden);
+    return () => {
+      removeEventListener("keydown", down);
+      removeEventListener("keyup", up);
+      removeEventListener("blur", release);
+      document.removeEventListener("visibilitychange", hidden);
+    };
+  }, [status, talkKey.code, press, release, toggleMic]);
 
   const onVoice = useCallback(
-    ({ me, peers: now, full }: Extract<ServerMessage, { t: "voice" }>, first: boolean) => {
-      setPeers(now);
+    ({ me, peers: all, full }: Extract<ServerMessage, { t: "voice" }>, first: boolean) => {
+      setPeers(all);
       if (!call.current) return;
       if (me) {
-        you.current = now.find((p) => p.id === me)?.player ?? null;
+        you.current = all.find((p) => p.id === me)?.player ?? null;
         seated.current = true;
-        setStatus((s) => (s === "joining" ? "listening" : s));
-        call.current.sync(me, now);
+        setStatus((s) => (s === "joining" ? "in" : s));
+        call.current.sync(me, all);
       } else if (full) {
         stop();
         say("Voice is full.");
       } else if (first) {
         // The socket dropped and came back: take our place again.
         seated.current = false;
-        send({ t: "voice", on: true, muted: !mic.current });
+        tell();
       } else if (seated.current) {
         stop();
         say("You joined voice on another device.");
       }
     },
-    [send, say, stop],
+    [say, stop, tell],
   );
   const onSignal = useCallback((from: string, signal: VoiceSignal) => {
     call.current?.receive(from, signal);
@@ -397,14 +584,10 @@ export function useVoice(
     silencedRef.current = next;
     setSilenced(next);
     call.current?.silence(next);
-    try {
-      localStorage.setItem(MUTED_KEY, JSON.stringify([...next]));
-    } catch {
-      // Muted for as long as the table's open, then.
-    }
+    save(MUTED_KEY, JSON.stringify([...next]));
   }, []);
 
-  const on = status === "listening" || status === "opening" || status === "talking";
+  const on = status === "in";
 
   // While you're in: the badges of whoever's talking move with their voice. Straight on the
   // page, not through React, ten times a second.
@@ -447,7 +630,24 @@ export function useVoice(
     [],
   );
 
-  const seats = useMemo(() => new Map(peers.map((p) => [p.player, !p.muted])), [peers]);
-  const voice: Voice = { status, on, peers, silenced, tap, leave, silence };
+  const seats = useMemo(() => new Map(peers.map((p) => [p.player, seatOf(p)])), [peers]);
+  const voice: Voice = {
+    status,
+    mic: micState,
+    sound,
+    mode,
+    talkKey,
+    peers,
+    silenced,
+    join,
+    leave,
+    press,
+    release,
+    toggleMic,
+    toggleSound,
+    setMode,
+    setTalkKey,
+    silence,
+  };
   return { voice, seats, onVoice, onSignal };
 }
