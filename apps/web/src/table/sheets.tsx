@@ -942,7 +942,7 @@ export function InfoSheet({
         )}
         {host && (
           <>
-            {view.status === "open" && view.started && (
+            {view.status === "open" && view.started !== false && (
               <div className="opt">
                 <span className="grow">
                   {view.paused ? "Paused" : "Host controls"}

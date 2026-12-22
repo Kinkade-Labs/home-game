@@ -42,7 +42,10 @@
       { "name": "TABLES", "class_name": "TableRoom" },
       // Practice tables: bots and demos, a separate class that never holds a real game.
       { "name": "PRACTICE", "class_name": "PracticeRoom" }
-    ]
+    ],
+    // Tables take new code as it deploys, with their pages. The default leaves a busy table on the
+    // old code for five minutes. Pages reconnect by themselves; the game is in storage.
+    "code_update_strategy": { "mode": "immediate" }
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["TableRoom"] },

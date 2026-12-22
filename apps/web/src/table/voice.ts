@@ -27,6 +27,8 @@ const OTHERS = 9;
 /** Louder than this (0 to 1) is talking, not a quiet room; it holds a moment between words. */
 const LOUD = 0.012;
 const HOLD_MS = 350;
+/** How long to wait for the table to let you in. */
+const JOIN_MS = 8000;
 const MUTED_KEY = "home-game.voice-muted";
 
 interface Line {
@@ -303,12 +305,18 @@ export function useVoice(
       );
       if (!send({ t: "voice", on: true, muted: true }))
         throw new Error("Reconnecting… try again in a moment.");
+      // A table still on an older version never answers: don't leave the button stuck.
+      setTimeout(() => {
+        if (visit.current !== mine || seated.current) return;
+        leave();
+        say("Couldn’t join voice. Try again in a minute.");
+      }, JOIN_MS);
     } catch (e) {
       if (visit.current !== mine) return;
       stop();
       say((e as Error).message);
     }
-  }, [send, say, stop]);
+  }, [send, say, stop, leave]);
 
   const listen = useCallback(() => {
     mic.current?.close();

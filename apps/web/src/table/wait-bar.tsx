@@ -80,7 +80,8 @@ export function WaitBar({
   let buttons: ReactNode = null;
 
   // Everyone's sitting down: the host starts the game, seated or not.
-  const waiting = !view.started && view.status === "open";
+  // (Only a plain false: a table still on the version before this one doesn't say.)
+  const waiting = view.started === false && view.status === "open";
   const ready = view.seats.filter((s) => s && !s.sittingOut && !s.leaving && s.stack > 0).length;
 
   if (waiting && you === view.host) {

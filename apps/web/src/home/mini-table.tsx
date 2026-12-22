@@ -56,7 +56,7 @@ export function MiniTable({
       ? "Your turn"
       : turn
         ? `${firstName(data?.players ?? {}, turn)} to act`
-        : view && !view.started
+        : view?.started === false
           ? "Waiting to start"
           : view?.paused
             ? "Paused"

@@ -218,3 +218,7 @@ service accepts at least one notification for them.
 Production deploys only from [the workflow](.github/workflows/home-game.yml), started by hand on
 `main` while `DEPLOY_HOME_GAME` is `on`. It applies the D1 migrations, then deploys with the
 commit and run for the footer.
+
+Deploying during a game is safe: each live table restarts on the new code at once
+(`code_update_strategy` in `apps/worker/wrangler.jsonc`), open pages reconnect, and the hand goes
+on from storage. Players refresh to get the new page.
