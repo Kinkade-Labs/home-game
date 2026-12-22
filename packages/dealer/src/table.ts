@@ -78,11 +78,28 @@ import type {
 } from "./side-games/types";
 import { type GameStakes, gameStakes, type StakesOverride, stakesProblem } from "./stakes";
 import { type BadgeTally, emptyBadges, type GameBadge, tallyBadges } from "./stats";
+import {
+  type Finish,
+  levelBlinds,
+  placesFor,
+  prizesFor,
+  TOURNAMENT_GAMES,
+  type TournamentSettings,
+  type TournamentState,
+  type TournamentView,
+  tournamentProblem,
+} from "./tournament";
 import { type HandView, handView } from "./view";
 
 export type { GameChoice } from "./lineup";
 
 export interface TableSettings {
+  /**
+   * A sit and go (tournament.ts): its entry, starting stack, blind levels and payouts. `stakes`
+   * then holds the level being played and `buyIn` the starting stack, both in tournament chips.
+   * Missing: an ordinary game.
+   */
+  tournament?: TournamentSettings;
   /**
    * The blinds (and the table's ante, for ante games). Every game type's stakes are worked out
    * from them (stakes.ts); `stakesByGame` holds the host's overrides.
@@ -147,6 +164,7 @@ export function normalizeSettings(input: SettingsInput): TableSettings {
     ? { gameType: legacy.gameType ?? null, boards: legacy.doubleBoard ? 2 : 1, ante: legacy.ante }
     : null;
   return {
+    ...(given.tournament ? { tournament: structuredClone(given.tournament) } : {}),
     stakes: { ...DEFAULT_SETTINGS.stakes, ...given.stakes },
     stakesByGame: structuredClone(given.stakesByGame ?? {}),
     seats: given.seats ?? DEFAULT_SETTINGS.seats,
@@ -179,6 +197,8 @@ export interface SeatState {
   away: boolean;
   /** An approved rebuy waiting for the hand they're in to end. */
   queuedRebuy: number;
+  /** Sat out in a sit and go for being disconnected: coming back sits them in. */
+  outWhileAway?: boolean;
 }
 
 export interface Ledger {
@@ -200,6 +220,8 @@ export interface TableState {
    */
   started?: boolean;
   settings: TableSettings;
+  /** A sit and go in play, from the host's start. */
+  tournament?: TournamentState;
   seats: (SeatState | null)[];
   buttonSeat: number | null;
   handNumber: number;
@@ -321,13 +343,20 @@ export type TableEvent =
   | { type: "ending"; by: string }
   /** No hand was dealt for `minutes`, so the table ended the game itself. */
   | { type: "idle-end"; minutes: number }
+  /** A sit and go's blinds went up: the level (from 1) and its blinds, in chips. */
+  | { type: "level"; level: number; smallBlind: number; bigBlind: number }
+  /** A sit and go: a player ran out of chips (or won, in place 1), and their prize in cents. */
+  | { type: "finish"; player: string; place: number; prize: number }
+  /** A sit and go ended without a winner: every entry goes back. */
+  | { type: "called-off" }
   | { type: "game-end"; stacks: Record<string, number>; ledger: Record<string, Ledger> };
 
 /** One entry in the game log. */
 export type LogEvent = HandEvent | TableEvent;
 
 export type Command =
-  | { type: "sit"; player: string; seat: number; buyIn: number }
+  /** `entry`: in a sit and go, the entry fee the player saw (refused if it has changed). */
+  | { type: "sit"; player: string; seat: number; buyIn: number; entry?: number }
   | { type: "stand"; player: string }
   | { type: "sit-out"; player: string }
   | { type: "sit-in"; player: string }
@@ -343,6 +372,8 @@ export type Command =
   | { type: "react"; from: string; to: string; kind: Reaction }
   | { type: "settings"; by: string; settings: TableSettings }
   | { type: "side-game-toggle"; by: string; id: string; enabled: boolean }
+  /** The host changes a sit and go: anything before the start, then only the level length. */
+  | { type: "tournament"; by: string; changes: Partial<TournamentSettings> }
   /** The host lines up their bomb pot (`settings.bombPot`) for the next hand. */
   | { type: "call-bomb-pot"; by: string }
   /** The host adds to the lineup. */
@@ -397,7 +428,8 @@ export function openTable(
     host,
     status: "open",
     paused: false,
-    ...(ctx.waitForStart ? { started: false } : {}),
+    // A sit and go always waits: entries close when it starts.
+    ...(ctx.waitForStart || settings.tournament ? { started: false } : {}),
     settings,
     seats: Array.from({ length: settings.seats }, () => null),
     buttonSeat: null,
@@ -426,12 +458,29 @@ export function openTable(
   };
 }
 
+/** Commands a sit and go doesn't take: it has no rebuys, lineup, bomb pots or side games. */
+const CASH_ONLY = new Set<Command["type"]>([
+  "rebuy",
+  "approve-rebuy",
+  "deny-rebuy",
+  "side-game-toggle",
+  "settings",
+  "call-bomb-pot",
+  "lineup-add",
+  "lineup-move",
+  "lineup-remove",
+  "main-game",
+]);
+
 /** Applies one command. Throws TableError when it isn't allowed. */
 export function apply(previous: TableState, command: Command, ctx: TableContext): TableResult {
   const state = upgradeTable(structuredClone(previous));
   const r: TableResult = { state, events: [], whispers: [] };
   if (state.status === "ended") throw new TableError("This game is over.");
   state.idleEndsAt ??= idleEnd(ctx.now);
+  if (state.settings.tournament && CASH_ONLY.has(command.type)) {
+    throw new TableError("Not in a sit and go.");
+  }
 
   switch (command.type) {
     case "sit": {
@@ -446,22 +495,34 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
         throw new TableError("No such seat.");
       }
       if (state.seats[seat]) throw new TableError("That seat is taken.");
-      checkBuyIn(state, command.buyIn);
+      const entry = state.settings.tournament;
+      if (entry && state.started !== false) {
+        throw new TableError("This sit and go has started: entries are closed.");
+      }
+      if (entry && entry.entry !== (command.entry ?? entry.entry)) {
+        throw new TableError("The entry fee has changed. Check it and sit down again.");
+      }
+      // A sit and go: everyone starts with the same chips, whatever was asked for.
+      const stack = entry ? entry.startingStack : command.buyIn;
+      checkBuyIn(state, stack);
       state.seats[seat] = {
         player: command.player,
-        stack: command.buyIn,
+        stack,
         sittingOut: false,
         leaving: false,
         away: false,
         queuedRebuy: 0,
       };
-      ledgerOf(state, command.player).boughtIn += command.buyIn;
-      r.events.push({ type: "sit", player: command.player, seat, buyIn: command.buyIn });
+      ledgerOf(state, command.player).boughtIn += entry ? entry.entry : stack;
+      r.events.push({ type: "sit", player: command.player, seat, buyIn: stack });
       scheduleDeal(state, ctx.now, 0);
       break;
     }
     case "stand": {
       const seat = requireSeat(state, command.player);
+      if (state.tournament && !finishOf(state, command.player)) {
+        throw new TableError("Your chips stay in until they're gone. Sit out instead.");
+      }
       if (liveInHand(state, command.player)) {
         seat.leaving = true;
         if (state.hand?.toAct === command.player) autoAct(state, r, ctx, "fold");
@@ -476,13 +537,19 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
       if (!seat.sittingOut) {
         seat.sittingOut = true;
         r.events.push({ type: "sit-out", player: command.player, reason: "chose" });
+        // A sit and go keeps dealing them in: it checks or folds for them, from now.
+        if (state.tournament && state.hand?.toAct === command.player) {
+          autoAct(state, r, ctx, "check");
+        }
       }
       break;
     }
     case "sit-in": {
       const seat = requireSeat(state, command.player);
+      if (finishOf(state, command.player)) throw new TableError("You're out of this one.");
       if (seat.sittingOut) {
         seat.sittingOut = false;
+        delete seat.outWhileAway;
         r.events.push({ type: "sit-in", player: command.player });
         scheduleDeal(state, ctx.now, 0);
       }
@@ -592,6 +659,11 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
       changeSettings(state, r, command.by, command.settings, ctx);
       break;
     }
+    case "tournament": {
+      requireHost(state, command.by);
+      changeTournament(state, r, command.by, command.changes, ctx);
+      break;
+    }
     case "call-bomb-pot": {
       requireHost(state, command.by);
       const play: LineupPlay = { kind: "bomb-pot", bomb: { ...state.settings.bombPot } };
@@ -652,7 +724,14 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
       const seat = state.seats[at] as SeatState;
       seat.away = !command.connected;
       if (command.connected && seat.sittingOut && !seat.leaving) {
-        // Coming back doesn't sit you in by itself; the player taps "I'm back".
+        // Coming back doesn't sit you in by itself; the player taps "I'm back". In a sit and go
+        // it does, if being away is what sat them out: every hand missed costs them blinds.
+        if (seat.outWhileAway) {
+          seat.sittingOut = false;
+          delete seat.outWhileAway;
+          r.events.push({ type: "sit-in", player: command.player });
+          scheduleDeal(state, ctx.now, 0);
+        }
       }
       // Gone while offered a straddle: that's a no, now.
       if (seat.away && state.hand?.phase === "straddle" && state.hand.toAct === command.player) {
@@ -670,6 +749,18 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
       state.started = true;
       // The wait for everyone to sit down doesn't count against the first hand.
       state.idleEndsAt = idleEnd(ctx.now);
+      const t = state.settings.tournament;
+      if (t) {
+        const entrants = dealable(state).length;
+        state.tournament = {
+          level: 0,
+          levelEndsAt: ctx.now + t.levelMinutes * 60_000,
+          pausedLeft: null,
+          entrants,
+          prizes: prizesFor(t, entrants),
+          finished: [],
+        };
+      }
       r.events.push({ type: "start", by: command.by });
       scheduleDeal(state, ctx.now, 0);
       break;
@@ -682,6 +773,12 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
       const paused = command.type === "pause";
       if (state.paused === paused) break;
       state.paused = paused;
+      const clock = state.tournament;
+      if (clock && paused) clock.pausedLeft = Math.max(0, clock.levelEndsAt - ctx.now);
+      else if (clock) {
+        clock.levelEndsAt = ctx.now + (clock.pausedLeft ?? 0);
+        clock.pausedLeft = null;
+      }
       r.events.push({ type: command.type, by: command.by });
       // Restart pre-deal decisions on resume. Keep the current hand's clock and
       // its normal show window so side games, rebuys and departures settle.
@@ -806,6 +903,7 @@ function deal(state: TableState, r: TableResult, ctx: TableContext) {
     if (seat.leaving) standUp(state, r, seat.player);
     else if (seat.away && SIT_OUT_AWAY_AFTER_HAND && !seat.sittingOut) {
       seat.sittingOut = true;
+      if (state.tournament) seat.outWhileAway = true;
       r.events.push({ type: "sit-out", player: seat.player, reason: "away" });
     }
   }
@@ -814,8 +912,17 @@ function deal(state: TableState, r: TableResult, ctx: TableContext) {
     return;
   }
 
+  // A sit and go down to one player is won.
+  if (state.tournament && dealable(state).length < 2) {
+    endGame(state, r, ctx);
+    return;
+  }
+
   if (state.paused || state.started === false) return;
   const ready = dealable(state);
+  // A sit and go deals sitters in, but not with nobody there to play: it waits for someone.
+  if (state.tournament && ready.every((i) => state.seats[i]?.sittingOut)) return;
+  raiseBlinds(state, r, ctx);
   if (ready.length < 2) {
     closeAsk(state);
     return;
@@ -1335,6 +1442,11 @@ function afterHandStep(state: TableState, r: TableResult, ctx: TableContext) {
       autoAct(state, r, ctx, "fold");
       return;
     }
+    // Sitting out of a sit and go: dealt in, and checked or folded straight away.
+    if (state.tournament && seat?.sittingOut) {
+      autoAct(state, r, ctx, "check");
+      return;
+    }
     const seconds =
       hand.phase === "straddle"
         ? STRADDLE_SECONDS
@@ -1394,6 +1506,10 @@ function closeHand(state: TableState, r: TableResult, ctx: TableContext) {
   if (state.handSideGames) {
     syncSideGames(state, r, ctx, state.handSideGames, state.settings.sideGames);
     delete state.handSideGames;
+  }
+  if (state.tournament) {
+    finishBusted(state, r, hand);
+    return;
   }
   for (const seat of state.seats) {
     if (seat && seat.stack === 0 && !seat.sittingOut && seat.queuedRebuy === 0) {
@@ -1460,6 +1576,139 @@ function logPayout(state: TableState, r: TableResult, game: string, payout: Side
 }
 
 // ---------------------------------------------------------------------------------------------
+// The sit and go (tournament.ts)
+// ---------------------------------------------------------------------------------------------
+
+function finishOf(state: TableState, player: string): Finish | undefined {
+  return state.tournament?.finished.find((f) => f.player === player);
+}
+
+/** A place is taken: into the log, and any prize into the ledger. */
+function recordFinish(state: TableState, r: TableResult, finish: Finish) {
+  state.tournament?.finished.push(finish);
+  ledgerOf(state, finish.player).cashedOut += finish.prize;
+  r.events.push({ type: "finish", ...finish });
+}
+
+/** After a hand: whoever ran out of chips takes their place. */
+function finishBusted(state: TableState, r: TableResult, hand: HandState) {
+  const t = state.tournament;
+  if (!t) return;
+  const out = state.seats.flatMap((seat) =>
+    seat && seat.stack === 0 && !finishOf(state, seat.player)
+      ? // Out of chips, so what they put in is what they started the hand with.
+        [{ player: seat.player, started: hand.players[seat.player]?.total ?? 0 }]
+      : [],
+  );
+  for (const finish of placesFor(out, dealable(state).length, t.prizes)) {
+    const seat = state.seats[seatOf(state, finish.player) as number] as SeatState;
+    seat.sittingOut = true;
+    delete seat.outWhileAway;
+    recordFinish(state, r, finish);
+  }
+}
+
+/** The blind clock, at each deal: a level that has run out moves on (one level a deal). */
+function raiseBlinds(state: TableState, r: TableResult, ctx: TableContext) {
+  const t = state.tournament;
+  const settings = state.settings.tournament;
+  if (!t || !settings || ctx.now < t.levelEndsAt) return;
+  t.level += 1;
+  const length = settings.levelMinutes * 60_000;
+  // The clock carries on from when the level ended, unless a whole level has gone by since.
+  t.levelEndsAt = t.levelEndsAt + length > ctx.now ? t.levelEndsAt + length : ctx.now + length;
+  const { smallBlind, bigBlind, ante } = levelBlinds(t.level);
+  state.settings = { ...state.settings, stakes: { smallBlind, bigBlind, ante } };
+  r.events.push({ type: "level", level: t.level + 1, smallBlind, bigBlind });
+}
+
+/**
+ * The end: the last player with chips wins. Ended before that (the host, or nobody playing), it's
+ * called off: every entry goes back and nobody's owed anything.
+ */
+function finishTournament(state: TableState, r: TableResult) {
+  const last = dealable(state);
+  if (state.tournament && last.length === 1) {
+    const { player } = state.seats[last[0] as number] as SeatState;
+    recordFinish(state, r, { player, place: 1, prize: state.tournament.prizes[0] ?? 0 });
+    return;
+  }
+  for (const ledger of Object.values(state.ledger)) ledger.cashedOut = ledger.boughtIn;
+  if (state.tournament) state.tournament.finished = [];
+  r.events.push({ type: "called-off" });
+}
+
+/**
+ * The host changes the sit and go. Before the start, anything, but the entry fee only while nobody
+ * else has paid it. Once it's running, only how long the levels last.
+ */
+function changeTournament(
+  state: TableState,
+  r: TableResult,
+  by: string,
+  changes: Partial<TournamentSettings>,
+  ctx: TableContext,
+) {
+  const old = state.settings.tournament;
+  if (!old) throw new TableError("This isn't a sit and go.");
+  if (state.status !== "open") throw new TableError("This game is ending.");
+  const next: TournamentSettings = {
+    entry: changes.entry ?? old.entry,
+    startingStack: changes.startingStack ?? old.startingStack,
+    levelMinutes: changes.levelMinutes ?? old.levelMinutes,
+    payouts: changes.payouts === undefined ? old.payouts : changes.payouts,
+  };
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  if (same(next, old)) return;
+  if (state.tournament && !same({ ...next, levelMinutes: old.levelMinutes }, old)) {
+    throw new TableError("Once it's started, only the level length can change.");
+  }
+  if (next.entry !== old.entry && Object.keys(state.ledger).some((p) => p !== by)) {
+    throw new TableError("Someone has already entered at this fee.");
+  }
+  const { startingStack } = next;
+  const settings = {
+    ...state.settings,
+    tournament: next,
+    buyIn: { min: startingStack, max: startingStack },
+  };
+  checkSettings(settings, ctx);
+  state.settings = settings;
+  const t = state.tournament;
+  if (t) {
+    // The level being played gets longer or shorter by the difference.
+    const change = (next.levelMinutes - old.levelMinutes) * 60_000;
+    if (t.pausedLeft !== null) t.pausedLeft = Math.max(0, t.pausedLeft + change);
+    else t.levelEndsAt = Math.max(ctx.now, t.levelEndsAt + change);
+  } else {
+    for (const seat of state.seats) if (seat) seat.stack = startingStack;
+    for (const ledger of Object.values(state.ledger)) ledger.boughtIn = next.entry;
+  }
+  r.events.push({ type: "settings", by, settings: structuredClone(settings) });
+}
+
+function tournamentView(state: TableState): TournamentView | null {
+  const settings = state.settings.tournament;
+  if (!settings) return null;
+  const t = state.tournament;
+  const level = t?.level ?? 0;
+  const seated = state.seats.filter(Boolean).length;
+  const entrants = t?.entrants ?? seated;
+  return {
+    ...structuredClone(settings),
+    level: level + 1,
+    blinds: levelBlinds(level),
+    next: levelBlinds(level + 1),
+    levelEndsAt: t && t.pausedLeft === null ? t.levelEndsAt : null,
+    pausedLeft: t?.pausedLeft ?? null,
+    entrants,
+    left: entrants - (t?.finished.length ?? 0),
+    prizes: t ? [...t.prizes] : prizesFor(settings, seated),
+    finished: structuredClone(t?.finished ?? []),
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
 // Seats, rebuys, settings, the end
 // ---------------------------------------------------------------------------------------------
 
@@ -1496,6 +1745,13 @@ function standUp(state: TableState, r: TableResult, player: string) {
   const at = seatOf(state, player);
   if (at === null) return;
   const seat = state.seats[at] as SeatState;
+  if (state.settings.tournament) {
+    // Before the start their entry goes back. Once they're out, any prize is already theirs.
+    if (!state.tournament) delete state.ledger[player];
+    state.seats[at] = null;
+    r.events.push({ type: "stand", player, stack: seat.stack });
+    return;
+  }
   let stack = seat.stack + seat.queuedRebuy;
   const inHand = state.hand?.players[player];
   if (inHand && state.hand && state.hand.phase !== "done" && inHand.folded)
@@ -1616,8 +1872,10 @@ function endGame(state: TableState, r: TableResult, ctx: TableContext) {
     if (!seat) continue;
     const stack = seat.stack + seat.queuedRebuy;
     stacks[seat.player] = stack;
-    ledgerOf(state, seat.player).cashedOut += stack;
+    // Tournament chips aren't money: the ledger gets prizes instead.
+    if (!state.settings.tournament) ledgerOf(state, seat.player).cashedOut += stack;
   }
+  if (state.settings.tournament) finishTournament(state, r);
   state.seats = state.seats.map(() => null);
   state.status = "ended";
   state.deadline = null;
@@ -1632,6 +1890,8 @@ function endGame(state: TableState, r: TableResult, ctx: TableContext) {
 // ---------------------------------------------------------------------------------------------
 
 export interface TableView {
+  /** The sit and go: its level, clock, prizes and who's out. Null (or missing) in other games. */
+  tournament?: TournamentView | null;
   id: string;
   name: string;
   host: string;
@@ -1728,6 +1988,7 @@ export function tableView(
     paused: state.paused,
     started: state.started !== false,
     settings: state.settings,
+    ...(state.settings.tournament ? { tournament: tournamentView(state) } : {}),
     handSideGames: state.handSideGames,
     seats: state.seats.map((seat, i) => {
       if (!seat) return null;
@@ -1846,10 +2107,11 @@ function liveInHand(state: TableState, player: string): boolean {
   return !!p && handInPlay(state) && !p.folded;
 }
 
-/** Seat indexes of players who can be dealt in. */
+/** Seat indexes of players who can be dealt in. A sit and go deals in players sitting out. */
 function dealable(state: TableState): number[] {
+  const tournament = !!state.settings.tournament;
   return state.seats.flatMap((s, i) =>
-    s && !s.sittingOut && !s.leaving && s.stack > 0 ? [i] : [],
+    s && (tournament || !s.sittingOut) && !s.leaving && s.stack > 0 ? [i] : [],
   );
 }
 
@@ -1887,6 +2149,32 @@ function checkBuyIn(state: TableState, amount: number) {
   }
 }
 
+/** A sit and go plays one game with blinds, and nothing else on top. */
+function checkTournament(settings: TableSettings, gameTypes: Record<string, GameType>) {
+  const t = settings.tournament as TournamentSettings;
+  const problem = tournamentProblem(t);
+  if (problem) throw new TableError(problem);
+  const { game } = settings;
+  const id = game?.mode === "fixed" && !game.bomb ? game.gameType : "";
+  if (!(TOURNAMENT_GAMES as readonly string[]).includes(id)) {
+    throw new TableError("A sit and go plays Hold'em or PLO.");
+  }
+  if (settings.seats > (gameTypes[id]?.maxPlayers ?? 0)) {
+    throw new TableError(`${gameTypes[id]?.name} seats at most ${gameTypes[id]?.maxPlayers}.`);
+  }
+  if (
+    settings.sideGames.length ||
+    settings.repeatingBombPots.length ||
+    settings.straddles ||
+    settings.runItTwice !== "off" ||
+    Object.keys(settings.stakesByGame).length ||
+    settings.buyIn.min !== t.startingStack ||
+    settings.buyIn.max !== t.startingStack
+  ) {
+    throw new TableError("A sit and go plays without side games, bomb pots or straddles.");
+  }
+}
+
 function checkSettings(
   settings: TableSettings,
   ctx: Pick<TableContext, "gameTypes" | "sideGames">,
@@ -1894,6 +2182,7 @@ function checkSettings(
   const gameTypes = ctx.gameTypes ?? GAME_TYPES;
   const sideGames = sideGamesOf(ctx);
   const { stakes, buyIn } = settings;
+  if (settings.tournament) checkTournament(settings, gameTypes);
   if (!(stakes.smallBlind > 0 && stakes.bigBlind >= stakes.smallBlind)) {
     throw new TableError("The big blind must be at least the small blind.");
   }

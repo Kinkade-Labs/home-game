@@ -7,7 +7,7 @@
  * `max` the most (your all-in, or the pot limit).
  */
 import type { Action, Options } from "@home-game/dealer";
-import { dollars } from "../money";
+import { playingForChips, tableAmount } from "../money";
 
 type BetOptions = Extract<Options, { kind: "bet" }>;
 
@@ -91,17 +91,22 @@ export function buttonFor(spot: Spot, amount: number): ButtonFace {
       return { verb: "Check", amount: "", key: "C", action: { type: "check" } };
     // Calling puts everything in.
     if (spot.call >= spot.allInTo) {
-      return { verb: "All in", amount: dollars(spot.toCall), key: "C", action: { type: "call" } };
+      return {
+        verb: "All in",
+        amount: tableAmount(spot.toCall),
+        key: "C",
+        action: { type: "call" },
+      };
     }
-    return { verb: "Call", amount: dollars(spot.toCall), key: "C", action: { type: "call" } };
+    return { verb: "Call", amount: tableAmount(spot.toCall), key: "C", action: { type: "call" } };
   }
   const type = spot.opening ? "bet" : "raise";
   if (v >= spot.allInTo) {
-    return { verb: "All in", amount: dollars(spot.allInTo), key: "R", action: { type, to: v } };
+    return { verb: "All in", amount: tableAmount(spot.allInTo), key: "R", action: { type, to: v } };
   }
   return {
     verb: spot.opening ? "Bet" : "Raise to",
-    amount: dollars(v),
+    amount: tableAmount(v),
     key: "R",
     action: { type, to: v },
   };
@@ -196,6 +201,11 @@ export function sliderPercent(spot: Spot, amount: number): number {
 
 /** What may be typed: whole dollars, or dollars and cents at stakes with cents. */
 export function cleanTyped(text: string, cents: boolean): string {
+  if (playingForChips())
+    return text
+      .replace(/\D/g, "")
+      .replace(/^0+(?=\d)/, "")
+      .slice(0, 7);
   if (!cents)
     return text
       .replace(/\D/g, "")
@@ -206,10 +216,10 @@ export function cleanTyped(text: string, cents: boolean): string {
   return rest.length ? `${w}.${rest.join("").slice(0, 2)}` : w;
 }
 
-/** Typed dollars as cents (0 for nothing). */
+/** Typed dollars as cents, or typed chips as they are (0 for nothing). */
 export function typedCents(text: string): number {
   const v = Number.parseFloat(text);
-  return Number.isFinite(v) && v > 0 ? Math.round(v * 100) : 0;
+  return Number.isFinite(v) && v > 0 ? Math.round(v * (playingForChips() ? 1 : 100)) : 0;
 }
 
 export interface Typing {
@@ -234,15 +244,15 @@ export function typing(spot: Spot, text: string, before: number): Typing {
   let note = "";
   let err = false;
   if (v > spot.call && v < spot.min) {
-    note = `min raise ${dollars(spot.min)}`;
+    note = `min raise ${tableAmount(spot.min)}`;
     err = true;
   } else if (v >= spot.max) {
     note =
       spot.max >= spot.allInTo
-        ? `that’s all in, ${dollars(spot.max)}`
+        ? `that’s all in, ${tableAmount(spot.max)}`
         : spot.potLimit
-          ? `that’s the pot, ${dollars(spot.max)}`
-          : `that’s the most, ${dollars(spot.max)}`;
+          ? `that’s the pot, ${tableAmount(spot.max)}`
+          : `that’s the most, ${tableAmount(spot.max)}`;
   }
   const shown = Math.max(
     spot.call,
@@ -257,8 +267,9 @@ export function settleTyped(spot: Spot, text: string, before: number): number {
   return clampAmount(spot, typedCents(text));
 }
 
-/** The field's text for an amount: dollars, with cents only when there are some. */
+/** The field's text for an amount: dollars, with cents only when there are some; or chips. */
 export function amountText(cents: number): string {
+  if (playingForChips()) return String(cents);
   return cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2);
 }
 

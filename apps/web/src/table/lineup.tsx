@@ -10,7 +10,7 @@
  */
 import type { GameChoice, GameType } from "@home-game/dealer";
 import { type ReactNode, useEffect, useState } from "react";
-import { dollars } from "../money";
+import { tableAmount } from "../money";
 import { BackIcon, ChevronIcon, CloseIcon, DownIcon, UpIcon } from "./icons";
 import {
   type AddBomb,
@@ -490,7 +490,7 @@ function BombPage({
       <h3>Ante</h3>
       <div className="lu-item lu-ante">
         <span className="lu-what">
-          <b className="fig">{dollars(ante)}</b>
+          <b className="fig">{tableAmount(ante)}</b>
           <small>each player</small>
         </span>
         <span className="lu-ctl">
@@ -572,13 +572,13 @@ function DestinoPage({
       <div className="lu-opts">
         {DESTINO_STAKES.map((c) => (
           <Choice key={c} on={stake === c} onClick={() => setStake(c)}>
-            <span className="fig">{dollars(c)}</span>
+            <span className="fig">{tableAmount(c)}</span>
           </Choice>
         ))}
       </div>
       <div className="lu-item lu-ante">
         <span className="lu-what">
-          <b className="fig">{dollars(stake)}</b>
+          <b className="fig">{tableAmount(stake)}</b>
           <small>each player in</small>
         </span>
         <span className="lu-ctl">

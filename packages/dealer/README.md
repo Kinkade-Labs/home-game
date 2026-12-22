@@ -102,6 +102,14 @@ browsers; every rule is here.
   hand for `IDLE_END_MINUTES` ends itself (`idleEndsAt`, reset at each deal; `idle-end` in the
   log, then the end as the host's, after any hand in play). `tableView` is the table as one person may see it. Defaults the design hasn't
   settled yet are in `defaults.ts`.
+- **The sit and go** (`tournament.ts`, run by `table.ts`): `settings.tournament` holds the entry,
+  starting stack, level length and payouts; `sitAndGoSettings` builds the whole table around it.
+  `settings.stakes` is the level being played, raised at the first deal after its time is up
+  (`level` in the log). The ledger takes the entry when a player sits and the prize when they finish
+  (`finish`), so the settle-up needs nothing new. The host's `tournament` command changes anything
+  before the start (the entry only until someone else pays it), then only the level length. The host
+  ending it early, or nobody playing for `IDLE_END_MINUTES`, calls it off and returns the entries.
+  `estimateMinutes` guesses the length: when all the chips come to about 20 big blinds.
 - **The lineup** (`lineup.ts`, run by `table.ts`): the main game (`settings.game`) plays when
   the lineup is empty. The host adds (`lineup-add`: a game for N hands, an orbit or from now on,
   or a bomb pot; starting next, in N hands, or after the queue), moves and removes entries, and

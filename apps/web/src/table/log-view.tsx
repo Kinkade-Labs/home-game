@@ -10,7 +10,8 @@ import type { GameChoice, LogEvent, PrivateEvent } from "@home-game/dealer";
 import { DESTINO, GAME_TYPES, SIDE_GAMES } from "@home-game/dealer";
 import type { LogEntry, PublicPlayer } from "@home-game/protocol";
 import type { ReactNode } from "react";
-import { dollars } from "../money";
+import { ordinal } from "../home/format";
+import { dollars, tableAmount } from "../money";
 import { CardsXs } from "./cards";
 import { type Group, type Item, logView } from "./log";
 import { REACTION_EMOJI, REACTION_THREW } from "./reactions";
@@ -127,13 +128,13 @@ export function Action({
       body =
         e.blind === "ante"
           ? game === DESTINO.id
-            ? `${verb("puts in", "put in")} ${dollars(e.amount)}${allIn}`
-            : `${verb("antes", "ante")} ${dollars(e.amount)}${allIn}`
+            ? `${verb("puts in", "put in")} ${tableAmount(e.amount)}${allIn}`
+            : `${verb("antes", "ante")} ${tableAmount(e.amount)}${allIn}`
           : e.blind === "straddle"
-            ? `${verb("straddles", "straddle")} ${dollars(e.amount)}${allIn}`
+            ? `${verb("straddles", "straddle")} ${tableAmount(e.amount)}${allIn}`
             : e.blind === "bring-in"
-              ? `${verb("brings in", "bring in")} ${dollars(e.amount)}${allIn}`
-              : `${verb("posts", "post")} ${dollars(e.amount)}${allIn}`;
+              ? `${verb("brings in", "bring in")} ${tableAmount(e.amount)}${allIn}`
+              : `${verb("posts", "post")} ${tableAmount(e.amount)}${allIn}`;
       break;
     case "up":
       // Stud's up cards as they're dealt; ¡Destino!'s cards as they're turned over.
@@ -176,11 +177,11 @@ export function Action({
       break;
     case "bet":
       body = complete
-        ? `${verb("completes to", "complete to")} ${dollars(e.to)}${allIn}`
-        : `${verb("bets", "bet")} ${dollars(e.to)}${allIn}`;
+        ? `${verb("completes to", "complete to")} ${tableAmount(e.to)}${allIn}`
+        : `${verb("bets", "bet")} ${tableAmount(e.to)}${allIn}`;
       break;
     case "raise":
-      body = `${verb("raises to", "raise to")} ${dollars(e.to)}${allIn}`;
+      body = `${verb("raises to", "raise to")} ${tableAmount(e.to)}${allIn}`;
       break;
     case "draw":
       body =
@@ -215,7 +216,7 @@ export function Action({
       );
       break;
     case "return":
-      body = `${verb("takes", "take")} back ${dollars(e.amount)}`;
+      body = `${verb("takes", "take")} back ${tableAmount(e.amount)}`;
       break;
     case "show":
       body = (
@@ -235,7 +236,7 @@ export function Action({
         e.pot > 0 ? `side pot ${e.pot}` : "",
         e.board > 0 ? `${runs === 2 ? "run" : "board"} ${e.board + 1}` : "",
       ].filter(Boolean);
-      body = `${verb("wins", "win")} ${dollars(e.amount)}${extra.length ? ` (${extra.join(", ")})` : ""}`;
+      body = `${verb("wins", "win")} ${tableAmount(e.amount)}${extra.length ? ` (${extra.join(", ")})` : ""}`;
       break;
     }
     case "timeout": {
@@ -333,13 +334,13 @@ export function eventText(e: LogEvent, n: Names, ctx: LogContext = {}): ReactNod
     case "sit":
       return (
         <>
-          {nm(e.player)} sat down with {dollars(e.buyIn)}
+          {nm(e.player)} sat down with {tableAmount(e.buyIn)}
         </>
       );
     case "stand":
       return (
         <>
-          {nm(e.player)} stood up with {dollars(e.stack)}
+          {nm(e.player)} stood up with {tableAmount(e.stack)}
         </>
       );
     case "sit-out":
@@ -362,17 +363,17 @@ export function eventText(e: LogEvent, n: Names, ctx: LogContext = {}): ReactNod
     case "rebuy-request":
       return (
         <>
-          {nm(e.player)} asked to rebuy {dollars(e.amount)}
+          {nm(e.player)} asked to rebuy {tableAmount(e.amount)}
         </>
       );
     case "rebuy":
       return e.approvedBy === e.player ? (
         <>
-          {nm(e.player)} rebought {dollars(e.amount)}
+          {nm(e.player)} rebought {tableAmount(e.amount)}
         </>
       ) : (
         <>
-          {nm(e.player)} rebought {dollars(e.amount)}, approved by {nm(e.approvedBy, false)}
+          {nm(e.player)} rebought {tableAmount(e.amount)}, approved by {nm(e.approvedBy, false)}
         </>
       );
     case "rebuy-denied":
@@ -387,7 +388,7 @@ export function eventText(e: LogEvent, n: Names, ctx: LogContext = {}): ReactNod
       const won = e.player
         ? e.transfers.filter((t) => t.to === e.player).reduce((s, t) => s + t.amount, 0)
         : 0;
-      const amount = won > 0 && !e.text.includes("$") ? `, ${dollars(won)}` : "";
+      const amount = won > 0 && !e.text.includes("$") ? `, ${tableAmount(won)}` : "";
       // A settle-up (the nit game's end) says who paid whom.
       const paid =
         e.kind === "settle" && e.transfers.length
@@ -396,7 +397,7 @@ export function eventText(e: LogEvent, n: Names, ctx: LogContext = {}): ReactNod
               <span key={i}>
                 {i ? " · " : ": "}
                 {t.from ? nm(t.from, false) : "the kitty"} {t.from === n.you ? "pay" : "pays"}{" "}
-                {t.to ? nm(t.to, false) : "the kitty"} {dollars(t.amount)}
+                {t.to ? nm(t.to, false) : "the kitty"} {tableAmount(t.amount)}
               </span>
             ))
           : null;
@@ -472,7 +473,7 @@ export function eventText(e: LogEvent, n: Names, ctx: LogContext = {}): ReactNod
       );
     case "sit-out-ask":
       return e.next.stake !== undefined ? (
-        <>¡Destino! {dollars(e.next.stake)} each, winner takes all: who’s in?</>
+        <>¡Destino! {tableAmount(e.next.stake)} each, winner takes all: who’s in?</>
       ) : (
         <>Next hand: {e.text}. Sit this one out?</>
       );
@@ -485,7 +486,7 @@ export function eventText(e: LogEvent, n: Names, ctx: LogContext = {}): ReactNod
           </>
         ) : (
           <>
-            {nm(e.player)} {is(e.player, "is", "are")} in · {dollars(stake)}
+            {nm(e.player)} {is(e.player, "is", "are")} in · {tableAmount(stake)}
           </>
         );
       return e.out ? (
@@ -533,6 +534,24 @@ export function eventText(e: LogEvent, n: Names, ctx: LogContext = {}): ReactNod
       return <>{nm(e.by)} is ending the game after this hand</>;
     case "idle-end":
       return <>No hand for {e.minutes} minutes, so the game is ending</>;
+    case "level":
+      return (
+        <>
+          Blinds up: level {e.level}, {tableAmount(e.smallBlind)}/{tableAmount(e.bigBlind)}
+        </>
+      );
+    case "finish":
+      return (
+        <>
+          {nm(e.player)}{" "}
+          {e.place === 1
+            ? is(e.player, "wins the sit & go", "win the sit & go")
+            : `${is(e.player, "is", "are")} out in ${ordinal(e.place)}`}
+          {e.prize ? ` · ${dollars(e.prize)}` : ""}
+        </>
+      );
+    case "called-off":
+      return <>Called off: every entry goes back</>;
     case "game-end":
       return <>The game is over</>;
     default:

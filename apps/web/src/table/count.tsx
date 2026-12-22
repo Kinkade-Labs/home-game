@@ -5,7 +5,7 @@
  * new value arriving mid-count, simply carries on from the figure on screen to the new one.
  */
 import { createContext, useContext, useLayoutEffect, useRef } from "react";
-import { dollars } from "../money";
+import { playingForChips, tableAmount } from "../money";
 import { reducedMotion } from "./tune";
 
 /** One step of a count: from whatever is showing to `to`, starting at `at` (performance.now). */
@@ -42,7 +42,7 @@ export function Count({
   value,
   id,
   className,
-  format = dollars,
+  format = tableAmount,
 }: {
   value: number;
   /** The key the director plans this figure under. */
@@ -97,7 +97,7 @@ export function Count({
           }
           const t0 = performance.now();
           // Whole dollars count in whole dollars (no cents flickering past).
-          const unit = from % 100 === 0 && s.to % 100 === 0 ? 100 : 1;
+          const unit = !playingForChips() && from % 100 === 0 && s.to % 100 === 0 ? 100 : 1;
           const tick = (now: number) => {
             const k = Math.min(1, (now - t0) / s.dur);
             paint(Math.round((from + (s.to - from) * ease(k)) / unit) * unit);

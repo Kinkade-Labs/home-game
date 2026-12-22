@@ -1,6 +1,7 @@
 /**
  * Home: the header (mark, tabs, me), the tab on show (Games, The group, My profile), the footer,
- * and what opens over the page: a past game (/past/:id, /past/:id/hand/:n) or Start a game (/new).
+ * and what opens over the page: a past game (/past/:id, /past/:id/hand/:n) or Start a game (/new)
+ * or a sit and go (/new/sit-and-go).
  * Built 1:1 from the agreed design, 1G.
  */
 import type { GroupMember, Home, Me } from "@home-game/protocol";
@@ -20,6 +21,7 @@ import { NewGameSheet } from "./new-game";
 import { PastGameSheet } from "./past-game";
 import { PracticeView } from "./practice";
 import { ProfileView } from "./profile";
+import { SitAndGoSheet } from "./sit-and-go";
 import { Msg } from "./ui";
 
 type Tab = "games" | "group" | "me";
@@ -37,6 +39,7 @@ function HomeFor({ me }: { me: Me }) {
   const hand = matchPath("/past/:id/hand/:n", pathname);
   const past = hand ?? matchPath("/past/:id", pathname);
   const starting = pathname === "/new";
+  const sitAndGo = pathname === "/new/sit-and-go";
   const feedback = pathname === "/feedback";
   const practicing = pathname === "/practice";
 
@@ -170,6 +173,7 @@ function HomeFor({ me }: { me: Me }) {
         />
       )}
       {starting && <NewGameSheet onClose={close} />}
+      {sitAndGo && <SitAndGoSheet onClose={close} />}
     </div>
   );
 }

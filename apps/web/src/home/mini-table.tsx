@@ -1,7 +1,7 @@
 import type { LiveGame } from "@home-game/protocol";
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { dollars } from "../money";
+import { chipText, dollars } from "../money";
 import { useTable } from "../table/use-table";
 import { firstName, gameTitle } from "./format";
 import { errorText, Msg } from "./ui";
@@ -32,10 +32,12 @@ export function MiniTable({
   const connected = connection === "open";
   const status = view?.status ?? game.status;
   if (status === "ended" || (!host && !seat)) return null;
+  const chips = !!(view ?? game).settings.tournament;
+  const amount = chips ? chipText : dollars;
   const end = async () => {
     if (
       !window.confirm(
-        `End ${gameTitle(game.name, game.settings)}? The current hand will finish, then the settle-up will open.`,
+        `End ${gameTitle(game.name, game.settings)}? ${chips ? "Nobody wins: every entry goes back." : "The current hand will finish, then the settle-up will open."}`,
       )
     )
       return;
@@ -71,8 +73,8 @@ export function MiniTable({
           <b>{label}</b>
         </span>
         <span className="num">
-          Pot {hand ? dollars(hand.potTotal) : view ? "$0" : "…"}
-          {seat && ` · Stack ${dollars(seat.stack)}`}
+          Pot {hand ? amount(hand.potTotal) : view ? amount(0) : "…"}
+          {seat && ` · Stack ${amount(seat.stack)}`}
         </span>
         <span>
           {status === "ending"

@@ -8,7 +8,7 @@
  *   player, up to the game's limit). Silence is a no. A fuller design is coming (design 4).
  */
 import { useEffect, useRef, useState } from "react";
-import { dollars } from "../money";
+import { tableAmount } from "../money";
 import { seconds, useLeft } from "./clock";
 import { play } from "./sound";
 
@@ -142,12 +142,12 @@ export function StraddleBar({
       className="ritbar askbar"
       id="straddlebar"
       role="dialog"
-      aria-label={offer ? `${word} ${dollars(offer.amount)}?` : "Straddle?"}
+      aria-label={offer ? `${word} ${tableAmount(offer.amount)}?` : "Straddle?"}
       inert={!offer || undefined}
     >
       <div className="rit-q">
         <b>
-          {word} <span className="fig">{offer ? dollars(offer.amount) : ""}</span>?
+          {word} <span className="fig">{offer ? tableAmount(offer.amount) : ""}</span>?
         </b>
         <span className="rit-tag">Before the deal · you act last before the flop</span>
         {left !== null ? <span className="rit-them fig">{seconds(left)}s</span> : null}
@@ -168,7 +168,7 @@ export function StraddleBar({
           disabled={sent !== null}
           onClick={() => answer(true)}
         >
-          {word} <span className="fig">{offer ? dollars(offer.amount) : ""}</span>
+          {word} <span className="fig">{offer ? tableAmount(offer.amount) : ""}</span>
         </button>
       </div>
     </div>

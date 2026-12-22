@@ -83,6 +83,7 @@ export function replayHand(input: ReplayInput): ReplayFrame[] {
   let host = "";
   let name = "";
   let settings: TableSettings | null = null;
+  let level: Extract<LogEvent, { type: "level" }> | null = null;
   const seatOf = new Map<string, number>();
   for (const e of log.slice(0, startAt)) {
     if (e.type === "game-open") {
@@ -90,6 +91,8 @@ export function replayHand(input: ReplayInput): ReplayFrame[] {
       name = e.name;
       settings = normalizeSettings(e.settings);
     } else if (e.type === "settings") settings = normalizeSettings(e.settings);
+    // A sit and go's blinds went up.
+    else if (e.type === "level") level = e;
     else if (e.type === "sit") seatOf.set(e.player, e.seat);
     else if (e.type === "stand") seatOf.delete(e.player);
   }
@@ -103,7 +106,10 @@ export function replayHand(input: ReplayInput): ReplayFrame[] {
     if (free !== undefined) seatOf.set(p.player, free);
   }
 
-  const { state } = openTable(input.gameId, name, host, { ...settings, seats: seatCount });
+  const { smallBlind, bigBlind } = level ?? settings.stakes;
+  const stakes = { ...settings.stakes, smallBlind, bigBlind };
+  const { state } = openTable(input.gameId, name, host, { ...settings, stakes, seats: seatCount });
+  state.started = true;
   const stacks = new Map(start.players.map((p) => [p.player, p.stack]));
   for (const [player, seat] of seatOf) {
     const seatState: SeatState = {

@@ -1,7 +1,7 @@
 /** How Home writes games and people: names, game types, buy-ins, durations. */
 import { GAME_TYPES, gameStakes, normalizeSettings, type TableSettings } from "@home-game/dealer";
 import type { PublicPlayer } from "@home-game/protocol";
-import { dollars, stakes } from "../money";
+import { chipText, dollars, stakes } from "../money";
 
 export type People = Record<string, PublicPlayer>;
 
@@ -84,6 +84,8 @@ export function stakesText(settings: TableSettings): string {
 
 /** A past game's line: "NLHE + double-board PLO bomb pots · $1/$2 · 6 players". */
 export function gameLine(settings: TableSettings): string {
+  if (settings.tournament)
+    return `Sit & go · ${gameShort(settings)} · ${dollars(settings.tournament.entry)} entry`;
   const b = repeating(settings);
   const bomb = !b
     ? ""
@@ -101,6 +103,10 @@ export function playedTitle(settings: TableSettings): string {
     settings.game.mode === "dealers-choice"
       ? "Dealer's choice"
       : (GAME_TYPES[settings.game.gameType]?.name ?? settings.game.gameType);
+  if (settings.tournament) {
+    const short = settings.game.mode === "fixed" && settings.game.gameType === "nlhe";
+    return `${dollars(settings.tournament.entry)} ${short ? "Hold'em" : game} sit & go`;
+  }
   return `${game} ${stakesText(settings)}`;
 }
 
@@ -116,6 +122,9 @@ export function clockTime(at: number): string {
 
 /** "buy-in $200", or "buy-in $100–$400". */
 export function buyInText(settings: TableSettings): string {
+  const t = settings.tournament;
+  if (t)
+    return `${dollars(t.entry)} entry · ${chipText(t.startingStack)} chips · ${t.levelMinutes} min levels`;
   const { min, max } = settings.buyIn;
   // Word joiners keep "$100–$400" on one line.
   return min === max
@@ -155,6 +164,12 @@ export function duration(ms: number): string {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
   return h ? `${h}h ${m}m` : `${m}m`;
+}
+
+/** "1st", "2nd", "11th". */
+export function ordinal(n: number): string {
+  const teen = n % 100 >= 11 && n % 100 <= 13;
+  return `${n}${teen ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
 }
 
 export function plural(n: number, one: string, many = `${one}s`): string {

@@ -1,5 +1,5 @@
 import type { BountyConfig, TableView, Transfer } from "@home-game/dealer";
-import { dollars } from "../money";
+import { tableAmount } from "../money";
 
 type Name = (id: string) => string;
 
@@ -63,10 +63,10 @@ export function BountyPayout({ payments, name }: { payments: Transfer[]; name: N
           <div key={winner}>
             <strong>🎯 {name(winner)} won the bounty!</strong>
             <span>
-              +{dollars(total)}
+              +{tableAmount(total)}
               {amounts.length > 1 &&
                 (same
-                  ? ` · ${amounts.length} × ${dollars(amounts[0] ?? 0)}`
+                  ? ` · ${amounts.length} × ${tableAmount(amounts[0] ?? 0)}`
                   : ` · ${amounts.length} payments`)}
             </span>
           </div>

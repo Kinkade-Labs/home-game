@@ -2290,6 +2290,51 @@ body:has(.home .scrim) {
 .home .ng-pane input.in {
   max-width: none;
 }
+/* starting from Home: a game or a sit and go */
+.home .starts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-8);
+}
+.home .sec-head .starts {
+  margin-left: auto;
+}
+.home .sec-head .starts .btn {
+  margin-left: 0;
+}
+/* the sit and go: one screen, its preview over the buttons */
+.home .sng .opts + .ng-num {
+  margin-top: var(--s-8);
+}
+.home .sng .help.off {
+  color: var(--amber);
+}
+.home .sng-preview {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(0, 1.2fr);
+  gap: var(--s-16);
+  align-items: center;
+  margin-bottom: var(--s-12);
+}
+.home .sng-preview b {
+  font-weight: 500;
+}
+.home .sng-preview > div:last-child > b {
+  display: block;
+  font-size: var(--t-18);
+}
+.home .sng-preview > div:last-child > small {
+  display: block;
+  font-size: var(--t-13);
+  color: var(--text-3);
+}
+.home .sng-pays {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--t-13);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
 /* the choices: two (or three) across, the picked one in amber */
 .home .opts {
   display: grid;

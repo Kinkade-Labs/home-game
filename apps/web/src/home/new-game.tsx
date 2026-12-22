@@ -609,7 +609,15 @@ function ReviewStep({ d, onEdit }: { d: Draft; onEdit: (step: Step) => void }) {
 
 // ---- pieces ---------------------------------------------------------------------------------
 
-function Group({ label, help, children }: { label: string; help?: string; children: ReactNode }) {
+export function Group({
+  label,
+  help,
+  children,
+}: {
+  label: string;
+  help?: string;
+  children: ReactNode;
+}) {
   const id = useId();
   return (
     <fieldset className="group-field" aria-labelledby={id}>
@@ -622,7 +630,7 @@ function Group({ label, help, children }: { label: string; help?: string; childr
   );
 }
 
-function Opt({
+export function Opt({
   on,
   onClick,
   small,
@@ -641,7 +649,7 @@ function Opt({
   );
 }
 
-function Money({
+export function Money({
   label,
   shortLabel,
   value,
@@ -713,7 +721,7 @@ function Whole({
   );
 }
 
-function Stepper({
+export function Stepper({
   label,
   value,
   min,

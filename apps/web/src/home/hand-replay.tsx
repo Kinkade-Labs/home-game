@@ -5,7 +5,7 @@
  * street, ¡Destino!'s turned cards with who led), stepped the same way.
  */
 import { useEffect, useState } from "react";
-import { dollars, signed } from "../money";
+import { signedAmount, tableAmount } from "../money";
 import { typeShort } from "./format";
 import type { Replay } from "./replay";
 import { CardBack, CopyButton, Icon, PlayingCard } from "./ui";
@@ -49,7 +49,7 @@ export function HandReplay({
         </div>
         <div className="pot">
           <small>Pot</small>
-          <span className="fig num">{dollars(replay.pot)}</span>
+          <span className="fig num">{tableAmount(replay.pot)}</span>
         </div>
       </div>
 
@@ -212,9 +212,9 @@ export function HandReplay({
               {r.wins.map((w) => (
                 <div className="win" key={w.key}>
                   {w.you ? "You win" : `${w.player} wins`}{" "}
-                  <span className="up">{dollars(w.amount)}</span>
+                  <span className="up">{tableAmount(w.amount)}</span>
                   {w.label && `, ${w.label}`}{" "}
-                  {w.net !== null && <span className="won">{signed(w.net)} on the hand</span>}
+                  {w.net !== null && <span className="won">{signedAmount(w.net)} on the hand</span>}
                 </div>
               ))}
             </div>

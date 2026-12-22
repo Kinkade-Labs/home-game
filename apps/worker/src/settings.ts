@@ -1,5 +1,6 @@
 import {
   type BombPot,
+  DEFAULT_TOURNAMENT,
   defaultSettings,
   GAME_TYPES,
   type GameStakes,
@@ -12,7 +13,9 @@ import {
   STRADDLE_LIMITS,
   type StakesOverride,
   type StraddleLimit,
+  sitAndGoSettings,
   type TableSettings,
+  type TournamentSettings,
 } from "@home-game/dealer";
 
 /**
@@ -24,6 +27,15 @@ import {
 export function parseSettings(raw: unknown): TableSettings {
   const s = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const d = defaultSettings();
+  if (s.tournament && typeof s.tournament === "object") {
+    const game = (s.game ?? {}) as Record<string, unknown>;
+    return sitAndGoSettings({
+      tournament: { ...DEFAULT_TOURNAMENT, ...parseTournament(s.tournament) },
+      gameType: typeof game.gameType === "string" ? game.gameType : undefined,
+      seats: typeof s.seats === "number" ? Math.round(s.seats) : undefined,
+      turnSeconds: typeof s.turnSeconds === "number" ? Math.round(s.turnSeconds) : undefined,
+    });
+  }
   const cents = (v: unknown, fallback: number) =>
     typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 100_000_000 ? v : fallback;
   const stakes = (s.stakes ?? {}) as Record<string, unknown>;
@@ -87,6 +99,20 @@ export function parseSettings(raw: unknown): TableSettings {
       ? (s.runItTwice as RunItTwice)
       : d.runItTwice,
   };
+}
+
+/** A sit and go's settings from a browser: only the parts given, and only whole numbers. */
+export function parseTournament(raw: unknown): Partial<TournamentSettings> {
+  const t = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const out: Partial<TournamentSettings> = {};
+  for (const key of ["entry", "startingStack", "levelMinutes"] as const) {
+    const v = t[key];
+    if (whole(v)) out[key] = v;
+  }
+  if (t.payouts === null) out.payouts = null;
+  else if (Array.isArray(t.payouts) && t.payouts.length <= 10 && t.payouts.every(whole))
+    out.payouts = [...t.payouts];
+  return out;
 }
 
 const whole = (v: unknown): v is number =>
@@ -154,6 +180,7 @@ function playedWords(settings: TableSettings): string {
     settings.game.mode === "fixed"
       ? (GAME_TYPES[settings.game.gameType]?.short ?? settings.game.gameType)
       : "Dealer's choice";
+  if (settings.tournament) return `${game} sit and go ${settings.tournament.entry / 100}`;
   const { smallBlind, bigBlind } = settings.stakes;
   return `${game} ${smallBlind / 100} ${bigBlind / 100}`;
 }

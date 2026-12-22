@@ -27,11 +27,12 @@ import {
 } from "react";
 import { Av } from "../avatars";
 import { gameTitle } from "../home/format";
-import { dollars, signed, stakes, tone } from "../money";
+import { dollars, signed, stakes, tableAmount, tone } from "../money";
 import { BeaconControl } from "./beacon";
 import { useChatWindow } from "./chat-window";
 import { BackIcon, CloseIcon, DockIcon, PopOutIcon, SendIcon } from "./icons";
 import { eventText, firstName, LogBody } from "./log-view";
+import { finishOf, SitAndGoInfo } from "./sit-and-go";
 import { play, setVolume } from "./sound";
 import type { Voice } from "./voice";
 
@@ -299,6 +300,38 @@ export function ChatSheet({
 
 // ---------------------------------------------------------------------------------------------
 
+/** A sit and go's money: entries in, prizes out. Its chips aren't money. */
+function EntryLedger({
+  view,
+  players,
+  you,
+}: {
+  view: TableView;
+  players: Record<string, PublicPlayer>;
+  you: string | null;
+}) {
+  const rows = Object.entries(view.ledger);
+  if (!rows.length) return <p>No entries yet.</p>;
+  return (
+    <>
+      <section>
+        <strong>Prize pool {dollars(rows.reduce((sum, [, l]) => sum + l.boughtIn, 0))}</strong>
+        <p>Entries and prizes only: tournament chips aren’t money.</p>
+      </section>
+      {rows.map(([id, l]) => (
+        <section key={id}>
+          <div className="ledger-name">
+            <strong>{id === you ? "You" : firstName(players, id)}</strong>
+            <b>
+              {dollars(l.boughtIn)} in{l.cashedOut ? ` · ${dollars(l.cashedOut)} won` : ""}
+            </b>
+          </div>
+        </section>
+      ))}
+    </>
+  );
+}
+
 function GameLedger({
   view,
   players,
@@ -308,6 +341,7 @@ function GameLedger({
   players: Record<string, PublicPlayer>;
   you: string | null;
 }) {
+  if (view.tournament) return <EntryLedger view={view} players={players} you={you} />;
   const rows = Object.entries(view.ledger).map(([id, { boughtIn, cashedOut }]) => {
     const seat = view.seats.find((s) => s?.player === id);
     const stack = seat?.stack ?? 0;
@@ -322,8 +356,8 @@ function GameLedger({
       net,
       detail: [
         !seat ? "Cashed out" : seat.sittingOut ? "Sitting out" : null,
-        committed ? `${dollars(committed)} in pot` : null,
-        queued ? `${dollars(queued)} queued` : null,
+        committed ? `${tableAmount(committed)} in pot` : null,
+        queued ? `${tableAmount(queued)} queued` : null,
       ]
         .filter(Boolean)
         .join(" · "),
@@ -346,15 +380,15 @@ function GameLedger({
       <dl>
         <div>
           <dt>Buy-ins</dt>
-          <dd>{dollars(r.boughtIn)}</dd>
+          <dd>{tableAmount(r.boughtIn)}</dd>
         </div>
         <div>
           <dt>Stack</dt>
-          <dd>{dollars(r.stack)}</dd>
+          <dd>{tableAmount(r.stack)}</dd>
         </div>
         <div>
           <dt>Cashouts</dt>
-          <dd>{dollars(r.cashedOut)}</dd>
+          <dd>{tableAmount(r.cashedOut)}</dd>
         </div>
       </dl>
     );
@@ -367,8 +401,8 @@ function GameLedger({
         {pot || pending || bountyPot ? (
           <p>
             {[
-              pot ? `In pot ${dollars(pot)}` : null,
-              pending ? `Queued ${dollars(pending)}` : null,
+              pot ? `In pot ${tableAmount(pot)}` : null,
+              pending ? `Queued ${tableAmount(pending)}` : null,
               bountyPot,
             ]
               .filter(Boolean)
@@ -688,7 +722,8 @@ export function SettingsSheet({
         </div>
         <div className="opt">
           <span className="grow">
-            − / + step<small>{dollars(settings.stepBigBlinds * bigBlind)} at these blinds</small>
+            − / + step
+            <small>{tableAmount(settings.stepBigBlinds * bigBlind)} at these blinds</small>
           </span>
           <select
             className="field"
@@ -856,7 +891,7 @@ export function bombLine(bomb: {
   const what = bomb.gameType
     ? (GAME_TYPES[bomb.gameType]?.short ?? bomb.gameType)
     : "the game in play";
-  return `${when}: ${bomb.boards === 2 ? "double-board " : ""}${what}, ${dollars(bomb.ante)} ante`;
+  return `${when}: ${bomb.boards === 2 ? "double-board " : ""}${what}, ${tableAmount(bomb.ante)} ante`;
 }
 
 export function InfoSheet({
@@ -864,6 +899,7 @@ export function InfoSheet({
   feedback,
   beaconGame,
   details,
+  offset = 0,
   view,
   you,
   players,
@@ -875,6 +911,8 @@ export function InfoSheet({
   feedback?: ReactNode;
   beaconGame?: string;
   details?: ReactNode;
+  /** The server's clock, less ours (ms). */
+  offset?: number;
   view: TableView;
   you: string | null;
   players: Record<string, PublicPlayer>;
@@ -925,11 +963,15 @@ export function InfoSheet({
             {details}
           </div>
         )}
-        {seat && view.status === "open" && (
+        {seat && view.status === "open" && !finishOf(view, you) && (
           <div className="opt">
             <span className="grow">
               {seat.sittingOut ? "Sitting out" : "Your seat"}
-              <small>From the next hand</small>
+              <small>
+                {view.tournament
+                  ? "The table checks or folds for you while you're out"
+                  : "From the next hand"}
+              </small>
             </span>
             <button
               type="button"
@@ -967,8 +1009,12 @@ export function InfoSheet({
             {confirmEnd ? (
               <div className="opt" style={{ flexWrap: "wrap", paddingBlock: 8 }}>
                 <span className="grow">
-                  End the game?
-                  <small>The hand in play finishes, then the settle-up opens.</small>
+                  {view.tournament ? "Call it off?" : "End the game?"}
+                  <small>
+                    {view.tournament
+                      ? "Nobody wins: every entry goes back after the hand in play."
+                      : "The hand in play finishes, then the settle-up opens."}
+                  </small>
                 </span>
                 <button type="button" className="btn ghost" onClick={() => setConfirmEnd(false)}>
                   Cancel
@@ -981,17 +1027,19 @@ export function InfoSheet({
                     onCommand({ type: "end" });
                   }}
                 >
-                  End the game
+                  {view.tournament ? "Call it off" : "End the game"}
                 </button>
               </div>
             ) : (
               <div className="opt">
                 <span className="grow">
-                  End the game
+                  {view.tournament ? "Call it off" : "End the game"}
                   <small>
                     {view.status === "ending"
                       ? "Ending after this hand"
-                      : "Finishes the hand in play, then the settle-up"}
+                      : view.tournament
+                        ? "Ends without a winner; every entry goes back"
+                        : "Finishes the hand in play, then the settle-up"}
                   </small>
                 </span>
                 <button
@@ -1000,7 +1048,7 @@ export function InfoSheet({
                   disabled={view.status !== "open"}
                   onClick={() => setConfirmEnd(true)}
                 >
-                  End game
+                  {view.tournament ? "Call it off" : "End game"}
                 </button>
               </div>
             )}
@@ -1012,292 +1060,304 @@ export function InfoSheet({
             {feedback}
           </div>
         )}
-        <h3>The game</h3>
-        <div className="opt">
-          <span className="grow">Game</span>
-          <span className="soft">
-            {s.game.mode === "dealers-choice"
-              ? "Dealer’s choice"
-              : game
-                ? gameLabel(game)
-                : view.game || "Not picked yet"}
-          </span>
-        </div>
-        {shape && shape !== game ? (
-          <div className="opt">
-            <span className="grow">Playing now</span>
-            <span className="soft">{gameLabel(shape)}</span>
-          </div>
-        ) : null}
-        {(limit || stud) && st && !st.blinds ? (
+        {view.tournament ? (
+          <SitAndGoInfo
+            view={view}
+            you={you}
+            players={players}
+            offset={offset}
+            onCommand={onCommand}
+          />
+        ) : (
           <>
+            <h3>The game</h3>
             <div className="opt">
-              <span className="grow">{limit ? "Stakes" : "Smallest bet"}</span>
-              <span className="soft fig">
-                {dollars(st.smallBet)}
-                {limit ? `/${dollars(st.bigBet)}` : ""}
-              </span>
-            </div>
-            <div className="opt">
-              <span className="grow">Ante · bring-in</span>
+              <span className="grow">Game</span>
               <span className="soft">
-                <span className="fig">{dollars(st.ante)}</span> ·{" "}
-                <span className="fig">{dollars(st.bringIn)}</span>
+                {s.game.mode === "dealers-choice"
+                  ? "Dealer’s choice"
+                  : game
+                    ? gameLabel(game)
+                    : view.game || "Not picked yet"}
               </span>
             </div>
-          </>
-        ) : (
-          <div className="opt">
-            <span className="grow">Blinds</span>
-            <span className="fig">
-              {st?.blinds
-                ? `${dollars(st.blinds.small)}/${dollars(st.blinds.big)}`
-                : stakes(s.stakes)}
-            </span>
-          </div>
-        )}
-        {limit && st?.blinds ? (
-          <div className="opt">
-            <span className="grow">
-              Limit<small>The small bet for the first two rounds, the big bet after</small>
-            </span>
-            <span className="soft fig">
-              {dollars(st.smallBet)}/{dollars(st.bigBet)}
-            </span>
-          </div>
-        ) : null}
-        {destino ? (
-          <div className="opt">
-            <span className="grow">
-              ¡Destino!
-              <small>
-                {destino.now ? "This hand" : "Next hand"} · everyone opts in · winner takes all
-              </small>
-            </span>
-            <span className="soft">
-              <span className="fig">{dollars(destino.stake)}</span> each
-            </span>
-          </div>
-        ) : null}
-        <div className="opt">
-          <span className="grow">Buy-in</span>
-          <span className="fig">
-            {dollars(s.buyIn.min)}–{dollars(s.buyIn.max)}
-          </span>
-        </div>
-        <div className="opt">
-          <span className="grow">
-            Seats<small>{s.turnSeconds} seconds to act</small>
-          </span>
-          <span className="soft">{s.seats}</span>
-        </div>
-        {s.game.mode === "dealers-choice" ? (
-          <div className="opt">
-            <span className="grow">
-              Dealer’s choice
-              <small>
-                Each player picks the game for their orbit:{" "}
-                {s.game.gameTypes.map((g) => GAME_TYPES[g]?.short ?? g).join(", ")}
-              </small>
-            </span>
-            <span className="soft">
-              {view.picker
-                ? `${name(view.picker)} picking`
-                : orbitBy
-                  ? `${name(orbitBy)}’s orbit`
-                  : ""}
-            </span>
-          </div>
-        ) : null}
-        <div className="opt">
-          <span className="grow">
-            Bomb pots
-            {s.repeatingBombPots.length ? (
-              s.repeatingBombPots.map((r, i) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: the host's list, in order.
-                <small key={i}>{bombLine(r)}</small>
-              ))
-            ) : (
-              <small>{bombLine(bomb)}</small>
-            )}
-          </span>
-          <span className="soft">
-            {bombNext
-              ? "Next hand"
-              : bombSoon !== null
-                ? bombSoon <= 0
-                  ? "Next hand"
-                  : `In ${bombSoon + 1}`
-                : ""}
-          </span>
-        </div>
-        {canEdit && onLineup && (
-          <button className="btn ghost" type="button" onClick={onLineup}>
-            Manage bomb pots in Lineup
-          </button>
-        )}
-        <div className="opt">
-          <span className="grow">
-            Straddles
-            <small>Left of the big blind first; Hold'em and PLO only</small>
-          </span>
-          <span className="soft">
-            {["Off", "Up to one", "Up to double", "Up to triple"][s.straddles] ?? "Off"}
-          </span>
-        </div>
-
-        {stud && shape ? (
-          <>
-            <h3>Stud at this table</h3>
-            <div className="opt tall">
-              <span className="grow">
-                Up to {countWord(shape.maxPlayers)} players
-                <small>
-                  Seven cards each for eight would run past the deck, so with more than{" "}
-                  {countWord(shape.maxPlayers)} in, the player on the button sits the hand out, then
-                  the next on their right. It moves with the button, every hand.
-                </small>
-              </span>
-            </div>
-            <div className="opt tall">
-              <span className="grow">
-                Who acts first
-                <small>
-                  3rd street: the lowest up card brings in (ties by suit: clubs, diamonds, hearts,
-                  spades). 4th street on: the best hand showing.
-                </small>
-              </span>
-            </div>
-            <p className="fine">
-              By default the ante is a quarter of the big blind, the bring-in is half, and the
-              smallest bet is one big blind.
-            </p>
-          </>
-        ) : null}
-
-        <h3>At an all-in</h3>
-        <div className="opt tall">
-          <span className="grow">
-            Run it twice
-            <small>
-              Everyone in the pot must agree. Each run is half the pot; the first run counts for
-              side games, hands won and streaks.
-            </small>
-          </span>
-          <span className="soft">{s.runItTwice === "ask" ? "Ask at an all-in" : "Off"}</span>
-        </div>
-
-        <h3>Side games</h3>
-        {canEdit ? (
-          <>
-            <p className="fine">
-              Changes start next hand. Turning a game off ends its streaks. Unfinished Nit buttons
-              pay nothing and unclaimed SB bounties are refunded.
-            </p>
-            {games.map((g) => {
-              const selected = s.sideGames.find((x) => x.id === g.id);
-              const active = (view.handSideGames ?? s.sideGames).find((x) => x.id === g.id);
-              const pending = !!active !== !!selected;
-              return (
-                <div className="opt tall" key={g.id}>
-                  <span className="grow">
-                    {g.icon !== g.name ? `${g.icon} ` : ""}
-                    {g.name}
-                    <small>{g.describe((selected ?? active)?.config ?? g.defaultConfig)}</small>
-                    {pending && (
-                      <small>{selected ? "Starts next hand" : "Ends after this hand"}</small>
-                    )}
+            {shape && shape !== game ? (
+              <div className="opt">
+                <span className="grow">Playing now</span>
+                <span className="soft">{gameLabel(shape)}</span>
+              </div>
+            ) : null}
+            {(limit || stud) && st && !st.blinds ? (
+              <>
+                <div className="opt">
+                  <span className="grow">{limit ? "Stakes" : "Smallest bet"}</span>
+                  <span className="soft fig">
+                    {tableAmount(st.smallBet)}
+                    {limit ? `/${tableAmount(st.bigBet)}` : ""}
                   </span>
-                  <button
-                    type="button"
-                    className="sw"
-                    role="switch"
-                    aria-checked={!!selected}
-                    aria-label={g.name}
-                    onClick={() =>
-                      onCommand({ type: "side-game-toggle", id: g.id, enabled: !selected })
-                    }
-                  />
                 </div>
-              );
-            })}
-          </>
-        ) : s.sideGames.length === 0 ? (
-          <div className="opt">
-            <span className="grow muted">None this game</span>
-          </div>
-        ) : (
-          s.sideGames.map((g) => {
-            const sg = SIDE_GAMES[g.id];
-            return (
-              <div className="opt" key={g.id}>
-                <span className="grow">
-                  {sg && sg.icon !== sg.name ? `${sg.icon} ` : ""}
-                  {sg?.name ?? g.id}
-                  <small>{sg ? sg.describe(g.config) : ""}</small>
+                <div className="opt">
+                  <span className="grow">Ante · bring-in</span>
+                  <span className="soft">
+                    <span className="fig">{tableAmount(st.ante)}</span> ·{" "}
+                    <span className="fig">{tableAmount(st.bringIn)}</span>
+                  </span>
+                </div>
+              </>
+            ) : (
+              <div className="opt">
+                <span className="grow">Blinds</span>
+                <span className="fig">
+                  {st?.blinds
+                    ? `${tableAmount(st.blinds.small)}/${tableAmount(st.blinds.big)}`
+                    : stakes(s.stakes, tableAmount)}
                 </span>
               </div>
-            );
-          })
-        )}
-
-        {mine && !host ? (
-          <>
-            <h3>Your rebuy</h3>
+            )}
+            {limit && st?.blinds ? (
+              <div className="opt">
+                <span className="grow">
+                  Limit<small>The small bet for the first two rounds, the big bet after</small>
+                </span>
+                <span className="soft fig">
+                  {tableAmount(st.smallBet)}/{tableAmount(st.bigBet)}
+                </span>
+              </div>
+            ) : null}
+            {destino ? (
+              <div className="opt">
+                <span className="grow">
+                  ¡Destino!
+                  <small>
+                    {destino.now ? "This hand" : "Next hand"} · everyone opts in · winner takes all
+                  </small>
+                </span>
+                <span className="soft">
+                  <span className="fig">{tableAmount(destino.stake)}</span> each
+                </span>
+              </div>
+            ) : null}
             <div className="opt">
-              <span className="grow">
-                {dollars(mine.amount)}
-                <small>Waiting for {firstName(players, view.host)} to approve</small>
+              <span className="grow">Buy-in</span>
+              <span className="fig">
+                {tableAmount(s.buyIn.min)}–{tableAmount(s.buyIn.max)}
               </span>
             </div>
-          </>
-        ) : null}
-
-        {host ? (
-          <>
-            <h3>You’re the host</h3>
-            {view.rebuyRequests.length === 0 ? (
+            <div className="opt">
+              <span className="grow">
+                Seats<small>{s.turnSeconds} seconds to act</small>
+              </span>
+              <span className="soft">{s.seats}</span>
+            </div>
+            {s.game.mode === "dealers-choice" ? (
               <div className="opt">
-                <span className="grow muted">No rebuys waiting</span>
+                <span className="grow">
+                  Dealer’s choice
+                  <small>
+                    Each player picks the game for their orbit:{" "}
+                    {s.game.gameTypes.map((g) => GAME_TYPES[g]?.short ?? g).join(", ")}
+                  </small>
+                </span>
+                <span className="soft">
+                  {view.picker
+                    ? `${name(view.picker)} picking`
+                    : orbitBy
+                      ? `${name(orbitBy)}’s orbit`
+                      : ""}
+                </span>
+              </div>
+            ) : null}
+            <div className="opt">
+              <span className="grow">
+                Bomb pots
+                {s.repeatingBombPots.length ? (
+                  s.repeatingBombPots.map((r, i) => (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: the host's list, in order.
+                    <small key={i}>{bombLine(r)}</small>
+                  ))
+                ) : (
+                  <small>{bombLine(bomb)}</small>
+                )}
+              </span>
+              <span className="soft">
+                {bombNext
+                  ? "Next hand"
+                  : bombSoon !== null
+                    ? bombSoon <= 0
+                      ? "Next hand"
+                      : `In ${bombSoon + 1}`
+                    : ""}
+              </span>
+            </div>
+            {canEdit && onLineup && (
+              <button className="btn ghost" type="button" onClick={onLineup}>
+                Manage bomb pots in Lineup
+              </button>
+            )}
+            <div className="opt">
+              <span className="grow">
+                Straddles
+                <small>Left of the big blind first; Hold'em and PLO only</small>
+              </span>
+              <span className="soft">
+                {["Off", "Up to one", "Up to double", "Up to triple"][s.straddles] ?? "Off"}
+              </span>
+            </div>
+
+            {stud && shape ? (
+              <>
+                <h3>Stud at this table</h3>
+                <div className="opt tall">
+                  <span className="grow">
+                    Up to {countWord(shape.maxPlayers)} players
+                    <small>
+                      Seven cards each for eight would run past the deck, so with more than{" "}
+                      {countWord(shape.maxPlayers)} in, the player on the button sits the hand out,
+                      then the next on their right. It moves with the button, every hand.
+                    </small>
+                  </span>
+                </div>
+                <div className="opt tall">
+                  <span className="grow">
+                    Who acts first
+                    <small>
+                      3rd street: the lowest up card brings in (ties by suit: clubs, diamonds,
+                      hearts, spades). 4th street on: the best hand showing.
+                    </small>
+                  </span>
+                </div>
+                <p className="fine">
+                  By default the ante is a quarter of the big blind, the bring-in is half, and the
+                  smallest bet is one big blind.
+                </p>
+              </>
+            ) : null}
+
+            <h3>At an all-in</h3>
+            <div className="opt tall">
+              <span className="grow">
+                Run it twice
+                <small>
+                  Everyone in the pot must agree. Each run is half the pot; the first run counts for
+                  side games, hands won and streaks.
+                </small>
+              </span>
+              <span className="soft">{s.runItTwice === "ask" ? "Ask at an all-in" : "Off"}</span>
+            </div>
+
+            <h3>Side games</h3>
+            {canEdit ? (
+              <>
+                <p className="fine">
+                  Changes start next hand. Turning a game off ends its streaks. Unfinished Nit
+                  buttons pay nothing and unclaimed SB bounties are refunded.
+                </p>
+                {games.map((g) => {
+                  const selected = s.sideGames.find((x) => x.id === g.id);
+                  const active = (view.handSideGames ?? s.sideGames).find((x) => x.id === g.id);
+                  const pending = !!active !== !!selected;
+                  return (
+                    <div className="opt tall" key={g.id}>
+                      <span className="grow">
+                        {g.icon !== g.name ? `${g.icon} ` : ""}
+                        {g.name}
+                        <small>{g.describe((selected ?? active)?.config ?? g.defaultConfig)}</small>
+                        {pending && (
+                          <small>{selected ? "Starts next hand" : "Ends after this hand"}</small>
+                        )}
+                      </span>
+                      <button
+                        type="button"
+                        className="sw"
+                        role="switch"
+                        aria-checked={!!selected}
+                        aria-label={g.name}
+                        onClick={() =>
+                          onCommand({ type: "side-game-toggle", id: g.id, enabled: !selected })
+                        }
+                      />
+                    </div>
+                  );
+                })}
+              </>
+            ) : s.sideGames.length === 0 ? (
+              <div className="opt">
+                <span className="grow muted">None this game</span>
               </div>
             ) : (
-              view.rebuyRequests.map((r) => (
-                <div className="opt" key={r.player}>
+              s.sideGames.map((g) => {
+                const sg = SIDE_GAMES[g.id];
+                return (
+                  <div className="opt" key={g.id}>
+                    <span className="grow">
+                      {sg && sg.icon !== sg.name ? `${sg.icon} ` : ""}
+                      {sg?.name ?? g.id}
+                      <small>{sg ? sg.describe(g.config) : ""}</small>
+                    </span>
+                  </div>
+                );
+              })
+            )}
+
+            {mine && !host ? (
+              <>
+                <h3>Your rebuy</h3>
+                <div className="opt">
                   <span className="grow">
-                    {name(r.player)} rebuys <span className="fig">{dollars(r.amount)}</span>
+                    {tableAmount(mine.amount)}
+                    <small>Waiting for {firstName(players, view.host)} to approve</small>
                   </span>
-                  <button
-                    type="button"
-                    className="btn ghost"
-                    onClick={() => onCommand({ type: "deny-rebuy", player: r.player })}
-                  >
-                    Deny
-                  </button>
+                </div>
+              </>
+            ) : null}
+
+            {host ? (
+              <>
+                <h3>You’re the host</h3>
+                {view.rebuyRequests.length === 0 ? (
+                  <div className="opt">
+                    <span className="grow muted">No rebuys waiting</span>
+                  </div>
+                ) : (
+                  view.rebuyRequests.map((r) => (
+                    <div className="opt" key={r.player}>
+                      <span className="grow">
+                        {name(r.player)} rebuys <span className="fig">{tableAmount(r.amount)}</span>
+                      </span>
+                      <button
+                        type="button"
+                        className="btn ghost"
+                        onClick={() => onCommand({ type: "deny-rebuy", player: r.player })}
+                      >
+                        Deny
+                      </button>
+                      <button
+                        type="button"
+                        className="btn"
+                        onClick={() => onCommand({ type: "approve-rebuy", player: r.player })}
+                      >
+                        Approve
+                      </button>
+                    </div>
+                  ))
+                )}
+                <div className="opt">
+                  <span className="grow">
+                    Bomb pot<small>Everyone antes {tableAmount(bomb.ante)} next hand</small>
+                  </span>
                   <button
                     type="button"
                     className="btn"
-                    onClick={() => onCommand({ type: "approve-rebuy", player: r.player })}
+                    disabled={bombNext || view.status !== "open"}
+                    onClick={() => onCommand({ type: "call-bomb-pot" })}
                   >
-                    Approve
+                    {bombNext ? "Next hand" : "Call one"}
                   </button>
                 </div>
-              ))
-            )}
-            <div className="opt">
-              <span className="grow">
-                Bomb pot<small>Everyone antes {dollars(bomb.ante)} next hand</small>
-              </span>
-              <button
-                type="button"
-                className="btn"
-                disabled={bombNext || view.status !== "open"}
-                onClick={() => onCommand({ type: "call-bomb-pot" })}
-              >
-                {bombNext ? "Next hand" : "Call one"}
-              </button>
-            </div>
+              </>
+            ) : null}
           </>
-        ) : null}
+        )}
         <p className="fine">Hosted by {host ? "you" : name(view.host)}.</p>
       </div>
     </section>

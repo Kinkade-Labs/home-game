@@ -29,4 +29,5 @@ export * from "./side-games/types";
 export * from "./stakes";
 export * from "./stats";
 export * from "./table";
+export * from "./tournament";
 export * from "./view";

@@ -14,7 +14,7 @@ import {
   STRADDLE_LIMITS,
   type TableView,
 } from "@home-game/dealer";
-import { dollars } from "../money";
+import { tableAmount } from "../money";
 
 export type Length =
   | { kind: "hand" }
@@ -124,10 +124,10 @@ export function bombTitle(gameShort: string | null): string {
 
 /** "Two boards · $5 ante". */
 export const bombDetail = (twoBoards: boolean, ante: number) =>
-  `${twoBoards ? "Two boards" : "One board"} · ${dollars(ante)} ante`;
+  `${twoBoards ? "Two boards" : "One board"} · ${tableAmount(ante)} ante`;
 
 /** "¡Destino! $20": a hand of ¡Destino! and its stake. */
-export const destinoTitle = (stake: number) => `¡Destino! ${dollars(stake)}`;
+export const destinoTitle = (stake: number) => `¡Destino! ${tableAmount(stake)}`;
 
 /** Under a ¡Destino! line: what it is. */
 export const DESTINO_DETAIL = "One hand · everyone opts in · winner takes all";
@@ -150,7 +150,7 @@ export function addSummary(
 ): string {
   const ask = "Everyone's asked “Sit this one out?” before each hand.";
   if (spec.kind === "destino") {
-    return `¡Destino! for ${dollars(spec.stake)} each, ${hands(coverOf(spec, show))}. Everyone who can cover it is asked; only those who opt in play, and the winner takes all.`;
+    return `¡Destino! for ${tableAmount(spec.stake)} each, ${hands(coverOf(spec, show))}. Everyone who can cover it is asked; only those who opt in play, and the winner takes all.`;
   }
   if (spec.kind === "bomb") {
     const what = `${bombTitle(spec.game ? name(spec.game) : null)}, ${bombDetail(spec.twoBoards, spec.ante).toLowerCase()}`;
@@ -219,12 +219,12 @@ export function stakesLine(view: TableView): string {
       small: view.settings.stakes.smallBlind,
       big: view.settings.stakes.bigBlind,
     };
-    parts.push(`${dollars(b.small)}/${dollars(b.big)} blinds`);
+    parts.push(`${tableAmount(b.small)}/${tableAmount(b.big)} blinds`);
   }
-  if (s && s.ante > 0) parts.push(`${dollars(s.ante)} ante`);
-  if (s && s.bringIn > 0) parts.push(`${dollars(s.bringIn)} bring-in`);
-  if (s && limit) parts.push(`${dollars(s.smallBet)}/${dollars(s.bigBet)} limit`);
-  else if (s && !s.blinds) parts.push(`${dollars(s.smallBet)} smallest bet`);
+  if (s && s.ante > 0) parts.push(`${tableAmount(s.ante)} ante`);
+  if (s && s.bringIn > 0) parts.push(`${tableAmount(s.bringIn)} bring-in`);
+  if (s && limit) parts.push(`${tableAmount(s.smallBet)}/${tableAmount(s.bigBet)} limit`);
+  else if (s && !s.blinds) parts.push(`${tableAmount(s.smallBet)} smallest bet`);
   // Straddles only where the main game can have them (Hold'em and PLO).
   const games = main.mode === "fixed" ? [main.gameType] : main.gameTypes;
   const straddles = view.settings.straddles;
@@ -335,7 +335,7 @@ export function nextText(view: TableView, next: NextHand): string {
   if (next.stake !== undefined) return `${destinoTitle(next.stake)} · winner takes all`;
   if (next.bomb) {
     const name = bombTitle(gameShort(next.gameType));
-    return `${name} · ${next.bomb.boards === 2 ? "two boards · " : ""}${dollars(next.bomb.ante)} ante`;
+    return `${name} · ${next.bomb.boards === 2 ? "two boards · " : ""}${tableAmount(next.bomb.ante)} ante`;
   }
   const entry = view.lineup.entries.find((e) => e.id === next.entryId);
   const title = entry ? entryTitle(entry.play) : gameName(next.gameType);

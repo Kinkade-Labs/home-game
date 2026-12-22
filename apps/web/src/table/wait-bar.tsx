@@ -8,11 +8,13 @@ import type { TableView } from "@home-game/dealer";
 import type { PublicPlayer } from "@home-game/protocol";
 import type { ReactNode } from "react";
 import { Av } from "../avatars";
-import { dollars } from "../money";
+import { ordinal } from "../home/format";
+import { dollars, tableAmount } from "../money";
 import type { Ahead } from "./bet";
 import { seconds, useLeft } from "./clock";
 import { CheckIcon } from "./icons";
 import { firstName } from "./log-view";
+import { finishOf } from "./sit-and-go";
 
 function Countdown({ at, offset }: { at: number | null; offset: number }) {
   const left = useLeft(at, offset);
@@ -84,17 +86,22 @@ export function WaitBar({
   const waiting = view.started === false && view.status === "open";
   const ready = view.seats.filter((s) => s && !s.sittingOut && !s.leaving && s.stack > 0).length;
 
+  const t = view.tournament ?? null;
+  const finish = finishOf(view, you);
+
   if (waiting && you === view.host) {
     who = (
       <span>
-        {ready < 2
-          ? "You can start once two players are ready"
-          : `${ready} players ready · start when you like`}
+        {t && !mySeat && ready < view.settings.seats
+          ? `${ready} in · tap an empty seat to enter`
+          : ready < 2
+            ? "You can start once two players are ready"
+            : `${ready} players ready · start when you like`}
       </span>
     );
     buttons = (
       <button type="button" className="btn ahead wide take" disabled={ready < 2} onClick={onStart}>
-        Start the game
+        {t ? "Start the sit & go" : "Start the game"}
       </button>
     );
   } else if (waiting && mySeat && !mySeat.sittingOut) {
@@ -106,15 +113,40 @@ export function WaitBar({
   } else if (!mySeat) {
     who = (
       <span>
-        {view.status === "open" ? "Watching · tap an empty seat to sit down" : "Watching"}
+        {view.status !== "open"
+          ? "Watching"
+          : !t
+            ? "Watching · tap an empty seat to sit down"
+            : waiting
+              ? `Tap an empty seat to enter for ${dollars(t.entry)}`
+              : `Watching · ${t.left} of ${t.entrants} left`}
       </span>
+    );
+  } else if (finish) {
+    who = (
+      <span>
+        <b>You finished {ordinal(finish.place)}</b>
+        {finish.prize ? ` · ${dollars(finish.prize)}` : ""}
+        {t && t.left > 1 ? ` · ${t.left} left` : ""}
+      </span>
+    );
+  } else if (t && mySeat.sittingOut) {
+    who = (
+      <span>
+        <b>You’re sitting out</b> · your blinds still go in
+      </span>
+    );
+    buttons = (
+      <button type="button" className="btn ahead wide take" onClick={onSitIn}>
+        I'm back
+      </button>
     );
   } else if (mySeat.sittingOut || (mySeat.stack === 0 && (!me || view.betweenHands))) {
     who = mySeat.rebuyQueued ? (
       <span>Rebuy ready for the next deal</span>
     ) : waitingRebuy ? (
       <span>
-        Rebuy of <b>{dollars(waitingRebuy.amount)}</b> waiting for {name(view.host)}
+        Rebuy of <b>{tableAmount(waitingRebuy.amount)}</b> waiting for {name(view.host)}
       </span>
     ) : (
       <span>
@@ -252,7 +284,7 @@ export function WaitBar({
       <span>
         {view.status !== "open"
           ? "The game is ending"
-          : seated < 2
+          : seated < 2 && !t
             ? "Waiting for another player to sit down"
             : "Dealing…"}
       </span>

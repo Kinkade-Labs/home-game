@@ -11,7 +11,7 @@
  */
 import type { Action } from "@home-game/dealer";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { dollars } from "../money";
+import { playingForChips, tableAmount } from "../money";
 import {
   amountText,
   buttonFor,
@@ -57,7 +57,8 @@ export function BetControl({
   const amtRef = useRef(amt);
   amtRef.current = amt;
   const fieldRef = useRef<HTMLInputElement>(null);
-  const cents = spot.unit % 100 !== 0;
+  const chips = playingForChips();
+  const cents = !chips && spot.unit % 100 !== 0;
 
   /** Sets the amount (the slider, − / +, a quick size, or leaving the field). */
   const setAmt = useCallback(
@@ -185,7 +186,7 @@ export function BetControl({
               hideNote();
             }}
           >
-            {q.label} <b>{dollars(q.amount)}</b>
+            {q.label} <b>{tableAmount(q.amount)}</b>
           </button>
         ))}
         {onSettings ? (
@@ -206,7 +207,7 @@ export function BetControl({
           −<kbd>↓</kbd>
         </button>
         <label className="amt" id="amtbox">
-          <span>$</span>
+          {chips ? null : <span>$</span>}
           <input
             ref={fieldRef}
             id="amtin"
@@ -325,7 +326,7 @@ export function BetControl({
 
 const typedValue = (text: string) => {
   const v = Number.parseFloat(text);
-  return Number.isFinite(v) ? Math.round(v * 100) : -1;
+  return Number.isFinite(v) ? Math.round(v * (playingForChips() ? 1 : 100)) : -1;
 };
 
 /** The slider's tick: a quick sound as it moves, no more often than every 45ms. */

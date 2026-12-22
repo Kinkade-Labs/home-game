@@ -7,7 +7,7 @@ import type { PastGame, PastGameDetail } from "@home-game/protocol";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Av } from "../avatars";
-import { dollars, shortDate, tone } from "../money";
+import { dollars, playFor, shortDate, tone } from "../money";
 import { ReplayModal } from "../table/replay-modal";
 import { AdminDelete } from "./admin-delete";
 import { useLoad } from "./data";
@@ -17,6 +17,7 @@ import {
   firstName,
   gameLine,
   gameTitle,
+  ordinal,
   type People,
   peopleOf,
   plural,
@@ -57,6 +58,8 @@ export function PastGameSheet({
   const { data, error, reload } = useLoad<Detail>(`/api/games/${encodeURIComponent(id)}`);
   const detail = data && !("live" in data) ? data : null;
   const game: PastGame | undefined = detail ?? summary;
+  // Its hands were played for dollars, or a sit and go's chips.
+  playFor(game?.settings.tournament ? "chips" : "dollars");
   const people = useMemo(
     () => peopleOf(Object.values(homePeople), detail?.people),
     [homePeople, detail],
@@ -279,6 +282,17 @@ function Results({
   onChange: () => void;
 }) {
   const top = detail.results[0];
+  const sitAndGo = !!detail.settings.tournament;
+  const places = new Map(
+    detail.log.flatMap(({ event: e }) =>
+      e.type === "finish" ? [[e.player, e.place] as const] : [],
+    ),
+  );
+  const results = sitAndGo
+    ? [...detail.results].sort(
+        (a, b) => (places.get(a.username) ?? 99) - (places.get(b.username) ?? 99),
+      )
+    : detail.results;
   const name = (u: string) => firstName(people, u);
   return (
     <div className="results">
@@ -287,14 +301,14 @@ function Results({
           <>
             <Av name={avatarOf(people, top.username)} size="m" />
             <p>
-              {name(top.username)} took the night,{" "}
+              {name(top.username)} {sitAndGo ? "won the sit & go" : "took the night"},{" "}
               <span className="up">
                 <Signed cents={top.net} />
               </span>
             </p>
           </>
         ) : (
-          <p>Nobody came out ahead</p>
+          <p>{sitAndGo ? "Called off: every entry went back" : "Nobody came out ahead"}</p>
         )}
       </div>
       <table className="res">
@@ -312,23 +326,29 @@ function Results({
           </tr>
         </thead>
         <tbody>
-          {detail.results.map((r) => {
+          {results.map((r) => {
             const rate = rates(r.stats);
             const agg = rate.aggression === null ? "—" : rate.aggression.toFixed(1);
             const vpip = r.stats.choiceHands ? `${rate.vpip}%` : "—";
             const pfr = r.stats.choiceHands ? `${rate.pfr}%` : "—";
             const tank = tankText(r.stats);
+            const place = places.get(r.username);
+            // A sit and go's bets were chips, not money.
+            const bet = sitAndGo ? "—" : dollars(r.stats.totalBet);
             return (
               <tr key={r.username}>
                 <td>
                   <span className="pl">
                     <Av name={avatarOf(people, r.username)} />
                     <span>
-                      <b>{name(r.username)}</b>
+                      <b>
+                        {place ? `${ordinal(place)} · ` : ""}
+                        {name(r.username)}
+                      </b>
                       <span className="sub">
                         In {dollars(r.boughtIn)} · out {dollars(r.cashedOut)} · VPIP {vpip} · PFR{" "}
-                        {pfr} · aggression {agg} · total bet {dollars(r.stats.totalBet)} · tank{" "}
-                        {tank.total}, {tank.average} a decision
+                        {pfr} · aggression {agg} · total bet {bet} · tank {tank.total},{" "}
+                        {tank.average} a decision
                       </span>
                     </span>
                   </span>
@@ -343,7 +363,7 @@ function Results({
                 <td className="hide-s">{vpip}</td>
                 <td className="hide-s">{pfr}</td>
                 <td className="hide-s">{agg}</td>
-                <td className="hide-s">{dollars(r.stats.totalBet)}</td>
+                <td className="hide-s">{bet}</td>
                 <td className="hide-s">
                   {tank.total}
                   <small className="tank-avg">{tank.average} a decision</small>

@@ -28,6 +28,7 @@ import type {
   StraddleLimit,
   TableSettings,
   TableView,
+  TournamentSettings,
 } from "@home-game/dealer";
 
 export const AVATARS = [
@@ -210,7 +211,8 @@ export interface PastGameDetail extends PastGame {
  * nothing here names the player.
  */
 export type ClientCommand =
-  | { type: "sit"; seat: number; buyIn: number }
+  /** `entry`: in a sit and go, the entry fee you saw (refused if it has changed since). */
+  | { type: "sit"; seat: number; buyIn: number; entry?: number }
   | { type: "stand" }
   | { type: "sit-out" }
   | { type: "sit-in" }
@@ -250,6 +252,8 @@ export type ClientCommand =
    */
   | { type: "settings"; settings: TableSettings }
   | { type: "side-game-toggle"; id: string; enabled: boolean }
+  /** Host only: changes a sit and go (once it's started, only `levelMinutes`). */
+  | { type: "tournament"; changes: Partial<TournamentSettings> }
   /** Host only: lines up `settings.bombPot` for the next hand (a lineup entry). */
   | { type: "call-bomb-pot" }
   /**

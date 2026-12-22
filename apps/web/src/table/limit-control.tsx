@@ -10,7 +10,7 @@
  */
 import type { Action, Options } from "@home-game/dealer";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { dollars } from "../money";
+import { tableAmount } from "../money";
 
 type BetOptions = Extract<Options, { kind: "bet" }>;
 type BringInOptions = Extract<Options, { kind: "bring-in" }>;
@@ -45,28 +45,28 @@ export function limitFace(options: LimitOptions, round: LimitRound | null): Limi
   if (options.kind === "bring-in") {
     return {
       fold: null,
-      call: { verb: "Bring in", amount: dollars(options.amount), action: { type: "bring-in" } },
+      call: { verb: "Bring in", amount: tableAmount(options.amount), action: { type: "bring-in" } },
       raise: options.canComplete
         ? {
             verb: "Complete to",
-            amount: dollars(options.completeTo),
+            amount: tableAmount(options.completeTo),
             action: { type: "bet", to: options.completeTo },
           }
         : { verb: "Complete", amount: "", action: null },
-      size: `Bring-in ${dollars(options.amount)} · small bet ${dollars(options.completeTo)}`,
+      size: `Bring-in ${tableAmount(options.amount)} · small bet ${tableAmount(options.completeTo)}`,
     };
   }
   const word = round?.bet === "big" ? "Big bet" : "Small bet";
-  const sizeText = `${word} ${dollars(round?.size ?? options.minTo)}`;
+  const sizeText = `${word} ${tableAmount(round?.size ?? options.minTo)}`;
   const capped = !!round && round.bets >= round.cap;
   const left = round ? Math.max(0, round.cap - round.bets) : 0;
   const call: LimitButton = options.canCheck
     ? { verb: "Check", amount: "", action: { type: "check" } }
-    : { verb: "Call", amount: dollars(options.toCall), action: { type: "call" } };
+    : { verb: "Call", amount: tableAmount(options.toCall), action: { type: "call" } };
   const raise: LimitButton = options.canRaise
     ? {
         verb: options.opening ? (options.canCheck ? "Bet" : "Complete to") : "Raise to",
-        amount: dollars(options.minTo),
+        amount: tableAmount(options.minTo),
         action: { type: options.opening ? "bet" : "raise", to: options.minTo },
       }
     : { verb: capped ? "Capped" : options.canCheck ? "Bet" : "Raise", amount: "", action: null };

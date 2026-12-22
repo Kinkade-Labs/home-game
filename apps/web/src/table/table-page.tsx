@@ -30,13 +30,13 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { put } from "../api";
 import { useMe } from "../me";
-import { dollars, stakes } from "../money";
+import { chipText, dollars, playFor, stakes, tableAmount } from "../money";
 import "../styles/table-2g.css";
 import "../styles/table-games.css";
 import "../styles/hand-feed.css";
 import "../styles/table-rooms.css";
 import { NoteButton } from "../home/feedback";
-import { gameTitle as titleOf } from "../home/format";
+import { ordinal, gameTitle as titleOf } from "../home/format";
 import { SitOutBar, StraddleBar } from "./asks";
 import {
   type Ahead,
@@ -76,12 +76,13 @@ import { LimitControl, type LimitOptions } from "./limit-control";
 import { LineupSheet, NextStrip } from "./lineup";
 import { commandFor, nextText, showOf, stakesLine, withoutRepeat } from "./lineup-model";
 import { firstName, shownNames } from "./log-view";
-import { AmountDialog, MyMenu, PickDialog, PlayerMenu } from "./menus";
+import { AmountDialog, EnterDialog, MyMenu, PickDialog, PlayerMenu } from "./menus";
 import { PracticeBanner } from "./practice-banner";
 import { REACTION_EMOJI } from "./reactions";
 import { ReplayModal } from "./replay-modal";
 import { RunTwiceBar } from "./run-twice";
 import { ChatSheet, InfoSheet, LogSheet, SettingsSheet } from "./sheets";
+import { BlindClock } from "./sit-and-go";
 import { configureSound, play, unlockOnFirstTap } from "./sound";
 import { TUNE } from "./tune";
 import { useTurnClock } from "./turn-clock";
@@ -162,7 +163,7 @@ function facing(
     if (!e) continue;
     if (e.type === "street" || e.type === "hand-start") break;
     if (e.type === "post" && e.blind === "bring-in") {
-      return { who: e.player, text: `brings in ${dollars(e.amount)}` };
+      return { who: e.player, text: `brings in ${tableAmount(e.amount)}` };
     }
     if (e.type === "bet" || e.type === "raise") {
       // A bet right after a bring-in completes it.
@@ -175,7 +176,7 @@ function facing(
       }
       return {
         who: e.player,
-        text: `${completes ? "completes to" : e.type === "bet" ? "bets" : "raises to"} ${dollars(e.to)}`,
+        text: `${completes ? "completes to" : e.type === "bet" ? "bets" : "raises to"} ${tableAmount(e.to)}`,
       };
     }
   }
@@ -191,13 +192,13 @@ function facing(
 function titleStakes(view: TableView, game: string, destino: boolean): string {
   if (destino) {
     const each = view.sitOut?.next.stake ?? anteOf(view);
-    return each ? `${dollars(each)} each` : "";
+    return each ? `${tableAmount(each)} each` : "";
   }
   const s = view.stakesByGame?.[game];
   if (GAME_TYPES[game]?.betting === "fixed-limit" && s) {
-    return `${dollars(s.smallBet)}/${dollars(s.bigBet)} limit`;
+    return `${tableAmount(s.smallBet)}/${tableAmount(s.bigBet)} limit`;
   }
-  return stakes(view.settings.stakes);
+  return stakes(view.settings.stakes, tableAmount);
 }
 
 /** What everyone put in a hand with no betting (¡Destino!'s stake): the pot over the players. */
@@ -388,33 +389,41 @@ export function TablePage({
   }, []);
 
   // ---- what happens live: bubbles at seats, reactions flying ----
-  const onLog = useCallback((entries: LogEntry[], data: TableData) => {
-    const s = settingsRef.current;
-    const you = data.you;
-    const name = (p: string) => (p === you ? "you" : firstName(data.players, p));
-    setTimeout(() => {
-      const b = bubbles.current;
-      if (!b) return;
-      for (const { event: e } of entries) {
-        if (e.type === "reaction") {
-          if (s && (!s.reactions || s.muted.includes(e.from))) continue;
-          play("rat");
-          b.throwAt(REACTION_EMOJI[e.kind], e.from, e.to, name(e.from));
-        } else if (
-          e.type === "side-game" &&
-          e.game !== "bounty" &&
-          e.player &&
-          e.transfers.some((t) => t.to === e.player && t.amount > 0)
-        ) {
-          // A payout pops at the player it's about; the button feeding a bounty stays quiet.
-          const g = SIDE_GAMES[e.game];
-          b.bubble(e.player, `${g && g.icon !== g.name ? `${g.icon} ` : ""}${e.text}`, true);
-        } else if (e.type === "rebuy-request" && you === data.view.host && e.player !== you) {
-          b.bubble(e.player, `Asks to rebuy ${dollars(e.amount)}: ⓘ to approve`, true);
+  const onLog = useCallback(
+    (entries: LogEntry[], data: TableData) => {
+      const s = settingsRef.current;
+      const you = data.you;
+      const name = (p: string) => (p === you ? "you" : firstName(data.players, p));
+      setTimeout(() => {
+        const b = bubbles.current;
+        if (!b) return;
+        for (const { event: e } of entries) {
+          if (e.type === "reaction") {
+            if (s && (!s.reactions || s.muted.includes(e.from))) continue;
+            play("rat");
+            b.throwAt(REACTION_EMOJI[e.kind], e.from, e.to, name(e.from));
+          } else if (
+            e.type === "side-game" &&
+            e.game !== "bounty" &&
+            e.player &&
+            e.transfers.some((t) => t.to === e.player && t.amount > 0)
+          ) {
+            // A payout pops at the player it's about; the button feeding a bounty stays quiet.
+            const g = SIDE_GAMES[e.game];
+            b.bubble(e.player, `${g && g.icon !== g.name ? `${g.icon} ` : ""}${e.text}`, true);
+          } else if (e.type === "finish") {
+            const prize = e.prize ? ` · ${dollars(e.prize)}` : "";
+            b.bubble(e.player, `${e.place === 1 ? "Winner" : ordinal(e.place)}${prize}`, true);
+          } else if (e.type === "level") {
+            say(`Blinds up: ${chipText(e.smallBlind)}/${chipText(e.bigBlind)}`);
+          } else if (e.type === "rebuy-request" && you === data.view.host && e.player !== you) {
+            b.bubble(e.player, `Asks to rebuy ${tableAmount(e.amount)}: ⓘ to approve`, true);
+          }
         }
-      }
-    }, 60);
-  }, []);
+      }, 60);
+    },
+    [say],
+  );
 
   const onChat = useCallback((m: { username: string; text: string }, data: TableData) => {
     const mine = m.username === data.you;
@@ -453,6 +462,9 @@ export function TablePage({
   );
 
   socketSend.current = sendRaw;
+
+  // Before anything below writes an amount.
+  playFor(data?.view.settings.tournament ? "chips" : "dollars");
 
   const replaying = !!replay;
   const send = useCallback(
@@ -773,7 +785,9 @@ export function TablePage({
   const bar = rest.current;
   const host = you === view.host;
   // ¡Destino!'s papel picado hangs where the side-game strip goes.
-  const hasStrip = destinoOn(view) || view.strip.length > 0 || bombIn(view) !== null;
+  const tournament = view.tournament ?? null;
+  const hasStrip =
+    !!tournament || destinoOn(view) || view.strip.length > 0 || bombIn(view) !== null;
   const nameOf = (p: string) => (p === you ? "you" : firstName(data.players, p));
   const lineup = showOf(view, nameOf);
   const hasNext = lineup.rows.length > 0;
@@ -856,6 +870,7 @@ export function TablePage({
     <>
       {data.practice && <PracticeBanner info={data.practice} phone={phone} />}
       <NextStrip show={lineup} host={host} onOpen={() => open("lineup")} />
+      {tournament && <BlindClock t={tournament} offset={data.offset} />}
       {!destino && <Strip view={view} alert={alert} />}
     </>
   );
@@ -872,7 +887,7 @@ export function TablePage({
   const featured = view.strip.find((game) => game.id === "nit") ?? view.strip[0];
   const phoneTitle =
     status ??
-    (featured && !destino ? (
+    ((featured || tournament) && !destino ? (
       <>
         {gameTitle} <small>{stakesTitle}</small>
       </>
@@ -996,7 +1011,11 @@ export function TablePage({
                     {phone ? phoneTitle : titleOf(view.name, view.settings)}
                   </span>{" "}
                   <InfoIcon />
-                  {phone && featured && !destino ? (
+                  {phone && tournament ? (
+                    <span className="compact-games">
+                      <BlindClock t={tournament} offset={data.offset} compact />
+                    </span>
+                  ) : phone && featured && !destino ? (
                     <span className="compact-games">
                       {alert ? (
                         <BountyAlert alert={alert} compact />
@@ -1044,7 +1063,7 @@ export function TablePage({
               </button>
               {phone && feed}
               <div className="tools" hidden={replaying}>
-                {host ? (
+                {host && !tournament ? (
                   <button
                     type="button"
                     className="ib"
@@ -1305,7 +1324,7 @@ export function TablePage({
             onChange={changeSettings}
             onClose={closePanel}
           />
-          {host ? (
+          {host && !tournament ? (
             <LineupSheet
               show={lineup}
               games={Object.values(GAME_TYPES)}
@@ -1340,6 +1359,7 @@ export function TablePage({
             }
             beaconGame={!practice && panel === "info" ? id : undefined}
             details={phone ? tableDetails : null}
+            offset={data.offset}
             view={view}
             you={you}
             players={data.players}
@@ -1389,7 +1409,23 @@ export function TablePage({
               onClose={closeOverlay}
             />
           ) : null}
-          {dlg?.t === "sit" ? (
+          {dlg?.t === "sit" && tournament ? (
+            <EnterDialog
+              t={tournament}
+              seat={dlg.seat}
+              onSubmit={() => {
+                command({
+                  type: "sit",
+                  seat: dlg.seat,
+                  buyIn: tournament.startingStack,
+                  entry: tournament.entry,
+                })
+                  .then(closeOverlay)
+                  .catch((e: Error) => say(e.message));
+              }}
+              onClose={closeOverlay}
+            />
+          ) : dlg?.t === "sit" ? (
             <AmountDialog
               title={`Sit down in seat ${dlg.seat + 1}`}
               verb="Sit down with"

@@ -19,7 +19,7 @@
  * username), bets `data-p` too, your own seat is `.plate`.
  */
 import type { LogEvent, TableView, Transfer } from "@home-game/dealer";
-import { dollars } from "../money";
+import { tableAmount } from "../money";
 import { rankText, suitOf, suitSymbol } from "./cards";
 import type { CountPlans } from "./count";
 import { actionLabelPosition } from "./layout";
@@ -877,7 +877,7 @@ export class Director {
     g.className = "bet ghost";
     g.innerHTML = "";
     const b = document.createElement("b");
-    b.textContent = dollars(amount);
+    b.textContent = tableAmount(amount);
     g.appendChild(b);
     const [x, y] = mid(bet);
     g.style.left = `${x}px`;
@@ -1536,7 +1536,7 @@ export class Director {
     el.append(text);
     if (figure !== undefined && figure !== null) {
       const b = document.createElement("b");
-      b.textContent = dollars(figure);
+      b.textContent = tableAmount(figure);
       el.append(b);
     }
     if (bold) {

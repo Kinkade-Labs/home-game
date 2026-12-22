@@ -4,12 +4,21 @@
  * your own seat (sit out, rebuy, stand up), sitting down with a buy-in, rebuying, and the dealer's
  * choice pick.
  */
-import { GAME_TYPES, type Reaction, SEAT_STATUSES, type TableView } from "@home-game/dealer";
+import {
+  estimateMinutes,
+  GAME_TYPES,
+  prizesFor,
+  type Reaction,
+  SEAT_STATUSES,
+  type TableView,
+  type TournamentView,
+} from "@home-game/dealer";
 import type { PublicPlayer } from "@home-game/protocol";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Av } from "../avatars";
-import { dollars, toCents } from "../money";
+import { duration } from "../home/format";
+import { chipText, dollars, tableAmount, toCents } from "../money";
 import { seconds, useLeft } from "./clock";
 import {
   ChevronIcon,
@@ -24,6 +33,7 @@ import {
 } from "./icons";
 import { firstName } from "./log-view";
 import { REACTION_EMOJI, REACTION_LABEL, REACTION_ORDER } from "./reactions";
+import { finishOf } from "./sit-and-go";
 import type { Voice } from "./voice";
 
 function MenuHead({
@@ -42,7 +52,7 @@ function MenuHead({
       <Av name={avatar} />
       <div>
         <b>{name}</b>
-        {stack !== null ? <span className="fig">{dollars(stack)}</span> : null}
+        {stack !== null ? <span className="fig">{tableAmount(stack)}</span> : null}
       </div>
       <button
         type="button"
@@ -207,6 +217,8 @@ export function MyMenu({
 }) {
   const seat = view.seats.find((s) => s?.player === you);
   if (!seat) return null;
+  const t = view.tournament;
+  const out = finishOf(view, you);
   const waiting = !seat.canSelfRebuy && view.rebuyRequests.some((r) => r.player === you);
   return (
     <Dialog label="Your seat">
@@ -247,30 +259,91 @@ export function MyMenu({
             {!voice.on && <small className="muted"> to listen; talk if you like</small>}
           </Row>
         )}
-        {seat.sittingOut ? (
+        {out ? null : seat.sittingOut ? (
           <Row icon={<PauseIcon />} onClick={() => onCommand({ type: "sit-in" })}>
             I'm back
           </Row>
         ) : (
           <Row icon={<PauseIcon />} onClick={() => onCommand({ type: "sit-out" })}>
-            Sit out<small className="muted"> from the next hand</small>
+            Sit out
+            <small className="muted">
+              {t ? " the table checks or folds for you" : " from the next hand"}
+            </small>
           </Row>
         )}
-        <Row
-          icon={<ChipsIcon />}
-          disabled={waiting || seat.rebuyQueued || view.status !== "open"}
-          onClick={onRebuy}
-        >
-          {seat.rebuyQueued
-            ? "Rebuy ready for the next deal"
-            : waiting
-              ? "Rebuy waiting for the host"
-              : "Rebuy"}
-        </Row>
-        <Row icon={<StandIcon />} onClick={() => onCommand({ type: "stand" })}>
-          Stand up<small className="muted"> with {dollars(seat.stack)}</small>
-        </Row>
+        {t ? null : (
+          <Row
+            icon={<ChipsIcon />}
+            disabled={waiting || seat.rebuyQueued || view.status !== "open"}
+            onClick={onRebuy}
+          >
+            {seat.rebuyQueued
+              ? "Rebuy ready for the next deal"
+              : waiting
+                ? "Rebuy waiting for the host"
+                : "Rebuy"}
+          </Row>
+        )}
+        {t && view.started && !out ? null : (
+          <Row icon={<StandIcon />} onClick={() => onCommand({ type: "stand" })}>
+            Stand up
+            <small className="muted">
+              {!t
+                ? ` with ${tableAmount(seat.stack)}`
+                : out
+                  ? " and watch"
+                  : ` and get your ${dollars(t.entry)} entry back`}
+            </small>
+          </Row>
+        )}
       </div>
+    </Dialog>
+  );
+}
+
+/** Entering a sit and go: what it costs, what you get, and what it pays. */
+export function EnterDialog({
+  t,
+  seat,
+  onSubmit,
+  onClose,
+}: {
+  t: TournamentView;
+  seat: number;
+  onSubmit: () => void;
+  onClose: () => void;
+}) {
+  const title = `Enter in seat ${seat + 1}`;
+  const count = t.entrants + 1;
+  const time = estimateMinutes(t, Math.max(2, count));
+  return (
+    <Dialog label={title}>
+      <div className="k-h">
+        <h2>{title}</h2>
+        <button
+          type="button"
+          className="ib"
+          aria-label="Cancel"
+          style={{ border: 0 }}
+          onClick={onClose}
+        >
+          <CloseIcon />
+        </button>
+      </div>
+      <p className="k-hint">
+        {chipText(t.startingStack)} chips, blinds up every {t.levelMinutes} min. No rebuys.
+      </p>
+      {count > 1 ? (
+        <p className="k-hint">
+          With {count} in: about {duration(time.about * 60_000)}, pays{" "}
+          {prizesFor(t, count)
+            .map((p) => dollars(p))
+            .join(" / ")}
+        </p>
+      ) : null}
+      <button type="button" className="btn primary k-set" onClick={onSubmit}>
+        Enter for <b>{dollars(t.entry)}</b>
+      </button>
     </Dialog>
   );
 }
@@ -298,10 +371,10 @@ export function AmountDialog({
   const ok = cents !== null && cents >= min && cents <= max;
   const hint =
     cents !== null && cents > max
-      ? `At most ${dollars(max)}`
+      ? `At most ${tableAmount(max)}`
       : cents !== null && cents < min
-        ? `At least ${dollars(min)}`
-        : `Between ${dollars(min)} and ${dollars(max)}`;
+        ? `At least ${tableAmount(min)}`
+        : `Between ${tableAmount(min)} and ${tableAmount(max)}`;
   return (
     <Dialog label={title}>
       <div className="k-h">
@@ -334,7 +407,7 @@ export function AmountDialog({
         </label>
         <div className={ok || cents === null ? "k-hint" : "k-hint err"}>{note ?? hint}</div>
         <button type="submit" className="btn primary k-set" disabled={!ok}>
-          {verb} <b>{ok && cents !== null ? dollars(cents) : ""}</b>
+          {verb} <b>{ok && cents !== null ? tableAmount(cents) : ""}</b>
         </button>
       </form>
     </Dialog>

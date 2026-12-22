@@ -26,7 +26,7 @@ import {
 import type { PublicPlayer } from "@home-game/protocol";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Av } from "../avatars";
-import { dollars } from "../money";
+import { tableAmount } from "../money";
 import { cardName, rankText, suitSymbol } from "./cards";
 import { seconds, useLeft } from "./clock";
 import { firstName } from "./log-view";
@@ -193,7 +193,7 @@ export function DestinoStage({
           <div className="dline">
             <span>Pot</span>
             <span className="potv fig" id="potv">
-              {dollars(hand.potTotal || Object.values(hand.won).reduce((a, b) => a + b, 0))}
+              {tableAmount(hand.potTotal || Object.values(hand.won).reduce((a, b) => a + b, 0))}
             </span>
             <span className="wta">
               {flip?.leader && !done ? (
@@ -321,13 +321,13 @@ function Offer({
       <div className="title-card">
         <h2 className="dest">¡Destino!</h2>
         <div className="stake fig">
-          {dollars(stake)}
+          {tableAmount(stake)}
           <span>· winner takes all</span>
         </div>
       </div>
       <p className="by">
-        {host} set it up. Everyone in puts in {dollars(stake)}; {inCount >= 2 ? cards : "ten"} cards
-        each, flipped one at a time, and the best hand left standing takes the pot.
+        {host} set it up. Everyone in puts in {tableAmount(stake)}; {inCount >= 2 ? cards : "ten"}{" "}
+        cards each, flipped one at a time, and the best hand left standing takes the pot.
       </p>
       <div className="deciders">
         {offer.asked.map((p) => {
@@ -344,7 +344,7 @@ function Offer({
         })}
       </div>
       <div className="opot">
-        Pot <b className="fig">{dollars(inCount * stake)}</b>
+        Pot <b className="fig">{tableAmount(inCount * stake)}</b>
       </div>
       <Drain
         deadline={offer.deadline}
@@ -410,7 +410,7 @@ function Winner({
         <Av name={players[winner]?.avatar ?? "shark"} />
         {winner === you ? "You win" : `${firstName(players, winner)} wins`}
       </div>
-      <div className="wamt fig">{dollars(amount ?? 0)}</div>
+      <div className="wamt fig">{tableAmount(amount ?? 0)}</div>
       <div className="wh">{handWords(hand.flip?.best[winner]?.name ?? "")}</div>
     </section>
   );
@@ -473,12 +473,12 @@ export function DestinoDock({
         className={offer && asked ? "dbar on" : "dbar"}
         id="bar-offer"
         role="dialog"
-        aria-label={`¡Destino! ${dollars(stake)}`}
+        aria-label={`¡Destino! ${tableAmount(stake)}`}
         inert={!(offer && asked) || undefined}
       >
         <div className="who">
           <span>
-            Are you in? <b>{dollars(stake)}</b>, winner takes all
+            Are you in? <b>{tableAmount(stake)}</b>, winner takes all
           </span>
           <span className="secs fig">{left !== null ? `${seconds(left)}s` : ""}</span>
         </div>
@@ -505,7 +505,7 @@ export function DestinoDock({
               onAnswer(true);
             }}
           >
-            <span>{isIn ? "You're in" : "I'm in"}</span> <b>{dollars(stake)}</b>
+            <span>{isIn ? "You're in" : "I'm in"}</span> <b>{tableAmount(stake)}</b>
           </button>
         </div>
       </div>

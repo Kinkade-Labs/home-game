@@ -44,6 +44,9 @@ export async function finishGame(
   // The timed log, so stats include tank time.
   const stats = statsOf(game.log);
   const balance = nets(ledger);
+  const sitAndGo = !!game.state.settings.tournament;
+  // Tournament chips aren't money: they'd swamp the lifetime total bet.
+  if (sitAndGo) for (const s of Object.values(stats)) s.totalBet = 0;
 
   const cards = new Map<
     string,
@@ -108,7 +111,13 @@ export async function finishGame(
     ),
     db
       .update(games)
-      .set({ status: "ended", hands: game.state.handNumber, endedAt: game.endedAt })
+      .set({
+        status: "ended",
+        hands: game.state.handNumber,
+        endedAt: game.endedAt,
+        // The host can change a sit and go before it starts: past games name it as it was played.
+        ...(sitAndGo ? { settings: JSON.stringify(game.state.settings) } : {}),
+      })
       .where(eq(games.id, id)),
   ];
   // biome-ignore lint/suspicious/noExplicitAny: drizzle's batch wants a non-empty tuple.

@@ -138,3 +138,44 @@ test("editing schedules preserves a main-game bomb and toggles use the session i
     by: "hunter",
   });
 });
+
+describe("a sit and go", () => {
+  test("is rebuilt from its own settings: nothing else a browser sends gets on the table", () => {
+    const s = parseSettings({
+      tournament: { entry: 5_000, startingStack: 3_000, levelMinutes: 3, payouts: [65, 35] },
+      game: { mode: "fixed", gameType: "plo" },
+      seats: 6,
+      turnSeconds: 15,
+      buyIn: { min: 1, max: 999 },
+      straddles: 2,
+      sideGames: [{ id: "bounty" }],
+    });
+    expect(s).toMatchObject({
+      tournament: { entry: 5_000, startingStack: 3_000, levelMinutes: 3, payouts: [65, 35] },
+      stakes: { smallBlind: 10, bigBlind: 20 },
+      buyIn: { min: 3_000, max: 3_000 },
+      seats: 6,
+      straddles: 0,
+      sideGames: [],
+    });
+    expect(parseSettings({}).tournament).toBeUndefined();
+    expect(
+      parseSettings({ tournament: { entry: -5, payouts: ["x"], levelMinutes: 2.5 } }).tournament,
+    ).toMatchObject({ entry: 2_000, payouts: null, levelMinutes: 5 });
+  });
+
+  test("the host's changes and the entry someone saw reach the dealer", () => {
+    expect(toCommand("hunter", { type: "tournament", changes: { levelMinutes: 3 } })).toEqual({
+      type: "tournament",
+      by: "hunter",
+      changes: { levelMinutes: 3 },
+    });
+    expect(toCommand("ann", { type: "sit", seat: 1, buyIn: 0, entry: 2_000 })).toEqual({
+      type: "sit",
+      player: "ann",
+      seat: 1,
+      buyIn: 0,
+      entry: 2_000,
+    });
+  });
+});

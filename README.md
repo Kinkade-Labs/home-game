@@ -66,6 +66,15 @@ A new game waits for its host. Players sit down, and nothing deals until the hos
 game** (two players must be ready; the host needn't be seated). A game nobody starts ends itself
 like any idle one.
 
+## Sit and go
+
+**Start a sit & go** on Home opens a one-table tournament: an entry fee, starting chips, blinds that
+go up on a clock, and payouts by place. The preview says about how long it runs and what it pays for
+however many you expect, and your last settings are remembered. Tap an empty seat to enter; the host
+starts it when everyone's in, and entries close. In **Game info** the host can change the settings
+until then, and the level length while it's running. Entries and prizes go in the settle-up like any
+game's. **Call it off** ends it early with every entry returned.
+
 ## Voice
 
 Everyone starts out of voice. Tap the microphone at the table to **listen** (it doesn't ask for your

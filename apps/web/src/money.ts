@@ -16,6 +16,33 @@ export function signed(cents: number): string {
   return `${cents > 0 ? "+" : "−"}${dollars(Math.abs(cents))}`;
 }
 
+/**
+ * What the table on show plays for: dollars, or a sit and go's chips. One game is on show at a
+ * time (the table, a replay or a past game's hands), and whichever page draws it says which before
+ * anything in it writes an amount. Entries, prizes and the settle-up are always `dollars`.
+ */
+let inChips = false;
+export function playFor(what: "dollars" | "chips"): void {
+  inChips = what === "chips";
+}
+export const playingForChips = () => inChips;
+
+/** "1,500". */
+export function chipText(n: number): string {
+  return n.toLocaleString("en-US", { maximumFractionDigits: 0 });
+}
+
+/** An amount at the table: "$45", or "1,500" in a sit and go. */
+export function tableAmount(n: number): string {
+  return inChips ? chipText(n) : dollars(n);
+}
+
+/** `signed`, for an amount at the table. */
+export function signedAmount(n: number): string {
+  if (!inChips) return signed(n);
+  return n === 0 ? "0" : `${n > 0 ? "+" : "−"}${chipText(Math.abs(n))}`;
+}
+
 /** "up" / "down" / "" for colouring a net. */
 export function tone(cents: number): "up" | "down" | "" {
   return cents > 0 ? "up" : cents < 0 ? "down" : "";
@@ -28,9 +55,12 @@ export function toCents(text: string): number | null {
   return Math.round(Number(clean) * 100);
 }
 
-/** "$1/$2" stakes. */
-export function stakes(s: { smallBlind: number; bigBlind: number }): string {
-  return `${dollars(s.smallBlind)}/${dollars(s.bigBlind)}`;
+/** "$1/$2" stakes; "50/100" at a table playing for chips. */
+export function stakes(
+  s: { smallBlind: number; bigBlind: number },
+  write: (n: number) => string = dollars,
+): string {
+  return `${write(s.smallBlind)}/${write(s.bigBlind)}`;
 }
 
 /** "Dec 4" */

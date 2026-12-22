@@ -18,13 +18,15 @@ import { type Card, GAME_TYPES, type SeatInHand, type TableView } from "@home-ga
 import type { PublicPlayer } from "@home-game/protocol";
 import { type CSSProperties, useLayoutEffect, useRef } from "react";
 import { Av } from "../avatars";
-import { dollars } from "../money";
+import { ordinal } from "../home/format";
+import { tableAmount } from "../money";
 import { CardFace, cardName, rankText, suitSymbol } from "./cards";
 import { Count } from "./count";
 import { drawRounds, gameKind, streetBet, studStreets } from "./game-kind";
 import { type Result, strength } from "./hands";
 import { discCenter, type Place, type StudPlace } from "./layout";
 import { firstName } from "./log-view";
+import { finishOf } from "./sit-and-go";
 import { TUNE } from "./tune";
 import { VoiceBadge } from "./voice-badge";
 
@@ -294,7 +296,7 @@ function Awards({
           <span key={a.player}>
             <b>{a.player === you ? "You" : firstName(players, a.player)}</b>{" "}
             {awards.length === 1 && (a.player === you ? "win " : "wins ")}
-            <strong className="fig">{dollars(a.amount)}</strong>
+            <strong className="fig">{tableAmount(a.amount)}</strong>
           </span>
         ))}
       </div>
@@ -472,7 +474,7 @@ export function Felt({
         key={`b-${h.id}`}
         data-p={h.id}
       >
-        {v > 0 ? <b>{dollars(v)}</b> : null}
+        {v > 0 ? <b>{tableAmount(v)}</b> : null}
         {straddle ? <i className="tagged">Straddle</i> : null}
       </span>
     );
@@ -487,21 +489,24 @@ export function Felt({
     const isActing = acting === s.player;
     const name = firstName(players, s.player);
     const p = players[s.player];
-    const tag = s.sittingOut
-      ? s.away
-        ? "Away"
-        : "Out"
-      : live && !h && skipping.includes(s.player)
-        ? "Sits out"
-        : h?.allIn
-          ? "All in"
-          : isActing && live?.phase === "draw"
-            ? "drawing…"
-            : s.player === smallBlind
-              ? "SB"
-              : s.away
-                ? "Away"
-                : null;
+    const finish = finishOf(view, s.player);
+    const tag = finish
+      ? ordinal(finish.place)
+      : s.sittingOut
+        ? s.away
+          ? "Away"
+          : "Out"
+        : live && !h && skipping.includes(s.player)
+          ? "Sits out"
+          : h?.allIn
+            ? "All in"
+            : isActing && live?.phase === "draw"
+              ? "drawing…"
+              : s.player === smallBlind
+                ? "SB"
+                : s.away
+                  ? "Away"
+                  : null;
     // Face-down cards: two small backs, with a count when there are more than two (a draw game:
     // all five, fanned).
     const down = h && !h.folded && !h.shown && live ? h.cardCount - h.faceUp.length : 0;
@@ -540,7 +545,7 @@ export function Felt({
         data-rail={place.rail}
         style={at(place.seat, place.bet)}
         onClick={() => onSeat(s.player)}
-        aria-label={`${name}, ${dollars(s.stack)}${s.status ? `, ${s.status}` : ""}${!stud && button === s.player ? ", dealer" : ""}${h?.shown ? `, shows ${h.shown.map(cardName).join(", ")}` : ""}`}
+        aria-label={`${name}, ${tableAmount(s.stack)}${s.status ? `, ${s.status}` : ""}${!stud && button === s.player ? ", dealer" : ""}${h?.shown ? `, shows ${h.shown.map(cardName).join(", ")}` : ""}`}
       >
         <span className="aw">
           <Av name={p?.avatar ?? "shark"} />
@@ -628,11 +633,12 @@ export function Felt({
   };
 
   const empties =
-    mySeat === null && view.status === "open"
+    mySeat === null && view.status === "open" && !(view.tournament && view.started)
       ? view.seats.flatMap((s, i) => (s === null ? [i] : []))
       : [];
 
   const myHand = you ? inHand.get(you) : undefined;
+  const myFinish = finishOf(view, you);
   // A draw game: your five sorted low to high, as they settle after each draw (4A).
   const myCards = draw ? lowToHigh(hand?.you?.cards ?? []) : (hand?.you?.cards ?? []);
   const myWinning = you ? winningFor(you) : [];
@@ -826,7 +832,13 @@ export function Felt({
               />
             ) : null}
             {mySeat.sittingOut ? (
-              <em>{mySeat.stack === 0 ? "Out of chips" : "Sitting out"}</em>
+              <em>
+                {myFinish
+                  ? `Out in ${ordinal(myFinish.place)}`
+                  : mySeat.stack === 0
+                    ? "Out of chips"
+                    : "Sitting out"}
+              </em>
             ) : live && !myHand && skipping.includes(you) ? (
               <em>Sitting this one out</em>
             ) : null}
@@ -848,7 +860,7 @@ export function Felt({
                 {facing && live?.options?.kind === "bet" && !note?.text ? (
                   <>
                     <strong>{firstName(players, facing.player)}</strong> {verb[facing.kind]}{" "}
-                    {dollars(live.currentBet)} · {dollars(live.options.toCall)} to call
+                    {tableAmount(live.currentBet)} · {tableAmount(live.options.toCall)} to call
                   </>
                 ) : (
                   turnLabel
@@ -940,11 +952,13 @@ function StudHole({
 function studStakes(view: TableView, game: string, street: string | null): string {
   const s = view.stakesByGame?.[game];
   if (!s) return "";
-  if (street === null) return `Ante ${dollars(s.ante)}`;
+  if (street === null) return `Ante ${tableAmount(s.ante)}`;
   if (GAME_TYPES[game]?.betting === "pot-limit")
-    return `Pot-limit · ${dollars(s.smallBet)} minimum`;
+    return `Pot-limit · ${tableAmount(s.smallBet)} minimum`;
   const size = streetBet(GAME_TYPES[game], street);
-  return size === "big" ? `Big bet ${dollars(s.bigBet)}` : `Small bet ${dollars(s.smallBet)}`;
+  return size === "big"
+    ? `Big bet ${tableAmount(s.bigBet)}`
+    : `Small bet ${tableAmount(s.smallBet)}`;
 }
 
 /** A draw game's round in words (4A): "Before the first draw · $2 bets", "Draw 1 of 3". */
@@ -972,7 +986,7 @@ function roundLabel(view: TableView, game: string): React.ReactNode {
       {size ? (
         <>
           {" · "}
-          <span className="fig">{dollars(size)}</span> bets
+          <span className="fig">{tableAmount(size)}</span> bets
         </>
       ) : null}
     </>

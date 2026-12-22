@@ -2,7 +2,7 @@
 import type { Home, LiveGame, Me, PastGame } from "@home-game/protocol";
 import { useNavigate } from "react-router-dom";
 import { Av } from "../avatars";
-import { dollars, shortDate, signed, tone } from "../money";
+import { chipText, dollars, shortDate, signed, tone } from "../money";
 import {
   avatarOf,
   bombText,
@@ -13,6 +13,7 @@ import {
   gameLong,
   gameTitle,
   type People,
+  playedTitle,
   plural,
   stakesText,
   typeShort,
@@ -43,10 +44,19 @@ export function GamesView({
           <h2 id="h-live">Live now</h2>
           <span className="count">{live.length ? plural(live.length, "game") : "Nobody"}</span>
           {main && (
-            <button type="button" className="btn outline" onClick={() => navigate("/new")}>
-              <Icon name="plus" />
-              Start a game
-            </button>
+            <div className="starts">
+              <button
+                type="button"
+                className="btn outline"
+                onClick={() => navigate("/new/sit-and-go")}
+              >
+                Sit &amp; go
+              </button>
+              <button type="button" className="btn outline" onClick={() => navigate("/new")}>
+                <Icon name="plus" />
+                Start a game
+              </button>
+            </div>
           )}
         </div>
         {main ? (
@@ -137,6 +147,11 @@ function liveGameType(game: LiveGame): string {
  */
 function liveMeta(game: LiveGame, people: People): { strong: string[]; rest: string[] } {
   const named = Boolean(game.name.trim());
+  if (game.settings.tournament)
+    return {
+      strong: named ? [playedTitle(game.settings)] : [],
+      rest: [buyInText(game.settings), `hosted by ${firstName(people, game.host)}`],
+    };
   const strong = named || game.settings.game.mode === "dealers-choice" ? [liveGameType(game)] : [];
   if (named) strong.push(stakesText(game.settings));
   const bomb = bombText(game.settings);
@@ -154,6 +169,9 @@ function LiveTable({ game, me, people }: { game: LiveGame; me: string; people: P
   const taken = game.seats.filter(Boolean).length;
   const onTable = game.seats.reduce((sum, s) => sum + (s?.stack ?? 0), 0);
   const seated = game.seats.some((s) => s?.player === me);
+  const entry = game.settings.tournament?.entry;
+  // Entries close when a sit and go starts.
+  const closed = !!entry && game.handNumber > 0;
   const title = gameTitle(game.name, game.settings);
   const meta = liveMeta(game, people);
   const link = `${location.host}/g/${game.id}`;
@@ -178,8 +196,8 @@ function LiveTable({ game, me, people }: { game: LiveGame; me: string; people: P
           </div>
         </div>
         <div className="t-sum">
-          <span className="fig num">{dollars(onTable)}</span>
-          <span>on the table</span>
+          <span className="fig num">{dollars(entry ? entry * taken : onTable)}</span>
+          <span>{entry ? "prize pool" : "on the table"}</span>
         </div>
       </div>
 
@@ -201,7 +219,7 @@ function LiveTable({ game, me, people }: { game: LiveGame; me: string; people: P
                 {firstName(people, s.player)}
                 {s.player === me && <em> · you</em>}
               </span>
-              <span className="stack num">{dollars(s.stack)}</span>
+              <span className="stack num">{entry ? chipText(s.stack) : dollars(s.stack)}</span>
             </li>
           ) : (
             // biome-ignore lint/suspicious/noArrayIndexKey: an open seat is its number.
@@ -216,7 +234,13 @@ function LiveTable({ game, me, people }: { game: LiveGame; me: string; people: P
 
       <div className="t-actions">
         <button type="button" className="btn primary lg" onClick={() => navigate(`/g/${game.id}`)}>
-          {seated ? "Back to your seat" : game.host === me ? "Back to table" : "Sit down"}
+          {seated
+            ? "Back to your seat"
+            : game.host === me
+              ? "Back to table"
+              : closed
+                ? "Watch"
+                : "Sit down"}
         </button>
         <button type="button" className="btn lg" onClick={() => navigate(`/g/${game.id}`)}>
           <Icon name="eye" />
@@ -239,7 +263,8 @@ function OtherGame({ game, me, people }: { game: LiveGame; me: string; people: P
   const named = Boolean(game.name.trim());
   const meta = [
     ...(named || game.settings.game.mode === "dealers-choice" ? [liveGameType(game)] : []),
-    ...(named ? [stakesText(game.settings)] : []),
+    ...(named && !game.settings.tournament ? [stakesText(game.settings)] : []),
+    ...(game.settings.tournament ? [buyInText(game.settings)] : []),
     game.handNumber ? `hand ${game.handNumber}` : "no hands yet",
     ...(game.createdAt ? [`started ${clockTime(game.createdAt)}`] : []),
     `hosted by ${firstName(people, game.host)}`,
@@ -260,7 +285,13 @@ function OtherGame({ game, me, people }: { game: LiveGame; me: string; people: P
         <p>{meta.join(" · ")}</p>
       </div>
       <button type="button" className="btn" onClick={() => navigate(`/g/${game.id}`)}>
-        {seated ? "Back to your seat" : game.host === me ? "Back to table" : "Sit down"}
+        {seated
+          ? "Back to your seat"
+          : game.host === me
+            ? "Back to table"
+            : game.settings.tournament && game.handNumber
+              ? "Watch"
+              : "Sit down"}
       </button>
     </article>
   );
@@ -280,10 +311,15 @@ function EmptyRoom({ last, people }: { last: PastGame | undefined; people: Peopl
       </div>
       <h3>Nobody's playing</h3>
       <p>Start a game and the group gets its link.</p>
-      <button type="button" className="btn primary lg" onClick={() => navigate("/new")}>
-        <Icon name="plus" />
-        Start a game
-      </button>
+      <div className="starts">
+        <button type="button" className="btn primary lg" onClick={() => navigate("/new")}>
+          <Icon name="plus" />
+          Start a game
+        </button>
+        <button type="button" className="btn lg" onClick={() => navigate("/new/sit-and-go")}>
+          Start a sit &amp; go
+        </button>
+      </div>
       {last && (
         <div className="last">
           Last game:{" "}

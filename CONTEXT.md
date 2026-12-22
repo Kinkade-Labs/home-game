@@ -1,6 +1,6 @@
 ---
 checked: 2026-12-21
-covers: [packages/dealer/src/table.ts, packages/dealer/src/hand.ts, packages/dealer/src/lineup.ts, packages/dealer/src/stakes.ts, packages/dealer/src/stats.ts, packages/dealer/src/rules/types.ts, packages/dealer/src/rules/stud.ts, packages/dealer/src/rules/triple-draw.ts, packages/dealer/src/rules/destino.ts, packages/dealer/src/side-games/types.ts, packages/dealer/src/side-games/games.ts]
+covers: [packages/dealer/src/table.ts, packages/dealer/src/hand.ts, packages/dealer/src/lineup.ts, packages/dealer/src/stakes.ts, packages/dealer/src/stats.ts, packages/dealer/src/tournament.ts, packages/dealer/src/rules/types.ts, packages/dealer/src/rules/stud.ts, packages/dealer/src/rules/triple-draw.ts, packages/dealer/src/rules/destino.ts, packages/dealer/src/side-games/types.ts, packages/dealer/src/side-games/games.ts]
 ---
 
 # Home Game: the words
@@ -32,6 +32,17 @@ as the code uses them.
 - **Merge**: an admin says two accounts are one person. Everything the **duplicate** did becomes the
   kept account's and the duplicate is deleted. The one exception to the append-only log: past
   games' entries carry the kept username, and nothing else in them changes (`renamePlayer`).
+- **Sit and go**: a game played as a tournament (`TableSettings.tournament`): one **entry** each,
+  the same **starting chips**, blinds that go up every **level**, no rebuys, until one player has
+  every chip. Hold'em or PLO, with no side games, bomb pots, straddles or lineup. Entries close when
+  the host starts it. Sitting out (or dropping off) still deals you in; the table checks or folds.
+- **Tournament chips**: a sit and go's stacks, blinds and pots: whole numbers, not cents, and worth no
+  fixed money. They never go in the ledger; entries and prizes do.
+- **Place** and **prize**: where a player finished, and what it pays (`finish` in the log). Out on the
+  same hand, the one who started it with more chips finishes higher; equal chips share the place.
+  The **payouts** split the prize pool: standard (by turnout: one place to 3 players, two to 6, then
+  three) or the host's own.
+- **Called off**: a sit and go ended without a winner (`called-off`): every entry goes back.
 - **Start**: the host deals the first hand. Until then a new game is open but **not started**
   (`TableView.started`): players sit down and nothing deals.
 - **Voice**: the table's voice chat, browser to browser. Anyone at the table may join. Off, then

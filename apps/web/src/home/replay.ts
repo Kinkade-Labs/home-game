@@ -15,7 +15,7 @@ import {
   type LoggedHand,
   type PrivateEvent,
 } from "@home-game/dealer";
-import { dollars, signed } from "../money";
+import { signedAmount, tableAmount } from "../money";
 
 export interface ReplayAct {
   player: string;
@@ -166,7 +166,7 @@ export function buildReplay(
     const row = here();
     return row.name === "Showdown" ? row : newRow("Showdown");
   };
-  const amt = (cents: number) => dollars(cents);
+  const amt = (cents: number) => tableAmount(cents);
   const allIn = (yes: boolean) => (yes ? ", all in" : "");
   // My own draws, in order, from my own record: matched to my public draw events as they come.
   const myDraws = (mine ?? []).filter((e) => e.type === "drew");
@@ -515,7 +515,7 @@ export function handLine(
   const winners = Object.entries(r.won).filter(([, amount]) => amount > 0);
   if (winners.length === 1) {
     const [player] = winners[0] as [string, number];
-    return { label, who: name(player), text: signed(r.net[player] ?? 0) };
+    return { label, who: name(player), text: signedAmount(r.net[player] ?? 0) };
   }
   return { label, who: null, text: winners.length ? "split" : "no winner" };
 }

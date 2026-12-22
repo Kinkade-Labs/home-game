@@ -47,7 +47,7 @@ import { sessionUserByHash } from "./accounts";
 import type { Env } from "./env";
 import { finishGame } from "./finish";
 import { publicPlayers } from "./players";
-import { parseSettings } from "./settings";
+import { parseSettings, parseTournament } from "./settings";
 import { cleanSignal, noteOf, VOICE_MAX, voicePeers } from "./voice";
 
 /** Set by the Worker on the upgrade request: the signed-in player. Browsers can't set it. */
@@ -557,7 +557,13 @@ export class TableRoom extends DurableObject<Env> {
 export function toCommand(player: string, cmd: ClientCommand): Command {
   switch (cmd.type) {
     case "sit":
-      return { type: "sit", player, seat: cmd.seat, buyIn: cmd.buyIn };
+      return {
+        type: "sit",
+        player,
+        seat: cmd.seat,
+        buyIn: cmd.buyIn,
+        ...(cmd.entry === undefined ? {} : { entry: Number(cmd.entry) }),
+      };
     case "stand":
     case "sit-out":
     case "sit-in":
@@ -598,6 +604,8 @@ export function toCommand(player: string, cmd: ClientCommand): Command {
       return { type: "react", from: player, to: cmd.to, kind: cmd.kind };
     case "side-game-toggle":
       return { type: cmd.type, by: player, id: cmd.id, enabled: cmd.enabled };
+    case "tournament":
+      return { type: "tournament", by: player, changes: parseTournament(cmd.changes) };
     case "settings":
       return { type: "settings", by: player, settings: parseSettings(cmd.settings) };
     case "call-bomb-pot":
