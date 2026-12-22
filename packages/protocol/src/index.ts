@@ -179,10 +179,12 @@ export interface Home {
 }
 
 export interface GroupMember extends PublicPlayer {
-  net: number;
+  /** What they're up or down overall. Sent only to the player themselves. */
+  net?: number;
   games: number;
   stats: PlayerStats;
-  monthNet: number;
+  /** This month's, likewise. */
+  monthNet?: number;
   monthGames: number;
   monthStats: PlayerStats;
 }

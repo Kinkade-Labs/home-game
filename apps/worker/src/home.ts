@@ -167,7 +167,8 @@ export async function home(env: Env, me: string, now: number): Promise<Home> {
   };
 }
 
-export async function group(env: Env, now: number): Promise<GroupMember[]> {
+/** Everyone's stats. What someone's up or down overall goes only to them (`me`), nobody else. */
+export async function group(env: Env, me: string, now: number): Promise<GroupMember[]> {
   const db = drizzle(env.DB);
   const people = await publicPlayers(env);
   const rows = await db
@@ -188,10 +189,14 @@ export async function group(env: Env, now: number): Promise<GroupMember[]> {
       list.reduce<PlayerStats>((s, r) => addStats(s, storedStats(r.stats)), emptyStats());
     return {
       ...p,
-      net: mine.reduce((s, r) => s + r.net, 0),
+      ...(p.username === me
+        ? {
+            net: mine.reduce((s, r) => s + r.net, 0),
+            monthNet: month.reduce((s, r) => s + r.net, 0),
+          }
+        : {}),
       games: mine.length,
       stats: sum(mine),
-      monthNet: month.reduce((s, r) => s + r.net, 0),
       monthGames: month.length,
       monthStats: sum(month),
     };

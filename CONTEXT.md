@@ -151,6 +151,8 @@ as the code uses them.
 - **Ledger**: each player's buy-ins and cash-outs in a game. **Net** = cashed out − bought in.
 - **Settle-up**: at the end of a game, the fewest payments that square the nets, each paid on
   Venmo, then marked: "I've paid" by the payer, "Got it" or "It didn't arrive" by the receiver.
+- **The group**: everyone's stats in one table. A player's overall net is sent only to them, so
+  nobody is ranked by money.
 - **Stats**: worked out from the log. **VPIP**, **PFR** (preflop raise), **aggression** (bets
   and raises per call), **total bet**, **tank time**. "Preflop" is the first betting round: 3rd
   street in stud, before the first draw in triple draw, the flop in Celestial.

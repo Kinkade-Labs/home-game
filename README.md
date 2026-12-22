@@ -105,11 +105,11 @@ Some networks, often mobile data, can't connect directly: set `TURN_KEY_ID` and
 
 Admins can open a finished game's results in Past games and confirm **Delete test game**.
 This removes the whole game from D1, including hands, card records, chat, payments and results
-that feed stats and leaderboards. In The group, open another player's card to delete an unused
+that feed stats and leaderboards. In The group, open another player's row to delete an unused
 account. Deletion removes the Google connection and invalidates sessions and reset links. A game the player hosted or bought into
 keeps the account in place so its history and settle-up stay attached to the right person.
 
-When one person has two accounts, open the card of the one to keep, pick the duplicate and
+When one person has two accounts, open the row of the one to keep, pick the duplicate and
 **Merge**. Its games, results, payments, chat, card records, notes and signed-in devices move to the
 kept account, along with its Google connection if the kept one has none, and the duplicate is
 deleted. It can't be undone. A merge is refused while either is in a live game, if both played in

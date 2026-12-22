@@ -203,7 +203,7 @@ app.post("/api/me/password", async (c) => {
 
 app.get("/api/home", async (c) => c.json(await home(c.env, c.get("user"), now())));
 
-app.get("/api/group", async (c) => c.json(await group(c.env, now())));
+app.get("/api/group", async (c) => c.json(await group(c.env, c.get("user"), now())));
 
 app.post("/api/feedback", async (c) => {
   const body = await json(c);

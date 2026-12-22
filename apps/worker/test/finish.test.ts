@@ -209,7 +209,13 @@ describe("a finished game in the database", () => {
     expect(h.money.allTime).toBe(
       nets.find((r) => (r as { username?: string }).username === "dev")?.net ?? h.money.allTime,
     );
-    const g = await group(t.env as never, game.now);
+    const g = await group(t.env as never, "dev", game.now);
+    // Overall profit and loss goes only to the player it's about.
+    expect(g.find((m) => m.username === "dev")?.net).toBe(h.money.allTime);
+    for (const m of g.filter((m) => m.username !== "dev")) {
+      expect(m).not.toHaveProperty("net");
+      expect(m).not.toHaveProperty("monthNet");
+    }
     expect(g.find((m) => m.username === "hunter")?.games).toBe(1);
     expect(g.find((m) => m.username === "hunter")?.stats.hands).toBeGreaterThan(0);
     // Lifetime tank time adds up each game's.
@@ -236,8 +242,8 @@ describe("a finished game in the database", () => {
       money: { allTime: 0, open: [] },
     });
     expect(
-      (await group(t.env as never, game.now)).every(
-        (m) => m.games === 0 && m.stats.hands === 0 && m.net === 0,
+      (await group(t.env as never, "dev", game.now)).every(
+        (m) => m.games === 0 && m.stats.hands === 0 && !m.net,
       ),
     ).toBe(true);
     expect((await t.call("DELETE", "/api/admin/players/marcus", {})).status).toBe(200);

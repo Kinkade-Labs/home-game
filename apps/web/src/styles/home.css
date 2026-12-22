@@ -824,89 +824,116 @@ body {
   background: var(--surface-3);
   color: var(--text);
 }
-.home .sort-label {
+/* your own net, for you alone */
+.home .g-mine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-16);
+  margin: 0 0 var(--s-16);
+  padding: var(--s-12) var(--s-16);
+  border-radius: var(--r-panel);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: var(--t-15);
+}
+.home .g-mine small {
+  display: block;
   font-size: var(--t-13);
   color: var(--text-3);
 }
-.home .players {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s-16);
+.home .g-mine b {
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: var(--t-24);
 }
-.home .player {
-  border-radius: var(--r-panel);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  padding: var(--s-20) var(--s-24) var(--s-20);
+.home .g-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
 }
-.home .player.you {
-  border-color: var(--amber-line);
+.home .g-table th,
+.home .g-table td {
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
 }
-.home .p-top {
+.home .g-table td {
+  height: 56px;
+  padding: 0 var(--s-12);
+  font: 400 var(--t-15) var(--mono);
+}
+.home .g-table th button {
+  width: 100%;
+  height: 44px;
+  padding: 0 var(--s-12);
+  border: 0;
+  background: none;
+  color: var(--text-3);
+  font: 400 var(--t-13) var(--sans);
+  text-align: inherit;
+  cursor: pointer;
+}
+.home .g-table th button:hover,
+.home .g-table th[aria-sort] button {
+  color: var(--text);
+}
+.home .g-table th i {
+  margin-left: 3px;
+  color: var(--amber);
+  font-style: normal;
+}
+.home .g-table th i:empty {
+  display: none;
+}
+.home .g-table th:first-child,
+.home .g-table td:first-child {
+  width: 40%;
+  text-align: left;
+}
+.home .g-table tr.you {
+  background: var(--amber-soft);
+}
+.home .g-who {
   display: flex;
   align-items: center;
   gap: var(--s-12);
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 500 var(--t-15) var(--sans);
+  text-align: left;
+  cursor: pointer;
 }
-.home .p-name {
-  flex: 1;
-  min-width: 0;
-}
-.home .p-name b {
-  display: block;
-  font-weight: 500;
-  font-size: var(--t-16);
-  white-space: nowrap;
+.home .g-who span:not(.av) {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.home .p-name b em {
+.home .g-who em {
+  color: var(--amber);
   font-style: normal;
   font-weight: 400;
-  color: var(--amber);
   font-size: var(--t-13);
-  margin-left: var(--s-4);
 }
-.home .p-name span {
-  font-size: var(--t-13);
-  color: var(--text-3);
+.home .g-who:focus-visible,
+.home .g-table th button:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: -2px;
 }
-.home .rank {
-  font-family: var(--mono);
-  font-size: var(--t-24);
-  color: var(--text-3);
-  line-height: 1;
+.home .g-table .g-more td {
+  height: auto;
+  padding: var(--s-12) var(--s-12) var(--s-16);
+  background: var(--surface);
+  color: var(--text-2);
+  font: 400 var(--t-14) / 1.5 var(--sans);
+  white-space: normal;
 }
-.home .players[data-sort]:not([data-sort="net"]) .rank {
-  visibility: hidden;
-}
-.home .p-net {
-  margin-top: var(--s-20);
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-}
-.home .p-net .fig {
-  font-size: var(--t-40);
-  line-height: 1;
-  letter-spacing: -0.03em;
-}
-.home .p-stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  margin-top: var(--s-16);
-  padding-top: var(--s-12);
-  border-top: 1px solid var(--line);
-}
-.home .p-stats div {
-  font-size: var(--t-12);
-  color: var(--text-3);
-}
-.home .p-stats b {
-  display: block;
-  font-family: var(--mono);
-  font-weight: 400;
-  font-size: var(--t-16);
-  color: var(--text);
+.home .g-more p {
+  margin: 0;
 }
 .home .admin-line {
   margin-top: var(--s-24);
@@ -1610,11 +1637,35 @@ body:has(.home .scrim) {
     grid-template-columns: minmax(0, 1fr) 320px;
     column-gap: var(--s-32);
   }
-  .home .players {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .home .profile {
     grid-template-columns: 1fr;
+  }
+  /* The columns that matter most fit 390 wide; the rest are in the opened row. */
+  .home .g-table .wide {
+    display: none;
+  }
+  .home .g-table {
+    table-layout: fixed;
+  }
+  .home .g-table th:first-child,
+  .home .g-table td:first-child {
+    width: 35%;
+  }
+  .home .g-table td {
+    padding: 0 4px;
+    font-size: var(--t-13);
+  }
+  .home .g-table th button {
+    padding: 0 4px;
+    font-size: var(--t-12);
+  }
+  .home .g-who {
+    gap: var(--s-8);
+    font-size: var(--t-14);
+  }
+  .home .g-table .g-more td {
+    padding: var(--s-12);
+    font-size: var(--t-14);
   }
   .home .pick {
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -1806,16 +1857,6 @@ body:has(.home .scrim) {
     margin-left: 0;
     width: 100%;
   }
-  .home .players {
-    grid-template-columns: 1fr;
-    gap: var(--s-12);
-  }
-  .home .player {
-    padding: var(--s-16);
-  }
-  .home .p-net .fig {
-    font-size: var(--t-32);
-  }
   .home .pick {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: var(--s-4);
@@ -1971,8 +2012,6 @@ body:has(.home .scrim) {
 .home .hand-btn .hn,
 .home .seat .stack,
 .home .mine dd,
-.home .p-stats b,
-.home .p-net,
 .home .net-all,
 .home .t-sum,
 .home .hv-head .pot {
@@ -2119,23 +2158,6 @@ body:has(.home .scrim) {
 }
 
 /* the group: admins open a player's card for a reset link */
-.home .players.admin {
-  align-items: start;
-}
-.home .players.admin .player {
-  cursor: pointer;
-  transition: border-color var(--fast) var(--ease);
-}
-.home .players.admin .player:hover {
-  border-color: var(--line-2);
-}
-.home .players.admin .player.you:hover {
-  border-color: var(--amber-line);
-}
-.home .player:focus-visible {
-  outline: 2px solid var(--amber);
-  outline-offset: 2px;
-}
 .home .p-admin {
   margin-top: var(--s-16);
   padding-top: var(--s-16);

@@ -1,6 +1,6 @@
 /**
  * My profile: avatar, real name, Venmo handle, username (fixed), change password, sign out and
- * my all-time numbers, the same as my card in The group.
+ * my all-time numbers: The group's, and my net, which only I see.
  */
 import type { Avatar, GroupMember, Me } from "@home-game/protocol";
 import { type FormEvent, useState } from "react";
@@ -167,9 +167,7 @@ export function ProfileView({ me, mine }: { me: Me; mine: GroupMember | undefine
       <aside>
         <section className="side-block" aria-labelledby="h-mine">
           <h3 id="h-mine">Your numbers</h3>
-          <p className="lead">
-            All time · the same numbers everyone sees on your card in The group
-          </p>
+          <p className="lead">All time · everyone sees these in The group, except your net</p>
           <MyNumbers mine={mine} />
         </section>
       </aside>
@@ -184,8 +182,8 @@ function MyNumbers({ mine }: { mine: GroupMember | undefined }) {
     <dl className="mine">
       <div>
         <dt>Net</dt>
-        <dd className={`num ${tone(n.net)}`}>
-          <Signed cents={n.net} />
+        <dd className={`num ${tone(n.net ?? 0)}`}>
+          <Signed cents={n.net ?? 0} />
         </dd>
       </div>
       <div>
