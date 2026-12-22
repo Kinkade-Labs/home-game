@@ -11,6 +11,7 @@ export * from "./hand";
 export * from "./lineup";
 // Practice only: the practice table's bots, demos and stacked decks. Real tables never use them.
 export * as practice from "./practice/index";
+export * from "./rename";
 export * from "./rewind";
 export * from "./rules/celestial";
 export * from "./rules/destino";

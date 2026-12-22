@@ -1492,6 +1492,10 @@
   .room[data-game="destino"] .chat-anchor {
     height: 56px;
   }
+  .room[data-game="destino"] .chat-anchor .voice-button {
+    bottom: 6px;
+    left: 62px;
+  }
   .room .dbar {
     padding-bottom: calc(var(--s-16) + env(safe-area-inset-bottom));
     border: 0;

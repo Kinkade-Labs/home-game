@@ -15,6 +15,7 @@ import type {
   PracticeInfo,
   PublicPlayer,
   ServerMessage,
+  VoiceSignal,
 } from "@home-game/protocol";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -45,6 +46,9 @@ export interface Live {
   /** An error from the table that no pending command is waiting for. */
   onError?: (message: string) => void;
   onEnded?: (gameId: string) => void;
+  /** Who's in voice: on every (re)connection (`first`), and after each change. */
+  onVoice?: (message: Extract<ServerMessage, { t: "voice" }>, first: boolean) => void;
+  onSignal?: (from: string, signal: VoiceSignal) => void;
 }
 
 // Routing between the table and Home mounts a fresh hook. Keep the seat online
@@ -145,6 +149,7 @@ export function useTable(gameId: string, live: Live, practice = false, replay?: 
         `${scheme}://${location.host}/api/${practice ? "practice" : "games"}/${encodeURIComponent(gameId)}/ws`,
       );
       ws.current = socket;
+      let firstVoice = true;
       socket.onmessage = (e) => {
         const m = JSON.parse(String(e.data)) as ServerMessage;
         const prev = dataRef.current;
@@ -199,6 +204,13 @@ export function useTable(gameId: string, live: Live, practice = false, replay?: 
             liveRef.current.onChat?.(m.message, next);
             break;
           }
+          case "voice":
+            liveRef.current.onVoice?.(m, firstVoice);
+            firstVoice = false;
+            break;
+          case "signal":
+            liveRef.current.onSignal?.(m.from, m.signal);
+            break;
           case "ok": {
             if (m.id === undefined) break;
             pending.current.get(m.id)?.resolve();
@@ -292,5 +304,5 @@ export function useTable(gameId: string, live: Live, practice = false, replay?: 
 
   const say = useCallback((text: string) => sendRaw({ t: "chat", text }), [sendRaw]);
 
-  return { data, connection, failures, command, say };
+  return { data, connection, failures, command, say, sendRaw };
 }

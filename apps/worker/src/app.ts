@@ -40,10 +40,12 @@ import {
   startCookie,
 } from "./google";
 import { gameReplay, group, home, markPayment, pastGame } from "./home";
+import { mergePlayers } from "./merge";
 import { sha256 } from "./passwords";
 import { displayNameOf } from "./players";
 import { gameId, parseSettings, storedSettings } from "./settings";
 import { PLAYER_HEADER, SESSION_HEADER } from "./table-room";
+import { iceServers } from "./voice";
 
 export const app = new Hono<AppEnv>();
 
@@ -75,7 +77,8 @@ app.use("/api/*", async (c, next) => {
 });
 
 app.onError((error, c) => {
-  if (error instanceof AccountError) return c.json({ error: error.message }, error.status);
+  if (error instanceof AccountError)
+    return c.json({ error: error.message, similar: error.similar }, error.status);
   if (error instanceof TableError) return c.json({ error: error.message }, 400);
   console.error("request failed", c.req.method, new URL(c.req.url).pathname);
   return c.json({ error: "Something went wrong." }, 500);
@@ -366,6 +369,12 @@ app.get("/api/practice/:id/ws", async (c) => {
   return c.env.PRACTICE.get(c.env.PRACTICE.idFromName(id)).fetch(upgrade);
 });
 
+/** How this browser reaches the others in voice. Fresh relay credentials each time. */
+app.get("/api/voice/ice", async (c) => {
+  c.header("Cache-Control", "no-store");
+  return c.json({ iceServers: await iceServers(c.env) });
+});
+
 app.post("/api/payments/:id/:what", async (c) => {
   const what = c.req.param("what");
   if (what !== "paid" && what !== "received" && what !== "disputed" && what !== "nudge") {
@@ -457,6 +466,19 @@ app.delete("/api/admin/players/:username", async (c) => {
       rooms.map((room) => room.finishAccountDeletion(username, requestId, deleted)),
     );
   }
+});
+
+/** Two accounts, one person: the duplicate's everything moves to the one kept. */
+app.post("/api/admin/merge", async (c) => {
+  requireAdmin(c);
+  const body = await json(c);
+  await mergePlayers(
+    c.env,
+    c.get("user"),
+    normalizeUsername(body.keep),
+    normalizeUsername(body.duplicate),
+  );
+  return c.json({ ok: true });
 });
 
 app.post("/api/admin/reset-links", async (c) => {

@@ -95,7 +95,10 @@ export function PasswordSignIn({ next, connectGoogle }: { next: string; connectG
           {connectGoogle ? "Sign in to connect Google" : "Sign in"}
         </button>
       </div>
-      <p className="note">Forgot your password? An admin can make you a reset link.</p>
+      <p className="note">
+        Forgot your username or password? Ask an admin: they can tell you your username and make you
+        a reset link.
+      </p>
     </form>
   );
 }

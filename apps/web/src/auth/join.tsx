@@ -1,7 +1,7 @@
 import type { Avatar, Me } from "@home-game/protocol";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { post, put } from "../api";
+import { ApiError, post, put } from "../api";
 import { AvatarPick } from "../home/avatar-pick";
 import { errorText, Msg } from "../home/ui";
 import { useMe } from "../me";
@@ -29,7 +29,8 @@ function AccountStep({ search }: { search: string }) {
   const params = new URLSearchParams(search);
   const [invite] = useState(params.get("key") ?? "");
   const [verified, setVerified] = useState<string>();
-  const [connect, setConnect] = useState(false);
+  // Back from Google with an account we don't know: have they played here before?
+  const [played, setPlayed] = useState<boolean>();
   const next = nextPath(search);
   const navigate = useNavigate();
   useEffect(() => {
@@ -51,31 +52,49 @@ function AccountStep({ search }: { search: string }) {
   if (pending !== undefined) {
     return (
       <AuthShell title="Create account" wide>
-        <h1>Create account</h1>
-        <p className="lead">Continue as {pending || "a Google user"}</p>
-        {ready && !options.signupClosed ? (
-          <ProfileForm googleName={pending} passcode={verified} next={next} />
-        ) : (
+        {played === undefined ? (
           <>
+            <h1>Have you played here before?</h1>
+            <p className="lead">
+              This Google account{pending ? ` (${pending})` : ""} isn’t connected to a player yet.
+            </p>
             <div className="google-choice">
-              <button
-                className="btn"
-                type="button"
-                aria-pressed={connect}
-                onClick={() => setConnect(true)}
-              >
-                Already have an account? Sign in to connect Google
+              <button className="btn primary lg" type="button" onClick={() => setPlayed(true)}>
+                Yes, I have an account
               </button>
-              <button
-                className="btn"
-                type="button"
-                aria-pressed={!connect}
-                onClick={() => setConnect(false)}
-              >
-                New here? Enter the group passcode
+              <button className="btn lg" type="button" onClick={() => setPlayed(false)}>
+                No, I’m new
               </button>
             </div>
-            {connect ? <PasswordSignIn next={next} connectGoogle /> : gate}
+          </>
+        ) : played ? (
+          <>
+            <h1>Connect your account</h1>
+            <p className="lead">
+              Sign in the way you did before, once. After this, Google signs you in.
+            </p>
+            <PasswordSignIn next={next} connectGoogle />
+            <button className="btn ghost" type="button" onClick={() => setPlayed(false)}>
+              I’m new here
+            </button>
+          </>
+        ) : (
+          <>
+            <h1>Create account</h1>
+            <p className="lead">Continue as {pending || "a Google user"}</p>
+            {ready && !options.signupClosed ? (
+              <ProfileForm
+                googleName={pending}
+                passcode={verified}
+                next={next}
+                onPlayed={() => setPlayed(true)}
+              />
+            ) : (
+              gate
+            )}
+            <button className="btn ghost" type="button" onClick={() => setPlayed(true)}>
+              I already have an account
+            </button>
           </>
         )}
       </AuthShell>
@@ -96,7 +115,12 @@ function AccountStep({ search }: { search: string }) {
           {options.firstAccount && (
             <p className="lead">Use an admin username to set up the group.</p>
           )}
-          <ProfileForm passcode={verified} next={next} offerGoogle={options.google} />
+          <ProfileForm
+            passcode={verified}
+            next={next}
+            offerGoogle={options.google}
+            onPlayed={() => navigate(`/sign-in?next=${encodeURIComponent(next)}`)}
+          />
         </>
       )}
     </AuthShell>
@@ -177,12 +201,15 @@ function ProfileForm({
   googleName,
   passcode,
   offerGoogle,
+  onPlayed,
 }: {
   me?: Me;
   next: string;
   googleName?: string;
   passcode?: string;
   offerGoogle?: boolean;
+  /** Signing up, they turn out to have an account already. */
+  onPlayed?: () => void;
 }) {
   const passwordSignup = !me && googleName === undefined;
   const [username, setUsername] = useState("");
@@ -199,6 +226,8 @@ function ProfileForm({
   const [avatar, setAvatar] = useState<Avatar>(me?.avatar ?? "shark");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The player this sign-up looks like, until they say which it is.
+  const [similar, setSimilar] = useState<string>();
 
   async function startGoogle() {
     setBusy(true);
@@ -212,10 +241,10 @@ function ProfileForm({
     }
   }
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
+  const submit = async (newPlayer: boolean) => {
     setBusy(true);
     setError(null);
+    setSimilar(undefined);
     try {
       const shown = displayName.trim() || name.trim().split(/\s+/)[0] || me?.username;
       const profile = { name, displayName: shown, venmo, avatar };
@@ -226,19 +255,26 @@ function ProfileForm({
               await post<{ me: Me }>("/api/auth/sign-up", {
                 ...profile,
                 key: passcode,
+                ...(newPlayer ? { newPlayer } : {}),
                 ...(passwordSignup ? { username, password } : { google: true }),
               })
             ).me,
       );
       navigate(next, { replace: true });
     } catch (err) {
-      setError(errorText(err));
+      if (err instanceof ApiError && err.similar) setSimilar(err.similar);
+      else setError(errorText(err));
       setBusy(false);
     }
   };
 
   return (
-    <form onSubmit={submit}>
+    <form
+      onSubmit={(e: FormEvent) => {
+        e.preventDefault();
+        void submit(false);
+      }}
+    >
       {offerGoogle && (
         <div className="google-choice">
           <button className="btn lg" type="button" disabled={busy} onClick={startGoogle}>
@@ -327,11 +363,23 @@ function ProfileForm({
         <span className="help">Shown on settle-ups so people can pay you.</span>
       </div>
       <Msg error={error} />
-      <div className="form-acts">
-        <button type="submit" className="btn primary lg" disabled={busy}>
-          {me ? "Done" : "Sign up"}
-        </button>
-      </div>
+      {similar ? (
+        <div className="google-choice" role="alert">
+          <span>{similar} already plays here. Is that you?</span>
+          <button type="button" className="btn primary lg" onClick={onPlayed}>
+            Yes, that’s me
+          </button>
+          <button type="button" className="btn lg" disabled={busy} onClick={() => submit(true)}>
+            No, I’m someone else
+          </button>
+        </div>
+      ) : (
+        <div className="form-acts">
+          <button type="submit" className="btn primary lg" disabled={busy}>
+            {me ? "Done" : "Sign up"}
+          </button>
+        </div>
+      )}
     </form>
   );
 }

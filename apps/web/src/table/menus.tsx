@@ -15,6 +15,8 @@ import {
   ChevronIcon,
   ChipsIcon,
   CloseIcon,
+  MicIcon,
+  MicOffIcon,
   MuteIcon,
   PauseIcon,
   ProfileIcon,
@@ -22,6 +24,7 @@ import {
 } from "./icons";
 import { firstName } from "./log-view";
 import { REACTION_EMOJI, REACTION_LABEL, REACTION_ORDER } from "./reactions";
+import type { Voice } from "./voice";
 
 function MenuHead({
   avatar,
@@ -63,6 +66,8 @@ export function PlayerMenu({
   phone,
   onThrow,
   onMute,
+  voiceMuted,
+  onVoiceMute,
   onClose,
 }: {
   who: string;
@@ -74,6 +79,9 @@ export function PlayerMenu({
   phone: boolean;
   onThrow: (kind: Reaction) => void;
   onMute: () => void;
+  /** Muted by you in voice; null when you or they aren't in it. */
+  voiceMuted: boolean | null;
+  onVoiceMute: () => void;
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -118,6 +126,21 @@ export function PlayerMenu({
             <span className="grow">Profile</span>
             <ChevronIcon />
           </Link>
+        )}
+        {voiceMuted !== null && (
+          <label className="row">
+            <MicOffIcon />
+            <span className="grow">
+              Mute their voice<small className="muted"> just for you</small>
+            </span>
+            <button
+              type="button"
+              className="sw"
+              role="switch"
+              aria-checked={voiceMuted}
+              onClick={onVoiceMute}
+            />
+          </label>
         )}
         <label className="row">
           <MuteIcon />
@@ -170,6 +193,7 @@ export function MyMenu({
   player,
   onCommand,
   onRebuy,
+  voice,
   onClose,
 }: {
   view: TableView;
@@ -177,6 +201,8 @@ export function MyMenu({
   player: PublicPlayer | undefined;
   onCommand: (cmd: import("@home-game/protocol").ClientCommand) => void;
   onRebuy: () => void;
+  /** Null at a practice table: there's none. */
+  voice: Voice | null;
   onClose: () => void;
 }) {
   const seat = view.seats.find((s) => s?.player === you);
@@ -207,6 +233,20 @@ export function MyMenu({
         </button>
       </fieldset>
       <div className="pm-rows">
+        {voice && (
+          <Row
+            icon={voice.on ? <MicOffIcon /> : <MicIcon />}
+            disabled={voice.status === "joining"}
+            onClick={() => {
+              if (voice.on) voice.leave();
+              else voice.tap();
+              onClose();
+            }}
+          >
+            {voice.on ? "Leave voice" : "Join voice"}
+            {!voice.on && <small className="muted"> to listen; talk if you like</small>}
+          </Row>
+        )}
         {seat.sittingOut ? (
           <Row icon={<PauseIcon />} onClick={() => onCommand({ type: "sit-in" })}>
             I'm back

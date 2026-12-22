@@ -59,6 +59,7 @@ function between(you: string, o: Partial<TableView> = {}): TableView {
     status: "open",
     hand,
     betweenHands: true,
+    started: true,
     nextDealAt: Date.now() + 4_000,
     deadline: null,
     picker: null,
@@ -86,6 +87,7 @@ const bar = (view: TableView, you: string, onShow = vi.fn()) =>
         onShow={onShow}
         onSitIn={() => {}}
         onRebuy={() => {}}
+        onStart={() => {}}
       />
     </div>,
   );

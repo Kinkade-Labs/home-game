@@ -56,11 +56,13 @@ export function MiniTable({
       ? "Your turn"
       : turn
         ? `${firstName(data?.players ?? {}, turn)} to act`
-        : view?.paused
-          ? "Paused"
-          : view?.sitOut
-            ? "Next hand offer"
-            : "Between hands";
+        : view && !view.started
+          ? "Waiting to start"
+          : view?.paused
+            ? "Paused"
+            : view?.sitOut
+              ? "Next hand offer"
+              : "Between hands";
   return (
     <aside className={connected && turn === me ? "mini-table acting" : "mini-table"}>
       <Link to={`/g/${game.id}`}>

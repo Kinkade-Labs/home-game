@@ -14,6 +14,7 @@
  * the leader and each player's best five (`hand.flip`). Nobody's unturned cards, yours included:
  * that's the game.
  */
+
 import {
   type Card,
   DESTINO_OFFER_SECONDS,
@@ -31,6 +32,7 @@ import { seconds, useLeft } from "./clock";
 import { firstName } from "./log-view";
 import { play } from "./sound";
 import { TUNE } from "./tune";
+import { VoiceBadge } from "./voice-badge";
 
 /** The fiesta's colours (5A): magenta, turquoise, marigold, lime, orange, violet. */
 const FLAG_COLOURS = [
@@ -240,6 +242,7 @@ export function DestinoStage({
                     <span className="aw">
                       <Av name={players[s.id]?.avatar ?? "shark"} />
                       {status && <span className="status-emoji">{status}</span>}
+                      <VoiceBadge player={s.id} />
                       <span className="ring" aria-hidden="true" />
                     </span>
                     <span className="nm">

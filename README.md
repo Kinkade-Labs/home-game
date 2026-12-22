@@ -62,11 +62,40 @@ end a game there or in Game info at the table. The hand finishes before the sett
 Game info also has Sit out and I'm back for your seat, and Pause game and Resume game for the
 host. Pausing lets the current hand finish and holds the next deal.
 
+A new game waits for its host. Players sit down, and nothing deals until the host taps **Start the
+game** (two players must be ready; the host needn't be seated). A game nobody starts ends itself
+like any idle one.
+
+## Voice
+
+Everyone starts out of voice. Tap the microphone at the table to **listen** (it doesn't ask for your
+microphone), tap again to **talk**, and again to go back to listening. Leave from your own seat's
+menu or the row over the chat, which also lists who's in. Tap another player to mute their voice,
+just for you. Anyone at the table can join, seated or watching, up to ten, on one device each.
+Leaving the table leaves voice. Practice has none.
+
+A badge at each avatar shows who's in: a microphone, or a crossed one for a listener. Everyone at
+the table sees it; for players in voice it also lights up as that person talks, worked out in each
+browser from the sound it receives.
+
+The sound goes straight between the players' browsers (WebRTC), encrypted; the table's socket only
+says who's in and connects them (`apps/worker/src/voice.ts`, `apps/web/src/table/voice.ts`).
+Nothing is recorded or stored. Connecting directly shows players' devices each other's IP address.
+Some networks, often mobile data, can't connect directly: set `TURN_KEY_ID` and
+`TURN_KEY_API_TOKEN` (a TURN key from Cloudflare's Realtime page) to relay those.
+
 Admins can open a finished game's results in Past games and confirm **Delete test game**.
 This removes the whole game from D1, including hands, card records, chat, payments and results
 that feed stats and leaderboards. In The group, open another player's card to delete an unused
 account. Deletion removes the Google connection and invalidates sessions and reset links. A game the player hosted or bought into
 keeps the account in place so its history and settle-up stay attached to the right person.
+
+When one person has two accounts, open the card of the one to keep, pick the duplicate and
+**Merge**. Its games, results, payments, chat, card records, notes and signed-in devices move to the
+kept account, along with its Google connection if the kept one has none, and the duplicate is
+deleted. It can't be undone. A merge is refused while either is in a live game, if both played in
+the same game, if the duplicate is an admin, or into another admin's account
+(`apps/worker/src/merge.ts`).
 Remove an admin from `ADMINS` before deleting their account so a new signup cannot inherit the role.
 
 ## Feedback
@@ -145,8 +174,10 @@ without affecting existing players. The app never displays the secret, even to a
 Players can sign in with a username and password or Google. Connect Google to an existing
 player in **My profile**, or choose **Sign in to connect Google** after Google returns and
 enter the existing password. Each Google identity belongs to one player. An unlinked Google
-sign-in creates nothing. New players enter the passcode and finish their profile. Players
-who started Google signup after entering the passcode go straight to the prefilled profile.
+sign-in creates nothing: it first asks **Have you played here before?** and connects the account
+they have. New players enter the passcode and finish their profile. Players who started Google
+signup after entering the passcode skip it. A sign-up whose name, display name or Venmo matches a
+player asks whether that's them before making another account.
 Signed HttpOnly cookies carry proof of verification through Google and hold the pending
 identity for ten minutes. The Worker checks the current passcode again before creating the
 account. Google email stays private.

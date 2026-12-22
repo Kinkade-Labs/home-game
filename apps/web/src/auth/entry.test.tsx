@@ -81,9 +81,10 @@ it("offers Google and a route to create an account from the main entry", async (
 
 it("lets an existing player explicitly link instead", async () => {
   const fetch = openPage("/join?google=pending", false, { google: true, pendingName: "Robin Lee" });
-  expect(await screen.findByLabelText("Group passcode")).toBeRequired();
+  expect(await screen.findByText("Have you played here before?")).toBeInTheDocument();
+  expect(screen.queryByLabelText("Group passcode")).not.toBeInTheDocument();
   expect(screen.queryByLabelText("Real name")).not.toBeInTheDocument();
-  await userEvent.click(screen.getByText("Already have an account? Sign in to connect Google"));
+  await userEvent.click(screen.getByText("Yes, I have an account"));
   expect(screen.queryByLabelText("Group passcode")).not.toBeInTheDocument();
   await userEvent.type(screen.getByLabelText("Username"), "robin");
   await userEvent.type(screen.getByLabelText("Password"), "my password");
@@ -122,8 +123,8 @@ it.each([true, false])(
       pendingName: "Robin Lee",
       pendingVerified,
     });
+    await userEvent.click(await screen.findByText("No, I’m new"));
     if (!pendingVerified) {
-      await userEvent.click(await screen.findByText("New here? Enter the group passcode"));
       await userEvent.type(screen.getByLabelText("Group passcode"), "valid");
       await userEvent.click(screen.getByText("Continue"));
     }
@@ -145,3 +146,31 @@ it("keeps sign-in available when signup is closed", async () => {
   expect(screen.queryByLabelText("Group passcode")).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Sign in" })).toBeInTheDocument();
 });
+
+it.each(["Yes, that’s me", "No, I’m someone else"])(
+  "asks a sign-up that looks like an existing player: %s",
+  async (answer) => {
+    const fetch = openPage("/join?google=pending", false, {
+      google: true,
+      pendingName: "Connor Damon",
+      pendingVerified: true,
+    });
+    const pass = fetch.getMockImplementation();
+    fetch.mockImplementation((url, init) => {
+      const asked =
+        url === "/api/auth/sign-up" && !JSON.parse(String(init?.body)).newPlayer
+          ? Response.json({ error: "Is that you?", similar: "CeeDee" }, { status: 409 })
+          : null;
+      return asked ? Promise.resolve(asked) : (pass?.(url, init) as Promise<Response>);
+    });
+    await userEvent.click(await screen.findByText("No, I’m new"));
+    await userEvent.click(await screen.findByText("Sign up"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("CeeDee already plays here");
+    await userEvent.click(screen.getByText(answer));
+    if (answer.startsWith("Yes")) {
+      expect(await screen.findByText("Sign in to connect Google")).toBeInTheDocument();
+    } else {
+      expect(await screen.findByText("Player home")).toBeInTheDocument();
+    }
+  },
+);

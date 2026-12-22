@@ -48,6 +48,7 @@ import type { Env } from "./env";
 import { finishGame } from "./finish";
 import { publicPlayers } from "./players";
 import { parseSettings } from "./settings";
+import { cleanSignal, noteOf, VOICE_MAX, voicePeers } from "./voice";
 
 /** Set by the Worker on the upgrade request: the signed-in player. Browsers can't set it. */
 export const SESSION_HEADER = "X-Home-Game-Session-Hash";
@@ -108,6 +109,7 @@ export class TableRoom extends DurableObject<Env> {
     if (this.table) throw new TableError("This game is already open.");
     const result = openTable(input.id, input.name, input.host, input.settings, {
       now: Date.now(),
+      waitForStart: true,
     });
     await this.commit(result);
   }
@@ -161,11 +163,12 @@ export class TableRoom extends DurableObject<Env> {
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair) as [WebSocket, WebSocket];
     this.ctx.acceptWebSocket(server, [player]);
-    server.serializeAttachment(request.headers.get(SESSION_HEADER));
+    server.serializeAttachment({ session: request.headers.get(SESSION_HEADER) });
     // Their own name fresh (they may have changed it), everyone seated's if missing.
     await this.learnNames([player], true);
     await this.learnNames(this.seated());
     this.send(server, this.hello(player));
+    this.sendVoice([server]);
     if (this.seated().includes(player))
       await this.run({ type: "connected", player, connected: true });
     return new Response(null, { status: 101, webSocket: client });
@@ -185,7 +188,7 @@ export class TableRoom extends DurableObject<Env> {
       !Object.hasOwn(this.table.ledger, player) ||
       this.table.id.startsWith("practice-")
     ) {
-      const hash = ws.deserializeAttachment();
+      const hash = noteOf(ws).session;
       if (
         typeof hash !== "string" ||
         (await sessionUserByHash(drizzle(this.env.DB), hash, Date.now())) !== player
@@ -202,6 +205,8 @@ export class TableRoom extends DurableObject<Env> {
     }
     if (message.t === "ping") return this.send(ws, { t: "pong" });
     if (message.t === "chat") return this.chat(ws, player, message.text);
+    if (message.t === "voice") return this.voice(ws, player, message);
+    if (message.t === "signal") return this.signal(ws, message.to, message.signal);
     if (message.t !== "cmd") return;
     try {
       const command = toCommand(player, message.cmd);
@@ -222,6 +227,7 @@ export class TableRoom extends DurableObject<Env> {
 
   async webSocketClose(ws: WebSocket) {
     const player = this.playerOf(ws);
+    if (noteOf(ws).voice) this.leaveVoice(ws);
     const still = this.ctx
       .getWebSockets(player)
       .some((s) => s !== ws && s.readyState === WebSocket.OPEN);
@@ -424,6 +430,73 @@ export class TableRoom extends DurableObject<Env> {
     for (const s of this.ctx.getWebSockets()) this.send(s, { t: "chat", message });
   }
 
+  // -------------------------------------------------------------------------------------------
+  // Voice (voice.ts): who's in, and the messages that connect their browsers. Nothing's stored.
+  // -------------------------------------------------------------------------------------------
+
+  private peers() {
+    return voicePeers(this.ctx.getWebSockets(), (ws) => this.playerOf(ws));
+  }
+
+  private async voice(
+    ws: WebSocket,
+    player: string,
+    message: Extract<ClientMessage, { t: "voice" }>,
+  ) {
+    const note = noteOf(ws);
+    if (message.on !== true) {
+      if (note.voice) this.leaveVoice(ws);
+      return;
+    }
+    // Practice is one player and bots.
+    if (!this.table || this.table.id.startsWith("practice-")) return;
+    if (!note.voice) {
+      const peers = this.peers();
+      if (peers.filter((p) => p.player !== player).length >= VOICE_MAX) {
+        return this.sendVoice([ws], true);
+      }
+      // One place each: joining on another device moves you there, so you don't hear yourself.
+      for (const p of peers) if (p.player === player) this.dropVoice(p.ws);
+      await this.learnNames([player]);
+    }
+    ws.serializeAttachment({
+      ...note,
+      voice: { id: note.voice?.id ?? crypto.randomUUID(), muted: message.muted === true },
+    });
+    this.sendVoice();
+  }
+
+  private dropVoice(ws: WebSocket) {
+    ws.serializeAttachment({ session: noteOf(ws).session });
+  }
+
+  private leaveVoice(ws: WebSocket) {
+    this.dropVoice(ws);
+    this.sendVoice();
+  }
+
+  private sendVoice(to: WebSocket[] = this.ctx.getWebSockets(), full = false) {
+    const peers = this.peers().map(({ id, player, muted }) => ({
+      id,
+      player,
+      name: this.names[player]?.displayName || player,
+      muted,
+    }));
+    for (const ws of to) {
+      const me = noteOf(ws).voice?.id ?? null;
+      this.send(ws, { t: "voice", me, peers, ...(full ? { full } : {}) });
+    }
+  }
+
+  /** Passed on only between two connections that are both in voice, and named by the table. */
+  private signal(ws: WebSocket, to: unknown, raw: unknown) {
+    const from = noteOf(ws).voice?.id;
+    const signal = cleanSignal(raw);
+    if (!from || !signal) return;
+    const target = this.peers().find((p) => p.id === to);
+    if (target) this.send(target.ws, { t: "signal", from, signal });
+  }
+
   protected async learnNames(usernames: string[], refresh = false) {
     const missing = usernames.filter((u) => refresh || !this.names[u]);
     if (!missing.length) return;
@@ -528,6 +601,7 @@ export function toCommand(player: string, cmd: ClientCommand): Command {
     case "settings":
       return { type: "settings", by: player, settings: parseSettings(cmd.settings) };
     case "call-bomb-pot":
+    case "start":
     case "pause":
     case "resume":
     case "end":

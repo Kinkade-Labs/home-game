@@ -55,6 +55,7 @@ export function WaitBar({
   onShow,
   onSitIn,
   onRebuy,
+  onStart,
 }: {
   view: TableView;
   you: string | null;
@@ -65,6 +66,7 @@ export function WaitBar({
   onShow: () => void;
   onSitIn: () => void;
   onRebuy: () => void;
+  onStart: () => void;
 }) {
   const hand = view.hand;
   const live = hand && hand.phase !== "done" ? hand : null;
@@ -77,7 +79,30 @@ export function WaitBar({
   let who: ReactNode = null;
   let buttons: ReactNode = null;
 
-  if (!mySeat) {
+  // Everyone's sitting down: the host starts the game, seated or not.
+  const waiting = !view.started && view.status === "open";
+  const ready = view.seats.filter((s) => s && !s.sittingOut && !s.leaving && s.stack > 0).length;
+
+  if (waiting && you === view.host) {
+    who = (
+      <span>
+        {ready < 2
+          ? "You can start once two players are ready"
+          : `${ready} players ready · start when you like`}
+      </span>
+    );
+    buttons = (
+      <button type="button" className="btn ahead wide take" disabled={ready < 2} onClick={onStart}>
+        Start the game
+      </button>
+    );
+  } else if (waiting && mySeat && !mySeat.sittingOut) {
+    who = (
+      <span>
+        You’re in · waiting for <b>{name(view.host)}</b> to start the game
+      </span>
+    );
+  } else if (!mySeat) {
     who = (
       <span>
         {view.status === "open" ? "Watching · tap an empty seat to sit down" : "Watching"}

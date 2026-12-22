@@ -4794,3 +4794,133 @@ button.nextup:hover {
   font-size: var(--t-13);
   align-self: center;
 }
+
+/* Voice: the microphone by the chat, the row over the chat, and a badge at each avatar. */
+.room {
+  --voice: #83ffda;
+}
+.room .voice-button[data-state="talking"] {
+  border-color: var(--voice);
+  color: var(--voice);
+}
+.room .voice-button[data-state="listening"] {
+  width: auto;
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 11px;
+  border-radius: 22px;
+  font-size: var(--t-13);
+  white-space: nowrap;
+}
+/* Says what it does, then makes way for the cards. */
+.room .voice-button[data-state="listening"] > span:not(.badge) {
+  max-width: 90px;
+  padding-left: 6px;
+  overflow: hidden;
+  animation: voice-hint 300ms 6s both;
+}
+@keyframes voice-hint {
+  to {
+    max-width: 0;
+    padding-left: 0;
+    opacity: 0;
+  }
+}
+.room .voice-button .badge {
+  top: -4px;
+  right: -4px;
+}
+.room .voice-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  flex: none;
+  padding: var(--s-8) var(--s-16);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--t-14);
+}
+.room .voice-row .grow {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+}
+.room .voice-row small {
+  display: block;
+  color: var(--text-3);
+  font-size: var(--t-12);
+}
+.room .voice-badge {
+  position: absolute;
+  left: -5px;
+  bottom: -3px;
+  z-index: 3;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface-3);
+  color: var(--text);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.room .voice-badge svg {
+  width: 13px;
+  height: 13px;
+}
+.room .voice-badge[data-mic="off"] {
+  color: var(--text-3);
+}
+.room .voice-badge[data-talking] {
+  background: var(--voice);
+  color: #06231b;
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 calc(3px + 7px * var(--loud, 0)) rgb(131 255 218 / 45%);
+  transition: box-shadow 100ms linear;
+}
+@media (max-width: 760px) {
+  .room .chat-anchor .voice-button {
+    bottom: 56px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room .voice-button[data-state="listening"] > span:not(.badge) {
+    max-width: 0;
+    padding-left: 0;
+  }
+}
+
+/* Desktop: feedback, quiet in the corner. */
+.room .feedback-corner {
+  position: absolute;
+  right: var(--s-16);
+  bottom: var(--s-12);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 var(--s-12);
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  color: var(--text-3);
+  font: 400 var(--t-13) var(--sans);
+  cursor: pointer;
+}
+.room .feedback-corner svg {
+  width: 16px;
+  height: 16px;
+}
+.room .feedback-corner:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+/* Too narrow for it beside the bet control: above it. */
+@media (max-width: 1040px) {
+  .room .feedback-corner {
+    bottom: 172px;
+  }
+}

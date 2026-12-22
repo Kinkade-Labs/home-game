@@ -265,13 +265,35 @@ export type ClientCommand =
   | { type: "lineup-remove"; id: string }
   /** Host only: changes the main game (a fixed game type, or dealer's choice and its menu). */
   | { type: "main-game"; game: GameChoice }
+  /** Host only: deals the first hand (TableView.started is false until then). */
+  | { type: "start" }
   | { type: "pause" | "resume" }
   | { type: "end" };
 
 export type ClientMessage =
   | { t: "cmd"; id?: number; cmd: ClientCommand }
   | { t: "chat"; text: string }
+  /** Join voice, or turn your microphone on and off once in (`muted`: only listening). */
+  | { t: "voice"; on: true; muted: boolean }
+  | { t: "voice"; on: false }
+  /** Sets up the sound between you and another player in voice (`to` is their VoicePeer id). */
+  | { t: "signal"; to: string; signal: VoiceSignal }
   | { t: "ping" };
+
+/** Someone in voice at the table. `id` is this one connection's, not the player's. */
+export interface VoicePeer {
+  id: string;
+  player: string;
+  /** Their display name: they may be watching, not seated. */
+  name: string;
+  /** Only listening: their microphone's off. */
+  muted: boolean;
+}
+
+/** What two browsers tell each other to connect (WebRTC): an offer or answer, or a way in. */
+export type VoiceSignal =
+  | { description: { type: "offer" | "answer"; sdp: string } }
+  | { candidate: Record<string, unknown> };
 
 export interface LogEntry {
   seq: number;
@@ -323,6 +345,9 @@ export type ServerMessage =
     }
   | { t: "mine"; hand: number; event: PrivateEvent }
   | { t: "chat"; message: ChatMessage }
+  /** Who's in voice, on connecting and after every change. `me`: your own id, when you're in. `full`: you asked to join and there's no room. */
+  | { t: "voice"; me: string | null; peers: VoicePeer[]; full?: true }
+  | { t: "signal"; from: string; signal: VoiceSignal }
   | { t: "ok"; id?: number }
   | { t: "error"; id?: number; message: string }
   | { t: "pong" }

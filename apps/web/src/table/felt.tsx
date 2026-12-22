@@ -13,6 +13,7 @@
  * face up (`seat.faceUp`). The moving parts (labels, chips, flips) are the director's
  * (director.ts), over this.
  */
+
 import { type Card, GAME_TYPES, type SeatInHand, type TableView } from "@home-game/dealer";
 import type { PublicPlayer } from "@home-game/protocol";
 import { type CSSProperties, useLayoutEffect, useRef } from "react";
@@ -25,6 +26,7 @@ import { type Result, strength } from "./hands";
 import { discCenter, type Place, type StudPlace } from "./layout";
 import { firstName } from "./log-view";
 import { TUNE } from "./tune";
+import { VoiceBadge } from "./voice-badge";
 
 type ViewSeat = NonNullable<TableView["seats"][number]>;
 
@@ -543,6 +545,7 @@ export function Felt({
         <span className="aw">
           <Av name={p?.avatar ?? "shark"} />
           {s.status && <span className="status-emoji">{s.status}</span>}
+          <VoiceBadge player={s.player} />
           <span className="ring" aria-hidden="true" />
           <span className="seat-hand">
             {stud ? null : draw && down > 0 ? (
@@ -809,6 +812,7 @@ export function Felt({
             <span className={myTurn ? `aw-me acting${hurry ? " hurry" : ""}` : "aw-me"}>
               <Av name={players[you]?.avatar ?? "shark"} />
               {mySeat.status && <span className="status-emoji">{mySeat.status}</span>}
+              <VoiceBadge player={you} />
               <span className="ring" aria-hidden="true" />
             </span>
             <b>You</b>

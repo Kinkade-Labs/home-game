@@ -3047,3 +3047,25 @@ body:has(.home .scrim) {
 .home .hv-head .watch {
   margin-top: var(--s-8, 8px);
 }
+
+.home .p-merge {
+  display: grid;
+  gap: var(--s-8);
+  justify-items: start;
+  width: 100%;
+}
+.home .p-merge label {
+  font-size: var(--t-13);
+  color: var(--text-3);
+}
+.home .p-merge select.in {
+  height: 44px;
+  width: 100%;
+  max-width: 440px;
+  padding: 0 var(--s-12);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-ctl);
+  background: var(--bg-sunk);
+  color: var(--text);
+  font: 400 16px var(--sans);
+}

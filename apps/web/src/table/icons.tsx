@@ -28,6 +28,17 @@ export const ChatIcon = () => (
     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
   </I>
 );
+export const MicIcon = () => (
+  <I>
+    <rect x="9" y="3" width="6" height="11" rx="3" />
+    <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+  </I>
+);
+export const MicOffIcon = () => (
+  <I>
+    <path d="M9 9v2a3 3 0 0 0 5 2.2M15 11V6a3 3 0 0 0-5.7-1.3M5 11a7 7 0 0 0 11.5 5.4M19 11a7 7 0 0 1-.6 2.8M12 18v3M4 4l16 16" />
+  </I>
+);
 export const PopOutIcon = () => (
   <I>
     <path d="M10 4H4v16h16v-6M13 3h8v8M21 3L11 13" />

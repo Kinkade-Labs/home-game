@@ -523,6 +523,8 @@ export function eventText(e: LogEvent, n: Names, ctx: LogContext = {}): ReactNod
         </>
       );
     }
+    case "start":
+      return <>{nm(e.by)} started the game</>;
     case "pause":
       return <>{nm(e.by)} paused the game</>;
     case "resume":

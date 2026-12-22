@@ -4,6 +4,8 @@ export class ApiError extends Error {
     message: string,
     readonly status: number,
     readonly nextAt?: number,
+    /** Signing up: the display name of the player this looks like. */
+    readonly similar?: string,
   ) {
     super(message);
   }
@@ -16,12 +18,17 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
     headers: method === "GET" ? {} : { "Content-Type": "application/json" },
     body: method === "GET" ? undefined : JSON.stringify(body ?? {}),
   });
-  const data = (await response.json().catch(() => ({}))) as { error?: string; nextAt?: number };
+  const data = (await response.json().catch(() => ({}))) as {
+    error?: string;
+    nextAt?: number;
+    similar?: string;
+  };
   if (!response.ok) {
     throw new ApiError(
       data.error ?? `Something went wrong (${response.status}).`,
       response.status,
       data.nextAt,
+      data.similar,
     );
   }
   return data as T;

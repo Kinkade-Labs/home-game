@@ -20,6 +20,7 @@ import type { Action, Card, LogEvent, TableView, Transfer } from "@home-game/dea
 import { FLIP_SECONDS, GAME_TYPES, SIDE_GAMES } from "@home-game/dealer";
 import {
   type ClientCommand,
+  type ClientMessage,
   DEFAULT_PLAYER_SETTINGS,
   type LogEntry,
   type Me,
@@ -66,6 +67,8 @@ import {
   InfoIcon,
   LineupIcon,
   LogIcon,
+  MicIcon,
+  MicOffIcon,
   SettingsIcon,
 } from "./icons";
 import { fitTable, type Place, placesFor, studPlacesFor } from "./layout";
@@ -83,6 +86,7 @@ import { configureSound, play, unlockOnFirstTap } from "./sound";
 import { TUNE } from "./tune";
 import { useTurnClock } from "./turn-clock";
 import { type ReplayFeed, type TableData, useTable } from "./use-table";
+import { useVoice, VoiceSeats } from "./voice";
 import { WaitBar } from "./wait-bar";
 
 type Panel = "sizes" | "chat" | "log" | "settings" | "info" | "lineup";
@@ -421,12 +425,18 @@ export function TablePage({
     setTimeout(() => bubbles.current?.bubble(m.username, m.text), 30);
   }, []);
 
+  // Voice goes over the table's socket, which comes just below.
+  const socketSend = useRef<(m: ClientMessage) => boolean>(() => false);
+  const sendVoice = useCallback((m: ClientMessage) => socketSend.current(m), []);
+  const { voice, seats: voiceSeats, onVoice, onSignal } = useVoice(sendVoice, say, rootRef);
+
   const {
     data,
     connection,
     failures,
     command,
     say: sayChat,
+    sendRaw,
   } = useTable(
     id,
     {
@@ -434,11 +444,15 @@ export function TablePage({
       onLog,
       onChat,
       onError: say,
+      onVoice,
+      onSignal,
       onEnded: (gameId) => navigate(practice ? "/practice" : `/past/${gameId}`, { replace: true }),
     },
     practice,
     replay,
   );
+
+  socketSend.current = sendRaw;
 
   const replaying = !!replay;
   const send = useCallback(
@@ -880,13 +894,14 @@ export function TablePage({
   const feedbackButton = (
     <button
       type="button"
-      className="ib feedback-shortcut"
+      className={phone ? "ib feedback-shortcut" : "feedback-corner"}
       aria-label="Report feedback"
       aria-haspopup="dialog"
       title="Report feedback"
       onClick={() => feedbackDialog.current?.showModal()}
     >
       <FeedbackIcon />
+      {!phone && "Feedback"}
     </button>
   );
 
@@ -909,486 +924,524 @@ export function TablePage({
     </button>
   );
 
+  // Off, then listening, then talking: a tap moves you on. Leaving is in your own menu and over
+  // the chat.
+  const voiceLabel = {
+    off: voice.peers.length ? `Join voice, ${voice.peers.length} in` : "Join voice",
+    joining: "Joining voice",
+    listening: "Tap to talk",
+    opening: "Opening your microphone",
+    talking: "Mute your microphone",
+  }[voice.status];
+  const voiceButton = practice ? null : (
+    <button
+      type="button"
+      className="ib voice-button"
+      data-state={voice.status}
+      aria-label={voiceLabel}
+      title={voiceLabel}
+      disabled={voice.status === "joining" || voice.status === "opening"}
+      onClick={voice.tap}
+    >
+      {voice.status === "listening" ? <MicOffIcon /> : <MicIcon />}
+      {voice.status === "listening" ? <span>Tap to talk</span> : null}
+      {voice.peers.length ? <span className="badge">{voice.peers.length}</span> : null}
+    </button>
+  );
+
   return (
     <PlansContext.Provider value={plans}>
-      <div
-        className="room"
-        data-state={overlay?.kind ?? "table"}
-        data-panel={panel === "sizes" ? "settings" : (panel ?? undefined)}
-        data-turn={dataTurn}
-        data-ask={dataAsk}
-        data-game={destino ? "destino" : kind === "board" ? undefined : kind}
-        data-destino={destino ? "on" : undefined}
-        data-phase={destinoPhase}
-        {...look}
-        ref={rootRef}
-      >
-        <div className="app">
-          <header className="top">
-            {replay ? (
+      <VoiceSeats.Provider value={voiceSeats}>
+        <div
+          className="room"
+          data-state={overlay?.kind ?? "table"}
+          data-panel={panel === "sizes" ? "settings" : (panel ?? undefined)}
+          data-turn={dataTurn}
+          data-ask={dataAsk}
+          data-game={destino ? "destino" : kind === "board" ? undefined : kind}
+          data-destino={destino ? "on" : undefined}
+          data-phase={destinoPhase}
+          {...look}
+          ref={rootRef}
+        >
+          <div className="app">
+            <header className="top">
+              {replay ? (
+                <button
+                  type="button"
+                  className="ib back"
+                  aria-label="Close the replay"
+                  onClick={replay.onClose}
+                >
+                  <CloseIcon />
+                </button>
+              ) : (
+                <Link
+                  className="ib back"
+                  to={practice ? "/practice" : "/"}
+                  aria-label={practice ? "Back to Practice" : "Back to Home"}
+                >
+                  <BackIcon />
+                </Link>
+              )}
               <button
                 type="button"
-                className="ib back"
-                aria-label="Close the replay"
-                onClick={replay.onClose}
+                className="title"
+                aria-label="Game info"
+                aria-pressed={panel === "info"}
+                onClick={() => open("info")}
               >
-                <CloseIcon />
-              </button>
-            ) : (
-              <Link
-                className="ib back"
-                to={practice ? "/practice" : "/"}
-                aria-label={practice ? "Back to Practice" : "Back to Home"}
-              >
-                <BackIcon />
-              </Link>
-            )}
-            <button
-              type="button"
-              className="title"
-              aria-label="Game info"
-              aria-pressed={panel === "info"}
-              onClick={() => open("info")}
-            >
-              <span className="nm">
-                <span className="gn">{phone ? phoneTitle : titleOf(view.name, view.settings)}</span>{" "}
-                <InfoIcon />
-                {phone && featured && !destino ? (
-                  <span className="compact-games">
-                    {alert ? (
-                      <BountyAlert alert={alert} compact />
-                    ) : (
-                      <SideChip game={featured} compact />
+                <span className="nm">
+                  <span className="gn">
+                    {phone ? phoneTitle : titleOf(view.name, view.settings)}
+                  </span>{" "}
+                  <InfoIcon />
+                  {phone && featured && !destino ? (
+                    <span className="compact-games">
+                      {alert ? (
+                        <BountyAlert alert={alert} compact />
+                      ) : (
+                        <SideChip game={featured} compact />
+                      )}
+                    </span>
+                  ) : phone && (hasStrip || hasNext) ? (
+                    <span className="info-dot" />
+                  ) : null}
+                  {!phone && practice ? <span className="tag">Practice</span> : null}
+                  {requests ? <span className="req">{requests}</span> : null}
+                </span>
+                {!phone && (
+                  <span className="sub">
+                    {status ?? (
+                      <>
+                        {[
+                          gameTitle,
+                          stakesTitle,
+                          view.handNumber ? `hand ${view.handNumber}` : "not started",
+                          destino ? "winner takes all" : "",
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                        {dealersChoice ? (
+                          <>
+                            {" · "}
+                            <span className="long">dealer’s choice, </span>
+                            {view.picker
+                              ? `${view.picker === you ? "your" : `${firstName(data.players, view.picker)}’s`} pick`
+                              : orbit
+                                ? `${orbit === you ? "your" : `${firstName(data.players, orbit)}’s`} orbit`
+                                : "first pick"}
+                          </>
+                        ) : null}
+                        <span className="long">
+                          {" · hosted by "}
+                          {host ? "you" : firstName(data.players, view.host)}
+                        </span>
+                      </>
                     )}
                   </span>
-                ) : phone && (hasStrip || hasNext) ? (
-                  <span className="info-dot" />
+                )}
+              </button>
+              {phone && feed}
+              <div className="tools" hidden={replaying}>
+                {host ? (
+                  <button
+                    type="button"
+                    className="ib"
+                    aria-label="Lineup"
+                    aria-pressed={panel === "lineup"}
+                    onClick={() => open("lineup")}
+                  >
+                    <LineupIcon />
+                  </button>
                 ) : null}
-                {!phone && practice ? <span className="tag">Practice</span> : null}
-                {requests ? <span className="req">{requests}</span> : null}
-              </span>
-              {!phone && (
-                <span className="sub">
-                  {status ?? (
-                    <>
-                      {[
-                        gameTitle,
-                        stakesTitle,
-                        view.handNumber ? `hand ${view.handNumber}` : "not started",
-                        destino ? "winner takes all" : "",
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                      {dealersChoice ? (
-                        <>
-                          {" · "}
-                          <span className="long">dealer’s choice, </span>
-                          {view.picker
-                            ? `${view.picker === you ? "your" : `${firstName(data.players, view.picker)}’s`} pick`
-                            : orbit
-                              ? `${orbit === you ? "your" : `${firstName(data.players, orbit)}’s`} orbit`
-                              : "first pick"}
-                        </>
-                      ) : null}
-                      <span className="long">
-                        {" · hosted by "}
-                        {host ? "you" : firstName(data.players, view.host)}
-                      </span>
-                    </>
-                  )}
-                </span>
-              )}
-            </button>
-            {phone && feed}
-            <div className="tools" hidden={replaying}>
-              {host ? (
+                {!phone && voiceButton}
+                {!phone && chatButton}
                 <button
                   type="button"
                   className="ib"
-                  aria-label="Lineup"
-                  aria-pressed={panel === "lineup"}
-                  onClick={() => open("lineup")}
+                  aria-label="Hand and game log"
+                  title="This hand · Game log"
+                  aria-pressed={panel === "log"}
+                  onClick={() => open("log")}
                 >
-                  <LineupIcon />
+                  <LogIcon />
                 </button>
-              ) : null}
-              {!phone && chatButton}
-              {!phone && feedbackButton}
-              <button
-                type="button"
-                className="ib"
-                aria-label="Hand and game log"
-                title="This hand · Game log"
-                aria-pressed={panel === "log"}
-                onClick={() => open("log")}
-              >
-                <LogIcon />
-              </button>
-              <button
-                type="button"
-                className="ib"
-                aria-label="Your settings"
-                aria-pressed={panel === "settings"}
-                onClick={() => open("settings")}
-              >
-                <SettingsIcon />
-              </button>
-            </div>
-          </header>
+                <button
+                  type="button"
+                  className="ib"
+                  aria-label="Your settings"
+                  aria-pressed={panel === "settings"}
+                  onClick={() => open("settings")}
+                >
+                  <SettingsIcon />
+                </button>
+              </div>
+            </header>
 
-          <div
-            className="main"
-            style={
-              topRows > 1
-                ? { gridTemplateRows: `${"auto ".repeat(topRows)}minmax(0,1fr)` }
-                : undefined
-            }
-          >
-            {!phone && tableDetails}
-            {destino && !phone && <Picado phone={phone} />}
-            {!phone && feed}
-            <main className="stage" id="stage">
-              {destino ? (
-                <DestinoStage
-                  view={view}
-                  you={you}
-                  players={data.players}
-                  offset={data.offset}
-                  acting={turn}
-                  onFlip={() => onAct({ type: "flip" })}
-                />
-              ) : (
-                <TableSpace phone={phone}>
-                  {payments && <BountyPayout payments={payments} name={bountyName} />}
-                  <Felt
-                    awards={awards}
-                    view={
-                      hideRabbit && hand
-                        ? { ...view, hand: { ...hand, rabbit: undefined, canRabbit: true } }
-                        : view
-                    }
-                    you={you}
-                    players={data.players}
-                    places={places}
-                    acting={turn}
-                    sec={sec}
-                    note={upNow ? (drawNote ?? note) : null}
-                    pot={potOf(view)}
-                    onSeat={(p) => {
-                      const el =
-                        rootRef.current?.querySelector<HTMLElement>(
-                          `.seat[data-p="${CSS.escape(p)}"]`,
-                        ) ?? null;
-                      tapSeat(p, el);
-                    }}
-                    onEmpty={(seat) => setOverlay({ kind: "dlg", dlg: { t: "sit", seat } })}
-                    onRabbit={() => {
-                      if (!hand) return;
-                      setRevealedRabbit(rabbitKey);
-                      if (!hand.rabbit) send({ type: "rabbit", hand: hand.number });
-                    }}
-                    onMine={() => setOverlay({ kind: "dlg", dlg: { t: "mine" } })}
-                    marked={marked}
-                    skipping={skippingHand(data.log, live?.number ?? null)}
-                    onCard={
-                      drawOptions && myTurn && !drawOptions.pendingFaceUp
-                        ? (c) =>
-                            setMarked((m) => {
-                              const next = toggleMark(
-                                m,
-                                c,
-                                hand?.you?.cards ?? [],
-                                drawOptions.maxDiscard,
-                              );
-                              // 4A: a light tick, up when marked, down when not.
-                              if (next !== m) play("mark", 0, next.includes(c) ? 1 : 0.8);
-                              return next;
-                            })
-                        : undefined
-                    }
-                    turnLabel={drawOptions && kind === "draw" ? "Your draw" : undefined}
-                  />
-                </TableSpace>
-              )}
-              {phone && !replaying && (
-                <div className="chat-anchor">
-                  {chatButton}
-                  {feedbackButton}
-                </div>
-              )}
-              <div className="dock">
+            <div
+              className="main"
+              style={
+                topRows > 1
+                  ? { gridTemplateRows: `${"auto ".repeat(topRows)}minmax(0,1fr)` }
+                  : undefined
+              }
+            >
+              {!phone && tableDetails}
+              {destino && !phone && <Picado phone={phone} />}
+              {!phone && feed}
+              <main className="stage" id="stage">
                 {destino ? (
-                  <DestinoDock
+                  <DestinoStage
                     view={view}
                     you={you}
                     players={data.players}
                     offset={data.offset}
                     acting={turn}
-                    sec={sec}
-                    onAnswer={(inn) => send({ type: "sit-this-out", out: !inn })}
                     onFlip={() => onAct({ type: "flip" })}
                   />
-                ) : replaying ? null : drawOptions && myTurn && myHandSeat ? (
-                  <DrawBar
-                    key={drawKey}
-                    options={drawOptions}
-                    marked={marked}
-                    faceUpSingle={!!faceUpRule}
-                    afterReject={faceUpRule?.afterReject ?? null}
-                    title={
-                      kind === "draw" && drawRound?.draw
-                        ? `Draw ${drawRound.draw} of ${drawRounds(game).filter((r) => r.draw).length}`
-                        : undefined
+                ) : (
+                  <TableSpace phone={phone}>
+                    {payments && <BountyPayout payments={payments} name={bountyName} />}
+                    <Felt
+                      awards={awards}
+                      view={
+                        hideRabbit && hand
+                          ? { ...view, hand: { ...hand, rabbit: undefined, canRabbit: true } }
+                          : view
+                      }
+                      you={you}
+                      players={data.players}
+                      places={places}
+                      acting={turn}
+                      sec={sec}
+                      note={upNow ? (drawNote ?? note) : null}
+                      pot={potOf(view)}
+                      onSeat={(p) => {
+                        const el =
+                          rootRef.current?.querySelector<HTMLElement>(
+                            `.seat[data-p="${CSS.escape(p)}"]`,
+                          ) ?? null;
+                        tapSeat(p, el);
+                      }}
+                      onEmpty={(seat) => setOverlay({ kind: "dlg", dlg: { t: "sit", seat } })}
+                      onRabbit={() => {
+                        if (!hand) return;
+                        setRevealedRabbit(rabbitKey);
+                        if (!hand.rabbit) send({ type: "rabbit", hand: hand.number });
+                      }}
+                      onMine={() => setOverlay({ kind: "dlg", dlg: { t: "mine" } })}
+                      marked={marked}
+                      skipping={skippingHand(data.log, live?.number ?? null)}
+                      onCard={
+                        drawOptions && myTurn && !drawOptions.pendingFaceUp
+                          ? (c) =>
+                              setMarked((m) => {
+                                const next = toggleMark(
+                                  m,
+                                  c,
+                                  hand?.you?.cards ?? [],
+                                  drawOptions.maxDiscard,
+                                );
+                                // 4A: a light tick, up when marked, down when not.
+                                if (next !== m) play("mark", 0, next.includes(c) ? 1 : 0.8);
+                                return next;
+                              })
+                          : undefined
+                      }
+                      turnLabel={drawOptions && kind === "draw" ? "Your draw" : undefined}
+                    />
+                  </TableSpace>
+                )}
+                {phone && !replaying && (
+                  <div className="chat-anchor">
+                    {voiceButton}
+                    {chatButton}
+                    {feedbackButton}
+                  </div>
+                )}
+                {!phone && !replaying && feedbackButton}
+                <div className="dock">
+                  {destino ? (
+                    <DestinoDock
+                      view={view}
+                      you={you}
+                      players={data.players}
+                      offset={data.offset}
+                      acting={turn}
+                      sec={sec}
+                      onAnswer={(inn) => send({ type: "sit-this-out", out: !inn })}
+                      onFlip={() => onAct({ type: "flip" })}
+                    />
+                  ) : replaying ? null : drawOptions && myTurn && myHandSeat ? (
+                    <DrawBar
+                      key={drawKey}
+                      options={drawOptions}
+                      marked={marked}
+                      faceUpSingle={!!faceUpRule}
+                      afterReject={faceUpRule?.afterReject ?? null}
+                      title={
+                        kind === "draw" && drawRound?.draw
+                          ? `Draw ${drawRound.draw} of ${drawRounds(game).filter((r) => r.draw).length}`
+                          : undefined
+                      }
+                      onClear={() => setMarked([])}
+                      onAct={onAct}
+                    />
+                  ) : mySeat && (limit || bringIn) && restLimit.current ? (
+                    <LimitControl
+                      key={restLimit.current.key}
+                      options={restLimit.current.options}
+                      round={restLimit.current.round}
+                      what={limitWhat}
+                      primary={kind === "draw" ? "call" : "raise"}
+                      active={upNow && !!limitOptions}
+                      onAct={onAct}
+                    />
+                  ) : mySeat ? (
+                    // Watching, there's no bet control: the bar is only who's acting.
+                    <BetControl
+                      key={bar.key}
+                      spot={bar.spot}
+                      sizes={bar.sizes}
+                      onSettings={() => open("sizes")}
+                      step={settings.stepBigBlinds * bigBlind}
+                      active={upNow && !!spot}
+                      onNote={setNote}
+                      onAct={onAct}
+                    />
+                  ) : null}
+                  <SitOutBar
+                    ask={
+                      sitOut && !destino
+                        ? {
+                            what: nextText(view, sitOut.next),
+                            deadline: sitOut.deadline,
+                            out: you ? sitOut.answers[you] === true : false,
+                          }
+                        : null
                     }
-                    onClear={() => setMarked([])}
-                    onAct={onAct}
+                    offset={data.offset}
+                    onAnswer={(out) => send({ type: "sit-this-out", out })}
                   />
-                ) : mySeat && (limit || bringIn) && restLimit.current ? (
-                  <LimitControl
-                    key={restLimit.current.key}
-                    options={restLimit.current.options}
-                    round={restLimit.current.round}
-                    what={limitWhat}
-                    primary={kind === "draw" ? "call" : "raise"}
-                    active={upNow && !!limitOptions}
-                    onAct={onAct}
+                  <StraddleBar
+                    offer={
+                      straddleOffer
+                        ? {
+                            amount: straddleOffer.amount,
+                            level: (live?.straddles.length ?? 0) + 1,
+                            deadline: straddleOffer.deadline,
+                          }
+                        : null
+                    }
+                    offset={data.offset}
+                    onAnswer={(yes) => send({ type: "straddle", yes })}
                   />
-                ) : mySeat ? (
-                  // Watching, there's no bet control: the bar is only who's acting.
-                  <BetControl
-                    key={bar.key}
-                    spot={bar.spot}
-                    sizes={bar.sizes}
-                    onSettings={() => open("sizes")}
-                    step={settings.stepBigBlinds * bigBlind}
-                    active={upNow && !!spot}
-                    onNote={setNote}
-                    onAct={onAct}
-                  />
-                ) : null}
-                <SitOutBar
-                  ask={
-                    sitOut && !destino
-                      ? {
-                          what: nextText(view, sitOut.next),
-                          deadline: sitOut.deadline,
-                          out: you ? sitOut.answers[you] === true : false,
-                        }
-                      : null
-                  }
-                  offset={data.offset}
-                  onAnswer={(out) => send({ type: "sit-this-out", out })}
-                />
-                <StraddleBar
-                  offer={
-                    straddleOffer
-                      ? {
-                          amount: straddleOffer.amount,
-                          level: (live?.straddles.length ?? 0) + 1,
-                          deadline: straddleOffer.deadline,
-                        }
-                      : null
-                  }
-                  offset={data.offset}
-                  onAnswer={(yes) => send({ type: "straddle", yes })}
-                />
-                <RunTwiceBar
-                  ask={ask}
-                  you={you}
-                  players={data.players}
-                  offset={data.offset}
-                  onAnswer={(yes) => send({ type: "run-twice", yes })}
-                />
-                {replay ? (
-                  replay.bar
-                ) : destino ? null : (
-                  <WaitBar
-                    view={view}
+                  <RunTwiceBar
+                    ask={ask}
                     you={you}
                     players={data.players}
                     offset={data.offset}
-                    ahead={ahead}
-                    setAhead={setAhead}
-                    onShow={() => send({ type: "show" })}
-                    onSitIn={() => send({ type: "sit-in" })}
-                    onRebuy={() => setOverlay({ kind: "dlg", dlg: { t: "rebuy" } })}
+                    onAnswer={(yes) => send({ type: "run-twice", yes })}
                   />
-                )}
-              </div>
-            </main>
+                  {replay ? (
+                    replay.bar
+                  ) : destino ? null : (
+                    <WaitBar
+                      view={view}
+                      you={you}
+                      players={data.players}
+                      offset={data.offset}
+                      ahead={ahead}
+                      setAhead={setAhead}
+                      onShow={() => send({ type: "show" })}
+                      onSitIn={() => send({ type: "sit-in" })}
+                      onRebuy={() => setOverlay({ kind: "dlg", dlg: { t: "rebuy" } })}
+                      onStart={() => send({ type: "start" })}
+                    />
+                  )}
+                </div>
+              </main>
+            </div>
           </div>
-        </div>
 
-        <div className="scrim" id="scrim" onClick={closePanel} aria-hidden="true" />
-        <div className="scrim over" onClick={closeOverlay} aria-hidden="true" />
+          <div className="scrim" id="scrim" onClick={closePanel} aria-hidden="true" />
+          <div className="scrim over" onClick={closeOverlay} aria-hidden="true" />
 
-        <ChatSheet
-          phone={phone}
-          open={panel === "chat"}
-          chat={data.chat}
-          log={displayLog}
-          you={you}
-          players={data.players}
-          onSay={(text) => {
-            const ok = sayChat(text);
-            if (!ok) say("Reconnecting… try again in a moment.");
-            // The sheet stays open, so you can send several in a row (Hunter, Dec 20).
-            return ok;
-          }}
-          onClose={closePanel}
-        />
-        <LogSheet
-          view={view}
-          key={panel === "log" ? "open" : "closed"}
-          open={panel === "log"}
-          log={displayLog}
-          mine={data.mine}
-          you={you}
-          players={data.players}
-          liveHand={live ? live.number : null}
-          youToAct={myTurn}
-          onWatch={practice ? undefined : setWatching}
-          onClose={closePanel}
-        />
-        {watching !== null && <ReplayModal gameId={id} hand={watching} onClose={closeWatching} />}
-        <SettingsSheet
-          sizesOnly={panel === "sizes"}
-          settings={settings}
-          bigBlind={bigBlind}
-          onChange={changeSettings}
-          onClose={closePanel}
-        />
-        {host ? (
-          <LineupSheet
-            show={lineup}
-            games={Object.values(GAME_TYPES)}
-            bombGames={Object.values(GAME_TYPES).filter((g) =>
-              g.steps.some((st) => st.kind === "deal-board"),
-            )}
-            mainChoice={view.lineup.main}
-            bigBlind={bigBlind}
-            bombAnte={view.settings.bombPot.ante}
-            stakesLine={stakesLine(view)}
-            onAdd={(spec, replace) => send(commandFor(spec, view, replace))}
-            onMove={(entry, to) => send({ type: "lineup-move", id: entry, to })}
-            onRemove={(entry) => send({ type: "lineup-remove", id: entry })}
-            onRemoveRepeat={(index) =>
-              send({ type: "settings", settings: withoutRepeat(view, Number(index)) })
-            }
-            onMain={(game) => send({ type: "main-game", game })}
+          <ChatSheet
+            voice={practice || replaying ? null : voice}
+            phone={phone}
+            open={panel === "chat"}
+            chat={data.chat}
+            log={displayLog}
+            you={you}
+            players={data.players}
+            onSay={(text) => {
+              const ok = sayChat(text);
+              if (!ok) say("Reconnecting… try again in a moment.");
+              // The sheet stays open, so you can send several in a row (Hunter, Dec 20).
+              return ok;
+            }}
             onClose={closePanel}
           />
-        ) : null}
-        <InfoSheet
-          onLineup={() => open("lineup")}
-          feedback={
-            <NoteButton
-              dialogRef={feedbackDialog}
-              gameId={practice ? undefined : id}
-              onSaved={() => {
-                if (panel === "info") closePanel();
-                say("Note saved.");
-              }}
-            />
-          }
-          beaconGame={!practice && panel === "info" ? id : undefined}
-          details={phone ? tableDetails : null}
-          view={view}
-          you={you}
-          players={data.players}
-          orbitBy={orbit}
-          onCommand={send}
-          onClose={closePanel}
-        />
-
-        {overlay?.kind === "player" ? (
-          <PlayerMenu
-            who={overlay.who}
-            player={data.players[overlay.who]}
-            stack={view.seats.find((s) => s?.player === overlay.who)?.stack ?? null}
-            muted={settings.muted.includes(overlay.who)}
-            anchor={overlay.anchor}
-            phone={phone}
-            onThrow={(kind) => {
-              send({ type: "react", to: overlay.who, kind });
-              closeOverlay();
-            }}
-            onMute={() =>
-              changeSettings({
-                muted: settings.muted.includes(overlay.who)
-                  ? settings.muted.filter((m) => m !== overlay.who)
-                  : [...settings.muted, overlay.who],
-              })
-            }
-            onClose={closeOverlay}
+          <LogSheet
+            view={view}
+            key={panel === "log" ? "open" : "closed"}
+            open={panel === "log"}
+            log={displayLog}
+            mine={data.mine}
+            you={you}
+            players={data.players}
+            liveHand={live ? live.number : null}
+            youToAct={myTurn}
+            onWatch={practice ? undefined : setWatching}
+            onClose={closePanel}
           />
-        ) : null}
-
-        {dlg?.t === "mine" && you ? (
-          <MyMenu
+          {watching !== null && <ReplayModal gameId={id} hand={watching} onClose={closeWatching} />}
+          <SettingsSheet
+            sizesOnly={panel === "sizes"}
+            settings={settings}
+            bigBlind={bigBlind}
+            onChange={changeSettings}
+            onClose={closePanel}
+          />
+          {host ? (
+            <LineupSheet
+              show={lineup}
+              games={Object.values(GAME_TYPES)}
+              bombGames={Object.values(GAME_TYPES).filter((g) =>
+                g.steps.some((st) => st.kind === "deal-board"),
+              )}
+              mainChoice={view.lineup.main}
+              bigBlind={bigBlind}
+              bombAnte={view.settings.bombPot.ante}
+              stakesLine={stakesLine(view)}
+              onAdd={(spec, replace) => send(commandFor(spec, view, replace))}
+              onMove={(entry, to) => send({ type: "lineup-move", id: entry, to })}
+              onRemove={(entry) => send({ type: "lineup-remove", id: entry })}
+              onRemoveRepeat={(index) =>
+                send({ type: "settings", settings: withoutRepeat(view, Number(index)) })
+              }
+              onMain={(game) => send({ type: "main-game", game })}
+              onClose={closePanel}
+            />
+          ) : null}
+          <InfoSheet
+            onLineup={() => open("lineup")}
+            feedback={
+              <NoteButton
+                dialogRef={feedbackDialog}
+                gameId={practice ? undefined : id}
+                onSaved={() => {
+                  if (panel === "info") closePanel();
+                  say("Note saved.");
+                }}
+              />
+            }
+            beaconGame={!practice && panel === "info" ? id : undefined}
+            details={phone ? tableDetails : null}
             view={view}
             you={you}
-            player={data.players[you]}
-            onCommand={(cmd) => {
-              send(cmd);
-              closeOverlay();
-            }}
-            onRebuy={() => setOverlay({ kind: "dlg", dlg: { t: "rebuy" } })}
-            onClose={closeOverlay}
+            players={data.players}
+            orbitBy={orbit}
+            onCommand={send}
+            onClose={closePanel}
           />
-        ) : null}
-        {dlg?.t === "sit" ? (
-          <AmountDialog
-            title={`Sit down in seat ${dlg.seat + 1}`}
-            verb="Sit down with"
-            min={view.settings.buyIn.min}
-            max={view.settings.buyIn.max}
-            onSubmit={(buyIn) => {
-              command({ type: "sit", seat: dlg.seat, buyIn })
-                .then(closeOverlay)
-                .catch((e: Error) => say(e.message));
-            }}
-            onClose={closeOverlay}
-          />
-        ) : null}
-        {dlg?.t === "rebuy" ? (
-          <AmountDialog
-            title="Rebuy"
-            verb={host || mySeat?.canSelfRebuy ? "Rebuy" : "Ask to rebuy"}
-            min={view.settings.buyIn.min}
-            max={view.settings.buyIn.max}
-            note={
-              host || mySeat?.canSelfRebuy
-                ? undefined
-                : `${firstName(data.players, view.host)} approves top-ups`
-            }
-            onSubmit={(amount) => {
-              command({ type: "rebuy", amount })
-                .then(closeOverlay)
-                .catch((e: Error) => say(e.message));
-            }}
-            onClose={closeOverlay}
-          />
-        ) : null}
-        {dlg?.t === "pick" ? (
-          <PickDialog
-            view={view}
-            offset={data.offset}
-            onPick={(g) => {
-              command({ type: "pick-game", game: g })
-                .then(closeOverlay)
-                .catch((e: Error) => say(e.message));
-            }}
-          />
-        ) : null}
 
-        <div className="fx" id="fx" aria-live="polite" ref={fxRef} />
-        {toast ? (
-          <div className="toast" role="status">
-            {toast}
-          </div>
-        ) : null}
-      </div>
+          {overlay?.kind === "player" ? (
+            <PlayerMenu
+              who={overlay.who}
+              player={data.players[overlay.who]}
+              stack={view.seats.find((s) => s?.player === overlay.who)?.stack ?? null}
+              muted={settings.muted.includes(overlay.who)}
+              anchor={overlay.anchor}
+              phone={phone}
+              voiceMuted={
+                voice.on && voiceSeats.has(overlay.who) ? voice.silenced.has(overlay.who) : null
+              }
+              onVoiceMute={() => voice.silence(overlay.who)}
+              onThrow={(kind) => {
+                send({ type: "react", to: overlay.who, kind });
+                closeOverlay();
+              }}
+              onMute={() =>
+                changeSettings({
+                  muted: settings.muted.includes(overlay.who)
+                    ? settings.muted.filter((m) => m !== overlay.who)
+                    : [...settings.muted, overlay.who],
+                })
+              }
+              onClose={closeOverlay}
+            />
+          ) : null}
+
+          {dlg?.t === "mine" && you ? (
+            <MyMenu
+              view={view}
+              you={you}
+              player={data.players[you]}
+              onCommand={(cmd) => {
+                send(cmd);
+                closeOverlay();
+              }}
+              onRebuy={() => setOverlay({ kind: "dlg", dlg: { t: "rebuy" } })}
+              voice={practice ? null : voice}
+              onClose={closeOverlay}
+            />
+          ) : null}
+          {dlg?.t === "sit" ? (
+            <AmountDialog
+              title={`Sit down in seat ${dlg.seat + 1}`}
+              verb="Sit down with"
+              min={view.settings.buyIn.min}
+              max={view.settings.buyIn.max}
+              onSubmit={(buyIn) => {
+                command({ type: "sit", seat: dlg.seat, buyIn })
+                  .then(closeOverlay)
+                  .catch((e: Error) => say(e.message));
+              }}
+              onClose={closeOverlay}
+            />
+          ) : null}
+          {dlg?.t === "rebuy" ? (
+            <AmountDialog
+              title="Rebuy"
+              verb={host || mySeat?.canSelfRebuy ? "Rebuy" : "Ask to rebuy"}
+              min={view.settings.buyIn.min}
+              max={view.settings.buyIn.max}
+              note={
+                host || mySeat?.canSelfRebuy
+                  ? undefined
+                  : `${firstName(data.players, view.host)} approves top-ups`
+              }
+              onSubmit={(amount) => {
+                command({ type: "rebuy", amount })
+                  .then(closeOverlay)
+                  .catch((e: Error) => say(e.message));
+              }}
+              onClose={closeOverlay}
+            />
+          ) : null}
+          {dlg?.t === "pick" ? (
+            <PickDialog
+              view={view}
+              offset={data.offset}
+              onPick={(g) => {
+                command({ type: "pick-game", game: g })
+                  .then(closeOverlay)
+                  .catch((e: Error) => say(e.message));
+              }}
+            />
+          ) : null}
+
+          <div className="fx" id="fx" aria-live="polite" ref={fxRef} />
+          {toast ? (
+            <div className="toast" role="status">
+              {toast}
+            </div>
+          ) : null}
+        </div>
+      </VoiceSeats.Provider>
     </PlansContext.Provider>
   );
 }

@@ -25,7 +25,9 @@ never edit them here. Open work is in the [workspace tracker](../../../hq-home/t
   no I/O. The table's Durable Object (`apps/worker/src/table-room.ts`) only stores, times and
   sends. A new game type is a rules package and a new side game a plug-in; both must pass the
   conformance suites (`packages/dealer/src/conformance.ts`), and nothing else changes.
-- **The game log is append-only** and records only what the table saw. Stats, replays, past
+- **The game log is append-only** and records only what the table saw. The one exception is an
+  admin's account merge, which changes only whose name is on past entries (`renamePlayer`,
+  `packages/dealer/src/rename.ts`). Stats, replays, past
   games and the settle-up are worked out from it.
 - Stack and patterns: the `app-patterns` skill ([patterns](../../../hq-home/patterns/README.md)). Bun,
   TypeScript strict, Biome, Turborepo; one Worker; D1 (no previews).

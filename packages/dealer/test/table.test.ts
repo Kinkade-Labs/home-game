@@ -10,6 +10,7 @@ import { nets } from "../src/settle";
 import {
   defaultSettings,
   nextAlarm,
+  openTable,
   type SettingsInput,
   startIdleClock,
   TableError,
@@ -798,5 +799,51 @@ describe("ending an idle game", () => {
     expect(t.state.handNumber).toBe(2);
     expect(lastDeal).toBe(2);
     expect(t.state.idleEndsAt).toBe(t.now + IDLE_MS);
+  });
+});
+
+describe("the host starts the game", () => {
+  const waiting = () => {
+    const t = new Table(defaultSettings());
+    t.state = openTable("t1", "Sunday", "hunter", defaultSettings(), {
+      now: t.now,
+      waitForStart: true,
+    }).state;
+    return t;
+  };
+
+  test("nothing deals until the host starts it, with two ready", () => {
+    const t = waiting();
+    t.sit("ann", 0);
+    expect(() => t.do({ type: "start", by: "hunter" })).toThrow(TableError);
+    t.sit("bob", 1);
+    t.sit("cat", 2);
+    t.do({ type: "sit-out", player: "cat" });
+    t.do({ type: "sit-in", player: "cat" });
+    t.do({ type: "call-bomb-pot", by: "hunter" });
+    t.wake(60_000);
+    expect(t.state.handNumber).toBe(0);
+    expect(nextAlarm(t.state)).toBe(t.state.idleEndsAt ?? null);
+    expect(tableView(t.state, "ann").started).toBe(false);
+    expect(() => t.do({ type: "pause", by: "hunter" })).toThrow(TableError);
+    expect(() => t.do({ type: "start", by: "ann" })).toThrow(TableError);
+    expect(t.do({ type: "start", by: "hunter" })).toEqual([{ type: "start", by: "hunter" }]);
+    // A second tap changes nothing.
+    expect(t.do({ type: "start", by: "hunter" })).toEqual([]);
+    expect(tableView(t.state, "ann").started).toBe(true);
+    t.deal();
+    expect(t.state.handNumber).toBe(1);
+  });
+
+  test("a game nobody starts ends itself, and the host can end it", () => {
+    const t = waiting();
+    t.sit("ann", 0);
+    t.sit("bob", 1);
+    t.wake(IDLE_END_MINUTES * 60_000);
+    expect(t.state.status).toBe("ended");
+    const u = waiting();
+    u.sit("ann", 0);
+    u.do({ type: "end", by: "hunter" });
+    expect(u.state.status).toBe("ended");
   });
 });

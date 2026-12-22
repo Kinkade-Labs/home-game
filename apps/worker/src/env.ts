@@ -15,6 +15,9 @@ export interface Env {
   VAPID_SUBJECT?: string;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
+  /** Cloudflare's TURN relay for voice (voice.ts); optional. */
+  TURN_KEY_ID?: string;
+  TURN_KEY_API_TOKEN?: string;
   DEPLOY_COMMIT?: string;
   DEPLOY_RUN_URL?: string;
   DEPLOY_REPO_URL?: string;

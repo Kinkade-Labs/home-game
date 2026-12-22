@@ -12,8 +12,8 @@ as the code uses them.
 - **Player**: anyone with an account, made with the group passcode. Their username never changes.
 - **Crew** and **guest**: the core friends, and someone who plays now and then. Same account,
   same leaderboard; the code makes no difference.
-- **Admin**: a player whose username is in the `ADMINS` setting. Makes one-time password reset links and can delete finished test games and other players’
-  unused accounts. Hosting or buying into a game keeps that account tied to its history.
+- **Admin**: a player whose username is in the `ADMINS` setting. Makes one-time password reset links, merges duplicate accounts, and can delete finished test
+  games and other players’ unused accounts. Hosting or buying into a game keeps that account tied to its history.
 - **Group passcode**: the shared secret required to create an account with Google or a password.
   The Worker checks `GROUP_PASSCODE`, ignoring case and surrounding whitespace. Old invite
   links (`/join?key=…`) try it automatically. A missing or blank setting closes sign-ups.
@@ -29,6 +29,13 @@ as the code uses them.
   (and calls bomb pots), pauses, resumes and ends the game.
 - **Beacon**: the host’s call to the group. A push notification goes to every other player who
   turned it on, with an optional line from the host. Once every 30 minutes per game.
+- **Merge**: an admin says two accounts are one person. Everything the **duplicate** did becomes the
+  kept account's and the duplicate is deleted. The one exception to the append-only log: past
+  games' entries carry the kept username, and nothing else in them changes (`renamePlayer`).
+- **Start**: the host deals the first hand. Until then a new game is open but **not started**
+  (`TableView.started`): players sit down and nothing deals.
+- **Voice**: the table's voice chat, browser to browser. Anyone at the table may join. Off, then
+  **listening** (microphone off), then **talking** (microphone on).
 - **Paused**: the current hand plays out on its normal clock. The next deal waits for the host
   to resume. Sitting out affects only your own seat.
 - **Hand**: one deal. The **dealer** (`packages/dealer/src/hand.ts`) runs it from a **hand plan**.

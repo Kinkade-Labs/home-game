@@ -6,6 +6,7 @@ import { post } from "../api";
 import { Av } from "../avatars";
 import { tone } from "../money";
 import { AdminDelete } from "./admin-delete";
+import { AdminMerge } from "./admin-merge";
 import { plural, tankText } from "./format";
 import { CopyButton, errorText, Icon, Msg, Signed } from "./ui";
 
@@ -40,6 +41,7 @@ export function GroupView({
   me,
   onDeleted,
 }: {
+  /** An account was deleted or merged. */
   onDeleted: () => void;
   group: GroupMember[] | null;
   error: string | null;
@@ -158,6 +160,15 @@ export function GroupView({
                   username={m.username}
                   name={m.displayName}
                   onDeleted={you ? undefined : onDeleted}
+                  merge={
+                    <AdminMerge
+                      keep={m}
+                      others={(group ?? []).filter(
+                        (o) => o.username !== m.username && o.username !== me.username,
+                      )}
+                      onMerged={onDeleted}
+                    />
+                  }
                 />
               )}
             </article>
@@ -168,7 +179,8 @@ export function GroupView({
       {me.admin && (
         <p className="admin-line">
           <Icon name="lock" />
-          Open a player’s profile to make a reset link or delete an unused account.
+          Open a player’s profile to make a reset link, merge a duplicate or delete an unused
+          account.
         </p>
       )}
     </>
@@ -180,10 +192,12 @@ function PlayerAdmin({
   username,
   name,
   onDeleted,
+  merge,
 }: {
   username: string;
   name: string;
   onDeleted: (() => void) | undefined;
+  merge: React.ReactNode;
 }) {
   const [link, setLink] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -204,6 +218,9 @@ function PlayerAdmin({
     // biome-ignore lint/a11y/noStaticElementInteractions: stops clicks here closing the card.
     // biome-ignore lint/a11y/useKeyWithClickEvents: as above; nothing to do by keyboard.
     <div className="p-admin" onClick={(e) => e.stopPropagation()}>
+      <p>
+        Signs in as <b>{username}</b>
+      </p>
       {link ? (
         <>
           <p>Send this to {name.split(/\s+/)[0]}. It works once, to set a new password.</p>
@@ -221,6 +238,7 @@ function PlayerAdmin({
         </>
       )}
       <Msg error={error} />
+      {merge}
       {onDeleted && <AdminDelete kind="players" id={username} name={name} onDeleted={onDeleted} />}
     </div>
   );

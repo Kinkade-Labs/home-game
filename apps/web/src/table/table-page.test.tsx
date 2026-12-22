@@ -52,6 +52,7 @@ function renderPractice(phone: boolean, nit = false) {
     failures: 0,
     command,
     say: vi.fn(),
+    sendRaw: vi.fn(),
   });
   const { container, unmount, rerender } = render(
     <MemoryRouter>

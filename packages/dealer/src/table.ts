@@ -194,6 +194,11 @@ export interface TableState {
   host: string;
   status: Status;
   paused: boolean;
+  /**
+   * False until the host starts the game: players sit down, but nothing deals. Missing (practice,
+   * and tables opened before the host started games) is started.
+   */
+  started?: boolean;
   settings: TableSettings;
   seats: (SeatState | null)[];
   buttonSeat: number | null;
@@ -310,6 +315,8 @@ export type TableEvent =
       player: string;
       action: "check" | "fold" | "stand pat" | "no straddle" | "bring in" | "flip";
     }
+  /** The host started the game: the first hand deals. */
+  | { type: "start"; by: string }
   | { type: "pause" | "resume"; by: string }
   | { type: "ending"; by: string }
   /** No hand was dealt for `minutes`, so the table ended the game itself. */
@@ -348,6 +355,8 @@ export type Command =
   /** Before a hand that isn't the main game: sit it out, or (out false) play after all. */
   | { type: "sit-this-out"; player: string; out: boolean }
   | { type: "connected"; player: string; connected: boolean }
+  /** The host starts the game, once two players are ready. */
+  | { type: "start"; by: string }
   | { type: "pause" | "resume"; by: string }
   | { type: "end"; by: string };
 
@@ -373,7 +382,11 @@ export function openTable(
   name: string,
   host: string,
   settings: TableSettings,
-  ctx: Pick<TableContext, "gameTypes" | "sideGames"> & { now?: number } = {},
+  ctx: Pick<TableContext, "gameTypes" | "sideGames"> & {
+    now?: number;
+    /** Deal nothing until the host's `start` (every real game). */
+    waitForStart?: boolean;
+  } = {},
 ): TableResult {
   settings = normalizeSettings(settings);
   checkSettings(settings, ctx);
@@ -384,6 +397,7 @@ export function openTable(
     host,
     status: "open",
     paused: false,
+    ...(ctx.waitForStart ? { started: false } : {}),
     settings,
     seats: Array.from({ length: settings.seats }, () => null),
     buttonSeat: null,
@@ -646,10 +660,25 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
       }
       break;
     }
+    case "start": {
+      requireHost(state, command.by);
+      if (state.status !== "open") throw new TableError("This game is ending.");
+      if (state.started !== false) break;
+      if (dealable(state).length < 2) {
+        throw new TableError("Two players need to be ready before you start.");
+      }
+      state.started = true;
+      // The wait for everyone to sit down doesn't count against the first hand.
+      state.idleEndsAt = idleEnd(ctx.now);
+      r.events.push({ type: "start", by: command.by });
+      scheduleDeal(state, ctx.now, 0);
+      break;
+    }
     case "pause":
     case "resume": {
       requireHost(state, command.by);
       if (state.status !== "open") throw new TableError("This game is ending.");
+      if (state.started === false) throw new TableError("The game hasn't started.");
       const paused = command.type === "pause";
       if (state.paused === paused) break;
       state.paused = paused;
@@ -785,7 +814,7 @@ function deal(state: TableState, r: TableResult, ctx: TableContext) {
     return;
   }
 
-  if (state.paused) return;
+  if (state.paused || state.started === false) return;
   const ready = dealable(state);
   if (ready.length < 2) {
     closeAsk(state);
@@ -1608,6 +1637,8 @@ export interface TableView {
   host: string;
   status: Status;
   paused: boolean;
+  /** False while everyone's sitting down and the host hasn't started the game. */
+  started: boolean;
   settings: TableSettings;
   handSideGames?: TableSettings["sideGames"];
   seats: ({
@@ -1695,6 +1726,7 @@ export function tableView(
     host: state.host,
     status: state.status,
     paused: state.paused,
+    started: state.started !== false,
     settings: state.settings,
     handSideGames: state.handSideGames,
     seats: state.seats.map((seat, i) => {
@@ -1839,7 +1871,8 @@ function stacksNow(state: TableState): Record<string, number> {
 }
 
 function scheduleDeal(state: TableState, now: number, delay: number) {
-  if (state.paused || state.status !== "open" || handInPlay(state)) return;
+  if (state.started === false || state.paused) return;
+  if (state.status !== "open" || handInPlay(state)) return;
   // A pick or a "sit this one out?" window deals when it's done.
   if (state.choice.picker || state.sitOut) return;
   // A deal already scheduled stays put: the pause after a hand is for seeing it and showing cards,

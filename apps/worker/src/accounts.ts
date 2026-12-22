@@ -28,6 +28,8 @@ export class AccountError extends Error {
   constructor(
     message: string,
     readonly status: 400 | 401 | 403 | 404 | 409 | 429 = 400,
+    /** Signing up looks like an account that's already here: that player's display name. */
+    readonly similar?: string,
   ) {
     super(message);
   }
@@ -123,6 +125,36 @@ async function countAttempt(db: Db, client: string, now: number, correct: boolea
   throw new AccountError("That group passcode isn't right. Ask the host for the current one.", 403);
 }
 
+/**
+ * People who couldn't get back in used to sign up again as someone new. If the name, display name
+ * or Venmo is one we know ("Connor" and "Connor Damon" count), ask first; `newPlayer` says no.
+ */
+async function checkNotHere(db: Db, input: Record<string, unknown>, googleName?: string) {
+  const text = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+  const name = text(input.name ?? googleName);
+  const shown = text(input.displayName);
+  const venmo = text(input.venmo).replace(/^@/, "");
+  const people = await db
+    .select({
+      username: players.username,
+      name: players.name,
+      displayName: players.displayName,
+      venmo: players.venmo,
+    })
+    .from(players);
+  const match = people.find((p) => {
+    const known = text(p.name);
+    return (
+      (name && known && (known.startsWith(name) || name.startsWith(known))) ||
+      (shown && shown === text(displayNameOf(p))) ||
+      (venmo && venmo === text(p.venmo).replace(/^@/, ""))
+    );
+  });
+  if (!match) return;
+  const known = displayNameOf(match);
+  throw new AccountError(`${known} already plays here. Is that you?`, 409, known);
+}
+
 export async function signUp(
   db: Db,
   env: Pick<Env, "ADMINS" | "GROUP_PASSCODE" | "GOOGLE_CLIENT_SECRET">,
@@ -133,6 +165,7 @@ export async function signUp(
 ): Promise<string> {
   await verifyPasscode(db, env, client, now, input.key, google?.passcodeProof);
   const first = !(await db.select({ u: players.username }).from(players).limit(1).get());
+  if (input.newPlayer !== true) await checkNotHere(db, input, google?.name);
   let username: string;
   let passwordHash = "";
   let profile: Partial<typeof players.$inferInsert> = {};

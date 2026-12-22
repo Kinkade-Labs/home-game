@@ -171,6 +171,7 @@ for (const [i, seat] of seats.entries()) {
   seat.send({ t: "cmd", cmd: { type: "sit", seat: i, buyIn: 20_000 } });
   await sleep(100);
 }
+seats[0]?.send({ t: "cmd", cmd: { type: "start" } });
 await play(thursday.id, seats, HANDS, [
   ["tyler", "who invited Dev"],
   ["dev", "you'll miss me when I'm gone"],
@@ -215,6 +216,7 @@ for (const [i, seat] of live.entries()) {
   seat.send({ t: "cmd", cmd: { type: "sit", seat: i, buyIn: 20_000 } });
   await sleep(100);
 }
+live[0]?.send({ t: "cmd", cmd: { type: "start" } });
 await play(sunday.id, live, 6, []);
 for (const s of live) s.ws.close();
 console.log(`Left ${sunday.id} live. Sign in as any of them with ${PASSWORD}.`);
