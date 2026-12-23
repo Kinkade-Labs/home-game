@@ -16,6 +16,8 @@ import {
   AFTER_RUN_TWICE_MS,
   AFTER_SHOWDOWN_MS,
   BETWEEN_HANDS_MS,
+  BIG_CALL,
+  BIG_POT,
   DEFAULT_SETTINGS,
   DESTINO_OFFER_SECONDS,
   FLIP_SECONDS,
@@ -264,6 +266,8 @@ export interface TableState {
   proposals?: LineupProposal[];
   /** What players have asked the host to change about the side games: one each. Missing is none. */
   sideGameIdeas?: SideGameIdea[];
+  /** How long the player to act was given, in seconds: longer for a big decision. */
+  turnSeconds?: number;
   /** What's left of each player's time bank, in ms. Missing is a full one. */
   timeBanks?: Record<string, number>;
   /** Whose time bank is running (the deadline is when it's gone), and since when. */
@@ -1738,7 +1742,8 @@ function afterHandStep(state: TableState, r: TableResult, ctx: TableContext) {
         ? STRADDLE_SECONDS
         : hand.phase === "flip"
           ? FLIP_SECONDS
-          : state.settings.turnSeconds;
+          : state.settings.turnSeconds + bigDecision(state, hand, toAct, ctx);
+    state.turnSeconds = seconds;
     state.deadline = ctx.now + seconds * 1000;
     return;
   }
@@ -1759,6 +1764,19 @@ function afterHandStep(state: TableState, r: TableResult, ctx: TableContext) {
             ? TIME_TO_SHOW_MS
             : BETWEEN_HANDS_MS);
   }
+}
+
+/** The seconds a big pot, or a big bet to answer, adds to the player to act's clock. */
+function bigDecision(state: TableState, hand: HandState, toAct: string, ctx: TableContext): number {
+  const opts = options(hand, gameTypeOf(state, ctx));
+  if (opts?.kind !== "bet" || opts.canCheck) return 0;
+  const blind = state.settings.stakes.bigBlind;
+  const stack = hand.players[toAct]?.stack ?? 0;
+  const call = opts.toCall;
+  if (call >= BIG_CALL.call * blind || (call >= BIG_CALL.least * blind && call * 2 >= stack))
+    return BIG_CALL.seconds;
+  const pot = Object.values(hand.players).reduce((sum, p) => sum + p.total, 0);
+  return pot >= BIG_POT.pot * blind ? BIG_POT.seconds : 0;
 }
 
 /** Whether a side game this hand counts a win only when it's shown. */
@@ -2442,6 +2460,8 @@ export interface TableView {
   proposals: LineupProposal[];
   /** Players' ideas for the side games, waiting for the host. Everyone sees them. */
   sideGameIdeas: SideGameIdea[];
+  /** How long the player to act was given, in seconds (not counting their time bank). */
+  turnSeconds: number;
   /** Whose time bank is running: `deadline` is when it's gone. Null when nobody's. */
   banking: string | null;
   /** The vote on a round of a side game, or null. Everyone sees who's said what. */
@@ -2529,6 +2549,7 @@ export function tableView(
     rebuyRequests: state.rebuyRequests.filter((q) => viewer === state.host || q.player === viewer),
     proposals: structuredClone(state.proposals ?? []),
     sideGameIdeas: structuredClone(state.sideGameIdeas ?? []),
+    turnSeconds: state.turnSeconds ?? state.settings.turnSeconds,
     banking: state.banking?.player ?? null,
     roundVote: state.roundVote
       ? {

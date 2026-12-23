@@ -3,7 +3,13 @@
  * what's not used, and comes back a little every few hands.
  */
 import { expect, test } from "bun:test";
-import { TIME_BANK_REFILL, TIME_BANK_SECONDS } from "../src/defaults";
+import {
+  BIG_CALL,
+  BIG_POT,
+  TIME_BANK_REFILL,
+  TIME_BANK_SECONDS,
+  TURN_SECONDS,
+} from "../src/defaults";
 import { defaultSettings, tableView } from "../src/table";
 import { Table } from "./helpers";
 
@@ -78,4 +84,40 @@ test("a little comes back every few hands, never past full, and standing up does
     t.deal();
   }
   expect(left(t, who)).toBe(FULL);
+});
+
+/** Three players this deep, and how long the player to act has. The big blind is 200. */
+function deep(chips: number) {
+  const t = new Table(defaultSettings({ buyIn: { min: chips, max: chips } }));
+  ["hunter", "ann", "bob"].forEach((p, i) => {
+    t.sit(p, i, chips);
+  });
+  t.deal();
+  return { t, clock: () => ((t.state.deadline ?? 0) - t.now) / 1000 };
+}
+
+test("a big bet to answer gives more time before the time bank; a small one doesn't", () => {
+  const small = deep(40_000);
+  small.t.raise(small.t.toAct, 600);
+  expect(small.clock()).toBe(TURN_SECONDS);
+  const big = deep(40_000);
+  big.t.raise(big.t.toAct, 200 * BIG_CALL.call + 200);
+  expect(big.clock()).toBe(TURN_SECONDS + BIG_CALL.seconds);
+  expect(tableView(big.t.state, null).turnSeconds).toBe(TURN_SECONDS + BIG_CALL.seconds);
+});
+
+test("a call for half your chips is a big one, even when it's fewer blinds", () => {
+  const { t, clock } = deep(4_000);
+  t.raise(t.toAct, 2_400);
+  expect(clock()).toBe(TURN_SECONDS + BIG_CALL.seconds);
+});
+
+test("a big pot gives a little more with a bet to answer, and nothing when you can check", () => {
+  const { t, clock } = deep(100_000);
+  for (const to of [1_200, 4_600]) t.raise(t.toAct, to);
+  while (t.hand.boards[0]?.length !== 3) t.call(t.toAct);
+  // About 69 big blinds in the middle.
+  expect(clock()).toBe(TURN_SECONDS);
+  t.act(t.toAct, { type: "bet", to: 1_000 });
+  expect(clock()).toBe(TURN_SECONDS + BIG_POT.seconds);
 });

@@ -13,7 +13,15 @@ export const TURN_SECONDS = 30;
 export const TIME_BANK_SECONDS = 60;
 
 /** Everyone gets this much of it back every so many hands, never past a full one. */
-export const TIME_BANK_REFILL = { hands: 10, seconds: 10 };
+export const TIME_BANK_REFILL = { hands: 10, seconds: 20 };
+
+/**
+ * More time on the ordinary clock for a big decision, before anyone's time bank is touched. Only
+ * with a bet to answer, and the longer of the two, not both. Sizes are in big blinds: a pot this
+ * big, or a call this big (or one for half your chips, if that's at least `least`).
+ */
+export const BIG_POT = { pot: 50, seconds: 15 };
+export const BIG_CALL = { call: 25, least: 10, seconds: 30 };
 
 /** The pause between hands, in milliseconds: time to see the result and to show cards. */
 export const BETWEEN_HANDS_MS = 5_000;

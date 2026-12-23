@@ -150,7 +150,9 @@ as the code uses them.
   (`TIME_TO_SHOW_MS`).
 - **Time bank**: each player's extra time for the game (`TIME_BANK_SECONDS`). It starts by itself when
   their turn runs out with a bet to answer, instead of folding them; what they don't use is kept, and
-  a little comes back every few hands (`TIME_BANK_REFILL`). Not while they're disconnected.
+  a little comes back every few hands (`TIME_BANK_REFILL`). Not while they're disconnected. Before
+  it, a **big decision** has a longer turn anyway: with a bet to answer, a big pot (`BIG_POT`) or a big
+  call (`BIG_CALL`) adds to the ordinary clock.
 - **Showdown order**: cards go face up from whoever made the last bet or raise (nobody bet: the
   first to act), then round to the left. The first must show, beaten or not; after them a hand shows
   only if it beats or ties what's up for some pot it's in, and **mucks** otherwise. At an all-in with

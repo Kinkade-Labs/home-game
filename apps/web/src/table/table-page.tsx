@@ -660,7 +660,7 @@ export function TablePage({
       ? FLIP_SECONDS
       : view?.banking && view.banking === turn
         ? (view.seats.find((s) => s?.player === turn)?.timeBank ?? 0) / 1000
-        : (view?.settings.turnSeconds ?? 30),
+        : (view?.turnSeconds ?? view?.settings.turnSeconds ?? 30),
     flipClock ? TUNE.destino.hurry : TUNE.clock.hurry,
   );
 

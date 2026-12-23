@@ -79,7 +79,7 @@ info. The host switches games on and off there and sets their amounts; anyone el
 host for the same.
 
 Run out of time with a bet to answer and your **time bank** starts: a minute for the game, with a
-little back every ten hands.
+little back every ten hands. Big pots and big bets give you longer before that, without touching it.
 
 The **nit game** is played by the round. Anyone seated asks for one in **Side games**, choosing how
 many buttons and what each is worth, and the table votes. If more than half say yes it starts next hand with everyone in, and when the
