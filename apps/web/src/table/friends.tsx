@@ -1,7 +1,7 @@
 /**
  * The friends you can send to a seat: characters from A Song of Rat and Man, with the art they have
- * there, and Dumpling Sam (public/friends). Each comes to someone's seat, does their bit and goes.
- * One at a time, and they take no taps. Rat Jack also opens ¡Destino!.
+ * there, and Dumpling Sam and Angst (public/friends). Each comes to someone's seat, does their bit
+ * and goes. One at a time, and they take no taps. Rat Jack also opens ¡Destino!.
  */
 import type { Friend } from "@home-game/dealer";
 import { ART, type Clip, path } from "../arcade/rat-and-man/art";
@@ -43,10 +43,20 @@ const DUMPLING_SKIPS: Strip = {
   ms: 130,
   ground: 0.96,
 };
+const ANGST_SLOUCHES: Strip = {
+  src: "/friends/angst-walk.webp",
+  frames: 4,
+  ms: 135,
+  ground: 0.97,
+};
+/** Poses, not a loop: the act holds each for as long as it needs. */
+const ANGST_FLIPS: Strip = { src: "/friends/angst-flip.webp", frames: 13, ms: 0, ground: 0.97 };
+/** His head alone: all of him is too small to know on a button. */
+const ANGST_FACE: Strip = { src: "/friends/angst-face.webp", frames: 1, ms: 0, ground: 1 };
 const WING = path("wing");
 
 /** Where a strip's picture sits to show one frame. */
-const at = (s: Strip, frame: number) => `${(frame / (s.frames - 1)) * 100}% 0`;
+const at = (s: Strip, frame: number) => `${(frame / Math.max(1, s.frames - 1)) * 100}% 0`;
 
 /** The frame each one holds on the buttons. */
 const FACE: Record<Friend, [Strip, number]> = {
@@ -56,6 +66,7 @@ const FACE: Record<Friend, [Strip, number]> = {
   sam: [SAM_EATS, 0],
   connor: [CONNOR_FANS, 3],
   hunter: [HUNTER_ROARS, 2],
+  angst: [ANGST_FACE, 0],
 };
 
 /** One of them standing still, for the buttons. */
@@ -430,6 +441,52 @@ const ACTS: Record<Friend, Act> = {
       await v.fade();
     },
     pose: (v) => v.hold(HUNTER_ROARS, 2),
+  },
+
+  /** He gets one good look at the table before his hair falls back in his eyes. */
+  angst: {
+    needs: () => [ANGST_SLOUCHES.src, ANGST_FLIPS.src],
+    scale: 1.25,
+    over: 0.2,
+    run: async (v) => {
+      await v.enter(ANGST_SLOUCHES);
+      for (const [frame, ms, sound] of [
+        // Dip, toss, then hold Jake's grin as the fringe starts to slip.
+        [0, 300],
+        [1, 180],
+        [2, 180, "hairFlip"],
+        [3, 110],
+        [4, 520],
+        [5, 150],
+        [6, 320],
+        [0, 200],
+        // Try harder, grab at it, blow it away and roll his eyes.
+        [1, 220],
+        [7, 280, "hairFlip"],
+        [6, 140],
+        [8, 180],
+        [9, 330],
+        [8, 100],
+        [0, 170],
+        [10, 450],
+        [11, 400],
+      ] as const) {
+        if (!v.el.isConnected) return;
+        v.hold(ANGST_FLIPS, frame);
+        if (sound) play(sound);
+        await wait(ms);
+      }
+      if (!v.el.isConnected) return;
+      v.hold(ANGST_FLIPS, 12);
+      play("sigh");
+      const bubble = v.prop("whatever");
+      bubble.textContent = "Whatever.";
+      // At the very top seat, keep the caption below his face instead.
+      if (v.el.getBoundingClientRect().top < 24) bubble.style.bottom = "12%";
+      await wait(1100);
+      await v.fade();
+    },
+    pose: (v) => v.hold(ANGST_FLIPS, 0),
   },
 };
 

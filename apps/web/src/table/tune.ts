@@ -92,6 +92,8 @@ export const TUNE = {
     creak: { vol: 0.4, pitch: 1 },
     tada: { vol: 0.5, pitch: 1 },
     roar: { vol: 0.7, pitch: 1 },
+    hairFlip: { vol: 0.45, pitch: 1 },
+    sigh: { vol: 0.45, pitch: 1 },
     ui: { vol: 0.25, pitch: 1 },
     again: { vol: 0.5, pitch: 1 },
     winSoft: { vol: 0.45, pitch: 1 },

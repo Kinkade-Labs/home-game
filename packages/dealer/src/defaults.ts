@@ -109,7 +109,7 @@ export type RunItTwice = (typeof RUN_IT_TWICE)[number];
  * The friends a player can send to a seat, their own included, to celebrate. `sam` is the Rat King,
  * `dumpling` is Dumpling Sam.
  */
-export const FRIENDS = ["jack", "sol", "dumpling", "sam", "connor", "hunter"] as const;
+export const FRIENDS = ["jack", "sol", "dumpling", "sam", "connor", "hunter", "angst"] as const;
 export type Friend = (typeof FRIENDS)[number];
 
 /** The reactions a player can throw at another; the friends may also come to their own seat. */

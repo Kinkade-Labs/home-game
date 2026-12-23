@@ -422,6 +422,14 @@ const SOUNDS: Record<SoundName, Fn> = {
     tone(o, t, 170 * p, 1.1, { type: "sawtooth", to: 55 * p, glide: 0.9, vol: 0.45, attack: 0.08 });
     noise(o, t, 1.1, { type: "lowpass", f: 700 * p, to: 250 * p, vol: 0.7, attack: 0.08 });
   },
+  // Angst: the hair goes over, and what he thinks of it all.
+  hairFlip: (o, t, p) => {
+    noise(o, t, 0.28, { f: 600 * p, to: 3000 * p, q: 1.3, vol: 0.45, attack: 0.1 });
+  },
+  sigh: (o, t, p) => {
+    noise(o, t, 0.9, { f: 1500 * p, to: 450 * p, q: 0.9, vol: 0.4, attack: 0.16 });
+    tone(o, t + 0.05, 250 * p, 0.8, { to: 140 * p, glide: 0.7, vol: 0.18, attack: 0.15 });
+  },
   // Quick sizes, − / +.
   ui: (o, t, p) => {
     tone(o, t, 1600 * p, 0.018, { vol: 0.5 });
