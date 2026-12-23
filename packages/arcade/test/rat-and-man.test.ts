@@ -134,7 +134,7 @@ describe("a battle", () => {
 
   test("gold: no sending what you can't pay for, and copies are fine", () => {
     const w = world("men");
-    home(w).gold = 200;
+    home(w).gold = g.character("hunter").cost + 5;
     expect(g.command(w, { kind: "send", character: "hunter" })).toBeNull();
     expect(g.command(w, { kind: "send", character: "hunter" })).toBe("Not enough tokens.");
     expect(g.command(w, { kind: "send", character: "jack" })).toBe("They're not in your pack.");
