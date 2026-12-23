@@ -9,9 +9,11 @@ import {
   FRIENDS,
   type Friend,
   GAME_TYPES,
+  type PlayerStats,
   prizesFor,
   type Reaction,
   SEAT_STATUSES,
+  type StackPoint,
   type TableView,
   type TournamentView,
 } from "@home-game/dealer";
@@ -23,6 +25,7 @@ import { duration } from "../home/format";
 import { chipText, dollars, tableAmount, toCents } from "../money";
 import { seconds, useLeft } from "./clock";
 import { FriendFace } from "./friends";
+import { GameStats, StackChart } from "./game-stats";
 import {
   ChevronIcon,
   ChipsIcon,
@@ -73,6 +76,7 @@ export function PlayerMenu({
   who,
   player,
   stack,
+  stats,
   muted,
   anchor,
   phone,
@@ -85,6 +89,8 @@ export function PlayerMenu({
   who: string;
   player: PublicPlayer | undefined;
   stack: number | null;
+  /** How they're playing this game. */
+  stats: PlayerStats | undefined;
   muted: boolean;
   /** The seat it opened from: the popover sits beside it on desktop (2G's placeMenu). */
   anchor: HTMLElement | null;
@@ -122,6 +128,7 @@ export function PlayerMenu({
     <div className="pop" id="pm" role="dialog" aria-label={name} ref={ref}>
       <div className="grab" />
       <MenuHead avatar={player?.avatar ?? "shark"} name={name} stack={stack} onClose={onClose} />
+      <GameStats stats={stats} />
       <Friends label="Send a friend over" onPick={onThrow} />
       <div className="reacts">
         {REACTION_ORDER.map((k) => (
@@ -215,12 +222,45 @@ function Friends({ label, onPick }: { label: string; onPick: (friend: Friend) =>
   );
 }
 
+/** Your own game so far: your figures, and your stack hand by hand. Only you see it. */
+export function StackDialog({
+  stats,
+  points,
+  now,
+  onClose,
+}: {
+  stats: PlayerStats | undefined;
+  points: StackPoint[];
+  now: number;
+  onClose: () => void;
+}) {
+  return (
+    <Dialog label="Your game so far">
+      <div className="k-h">
+        <h2>Your game so far</h2>
+        <button
+          type="button"
+          className="ib"
+          aria-label="Close"
+          style={{ border: 0 }}
+          onClick={onClose}
+        >
+          <CloseIcon />
+        </button>
+      </div>
+      <GameStats stats={stats} />
+      <StackChart points={points} now={now} />
+    </Dialog>
+  );
+}
+
 export function MyMenu({
   view,
   you,
   player,
   onCommand,
   onRebuy,
+  onStack,
   onVoice,
   onClose,
 }: {
@@ -229,6 +269,7 @@ export function MyMenu({
   player: PublicPlayer | undefined;
   onCommand: (cmd: import("@home-game/protocol").ClientCommand) => void;
   onRebuy: () => void;
+  onStack: () => void;
   /** Opens voice. Null at a practice table: there's none. */
   onVoice: (() => void) | null;
   onClose: () => void;
@@ -270,6 +311,10 @@ export function MyMenu({
         </p>
       ) : null}
       <div className="pm-rows">
+        <Row icon={<ChipsIcon />} onClick={onStack}>
+          Your game so far
+          <small className="muted"> your stack, hand by hand</small>
+        </Row>
         {onVoice && (
           <Row icon={<MicIcon />} onClick={onVoice}>
             Voice

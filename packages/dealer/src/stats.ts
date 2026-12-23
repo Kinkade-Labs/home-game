@@ -347,6 +347,31 @@ export function firstRunWinners(events: HandEvent[]): string[] {
   return winners;
 }
 
+/** A player's stack as one hand they were dealt began. */
+export interface StackPoint {
+  hand: number;
+  stack: number;
+  /** Chips bought since the point before (a rebuy, or sitting back down): not winnings. */
+  bought: number;
+}
+
+/** A player's stack over a game, hand by hand, from the log. Their first buy-in isn't `bought`. */
+export function stackHistory(log: LogEvent[], player: string): StackPoint[] {
+  const points: StackPoint[] = [];
+  let bought = 0;
+  for (const e of log) {
+    if (e.type === "rebuy" && e.player === player) bought += e.amount;
+    else if (e.type === "sit" && e.player === player) bought += e.buyIn;
+    else if (e.type === "hand-start") {
+      const seat = e.players.find((p) => p.player === player);
+      if (!seat) continue;
+      points.push({ hand: e.hand, stack: seat.stack, bought: points.length ? bought : 0 });
+      bought = 0;
+    }
+  }
+  return points;
+}
+
 // ---------------------------------------------------------------------------------------------
 // The table's badges
 // ---------------------------------------------------------------------------------------------

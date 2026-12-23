@@ -53,6 +53,10 @@ as the code uses them.
 - **Voice**: the table's voice chat, browser to browser. Anyone at the table may join, and everyone
   there can see who's in and how each of them is: **mic on**, **listening** (microphone off) or
   **sound off** (hears nobody, so their microphone is off too).
+- **Voice bar**: voice while you're off the table page: talk, whose turn it is, back to the table, or
+  leave voice. You're still in the game.
+- **Stack history** (`stackHistory`): your stack at the start of every hand you were dealt, with the
+  chips you bought in between. Worked out from the log; shown only to you.
 - **Push to talk** and **always on**: how your microphone works in voice. Push to talk is heard only
   while you hold the button or your **talk key**; always on, until you turn it off.
 - **Paused**: the current hand plays out on its normal clock. The next deal waits for the host

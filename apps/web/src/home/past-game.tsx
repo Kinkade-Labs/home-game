@@ -2,12 +2,19 @@
  * A past game over the page (1G's sheet): the hands down the side, "Results and stats" (who won,
  * the results table, the settle-up with my payment actions) or one hand's replay.
  */
-import { handsOf, type LoggedHand, rates, type TableSettings } from "@home-game/dealer";
+import {
+  handsOf,
+  type LoggedHand,
+  rates,
+  stackHistory,
+  type TableSettings,
+} from "@home-game/dealer";
 import type { PastGame, PastGameDetail } from "@home-game/protocol";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Av } from "../avatars";
 import { dollars, playFor, shortDate, tone } from "../money";
+import { StackChart } from "../table/game-stats";
 import { ReplayModal } from "../table/replay-modal";
 import { AdminDelete } from "./admin-delete";
 import { useLoad } from "./data";
@@ -294,6 +301,10 @@ function Results({
       )
     : detail.results;
   const name = (u: string) => firstName(people, u);
+  const mine = stackHistory(
+    detail.log.map((e) => e.event),
+    me,
+  );
   return (
     <div className="results">
       <div className="verdict">
@@ -379,6 +390,14 @@ function Results({
         call. <b>Total bet</b>: everything they put in the middle. <b>Tank time</b>: how long they
         took to act, in all and per decision.
       </p>
+
+      {mine.length > 1 && (
+        <section className="settle my-stack">
+          <h3>Your stack</h3>
+          <p className="none">At the start of every hand you were dealt. Only you see this.</p>
+          <StackChart points={mine} />
+        </section>
+      )}
 
       <section className="settle">
         <h3>Settle-up</h3>

@@ -15,6 +15,12 @@ type Fn = (o: Out, t: number, p: number) => void;
 let AC: AudioContext | null = null;
 let master: GainNode | null = null;
 let NOISE: AudioBuffer | null = null;
+/** Off the table page, in voice: only what needs you is heard. */
+const CALLS = new Set<SoundName>(["yourTurn", "warn", "heartbeat", "bank", "ask"]);
+let away = false;
+export function setAway(value: boolean) {
+  away = value;
+}
 const prefs = { on: true, volume: TUNE.master, vibrate: true };
 
 /** The player's sound settings. */
@@ -599,7 +605,7 @@ const SOUNDS: Record<SoundName, Fn> = {
  * `pitch` scales it (a mark's tick goes down when you unmark).
  */
 export function play(name: SoundName, when = 0, pitch = 1, level = 1) {
-  if (!prefs.on || !AC || !master) return;
+  if (!prefs.on || !AC || !master || (away && !CALLS.has(name))) return;
   if (AC.state !== "running") {
     // Woken from the background: resume, but don't save this one up for later.
     if (AC.state === "suspended") AC.resume().catch(() => {});

@@ -49,7 +49,12 @@ Once seated, you see occupied seats spaced around the table in order. The felt, 
 bets scale together as the window or chat panel changes. At showdown, look above the board for the winner,
 payout and winning hand as each pot or run is awarded.
 
-Tap a player to throw something at them: a rat, cheese, a clown, applause or salt;
+Tap a player to see how they're playing this game: VPIP, PFR, aggression, hands and hands won, dimmed
+until there are ten hands to go on. Tap your own seat, then **Your game so far**, for yours and a line
+of your stack at the start of every hand, with the chips you bought marked. A past game's results
+have the line too. Only you are shown it.
+
+From the same menu, throw something at them: a rat, cheese, a clown, applause or salt;
 a chicken, a baby bottle, tissues, a limp noodle, a fish, a whale or a white flag for weak play. Or send a friend over (mostly from A Song of Rat and Man): **Rat Jack** pushes his taco
 cart in and shakes his maracas; **Sol** nods off, crumbles to ash and rises as a butterfly;
 **Dumpling Sam** steams until he blows; **Rat King Sam** marches in and eats his cheese; **Connor** the
@@ -168,7 +173,13 @@ leaving.
 - **Sound off**: you stay in but hear nobody, and your microphone is off too.
 
 The choice and the key are remembered on each device. Anyone at the table can join, seated or
-watching, up to ten, on one device each. Leaving the table leaves voice. Practice has none.
+watching, up to ten, on one device each. Practice has none.
+
+Voice carries on while you look round the rest of Home Game (Home, profiles, past games, Mini Games).
+A bar along the bottom has the talk button, whose turn it is, the way back to the table, and leaving
+voice. You're still in the game: on your turn the bar says so with the clock, and you hear it; not
+answering in time folds you as usual. The table page stays open out of sight to do this
+(`apps/web/src/app.tsx`). Refreshing, closing the app or opening another table leaves voice.
 
 A badge at each avatar shows who's in: a microphone, a crossed one for a listener, crossed headphones
 for sound off. Everyone at the table sees it; for players in voice it also lights up as that person

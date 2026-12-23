@@ -6,8 +6,8 @@
  * **Push to talk** sends your voice only while you hold the button (or your key): the first hold
  * opens the microphone, which then stays ready but silent between holds, so no word is clipped.
  * **Always on** sends until you turn it off, which lets the microphone go. **Sound off** keeps you
- * in without hearing anyone, and always turns your microphone off too. Leaving the table leaves
- * voice.
+ * in without hearing anyone, and always turns your microphone off too. Voice lasts as long as the
+ * table page does, and that stays (out of sight) while you look round the rest of Home Game.
  */
 import type { ClientMessage, ServerMessage, VoicePeer, VoiceSignal } from "@home-game/protocol";
 import {
@@ -791,7 +791,7 @@ export function useVoice(
     if (silentMic) say("Nobody can hear you: your mic isn’t picking anything up.");
   }, [silentMic, say]);
 
-  // Leaving the table leaves voice.
+  // The table page gone (another table, signed out) leaves voice.
   const leaveRef = useRef(leave);
   leaveRef.current = leave;
   useEffect(

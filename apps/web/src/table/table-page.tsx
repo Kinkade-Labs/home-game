@@ -17,7 +17,14 @@
  * out from the update itself (moments.ts) and played by the director (director.ts).
  */
 import type { Action, Card, LogEvent, TableView } from "@home-game/dealer";
-import { FLIP_SECONDS, GAME_TYPES, isFriend, SIDE_GAMES } from "@home-game/dealer";
+import {
+  FLIP_SECONDS,
+  GAME_TYPES,
+  isFriend,
+  SIDE_GAMES,
+  stackHistory,
+  statsOf,
+} from "@home-game/dealer";
 import {
   type ClientCommand,
   type ClientMessage,
@@ -27,6 +34,7 @@ import {
   type PlayerSettings,
 } from "@home-game/protocol";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { put } from "../api";
 import { useMe } from "../me";
@@ -75,7 +83,7 @@ import { LimitControl, type LimitOptions } from "./limit-control";
 import { LineupSheet, NextStrip } from "./lineup";
 import { commandFor, ideaText, nextText, showOf, stakesLine, withoutRepeat } from "./lineup-model";
 import { firstName, roundResult, shownNames } from "./log-view";
-import { AmountDialog, EnterDialog, MyMenu, PickDialog, PlayerMenu } from "./menus";
+import { AmountDialog, EnterDialog, MyMenu, PickDialog, PlayerMenu, StackDialog } from "./menus";
 import { type Notice, NoticeBanner, noticeFor, type Payout, PayoutBanner } from "./payout";
 import { PracticeBanner } from "./practice-banner";
 import { FRIEND_CHEER, REACTION_EMOJI, REACTION_LABEL } from "./reactions";
@@ -86,11 +94,12 @@ import { RunTwiceBar } from "./run-twice";
 import { ChatSheet, InfoSheet, LogSheet, SettingsSheet } from "./sheets";
 import { SideGamesDialog } from "./side-games";
 import { BlindClock } from "./sit-and-go";
-import { buzz, configureSound, play, unlockOnFirstTap } from "./sound";
+import { buzz, configureSound, play, setAway, unlockOnFirstTap } from "./sound";
 import { TUNE } from "./tune";
 import { useTurnClock } from "./turn-clock";
 import { type ReplayFeed, type TableData, useTable } from "./use-table";
 import { useVoice, VoiceSeats } from "./voice";
+import { VoiceBar } from "./voice-bar";
 import { VoiceControl, VoicePanel } from "./voice-panel";
 import { WaitBar } from "./wait-bar";
 
@@ -99,6 +108,7 @@ type Dlg =
   | { t: "sit"; seat: number }
   | { t: "rebuy" }
   | { t: "mine" }
+  | { t: "stack" }
   | { t: "pick" }
   | { t: "voice" }
   | { t: "side" };
@@ -367,12 +377,21 @@ export interface ReplayTable extends ReplayFeed {
 export function TablePage({
   practice = false,
   replay,
+  gameId: givenId,
+  away = false,
+  onVoiceOn,
 }: {
   practice?: boolean;
   replay?: ReplayTable;
+  /** The game, when it isn't the address's: the page outlives its address while you're in voice. */
+  gameId?: string;
+  /** In voice, and looking at another page: this one's out of sight, with the voice bar in its place. */
+  away?: boolean;
+  /** Whether you're in voice here, joining included. */
+  onVoiceOn?: (gameId: string, on: boolean) => void;
 }) {
   const params = useParams();
-  const id = replay?.gameId ?? params.id ?? "";
+  const id = replay?.gameId ?? givenId ?? params.id ?? "";
   const navigate = useNavigate();
   const { me, setMe } = useMe();
   const phone = usePhone();
@@ -420,6 +439,8 @@ export function TablePage({
   overlayRef.current = overlay;
   const phoneRef = useRef(phone);
   phoneRef.current = phone;
+  const awayRef = useRef(away);
+  awayRef.current = away;
   const youRef = useRef<string | null>(null);
   const offsetRef = useRef(0);
 
@@ -533,6 +554,17 @@ export function TablePage({
   const sendVoice = useCallback((m: ClientMessage) => socketSend.current(m), []);
   const { voice, seats: voiceSeats, onVoice, onSignal } = useVoice(sendVoice, say, rootRef);
 
+  const voiceOn = voice.status !== "off";
+  useEffect(() => {
+    onVoiceOn?.(id, voiceOn);
+    return () => onVoiceOn?.(id, false);
+  }, [id, voiceOn, onVoiceOn]);
+  useEffect(() => {
+    if (!away) return;
+    setAway(true);
+    return () => setAway(false);
+  }, [away]);
+
   const {
     data,
     connection,
@@ -549,7 +581,11 @@ export function TablePage({
       onError: say,
       onVoice,
       onSignal,
-      onEnded: (gameId) => navigate(practice ? "/practice" : `/past/${gameId}`, { replace: true }),
+      onEnded: (gameId) => {
+        // Not from whatever else you're looking at: the voice just ends with the game.
+        if (awayRef.current) voice.leave();
+        else navigate(practice ? "/practice" : `/past/${gameId}`, { replace: true });
+      },
     },
     practice,
     replay,
@@ -558,7 +594,7 @@ export function TablePage({
   socketSend.current = sendRaw;
 
   // Before anything below writes an amount.
-  playFor(data?.view.settings.tournament ? "chips" : "dollars");
+  if (!away) playFor(data?.view.settings.tournament ? "chips" : "dollars");
 
   const replaying = !!replay;
   const send = useCallback(
@@ -638,7 +674,7 @@ export function TablePage({
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (e.key.toLowerCase() !== "r" || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (overlayRef.current || t?.isContentEditable) return;
+      if (awayRef.current || overlayRef.current || t?.isContentEditable) return;
       if (t?.matches?.("input:not([type=range]),textarea,select") || t?.closest?.("dialog[open]"))
         return;
       e.preventDefault();
@@ -675,6 +711,14 @@ export function TablePage({
 
   // Your draw: the cards marked to throw away, cleared whenever the draw moves on.
   const [marked, setMarked] = useState<Card[]>([]);
+  // How everyone's playing, worked out only while someone's looking.
+  const looking =
+    overlay?.kind === "player" || (overlay?.kind === "dlg" && overlay.dlg.t === "stack");
+  const events = useMemo(
+    () => (looking ? (data?.log ?? []).map((e) => e.event) : null),
+    [looking, data?.log],
+  );
+  const stats = useMemo(() => (events ? statsOf(events) : {}), [events]);
   const drawKey = drawOptions ? `${live?.number}:${live?.street}:${drawOptions.pendingFaceUp}` : "";
   useEffect(() => {
     void drawKey;
@@ -703,7 +747,7 @@ export function TablePage({
     bubbles.current?.replaceAll();
     const t = setTimeout(() => bubbles.current?.replaceAll(), 320);
     return () => clearTimeout(t);
-  }, [panel, overlay, upNow, view, phone]);
+  }, [panel, overlay, upNow, view, phone, away]);
 
   // The unread count bumps as it goes up.
   useEffect(() => {
@@ -764,6 +808,7 @@ export function TablePage({
   // Escape closes what's on top: a menu or dialog first, then the panel (2G).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (awayRef.current) return;
       const t = e.target as HTMLElement | null;
       if (
         e.key === "/" &&
@@ -815,11 +860,12 @@ export function TablePage({
   } | null>(null);
 
   useEffect(() => {
-    const syncVisibility = () => rootRef.current?.toggleAttribute("data-hidden", document.hidden);
+    const syncVisibility = () =>
+      rootRef.current?.toggleAttribute("data-hidden", document.hidden || away);
     syncVisibility();
     document.addEventListener("visibilitychange", syncVisibility);
     return () => document.removeEventListener("visibilitychange", syncVisibility);
-  }, []);
+  }, [away]);
 
   const settings = me?.settings;
   const look = {
@@ -1017,6 +1063,18 @@ export function TablePage({
       "Checked to you"
     );
 
+  const needed = you !== null && (turn === you || view.picker === you || asked || !!straddleOffer);
+  const doing =
+    connection === "reconnecting"
+      ? "Reconnecting…"
+      : needed
+        ? view.picker === you
+          ? "Your pick"
+          : `Your turn${sec === null ? "" : ` · ${sec}s`}`
+        : turn
+          ? `${firstName(data.players, turn)} to act`
+          : titleOf(view.name, view.settings);
+
   const bountyName = (id: string) => firstName(data.players, id);
   const alert = bountyAlert(view, bountyName);
   const tableDetails = (
@@ -1104,9 +1162,21 @@ export function TablePage({
   return (
     <PlansContext.Provider value={plans}>
       <VoiceSeats.Provider value={voiceSeats}>
+        {away &&
+          createPortal(
+            <VoiceBar
+              voice={voice}
+              to={`/g/${encodeURIComponent(id)}`}
+              doing={doing}
+              urgent={needed}
+              toast={toast}
+            />,
+            document.body,
+          )}
         <div
           className="room"
           data-state={overlay?.kind ?? "table"}
+          data-away={away || undefined}
           data-panel={panel === "sizes" ? "settings" : (panel ?? undefined)}
           data-turn={dataTurn}
           data-ask={dataAsk}
@@ -1387,7 +1457,7 @@ export function TablePage({
                       round={restLimit.current.round}
                       what={limitWhat}
                       primary={kind === "draw" ? "call" : "raise"}
-                      active={upNow && !!limitOptions}
+                      active={upNow && !away && !!limitOptions}
                       onAct={onAct}
                     />
                   ) : mySeat ? (
@@ -1398,7 +1468,7 @@ export function TablePage({
                       sizes={bar.sizes}
                       onSettings={() => open("sizes")}
                       step={settings.stepBigBlinds * bigBlind}
-                      active={upNow && !!spot}
+                      active={upNow && !away && !!spot}
                       onNote={setNote}
                       onAct={onAct}
                     />
@@ -1578,6 +1648,7 @@ export function TablePage({
               who={overlay.who}
               player={data.players[overlay.who]}
               stack={view.seats.find((s) => s?.player === overlay.who)?.stack ?? null}
+              stats={stats[overlay.who]}
               muted={settings.muted.includes(overlay.who)}
               anchor={overlay.anchor}
               phone={phone}
@@ -1625,7 +1696,16 @@ export function TablePage({
                 closeOverlay();
               }}
               onRebuy={() => setOverlay({ kind: "dlg", dlg: { t: "rebuy" } })}
+              onStack={() => setOverlay({ kind: "dlg", dlg: { t: "stack" } })}
               onVoice={practice ? null : openVoice}
+              onClose={closeOverlay}
+            />
+          ) : null}
+          {dlg?.t === "stack" && you && mySeat ? (
+            <StackDialog
+              stats={stats[you]}
+              points={stackHistory(events ?? [], you)}
+              now={mySeat.stack}
               onClose={closeOverlay}
             />
           ) : null}

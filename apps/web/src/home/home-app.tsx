@@ -28,13 +28,14 @@ import { Msg } from "./ui";
 
 type Tab = "games" | "group" | "me" | "minis";
 
-export function HomeApp() {
+/** `voiceIn`: the game whose voice you're in. Its voice bar stands in for its mini-table. */
+export function HomeApp({ voiceIn = null }: { voiceIn?: string | null }) {
   const { me } = useMe();
   if (!me) return null;
-  return <HomeFor me={me} />;
+  return <HomeFor me={me} voiceIn={voiceIn} />;
 }
 
-function HomeFor({ me }: { me: Me }) {
+function HomeFor({ me, voiceIn }: { me: Me; voiceIn: string | null }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const tab: Tab =
@@ -57,7 +58,9 @@ function HomeFor({ me }: { me: Me }) {
   const people = useMemo(() => peopleOf(home.data?.players), [home.data]);
   const reloadHome = home.reload;
   const mine = home.data?.live.filter(
-    (g) => g.host === me.username || g.seats.some((s) => s?.player === me.username),
+    (g) =>
+      g.id !== voiceIn &&
+      (g.host === me.username || g.seats.some((s) => s?.player === me.username)),
   );
 
   // Live games change under us: look again every 20 seconds while Games is on show.

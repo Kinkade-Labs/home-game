@@ -9,7 +9,7 @@
  */
 import { describe, expect, test } from "bun:test";
 import { cards } from "../src/cards";
-import { handResult, handsOf, rates, statsOf } from "../src/stats";
+import { handResult, handsOf, rates, stackHistory, statsOf } from "../src/stats";
 import type { LogEvent } from "../src/table";
 
 const start = (hand: number, modifiers: string[] = []): LogEvent => ({
@@ -246,4 +246,33 @@ describe("player stats", () => {
     const only = statsOf(HAND_3.filter((e) => e.type !== "call"));
     expect(rates(only.a ?? ({} as never)).aggression).toBeNull();
   });
+});
+
+test("a stack hand by hand: what was bought since the last one, and only hands dealt", () => {
+  const hand = (n: number, stacks: Record<string, number>): LogEvent => ({
+    type: "hand-start",
+    hand: n,
+    game: "nlhe",
+    button: "a",
+    players: Object.entries(stacks).map(([player, stack]) => ({ player, stack })),
+    boards: 1,
+    modifiers: [],
+  });
+  const log: LogEvent[] = [
+    { type: "sit", player: "a", seat: 0, buyIn: 20_000 },
+    hand(1, { a: 20_000, b: 20_000 }),
+    { type: "rebuy", player: "a", amount: 5_000, approvedBy: "a" },
+    { type: "rebuy", player: "b", amount: 9_000, approvedBy: "a" },
+    hand(2, { a: 21_000, b: 33_000 }),
+    hand(3, { b: 33_000 }),
+    { type: "stand", player: "a", stack: 21_000 },
+    { type: "sit", player: "a", seat: 2, buyIn: 10_000 },
+    hand(4, { a: 10_000, b: 33_000 }),
+  ];
+  expect(stackHistory(log, "a")).toEqual([
+    { hand: 1, stack: 20_000, bought: 0 },
+    { hand: 2, stack: 21_000, bought: 5_000 },
+    { hand: 4, stack: 10_000, bought: 10_000 },
+  ]);
+  expect(stackHistory(log, "nobody")).toEqual([]);
 });

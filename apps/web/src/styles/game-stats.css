@@ -1,0 +1,147 @@
+/* A player's figures this game, and your stack hand by hand (game-stats.tsx). On the table and in a
+   past game, so it's under neither one's root. */
+.game-stats {
+  margin: 0 0 var(--s-12);
+}
+.game-stats dl {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+}
+.game-stats dl div {
+  text-align: center;
+}
+.game-stats dt {
+  color: var(--text-2);
+  font-size: var(--t-12);
+}
+.game-stats dd {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--t-16);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.game-stats [data-early] [data-rate] dd {
+  color: var(--text-3);
+}
+.game-stats small {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-3);
+  font-size: var(--t-12);
+}
+.stack-none {
+  color: var(--text-2);
+  font-size: var(--t-14);
+}
+.stack-chart {
+  margin: 0;
+}
+.stack-chart figcaption {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 14px;
+  color: var(--text-2);
+  font-size: var(--t-13);
+}
+.stack-chart figcaption b {
+  color: var(--text);
+  font-size: var(--t-20);
+}
+.stack-chart .plot {
+  position: relative;
+  height: 150px;
+}
+.stack-chart .grid {
+  position: absolute;
+  left: 58px;
+  right: 0;
+  border-top: 1px solid var(--line);
+}
+.stack-chart .grid small {
+  position: absolute;
+  left: -58px;
+  top: 0;
+  transform: translateY(-50%);
+  width: 48px;
+  color: var(--text-3);
+  font-size: 11px;
+  line-height: 1;
+}
+.stack-chart .area {
+  position: absolute;
+  inset: 0 8px 0 58px;
+}
+.stack-chart svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.stack-chart polyline {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.stack-chart i {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.stack-chart .cross {
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--line-2);
+}
+.stack-chart .dot,
+.stack-chart .bought {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.stack-chart .dot {
+  background: var(--amber);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.stack-chart .bought {
+  border: 2px solid var(--text);
+  background: var(--surface);
+}
+.stack-chart input {
+  position: absolute;
+  inset: 0 -8px;
+  width: calc(100% + 16px);
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: crosshair;
+}
+.stack-chart .plot:has(input:focus-visible) {
+  outline: 2px solid var(--amber-line);
+  outline-offset: 6px;
+}
+.stack-chart .ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 0 0 58px;
+  color: var(--text-3);
+  font-size: var(--t-12);
+}
+.stack-chart .key i {
+  position: static;
+  display: inline-block;
+  margin-right: 4px;
+  transform: none;
+  vertical-align: -1px;
+}

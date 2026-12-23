@@ -14,7 +14,8 @@
  *   /replay/:id/:n    hand n of a game played back on the table (in a frame over the table or
  *                     a past game: ReplayModal)
  */
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { useCallback, useState } from "react";
+import { Navigate, Route, Routes, useLocation, useMatch } from "react-router-dom";
 import { JoinPage } from "./auth/join";
 import { ResetPage } from "./auth/reset";
 import { SignInPage } from "./auth/sign-in";
@@ -25,9 +26,25 @@ import { ReplayPage } from "./table/replay-page";
 import { TablePage } from "./table/table-page";
 
 export function App() {
+  // The table is outside the routes, so it can outlive its address: while you're in voice it stays,
+  // out of sight, and you're still in the game. Any other time it goes when you leave it.
+  const here = useMatch("/g/:id")?.params.id;
+  const [voiceIn, setVoiceIn] = useState<string | null>(null);
+  const table = here ?? voiceIn;
+  const onVoiceOn = useCallback(
+    (game: string, on: boolean) => setVoiceIn((now) => (on ? game : now === game ? null : now)),
+    [],
+  );
   return (
     <>
       <AvatarSprite />
+      {table && (
+        <SignedIn>
+          <div style={{ display: here ? "contents" : "none" }}>
+            <TablePage key={table} gameId={table} away={!here} onVoiceOn={onVoiceOn} />
+          </div>
+        </SignedIn>
+      )}
       <Routes>
         <Route path="/sign-up" element={<JoinPage />} />
         <Route path="/join" element={<JoinPage />} />
@@ -49,21 +66,14 @@ export function App() {
             </SignedIn>
           }
         />
-        <Route
-          path="/g/:id"
-          element={
-            <SignedIn>
-              <TablePage />
-            </SignedIn>
-          }
-        />
+        <Route path="/g/:id" element={null} />
         {/* Links from when Mini Games was the arcade. */}
         <Route path="/arcade/*" element={<Moved />} />
         <Route
           path="*"
           element={
             <SignedIn>
-              <HomeApp />
+              <HomeApp voiceIn={voiceIn} />
             </SignedIn>
           }
         />

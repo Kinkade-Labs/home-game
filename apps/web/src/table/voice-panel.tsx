@@ -10,7 +10,7 @@ import { Dialog } from "./menus";
 import { keyTaken, seatOf, type Voice, type VoiceSeat } from "./voice";
 
 /** You, in two words. */
-function youAre(voice: Voice): string {
+export function youAre(voice: Voice): string {
   if (!voice.sound) return "Sound off";
   if (voice.mic === "opening") return "Opening mic";
   if (voice.silentMic) return "Mic silent";
@@ -26,47 +26,11 @@ const SEAT_WORDS: Record<VoiceSeat, string> = {
 const SeatIcon = ({ seat }: { seat: VoiceSeat }) =>
   seat === "talking" ? <MicIcon /> : seat === "deaf" ? <SoundOffIcon /> : <MicOffIcon />;
 
-export function VoiceControl({
-  voice,
-  phone,
-  open,
-  onOpen,
-}: {
-  voice: Voice;
-  phone: boolean;
-  /** The panel is up. */
-  open: boolean;
-  onOpen: () => void;
-}) {
-  const { status, mic, sound, mode, peers, talkKey } = voice;
-  if (status !== "in") {
-    const label =
-      status === "joining"
-        ? "Joining voice"
-        : peers.length
-          ? `Voice chat is on, ${peers.length} in. Join in`
-          : "Voice, nobody in";
-    return (
-      // People are talking without you: the button glows until you're in.
-      <div className="voice-dock" data-live={peers.length > 0 || undefined}>
-        <button
-          type="button"
-          className="ib voice-button"
-          aria-label={label}
-          title={peers.length ? label : "Voice"}
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          disabled={status === "joining"}
-          onClick={onOpen}
-        >
-          <MicIcon />
-          {peers.length ? <span className="badge">{peers.length}</span> : null}
-        </button>
-      </div>
-    );
-  }
+/** The talk button: hold it, or tap it when always on. `keys`: say which key does the same. */
+export function talkProps(voice: Voice, keys: boolean) {
+  const { mic, sound, mode, talkKey } = voice;
   const push = mode === "push";
-  const key = phone ? "" : ` (${talkKey.label})`;
+  const key = keys ? ` (${talkKey.label})` : "";
   const label = !sound
     ? "Turn your sound back on"
     : push
@@ -95,17 +59,61 @@ export function VoiceControl({
           },
         }
       : { onClick: sound ? voice.toggleMic : voice.toggleSound };
+  return {
+    ...hold,
+    title: label,
+    "aria-label": label,
+    "aria-pressed": push || !sound ? undefined : mic === "on",
+  };
+}
+
+export function VoiceControl({
+  voice,
+  phone,
+  open,
+  onOpen,
+}: {
+  voice: Voice;
+  phone: boolean;
+  /** The panel is up. */
+  open: boolean;
+  onOpen: () => void;
+}) {
+  const { status, mic, sound, peers } = voice;
+  if (status !== "in") {
+    const label =
+      status === "joining"
+        ? "Joining voice"
+        : peers.length
+          ? `Voice chat is on, ${peers.length} in. Join in`
+          : "Voice, nobody in";
+    return (
+      // People are talking without you: the button glows until you're in.
+      <div className="voice-dock" data-live={peers.length > 0 || undefined}>
+        <button
+          type="button"
+          className="ib voice-button"
+          aria-label={label}
+          title={peers.length ? label : "Voice"}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          disabled={status === "joining"}
+          onClick={onOpen}
+        >
+          <MicIcon />
+          {peers.length ? <span className="badge">{peers.length}</span> : null}
+        </button>
+      </div>
+    );
+  }
   return (
     <div className="voice-dock" data-in>
       <button
         type="button"
         className="ib voice-button"
         data-mic={sound ? mic : "deaf"}
-        aria-label={label}
-        aria-pressed={push || !sound ? undefined : mic === "on"}
-        title={label}
         onContextMenu={(e) => e.preventDefault()}
-        {...hold}
+        {...talkProps(voice, !phone)}
       >
         {!sound ? <SoundOffIcon /> : mic === "on" ? <MicIcon /> : <MicOffIcon />}
       </button>
