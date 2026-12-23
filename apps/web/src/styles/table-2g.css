@@ -5151,7 +5151,8 @@ button.nextup:hover {
 /* Desktop: feedback, quiet in the corner. */
 .room .feedback-corner {
   position: absolute;
-  right: var(--s-16);
+  /* beside an open panel, not under it */
+  right: calc(var(--panel-space) + var(--s-16));
   bottom: var(--s-12);
   z-index: 2;
   display: flex;
@@ -5177,6 +5178,12 @@ button.nextup:hover {
 /* Too narrow for it beside the bet control: above it. */
 @media (max-width: 1040px) {
   .room .feedback-corner {
+    bottom: 172px;
+  }
+}
+/* A docked panel takes 380 of the width, so that happens sooner. */
+@media (max-width: 1420px) {
+  .room[data-panel]:not(:has(#sh-chat[data-floating])) .feedback-corner {
     bottom: 172px;
   }
 }
