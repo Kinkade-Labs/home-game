@@ -250,8 +250,10 @@ it.each([true, false])(
   "features the last two nit buttons alongside other games (phone %s)",
   (phone) => {
     const { container } = renderPractice(phone, true);
-    const chip = container.querySelector(`${phone ? ".top" : ".main"} [data-id="nit"]`);
-    expect(chip).toHaveTextContent("Nit 2 left");
+    // On the phone it's a pill of its own, and the chip by the title is for another game.
+    const chip = container.querySelector(phone ? ".nit-banner" : '.main [data-id="nit"]');
+    expect(chip).toHaveTextContent(phone ? "Nit game is on· 2 left" : "Nit 2 left");
+    if (phone) expect(container.querySelector('.top [data-id="nit"]')).toBeNull();
     expect(chip).toHaveAttribute("data-close", "true");
     expect(container.querySelector('.strip [data-id="seven-deuce"]')).toHaveTextContent("7-2 $2");
   },

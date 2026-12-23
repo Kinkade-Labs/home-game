@@ -157,9 +157,27 @@ export function RoundRow({
             table votes, and if most say yes everyone's in.
           </small>
         </span>
+        {seated && open ? (
+          <button
+            type="button"
+            className="btn"
+            disabled={!!view.roundVote || view.seats.filter(Boolean).length < 2}
+            onClick={() =>
+              onCommand({
+                type: "round-call",
+                id: game.id,
+                amount,
+                // The usual number follows whoever's at the table when it starts.
+                buttons: buttons === usual ? null : buttons,
+              })
+            }
+          >
+            Ask the table
+          </button>
+        ) : null}
       </div>
       {seated && open ? (
-        <div className="opt">
+        <div className="opt round-set">
           <span className="grow round-steps">
             <Stepper
               label="number of buttons"
@@ -184,22 +202,6 @@ export function RoundRow({
               onStep={setPicked}
             />
           </span>
-          <button
-            type="button"
-            className="btn"
-            disabled={!!view.roundVote || view.seats.filter(Boolean).length < 2}
-            onClick={() =>
-              onCommand({
-                type: "round-call",
-                id: game.id,
-                amount,
-                // The usual number follows whoever's at the table when it starts.
-                buttons: buttons === usual ? null : buttons,
-              })
-            }
-          >
-            Ask the table
-          </button>
         </div>
       ) : null}
     </>

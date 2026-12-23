@@ -39,7 +39,8 @@ A direct Install button appears when the browser offers it.
 The table stays fixed on screen. Tap the game title for the table name, hand number,
 all side games and practice details. Tap the recent actions at the top right for the full hand log.
 
-While Nit is on, the title shows how many buttons are left. The last two turn the count amber.
+While a nit round is on, a small “Nit game is on” pill above the table says how many buttons are left.
+The last two turn it amber.
 Each participant’s count sits beside their stack, with a dashed zero until they take a button.
 Bounty shows the streak target and amount per player. When someone wins a side game, a
 banner says who won what and everyone who paid, while their chips fly over. The same banner says when
@@ -70,7 +71,7 @@ Game info also has Sit out and I'm back for your seat, and Pause game and Resume
 host. Pausing lets the current hand finish and holds the next deal.
 
 The host can hand the game to anyone else at the table (Game info, **Change host**); they're the
-host right away. Anyone seated can open the **Lineup** and ask the host for something: it waits
+host right away. Anyone seated can open the **Lineup** and propose another game in one tap: it waits
 there, with a count on the host's Lineup button, for a yes or no.
 
 **Side games** opens from the bar over the table (on a phone, the chip beside the title) or from Game

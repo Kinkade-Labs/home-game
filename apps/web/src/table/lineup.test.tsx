@@ -225,12 +225,20 @@ describe("the lineup sheet", () => {
     expect(screen.queryByText("Change")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Take back" }));
     expect(onWithdraw).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole("button", { name: "+ Ask Hunter for something" }));
-    fireEvent.click(screen.getByRole("button", { name: /^Bomb pot…/ }));
+    // One tap for an orbit of another game, after what's lined up; the main game isn't offered.
+    expect(screen.queryByRole("button", { name: "Propose No-limit Hold'em" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Propose Celestial" }));
+    expect(p.onAdd).toHaveBeenLastCalledWith({
+      kind: "game",
+      game: "celestial",
+      length: { kind: "orbit" },
+      start: { kind: "after" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^Bomb pot/ }));
     // Only the host sets up one that keeps coming back.
     expect(screen.queryByText(/Every N hands/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Ask Hunter" }));
-    expect(p.onAdd).toHaveBeenCalledTimes(1);
+    expect(p.onAdd).toHaveBeenCalledTimes(2);
   });
 
   it("the host says yes or no to an idea", () => {

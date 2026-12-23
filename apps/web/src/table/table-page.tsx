@@ -16,7 +16,7 @@
  * log, and your own private record of cards. Each update's moments (sound and motion) are worked
  * out from the update itself (moments.ts) and played by the director (director.ts).
  */
-import type { Action, Card, LogEvent, NitConfig, TableView } from "@home-game/dealer";
+import type { Action, Card, LogEvent, TableView } from "@home-game/dealer";
 import { FLIP_SECONDS, GAME_TYPES, SIDE_GAMES } from "@home-game/dealer";
 import {
   type ClientCommand,
@@ -312,8 +312,6 @@ function Strip({
 function NitBanner({ view, onOpen }: { view: TableView; onOpen: (() => void) | null }) {
   const nit = view.strip.find((g) => g.id === "nit");
   if (!nit) return null;
-  const config = (view.handSideGames ?? view.settings.sideGames).find((g) => g.id === "nit")
-    ?.config as NitConfig | undefined;
   return (
     <button
       type="button"
@@ -324,10 +322,7 @@ function NitBanner({ view, onOpen }: { view: TableView; onOpen: (() => void) | n
     >
       {NIT_BUTTON}
       <b>Nit game is on</b>
-      <span>
-        {nit.text}
-        {config ? ` · ${tableAmount(config.amount)} a button` : ""}
-      </span>
+      <span>· {nit.text}</span>
     </button>
   );
 }
@@ -1007,10 +1002,13 @@ export function TablePage({
         : null;
   const gameTitle = destino ? "¡Destino!" : bomb ? `${short} bomb pot` : short;
   const stakesTitle = titleStakes(view, gameId, destino);
-  const featured = view.strip.find((game) => game.id === "nit") ?? view.strip[0];
+  // On the phone the nit game has its own pill (NitBanner): the chip is for another, if there is one.
+  const nitOn = view.strip.some((game) => game.id === "nit");
+  const others = view.strip.filter((game) => game.id !== "nit");
+  const featured = others[0];
   const phoneTitle =
     status ??
-    ((featured || tournament) && !destino ? (
+    ((view.strip.length || tournament) && !destino ? (
       <>
         {gameTitle} <small>{stakesTitle}</small>
       </>
@@ -1157,7 +1155,7 @@ export function TablePage({
                   </span>
                 )}
               </button>
-              {phone && !tournament && !destino && (featured || openSide) ? (
+              {phone && !tournament && !destino && (featured || (openSide && !nitOn)) ? (
                 <button
                   type="button"
                   className="compact-games"
@@ -1172,8 +1170,8 @@ export function TablePage({
                   ) : (
                     <span className="side-chip none">Side games</span>
                   )}
-                  {view.strip.length > 1 ? (
-                    <small className="more-games">+{view.strip.length - 1}</small>
+                  {others.length > 1 ? (
+                    <small className="more-games">+{others.length - 1}</small>
                   ) : null}
                 </button>
               ) : null}

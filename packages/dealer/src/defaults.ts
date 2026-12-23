@@ -22,7 +22,7 @@ export const BETWEEN_HANDS_MS = 5_000;
  * The same pause while a side game that counts only shown hands is on (nit, the bounty, 7-2): a
  * moment longer to remember to show. Nobody is told to.
  */
-export const TIME_TO_SHOW_MS = 8_000;
+export const TIME_TO_SHOW_MS = 6_000;
 
 /**
  * The pause after a hand that ended with cards shown: long enough to read who won what, and with

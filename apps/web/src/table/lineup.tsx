@@ -168,6 +168,12 @@ export function LineupSheet({
             ideas={ideas}
             onIdea={onIdea}
             onWithdraw={onWithdraw}
+            games={games.filter((g) => show.main.title !== g.name)}
+            onAsk={(spec) => {
+              play("ui");
+              onAdd(spec);
+            }}
+            onDestino={() => go("destino")}
             stakesLine={stakesLine}
             onMain={() => go("main")}
             onAdd={() => go("add")}
@@ -250,6 +256,9 @@ function ListPage({
   ideas,
   onIdea,
   onWithdraw,
+  games,
+  onAsk,
+  onDestino,
   stakesLine,
   onMain,
   onAdd,
@@ -265,6 +274,10 @@ function ListPage({
   ideas: IdeaRow[];
   onIdea?: (id: string, yes: boolean) => void;
   onWithdraw?: () => void;
+  games: GameType[];
+  /** Asks the host for this, straight from the list. */
+  onAsk: (spec: AddGame) => void;
+  onDestino: () => void;
   stakesLine: string;
   onMain: () => void;
   onAdd: () => void;
@@ -280,8 +293,53 @@ function ListPage({
       <small>{show.main.detail || stakesLine}</small>
     </span>
   );
+  const start: Start = show.rows.length ? { kind: "after" } : { kind: "next" };
+  const when = show.rows.length ? "after the lineup" : "next hand";
   return (
     <>
+      {host ? null : (
+        <>
+          <h3>
+            Propose another game{" "}
+            <span className="lu-note">
+              {when}, if {hostName} says yes
+            </span>
+          </h3>
+          <div className="lu-ask">
+            {games.map((g) => (
+              <button
+                type="button"
+                className="lu-item"
+                key={g.id}
+                aria-label={`Propose ${g.name}`}
+                onClick={() =>
+                  onAsk({ kind: "game", game: g.id, length: { kind: "orbit" }, start })
+                }
+              >
+                <span className="lu-what">
+                  <b>{g.name}</b>
+                  <small>Propose an orbit</small>
+                </span>
+              </button>
+            ))}
+            <button type="button" className="lu-item" onClick={onBomb}>
+              <span className="lu-what">
+                <b>Bomb pot</b>
+                <small>Choose…</small>
+              </span>
+            </button>
+            <button type="button" className="lu-item destino" onClick={onDestino}>
+              <span className="lu-what">
+                <b>¡Destino!</b>
+                <small>Choose…</small>
+              </span>
+            </button>
+          </div>
+          <button type="button" className="btn ghost lu-add sm" onClick={onAdd}>
+            Something else: how long, and when
+          </button>
+        </>
+      )}
       {ideas.length ? (
         <>
           <h3>{host ? "Waiting for your yes" : `Waiting for ${hostName}`}</h3>
@@ -388,9 +446,11 @@ function ListPage({
           })}
         </ol>
       )}
-      <button type="button" className="btn lu-add" onClick={onAdd}>
-        {host ? "+ Add to the lineup" : `+ Ask ${hostName} for something`}
-      </button>
+      {host ? (
+        <button type="button" className="btn lu-add" onClick={onAdd}>
+          + Add to the lineup
+        </button>
+      ) : null}
       {!host && ideas.some((i) => i.mine) ? (
         <p className="lu-fine">Asking again replaces what you've got waiting.</p>
       ) : null}
