@@ -614,6 +614,28 @@ export function TablePage({
   const [revealedRabbit, setRevealedRabbit] = useState<string | null>(null);
   const rabbitKey = JSON.stringify([view?.id, hand?.number, you]);
   const hideRabbit = !!hand?.rabbit && revealedRabbit !== rabbitKey;
+  // There's a hunt to be had: nobody's asked yet, or someone has and you haven't looked.
+  const canHunt = !!hand && !replay && (hand.canRabbit || hideRabbit);
+  const hunt = useCallback(() => {
+    if (!hand || !canHunt) return;
+    setRevealedRabbit(rabbitKey);
+    if (!hand.rabbit) send({ type: "rabbit", hand: hand.number });
+  }, [hand, canHunt, rabbitKey, send]);
+  // R hunts. Between hands only, so it's never the R that raises.
+  useEffect(() => {
+    if (!canHunt) return;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (e.key.toLowerCase() !== "r" || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (overlayRef.current || t?.isContentEditable) return;
+      if (t?.matches?.("input:not([type=range]),textarea,select") || t?.closest?.("dialog[open]"))
+        return;
+      e.preventDefault();
+      hunt();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [canHunt, hunt]);
   const displayLog = useMemo(() => {
     const log = data?.log ?? [];
     if (!hideRabbit) return log;
@@ -1264,11 +1286,7 @@ export function TablePage({
                         tapSeat(p, el);
                       }}
                       onEmpty={(seat) => setOverlay({ kind: "dlg", dlg: { t: "sit", seat } })}
-                      onRabbit={() => {
-                        if (!hand) return;
-                        setRevealedRabbit(rabbitKey);
-                        if (!hand.rabbit) send({ type: "rabbit", hand: hand.number });
-                      }}
+                      onRabbit={hunt}
                       onMine={() => setOverlay({ kind: "dlg", dlg: { t: "mine" } })}
                       marked={marked}
                       skipping={skippingHand(data.log, live?.number ?? null)}

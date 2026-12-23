@@ -214,9 +214,11 @@ function Board({
             type="button"
             className="pc rabbit-back"
             aria-label={`Rabbit hunt: reveal remaining cards, ${run ?? "board"} position ${position}`}
+            aria-keyshortcuts="R"
+            title="Rabbit hunt (R)"
             onClick={onRabbit}
           >
-            ?
+            ?{i === 0 ? <kbd>R</kbd> : null}
           </button>
         ) : (
           <span key={position} className="pc slot" aria-hidden="true" />

@@ -292,6 +292,37 @@ it.each([true, false])(
   },
 );
 
+it("R hunts between hands, but not while you're typing or there's nothing to hunt", () => {
+  const { container, data, redraw, command } = renderPractice(false);
+  const hand = data.view.hand;
+  if (!hand) throw new Error("Expected a practice hand");
+  const over = { ...hand, phase: "done" as const, toAct: null, options: null };
+  data.view.hand = { ...over, boards: [["Ac", "7s", "4h"]], canRabbit: false };
+  redraw();
+  fireEvent.keyDown(document.body, { key: "r" });
+  expect(command).not.toHaveBeenCalled();
+  data.view.hand = { ...data.view.hand, canRabbit: true };
+  redraw();
+  fireEvent.keyDown(screen.getByRole("textbox", { name: "Message" }), { key: "r" });
+  fireEvent.keyDown(document.body, { key: "r", metaKey: true });
+  expect(command).not.toHaveBeenCalled();
+  fireEvent.keyDown(document.body, { key: "r" });
+  expect(command).toHaveBeenCalledWith({ type: "rabbit", hand: hand.number });
+  // Someone else's hunt: R looks at it, with nothing to send.
+  command.mockClear();
+  data.view.hand = {
+    ...data.view.hand,
+    number: hand.number + 1,
+    canRabbit: false,
+    rabbit: [["5c", "6d"]],
+  };
+  redraw();
+  expect(container.querySelectorAll(".rabbit-card")).toHaveLength(0);
+  fireEvent.keyDown(document.body, { key: "R" });
+  expect(container.querySelectorAll(".rabbit-card")).toHaveLength(2);
+  expect(command).not.toHaveBeenCalled();
+});
+
 it("the first tap requests the runout and displays it when the dealer responds", () => {
   const { container, data, redraw, command } = renderPractice(false);
   const hand = data.view.hand;

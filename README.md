@@ -54,6 +54,8 @@ a chicken, a baby bottle, tissues, a limp noodle, a fish, a whale or a white fla
 Jack** (from A Song of Rat and Man), who pushes his taco cart to their seat and shakes his maracas.
 Tap your own seat to celebrate with him. He opens ¡Destino! too, while everyone decides.
 
+After everyone folds, tap a **?** on the board to rabbit hunt, or press `R`.
+
 Tap the chat button above the bottom left of the action
 bar to read messages, then tap the input to type. The badge counts unread messages. On
 desktop, use the top bar or press `/` to open chat. Choose **Pop out chat** to drag it by

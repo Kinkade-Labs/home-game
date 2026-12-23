@@ -4786,6 +4786,15 @@ button.nextup:hover {
   cursor: pointer;
   pointer-events: auto;
 }
+/* its key, in the corner of the first one (hidden on a phone, like every key) */
+.room .board .rabbit-back kbd {
+  position: absolute;
+  bottom: 7px;
+  right: 7px;
+  padding: 2px 4px 1px;
+  font-size: 11px;
+  opacity: 0.75;
+}
 .room .board .pc.rabbit-back:is(:hover, :focus-visible) {
   background: #305166;
 }
