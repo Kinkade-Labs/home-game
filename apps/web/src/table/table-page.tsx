@@ -907,6 +907,7 @@ export function TablePage({
   const hasNext = lineup.rows.length > 0;
   // The rows above the table: the practice banner, the Next strip, the side-game strip.
   const topRows = phone ? 0 : (data.practice ? 1 : 0) + (hasNext ? 1 : 0) + (hasStrip ? 1 : 0);
+  const room = mySeat?.rebuy ?? view.settings.buyIn;
   const requests = (host ? view.rebuyRequests.length : 0) + (phone ? sideWaiting : 0);
   // The lineup: the host's to change, and anyone seated may look and ask.
   const lineupOpens = !tournament && !replaying && (host || !!mySeat);
@@ -1633,8 +1634,10 @@ export function TablePage({
             <AmountDialog
               title="Rebuy"
               verb={host || mySeat?.canSelfRebuy ? "Rebuy" : "Ask to rebuy"}
-              min={view.settings.buyIn.min}
-              max={view.settings.buyIn.max}
+              min={room.min}
+              max={room.max}
+              start={Math.min(room.max, view.settings.buyIn.max)}
+              most={room.max > view.settings.buyIn.max ? "Match the biggest stack" : undefined}
               note={
                 host || mySeat?.canSelfRebuy
                   ? undefined

@@ -664,11 +664,14 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
     case "rebuy": {
       const seat = requireSeat(state, command.player);
       if (state.status !== "open") throw new TableError("This game is ending.");
-      checkBuyIn(state, command.amount);
       // Nobody checks an automatic one, so a repeat of it is refused rather than bought twice.
       const automatic = state.settings.autoRebuys !== false && seat.player !== state.host;
       if (automatic && seat.queuedRebuy > 0)
         throw new TableError("Your rebuy is already in for the next hand.");
+      const { min, max } = rebuyRoom(state, seat);
+      if (max <= 0) throw new TableError("You already have as much as anyone at the table.");
+      if (!Number.isInteger(command.amount) || command.amount < min || command.amount > max)
+        throw new TableError(`Rebuy between ${dollarsText(min)} and ${dollarsText(max)}.`);
       state.rebuyRequests = state.rebuyRequests.filter((q) => q.player !== command.player);
       if (canSelfRebuy(state, seat)) {
         approveRebuy(state, r, command.player, command.amount, command.player, ctx);
@@ -2061,6 +2064,21 @@ function tournamentView(state: TableState): TournamentView | null {
 // Seats, rebuys, settings, the end
 // ---------------------------------------------------------------------------------------------
 
+/**
+ * How much a player may add: up to the biggest stack at the table, or the most you can buy in for
+ * if nobody has more (Hunter, Dec 23). During a hand everyone counts what they started it with.
+ */
+function rebuyRoom(state: TableState, seat: SeatState): { min: number; max: number } {
+  const chips = (s: SeatState) => s.stack + s.queuedRebuy;
+  const most = Math.max(
+    state.settings.buyIn.max,
+    ...state.seats.flatMap((s) => (s && s !== seat ? [chips(s)] : [])),
+  );
+  const max = Math.max(0, most - chips(seat));
+  // Close to it already, a small one is fine.
+  return { min: Math.min(state.settings.buyIn.min, max), max };
+}
+
 function canSelfRebuy(state: TableState, seat: SeatState) {
   return (
     seat.player === state.host ||
@@ -2419,6 +2437,8 @@ export interface TableView {
   seats: ({
     seat: number;
     canSelfRebuy?: boolean;
+    /** Your own: the least and most you may add now (`max` 0: you have as much as anyone). */
+    rebuy?: { min: number; max: number };
     rebuyQueued?: boolean;
     /** Public commitments and approved chips awaiting the next deal, both excluded from stack. */
     inPot?: number;
@@ -2519,7 +2539,11 @@ export function tableView(
       return {
         seat: i,
         ...(viewer === seat.player
-          ? { canSelfRebuy: canSelfRebuy(state, seat), rebuyQueued: seat.queuedRebuy > 0 }
+          ? {
+              canSelfRebuy: canSelfRebuy(state, seat),
+              rebuyQueued: seat.queuedRebuy > 0,
+              rebuy: rebuyRoom(state, seat),
+            }
           : {}),
         status: seat.status,
         player: seat.player,

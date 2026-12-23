@@ -75,7 +75,8 @@ end a game there or in Game info at the table. The hand finishes before the sett
 Game info also has Sit out and I'm back for your seat, and Pause game and Resume game for the
 host. Pausing lets the current hand finish and holds the next deal.
 
-Rebuys go through by themselves and are in play from the next hand. A host who’d rather approve them
+Rebuys go through by themselves and are in play from the next hand. You can add up to the biggest
+stack at the table (or the most you can buy in for, if nobody has more). A host who’d rather approve them
 can turn off **Automatic rebuys** when starting the game or in Game info. Then a rebuy pops up as a card at the top left of their table, with a sound, and stays
 until they answer it.
 

@@ -610,6 +610,10 @@ body:has(.room[data-state]) {
   color: #fff3ce;
   font-size: var(--t-14);
 }
+.room .k-most {
+  width: 100%;
+  margin-bottom: var(--s-8);
+}
 .room .rebuy-card .grow {
   flex: 1;
   min-width: 0;

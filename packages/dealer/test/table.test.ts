@@ -277,6 +277,36 @@ describe("buy-ins and rebuys", () => {
     expect(second?.players.find((p) => p.player === "ann")?.stack).toBeGreaterThan(14_000);
   });
 
+  test("you can add up to the biggest stack at the table, or the most you can buy in for", () => {
+    const t = seated(["hunter", "ann", "bob"]);
+    const room = (p: string) => tableView(t.state, p).seats.find((s) => s?.player === p)?.rebuy;
+    const add = (amount: number) => t.do({ type: "rebuy", player: "ann", amount });
+    // Everyone has $100 and nobody's over the $200 buy-in: that's the ceiling.
+    expect(room("ann")).toEqual({ min: 4_000, max: 10_000 });
+    expect(() => add(10_001)).toThrow("Rebuy between $40 and $100.");
+    // Bob gets well ahead: Ann may match him, in one go.
+    (t.state.seats[2] as { stack: number }).stack = 45_000;
+    expect(room("ann")).toEqual({ min: 4_000, max: 35_000 });
+    expect(() => add(35_001)).toThrow(TableError);
+    add(33_000);
+    // Nearly there: less than a whole buy-in is fine.
+    expect(room("ann")).toEqual({ min: 2_000, max: 2_000 });
+    add(2_000);
+    expect(t.stack("ann")).toBe(45_000);
+    expect(room("ann")).toEqual({ min: 0, max: 0 });
+    expect(() => add(4_000)).toThrow("as much as anyone");
+    // Nobody else sees what you may add.
+    expect(tableView(t.state, "bob").seats[1]?.rebuy).toBeUndefined();
+  });
+
+  test("a stack counts what's in the pot, so nobody tops up past the ceiling mid-hand", () => {
+    const t = seated(["hunter", "ann"]);
+    t.deal();
+    t.raise("hunter", 6_000);
+    t.call("ann");
+    expect(tableView(t.state, "ann").seats[1]?.rebuy?.max).toBe(10_000);
+  });
+
   test("a game opened before automatic rebuys has them too", () => {
     const t = seated(["hunter", "ann"]);
     delete t.state.settings.autoRebuys;

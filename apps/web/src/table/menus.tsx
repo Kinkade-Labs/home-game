@@ -277,14 +277,18 @@ export function MyMenu({
         {t ? null : (
           <Row
             icon={<ChipsIcon />}
-            disabled={waiting || seat.rebuyQueued || view.status !== "open"}
+            disabled={
+              waiting || seat.rebuyQueued || seat.rebuy?.max === 0 || view.status !== "open"
+            }
             onClick={onRebuy}
           >
             {seat.rebuyQueued
               ? "Rebuy ready for the next deal"
               : waiting
                 ? "Rebuy waiting for the host"
-                : "Rebuy"}
+                : seat.rebuy?.max === 0
+                  ? "You have as much as anyone"
+                  : "Rebuy"}
           </Row>
         )}
         {t && view.started && !out ? null : (
@@ -358,6 +362,8 @@ export function AmountDialog({
   min,
   max,
   note,
+  start = max,
+  most,
   onSubmit,
   onClose,
 }: {
@@ -366,10 +372,14 @@ export function AmountDialog({
   min: number;
   max: number;
   note?: string;
+  /** The amount it starts on. */
+  start?: number;
+  /** What the most would do, on a button that fills it in: "Match the biggest stack". */
+  most?: string;
   onSubmit: (cents: number) => void;
   onClose: () => void;
 }) {
-  const [text, setText] = useState(String(max / 100));
+  const [text, setText] = useState(String(start / 100));
   // This buys chips at once: a double tap mustn't buy them twice.
   const [sent, setSent] = useState(false);
   useEffect(() => {
@@ -418,6 +428,11 @@ export function AmountDialog({
           />
         </label>
         <div className={ok || cents === null ? "k-hint" : "k-hint err"}>{note ?? hint}</div>
+        {most && cents !== max ? (
+          <button type="button" className="btn k-most" onClick={() => setText(String(max / 100))}>
+            {most} <b className="fig">{tableAmount(max)}</b>
+          </button>
+        ) : null}
         <button type="submit" className="btn primary k-set" disabled={!ok || sent}>
           {verb} <b>{ok && cents !== null ? tableAmount(cents) : ""}</b>
         </button>
