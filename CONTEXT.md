@@ -1,6 +1,6 @@
 ---
 checked: 2026-12-23
-covers: [packages/dealer/src/table.ts, packages/dealer/src/hand.ts, packages/dealer/src/lineup.ts, packages/dealer/src/stakes.ts, packages/dealer/src/stats.ts, packages/dealer/src/tournament.ts, packages/dealer/src/rules/types.ts, packages/dealer/src/rules/stud.ts, packages/dealer/src/rules/triple-draw.ts, packages/dealer/src/rules/destino.ts, packages/dealer/src/side-games/types.ts, packages/dealer/src/side-games/games.ts]
+covers: [packages/dealer/src/table.ts, packages/dealer/src/hand.ts, packages/dealer/src/lineup.ts, packages/dealer/src/stakes.ts, packages/dealer/src/runout.ts, packages/dealer/src/stats.ts, packages/dealer/src/tournament.ts, packages/dealer/src/rules/types.ts, packages/dealer/src/rules/stud.ts, packages/dealer/src/rules/triple-draw.ts, packages/dealer/src/rules/destino.ts, packages/dealer/src/side-games/types.ts, packages/dealer/src/side-games/games.ts]
 ---
 
 # Home Game: the words
@@ -124,8 +124,10 @@ as the code uses them.
   pot is asked; if all say yes in time, the
   rest of the board is dealt twice and every pot splits half per **run**. The **first run** is the
   one that counts for side games, hands won and streaks; the second only moves chips.
-  The table deals each run a street at a time, pays it, and waits for both before the next hand
-  (`AFTER_RUN_TWICE_MS`).
+  The first run is dealt out and paid, then the second.
+- **Runout**: the rest of the board once nobody can bet any more. It comes a street at a time, each
+  wait longer than the last and all of them longer in a big pot (`runoutPace`,
+  `packages/dealer/src/runout.ts`); the next hand waits for all of it.
 - **Badges**: at each seat, the hands that player has won this game and their **streak** (hands
   won in a row; a hand they're dealt and lose resets it, a hand they sit out doesn't).
 - **Side game**: money on top of the poker, triggered by what happens in hands, as a plug-in

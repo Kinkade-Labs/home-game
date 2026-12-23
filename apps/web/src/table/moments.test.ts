@@ -1,4 +1,5 @@
 import type { HandView, LogEvent, SeatInHand, TableView } from "@home-game/dealer";
+import { runoutMs } from "@home-game/dealer";
 import { describe, expect, it, vi } from "vitest";
 import { CountPlans } from "./count";
 import { Director } from "./director";
@@ -567,38 +568,78 @@ describe("the timeline", () => {
     expect(t.map((x) => x.at)).toEqual([0, 300, 1000, 1000 + 3 * 90 + 160 + 250]);
   });
 
-  it("leaves each street of a runout time to land", () => {
-    const t = timeline([
-      { k: "board", board: 0, cards: ["2d"], second: false },
-      { k: "board", board: 0, cards: ["7c"], second: false },
-    ]);
-    expect(t[1]?.at).toBe(90 + 160 + TUNE.ms.runout);
+  const street = (board: number, cards: ("2d" | "7c" | "As")[], second = false) =>
+    ({ k: "board", board, cards, second }) as const;
+  const pot = (step: string, board: number) =>
+    ({ k: "win", step, player: "hunter", amount: 100, board }) as const;
+  const ALL_IN: Moment = { k: "show", player: "dev", cards: ["Ah", "Ad"], flip: true };
+  const run = (board: number) => [
+    street(board, ["2d", "7c", "As"], board === 1),
+    street(board, ["2d"], board === 1),
+    street(board, ["7c"], board === 1),
+    pot(`${board}:0:hi`, board),
+  ];
+  /** How long after one starts the next does. */
+  const gaps = (t: { at: number }[]) => t.slice(1).map((x, i) => x.at - (t[i]?.at ?? 0));
+
+  it("an all-in runout: a look at the hands, then each street waits longer than the last", () => {
+    const [look, flop, turn, river] = gaps(timeline([ALL_IN, ...run(0)])) as number[];
+    expect(look).toBeGreaterThan(1_500);
+    expect(flop).toBeGreaterThan(1_500);
+    expect(turn).toBeGreaterThan(1_800);
+    // Then a moment before the pot goes anywhere.
+    expect(river).toBeGreaterThan(1_000);
+    expect(river).toBeLessThan(turn as number);
   });
 
-  it("run twice: a beat after the answer, then every street of both runs, one at a time", () => {
-    const street = (board: number, cards: ("2d" | "7c" | "As")[]) =>
-      ({ k: "board", board, cards, second: board === 1 }) as const;
-    const pot = (step: string, board: number) =>
-      ({ k: "win", step, player: "hunter", amount: 100, board }) as const;
+  it("a big pot waits longer for every card", () => {
+    const small = gaps(timeline([ALL_IN, ...run(0)], 20));
+    const big = gaps(timeline([ALL_IN, ...run(0)], 200));
+    for (const i of [0, 1, 2, 3]) expect(big[i]).toBeGreaterThan(small[i] as number);
+    expect(big[2]).toBeGreaterThan(3_500);
+  });
+
+  it("one card to come still gets its wait, and an ordinary street gets none", () => {
+    expect(timeline([ALL_IN, street(0, ["2d"])])[1]?.at).toBeGreaterThan(1_500);
+    expect(timeline([street(0, ["2d"]), { k: "turn", player: "dev" }])[1]?.at).toBe(500);
+  });
+
+  it("two boards side by side turn each street over together", () => {
     const t = timeline([
-      { k: "runs", runs: 2 },
-      street(0, ["2d", "7c", "As"]),
+      ALL_IN,
       street(0, ["2d"]),
-      street(0, ["7c"]),
-      pot("0:0:hi", 0),
-      street(1, ["2d", "7c", "As"]),
-      street(1, ["2d"]),
       street(1, ["7c"]),
-      pot("1:0:hi", 1),
+      street(0, ["As"]),
+      street(1, ["2d"]),
     ]);
-    // Before the flop, two pots: the table waits this long (table.ts, runTwiceMs).
-    const wait = 5_500 + 2 * 3 * 1_400 + 2 * 3_200;
+    const [, together, wait] = gaps(t);
+    expect(together).toBeLessThan(500);
+    expect(wait).toBeGreaterThan(1_800);
+  });
+
+  it.each([
+    [1, 20],
+    [1, 400],
+    [2, 20],
+    [2, 400],
+  ] as const)("the table waits for all of it: %d run(s), %d big blinds", (runs, blinds) => {
+    const t = timeline(
+      [
+        { k: "act", player: "dev", kind: "allin", figure: 100, to: 100 },
+        { k: "gather", bets: { dev: 100 } },
+        { k: "runs", runs },
+        ALL_IN,
+        ...run(0),
+        ...(runs === 2 ? run(1) : []),
+      ],
+      blinds,
+    );
     const before = t.map((x) => x.at);
-    fitShowdown(t, wait);
+    const wait = runoutMs({ streets: 3, potInBlinds: blinds, boards: runs, runs, awards: runs });
+    // Nothing has to hurry, even arriving a little late, and there's time to read the result.
+    fitShowdown(t, wait - 1_000);
     expect(t.map((x) => x.at)).toEqual(before);
-    expect(before[1]).toBeGreaterThanOrEqual(1_000);
-    for (let i = 2; i < before.length; i++)
-      expect((before[i] ?? 0) - (before[i - 1] ?? 0)).toBeGreaterThanOrEqual(1_200);
+    expect(wait).toBeLessThan(45_000);
   });
 });
 

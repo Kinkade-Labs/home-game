@@ -13,7 +13,6 @@
  */
 import type { Card } from "./cards";
 import {
-  AFTER_RUN_TWICE_MS,
   AFTER_SHOWDOWN_MS,
   BETWEEN_HANDS_MS,
   BIG_CALL,
@@ -74,6 +73,7 @@ import { DESTINO } from "./rules/destino";
 import { BOMB_POT } from "./rules/modifiers";
 import { GAME_TYPES } from "./rules/registry";
 import { type GameType, planFor, type Stakes } from "./rules/types";
+import { runoutMs } from "./runout";
 import type { Random } from "./shuffle";
 import { SIDE_GAMES } from "./side-games/games";
 import type {
@@ -1775,13 +1775,11 @@ function afterHandStep(state: TableState, r: TableResult, ctx: TableContext) {
     const showdown = Object.keys(hand.shown).length > 0;
     state.nextDealAt =
       ctx.now +
-      (hand.runs === 2 && showdown
-        ? runTwiceMs(hand, r.events)
-        : showdown
-          ? AFTER_SHOWDOWN_MS
-          : showingCounts(state, ctx)
-            ? TIME_TO_SHOW_MS
-            : BETWEEN_HANDS_MS);
+      (showdown
+        ? Math.max(AFTER_SHOWDOWN_MS, runoutTime(state, hand, r.events))
+        : showingCounts(state, ctx)
+          ? TIME_TO_SHOW_MS
+          : BETWEEN_HANDS_MS);
   }
 }
 
@@ -1806,16 +1804,21 @@ function showingCounts(state: TableState, ctx: TableContext): boolean {
   );
 }
 
-/** The pause after a hand run twice: time for both runs' streets and pots, one after the other. */
-function runTwiceMs(hand: HandState, events: LogEvent[]): number {
-  const T = AFTER_RUN_TWICE_MS;
-  const cards = (hand.boards[0]?.length ?? 0) - (hand.sharedBoard ?? 0);
-  // Five cards to come is a flop, a turn and a river.
-  const streets = cards > 2 ? cards - 2 : cards;
-  const awards = new Set(
-    events.flatMap((e) => (e.type === "award" ? [`${e.board}:${e.pot}:${e.way}`] : [])),
-  ).size;
-  return Math.min(T.most, T.base + 2 * streets * T.street + awards * T.award);
+/** How long a runout takes to show, or 0 when the hand didn't end in one (runout.ts). */
+function runoutTime(state: TableState, hand: HandState, events: LogEvent[]): number {
+  // Streets dealt by the action (or the answer) that ended the hand.
+  const streets = events.filter((e) => e.type === "board" && e.board === 0).length;
+  if (!streets) return 0;
+  const pot = Object.values(hand.players).reduce((sum, p) => sum + p.total, 0);
+  return runoutMs({
+    streets,
+    potInBlinds: pot / state.settings.stakes.bigBlind,
+    boards: hand.boards.length,
+    runs: hand.runs === 2 ? 2 : 1,
+    awards: new Set(
+      events.flatMap((e) => (e.type === "award" ? [`${e.board}:${e.pot}:${e.way}`] : [])),
+    ).size,
+  });
 }
 
 /** The timer's (or a leaving player's) action: check if they can, else fold. */

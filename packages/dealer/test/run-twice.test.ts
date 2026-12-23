@@ -465,5 +465,24 @@ test("the table waits for both runs to play out before the next hand", () => {
   // Three streets twice and two pots, at the pace the table deals them.
   const wait = (t.state.nextDealAt ?? 0) - t.now;
   expect(wait).toBeGreaterThan(AFTER_SHOWDOWN_MS + 10_000);
-  expect(wait).toBeLessThanOrEqual(40_000);
+  expect(wait).toBeLessThanOrEqual(45_000);
+});
+
+test("a runout once waits for its streets, longer for a big pot; no runout, no extra", () => {
+  const wait = (chips: number, act: (t: Table) => void) => {
+    const t = new Table(defaultSettings({ buyIn: { min: chips, max: chips } }));
+    for (const [i, p] of ["hunter", "ann"].entries()) t.sit(p, i, chips);
+    t.deal();
+    act(t);
+    expect(t.hand.phase).toBe("done");
+    return (t.state.nextDealAt ?? 0) - t.now;
+  };
+  const shove = (chips: number) => (t: Table) => {
+    t.raise(t.toAct, chips);
+    t.call(t.toAct);
+  };
+  expect(wait(4_000, (t) => t.checkDown())).toBe(AFTER_SHOWDOWN_MS);
+  const small = wait(2_000, shove(2_000));
+  expect(small).toBeGreaterThan(AFTER_SHOWDOWN_MS);
+  expect(wait(40_000, shove(40_000))).toBeGreaterThan(small + 3_000);
 });

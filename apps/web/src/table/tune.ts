@@ -24,8 +24,6 @@ export const TUNE = {
     dealMargin: 350,
     count: 900,
     hold: 1000,
-    /** After each street of an all-in runout, on top of its cards landing. */
-    runout: 1000,
     /** Between one player paying a side game and the next. */
     payGap: 70,
   },

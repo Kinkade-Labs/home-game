@@ -131,7 +131,13 @@ export class Director {
         ? `Run ${board + 1} · ${name.charAt(0).toLowerCase()}${name.slice(1)}`
         : name;
     });
-    const tl = timeline(moments);
+    const over = next.hand?.phase === "done" ? next.hand : null;
+    const pot = Object.values(over?.won ?? {}).reduce((sum, amount) => sum + amount, 0);
+    const stakes = over ? next.stakesByGame?.[over.game] : undefined;
+    const blind = over
+      ? (stakes?.blinds?.big ?? stakes?.smallBet ?? next.settings.stakes.bigBlind)
+      : 1;
+    const tl = timeline(moments, pot / blind);
     // Once the pots are paid the last one stays up until the next hand (a side game may still pay).
     const sameEnd =
       prev?.hand?.phase === "done" &&
@@ -139,13 +145,8 @@ export class Director {
       prev.hand.number === next.hand.number;
     if (moments.some((m) => m.k === "win")) this.hooks.setAward("");
     else if (!sameEnd) this.hooks.setAward(null);
-    if (next.hand?.phase === "done") {
-      const stakes = next.stakesByGame?.[next.hand.game];
-      const pot = Object.values(next.hand.won).reduce((sum, amount) => sum + amount, 0);
-      this.intensity = winIntensity(
-        pot,
-        stakes?.blinds?.big ?? stakes?.smallBet ?? next.settings.stakes.bigBlind,
-      );
+    if (over) {
+      this.intensity = winIntensity(pot, blind);
       if (next.nextDealAt !== null)
         fitShowdown(tl, next.nextDealAt - Date.now() - this.hooks.offset());
     }
@@ -171,9 +172,19 @@ export class Director {
         if (t.at <= 0) this.run(t.m, t);
         else this.later(() => this.run(t.m, t), t.at);
       }
+      this.suspense(tl);
     }
     const b = this.root.querySelector(".dbtn");
     this.lastButton = b ? rect(b) : null;
+  }
+
+  /** A long wait for a card in a runout has a heartbeat under it, the last of it. */
+  private suspense(tl: Timed[]) {
+    tl.forEach((t, i) => {
+      const before = tl[i - 1];
+      if (t.m.k !== "board" || before?.m.k !== "board" || t.at - before.at < 2_400) return;
+      for (const ms of [1_500, 700]) this.later(() => play("heartbeat"), t.at - ms);
+    });
   }
 
   /** The next update is here: drop what hasn't played, let go of what's held, land the turn. */

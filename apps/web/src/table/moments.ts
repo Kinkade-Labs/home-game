@@ -19,7 +19,7 @@
  * cards but the viewer's own.
  */
 import type { Card, HandView, LogEvent, ShownHand, TableView, Transfer } from "@home-game/dealer";
-import { GAME_TYPES } from "@home-game/dealer";
+import { GAME_TYPES, runoutPace } from "@home-game/dealer";
 import { gameKind } from "./game-kind";
 import { awardKey, orderedAwards } from "./hands";
 import { TUNE } from "./tune";
@@ -515,7 +515,7 @@ const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 // ---------------------------------------------------------------------------------------------
 
 /** How long each moment holds the table before the next one starts, in ms (1C's pacing). */
-export function lengthOf(m: Moment, nextIsBoard: boolean, runout = false): number {
+export function lengthOf(m: Moment, nextIsBoard: boolean, wait?: number): number {
   switch (m.k) {
     case "deal":
       // No cards yet (straddles first): only the button moves.
@@ -535,13 +535,8 @@ export function lengthOf(m: Moment, nextIsBoard: boolean, runout = false): numbe
     case "gather":
       return 700;
     case "board":
-      // A runout's streets come one at a time, each left to sink in.
-      return (
-        (m.second ? 280 : 0) +
-        m.cards.length * 90 +
-        160 +
-        (runout ? TUNE.ms.runout : nextIsBoard ? 500 : 250)
-      );
+      // In a runout, `wait` is its own pace (runoutWaits).
+      return (m.second ? 280 : 0) + m.cards.length * 90 + 160 + (wait ?? (nextIsBoard ? 500 : 250));
     case "show":
       return m.flip ? TUNE.ms.reveal + (m.cards.length - 1) * TUNE.ms.showGap : 0;
     case "names":
@@ -598,21 +593,43 @@ export interface Timed {
   m: Moment;
 }
 
-/** Each moment with when it starts (ms from now). */
-export function timeline(moments: Moment[]): Timed[] {
+/**
+ * A runout's waits (the dealer's `runoutPace`): before the first card, and after each street of each
+ * run. Null when betting could go on: the streets then come one at a time by themselves.
+ */
+function runoutWaits(moments: Moment[], potInBlinds: number) {
+  const first = moments.findIndex((m) => m.k === "board");
+  const allIn = moments.findIndex((m) => m.k === "runs" || m.k === "show");
+  if (first < 0 || allIn < 0 || allIn > first) return null;
+  const boards = moments.filter((m) => m.k === "board");
+  const after = new Map<Moment, number>();
+  let lead = 0;
+  for (const run of [boards.filter((m) => !m.second), boards.filter((m) => m.second)]) {
+    // Two boards side by side turn their street over together: only the second one waits.
+    const ends = run.filter((m, i) => (run[i + 1]?.board ?? -1) <= m.board);
+    const pace = runoutPace(ends.length, potInBlinds);
+    if (!lead) lead = pace.lead;
+    for (const m of run) after.set(m, 200);
+    ends.forEach((m, i) => {
+      after.set(m, pace.after[i] ?? 0);
+    });
+  }
+  return { first: moments[first], lead, after };
+}
+
+/** Each moment with when it starts (ms from now). `potInBlinds`: a bigger pot runs out slower. */
+export function timeline(moments: Moment[], potInBlinds = 0): Timed[] {
   let at = 0;
-  // Nobody can bet any more: several streets at once, or what's left after the run-twice question.
-  const runout =
-    moments.some((m) => m.k === "runs") ||
-    moments.filter((m) => m.k === "board" && m.board === 0).length > 1;
+  const runout = runoutWaits(moments, potInBlinds);
   return moments.map((m, i) => {
+    if (runout && m === runout.first) at += runout.lead;
     const nextIsBoard = moments.slice(i + 1).some((x) => x.k === "board");
     const t = { at, m };
     const next = moments[i + 1];
     // Turn the seats over together. Tied players share a single hold.
     if (m.k === "win" && next?.k === "win" && next.step === m.step) return t;
     if (m.k === "show" && next?.k === "show") return t;
-    at += lengthOf(m, nextIsBoard, runout);
+    at += lengthOf(m, nextIsBoard, runout?.after.get(m));
     return t;
   });
 }

@@ -22,6 +22,7 @@ export * from "./rules/registry";
 export * from "./rules/stud";
 export * from "./rules/triple-draw";
 export * from "./rules/types";
+export * from "./runout";
 export * from "./settle";
 export * from "./shuffle";
 export * from "./side-games/games";
