@@ -418,8 +418,8 @@ export function Battle({
           <div className="rm-ways">
             {(
               [
+                ["/mini-games/rat-and-man", "Back to the game page"],
                 ["/", "Home"],
-                ["/arcade", "Arcade"],
               ] as const
             ).map(([to, label]) => (
               <button

@@ -5,7 +5,8 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { beforeAll, expect, test, vi } from "vitest";
 import { ART, headOf } from "./art";
-import { Lobby } from "./lobby";
+import { Game } from "./game-page";
+import { PackPicker } from "./pack";
 
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function () {
@@ -35,10 +36,10 @@ const lobby: RatAndManLobby = {
 };
 
 function show(admin = false) {
-  const on = { pack: vi.fn(), lobby: vi.fn(), play: vi.fn() };
+  const on = { pack: vi.fn(), lobby: vi.fn() };
   render(
     <MemoryRouter>
-      <Lobby
+      <PackPicker
         me={{ username: "marcus", admin } as Me}
         lobby={lobby}
         choice={{
@@ -50,8 +51,6 @@ function show(admin = false) {
           setPack: on.pack,
         }}
         onLobby={on.lobby}
-        onPlay={on.play}
-        onWar={() => {}}
       />
     </MemoryRouter>,
   );
@@ -93,7 +92,16 @@ test("an open spot can be claimed, and somebody else's can't", async () => {
 });
 
 test("a friend's open battle can be joined, and only its host or an admin calls it off", () => {
-  show();
+  render(
+    <MemoryRouter>
+      <Game
+        me={{ username: "marcus", admin: false } as Me}
+        lobby={lobby}
+        error={null}
+        reload={() => {}}
+      />
+    </MemoryRouter>,
+  );
   expect(screen.getByRole("button", { name: "Join" })).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Call off" })).toBeNull();
 });

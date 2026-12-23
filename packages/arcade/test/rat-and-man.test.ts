@@ -102,7 +102,7 @@ describe("a battle", () => {
   });
 
   test("your own bust ends a ground war at once when you're the one playing", () => {
-    const w = g.warWorld({ kingdom: "rats", pack: [], seed: 1 });
+    const w = g.levelWorld({ kingdom: "rats", pack: [], level: 3, tip: 0, seed: 1 });
     home(w).gold = 0;
     g.step(w);
     expect(w.winner).not.toBeNull();

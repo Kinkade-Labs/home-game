@@ -1,15 +1,15 @@
-/** /arcade/rat-and-man/b/:id: a battle with friends, from waiting for everyone to who won. */
+/** /mini-games/rat-and-man/b/:id: a battle with friends, from waiting for everyone to who won. */
 import { ratAndMan as g } from "@home-game/arcade";
 import type { BattleView, Me, RatAndManLobby } from "@home-game/protocol";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, Link as Way } from "react-router-dom";
 import { get, post } from "../../api";
 import { Av } from "../../avatars";
 import { errorText } from "../../home/ui";
 import { useMe } from "../../me";
 import "../../styles/rat-and-man.css";
 import { Battle, type Link } from "./battle";
-import { Nav } from "./nav";
+import { GAME } from "./game-page";
 import { PackPicker } from "./pack";
 import { Portrait } from "./portrait";
 import { wakeSound } from "./sfx";
@@ -23,6 +23,12 @@ export function RoomPage() {
   // A new link is a new room.
   return me ? <Room key={id} id={id} me={me} /> : null;
 }
+
+const Back = () => (
+  <Way className="rm-crumb" to={GAME}>
+    ‹ A Song of Rat and Man
+  </Way>
+);
 
 const nameIn = (room: BattleView, i: number) => {
   const seat = room.seats[i];
@@ -81,7 +87,7 @@ function Room({ id, me }: { id: string; me: Me }) {
   if (!room)
     return (
       <div className="rm">
-        <Nav />
+        <Back />
         <p className="rm-wait">
           {state === "none" ? "That battle's gone, or the link is wrong." : "Finding the battle…"}
         </p>
@@ -91,10 +97,8 @@ function Room({ id, me }: { id: string; me: Me }) {
   const labels = room.seats.map((_, i) => nameIn(room, i));
   const again = async () => {
     try {
-      const { id: next } = await post<{ id: string }>("/api/arcade/rat-and-man/battles", {
-        max: room.max,
-      });
-      navigate(`/arcade/rat-and-man/b/${next}`);
+      const { id: next } = await post<{ id: string }>("/api/arcade/rat-and-man/battles");
+      navigate(`/mini-games/rat-and-man/b/${next}`);
     } catch (e) {
       setError(errorText(e));
     }
@@ -119,7 +123,7 @@ function Room({ id, me }: { id: string; me: Me }) {
           onOver={(w) => {
             if (w.winner !== null) return setEnded(w);
             if (seat >= 0) send({ t: "leave" });
-            else navigate("/arcade/rat-and-man");
+            else navigate("/mini-games/rat-and-man");
           }}
           onLeave={(to) => navigate(to)}
         />
@@ -130,7 +134,7 @@ function Room({ id, me }: { id: string; me: Me }) {
     return (
       <div className="rm">
         <div className="rm-lobby">
-          <Nav />
+          <Back />
           <Waiting room={room} me={me} seat={seat} send={send} problem={problem} />
           {seat >= 0 && <PackPicker me={me} lobby={lobby} choice={choice} onLobby={setLobby} />}
         </div>
@@ -140,7 +144,7 @@ function Room({ id, me }: { id: string; me: Me }) {
   const winner = room.winner;
   return (
     <div className="rm">
-      <Nav />
+      <Back />
       <div className="rm-over">
         {winner === null ? (
           <h1 className="words">This battle was called off</h1>
@@ -224,7 +228,7 @@ function Waiting({
   };
   return (
     <section className="rm-waiting" aria-labelledby="rm-room">
-      <h1 id="rm-room">{room.max === 2 ? "One on one" : `Battle for ${room.max}`}</h1>
+      <h1 id="rm-room">Lobby</h1>
       <ol className="rm-best">
         {Array.from({ length: room.max }, (_, i) => {
           const s = room.seats[i];
@@ -252,7 +256,7 @@ function Waiting({
       </button>
       {host && empty > 0 && (
         <div className="rm-sizes">
-          <span>Computers in empty seats:</span>
+          <span>Add computers:</span>
           {Array.from({ length: empty + 1 }, (_, n) => n).map((n) => (
             <button
               type="button"
@@ -292,7 +296,7 @@ function Waiting({
         className="rm-plain"
         onClick={() => {
           send({ t: "leave" });
-          navigate("/arcade/rat-and-man");
+          navigate("/mini-games/rat-and-man");
         }}
       >
         {host ? "Call it off" : "Leave"}

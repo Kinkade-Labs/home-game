@@ -20,7 +20,7 @@ async function group() {
     });
     return { status: r.status, lobby: r.data as unknown as RatAndManLobby };
   };
-  return { ...t, as };
+  return { ...t, as, cookie: (who: string) => cookies[who] ?? "" };
 }
 const run = { kingdom: "men", level: 2, points: 900, seconds: 100, kills: 5, taken: 10 };
 
@@ -92,6 +92,10 @@ test("battles: opened, listed, called off by the right people, and kept as recor
   expect((await t.as("nate", "GET", "")).lobby.open).toMatchObject([
     { id, host: "marcus", status: "waiting", max: 2, people: ["marcus"] },
   ]);
+  const waiting = async (who: string) =>
+    (await t.call("GET", "/api/home", undefined, { Cookie: t.cookie(who) })).data.miniGamesWaiting;
+  // The dot on Home is for everybody else.
+  expect([await waiting("nate"), await waiting("marcus")]).toEqual([true, false]);
   expect((await t.as("nate", "DELETE", `/battles/${id}`, {})).status).toBe(403);
   expect((await t.as("marcus", "DELETE", `/battles/${id}`, {})).lobby.open).toEqual([]);
 

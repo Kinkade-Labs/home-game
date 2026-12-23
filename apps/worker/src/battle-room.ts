@@ -24,6 +24,7 @@ const EMPTY_MS = 60_000;
 /** How long an open battle waits to start. */
 const WAIT_MS = 45 * 60_000;
 const SAVE_MS = 4_000;
+const LOOK_IN_MS = 2 * 60_000;
 
 export class BattleRoom extends DurableObject<Env> {
   private battle: Battle | null = null;
@@ -112,6 +113,7 @@ export class BattleRoom extends DurableObject<Env> {
           m.computers,
           crypto.getRandomValues(new Uint32Array(1))[0] as number,
         );
+        if (!problem) await this.ctx.storage.setAlarm(Date.now() + LOOK_IN_MS);
         break;
       default:
         return;
@@ -135,10 +137,17 @@ export class BattleRoom extends DurableObject<Env> {
     this.tellAll({ t: "room", room: this.view() });
   }
 
-  /** Nobody started it in time, or the room woke up with nobody in it. */
+  /**
+   * Nobody started it in time; or, while it's on, a look in every so often. The alarm wakes a room
+   * that was put away with nobody in it, so an abandoned battle never stays on the list.
+   */
   async alarm() {
-    if (this.battle?.record.status !== "waiting") return;
-    this.battle.record.status = "off";
+    const b = this.battle;
+    if (!b) return;
+    if (b.record.status === "live" && this.ctx.getWebSockets().length)
+      return this.ctx.storage.setAlarm(Date.now() + LOOK_IN_MS);
+    if (b.record.status !== "waiting" && b.record.status !== "live") return;
+    b.record.status = "off";
     await this.settled();
   }
 

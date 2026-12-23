@@ -73,21 +73,6 @@ export const levelWorld = (o: Run & { level: number; tip: number }): World =>
     seats: [you(o, o.tip), ...levelAt(o.kingdom, o.level, o.off).enemies],
   });
 
-/** A ground war for the fun of it: even gold, nobody's captain, the computer in decent form. */
-export const warWorld = (o: Run): World =>
-  newWorld({
-    solo: true,
-    seed: o.seed,
-    seats: [
-      you(o),
-      ...others(o.kingdom).map((kingdom) => ({
-        kingdom,
-        pack: KINGDOMS[kingdom].ladder.filter((id) => !o.off?.has(id)),
-        style: styleAt(5),
-      })),
-    ],
-  });
-
 /** What you keep of what you finished with: every level is a fresh pile, plus this. */
 export const tipFrom = (gold: number) => Math.min(120, Math.floor(gold * 0.15));
 

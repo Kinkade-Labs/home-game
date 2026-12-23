@@ -1,4 +1,4 @@
-/** The leaderboards: the ladder alone, records against friends, and the latest battles. */
+/** The leaderboards: playing solo, records against friends, and the latest battles. */
 import type { ArcadeBest, RatAndManLobby, RecentBattle, VersusRecord } from "@home-game/protocol";
 import { useState } from "react";
 import { Av } from "../../avatars";
@@ -39,13 +39,13 @@ export function Boards({ lobby, me }: { lobby: RatAndManLobby; me: string }) {
         (lobby.versus.length ? (
           <Versus records={lobby.versus} me={me} />
         ) : (
-          <p className="rm-quiet">No battles between friends yet. Start one.</p>
+          <p className="rm-quiet">No battles between friends yet. Start a game.</p>
         ))}
       {show === "recent" &&
         (lobby.recent.length ? (
           <Recent battles={lobby.recent} />
         ) : (
-          <p className="rm-quiet">No battles between friends yet. Start one.</p>
+          <p className="rm-quiet">No battles between friends yet. Start a game.</p>
         ))}
     </>
   );

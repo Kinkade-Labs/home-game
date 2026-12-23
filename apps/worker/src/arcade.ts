@@ -10,6 +10,7 @@ import type { RatAndManLobby, RecentBattle } from "@home-game/protocol";
 import { and, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { Hono } from "hono";
+import { MOST_SEATS } from "./battle";
 import { type AppEnv, admins, type Env } from "./env";
 import { publicPlayers } from "./players";
 import { PLAYER_HEADER } from "./table-room";
@@ -200,8 +201,8 @@ arcade.patch("/rat-and-man/spots/:id", async (c) => {
 
 /** Opens a battle for friends to join. One open battle each: asking again gives you that one. */
 arcade.post("/rat-and-man/battles", async (c) => {
-  const { max } = ((await c.req.json().catch(() => null)) ?? {}) as { max?: unknown };
-  if (typeof max !== "number" || !Number.isInteger(max) || max < 2 || max > 5)
+  const { max = MOST_SEATS } = ((await c.req.json().catch(() => null)) ?? {}) as { max?: unknown };
+  if (typeof max !== "number" || !Number.isInteger(max) || max < 2 || max > MOST_SEATS)
     return c.json({ error: "A battle is between two and five." }, 400);
   const db = drizzle(c.env.DB);
   const host = c.get("user");

@@ -1,7 +1,6 @@
 /** The Games tab: Live now (the main game as 1G's lit table), Your money and Past games. */
 import type { Home, LiveGame, Me, PastGame } from "@home-game/protocol";
 import { useNavigate } from "react-router-dom";
-import { ArcadeEntry } from "../arcade/arcade";
 import { Av } from "../avatars";
 import { chipText, dollars, shortDate, signed, tone } from "../money";
 import {
@@ -71,7 +70,6 @@ export function GamesView({
           <EmptyRoom last={home.past[0]} people={people} />
         )}
         <PracticeEntry />
-        <ArcadeEntry />
         <div className="feedback-entry">
           <button type="button" className="btn ghost" onClick={() => navigate("/feedback")}>
             <Icon name="chat" /> Feedback

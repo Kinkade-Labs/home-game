@@ -3,7 +3,7 @@
  * money and stats (from each finished game's results), and a past game's log and settle-up.
  */
 
-import { gameLog, gameResults, games, holeCards, payments } from "@home-game/db";
+import { arcadeBattles, gameLog, gameResults, games, holeCards, payments } from "@home-game/db";
 import {
   addStats,
   emptyStats,
@@ -20,7 +20,7 @@ import type {
   PastGameDetail,
   Payment,
 } from "@home-game/protocol";
-import { and, desc, eq, inArray, isNull, or } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNull, ne, or } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import type { Env } from "./env";
 import { publicPlayers } from "./players";
@@ -120,7 +120,7 @@ async function pastGames(env: Env, limit: number): Promise<PastGame[]> {
 
 export async function home(env: Env, me: string, now: number): Promise<Home> {
   const db = drizzle(env.DB);
-  const [live, past, results, open, people] = await Promise.all([
+  const [live, past, results, open, people, battle] = await Promise.all([
     liveGames(env),
     pastGames(env, 30),
     db
@@ -137,6 +137,17 @@ export async function home(env: Env, me: string, now: number): Promise<Home> {
       )
       .all(),
     publicPlayers(env),
+    db
+      .select({ id: arcadeBattles.id })
+      .from(arcadeBattles)
+      .where(
+        and(
+          eq(arcadeBattles.status, "waiting"),
+          ne(arcadeBattles.host, me),
+          gt(arcadeBattles.createdAt, now - 45 * 60_000),
+        ),
+      )
+      .get(),
   ]);
   const since = monthStart(now);
   const openGames = open.length
@@ -164,6 +175,7 @@ export async function home(env: Env, me: string, now: number): Promise<Home> {
         .sort((a, b) => b.gameDate - a.gameDate),
     },
     players: Object.values(people),
+    miniGamesWaiting: !!battle,
   };
 }
 

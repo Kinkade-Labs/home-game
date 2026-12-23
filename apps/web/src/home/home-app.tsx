@@ -2,12 +2,13 @@
  * Home: the header (mark, tabs, me), the tab on show (Games, The group, My profile), the footer,
  * and what opens over the page: a past game (/past/:id, /past/:id/hand/:n) or Start a game (/new)
  * or a sit and go (/new/sit-and-go).
+ * Mini Games (/mini-games…) is a tab here too; its battles cover the whole screen.
  * Built 1:1 from the agreed design, 1G.
  */
 import type { GroupMember, Home, Me } from "@home-game/protocol";
 import { useCallback, useEffect, useMemo } from "react";
 import { matchPath, useLocation, useNavigate } from "react-router-dom";
-import { ArcadeView } from "../arcade/arcade";
+import { MiniGames } from "../arcade/arcade";
 import { Av } from "../avatars";
 import { Foot } from "../foot";
 import { useMe } from "../me";
@@ -25,7 +26,7 @@ import { ProfileView } from "./profile";
 import { SitAndGoSheet } from "./sit-and-go";
 import { Msg } from "./ui";
 
-type Tab = "games" | "group" | "me";
+type Tab = "games" | "group" | "me" | "minis";
 
 export function HomeApp() {
   const { me } = useMe();
@@ -36,17 +37,23 @@ export function HomeApp() {
 function HomeFor({ me }: { me: Me }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const tab: Tab = pathname === "/group" ? "group" : pathname === "/me" ? "me" : "games";
+  const tab: Tab =
+    pathname === "/group"
+      ? "group"
+      : pathname === "/me"
+        ? "me"
+        : pathname.startsWith("/mini-games")
+          ? "minis"
+          : "games";
   const hand = matchPath("/past/:id/hand/:n", pathname);
   const past = hand ?? matchPath("/past/:id", pathname);
   const starting = pathname === "/new";
   const sitAndGo = pathname === "/new/sit-and-go";
   const feedback = pathname === "/feedback";
   const practicing = pathname === "/practice";
-  const arcade = pathname === "/arcade";
 
   const home = useLoad<Home>("/api/home");
-  const group = useLoad<GroupMember[]>(tab !== "games" ? "/api/group" : null);
+  const group = useLoad<GroupMember[]>(tab === "group" || tab === "me" ? "/api/group" : null);
   const people = useMemo(() => peopleOf(home.data?.players), [home.data]);
   const reloadHome = home.reload;
   const mine = home.data?.live.filter(
@@ -55,7 +62,7 @@ function HomeFor({ me }: { me: Me }) {
 
   // Live games change under us: look again every 20 seconds while Games is on show.
   useEffect(() => {
-    if (tab !== "games") return;
+    if (tab !== "games" && tab !== "minis") return;
     const timer = setInterval(reloadHome, 20_000);
     return () => clearInterval(timer);
   }, [tab, reloadHome]);
@@ -63,14 +70,14 @@ function HomeFor({ me }: { me: Me }) {
   useEffect(() => {
     document.title = feedback
       ? "Feedback · Home Game"
-      : arcade
-        ? "Arcade · Home Game"
+      : tab === "minis"
+        ? "Mini Games · Home Game"
         : tab === "group"
           ? "The group · Home Game"
           : tab === "me"
             ? "My profile · Home Game"
             : "Home Game";
-  }, [tab, feedback, arcade]);
+  }, [tab, feedback]);
 
   const go = (to: string) => (e: React.MouseEvent) => {
     e.preventDefault();
@@ -93,6 +100,7 @@ function HomeFor({ me }: { me: Me }) {
                 ["games", "/", "Games"],
                 ["group", "/group", "The group"],
                 ["me", "/me", "My profile"],
+                ["minis", "/mini-games", "Mini Games"],
               ] as const
             ).map(([t, to, label]) => (
               <button
@@ -104,6 +112,9 @@ function HomeFor({ me }: { me: Me }) {
                 onClick={go(to)}
               >
                 {label}
+                {t === "minis" && !!home.data?.miniGamesWaiting && (
+                  <span className="tab-dot" role="img" aria-label="Someone's waiting to play" />
+                )}
               </button>
             ))}
           </div>
@@ -120,13 +131,13 @@ function HomeFor({ me }: { me: Me }) {
             <PracticeView />
           </section>
         )}
-        {arcade && (
-          <section className="view" aria-label="Arcade">
-            <ArcadeView />
+        {tab === "minis" && (
+          <section className="view" aria-label="Mini Games">
+            <MiniGames />
           </section>
         )}
         {feedback && <FeedbackView admin={me.admin} />}
-        {tab === "games" && !practicing && !arcade && !feedback && (
+        {tab === "games" && !practicing && !feedback && (
           <section className="view" aria-label="Games">
             {pathname === "/" && <InstallCard />}
             {home.data ? (

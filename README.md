@@ -66,12 +66,12 @@ A new game waits for its host. Players sit down, and nothing deals until the hos
 game** (two players must be ready; the host needn't be seated). A game nobody starts ends itself
 like any idle one.
 
-## Arcade
+## Mini Games
 
-**Arcade** on Home (`/arcade`) holds the group's little games. Nothing in it touches money, stats or
-poker. There's one so far:
+**Mini Games** on Home (`/mini-games`; `arcade` in the code) touch no money, stats or poker. A dot on
+the tab says someone's waiting to play. There's one so far:
 
-**A Song of Rat and Man** (`/arcade/rat-and-man`): the friends as animals, in three kingdoms: the men,
+**A Song of Rat and Man** (`/mini-games/rat-and-man`): the friends as animals, in three kingdoms: the men,
 the rats and the wild. Pick one and pack five characters. Your **gold is your life**: it pays for
 everyone you send out, the others are after it, and with none left and nobody on the field you're
 bust. Tap a card, then the field, to land someone near your castle or on a gold patch you hold. They
@@ -82,13 +82,12 @@ from thieves, and from hitting a castle.
 Drag with two fingers (or scroll) to move the view, pinch or use + and − to zoom, and touch the
 overview map to jump there.
 
-**On your own**, you climb a ladder: each level is a rival captain to bust, every third is a **ground
+**Play solo**: one rival after another. Each level is a captain to bust, every third is a **ground
 war** against both other kingdoms, and each starts with a fresh pile plus a tip from the last. The
 leaderboard goes by the last level beaten, then points: what the fighters you flattened had cost, plus
 the gold you took from castles (patches pay no points).
 
-**With friends**, start a battle for two to five and send the link; open battles are also listed in the
-arcade and on Home. Any kingdom, repeats included: colour belongs to the seat. The host can put the
+**Start a game** opens a lobby for up to five; send the link, or friends join from the game's page. Any kingdom, repeats included: colour belongs to the seat. The host can put the
 computer in empty seats, and it minds your seat if you drop off. The map grows with the players. Wins
 between people go on their own leaderboard. The host can call a battle off before it starts, and an
 admin any time.

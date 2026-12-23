@@ -1,4 +1,4 @@
-/* The arcade on Home (/arcade) and its way in. Each game styles itself; the pictures of the
+/* Mini Games on Home (/mini-games). Each game styles itself; the pictures of the
    characters are shared. */
 .rm-portrait {
   position: relative;
@@ -17,33 +17,14 @@
   font-weight: 700;
 }
 
-.home .arcade-entry {
-  background: transparent;
-}
-.home .arcade-entry h4 {
-  font-size: var(--t-16);
-}
-.home .arcade-peek {
-  display: flex;
-  flex: none;
-}
-.home .arcade-peek .rm-portrait {
-  width: 44px;
-}
-.home .arcade-peek .rm-portrait + .rm-portrait {
-  transform: scaleX(-1);
-  margin-left: -8px;
-}
-
 .home .arcade-game {
   display: block;
   width: 100%;
   max-width: 640px;
-  margin-top: var(--s-24);
   padding: 0;
   overflow: hidden;
   text-align: left;
-  cursor: pointer;
+  text-decoration: none;
   background: var(--surface);
   border: 1px solid var(--line-2);
   border-radius: var(--r-panel);
@@ -88,14 +69,4 @@
 .home .arcade-words small {
   font-size: var(--t-13);
   color: var(--amber);
-}
-
-.home .arcade-ways {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-8);
-  margin: var(--s-16) 0 var(--s-24);
-}
-.home .arcade .other {
-  max-width: 640px;
 }

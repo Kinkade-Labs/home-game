@@ -160,20 +160,21 @@ as the code uses them.
   game and lifetime. Each betting or drawing decision is timed from the hand event before it (what
   put the turn on them) to the decision's own time in the log (`tankTimes`).
 
-## The arcade
+## Mini Games
 
-- **Arcade**: the little games off Home. Never money, never poker stats.
-- **A Song of Rat and Man**: the arcade's first game. A **run** is one climb of the ladder, until you
+- **Mini Games**: the little games in their own tab (`arcade` in the code). Never money, never poker
+  stats.
+- **A Song of Rat and Man**: the first mini game. A **run** is one go at playing solo, until you
   go bust or cash out.
 - **Kingdom**: the men, the rats or the wild. You play one for the whole run; nobody changes sides.
 - **Side** (or **seat**): one player in a battle, with a castle and a colour. Two sides may play the
   same kingdom.
 - **Ground war**: a battle between three or more sides; the last one not bust wins.
-- **Battle** (between friends): two to five seats, opened by its **host** and joined by link. Not a
+- **Battle** (between friends): two to five seats, opened by its **host** as a **lobby** and joined by link. Not a
   **game**, which is always poker.
 - **Bust** and **all in**: no gold for even a foot soldier, and nobody left on the field; and no gold,
   with somebody still out there.
-- **Level** and **captain**: one rung of the ladder, and the rival you have to bust there. The
+- **Level** and **captain**: one step of a run, and the rival you have to bust there. The
   **tip** is what you carry from one level to the next.
 - **Gold patch**: gold on the field that pays whoever holds it, and where they may land people.
 - **Character** and **fighter**: who can be sent out (The Mane Event, a lion who is

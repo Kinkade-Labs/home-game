@@ -177,6 +177,8 @@ export interface Home {
     open: Payment[];
   };
   players: PublicPlayer[];
+  /** Somebody else has a mini game open and waiting for players. */
+  miniGamesWaiting: boolean;
 }
 
 export interface GroupMember extends PublicPlayer {

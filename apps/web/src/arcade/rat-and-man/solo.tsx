@@ -1,16 +1,16 @@
-/** /arcade/rat-and-man: the lobby, the battles up the ladder, and how the run went. */
+/** /mini-games/rat-and-man/solo: who to bring, one rival after another, and how the run went. */
 import { ratAndMan as g } from "@home-game/arcade";
 import type { ArcadeRun, RatAndManLobby } from "@home-game/protocol";
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { get, post } from "../../api";
 import { errorText } from "../../home/ui";
 import { useMe } from "../../me";
 import "../../styles/rat-and-man.css";
 import { Battle } from "./battle";
 import { Boards } from "./boards";
-import { Lobby } from "./lobby";
-import { Nav } from "./nav";
+import { GAME } from "./game-page";
+import { PackPicker } from "./pack";
 import { Portrait } from "./portrait";
 import { wakeSound } from "./sfx";
 import { useChoice } from "./use-choice";
@@ -18,21 +18,18 @@ import { useChoice } from "./use-choice";
 /** A run so far: the level being played, the points, and the tip from the last one. */
 const START = { level: 1, points: 0, tip: 0, seconds: 0, kills: 0, taken: 0 };
 
-export function RatAndManPage() {
+export function SoloPage() {
   const { me } = useMe();
   const navigate = useNavigate();
   const [lobby, setLobby] = useState<RatAndManLobby | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const choice = useChoice(lobby);
   const { kingdom, pack, names, off } = choice;
-  const [phase, setPhase] = useState<"lobby" | "battle" | "war" | "won" | "over" | "peace">(
-    "lobby",
-  );
+  const [phase, setPhase] = useState<"pack" | "battle" | "won" | "over">("pack");
   const [run, setRun] = useState<ArcadeRun | null>(null);
   const [saved, setSaved] = useState(false);
   const [round, setRound] = useState(0);
   const [climb, setClimb] = useState(START);
-  const [victor, setVictor] = useState<g.Kingdom | null>(null);
   const [last, setLast] = useState<g.Points | null>(null);
 
   useEffect(() => {
@@ -57,12 +54,6 @@ export function RatAndManPage() {
     setClimb(from);
     setRound((n) => n + 1);
     setPhase("battle");
-    scrollTo(0, 0);
-  };
-  const startWar = () => {
-    wakeSound();
-    setRound((n) => n + 1);
-    setPhase("war");
     scrollTo(0, 0);
   };
   /** The run as the board has it: the level is the last one beaten. */
@@ -119,23 +110,30 @@ export function RatAndManPage() {
 
   return (
     <div className="rm">
-      {(phase === "won" || phase === "over" || phase === "peace") && <Nav />}
-      {phase === "lobby" && (
-        <>
-          <Lobby
-            me={me}
-            lobby={lobby}
-            choice={choice}
-            onLobby={setLobby}
-            onPlay={() => play(START)}
-            onWar={startWar}
-          />
+      {phase !== "battle" && (
+        <Link className="rm-crumb" to={GAME}>
+          ‹ A Song of Rat and Man
+        </Link>
+      )}
+      {phase === "pack" && (
+        <div className="rm-lobby">
+          <PackPicker me={me} lobby={lobby} choice={choice} onLobby={setLobby} />
           {problem && (
             <p className="rm-error" role="alert">
               {problem}
             </p>
           )}
-        </>
+          <div className="rm-go">
+            <button
+              type="button"
+              className="rm-big"
+              disabled={!pack.length}
+              onClick={() => play(START)}
+            >
+              Play
+            </button>
+          </div>
+        </div>
       )}
       {phase === "battle" && (
         <Battle
@@ -160,41 +158,6 @@ export function RatAndManPage() {
             navigate(to);
           }}
         />
-      )}
-      {phase === "war" && (
-        <Battle
-          key={round}
-          open={() => g.warWorld(bring())}
-          names={names}
-          labels={["You", ...g.others(kingdom).map((k) => g.KINGDOMS[k].short)]}
-          title={{ title: "Ground war!", small: "Three kingdoms. Last one with gold wins." }}
-          badge="For fun"
-          quit="Leave the field"
-          onOver={(w) => {
-            setVictor(w.winner === null ? null : g.sideOf(w, w.winner).kingdom);
-            setPhase("peace");
-          }}
-          onLeave={(to) => navigate(to)}
-        />
-      )}
-      {phase === "peace" && (
-        <div className="rm-over">
-          <Portrait id={victor ? { men: "hunter", rats: "sam", wild: "nolan" }[victor] : "rat"} />
-          <h1 className="words">
-            {victor === kingdom
-              ? "You won the war!"
-              : victor
-                ? `${g.KINGDOMS[victor].name} wins`
-                : "You left the field"}
-          </h1>
-          <p>Ground wars from here are just for fun, so nothing goes on the board.</p>
-          <button type="button" className="rm-big" onClick={startWar}>
-            Another war
-          </button>
-          <button type="button" className="rm-plain" onClick={() => setPhase("lobby")}>
-            Change who you bring
-          </button>
-        </div>
       )}
       {phase === "won" && last && (
         <div className="rm-over">
@@ -234,7 +197,7 @@ export function RatAndManPage() {
           <button type="button" className="rm-big" onClick={() => play(START)}>
             Run it back
           </button>
-          <button type="button" className="rm-plain" onClick={() => setPhase("lobby")}>
+          <button type="button" className="rm-plain" onClick={() => setPhase("pack")}>
             Change who you bring
           </button>
           {problem && (
