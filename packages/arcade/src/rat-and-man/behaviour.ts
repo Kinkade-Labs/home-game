@@ -15,6 +15,7 @@ import {
   near,
   push,
   random,
+  STEP,
   say,
   sideOf,
   spawn,
@@ -29,6 +30,12 @@ function boom(w: World, at: Fighter, radius: number, damage: number, who: Fighte
 
 /** How long between swings, against the usual: Ben speeds up as he's hurt. */
 export const pace = (f: Fighter) => (f.character === "ben" ? 0.4 + 0.6 * (f.hp / f.maxHp) : 1);
+
+/** What a charge does to people it goes past, not just through: Payton is very loud. */
+export function onHurtle(w: World, f: Fighter) {
+  if (f.character !== "payton") return;
+  for (const e of near(f, enemiesOf(w, f), 60)) give(w, e, "stun", isBig(e) ? 0.6 : 1.4);
+}
 
 /** A charge is over. The bus lets its passengers off, and that's the bus done. */
 export function onStop(w: World, f: Fighter) {
@@ -53,10 +60,16 @@ function faint(w: World, f: Fighter) {
   say(w, f, character(f.character).says.quirk);
 }
 
+const SOLDIERS = new Set(Object.values(KINGDOMS).map((k) => k.soldier));
+/** How many Lord Plumington wins over at a time. */
+const MOST_WON = 3;
+
 /** Each power does its thing and returns how far it reached, for the screen. */
 export const POWERS: Record<string, (w: World, f: Fighter) => number> = {
   hunter(w, f) {
     for (const e of near(f, enemiesOf(w, f), 110)) if (!isBig(e)) give(w, e, "fear", 3);
+    // Everybody walks taller after that.
+    for (const a of [f, ...near(f, alliesOf(w, f), 130)]) give(w, a, "flattered", 5);
     return 110;
   },
   sol(w, f) {
@@ -65,14 +78,35 @@ export const POWERS: Record<string, (w: World, f: Fighter) => number> = {
   },
   charlie(w, f) {
     give(w, f, "haste", 4);
+    give(w, f, "smoke", 4);
     return 20;
   },
   connor(w, f) {
-    for (const e of near(f, enemiesOf(w, f), 105)) give(w, e, "stun", isBig(e) ? 2 : 3.5);
+    const there = near(f, enemiesOf(w, f), 105).filter((e) => !has(w, e, "hidden"));
+    // Foot soldiers only: nobody with a name ever changes sides.
+    const won = there
+      .filter((e) => SOLDIERS.has(e.character))
+      .sort((a, b) => distance(f, a) - distance(f, b))
+      .slice(0, MOST_WON);
+    for (const e of won) {
+      Object.assign(e, { side: f.side, status: {}, hurtBy: null, carrying: 0, nextAttackAt: 0 });
+      e.order = { kind: sideOf(w, f.side).mind ? "siege" : "defend" };
+      say(w, e, ["Ooh, fancy!", "I'm with him now", "Love the vest"]);
+    }
+    for (const e of there) if (e.side !== f.side) give(w, e, "stun", isBig(e) ? 1.2 : 2);
     return 105;
   },
   max(w, f) {
-    for (const a of [f, ...near(f, alliesOf(w, f), 105)]) give(w, a, "rage", 6);
+    const target = near(f, enemiesOf(w, f), 230)
+      .filter((e) => !has(w, e, "hidden"))
+      .sort((a, b) => character(b.character).cost - character(a.character).cost)[0];
+    for (const a of [f, ...near(f, alliesOf(w, f), 105)]) {
+      give(w, a, "rage", 6);
+      if (!target || character(a.character).role !== "fighter") continue;
+      // All together now, at the biggest thing out there.
+      a.order = { kind: "attack", id: target.id };
+      give(w, a, "haste", 1.5);
+    }
     return 105;
   },
   nolan(w, f) {
@@ -126,7 +160,7 @@ export const POWERS: Record<string, (w: World, f: Fighter) => number> = {
   },
   rooster(w, f) {
     for (const a of near(f, alliesOf(w, f), 150)) {
-      delete a.status.sleep;
+      for (const s of ["sleep", "stun", "fear", "slow"] as const) delete a.status[s];
       give(w, a, "haste", 3);
     }
     return 150;
@@ -188,16 +222,6 @@ export function onArrive(w: World, f: Fighter) {
     say(w, f, character(f.character).says.arrive, character(f.character).face === "none" ? 0.3 : 1);
 }
 
-export function onKill(w: World, f: Fighter) {
-  if (f.character !== "hunter" || !awake(w, f)) return;
-  f.quirk++;
-  if (f.quirk >= 6) {
-    f.quirk = 0;
-    give(w, f, "sleep", 5);
-    say(w, f, character("hunter").says.quirk);
-  }
-}
-
 /** The quirks that change a hit: what it does now, before armour. */
 export function onHit(w: World, f: Fighter, foe: Fighter, damage: number): number {
   if (foe.character === "justin" && distance(f, foe) < 34) hurt(w, f, 6 * foe.level, foe);
@@ -253,7 +277,21 @@ export function onDeath(w: World, f: Fighter): boolean {
 export function tickQuirk(w: World, f: Fighter): boolean {
   const c = character(f.character);
   switch (f.character) {
+    case "hunter": {
+      if (w.t - f.quirkAt < 15) return false;
+      f.quirkAt = w.t;
+      const us = sideOf(w, f.side);
+      const amount = Math.min(12, Math.floor(us.gold));
+      if (amount < 1) return false;
+      us.gold -= amount;
+      say(w, f, c.says.quirk);
+      w.happened.push({ type: "bill", side: f.side, amount, x: f.x, y: f.y });
+      return false;
+    }
     case "sol":
+      // Restful company, asleep.
+      if (has(w, f, "wall"))
+        for (const a of near(f, alliesOf(w, f), 75)) a.hp = Math.min(a.maxHp, a.hp + 14 * STEP);
       if (!f.changed && w.t - f.bornAt >= 40) {
         f.changed = true;
         f.status = {};
@@ -264,6 +302,8 @@ export function tickQuirk(w: World, f: Fighter): boolean {
       }
       return false;
     case "charlie":
+      if (has(w, f, "smoke") && !w.smoke.some((s) => distance(s, f) < 16))
+        w.smoke.push({ side: f.side, x: f.x, y: f.y, until: w.t + 2.6 });
       if (w.t < f.quirkAt + 1.6 && f.quirk) return true;
       f.quirk = 0;
       if (

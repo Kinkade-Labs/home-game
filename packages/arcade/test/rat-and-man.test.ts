@@ -102,7 +102,11 @@ describe("a battle", () => {
     expect([1, 2, 3, 4, 5, 6].map((l) => g.levelAt("men", l).enemies.length)).toEqual([
       1, 1, 2, 1, 1, 2,
     ]);
-    const w = play("men", 3, 6, 2);
+    // One you win: losing yours ends it early (below).
+    const w = [1, 2, 3, 4, 5, 6, 7, 8]
+      .map((seed) => play("men", 3, 8, seed))
+      .find((b) => b.winner === 0) as g.World;
+    expect(w).toBeDefined();
     expect(w.sides).toHaveLength(3);
     expect(w.sides.filter((s) => !s.bust)).toHaveLength(1);
     expect(w.sides[w.winner as number]?.bust).toBe(false);
@@ -132,7 +136,7 @@ describe("a battle", () => {
     const w = world("men");
     home(w).gold = 200;
     expect(g.command(w, { kind: "send", character: "hunter" })).toBeNull();
-    expect(g.command(w, { kind: "send", character: "hunter" })).toBe("Not enough gold.");
+    expect(g.command(w, { kind: "send", character: "hunter" })).toBe("Not enough tokens.");
     expect(g.command(w, { kind: "send", character: "jack" })).toBe("They're not in your pack.");
     send(w, "hunter");
     expect(w.fighters.filter((f) => f.character === "hunter")).toHaveLength(2);
@@ -157,9 +161,9 @@ describe("a battle", () => {
   });
 
   test("hitting their castle takes their gold, and counts as points; patches don't", () => {
-    const w = world("men");
-    const lion = send(w, "hunter");
-    lion.order = { kind: "siege" };
+    const w = world("men", ["max"]);
+    const max = send(w, "max");
+    max.order = { kind: "siege" };
     home(w).gold = 100;
     run(w, 25);
     const [us, them] = w.sides as [g.SideState, g.SideState];
@@ -248,18 +252,85 @@ describe("the jokes that matter", () => {
     expect(g.numbers(sol).magic).toBe(true);
   });
 
-  test("Hunter naps after six, and a rooster gets him up", () => {
-    const w = quiet("men", ["hunter", "rooster"]);
-    const hunter = send(w, "hunter");
-    for (let i = 0; i < 6; i++) {
-      const rat = g.spawn(w, 1, "rat", { x: hunter.x, y: hunter.y - 10 }, { kind: "siege" });
-      g.hurt(w, rat, 9999, hunter);
-    }
-    expect(g.has(w, hunter, "sleep")).toBe(true);
-    const rooster = send(w, "rooster");
+  test("Dex's Prozac comes out of Hunter's side while he's out, and never more than there is", () => {
+    const w = quiet("men", ["hunter"]);
+    send(w, "hunter");
+    home(w).gold = 100;
+    run(w, 16);
+    expect(home(w).gold).toBe(88);
+    home(w).gold = 5;
+    run(w, 15);
+    expect(home(w).gold).toBe(0);
+  });
+
+  test("a rooster snaps a friend out of it", () => {
+    const w = quiet("men", ["rooster"]);
+    const [pal, rooster] = [send(w, "townsman"), send(w, "rooster")];
+    g.give(w, pal, "stun", 9);
     rooster.powerReadyAt = 0;
-    expect(g.command(w, { kind: "power", id: rooster.id })).toBeNull();
-    expect(g.has(w, hunter, "sleep")).toBe(false);
+    g.command(w, { kind: "power", id: rooster.id });
+    expect(g.has(w, pal, "stun")).toBe(false);
+  });
+
+  test("Connor wins over three minions, never anyone with a name, and they fight for him", () => {
+    const w = quiet("men", ["connor"]);
+    const connor = send(w, "connor");
+    connor.powerReadyAt = 0;
+    const at = (i: number) => ({ x: connor.x - 40 + i * 20, y: connor.y - 50 });
+    for (let i = 0; i < 5; i++) g.spawn(w, 1, "rat", at(i), { kind: "siege" });
+    const sam = g.spawn(w, 1, "sam", at(2), { kind: "siege" });
+    expect(g.command(w, { kind: "power", id: connor.id })).toBeNull();
+    const rats = w.fighters.filter((f) => f.character === "rat");
+    expect(rats.filter((f) => f.side === 0)).toHaveLength(3);
+    expect(sam.side).toBe(1);
+    expect(g.has(w, sam, "stun")).toBe(true);
+    // Yours to command from then on.
+    const [mine] = rats.filter((f) => f.side === 0);
+    g.command(w, { kind: "order", ids: [(mine as g.Fighter).id], order: { kind: "mine" } });
+    expect(mine?.order.kind).toBe("mine");
+  });
+
+  test("Hunter's roar lifts his own side, and Sol's nap heals whoever's beside him", () => {
+    const w = quiet("men", ["hunter", "sol"]);
+    const [hunter, sol, pal] = [send(w, "hunter"), send(w, "sol"), send(w, "townsman")];
+    for (const f of [hunter, sol]) f.powerReadyAt = 0;
+    Object.assign(sol, { x: pal.x + 30, y: pal.y });
+    g.command(w, { kind: "power", id: hunter.id });
+    expect(g.has(w, pal, "flattered")).toBe(true);
+    pal.hp = 10;
+    g.command(w, { kind: "power", id: sol.id });
+    run(w, 2);
+    expect(pal.hp).toBeGreaterThan(25);
+  });
+
+  test("Max sends everyone nearby at the biggest enemy, but not a gold runner", () => {
+    const w = quiet("men", ["max", "charlie"]);
+    const [max, pal, charlie] = [send(w, "max"), send(w, "townsman"), send(w, "charlie")];
+    max.powerReadyAt = 0;
+    g.spawn(w, 1, "rat", { x: max.x, y: max.y - 90 }, { kind: "siege" });
+    const owen = g.spawn(w, 1, "owen", { x: max.x, y: max.y - 170 }, { kind: "siege" });
+    g.command(w, { kind: "power", id: max.id });
+    expect(pal.order).toEqual({ kind: "attack", id: owen.id });
+    expect(charlie.order.kind).toBe("raid");
+  });
+
+  test("Charlie's smoke stops whoever's chasing him, and Payton's scream whoever he passes", () => {
+    const w = quiet("men", ["charlie", "payton"]);
+    const charlie = send(w, "charlie");
+    charlie.powerReadyAt = 0;
+    g.command(w, { kind: "power", id: charlie.id });
+    run(w, 0.6);
+    const [puff] = w.smoke;
+    const rat = g.spawn(w, 1, "rat", { x: puff?.x ?? 0, y: puff?.y ?? 0 }, { kind: "siege" });
+    run(w, 0.1);
+    expect(g.has(w, rat, "stun")).toBe(true);
+    expect(g.has(w, charlie, "stun")).toBe(false);
+    const payton = send(w, "payton");
+    payton.powerReadyAt = 0;
+    const near = g.spawn(w, 1, "rat", { x: payton.x + 45, y: payton.y - 60 }, { kind: "siege" });
+    g.command(w, { kind: "power", id: payton.id });
+    run(w, 0.3);
+    expect(near.hp <= 0 || g.has(w, near, "stun")).toBe(true);
   });
 
   test("the possum dies twice", () => {

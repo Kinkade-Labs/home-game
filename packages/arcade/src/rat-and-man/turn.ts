@@ -31,6 +31,7 @@ export function turnWorld(w: World): World {
     })),
     patches: w.patches.map(turn),
     lobs: w.lobs.map(turn),
+    smoke: w.smoke.map(turn),
     happened: w.happened.map((h) => turnHappening(w, h)),
   };
 }

@@ -10,7 +10,7 @@ import {
   onBlast,
   onDeath,
   onHit,
-  onKill,
+  onHurtle,
   onStop,
   POWERS,
   pace,
@@ -52,6 +52,7 @@ const MOST = 30;
 const CASTLE = { radius: 42, range: 130, damage: 10, every: 1 };
 const LOB = { falls: 1.3, radius: 44, damage: 26, every: 9 };
 const LANDING = { castle: 190, corner: 165, patch: 62 };
+export const SMOKE = 26;
 export const PATCH = { radius: 40, seconds: 3.5 };
 
 const HOME: Places = {
@@ -202,6 +203,7 @@ export function newWorld(options: {
     })),
     fighters: [],
     patches: map.patches.map((p) => ({ ...p, owner: null, by: null, hold: 0 })),
+    smoke: [],
     lobs: [],
     solo: !!options.solo,
     winner: null,
@@ -342,15 +344,14 @@ export function hurt(
     x: target.x,
     y: target.y,
   });
-  if (target.hp <= 0) fall(w, target, from);
+  if (target.hp <= 0) fall(w, target);
 }
 
-function fall(w: World, f: Fighter, by: Fighter | null) {
+function fall(w: World, f: Fighter) {
   if (onDeath(w, f)) return;
   const c = character(f.character);
   f.hp = 0;
   say(w, f, c.says.die, c.face !== "none" ? 1 : 0.25);
-  if (by) onKill(w, by);
   const them = f.hurtBy ?? targetOf(w, f) ?? f.side;
   // What they were carrying goes to whoever caught them, with the bounty.
   pay(w, them, Math.max(3, c.cost * BOUNTY) + f.carrying, f, false);
@@ -473,7 +474,7 @@ export function command(w: World, c: Command, side: Side = 0): string | null {
     case "send": {
       if (!us.pack.includes(c.character)) return "They're not in your pack.";
       const cost = character(c.character).cost;
-      if (us.gold < cost) return "Not enough gold.";
+      if (us.gold < cost) return "Not enough tokens.";
       if (w.fighters.filter((f) => f.side === side && up(f)).length >= w.most)
         return "The field's full.";
       if (c.at && !canLand(w, side, c.at)) return "You don't hold that ground.";
@@ -557,6 +558,7 @@ export function step(w: World): void {
     castleThrows(w, s);
   }
   land(w);
+  drift(w);
   for (const f of [...w.fighters]) if (f.hp > 0) act(w, f);
   spread(w);
   w.fighters = w.fighters.filter(up);
@@ -590,6 +592,14 @@ function castleThrows(w: World, side: Side) {
   w.happened.push({ type: "lob", side, ...from, tx: best.x, ty: best.y, seconds: LOB.falls });
 }
 
+/** Anyone from another side who walks into smoke stands there coughing until it clears. */
+function drift(w: World) {
+  w.smoke = w.smoke.filter((s) => s.until > w.t);
+  for (const s of w.smoke)
+    for (const f of near(s, w.fighters, SMOKE))
+      if (f.side !== s.side && up(f)) give(w, f, "stun", 0.3);
+}
+
 function land(w: World) {
   for (const l of w.lobs.filter((l) => l.at <= w.t)) {
     w.happened.push({ type: "blast", side: l.side, x: l.x, y: l.y, radius: LOB.radius });
@@ -608,7 +618,7 @@ function act(w: World, f: Fighter) {
   f.doing = "idle";
   if (has(w, f, "poison")) {
     f.hp -= 9 * STEP;
-    if (f.hp <= 0) return fall(w, f, null);
+    if (f.hp <= 0) return fall(w, f);
   }
   if (f.charge) return hurtle(w, f);
   const busy = tickQuirk(w, f);
@@ -654,6 +664,7 @@ function hurtle(w: World, f: Fighter) {
     if (!isBig(e)) push(w, e, { x: f.x - c.dx * 8, y: f.y - c.dy * 8 }, 34);
     hurt(w, e, c.damage, f);
   }
+  onHurtle(w, f);
   if (w.t < c.until && x === f.x && y === f.y) return;
   f.charge = null;
   onStop(w, f);

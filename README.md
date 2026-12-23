@@ -72,11 +72,11 @@ like any idle one.
 the tab says someone's waiting to play. There's one so far:
 
 **A Song of Rat and Man** (`/mini-games/rat-and-man`): the friends as animals, in three kingdoms: the men,
-the rats and the wild. Pick one and pack five characters. Your **gold is your life**: it pays for
-everyone you send out, the others are after it, and with none left and nobody on the field you're
-bust. Tap a card, then the field, to land someone near your castle or on a gold patch you hold. They
+the rats and the wild. Pick one and pack five characters. Your **tokens are your life**: they pay
+for everyone you send out, the others are after them, and with none left and nobody on the field you're
+bust. Tap a card, then the field, to land someone near your castle or on a token pile you hold. They
 fight by themselves; drag a box round them (two fingers, or scrolling, move the view), then drag them (or tap) to a spot, an enemy, a castle or
-a gold pile. The round buttons use their powers. Gold comes from patches, from fighters you flatten,
+a store of tokens. The round buttons use their powers. Tokens come from patches, from fighters you flatten,
 from thieves, and from hitting a castle.
 
 Drag with two fingers (or scroll) to move the view, pinch or use + and − to zoom, and touch the
@@ -85,7 +85,7 @@ overview map to jump there.
 **Play solo**: one rival after another. Each level is a captain to bust, every third is a **ground
 war** against both other kingdoms, and each starts with a fresh pile plus a tip from the last. The
 leaderboard goes by the last level beaten, then points: what the fighters you flattened had cost, plus
-the gold you took from castles (patches pay no points).
+the tokens you took from castles (patches pay no points).
 
 **Start a game** opens a lobby for up to five; send the link, or friends join from the game's page. Any kingdom, repeats included: colour belongs to the seat. The host can put the
 computer in empty seats, and it minds your seat if you drop off. The map grows with the players. Wins

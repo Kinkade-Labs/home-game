@@ -43,7 +43,12 @@ export class BattleRoom extends DurableObject<Env> {
       if (!record) return;
       this.battle = new Battle(record, new Set(await ctx.storage.get<string[]>("off")));
       const world = await ctx.storage.get<string>("world");
-      if (world) this.battle.world = JSON.parse(world) as g.World;
+      // A battle saved before there was smoke has none.
+      if (world)
+        this.battle.world = {
+          smoke: [],
+          ...(JSON.parse(world) as Omit<g.World, "smoke">),
+        };
       this.people = (await ctx.storage.get<BattleView["people"]>("people")) ?? {};
       if (record.status === "live") this.go();
     });

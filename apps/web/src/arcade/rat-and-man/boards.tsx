@@ -78,7 +78,7 @@ export function Best({ best, me }: { best: ArcadeBest[]; me: string }) {
             <strong>{b.displayName}</strong>
             <small>
               {{ men: "Men", rats: "Rats", wild: "The Wild" }[b.kingdom]} · {b.kills} flattened ·{" "}
-              {b.taken} gold taken
+              {b.taken} tokens taken
             </small>
           </span>
           <span className="rm-score">

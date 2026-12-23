@@ -68,8 +68,8 @@ export function Game({
         <h1>A Song of Rat and Man</h1>
       </header>
       <p className="rm-intro">
-        Pick a kingdom and pack five characters. Your gold pays for everyone you send out, and it's
-        your life: take all of theirs before they take yours.
+        Pick a kingdom and pack five characters. Your tokens pay for everyone you send out, and
+        they're your life: take all of theirs before they take yours.
       </p>
       <div className="rm-start">
         <span>

@@ -29,6 +29,7 @@ export type Status =
   | "shield" // takes far less damage
   | "stout" // takes a little less damage
   | "berserk" // can't be knocked out, and hits whoever is closest
+  | "smoke" // leaves smoke behind them
   | "poison" // loses health
   | "hidden"; // can't be seen or hit
 
@@ -127,6 +128,8 @@ export type Happening =
   | { type: "power"; id: number; character: string; x: number; y: number; radius: number }
   | { type: "heal"; id: number; amount: number }
   | { type: "gold"; side: Side; amount: number; x: number; y: number; stolen: boolean }
+  /** Something a side had to pay for that wasn't anyone's doing. */
+  | { type: "bill"; side: Side; amount: number; x: number; y: number }
   | { type: "robbed"; side: Side; amount: number }
   /** A castle throws something. It lands `seconds` later, and everyone can see where. */
   | { type: "lob"; side: Side; x: number; y: number; tx: number; ty: number; seconds: number }
@@ -188,6 +191,8 @@ export interface World {
   sides: SideState[];
   fighters: Fighter[];
   patches: Patch[];
+  /** Smoke on the field: the other sides lose their way in it. */
+  smoke: { side: Side; x: number; y: number; until: number }[];
   /** Thrown, and on their way down. */
   lobs: { side: Side; x: number; y: number; at: number }[];
   solo: boolean;

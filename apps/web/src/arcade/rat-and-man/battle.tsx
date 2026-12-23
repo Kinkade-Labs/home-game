@@ -201,7 +201,7 @@ export function Battle({
               : null;
   const plan = {
     castle: "They're going for your castle",
-    patches: "They're after the gold patches",
+    patches: "They're after the token piles",
     home: "They're defending",
   };
 
@@ -352,7 +352,7 @@ export function Battle({
             </button>
           )}
           <button type="button" onClick={() => order({ kind: "mine" })}>
-            Gold
+            Tokens
           </button>
           {someone ? (
             <button type="button" className="rm-quiet" onClick={() => stage.current?.pick([])}>
@@ -375,10 +375,10 @@ export function Battle({
                   className="rm-send"
                   data-short={hud.gold < c.cost}
                   aria-pressed={hud.placing === id}
-                  aria-label={`Send ${c.name}, ${c.cost} gold`}
+                  aria-label={`Send ${c.name}, ${c.cost} tokens`}
                   onClick={() => {
                     wakeSound();
-                    if (hud.gold < c.cost) setNote("Not enough gold.");
+                    if (hud.gold < c.cost) setNote("Not enough tokens.");
                     else stage.current?.place(id);
                   }}
                 >

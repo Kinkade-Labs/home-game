@@ -576,7 +576,7 @@ export class Stage {
         each(Math.cos(a) * radius, Math.sin(a) * radius * 0.7, i);
       }
     };
-    if (id === "hunter" || id === "bij" || id === "rooster")
+    if (id === "hunter" || id === "payton" || id === "bij" || id === "rooster")
       for (let i = 0; i < 4; i++)
         this.bit("wave", x + facing * 18, y - (id === "hunter" ? 66 : 38), {
           tx: facing,
@@ -774,6 +774,15 @@ export class Stage {
           this.bit("coin", h.x, h.y - 10, { text: `+${h.amount}`, life: h.stolen ? 1.6 : 0.9 });
           if (h.stolen || h.amount > 20) sound("coin", 0.1);
           break;
+        case "bill":
+          if (h.side === this.me)
+            this.bit("text", h.x, h.y - 60, {
+              text: `-${h.amount} Prozac`,
+              color: "#ffb3a6",
+              size: 15,
+              life: 1.5,
+            });
+          break;
         case "robbed":
           this.bit("text", g.placesOf(w, h.side).store.x, g.placesOf(w, h.side).store.y - 32, {
             text: h.side === this.me ? `Robbed! -${h.amount}` : `Yoink! ${h.amount}`,
@@ -914,6 +923,7 @@ export class Stage {
     if (this.placing) this.landing(c);
     for (const p of w.patches) this.patch(c, p);
     for (const f of w.fighters) this.under(c, f, alpha);
+    for (const s of w.smoke) this.smoke(c, s);
     const order = w.fighters.filter(g.up).sort((a, b) => a.y - b.y);
     for (const f of order) this.fighter(c, f);
     for (const side of all) if (facesUp(side)) this.building(c, side);
@@ -1151,6 +1161,17 @@ export class Stage {
     d.to = this.point(cx, cy);
   }
   private finger = { cx: 0, cy: 0 };
+
+  private smoke(c: CanvasRenderingContext2D, s: g.World["smoke"][number]) {
+    const left = Math.min(1, (s.until - this.world.t) / 1.2);
+    c.fillStyle = `rgba(226, 224, 232, ${0.5 * left})`;
+    for (let i = 0; i < 4; i++) {
+      const a = i * 1.57 + this.clock * 0.7 + s.x;
+      c.beginPath();
+      c.arc(s.x + Math.cos(a) * 10, s.y - 14 + Math.sin(a) * 7, 13 + (1 - left) * 8, 0, 7);
+      c.fill();
+    }
+  }
 
   private pile(c: CanvasRenderingContext2D, side: g.Side) {
     const s = g.sideOf(this.world, side);
@@ -1504,6 +1525,15 @@ export class Stage {
       c.fillStyle = "#fff";
       c.font = `700 18px ${FONT}`;
       c.fillText("!!", x, y - 10);
+    }
+    if (f.character === "sol" && has("wall")) {
+      // Rest, for whoever's beside him.
+      const u = (t * 0.6 + f.id * 0.3) % 1;
+      c.strokeStyle = `rgba(157,245,139,${0.7 * (1 - u)})`;
+      c.lineWidth = 2.5;
+      c.beginPath();
+      c.ellipse(x, l.y, 75 * u, 50 * u, 0, 0, 7);
+      c.stroke();
     }
     if (has("rage") || has("berserk")) {
       c.strokeStyle = `rgba(255,90,50,${0.55 + Math.sin(t * 12) * 0.3})`;

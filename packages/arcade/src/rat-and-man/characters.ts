@@ -50,9 +50,9 @@ export interface Character {
 }
 
 const GOLD_RUNNER = {
-  name: "Gold runner",
+  name: "Token runner",
   about:
-    "Sneaks into the enemy castle, grabs their gold and runs it home, where it's worth half as much again.",
+    "Sneaks into the enemy castle, grabs their tokens and runs them home, where they're worth 50% more.",
 };
 
 const men: Character[] = [
@@ -65,7 +65,7 @@ const men: Character[] = [
     role: "fighter",
     face: "none",
     cost: 16,
-    hp: 81,
+    hp: 78,
     damage: 10,
     every: 0.9,
     range: 16,
@@ -91,7 +91,7 @@ const men: Character[] = [
     animal: "lion",
     role: "fighter",
     face: "ready",
-    cost: 192,
+    cost: 200,
     hp: 610,
     damage: 46,
     every: 1,
@@ -101,20 +101,22 @@ const men: Character[] = [
     splash: 26,
     big: true,
     stats: { attack: 5, defense: 4, magic: 0, speed: 3 },
-    joke: "Majestic. Unstoppable. Asleep.",
+    joke: "Majestic. Unstoppable. Paying for a dog's Prozac.",
     quirk: {
-      name: "Cat nap",
-      about: "Every sixth rat he flattens, he lies down for five seconds. Anyone can chew on him.",
+      name: "Dex's Prozac",
+      about:
+        "His dog Dex is scared of everything, and the Prozac isn't cheap. Every 15 seconds he's out, it costs you 12 tokens.",
     },
     power: {
       name: "Roar",
-      about: "Everything small nearby turns and runs.",
+      about:
+        "Everything small nearby turns and runs, and your team hits a third harder for five seconds.",
       cooldown: 16,
     },
     says: {
       arrive: ["You're welcome.", "I'll handle it."],
       power: ["ROOOAR", "RAAAWR"],
-      quirk: ["Five minutes…", "Big day. Nap time."],
+      quirk: ["Dex needs his Prozac", "Vet bill. Again.", "It's for the dog"],
       die: ["Rigged.", "I had outs…"],
     },
   },
@@ -127,7 +129,7 @@ const men: Character[] = [
     animal: "caterpillar",
     role: "fighter",
     face: "ready",
-    cost: 60,
+    cost: 68,
     hp: 330,
     damage: 5,
     every: 1.3,
@@ -142,7 +144,7 @@ const men: Character[] = [
     },
     power: {
       name: "Nap wall",
-      about: "Falls asleep in the way. Nearly unkillable, and the rats have to deal with him.",
+      about: "Falls asleep in the way, nearly unkillable. Friends resting beside him heal.",
       cooldown: 14,
     },
     says: {
@@ -161,7 +163,7 @@ const men: Character[] = [
     animal: "rabbit",
     role: "thief",
     face: "ready",
-    cost: 48,
+    cost: 50,
     hp: 110,
     damage: 9,
     every: 0.7,
@@ -178,7 +180,7 @@ const men: Character[] = [
     },
     power: {
       name: "Express delivery",
-      about: "Runs twice as fast, straight past anything in the way.",
+      about: "Runs twice as fast and leaves a smoke trail. Anyone who chases him gets lost in it.",
       cooldown: 12,
     },
     says: {
@@ -197,7 +199,7 @@ const men: Character[] = [
     animal: "peacock",
     role: "fighter",
     face: "ready",
-    cost: 92,
+    cost: 98,
     hp: 270,
     damage: 17,
     every: 1.1,
@@ -212,7 +214,8 @@ const men: Character[] = [
     },
     power: {
       name: "The full display",
-      about: "Fans every feather. Everyone nearby stops dead and gawps.",
+      about:
+        "Fans every feather. Up to three enemy minions nearby are so dazzled they switch to your side, and everyone else stops to stare.",
       cooldown: 18,
     },
     says: {
@@ -231,7 +234,7 @@ const men: Character[] = [
     animal: "bear",
     role: "fighter",
     face: "pending",
-    cost: 110,
+    cost: 124,
     hp: 430,
     damage: 24,
     every: 1.2,
@@ -247,7 +250,8 @@ const men: Character[] = [
     },
     power: {
       name: "The plan",
-      about: "Everyone nearby hits half again as hard for six seconds.",
+      about:
+        "Calls the play: everyone nearby charges the biggest enemy together, hitting half again as hard.",
       cooldown: 20,
     },
     says: {
@@ -313,7 +317,8 @@ const men: Character[] = [
     },
     power: {
       name: "Wake-up call",
-      about: "Wakes every ally who's asleep, lion included, and gets everyone moving faster.",
+      about:
+        "Snaps every friend nearby out of whatever's got them, and gets everyone moving faster.",
       cooldown: 13,
     },
     says: {
@@ -332,7 +337,7 @@ const men: Character[] = [
     animal: "goat",
     role: "fighter",
     face: "pending",
-    cost: 62,
+    cost: 66,
     hp: 235,
     damage: 35,
     every: 1.3,
@@ -347,7 +352,7 @@ const men: Character[] = [
     },
     power: {
       name: "Sheer panic",
-      about: "Bolts, and flattens whatever is in the way.",
+      about: "Bolts, screaming. He flattens whatever is in the way and stuns whoever he runs past.",
       cooldown: 11,
     },
     says: {
@@ -366,7 +371,7 @@ const men: Character[] = [
     animal: "owl",
     role: "fighter",
     face: "pending",
-    cost: 132,
+    cost: 136,
     hp: 170,
     damage: 24,
     every: 1.8,
@@ -425,7 +430,7 @@ const rats: Character[] = [
     role: "fighter",
     face: "none",
     cost: 12,
-    hp: 47,
+    hp: 48,
     damage: 8,
     every: 0.75,
     range: 15,
@@ -451,7 +456,7 @@ const rats: Character[] = [
     animal: "rat king",
     role: "fighter",
     face: "ready",
-    cost: 155,
+    cost: 148,
     hp: 490,
     damage: 30,
     every: 1.4,
@@ -590,7 +595,7 @@ const rats: Character[] = [
     animal: "mole",
     role: "fighter",
     face: "open",
-    cost: 60,
+    cost: 56,
     hp: 175,
     damage: 28,
     every: 1,
@@ -624,7 +629,7 @@ const rats: Character[] = [
     animal: "imp",
     role: "fighter",
     face: "pending",
-    cost: 160,
+    cost: 152,
     hp: 330,
     damage: 29,
     every: 1.15,
@@ -657,7 +662,7 @@ const rats: Character[] = [
     animal: "alligator",
     role: "fighter",
     face: "pending",
-    cost: 180,
+    cost: 170,
     hp: 740,
     damage: 38,
     every: 1.2,
@@ -694,15 +699,15 @@ const wild: Character[] = [
     animal: "squirrel",
     role: "fighter",
     face: "none",
-    cost: 13,
-    hp: 68,
+    cost: 12,
+    hp: 75,
     damage: 12,
     every: 0.7,
     range: 16,
     speed: 56,
     armour: 0,
     stats: { attack: 2, defense: 1, magic: 0, speed: 4 },
-    joke: "Has already hidden your gold and forgotten where.",
+    joke: "Has already hidden your tokens and forgotten where.",
     quirk: null,
     power: null,
     says: {
@@ -722,7 +727,7 @@ const wild: Character[] = [
     role: "fighter",
     usual: "mine",
     face: "pending",
-    cost: 176,
+    cost: 180,
     hp: 520,
     damage: 30,
     every: 1.25,
@@ -735,7 +740,7 @@ const wild: Character[] = [
     quirk: {
       name: "Wanderer",
       about:
-        "Roams from gold patch to gold patch by himself. After a minute he heads home, and you get half his price back.",
+        "Roams from token pile to token pile by himself. After a minute he heads home, and you get half his price back.",
     },
     power: {
       name: "Back in town",
@@ -758,7 +763,7 @@ const wild: Character[] = [
     animal: "wolf",
     role: "fighter",
     face: "pending",
-    cost: 108,
+    cost: 112,
     hp: 300,
     damage: 28,
     every: 0.85,
@@ -894,7 +899,7 @@ const wild: Character[] = [
     job: GOLD_RUNNER,
     quirk: {
       name: "Ooh, shiny",
-      about: "Stops to count the gold right after stealing it.",
+      about: "Stops to count the tokens right after stealing them.",
     },
     power: {
       name: "Smash and grab",

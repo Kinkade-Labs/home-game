@@ -143,10 +143,10 @@ export function SoloPage() {
           labels={["You", ...called(climb.level)]}
           title={
             isWar(climb.level)
-              ? { title: `Level ${climb.level}: Ground war!`, small: "Last one with gold wins." }
+              ? { title: `Level ${climb.level}: Ground war!`, small: "Last one with tokens wins." }
               : {
                   title: `Level ${climb.level}: ${name(climb.level)}`,
-                  small: "Bust them: take all their gold before they take yours.",
+                  small: "Bust them: take all their tokens before they take yours.",
                 }
           }
           badge={`Level ${climb.level}`}
@@ -169,7 +169,7 @@ export function SoloPage() {
           <p>
             Next up: {enemies(climb.level).length > 1 ? "a ground war with " : ""}
             <strong>{name(climb.level)}</strong>. Fresh pile
-            {climb.tip ? `, plus ${climb.tip} gold you kept` : ""}.
+            {climb.tip ? `, plus ${climb.tip} tokens you kept` : ""}.
           </p>
           <button type="button" className="rm-big" onClick={() => play(climb)}>
             On to level {climb.level}
@@ -227,7 +227,7 @@ const TAUNTS = [
 function Tally({ points, total }: { points: g.Points; total: number }) {
   const rows = [
     ["Guys flattened", points.flattened],
-    ["Gold taken", points.taken],
+    ["Tokens taken", points.taken],
   ] as const;
   return (
     <dl className="rm-tally">

@@ -115,7 +115,7 @@ function Room({ id, me }: { id: string; me: Me }) {
           labels={labels}
           title={{
             title: room.seats.length === 2 ? "One on one!" : "Ground war!",
-            small: seat < 0 ? "You're watching." : "Last one with gold wins.",
+            small: seat < 0 ? "You're watching." : "Last one with tokens wins.",
           }}
           badge={state === "open" ? "Live" : "Reconnecting"}
           link={link}
@@ -170,7 +170,7 @@ function Room({ id, me }: { id: string; me: Me }) {
                   <span className="rm-name">
                     <strong>{nameIn(room, s.i)}</strong>
                     <small>
-                      {s.kills} flattened · {Math.round(s.taken)} gold taken
+                      {s.kills} flattened · {Math.round(s.taken)} tokens taken
                     </small>
                   </span>
                   <span className="rm-score">

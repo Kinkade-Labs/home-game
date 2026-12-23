@@ -172,11 +172,12 @@ as the code uses them.
 - **Ground war**: a battle between three or more sides; the last one not bust wins.
 - **Battle** (between friends): two to five seats, opened by its **host** as a **lobby** and joined by link. Not a
   **game**, which is always poker.
-- **Bust** and **all in**: no gold for even a foot soldier, and nobody left on the field; and no gold,
+- **Tokens**: what everything costs, and a side's life (`gold` in the code).
+- **Bust** and **all in**: no tokens for even a foot soldier, and nobody left on the field; and no tokens,
   with somebody still out there.
 - **Level** and **captain**: one step of a run, and the rival you have to bust there. The
   **tip** is what you carry from one level to the next.
-- **Gold patch**: gold on the field that pays whoever holds it, and where they may land people.
+- **Token pile**: tokens on the field that pay whoever holds it, and where they may land people.
 - **Character** and **fighter**: who can be sent out (The Mane Event, a lion who is
   really Hunter: their **person**), and one copy of them on the
   field. **Foot soldiers** (townsmen, rats, squirrels) are nobody in particular.
