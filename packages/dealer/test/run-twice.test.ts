@@ -464,7 +464,7 @@ test("the table waits for both runs to play out before the next hand", () => {
   expect(t.hand.phase).toBe("done");
   // Three streets twice and two pots, at the pace the table deals them.
   const wait = (t.state.nextDealAt ?? 0) - t.now;
-  expect(wait).toBeGreaterThan(AFTER_SHOWDOWN_MS + 10_000);
+  expect(wait).toBeGreaterThan(AFTER_SHOWDOWN_MS + 8_000);
   expect(wait).toBeLessThanOrEqual(45_000);
 });
 
@@ -484,5 +484,5 @@ test("a runout once waits for its streets, longer for a big pot; no runout, no e
   expect(wait(4_000, (t) => t.checkDown())).toBe(AFTER_SHOWDOWN_MS);
   const small = wait(2_000, shove(2_000));
   expect(small).toBeGreaterThan(AFTER_SHOWDOWN_MS);
-  expect(wait(40_000, shove(40_000))).toBeGreaterThan(small + 3_000);
+  expect(wait(40_000, shove(40_000))).toBeGreaterThan(small + 1_500);
 });

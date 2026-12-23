@@ -4,12 +4,12 @@
  * screens deal at the same pace, so both work from here.
  *
  * Each street waits longer than the one before it, and the bigger the pot (in big blinds) the longer
- * every wait: twice as long from `BIG` on.
+ * every wait, up to `BIG`. Suspense, not a delay: Hunter watched a slower one (Dec 23) and it dragged.
  */
 
 /** Pots this small get the shortest waits, and this big the longest, in big blinds. */
-const SMALL = 30;
-const BIG = 150;
+const SMALL = 40;
+const BIG = 250;
 
 export interface RunoutPace {
   /** With the hands face up, before the first card. */
@@ -21,13 +21,13 @@ export interface RunoutPace {
 /** `streets`: how many are still to come (3 before the flop). All in ms. */
 export function runoutPace(streets: number, potInBlinds: number): RunoutPace {
   const big = Math.min(1, Math.max(0, (potInBlinds - SMALL) / (BIG - SMALL)));
-  const wait = 1_500 * (1 + big);
+  const wait = 1_200 + 1_000 * big;
   return {
     lead: Math.round(wait * 0.8),
     after: Array.from({ length: streets }, (_, i) => {
       const left = streets - 1 - i;
       // Nothing left to come; the river next; the turn next.
-      return Math.round(left === 0 ? 1_000 + 400 * big : left === 1 ? wait * 1.25 : wait);
+      return Math.round(left === 0 ? 900 + 300 * big : left === 1 ? wait * 1.25 : wait);
     }),
   };
 }

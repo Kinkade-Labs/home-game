@@ -584,9 +584,9 @@ describe("the timeline", () => {
 
   it("an all-in runout: a look at the hands, then each street waits longer than the last", () => {
     const [look, flop, turn, river] = gaps(timeline([ALL_IN, ...run(0)])) as number[];
-    expect(look).toBeGreaterThan(1_500);
+    expect(look).toBeGreaterThan(1_200);
     expect(flop).toBeGreaterThan(1_500);
-    expect(turn).toBeGreaterThan(1_800);
+    expect(turn).toBeGreaterThan(1_700);
     // Then a moment before the pot goes anywhere.
     expect(river).toBeGreaterThan(1_000);
     expect(river).toBeLessThan(turn as number);
@@ -596,11 +596,13 @@ describe("the timeline", () => {
     const small = gaps(timeline([ALL_IN, ...run(0)], 20));
     const big = gaps(timeline([ALL_IN, ...run(0)], 200));
     for (const i of [0, 1, 2, 3]) expect(big[i]).toBeGreaterThan(small[i] as number);
-    expect(big[2]).toBeGreaterThan(3_500);
+    expect(big[2]).toBeGreaterThan((small[2] as number) + 800);
+    // Suspense, not a delay.
+    expect(Math.max(...gaps(timeline([ALL_IN, ...run(0)], 5_000)).slice(0, 4))).toBeLessThan(3_100);
   });
 
   it("one card to come still gets its wait, and an ordinary street gets none", () => {
-    expect(timeline([ALL_IN, street(0, ["2d"])])[1]?.at).toBeGreaterThan(1_500);
+    expect(timeline([ALL_IN, street(0, ["2d"])])[1]?.at).toBeGreaterThan(1_200);
     expect(timeline([street(0, ["2d"]), { k: "turn", player: "dev" }])[1]?.at).toBe(500);
   });
 
@@ -614,7 +616,7 @@ describe("the timeline", () => {
     ]);
     const [, together, wait] = gaps(t);
     expect(together).toBeLessThan(500);
-    expect(wait).toBeGreaterThan(1_800);
+    expect(wait).toBeGreaterThan(1_600);
   });
 
   it.each([
