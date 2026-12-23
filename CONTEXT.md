@@ -132,7 +132,7 @@ as the code uses them.
   won in a row; a hand they're dealt and lose resets it, a hand they sit out doesn't).
 - **Side game**: money on top of the poker, triggered by what happens in hands, as a plug-in
   (`SideGame`): the **bounty** (N chips in a row: a win is a chip, but after the first only a win you
-  show; not showing leaves you where you were, losing a hand you're dealt starts you over), the **SB bounty** (the button feeds a bounty; win
+  show; not showing leaves you where you were, losing a hand you're dealt starts you over. From the Nth on, every chip pays again), the **SB bounty** (the button feeds a bounty; win
   from the small blind to take it), the **7-2 game** (win with 7-2 and show it) and the **nit
   game**. Its payouts are **transfers** between stacks, logged the moment they happen. Each says
   which games it works with: the bounty and the nit game every game but ¡Destino!, the SB

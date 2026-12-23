@@ -31,7 +31,7 @@ const dealtWith = (t: Table) =>
 describe("bounty", () => {
   const bounty = [{ id: "bounty", config: { streak: 2, amount: 300 } }];
 
-  test("winning N in a row collects from everyone else in the hand, and the streak starts again", () => {
+  test("winning N in a row collects from everyone else in the hand", () => {
     const t = table(bounty);
     t.deal();
     t.foldTo("ann");
@@ -58,8 +58,40 @@ describe("bounty", () => {
       bob: (before.bob?.stack ?? 0) - 300,
       hunter: (before.hunter?.stack ?? 0) - 300,
     });
-    expect(tableView(t.state, null).sideCounts.bounty?.ann).toBe(0);
-    expect(t.state.sideGames.bounty).toEqual({ streaks: { ann: 0, bob: 0, hunter: 0 } });
+    expect(tableView(t.state, null).sideCounts.bounty?.ann).toBe(2);
+    expect(t.state.sideGames.bounty).toEqual({ streaks: { ann: 2, bob: 0, hunter: 0 } });
+  });
+
+  test("every shown win after that pays again, until they lose a hand", () => {
+    const t = table([{ id: "bounty", config: { streak: 3, amount: 500 } }]);
+    const hand = (winner: string, show = true) => {
+      t.foldTo(winner);
+      if (show) t.do({ type: "show", player: winner });
+      return t.deal().filter((e) => e.type === "side-game");
+    };
+    const chips = () => tableView(t.state, null).sideCounts.bounty?.ann;
+    t.deal();
+    expect([hand("ann"), hand("ann")]).toEqual([[], []]);
+    for (const n of [3, 4, 5]) {
+      const [paid, ...more] = hand("ann");
+      expect(more).toEqual([]);
+      expect(paid).toMatchObject({ player: "ann", text: `${n} in a row: the bounty` });
+      expect(paid?.transfers.map((x) => [x.from, x.amount]).sort()).toEqual([
+        ["bob", 500],
+        ["hunter", 500],
+      ]);
+      expect(chips()).toBe(n);
+    }
+    expect(tableView(t.state, null).strip[0]?.text).toBe("ann 5 in a row · $5 each, every win");
+    // Won but not shown: nobody pays, and they're still on it.
+    expect(hand("ann", false)).toEqual([]);
+    expect(chips()).toBe(5);
+    expect(hand("ann")).toHaveLength(1);
+    // Lost one: back to the start, and three more before it pays.
+    expect(hand("bob")).toEqual([]);
+    expect(chips()).toBe(0);
+    expect([hand("ann"), hand("ann")]).toEqual([[], []]);
+    expect(hand("ann")).toHaveLength(1);
   });
 
   test("after the first win, only a win you show counts; not showing leaves you where you were", () => {
@@ -83,7 +115,7 @@ describe("bounty", () => {
     expect(t.of("side-game")).toEqual([]);
     win(true);
     expect(t.of("side-game").map((e) => [e.player, e.transfers.length])).toEqual([["ann", 2]]);
-    expect(chips()).toBe(0);
+    expect(chips()).toBe(3);
   });
 
   test("one card isn't enough to count", () => {
@@ -134,7 +166,7 @@ describe("bounty", () => {
     t.do({ type: "show", player: "ann" });
     t.deal();
     expect(t.of("side-game").map((e) => [e.player, e.transfers.length])).toEqual([["ann", 2]]);
-    expect(t.state.sideGames.bounty).toEqual({ streaks: { ann: 0, bob: 0, hunter: 0 } });
+    expect(t.state.sideGames.bounty).toEqual({ streaks: { ann: 2, bob: 0, hunter: 0 } });
   });
 });
 

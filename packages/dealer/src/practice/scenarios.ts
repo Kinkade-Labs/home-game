@@ -194,7 +194,8 @@ export const SCENARIOS: Scenario[] = [
       "Bet or raise whenever it's your turn: the bots fold to bets. Win three in a row.",
       "Tap Show all after the second and the third: a win you don't show doesn't count.",
     ],
-    expect: "After your third win in a row, Ace and Brick each pay you $5, and the strip resets.",
+    expect:
+      "After your third win in a row, Ace and Brick each pay you $5, and again for every win you show until you lose one.",
     settings: practice({
       seats: 3,
       sideGames: [{ id: "bounty", config: { streak: 3, amount: 500 } }],

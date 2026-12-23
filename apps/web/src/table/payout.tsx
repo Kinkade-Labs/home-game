@@ -59,8 +59,12 @@ export function noticeFor(
     ?.config as BountyConfig | undefined;
   return {
     icon: "🎯",
-    title: `${alert.count}-button alert: ${alert.names}`,
-    text: `One more takes ${tableAmount(config?.amount ?? 0)} from everyone`,
+    title: alert.on
+      ? `On the bounty: ${alert.names}`
+      : `${alert.count}-button alert: ${alert.names}`,
+    text: alert.on
+      ? `${alert.count} in a row. Every win takes ${tableAmount(config?.amount ?? 0)} from everyone`
+      : `One more takes ${tableAmount(config?.amount ?? 0)} from everyone`,
   };
 }
 

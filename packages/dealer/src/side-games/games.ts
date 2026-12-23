@@ -32,7 +32,8 @@ export interface BountyState {
 }
 
 /**
- * Bounty: collect `streak` chips without losing a hand and everyone else in that hand pays you.
+ * Bounty: collect `streak` chips without losing a hand and everyone else in that hand pays you, and
+ * again for every chip after that, until you lose one (Hunter, Dec 23).
  * Winning a hand (taking any of the pot) is a chip, but every one after the first only if your cards
  * are shown: a win you don't show leaves you where you were, and nobody reminds you. A hand you're
  * dealt and don't win resets you; hands you sit out don't count either way.
@@ -47,7 +48,7 @@ export const BOUNTY: SideGame<BountyConfig, BountyState> = {
   worksWith: (gameType) => !gameType.special,
   defaultConfig: { streak: 3, amount: 500 },
   describe: (c) =>
-    `${dollars(c.amount)} from everyone for ${c.streak} in a row. After your first win, show your cards for it to count`,
+    `${dollars(c.amount)} from everyone for ${c.streak} in a row, and again for every win after that. After your first win, show your cards for it to count`,
   checkConfig: (c) =>
     !(Number.isInteger(c.streak) && c.streak >= 1 && c.streak <= 20)
       ? "The bounty takes 1 to 20 in a row."
@@ -59,15 +60,17 @@ export const BOUNTY: SideGame<BountyConfig, BountyState> = {
     const notes = [];
     for (const p of hand.dealtIn) {
       const had = streaks[p] ?? 0;
-      if ((hand.won[p] ?? 0) <= 0) streaks[p] = 0;
-      else if (!had || hand.shown[p]) streaks[p] = had + 1;
-    }
-    for (const p of hand.dealtIn) {
-      if ((streaks[p] ?? 0) >= config.streak) {
-        transfers.push(...everyonePays(hand.dealtIn, p, config.amount, stacks));
-        notes.push({ player: p, text: `${config.streak} in a row: the bounty` });
+      if ((hand.won[p] ?? 0) <= 0) {
         streaks[p] = 0;
+        continue;
       }
+      // Not shown: no chip, so nothing to pay for either.
+      if (had && !hand.shown[p]) continue;
+      const chips = had + 1;
+      streaks[p] = chips;
+      if (chips < config.streak) continue;
+      transfers.push(...everyonePays(hand.dealtIn, p, config.amount, stacks));
+      notes.push({ player: p, text: `${chips} in a row: the bounty` });
     }
     return { state: { streaks }, transfers, notes };
   },
@@ -77,7 +80,9 @@ export const BOUNTY: SideGame<BountyConfig, BountyState> = {
     const [leader, count] = Object.entries(state.streaks).sort((a, b) => b[1] - a[1])[0] ?? [];
     const goal = `${config.streak} in a row · ${dollars(config.amount)} each`;
     if (!leader || !count) return goal;
-    return `${name(leader)} ${count}/${config.streak} · ${dollars(config.amount)} each`;
+    return count < config.streak
+      ? `${name(leader)} ${count}/${config.streak} · ${dollars(config.amount)} each`
+      : `${name(leader)} ${count} in a row · ${dollars(config.amount)} each, every win`;
   },
 };
 

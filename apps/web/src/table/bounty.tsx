@@ -2,16 +2,25 @@ import type { BountyConfig, TableView } from "@home-game/dealer";
 
 type Name = (id: string) => string;
 
-/** Use the goal still in force for this hand, including during a pending settings change. */
+/**
+ * Whoever's next win pays them: one short of the streak, or past it and still going (`on`), when
+ * every win pays again. The goal is the one still in force for this hand, a pending change or not.
+ */
 export function bountyAlert(view: TableView, name: Name) {
   const games = view.handSideGames ?? view.settings.sideGames;
   const config = games.find((g) => g.id === "bounty")?.config as BountyConfig | undefined;
   if (!config || config.streak < 2) return null;
-  const count = config.streak - 1;
-  const names = Object.entries(view.sideCounts.bounty ?? {})
-    .filter(([, n]) => n === count)
-    .map(([id]) => name(id));
-  return names.length ? { count, names: names.join(", ") } : null;
+  const close = Object.entries(view.sideCounts.bounty ?? {})
+    .filter(([, n]) => n >= config.streak - 1)
+    .sort((a, b) => b[1] - a[1]);
+  const count = close[0]?.[1];
+  if (count === undefined) return null;
+  return {
+    count,
+    names: close.map(([id]) => name(id)).join(", "),
+    on: count >= config.streak,
+    streak: config.streak,
+  };
 }
 
 export function BountyAlert({
@@ -21,8 +30,10 @@ export function BountyAlert({
   alert: NonNullable<ReturnType<typeof bountyAlert>>;
   compact?: boolean;
 }) {
-  const { names, count } = alert;
-  const label = `${count}-button alert · ${names} · One win from the bounty`;
+  const { names, count, on, streak } = alert;
+  const title = on ? "On the bounty" : `${count}-button alert`;
+  const next = on ? `${count} in a row, every win pays` : "One win from the bounty";
+  const label = `${title} · ${names} · ${next}`;
   return (
     <span
       className="side-chip bounty-alert"
@@ -34,11 +45,11 @@ export function BountyAlert({
       🎯{" "}
       {compact ? (
         <>
-          <b>{names}</b> {count}/{count + 1}
+          <b>{names}</b> {on ? `×${count}` : `${count}/${streak}`}
         </>
       ) : (
         <>
-          <strong>{count}-button alert</strong> · {names} · One win from the bounty
+          <strong>{title}</strong> · {names} · {next}
         </>
       )}
     </span>
