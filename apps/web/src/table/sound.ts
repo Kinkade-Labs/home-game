@@ -367,6 +367,12 @@ const SOUNDS: Record<SoundName, Fn> = {
       });
     }
   },
+  // Rat Jack's maracas: two bars of shakes, the beat louder.
+  maracas: (o, t, p) => {
+    for (let i = 0; i < 16; i++) {
+      noise(o, t + i * 0.14, 0.06, { f: 6500 * p, q: 1.2, vol: i % 4 === 0 ? 0.45 : 0.2 });
+    }
+  },
   // Quick sizes, − / +.
   ui: (o, t, p) => {
     tone(o, t, 1600 * p, 0.018, { vol: 0.5 });

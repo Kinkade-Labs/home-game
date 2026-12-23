@@ -32,6 +32,7 @@ import {
   StandIcon,
 } from "./icons";
 import { firstName } from "./log-view";
+import { JackFace } from "./rat-jack";
 import { REACTION_EMOJI, REACTION_LABEL, REACTION_ORDER } from "./reactions";
 import { finishOf } from "./sit-and-go";
 
@@ -122,7 +123,7 @@ export function PlayerMenu({
       <div className="reacts">
         {REACTION_ORDER.map((k) => (
           <button type="button" key={k} data-throw={k} onClick={() => onThrow(k)}>
-            <span>{REACTION_EMOJI[k]}</span>
+            {k === "jack" ? <JackFace /> : <span>{REACTION_EMOJI[k]}</span>}
             {REACTION_LABEL[k]}
           </button>
         ))}
@@ -244,6 +245,12 @@ export function MyMenu({
         </button>
       </fieldset>
       <div className="pm-rows">
+        <Row
+          icon={<JackFace />}
+          onClick={() => onCommand({ type: "react", to: you, kind: "jack" })}
+        >
+          Celebrate with Rat Jack
+        </Row>
         {onVoice && (
           <Row icon={<MicIcon />} onClick={onVoice}>
             Voice

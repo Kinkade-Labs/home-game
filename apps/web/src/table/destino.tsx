@@ -6,7 +6,7 @@
  * flip, and so is the big one in the dock.
  *
  * Before it: the offer, a title card over the stage ("¡Destino!", the stake, everyone deciding,
- * the pot counting up, the clock) with I'm in / Pass in the dock. After it: the winner's card.
+ * the pot counting up, the clock, and Rat Jack rolling in with his maracas) with I'm in / Pass in the dock. After it: the winner's card.
  * Papel picado hangs under the header for the whole hand. The fiesta's motion and sound (the
  * burst, confetti, the stings) are the director's (director.ts, the Destino moments).
  *
@@ -30,6 +30,7 @@ import { tableAmount } from "../money";
 import { cardName, rankText, suitSymbol } from "./cards";
 import { seconds, useLeft } from "./clock";
 import { firstName } from "./log-view";
+import { FiestaJack } from "./rat-jack";
 import { play } from "./sound";
 import { TUNE } from "./tune";
 import { VoiceBadge } from "./voice-badge";
@@ -318,6 +319,7 @@ function Offer({
   const cards = Math.min(10, Math.floor(52 / Math.max(2, inCount)));
   return (
     <section className="offer" aria-label="¡Destino! offer">
+      <FiestaJack />
       <div className="title-card">
         <h2 className="dest">¡Destino!</h2>
         <div className="stake fig">

@@ -81,6 +81,7 @@ export const TUNE = {
     chat: { vol: 0.45, pitch: 1 },
     chatMine: { vol: 0.4, pitch: 1 },
     rat: { vol: 0.45, pitch: 1 },
+    maracas: { vol: 0.4, pitch: 1 },
     ui: { vol: 0.25, pitch: 1 },
     again: { vol: 0.5, pitch: 1 },
     winSoft: { vol: 0.45, pitch: 1 },

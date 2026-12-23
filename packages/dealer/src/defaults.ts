@@ -82,6 +82,20 @@ export type StraddleLimit = (typeof STRADDLE_LIMITS)[number];
 export const RUN_IT_TWICE = ["off", "ask"] as const;
 export type RunItTwice = (typeof RUN_IT_TWICE)[number];
 
-/** The reactions a player can throw at another. */
-export const REACTIONS = ["rat", "clown", "clap", "salt"] as const;
+/** The reactions a player can throw at another. `jack` (Rat Jack) may also come to your own seat. */
+export const REACTIONS = [
+  "rat",
+  "cheese",
+  "clown",
+  "clap",
+  "salt",
+  "jack",
+  // Weak play.
+  "chicken",
+  "bottle",
+  "tissue",
+  "noodle",
+  "fish",
+  "flag",
+] as const;
 export type Reaction = (typeof REACTIONS)[number];

@@ -416,6 +416,16 @@ export function eventText(e: LogEvent, n: Names, ctx: LogContext = {}): ReactNod
       );
     }
     case "reaction":
+      if (e.kind === "jack")
+        return e.from === e.to ? (
+          <>
+            {REACTION_EMOJI.jack} {nm(e.from)} called Rat Jack over
+          </>
+        ) : (
+          <>
+            {REACTION_EMOJI.jack} {nm(e.from)} sent Rat Jack to {nm(e.to, false)}
+          </>
+        );
       return (
         <>
           {REACTION_EMOJI[e.kind]} {nm(e.from)} threw {REACTION_THREW[e.kind]} at {nm(e.to, false)}

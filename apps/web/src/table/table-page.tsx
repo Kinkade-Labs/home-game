@@ -405,6 +405,11 @@ export function TablePage({
         for (const { event: e } of entries) {
           if (e.type === "reaction") {
             if (s && (!s.reactions || s.muted.includes(e.from))) continue;
+            if (e.kind === "jack") {
+              play("maracas");
+              b.jack(e.to, e.from === e.to ? "¡Fiesta! 🌮" : `🌮 Rat Jack, from ${name(e.from)}`);
+              continue;
+            }
             play("rat");
             b.throwAt(REACTION_EMOJI[e.kind], e.from, e.to, name(e.from));
           } else if (

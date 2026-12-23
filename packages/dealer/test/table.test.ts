@@ -557,6 +557,9 @@ describe("reactions and showing", () => {
     expect(() => t.do({ type: "react", from: "ann", to: "ann", kind: "rat" })).toThrow(
       "Aim it at someone else.",
     );
+    // Rat Jack comes to your own seat too.
+    expect(t.do({ type: "react", from: "ann", to: "ann", kind: "jack" })).toHaveLength(1);
+    expect(() => t.do({ type: "react", from: "zed", to: "zed", kind: "jack" })).toThrow();
     expect(() => t.do({ type: "react", from: "ann", to: "zed", kind: "rat" })).toThrow(
       "They aren't at the table.",
     );

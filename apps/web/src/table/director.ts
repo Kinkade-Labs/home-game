@@ -1337,7 +1337,11 @@ export class Director {
     if (m.win) {
       play("winFiesta");
       if (m.player === this.you) buzz("destinoWin");
-    } else play("fiesta");
+    } else {
+      play("fiesta");
+      // Rat Jack's maracas, as he sits down (rat-jack.tsx, FiestaJack).
+      this.later(() => play("maracas"), 1500);
+    }
     this.glow(F.burst, 160);
     this.later(() => this.glow(F.settle, 900), F.hold);
     const picado = this.$(".picado");

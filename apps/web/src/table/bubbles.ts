@@ -16,6 +16,7 @@ interface Box {
   bottom: number;
 }
 
+import { rideIn } from "./rat-jack";
 import { reducedMotion, TUNE } from "./tune";
 
 const rect = (el: Element) => el.getBoundingClientRect();
@@ -233,6 +234,18 @@ export class Bubbles {
     requestAnimationFrame(() => {
       for (const b of this.$$(".bub:not(.out)")) b.style.visibility = this.place(b) ? "" : "hidden";
     });
+  }
+
+  /** Rat Jack rides to `to`'s seat (your own: above your cards, never over them). */
+  jack(to: string, text: string) {
+    const target = this.anchorOf(to);
+    if (!target) return;
+    const mine = to === this.you();
+    const cards = mine ? this.$(".hole") : null;
+    const seat = rect(cards ?? target);
+    const at = { x: seat.left + seat.width / 2, bottom: mine ? seat.top - 2 : seat.bottom + 6 };
+    void rideIn(this.fx, at, this.phone() ? 88 : 120);
+    this.bubble(to, text, true);
   }
 
   /** A reaction flies from the thrower's seat to the target's, then pops a bubble there. */

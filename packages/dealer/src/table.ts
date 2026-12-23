@@ -693,7 +693,9 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
     }
     case "react": {
       if (!REACTIONS.includes(command.kind)) throw new TableError("No such reaction.");
-      if (command.from === command.to) throw new TableError("Aim it at someone else.");
+      // Rat Jack is a celebration too: you may call him over to yourself.
+      if (command.from === command.to && command.kind !== "jack")
+        throw new TableError("Aim it at someone else.");
       if (seatOf(state, command.to) === null) throw new TableError("They aren't at the table.");
       r.events.push({ type: "reaction", from: command.from, to: command.to, kind: command.kind });
       break;
