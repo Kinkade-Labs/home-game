@@ -27,7 +27,7 @@ as the code uses them.
   (`TableRoom`, a Durable Object; `TableState` in the dealer).
 - **Host**: whoever opened the game, until they **hand it over** (`pass-host`) to someone else at the
   table, who's the host from then on, with whatever was waiting. Approves top-ups for players with
-  chips, changes the settings, steers the lineup (and calls bomb pots), says yes or no to **ideas**,
+  chips (only with **automatic rebuys** off, `autoRebuys`; they're on unless the host says), changes the settings, steers the lineup (and calls bomb pots), says yes or no to **ideas**,
   pauses, resumes and ends the game.
 - **Beacon**: the host’s call to the group. A push notification goes to every other player who
   turned it on, with an optional line from the host. Once every 30 minutes per game.

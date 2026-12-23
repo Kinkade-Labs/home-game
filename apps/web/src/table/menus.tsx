@@ -14,7 +14,7 @@ import {
   type TournamentView,
 } from "@home-game/dealer";
 import type { PublicPlayer } from "@home-game/protocol";
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Av } from "../avatars";
 import { duration } from "../home/format";
@@ -370,6 +370,13 @@ export function AmountDialog({
   onClose: () => void;
 }) {
   const [text, setText] = useState(String(max / 100));
+  // This buys chips at once: a double tap mustn't buy them twice.
+  const [sent, setSent] = useState(false);
+  useEffect(() => {
+    if (!sent) return;
+    const t = setTimeout(() => setSent(false), 2000);
+    return () => clearTimeout(t);
+  }, [sent]);
   const cents = toCents(text);
   const ok = cents !== null && cents >= min && cents <= max;
   const hint =
@@ -395,7 +402,9 @@ export function AmountDialog({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (ok && cents !== null) onSubmit(cents);
+          if (!ok || cents === null || sent) return;
+          setSent(true);
+          onSubmit(cents);
         }}
       >
         <label className="amtfield buyin">
@@ -409,7 +418,7 @@ export function AmountDialog({
           />
         </label>
         <div className={ok || cents === null ? "k-hint" : "k-hint err"}>{note ?? hint}</div>
-        <button type="submit" className="btn primary k-set" disabled={!ok}>
+        <button type="submit" className="btn primary k-set" disabled={!ok || sent}>
           {verb} <b>{ok && cents !== null ? tableAmount(cents) : ""}</b>
         </button>
       </form>

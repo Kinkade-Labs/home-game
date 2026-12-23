@@ -1139,6 +1139,33 @@ export function InfoSheet({
                 {tableAmount(s.buyIn.min)}–{tableAmount(s.buyIn.max)}
               </span>
             </div>
+            <div className="opt tall">
+              <span className="grow">
+                Automatic rebuys
+                <small>
+                  {s.autoRebuys !== false
+                    ? "Anyone can add chips, from the next hand"
+                    : `${host ? "You approve" : `${name(view.host)} approves`} them for anyone who still has chips`}
+                </small>
+              </span>
+              {canEdit ? (
+                <button
+                  type="button"
+                  className="sw"
+                  role="switch"
+                  aria-checked={s.autoRebuys !== false}
+                  aria-label="Automatic rebuys"
+                  onClick={() =>
+                    onCommand({
+                      type: "settings",
+                      settings: { ...s, autoRebuys: s.autoRebuys === false },
+                    })
+                  }
+                />
+              ) : (
+                <span className="soft">{s.autoRebuys !== false ? "On" : "Off"}</span>
+              )}
+            </div>
             <div className="opt">
               <span className="grow">
                 Seats<small>{s.turnSeconds} seconds to act</small>
@@ -1274,9 +1301,11 @@ export function InfoSheet({
               <>
                 <h3>You’re the host</h3>
                 {view.rebuyRequests.length === 0 ? (
-                  <div className="opt">
-                    <span className="grow muted">No rebuys waiting</span>
-                  </div>
+                  s.autoRebuys !== false ? null : (
+                    <div className="opt">
+                      <span className="grow muted">No rebuys waiting</span>
+                    </div>
+                  )
                 ) : (
                   view.rebuyRequests.map((r) => (
                     <div className="opt" key={r.player}>

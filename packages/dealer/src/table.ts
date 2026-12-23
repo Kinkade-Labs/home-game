@@ -115,8 +115,13 @@ export interface TableSettings {
   /** The host's overrides of a game type's worked-out stakes, by game type id. Usually empty. */
   stakesByGame: Record<string, StakesOverride>;
   seats: number;
-  /** Each buy-in and rebuy, in cents. Rebuys also need the host's approval. */
+  /** Each buy-in and rebuy, in cents. */
   buyIn: { min: number; max: number };
+  /**
+   * Rebuys go straight through, without the host (Hunter, Dec 23). False: the host approves a
+   * top-up for anyone who still has chips. Missing (a game opened before it existed) is true.
+   */
+  autoRebuys?: boolean;
   /** The main game: what's played when the lineup is empty. */
   game: GameChoice;
   /**
@@ -176,6 +181,7 @@ export function normalizeSettings(input: SettingsInput): TableSettings {
     stakesByGame: structuredClone(given.stakesByGame ?? {}),
     seats: given.seats ?? DEFAULT_SETTINGS.seats,
     buyIn: { ...DEFAULT_SETTINGS.buyIn, ...given.buyIn },
+    autoRebuys: given.autoRebuys !== false,
     game: structuredClone(given.game ?? { mode: "fixed", gameType: "nlhe" }),
     bombPot: structuredClone(given.bombPot ?? legacyBomb ?? DEFAULT_SETTINGS.bombPot),
     repeatingBombPots: structuredClone(
@@ -659,6 +665,10 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
       const seat = requireSeat(state, command.player);
       if (state.status !== "open") throw new TableError("This game is ending.");
       checkBuyIn(state, command.amount);
+      // Nobody checks an automatic one, so a repeat of it is refused rather than bought twice.
+      const automatic = state.settings.autoRebuys !== false && seat.player !== state.host;
+      if (automatic && seat.queuedRebuy > 0)
+        throw new TableError("Your rebuy is already in for the next hand.");
       state.rebuyRequests = state.rebuyRequests.filter((q) => q.player !== command.player);
       if (canSelfRebuy(state, seat)) {
         approveRebuy(state, r, command.player, command.amount, command.player, ctx);
@@ -2054,6 +2064,7 @@ function tournamentView(state: TableState): TournamentView | null {
 function canSelfRebuy(state: TableState, seat: SeatState) {
   return (
     seat.player === state.host ||
+    (state.settings.autoRebuys !== false && seat.queuedRebuy === 0) ||
     (seat.stack === 0 && seat.queuedRebuy === 0 && !liveInHand(state, seat.player))
   );
 }
@@ -2319,6 +2330,12 @@ function changeSettings(
   state.settings = settings;
   if (choiceChanged) setMainGame(state, r, ctx, null, settings.game);
   r.events.push({ type: "settings", by, settings });
+  // Nobody's left waiting for a yes that isn't needed any more.
+  if (settings.autoRebuys) {
+    for (const { player, amount } of state.rebuyRequests)
+      if (seatOf(state, player) !== null) approveRebuy(state, r, player, amount, by, ctx);
+    state.rebuyRequests = [];
+  }
 }
 
 function pick(

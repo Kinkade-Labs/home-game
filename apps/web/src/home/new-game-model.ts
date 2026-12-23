@@ -60,6 +60,8 @@ export interface Draft {
   /** The most straddles in one hand (0: off). */
   straddles: Straddles;
   runItTwice: boolean;
+  /** Rebuys go through without the host. */
+  autoRebuys: boolean;
   bomb: { mode: BombMode; every: number; game: string | null; twoBoards: boolean; ante: string };
   bounty: { on: boolean; streak: number; amount: string };
   sbBounty: { on: boolean; amount: string };
@@ -105,6 +107,7 @@ export function initialDraft(): Draft {
     turnSeconds: d.turnSeconds,
     straddles: d.straddles,
     runItTwice: d.runItTwice === "ask",
+    autoRebuys: d.autoRebuys !== false,
     bomb: {
       mode: "off",
       every: 10,
@@ -346,7 +349,13 @@ export function reviewLines(d: Draft): { step: Step; label: string; value: strin
     {
       step: 2,
       label: "Table",
-      value: [`${d.seats} seats`, `${d.turnSeconds}s`, straddle, d.runItTwice ? "run it twice" : ""]
+      value: [
+        `${d.seats} seats`,
+        `${d.turnSeconds}s`,
+        straddle,
+        d.runItTwice ? "run it twice" : "",
+        d.autoRebuys ? "" : "you approve rebuys",
+      ]
         .filter(Boolean)
         .join(" · "),
     },
@@ -402,5 +411,6 @@ export function toSettings(d: Draft): TableSettings {
     sideGames,
     turnSeconds: d.turnSeconds,
     runItTwice: d.runItTwice ? "ask" : "off",
+    autoRebuys: d.autoRebuys,
   });
 }

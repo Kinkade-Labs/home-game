@@ -261,8 +261,41 @@ describe("buy-ins and rebuys", () => {
     expect(t.state.ledger.hunter).toEqual({ boughtIn: 15_000, cashedOut: 0 });
   });
 
-  test("anyone else's rebuy waits for the host to approve it", () => {
+  test("a rebuy goes straight through, once, from the next hand", () => {
     const t = seated(["hunter", "ann", "bob"]);
+    t.deal();
+    const rebuy = { type: "rebuy", player: "ann", amount: 5_000 } as const;
+    expect(t.do(rebuy)).toEqual([{ ...rebuy, approvedBy: "ann" }]);
+    expect(t.state.rebuyRequests).toEqual([]);
+    // Tapped twice, it isn't bought twice.
+    expect(() => t.do(rebuy)).toThrow("already in for the next hand");
+    expect(t.state.ledger.ann?.boughtIn).toBe(15_000);
+    expect(t.hand.players.ann?.stack).toBeLessThanOrEqual(10_000);
+    t.foldTo("bob");
+    t.deal();
+    const [, second] = handStarts(t);
+    expect(second?.players.find((p) => p.player === "ann")?.stack).toBeGreaterThan(14_000);
+  });
+
+  test("a game opened before automatic rebuys has them too", () => {
+    const t = seated(["hunter", "ann"]);
+    delete t.state.settings.autoRebuys;
+    t.do({ type: "rebuy", player: "ann", amount: 5_000 });
+    expect(t.stack("ann")).toBe(15_000);
+  });
+
+  test("turning them on lets anyone already waiting through", () => {
+    const t = seated(["hunter", "ann"], { autoRebuys: false });
+    t.do({ type: "rebuy", player: "ann", amount: 5_000 });
+    expect(t.stack("ann")).toBe(10_000);
+    const settings = { ...t.state.settings, autoRebuys: true };
+    t.do({ type: "settings", by: "hunter", settings });
+    expect(t.stack("ann")).toBe(15_000);
+    expect(t.state.rebuyRequests).toEqual([]);
+  });
+
+  test("with automatic rebuys off, anyone else's waits for the host to approve it", () => {
+    const t = seated(["hunter", "ann", "bob"], { autoRebuys: false });
     const events = t.do({ type: "rebuy", player: "ann", amount: 5_000 });
     expect(events).toEqual([{ type: "rebuy-request", player: "ann", amount: 5_000 }]);
     expect(t.stack("ann")).toBe(10_000);
@@ -282,7 +315,7 @@ describe("buy-ins and rebuys", () => {
   });
 
   test("a denied rebuy adds nothing", () => {
-    const t = seated(["hunter", "ann"]);
+    const t = seated(["hunter", "ann"], { autoRebuys: false });
     t.do({ type: "rebuy", player: "ann", amount: 5_000 });
     const events = t.do({ type: "deny-rebuy", by: "hunter", player: "ann" });
     expect(events).toEqual([{ type: "rebuy-denied", player: "ann", by: "hunter" }]);
@@ -292,7 +325,7 @@ describe("buy-ins and rebuys", () => {
   });
 
   test("a rebuy approved mid-hand for a player in the hand is added at the next deal", () => {
-    const t = seated(["hunter", "ann"]);
+    const t = seated(["hunter", "ann"], { autoRebuys: false });
     t.deal();
     t.do({ type: "rebuy", player: "ann", amount: 5_000 });
     t.do({ type: "approve-rebuy", by: "hunter", player: "ann" });

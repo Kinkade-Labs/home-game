@@ -399,6 +399,16 @@ function TableStep({ d, set, cap }: StepProps & { cap: number }) {
           }
           onChange={(runItTwice) => set({ runItTwice })}
         />
+        <SwitchRow
+          on={d.autoRebuys}
+          title="Automatic rebuys"
+          what={
+            d.autoRebuys
+              ? "Anyone can add chips, from the next hand"
+              : "You approve them for anyone who still has chips"
+          }
+          onChange={(autoRebuys) => set({ autoRebuys })}
+        />
       </Group>
     </>
   );

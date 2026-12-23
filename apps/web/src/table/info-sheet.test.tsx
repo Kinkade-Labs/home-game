@@ -112,3 +112,17 @@ it("hands the game to someone else at the table", () => {
   rerender(<InfoSheet {...props} you="dev" />);
   expect(screen.queryByRole("button", { name: "Change host" })).toBeNull();
 });
+
+it("the host turns automatic rebuys off; everyone else sees how it is", () => {
+  const onCommand = vi.fn();
+  const view = viewOf({});
+  const props = { view, players: {}, orbitBy: null, onCommand, onClose: vi.fn() };
+  const { rerender } = render(<InfoSheet {...props} you="hunter" />);
+  fireEvent.click(screen.getByRole("switch", { name: "Automatic rebuys" }));
+  expect(onCommand).toHaveBeenCalledWith({
+    type: "settings",
+    settings: { ...view.settings, autoRebuys: false },
+  });
+  rerender(<InfoSheet {...props} you="dev" />);
+  expect(screen.queryByRole("switch", { name: "Automatic rebuys" })).toBeNull();
+});

@@ -74,6 +74,7 @@ describe("an idea for the lineup", () => {
 describe("handing the game over", () => {
   test("the new host has the controls, and what was waiting; the old one doesn't", () => {
     const t = table();
+    t.state.settings.autoRebuys = false;
     t.do({ type: "rebuy", player: "bob", amount: 5_000 });
     t.do({ type: "propose", player: "bob", play: PLO, start: next });
     expect(() => t.do({ type: "pass-host", by: "ann", to: "ann" })).toThrow("Only the host");

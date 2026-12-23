@@ -60,6 +60,7 @@ export function parseSettings(raw: unknown): TableSettings {
     },
     seats: typeof s.seats === "number" ? Math.round(s.seats) : d.seats,
     buyIn: { min: cents(buyIn.min, d.buyIn.min), max: cents(buyIn.max, d.buyIn.max) },
+    autoRebuys: s.autoRebuys !== false,
     game:
       game.mode === "dealers-choice"
         ? { mode: "dealers-choice", gameTypes: ids(game.gameTypes) }
