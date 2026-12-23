@@ -339,6 +339,65 @@ describe("what the table can say about a hand", () => {
     }
   });
 
+  it("holds every card of a runout back until its own street, on both runs", () => {
+    const root = document.createElement("div");
+    root.innerHTML = `<div class="center">${'<div class="board"><i class="pc"></i><i class="pc"></i><i class="pc"></i><i class="pc"></i><i class="pc"></i></div>'.repeat(2)}</div>`;
+    // How long each element is held or moving: its last animation's length.
+    const until = new Map<Element, number[]>();
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
+    for (const el of root.querySelectorAll<HTMLElement>(".board, .pc")) {
+      el.animate = ((_: unknown, o: { duration: number }) => {
+        until.set(el, [...(until.get(el) ?? []), o.duration]);
+        return { finished: new Promise(() => {}), finish() {}, cancel() {} };
+      }) as never;
+    }
+    const director = new Director(root, document.createElement("div"), new CountPlans(), {
+      you: () => null,
+      setTurn: vi.fn(),
+      setAward: vi.fn(),
+      potOf: () => 200,
+      handName: () => "",
+      offset: () => 0,
+    });
+    const board = (b: number, cards: import("@home-game/dealer").Card[]) =>
+      ({ type: "board", board: b, street: "", cards }) as const;
+    const before = table(hand({ game: "nlhe", boards: [[]] }));
+    const after = table(hand({ game: "nlhe", phase: "done", runs: 2, boards: [[], []] }));
+    after.stakesByGame.nlhe = {
+      blinds: { small: 100, big: 200 },
+      ante: 0,
+      bringIn: 0,
+      smallBet: 200,
+      bigBet: 400,
+    };
+    after.nextDealAt = null;
+    try {
+      director.prepare(before, after, [
+        { type: "runs", runs: 2, reason: "agreed" },
+        board(0, ["2c", "7d", "9s"]),
+        board(1, ["Ks", "4c", "8d"]),
+        board(0, ["Tc"]),
+        board(1, ["Jc"]),
+        board(0, ["3h"]),
+        board(1, ["5s"]),
+      ]);
+      director.play();
+      const boards = [...root.querySelectorAll(".board")];
+      const held = boards.flatMap((b) => [...b.querySelectorAll(".pc")].map((c) => until.get(c)));
+      // Each card is held once, and each lands after the one before it, run 1 then run 2.
+      expect(held.every((h) => h?.length === 1)).toBe(true);
+      const times = held.map((h) => h?.[0] ?? 0);
+      expect(times).toEqual([...times].sort((a, b) => a - b));
+      expect(new Set(times).size).toBe(10);
+      // The second board drops in once, before its first card lands.
+      expect(until.get(boards[1] as Element)).toHaveLength(1);
+      expect(until.get(boards[1] as Element)?.[0]).toBeLessThan((times[5] ?? 0) + 200);
+    } finally {
+      director.destroy();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("distinguishes a tie from two boards, separate runs and a side pot", () => {
     const done = hand({
       game: "nlhe",

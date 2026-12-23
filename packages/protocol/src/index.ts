@@ -244,11 +244,12 @@ export type ClientCommand =
   | { type: "sit-this-out"; out: boolean }
   /**
    * Between hands: turn your cards face up. How a 7-2 is claimed, and how a winner nobody called
-   * takes a nit button (TableView.showAsks names them) before the next deal.
+   * takes a nit button (TableView.showAsks names them) before the next deal: both need the whole
+   * hand. `cards`: only these (then more, if you like).
    */
   | { type: "rabbit"; hand: number }
   | { type: "seat-status"; status: SeatStatus | null }
-  | { type: "show" }
+  | { type: "show"; cards?: Card[] }
   | { type: "pick-game"; game: string }
   | { type: "react"; to: string; kind: Reaction }
   /**

@@ -16,7 +16,7 @@
  * log, and your own private record of cards. Each update's moments (sound and motion) are worked
  * out from the update itself (moments.ts) and played by the director (director.ts).
  */
-import type { Action, Card, LogEvent, TableView, Transfer } from "@home-game/dealer";
+import type { Action, Card, LogEvent, TableView } from "@home-game/dealer";
 import { FLIP_SECONDS, GAME_TYPES, SIDE_GAMES } from "@home-game/dealer";
 import {
   type ClientCommand,
@@ -48,7 +48,7 @@ import {
   spotFrom,
 } from "./bet";
 import { BetControl } from "./bet-control";
-import { BountyAlert, BountyPayout, bountyAlert } from "./bounty";
+import { BountyAlert, bountyAlert } from "./bounty";
 import { Bubbles } from "./bubbles";
 import { CountPlans, PlansContext } from "./count";
 import { DestinoDock, DestinoStage, destinoOn, Picado } from "./destino";
@@ -75,6 +75,7 @@ import { LineupSheet, NextStrip } from "./lineup";
 import { commandFor, ideaText, nextText, showOf, stakesLine, withoutRepeat } from "./lineup-model";
 import { firstName, roundResult, shownNames } from "./log-view";
 import { AmountDialog, EnterDialog, MyMenu, PickDialog, PlayerMenu } from "./menus";
+import { type Notice, NoticeBanner, noticeFor, type Payout, PayoutBanner } from "./payout";
 import { PracticeBanner } from "./practice-banner";
 import { REACTION_EMOJI } from "./reactions";
 import { ReplayModal } from "./replay-modal";
@@ -273,6 +274,7 @@ function Strip({ view, alert }: { view: TableView; alert: ReturnType<typeof boun
   if (!items.length) return null;
   return (
     <section className="strip" aria-label="Side games">
+      {view.strip.length ? <span className="strip-lbl">Active side games</span> : null}
       {items}
     </section>
   );
@@ -330,12 +332,20 @@ export function TablePage({
   const feedbackDialog = useRef<HTMLDialogElement>(null);
   const fxRef = useRef<HTMLDivElement>(null);
   const bubbles = useRef<Bubbles | null>(null);
-  const [payments, setPayments] = useState<Transfer[] | null>(null);
+  const [payouts, setPayouts] = useState<Payout[]>([]);
   useEffect(() => {
-    if (!payments) return;
-    const timeout = setTimeout(() => setPayments(null), 2400);
+    if (!payouts.length) return;
+    const timeout = setTimeout(() => setPayouts([]), 2800);
     return () => clearTimeout(timeout);
-  }, [payments]);
+  }, [payouts]);
+  // Told after any payout has had its turn, so the two never cover each other.
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const paying = payouts.length > 0;
+  useEffect(() => {
+    if (!notice || paying) return;
+    const timeout = setTimeout(() => setNotice(null), 2600);
+    return () => clearTimeout(timeout);
+  }, [notice, paying]);
   const [awardStep, setAward] = useState<string | null>(null);
   const director = useRef<Director | null>(null);
   const plans = useMemo(() => new CountPlans(), []);
@@ -402,6 +412,12 @@ export function TablePage({
       setTimeout(() => {
         const b = bubbles.current;
         if (!b) return;
+        const news = noticeFor(
+          entries.map((x) => x.event),
+          data.view,
+          (p) => firstName(data.players, p),
+        );
+        if (news) setNotice(news);
         for (const { event: e } of entries) {
           if (e.type === "reaction") {
             if (s && (!s.reactions || s.muted.includes(e.from))) continue;
@@ -412,15 +428,6 @@ export function TablePage({
             }
             play("rat");
             b.throwAt(REACTION_EMOJI[e.kind], e.from, e.to, name(e.from));
-          } else if (
-            e.type === "side-game" &&
-            e.game !== "bounty" &&
-            e.player &&
-            e.transfers.some((t) => t.to === e.player && t.amount > 0)
-          ) {
-            // A payout pops at the player it's about; the button feeding a bounty stays quiet.
-            const g = SIDE_GAMES[e.game];
-            b.bubble(e.player, `${g && g.icon !== g.name ? `${g.icon} ` : ""}${e.text}`, true);
           } else if (e.type === "finish") {
             const prize = e.prize ? ` · ${dollars(e.prize)}` : "";
             b.bubble(e.player, `${e.place === 1 ? "Winner" : ordinal(e.place)}${prize}`, true);
@@ -514,12 +521,10 @@ export function TablePage({
     bubbles.current = b;
     const d = new Director(root, fx, plans, {
       you: () => youRef.current,
-      setTurn: (player) => {
-        if (player) setPayments(null);
-        setTurn(player);
-      },
+      setTurn,
       setAward,
-      onBounty: setPayments,
+      onPayout: (game, payments) =>
+        setPayouts((now) => [...now.filter((p) => p.game !== game), { game, payments }]),
       potOf,
       handName: shownNames,
       offset: () => offsetRef.current,
@@ -1055,6 +1060,9 @@ export function TablePage({
                       ) : (
                         <SideChip game={featured} compact />
                       )}
+                      {view.strip.length > 1 ? (
+                        <small className="more-games">+{view.strip.length - 1}</small>
+                      ) : null}
                     </span>
                   ) : phone && (hasStrip || hasNext) ? (
                     <span className="info-dot" />
@@ -1155,7 +1163,11 @@ export function TablePage({
                   />
                 ) : (
                   <TableSpace phone={phone}>
-                    {payments && <BountyPayout payments={payments} name={bountyName} />}
+                    {payouts.length ? (
+                      <PayoutBanner payouts={payouts} players={data.players} name={bountyName} />
+                    ) : notice ? (
+                      <NoticeBanner key={notice.title} notice={notice} />
+                    ) : null}
                     <Felt
                       awards={awards}
                       view={
@@ -1314,7 +1326,7 @@ export function TablePage({
                       offset={data.offset}
                       ahead={ahead}
                       setAhead={setAhead}
-                      onShow={() => send({ type: "show" })}
+                      onShow={(cards) => send({ type: "show", ...(cards ? { cards } : {}) })}
                       onSitIn={() => send({ type: "sit-in" })}
                       onRebuy={() => setOverlay({ kind: "dlg", dlg: { t: "rebuy" } })}
                       onStart={() => send({ type: "start" })}

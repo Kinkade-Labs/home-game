@@ -69,7 +69,14 @@ export type Moment =
   | { k: "sit-out"; player: string; out: boolean }
   /** The host changed the lineup or the main game. */
   | { k: "lineup" }
-  | { k: "side-win"; player: string; game: string; amount: number }
+  | {
+      k: "side-win";
+      player: string;
+      game: string;
+      amount: number;
+      /** Who had paid into the kitty they won. */
+      paidIn?: Record<string, number>;
+    }
   /** A player took a nit button (it pops onto their seat). */
   | { k: "nit-button"; player: string }
   /** A side game's settle-up (the nit game's end): chips move from stack to stack. */
@@ -385,10 +392,10 @@ export function momentsFor(
       case "side-game":
         if (e.game === "nit" && e.kind === "button" && e.player) {
           out.push({ k: "nit-button", player: e.player });
-        } else if (e.game === "bounty" || e.kind === "settle") {
+        } else if (["bounty", "seven-deuce"].includes(e.game) || e.kind === "settle") {
           const transfers = e.transfers.filter((t) => t.from && t.to && t.amount > 0);
           if (transfers.length) out.push({ k: "transfers", game: e.game, transfers });
-        } else if (e.player && ["sb-bounty", "seven-deuce"].includes(e.game)) {
+        } else if (e.player && e.game === "sb-bounty") {
           // Paid amounts can be capped by a short stack. Sum actual transfers per
           // winner. Contributions have no recipient and refunds have no player.
           const paid = new Map<string, number>();
@@ -396,7 +403,13 @@ export function momentsFor(
             if (to && amount > 0) paid.set(to, (paid.get(to) ?? 0) + amount);
           }
           for (const [player, amount] of paid)
-            out.push({ k: "side-win", game: e.game, player, amount });
+            out.push({
+              k: "side-win",
+              game: e.game,
+              player,
+              amount,
+              ...(e.paidIn ? { paidIn: e.paidIn } : {}),
+            });
         }
         break;
       default:
@@ -495,7 +508,7 @@ const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 // ---------------------------------------------------------------------------------------------
 
 /** How long each moment holds the table before the next one starts, in ms (1C's pacing). */
-export function lengthOf(m: Moment, nextIsBoard: boolean): number {
+export function lengthOf(m: Moment, nextIsBoard: boolean, runout = false): number {
   switch (m.k) {
     case "deal":
       // No cards yet (straddles first): only the button moves.
@@ -515,17 +528,24 @@ export function lengthOf(m: Moment, nextIsBoard: boolean): number {
     case "gather":
       return 700;
     case "board":
-      // A runout's streets come one at a time, each left to land.
-      return (m.second ? 280 : 0) + m.cards.length * 90 + 160 + (nextIsBoard ? 500 : 250);
+      // A runout's streets come one at a time, each left to sink in.
+      return (
+        (m.second ? 280 : 0) +
+        m.cards.length * 90 +
+        160 +
+        (runout ? TUNE.ms.runout : nextIsBoard ? 500 : 250)
+      );
     case "show":
       return m.flip ? TUNE.ms.reveal + (m.cards.length - 1) * TUNE.ms.showGap : 0;
     case "names":
       return TUNE.ms.beforeAward;
     case "win":
       return TUNE.ms.award;
+    case "runs":
+      // The answer sinks in before the first card.
+      return m.runs === 2 ? 1200 : 600;
     case "ask":
     case "answer":
-    case "runs":
     case "turn":
     case "game":
     case "sit-ask":
@@ -533,7 +553,7 @@ export function lengthOf(m: Moment, nextIsBoard: boolean): number {
     case "lineup":
       return 0;
     case "side-win":
-      return 1000;
+      return 1200;
     case "nit-button":
       return 520;
     case "street": {
@@ -561,7 +581,7 @@ export function lengthOf(m: Moment, nextIsBoard: boolean): number {
       return 0;
     case "transfers":
       // Each payer's chips leave a beat after the last's, then land and count.
-      return 260 + new Set(m.transfers.map((t) => t.from)).size * 140 + 900;
+      return 260 + new Set(m.transfers.map((t) => t.from)).size * TUNE.ms.payGap + 900;
   }
 }
 
@@ -573,6 +593,10 @@ export interface Timed {
 /** Each moment with when it starts (ms from now). */
 export function timeline(moments: Moment[]): Timed[] {
   let at = 0;
+  // Nobody can bet any more: several streets at once, or what's left after the run-twice question.
+  const runout =
+    moments.some((m) => m.k === "runs") ||
+    moments.filter((m) => m.k === "board" && m.board === 0).length > 1;
   return moments.map((m, i) => {
     const nextIsBoard = moments.slice(i + 1).some((x) => x.k === "board");
     const t = { at, m };
@@ -580,7 +604,7 @@ export function timeline(moments: Moment[]): Timed[] {
     // Turn the seats over together. Tied players share a single hold.
     if (m.k === "win" && next?.k === "win" && next.step === m.step) return t;
     if (m.k === "show" && next?.k === "show") return t;
-    at += lengthOf(m, nextIsBoard);
+    at += lengthOf(m, nextIsBoard, runout);
     return t;
   });
 }

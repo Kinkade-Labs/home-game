@@ -17,7 +17,7 @@ const PLAYER = new Set([
   "proposedBy",
 ]);
 /** Records keyed by player. */
-const BY_PLAYER = new Set(["stacks", "ledger"]);
+const BY_PLAYER = new Set(["stacks", "ledger", "paidIn"]);
 
 export function renamePlayer(event: LogEvent, from: string, to: string): LogEvent {
   const walk = (value: unknown, field: string): unknown => {

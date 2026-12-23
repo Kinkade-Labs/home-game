@@ -49,6 +49,8 @@ export interface SideGamePayout {
    * and "settle"). Logged on the `side-game` event; leave it out for a plain payout.
    */
   kind?: string;
+  /** When someone takes the kitty: who had paid how much into it. */
+  paidIn?: Record<string, number>;
 }
 
 export interface SideGameResult<State> extends SideGamePayout {

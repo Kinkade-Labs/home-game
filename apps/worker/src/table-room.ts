@@ -593,8 +593,11 @@ export function toCommand(player: string, cmd: ClientCommand): Command {
     case "stand":
     case "sit-out":
     case "sit-in":
-    case "show":
       return { type: cmd.type, player };
+    case "show":
+      return Array.isArray(cmd.cards)
+        ? { type: "show", player, cards: cmd.cards.slice(0, 10) }
+        : { type: "show", player };
     case "rebuy":
       return { type: "rebuy", player, amount: cmd.amount };
     case "approve-rebuy":

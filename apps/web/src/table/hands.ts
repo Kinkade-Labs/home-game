@@ -82,7 +82,9 @@ export function results(hand: HandView | null, log: readonly { event: LogEvent }
   }
   const sides = awards.some((a) => a.pot > 0);
   return orderedAwards(awards.reverse()).map((a) => {
-    const shown = hand.seats.find((s) => s.id === a.player)?.shown;
+    const seat = hand.seats.find((s) => s.id === a.player);
+    // One card shown of several says nothing about the hand.
+    const shown = seat && (seat.shown?.length ?? 0) >= seat.cardCount ? seat.shown : null;
     const parts = shown ? values(hand, shown, a.board) : [];
     const made = a.way === "uncontested" ? parts : parts.filter((p) => p.way === a.way);
     const split = awards.some(

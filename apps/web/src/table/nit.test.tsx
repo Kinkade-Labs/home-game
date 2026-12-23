@@ -118,13 +118,13 @@ describe("the nit game at the table", () => {
   it("nobody else is asked, and once shown the ask is gone", () => {
     bar(between("dev"), "dev");
     expect(screen.queryByText("Nit's on")).toBeNull();
-    expect(screen.getByRole("button", { name: "Show your cards" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show all" })).toBeInTheDocument();
   });
 
   it("without an ask, the winner is only offered to show their cards", () => {
     bar(between("hunter", { showAsks: [] }), "hunter");
     expect(screen.queryByText("Nit's on")).toBeNull();
     expect(screen.getByText(/Next hand in/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Show your cards" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show all" })).toBeInTheDocument();
   });
 });

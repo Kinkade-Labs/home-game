@@ -572,7 +572,33 @@ describe("the timeline", () => {
       { k: "board", board: 0, cards: ["2d"], second: false },
       { k: "board", board: 0, cards: ["7c"], second: false },
     ]);
-    expect(t[1]?.at).toBe(90 + 160 + 500);
+    expect(t[1]?.at).toBe(90 + 160 + TUNE.ms.runout);
+  });
+
+  it("run twice: a beat after the answer, then every street of both runs, one at a time", () => {
+    const street = (board: number, cards: ("2d" | "7c" | "As")[]) =>
+      ({ k: "board", board, cards, second: board === 1 }) as const;
+    const pot = (step: string, board: number) =>
+      ({ k: "win", step, player: "hunter", amount: 100, board }) as const;
+    const t = timeline([
+      { k: "runs", runs: 2 },
+      street(0, ["2d", "7c", "As"]),
+      street(0, ["2d"]),
+      street(0, ["7c"]),
+      pot("0:0:hi", 0),
+      street(1, ["2d", "7c", "As"]),
+      street(1, ["2d"]),
+      street(1, ["7c"]),
+      pot("1:0:hi", 1),
+    ]);
+    // Before the flop, two pots: the table waits this long (table.ts, runTwiceMs).
+    const wait = 5_500 + 2 * 3 * 1_400 + 2 * 3_200;
+    const before = t.map((x) => x.at);
+    fitShowdown(t, wait);
+    expect(t.map((x) => x.at)).toEqual(before);
+    expect(before[1]).toBeGreaterThanOrEqual(1_000);
+    for (let i = 2; i < before.length; i++)
+      expect((before[i] ?? 0) - (before[i - 1] ?? 0)).toBeGreaterThanOrEqual(1_200);
   });
 });
 
@@ -624,7 +650,7 @@ describe("the nit game's moments", () => {
     ]);
     // Each has its own time on the table before what comes next.
     const tl = timeline([...ms, { k: "turn", player: "dev" }]);
-    expect(tl.map((t) => t.at)).toEqual([0, 520, 1960, 3260]);
+    expect(tl.map((t) => t.at)).toEqual([0, 520, 1820, 3050]);
   });
 
   it("celebrates only paid prizes, once per recipient", () => {
@@ -646,7 +672,14 @@ describe("the nit game's moments", () => {
       ]),
     ).toEqual([
       { k: "side-win", game: "sb-bounty", player: "dev", amount: 150 },
-      { k: "side-win", game: "seven-deuce", player: "dev", amount: 275 },
+      {
+        k: "transfers",
+        game: "seven-deuce",
+        transfers: [
+          { from: "a", to: "dev", amount: 200 },
+          { from: "b", to: "dev", amount: 75 },
+        ],
+      },
     ]);
   });
 

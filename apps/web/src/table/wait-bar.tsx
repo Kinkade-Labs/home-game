@@ -1,16 +1,17 @@
 /**
  * The bar under your seat when it isn't your turn (2G's waitbar): who's acting, and "Check / fold"
- * and "Call any" to act ahead. Between hands it offers to show your cards (and when a side game
+ * and "Call any" to act ahead. Between hands it offers to show your cards, one or all (and when a side game
  * waits for you to show, says so: "Nit's on: show to take the button"); sitting out or out of
  * chips, it offers Sit in and Rebuy; watching, it says how to sit down.
  */
-import type { TableView } from "@home-game/dealer";
+import type { Card, TableView } from "@home-game/dealer";
 import type { PublicPlayer } from "@home-game/protocol";
 import type { ReactNode } from "react";
 import { Av } from "../avatars";
 import { ordinal } from "../home/format";
 import { dollars, tableAmount } from "../money";
 import type { Ahead } from "./bet";
+import { cardName, rankText, suitSymbol } from "./cards";
 import { seconds, useLeft } from "./clock";
 import { CheckIcon } from "./icons";
 import { firstName } from "./log-view";
@@ -65,7 +66,8 @@ export function WaitBar({
   offset: number;
   ahead: Ahead;
   setAhead: (a: Ahead) => void;
-  onShow: () => void;
+  /** Shows all your cards, or only these. */
+  onShow: (cards?: Card[]) => void;
   onSitIn: () => void;
   onRebuy: () => void;
   onStart: () => void;
@@ -239,8 +241,7 @@ export function WaitBar({
     const canShow =
       (!view.paused || view.nextDealAt !== null) &&
       !!me &&
-      !me.shown &&
-      (hand?.you?.cards.length ?? 0) > 0;
+      (me.shown?.length ?? 0) < (hand?.you?.cards.length ?? 0);
     // A side game waits for you to show (the nit game's button for a win nobody called).
     const ask = canShow ? (view.showAsks ?? []).find((a) => a.player === you) : undefined;
     const [lead, rest] = ask ? splitAsk(ask.text) : ["", ""];
@@ -268,14 +269,34 @@ export function WaitBar({
       </span>
     );
     if (canShow) {
+      // One tap a card, or all of them. Cards already face up (shown, or stud's) aren't offered.
+      const up = [...(me?.shown ?? []), ...(me?.faceUp ?? [])];
+      const down = (hand?.you?.cards ?? []).filter((c) => !up.includes(c));
       buttons = (
-        <button
-          type="button"
-          className={ask ? "btn ahead wide take" : "btn ahead plain wide"}
-          onClick={onShow}
-        >
-          {ask ? "Show to take it" : "Show your cards"}
-        </button>
+        <div className="showrow">
+          {down.length > 1
+            ? down.map((c) => (
+                <button
+                  type="button"
+                  key={c}
+                  className="btn showone"
+                  data-s={c[1]}
+                  aria-label={`Show only the ${cardName(c)}`}
+                  onClick={() => onShow([c])}
+                >
+                  {rankText(c)}
+                  <i>{suitSymbol(c)}</i>
+                </button>
+              ))
+            : null}
+          <button
+            type="button"
+            className={ask ? "btn ahead take" : "btn ahead plain"}
+            onClick={() => onShow()}
+          >
+            {ask ? "Show to take it" : up.length ? "Show the rest" : "Show all"}
+          </button>
+        </div>
       );
     }
   } else {

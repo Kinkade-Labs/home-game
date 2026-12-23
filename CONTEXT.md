@@ -120,6 +120,8 @@ as the code uses them.
   pot is asked; if all say yes in time, the
   rest of the board is dealt twice and every pot splits half per **run**. The **first run** is the
   one that counts for side games, hands won and streaks; the second only moves chips.
+  The table deals each run a street at a time, pays it, and waits for both before the next hand
+  (`AFTER_RUN_TWICE_MS`).
 - **Badges**: at each seat, the hands that player has won this game and their **streak** (hands
   won in a row; a hand they're dealt and lose resets it, a hand they sit out doesn't).
 - **Side game**: money on top of the poker, triggered by what happens in hands, as a plug-in
@@ -143,6 +145,12 @@ as the code uses them.
   `ROUND_VOTE_SECONDS`. When the round's over, nit is off until the next vote.
 - **Show to take**: between hands, a side game may ask a player to show their cards to claim
   something (`SideGame.asksToShow`); showing is the same `show` that claims a 7-2.
+- **Showdown order**: cards go face up from whoever made the last bet or raise (nobody bet: the
+  first to act), then round to the left. The first must show, beaten or not; after them a hand shows
+  only if it beats or ties what's up for some pot it's in, and **mucks** otherwise. At an all-in with
+  cards to come, everyone in the pot is face up.
+- **Showing cards**: between hands you may show all your cards or some of them, a card at a time. A
+  side game counts only a whole hand shown.
 - **Rabbit hunt**: after everyone but one folds, anyone at the table can reveal the undealt
   board cards before the next deal. Everyone sees them dimmed. They never count toward a win.
 - **Seat status**: an emoji you set or clear on your seat. Everyone sees it while you sit there.

@@ -6,7 +6,7 @@
 import { describe, expect, test } from "bun:test";
 import { cards } from "../src/cards";
 import { DealerError, runTwiceTimeout } from "../src/hand";
-import { RUN_TWICE_SECONDS } from "../src/index";
+import { AFTER_SHOWDOWN_MS, RUN_TWICE_SECONDS } from "../src/index";
 import { badgesOf, emptyBadges, handsOf, statsOf, tallyBadges } from "../src/stats";
 import { defaultSettings, type LogEvent, summarize, tableView } from "../src/table";
 import { handView } from "../src/view";
@@ -451,4 +451,19 @@ describe("badges", () => {
     });
     expect(tableView(t.state, "bob").stats).toEqual(badgesOf(t.log));
   });
+});
+
+test("the table waits for both runs to play out before the next hand", () => {
+  const t = new Table(defaultSettings({ runItTwice: "ask" }));
+  for (const [i, p] of ["hunter", "ann"].entries()) t.sit(p, i);
+  t.deal();
+  t.raise(t.toAct, 10_000);
+  t.call(t.toAct);
+  const asked = t.hand.runTwice?.asked ?? [];
+  for (const player of asked) t.do({ type: "run-twice", player, yes: true });
+  expect(t.hand.phase).toBe("done");
+  // Three streets twice and two pots, at the pace the table deals them.
+  const wait = (t.state.nextDealAt ?? 0) - t.now;
+  expect(wait).toBeGreaterThan(AFTER_SHOWDOWN_MS + 10_000);
+  expect(wait).toBeLessThanOrEqual(40_000);
 });

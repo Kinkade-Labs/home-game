@@ -1455,10 +1455,14 @@ body:has(.room[data-state]) {
   pointer-events: none;
   transition: transform var(--d-out) var(--ease-in);
 }
-.room[data-turn="rit"] .ritbar {
+/* Only the run-it-twice bar: the other questions (.askbar) share its shape, not its moment. */
+.room[data-turn="rit"] #ritbar[data-ready] {
   transform: none;
   pointer-events: auto;
   transition: transform var(--d-spring) var(--spring);
+}
+.room #ritbar:not([data-ready]) {
+  visibility: hidden;
 }
 .room .rit-q {
   display: flex;
@@ -2983,6 +2987,42 @@ body:has(.room[data-state]) {
 /* the waitbar's plain buttons (show, sit in, rebuy) */
 .room .ahead.plain {
   justify-content: center;
+}
+/* between hands: a button a card, then all of them */
+.room .showrow {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 6px;
+}
+.room .showrow .ahead {
+  flex: 1;
+  height: 52px;
+  padding: 0 var(--s-8);
+  white-space: nowrap;
+}
+.room .showone {
+  flex: 1 1 44px;
+  min-width: 0;
+  max-width: 72px;
+  height: 52px;
+  padding: 0;
+  font: 600 var(--t-18) var(--fig);
+}
+.room .showone i {
+  font-style: normal;
+}
+.room .showone:is([data-s="h"], [data-s="d"]) i {
+  color: #ff7a7a;
+}
+.room .strip-lbl {
+  flex: none;
+  color: var(--text-3);
+  font-size: var(--t-12);
+}
+.room .more-games {
+  margin-left: 4px;
+  color: var(--text-2);
+  font-size: 12px;
 }
 .room .ahead.wide {
   grid-column: 1 / -1;
@@ -4733,38 +4773,74 @@ button.nextup:hover {
 .room .bounty-alert b {
   color: inherit;
 }
-.room .bounty-payout {
+/* A side game paying out: the winner, then everyone who paid, a beat apart. */
+.room .payout {
   position: absolute;
   z-index: 8;
-  top: 40%;
+  top: 42%;
   left: 50%;
   transform: translate(-50%, -50%);
   pointer-events: none;
+  display: grid;
+  gap: 10px;
   width: max-content;
-  max-width: 88%;
-  overflow-wrap: anywhere;
+  max-width: min(88%, 420px);
   text-align: center;
   border-radius: 16px;
-  padding: 10px 18px;
+  padding: 12px 16px;
   background: #20190f;
   border: 2px solid #ffce64;
   box-shadow:
     0 5px 24px #0008,
     0 0 30px #ffb02e40;
   color: #fff3ce;
-  font-size: clamp(15px, 2vw, 22px);
+  font-size: 14px;
 }
-.room .bounty-payout span {
+.room .payout strong {
   display: block;
-  font: 700 1.12em / 1.3 var(--fig);
+  font-size: clamp(16px, 2vw, 21px);
+  overflow-wrap: anywhere;
+}
+.room .payout.notice {
+  gap: 2px;
+  color: #d9c9a0;
+}
+.room .payout.notice strong {
+  color: #ffcf64;
+}
+.room .payout strong b {
+  color: #ffcf64;
+}
+.room .payout ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 12px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.room .payout li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.room .payout li .av {
+  width: 20px;
+  height: 20px;
+}
+.room .payout li b {
   color: #ffcf64;
 }
 @media (prefers-reduced-motion: no-preference) {
   .room .bounty-alert {
     animation: bounty-signal 600ms ease-out 2;
   }
-  .room .bounty-payout {
-    animation: bounty-arrive 2400ms ease-out both;
+  .room .payout {
+    animation: bounty-arrive 2800ms ease-out both;
+  }
+  .room .payout li {
+    animation: room-rise 220ms ease-out backwards;
   }
   @keyframes bounty-signal {
     50% {

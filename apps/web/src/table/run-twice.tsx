@@ -27,6 +27,17 @@ export function RunTwiceBar({
   const [pressed, setPressed] = useState<"yes" | "no" | null>(null);
   const deadline = ask?.deadline ?? null;
 
+  // It comes up once the all-in's chips have landed, and can't be answered before: "Yes" is where
+  // "Call" just was, and a double tap would agree to it.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    setPressed(null);
+    setReady(false);
+    if (deadline === null) return;
+    const t = setTimeout(() => setReady(true), 900);
+    return () => clearTimeout(t);
+  }, [deadline]);
+
   // The clock: the bar runs down to the table's deadline.
   useEffect(() => {
     const el = bar.current;
@@ -54,6 +65,7 @@ export function RunTwiceBar({
       role="dialog"
       aria-label="Run it twice?"
       inert={!asked || undefined}
+      data-ready={ready || undefined}
     >
       <div className="rit-q">
         <b>Run it twice?</b>
@@ -75,7 +87,7 @@ export function RunTwiceBar({
           type="button"
           className={pressed === "no" ? "btn pressed" : "btn"}
           id="rit-no"
-          disabled={mine !== undefined}
+          disabled={!ready || mine !== undefined}
           onClick={() => {
             play("ui");
             setPressed("no");
@@ -88,7 +100,7 @@ export function RunTwiceBar({
           type="button"
           className={pressed === "yes" ? "btn primary pressed" : "btn primary"}
           id="rit-yes"
-          disabled={mine !== undefined}
+          disabled={!ready || mine !== undefined}
           onClick={() => {
             play("ui");
             setPressed("yes");

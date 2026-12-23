@@ -1,5 +1,4 @@
-import type { BountyConfig, TableView, Transfer } from "@home-game/dealer";
-import { tableAmount } from "../money";
+import type { BountyConfig, TableView } from "@home-game/dealer";
 
 type Name = (id: string) => string;
 
@@ -43,35 +42,5 @@ export function BountyAlert({
         </>
       )}
     </span>
-  );
-}
-
-export function BountyPayout({ payments, name }: { payments: Transfer[]; name: Name }) {
-  const totals = new Map<string, number[]>();
-  for (const { to, amount } of payments) {
-    if (!to) continue;
-    const amounts = totals.get(to) ?? [];
-    amounts.push(amount);
-    totals.set(to, amounts);
-  }
-  return (
-    <div className="bounty-payout" role="status">
-      {[...totals].map(([winner, amounts]) => {
-        const total = amounts.reduce((a, b) => a + b, 0);
-        const same = amounts.every((n) => n === amounts[0]);
-        return (
-          <div key={winner}>
-            <strong>🎯 {name(winner)} won the bounty!</strong>
-            <span>
-              +{tableAmount(total)}
-              {amounts.length > 1 &&
-                (same
-                  ? ` · ${amounts.length} × ${tableAmount(amounts[0] ?? 0)}`
-                  : ` · ${amounts.length} payments`)}
-            </span>
-          </div>
-        );
-      })}
-    </div>
   );
 }

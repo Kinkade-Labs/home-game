@@ -718,19 +718,31 @@ export function act(
 }
 
 /**
- * After the hand, a player may show their cards (to claim a 7-2, or to needle someone). Only cards
- * they choose to show become public.
+ * After the hand, a player may show their cards (to claim a 7-2, or to needle someone): all of
+ * them, or only `cards`, adding to any they've shown already. Only cards they choose to show become
+ * public (with any that were face up all along). The event carries everything they've shown so far.
  */
-export function showCards(previous: HandState, playerId: string): { state: HandState } & Output {
+export function showCards(
+  previous: HandState,
+  playerId: string,
+  cards?: Card[],
+): { state: HandState } & Output {
   const state = structuredClone(previous);
   if (state.phase !== "done") throw new DealerError("Show your cards once the hand is over.");
   const p = state.players[playerId];
   if (!p) throw new DealerError("You weren't in that hand.");
-  if (state.shown[playerId]) return { state, events: [], whispers: [] };
-  state.shown[playerId] = [...p.hole];
+  if (cards && (!cards.length || cards.some((c) => !p.hole.includes(c)))) {
+    throw new DealerError("Show cards you held.");
+  }
+  const before = state.shown[playerId] ?? [];
+  const shown = p.hole.filter(
+    (c) => !cards || cards.includes(c) || before.includes(c) || p.faceUp.includes(c),
+  );
+  if (shown.length === before.length) return { state, events: [], whispers: [] };
+  state.shown[playerId] = shown;
   return {
     state,
-    events: [{ type: "show", player: playerId, cards: [...p.hole], hands: [] }],
+    events: [{ type: "show", player: playerId, cards: [...shown], hands: [] }],
     whispers: [],
   };
 }
@@ -1149,6 +1161,8 @@ function showdown(state: HandState, gameType: GameType, out: Output) {
 
   /** Players who won (part of) a pot someone else could have won: they show. */
   const contested = new Set<string>();
+  /** Every hand compared: each contested pot, board and way, with each player's value in it. */
+  const compared: { board: number; way: string; values: Map<string, HandValue> }[] = [];
 
   pots(state).forEach((pot, potIndex) => {
     const [only] = pot.eligible;
@@ -1181,6 +1195,8 @@ function showdown(state: HandState, gameType: GameType, out: Output) {
         const winners = order.filter((id) => values.get(id)?.score === best);
         return { way, values, winners };
       });
+      for (const r of results)
+        compared.push({ board: boardIndex, way: r.way.id, values: r.values });
       const scoring = results.filter((r) => r.winners.length > 0);
       const perWay = split(share, scoring.length);
       scoring.forEach((r, wayIndex) => {
@@ -1210,15 +1226,33 @@ function showdown(state: HandState, gameType: GameType, out: Output) {
     });
   });
 
-  // Winners show; everyone else still in mucks, unless their cards were already turned up.
-  for (const id of order) {
+  // Cards go face up in order: whoever made the last bet first (nobody bet: the first to act), then
+  // round to the left. The first has to show. After them a player shows only a hand that beats or
+  // ties what's been shown for some pot they're in, and mucks one that's already beaten.
+  const up = new Set(Object.keys(state.shown));
+  const mustShow = (id: string) =>
+    compared.some(({ values }) => {
+      const mine = values.get(id);
+      if (!mine) return false;
+      return [...values].every(([other, v]) => !up.has(other) || v.score <= mine.score);
+    });
+  for (const id of showOrder(state, order)) {
     const p = player(state, id);
     if (!live.includes(p)) continue;
     // Turned up at a runout: stud's later streets came face up, so all of it is out.
     if (state.shown[id]) state.shown[id] = [...p.hole];
-    if (contested.has(id)) {
+    if (contested.has(id) || (!state.shown[id] && mustShow(id))) {
+      up.add(id);
       if (!state.shown[id]) state.shown[id] = [...p.hole];
-      out.events.push({ type: "show", player: id, cards: [...p.hole], hands: named[id] ?? [] });
+      const hands = named[id] ?? [];
+      // Shown and beaten: their hand still has a name.
+      if (!hands.length)
+        for (const c of compared) {
+          const value = c.values.get(id);
+          if (value && !hands.some((x) => x.board === c.board && x.way === c.way))
+            hands.push({ board: c.board, way: c.way, name: value.name });
+        }
+      out.events.push({ type: "show", player: id, cards: [...p.hole], hands });
     } else if (!state.shown[id]) {
       out.events.push({ type: "muck", player: id });
     }
@@ -1228,6 +1262,17 @@ function showdown(state: HandState, gameType: GameType, out: Output) {
   state.won = won;
   if (state.runs === 2) state.firstRunWon = firstRun;
   end(state, out);
+}
+
+/** `order` starting from who shows first: the last round's last bettor, else its first to act. */
+function showOrder(state: HandState, order: string[]): string[] {
+  const live = (id: string | undefined) => !!id && order.includes(id) && !player(state, id).folded;
+  const bettor =
+    state.wager?.kind === "bet" || state.wager?.kind === "raise" ? state.wager.player : undefined;
+  const opener = state.opener?.player;
+  const first = live(bettor) ? bettor : live(opener) ? opener : undefined;
+  const at = first ? order.indexOf(first) : 0;
+  return [...order.slice(at), ...order.slice(0, at)];
 }
 
 /** Splits an amount into `parts` near-equal integers; odd cents go to the first parts. */

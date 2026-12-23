@@ -25,6 +25,7 @@ import type { CountPlans } from "./count";
 import { actionLabelPosition } from "./layout";
 import {
   fitShowdown,
+  lengthOf,
   type Moment,
   momentsFor,
   type Timed,
@@ -71,7 +72,8 @@ export interface DirectorHooks {
   setTurn: (player: string | null) => void;
   /** Empty during the reveal, then one public award key. Null on a static snapshot. */
   setAward: (step: string | null) => void;
-  onBounty?: (payments: Transfer[]) => void;
+  /** A side game was won or settled: who pays whom, for the banner. */
+  onPayout?: (game: string, payments: Transfer[]) => void;
   /** What the table's pot shows for a view: the chips collected, until the pot is pushed. */
   potOf: (view: TableView) => number;
   /** "Pair of kings", "Omaha high: Flush" for a shown hand (log-view's names). */
@@ -88,6 +90,8 @@ export class Director {
   private ghosts = new Map<string, HTMLElement>();
   private pending: Timed[] | null = null;
   private running: Timed[] = [];
+  /** When what's running will have played (performance.now()). */
+  private busyUntil = 0;
   private lastButton: Box | null = null;
   private you: string | null = null;
   private intensity = 0;
@@ -108,7 +112,8 @@ export class Director {
       prev?.hand?.phase === "done" &&
       next.hand?.number === prev.hand.number &&
       next.hand.phase === "done" &&
-      this.running.some((t) => t.m.k === "win")
+      this.running.some((t) => t.m.k === "win") &&
+      performance.now() < this.busyUntil
     )
       return;
     if (prev?.hand?.number !== next.hand?.number)
@@ -127,7 +132,13 @@ export class Director {
         : name;
     });
     const tl = timeline(moments);
-    this.hooks.setAward(moments.some((m) => m.k === "win") ? "" : null);
+    // Once the pots are paid the last one stays up until the next hand (a side game may still pay).
+    const sameEnd =
+      prev?.hand?.phase === "done" &&
+      next.hand?.phase === "done" &&
+      prev.hand.number === next.hand.number;
+    if (moments.some((m) => m.k === "win")) this.hooks.setAward("");
+    else if (!sameEnd) this.hooks.setAward(null);
     if (next.hand?.phase === "done") {
       const stakes = next.stakesByGame?.[next.hand.game];
       const pot = Object.values(next.hand.won).reduce((sum, amount) => sum + amount, 0);
@@ -153,6 +164,8 @@ export class Director {
     this.pending = null;
     if (tl?.length) {
       this.running = tl;
+      const last = tl.at(-1) as Timed;
+      this.busyUntil = performance.now() + last.at + lengthOf(last.m, false);
       this.holdBack(tl);
       for (const t of tl) {
         if (t.at <= 0) this.run(t.m, t);
@@ -352,11 +365,17 @@ export class Director {
       }
     }
     const RM = reducedMotion();
+    // New cards still to place on each board: several streets can come in one update.
+    const fresh = new Map<number, number>();
+    for (const { m } of tl)
+      if (m.k === "board") fresh.set(m.board, (fresh.get(m.board) ?? 0) + m.cards.length);
+    let secondOut = false;
     for (const { at, m } of tl) {
       if (m.k === "board") {
         const board = this.boardEl(m.board);
         if (!board) continue;
-        if (m.second) {
+        if (m.second && !secondOut) {
+          secondOut = true;
           this.hold(
             board,
             at,
@@ -372,7 +391,9 @@ export class Director {
           );
         }
         const cards = [...board.querySelectorAll(".pc:not(.slot)")];
-        const first = cards.length - m.cards.length;
+        const left = fresh.get(m.board) ?? 0;
+        const first = cards.length - left;
+        fresh.set(m.board, left - m.cards.length);
         const start = at + (m.second ? 280 : 0);
         m.cards.forEach((_, i) => {
           const el = cards[first + i];
@@ -641,13 +662,13 @@ export class Director {
       case "gather":
         return this.gather(m);
       case "board":
-        if (m.second) {
+        if (m.second && this.running.find((t) => t.m.k === "board" && t.m.second)?.m === m) {
           this.hooks.setAward("");
           this.later(() => play("again"), 280);
           return;
         }
         m.cards.forEach((_, i) => {
-          this.later(() => play("flip"), i * TUNE.ms.boardGap);
+          this.later(() => play("flip"), (m.second ? 280 : 0) + i * TUNE.ms.boardGap);
         });
         return;
       case "show":
@@ -717,10 +738,23 @@ export class Director {
         this.bump(this.$(".nextup"), 1.03, 260);
         return;
       case "side-win": {
-        const label = m.game === "sb-bounty" ? "SB bounty" : "7-2";
         const av = this.avEl(m.player);
         if (!av) return;
-        this.say(m.player, "win", `${label} +`, m.amount, 1800);
+        // Their chips went in on earlier hands: they fly now, out of the seats that fed it.
+        const fed = Object.entries(m.paidIn ?? {}).filter(([, amount]) => amount > 0);
+        this.hooks.onPayout?.(
+          m.game,
+          fed.length
+            ? fed.map(([from, amount]) => ({ from, to: m.player, amount }))
+            : [{ from: null, to: m.player, amount: m.amount }],
+        );
+        fed.forEach(([from], j) => {
+          const a = this.avEl(from);
+          if (!a || from === m.player) return;
+          this.later(() => {
+            this.fly(chip(), mid(a), mid(av), TUNE.ms.winChip, TUNE.ease.snap, { s1: 0.85 });
+          }, j * TRANSFER_GAP);
+        });
         this.bump(this.$(`.side-chip[data-id="${m.game}"]`), 1.14, 380);
         this.bump(av, 1.18, 400);
         const [x, y] = mid(av);
@@ -1014,8 +1048,9 @@ export class Director {
 
   /** A settle-up: each payer's chips fly to everyone they pay, a payer at a time. */
   private transfers(m: Extract<Moment, { k: "transfers" }>) {
-    if (m.game === "bounty") {
-      this.hooks.onBounty?.(m.transfers);
+    this.hooks.onPayout?.(m.game, m.transfers);
+    if (m.game !== "nit") {
+      this.bump(this.$(`.side-chip[data-id="${m.game}"]`), 1.14, 380);
       play("winSoft");
       for (const winner of new Set(m.transfers.map((t) => t.to))) {
         const av = winner && this.avEl(winner);
@@ -1689,7 +1724,7 @@ export class Director {
 }
 
 /** Between one payer's chips and the next's in a settle-up, in ms (moments.ts counts on it). */
-const TRANSFER_GAP = 140;
+const TRANSFER_GAP = TUNE.ms.payGap;
 
 /** Who pays in a settle-up, in order. */
 const payers = (transfers: { from: string | null }[]) => [

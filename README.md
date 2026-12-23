@@ -41,7 +41,9 @@ all side games and practice details. Tap the recent actions at the top right for
 
 While Nit is on, the title shows how many buttons are left. The last two turn the count amber.
 Each participant’s count sits beside their stack, with a dashed zero until they take a button.
-Bounty shows the streak target and amount per player. Side-game prizes pop up at the winning seat.
+Bounty shows the streak target and amount per player. When someone wins a side game, a
+banner says who won what and everyone who paid, while their chips fly over. The same banner says when
+a nit round starts, and at the start of a hand when someone is one win from the bounty.
 Once seated, you see occupied seats spaced around the table in order. The felt, cards, seats and
 bets scale together as the window or chat panel changes. At showdown, look above the board for the winner,
 payout and winning hand as each pot or run is awarded.

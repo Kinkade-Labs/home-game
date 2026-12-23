@@ -405,6 +405,15 @@ export function buildReplay(
         );
         break;
       case "show":
+        // Shown a card at a time after the hand: each time carries all of them so far.
+        if (!e.hands.length) {
+          const { shows } = showdown();
+          const who = e.player === me ? "You" : name(e.player);
+          const earlier = shows.findIndex(
+            (x) => x.player === who && x.cards && x.cards.length < e.cards.length,
+          );
+          if (earlier >= 0) shows.splice(earlier, 1);
+        }
         showdown().shows.push({
           player: e.player === me ? "You" : name(e.player),
           you: e.player === me,

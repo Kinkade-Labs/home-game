@@ -117,6 +117,7 @@ export const SMALL_BLIND_BOUNTY: SideGame<SmallBlindBountyConfig, SmallBlindBoun
       notes: [
         { player: sb, text: `won from the small blind: the SB bounty, ${dollars(state.pot)}` },
       ],
+      paidIn: state.paidIn,
     };
   },
   onGameEnd({ state }) {

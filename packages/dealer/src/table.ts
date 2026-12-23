@@ -13,6 +13,7 @@
  */
 import type { Card } from "./cards";
 import {
+  AFTER_RUN_TWICE_MS,
   AFTER_SHOWDOWN_MS,
   BETWEEN_HANDS_MS,
   DEFAULT_SETTINGS,
@@ -332,6 +333,8 @@ export type TableEvent =
        * button taken), "settle" (its settle-up) and "unfinished". Missing for a plain payout.
        */
       kind?: string;
+      /** A kitty won: who had put how much into it (their chips went in on earlier hands). */
+      paidIn?: Record<string, number>;
     }
   | { type: "reaction"; from: string; to: string; kind: Reaction }
   | { type: "pick-due"; player: string; gameTypes: string[] }
@@ -412,7 +415,8 @@ export type Command =
   | { type: "run-twice"; player: string; yes: boolean }
   | { type: "rabbit"; hand: number }
   | { type: "seat-status"; player: string; status: SeatStatus | null }
-  | { type: "show"; player: string }
+  /** Between hands: shows all of your cards, or only `cards` (then more, if you like). */
+  | { type: "show"; player: string; cards?: Card[] }
   | { type: "pick-game"; player: string; game: string }
   | { type: "react"; from: string; to: string; kind: Reaction }
   | { type: "settings"; by: string; settings: TableSettings }
@@ -673,7 +677,7 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
       }
       let out: ReturnType<typeof showCards>;
       try {
-        out = showCards(state.hand, command.player);
+        out = showCards(state.hand, command.player, command.cards);
       } catch (error) {
         throw new TableError((error as Error).message);
       }
@@ -1661,8 +1665,26 @@ function afterHandStep(state: TableState, r: TableResult, ctx: TableContext) {
       if (at !== null) (state.seats[at] as SeatState).stack = hand.players[id]?.stack ?? 0;
     }
     const showdown = Object.keys(hand.shown).length > 0;
-    state.nextDealAt = ctx.now + (showdown ? AFTER_SHOWDOWN_MS : BETWEEN_HANDS_MS);
+    state.nextDealAt =
+      ctx.now +
+      (hand.runs === 2 && showdown
+        ? runTwiceMs(hand, r.events)
+        : showdown
+          ? AFTER_SHOWDOWN_MS
+          : BETWEEN_HANDS_MS);
   }
+}
+
+/** The pause after a hand run twice: time for both runs' streets and pots, one after the other. */
+function runTwiceMs(hand: HandState, events: LogEvent[]): number {
+  const T = AFTER_RUN_TWICE_MS;
+  const cards = (hand.boards[0]?.length ?? 0) - (hand.sharedBoard ?? 0);
+  // Five cards to come is a flop, a turn and a river.
+  const streets = cards > 2 ? cards - 2 : cards;
+  const awards = new Set(
+    events.flatMap((e) => (e.type === "award" ? [`${e.board}:${e.pot}:${e.way}`] : [])),
+  ).size;
+  return Math.min(T.most, T.base + 2 * streets * T.street + awards * T.award);
 }
 
 /** The timer's (or a leaving player's) action: check if they can, else fold. */
@@ -1731,7 +1753,12 @@ export function summarize(hand: HandState): HandSummary {
     smallBlindSeat: (n === 2 ? hand.order[0] : hand.order[1]) as string,
     dealtIn: [...hand.order],
     won: { ...(twice ? (hand.firstRunWon ?? {}) : hand.won) },
-    shown: structuredClone(hand.shown) as Record<string, Card[]>,
+    // A whole hand only: showing one card claims nothing.
+    shown: Object.fromEntries(
+      Object.entries(hand.shown)
+        .filter(([id, cards]) => cards.length === hand.players[id]?.hole.length)
+        .map(([id, cards]) => [id, [...cards]]),
+    ),
     boards: (twice ? hand.boards.slice(0, 1) : hand.boards).map((b) => [...b]),
   };
 }
@@ -1748,7 +1775,7 @@ function payOut(
 }
 
 function logPayout(state: TableState, r: TableResult, game: string, payout: SideGamePayout) {
-  const { transfers, notes, kind } = payout;
+  const { transfers, notes, kind, paidIn } = payout;
   const applied: Transfer[] = [];
   for (const t of transfers) {
     const fromSeat = t.from === null ? null : state.seats[seatOf(state, t.from) ?? -1];
@@ -1770,6 +1797,7 @@ function logPayout(state: TableState, r: TableResult, game: string, payout: Side
       text,
       transfers: applied,
       ...(kind ? { kind } : {}),
+      ...(paidIn ? { paidIn } : {}),
     });
   }
 }

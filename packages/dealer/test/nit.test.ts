@@ -365,6 +365,19 @@ describe("practice", () => {
   });
 });
 
+test("showing one card takes no button: the table keeps asking for the hand", () => {
+  const t = table();
+  t.deal();
+  t.foldTo("ann");
+  const [card] = t.hand.players.ann?.hole ?? [];
+  t.do({ type: "show", player: "ann", cards: [card as string as never] });
+  expect(view(t).showAsks).toHaveLength(1);
+  t.do({ type: "show", player: "ann" });
+  expect(view(t).showAsks).toEqual([]);
+  t.deal();
+  expect(nit(t).taken).toEqual({ ann: 1 });
+});
+
 describe("the summary it sees", () => {
   const summary = (o: Partial<HandSummary>): HandSummary => ({
     number: 1,

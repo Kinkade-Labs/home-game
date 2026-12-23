@@ -455,14 +455,63 @@ describe("splitting a pot", () => {
 });
 
 describe("showing and mucking", () => {
-  test("at showdown the winner shows, with the hand's name, and the loser mucks", () => {
+  const RIVER = "2c 7d 9h 3s Jc";
+  /** Checked to the river, then `river` plays it. */
+  const toRiver = (holes: Record<string, string>, river: (hand: Play) => void) => {
+    const hand = new Play({ players: three(), button: "ann", holes, board: RIVER });
+    hand.call("ann");
+    hand.call("bob");
+    hand.check("cal");
+    for (let i = 0; i < 2; i++) for (const p of ["bob", "cal", "ann"]) hand.check(p);
+    expect(hand.state.street).toBe("River");
+    river(hand);
+    return {
+      shows: hand.of("show").map((s) => s.player),
+      mucks: hand.of("muck").map((s) => s.player),
+      hand,
+    };
+  };
+
+  test("whoever made the last bet shows first, beaten or not; a hand already beaten mucks", () => {
+    const { shows, mucks, hand } = toRiver({ ann: "Qh Qd", bob: "Ah Ad", cal: "Kh Kd" }, (h) => {
+      h.check("bob");
+      h.bet("cal", 400);
+      h.call("ann");
+      h.call("bob");
+    });
+    // Cal bet and has to show the kings; Ann's queens are beaten; Bob's aces win.
+    expect(shows).toEqual(["cal", "bob"]);
+    expect(mucks).toEqual(["ann"]);
+    expect(hand.of("show")[0]?.hands).toEqual([{ board: 0, way: "hi", name: "Pair of kings" }]);
+  });
+
+  test("a raise takes over as the last bet", () => {
+    const { shows, mucks } = toRiver({ ann: "Ah Ad", bob: "Qh Qd", cal: "Kh Kd" }, (h) => {
+      h.bet("bob", 400);
+      h.fold("cal");
+      h.raise("ann", 1_200);
+      h.call("bob");
+    });
+    expect(shows).toEqual(["ann"]);
+    expect(mucks).toEqual(["bob"]);
+  });
+
+  test("nobody bet the river: first to act shows first, then each hand that beats it", () => {
+    const { shows, mucks } = toRiver({ ann: "Ah Ad", bob: "Qh Qd", cal: "Kh Kd" }, (h) => {
+      for (const p of ["bob", "cal", "ann"]) h.check(p);
+    });
+    expect(shows).toEqual(["bob", "cal", "ann"]);
+    expect(mucks).toEqual([]);
+  });
+
+  test("at showdown the winner shows, with the hand's name, and a loser after them mucks", () => {
     const hand = new Play({
       players: two(),
-      button: "ann",
+      button: "bob",
       holes: { ann: "Ah Ad", bob: "Kh Kd" },
-      board: "2c 7d 9h 3s Jc",
+      board: RIVER,
     });
-    hand.call("ann");
+    hand.call("bob");
     hand.checkDown();
     expect(hand.of("show")).toEqual([
       {
@@ -475,7 +524,7 @@ describe("showing and mucking", () => {
     expect(hand.of("muck")).toEqual([{ type: "muck", player: "bob" }]);
     expect(hand.state.shown).toEqual({ ann: cards("Ah Ad") });
     const watcher = handView(hand.state, null, NLHE);
-    expect(watcher.seats.map((s) => s.shown)).toEqual([cards("Ah Ad"), null]);
+    expect(watcher.seats.map((s) => s.shown)).toEqual([null, cards("Ah Ad")]);
     expect(watcher.you).toBeNull();
     expect(handView(hand.state, "bob", NLHE).you?.cards).toEqual(cards("Kh Kd"));
   });
@@ -537,8 +586,30 @@ describe("showing and mucking", () => {
     hand.bet("bob", hand.options.allInTo);
     hand.call("ann");
     expect(hand.state.runout).toBe(false);
-    expect(hand.of("show").map((s) => s.player)).toEqual(["ann"]);
-    expect(hand.of("muck")).toEqual([{ type: "muck", player: "bob" }]);
+    // Bob bet, so Bob shows first.
+    expect(hand.of("show").map((s) => s.player)).toEqual(["bob", "ann"]);
+    expect(hand.of("muck")).toEqual([]);
+  });
+
+  test("a player may show one card, then more; the rest stay private", () => {
+    const hand = new Play({
+      players: three(),
+      button: "ann",
+      holes: { ann: "7c 2d", bob: "Kh Kd", cal: "Ah Ad" },
+    });
+    hand.raise("ann", 600);
+    hand.fold("bob");
+    hand.fold("cal");
+    const one = showCards(hand.state, "ann", cards("2d"));
+    expect(one.events).toEqual([{ type: "show", player: "ann", cards: cards("2d"), hands: [] }]);
+    const seen =
+      JSON.stringify(handView(one.state, "bob", NLHE).seats) + JSON.stringify(one.events);
+    expect(seen).not.toContain("7c");
+    // The same card again changes nothing; the other one completes the hand.
+    expect(showCards(one.state, "ann", cards("2d")).events).toEqual([]);
+    expect(showCards(one.state, "ann", cards("7c")).state.shown).toEqual({ ann: cards("7c 2d") });
+    expect(() => showCards(hand.state, "ann", cards("Ah"))).toThrow("you held");
+    expect(() => showCards(hand.state, "ann", [])).toThrow(DealerError);
   });
 
   test("a player may show their cards after the hand; nobody else's are shown", () => {
@@ -560,7 +631,7 @@ describe("showing and mucking", () => {
     expect(() => showCards(out.state, "zed")).toThrow(DealerError);
   });
 
-  test("a player who wins only a side pot nobody else could win doesn't have to show", () => {
+  test("a side pot nobody else could win compares nothing", () => {
     const hand = new Play({
       players: three([DEEP, DEEP, 500]),
       button: "ann",
@@ -578,14 +649,13 @@ describe("showing and mucking", () => {
     hand.bet("bob", 2_000);
     hand.fold("ann"); // ann's chips stay: a side pot only bob can win
     expect(hand.state.runout).toBe(false);
-    // cal's aces win the main pot; bob's queens lose it, so bob mucks and takes the side pot back.
+    // cal's aces win the main pot; bob's queens lose it, but bob bet the river, so shows first.
     expect(hand.of("award").map((a) => [a.player, a.amount, a.pot, a.way, a.hand])).toEqual([
       ["cal", 1_500, 0, "hi", "Pair of aces"],
       ["bob", 1_000, 1, "uncontested", null],
     ]);
-    expect(hand.of("show").map((s) => s.player)).toEqual(["cal"]);
-    expect(hand.of("muck")).toEqual([{ type: "muck", player: "bob" }]);
-    expect(hand.state.shown.bob).toBeUndefined();
+    expect(hand.of("show").map((s) => s.player)).toEqual(["bob", "cal"]);
+    expect(hand.of("muck")).toEqual([]);
     expect(hand.state.won).toEqual({ cal: 1_500, bob: 1_000 });
   });
 });
