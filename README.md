@@ -49,7 +49,7 @@ bets scale together as the window or chat panel changes. At showdown, look above
 payout and winning hand as each pot or run is awarded.
 
 Tap a player to throw something at them: a rat, cheese, a clown, applause or salt;
-a chicken, a baby bottle, tissues, a limp noodle, a fish or a white flag for weak play; or send **Rat
+a chicken, a baby bottle, tissues, a limp noodle, a fish, a whale or a white flag for weak play; or send **Rat
 Jack** (from A Song of Rat and Man), who pushes his taco cart to their seat and shakes his maracas.
 Tap your own seat to celebrate with him. He opens ¡Destino! too, while everyone decides.
 

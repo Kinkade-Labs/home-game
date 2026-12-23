@@ -13,6 +13,7 @@ export const REACTION_ORDER: Reaction[] = [
   "tissue",
   "noodle",
   "fish",
+  "whale",
   "flag",
 ];
 
@@ -28,6 +29,7 @@ export const REACTION_EMOJI: Record<Reaction, string> = {
   tissue: "🧻",
   noodle: "🍜",
   fish: "🐟",
+  whale: "🐋",
   flag: "🏳️",
 };
 
@@ -44,6 +46,7 @@ export const REACTION_LABEL: Record<Reaction, string> = {
   tissue: "Tissue",
   noodle: "Noodle",
   fish: "Fish",
+  whale: "Whale",
   flag: "Give up",
 };
 
@@ -60,5 +63,6 @@ export const REACTION_THREW: Record<Reaction, string> = {
   tissue: "tissues",
   noodle: "a limp noodle",
   fish: "a fish",
+  whale: "a whale",
   flag: "a white flag",
 };

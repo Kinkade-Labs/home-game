@@ -117,6 +117,7 @@ export const REACTIONS = [
   "tissue",
   "noodle",
   "fish",
+  "whale",
   "flag",
 ] as const;
 export type Reaction = (typeof REACTIONS)[number];
