@@ -104,3 +104,38 @@ it("lets only the host toggle side games and manage bomb pots", () => {
   expect(screen.queryByRole("switch", { name: "7-2" })).toBeNull();
   expect(screen.queryByText(/Manage bomb pots/)).toBeNull();
 });
+
+it("hands the game to someone else at the table", () => {
+  const onCommand = vi.fn();
+  const props = { view: viewOf({}), players: {}, orbitBy: null, onCommand, onClose: vi.fn() };
+  const { rerender } = render(<InfoSheet {...props} you="hunter" />);
+  fireEvent.click(screen.getByRole("button", { name: "Change host" }));
+  fireEvent.click(screen.getByRole("button", { name: "Make marcus the host" }));
+  expect(onCommand).toHaveBeenCalledWith({ type: "pass-host", to: "marcus" });
+  rerender(<InfoSheet {...props} you="dev" />);
+  expect(screen.queryByRole("button", { name: "Change host" })).toBeNull();
+});
+
+it("anyone seated asks for a nit round, and votes on one", () => {
+  const onCommand = vi.fn();
+  const view = viewOf({});
+  const props = { players: {}, orbitBy: null, onCommand, onClose: vi.fn(), you: "dev" };
+  const { rerender } = render(<InfoSheet {...props} view={view} />);
+  fireEvent.click(screen.getByRole("button", { name: "Smaller button" }));
+  fireEvent.click(screen.getByRole("button", { name: "Ask the table" }));
+  expect(onCommand).toHaveBeenLastCalledWith({ type: "round-call", id: "nit", amount: 150 });
+  const roundVote = {
+    game: "nit",
+    config: { buttons: null, amount: 150 },
+    by: "marcus",
+    answers: { marcus: true },
+    deadline: 9_000,
+    needed: 2,
+  };
+  rerender(<InfoSheet {...props} view={{ ...view, roundVote }} />);
+  expect(screen.getByText("1 yes · 2 start it")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Yes" }));
+  expect(onCommand).toHaveBeenLastCalledWith({ type: "round-vote", yes: true });
+  rerender(<InfoSheet {...props} you="watcher" view={view} />);
+  expect(screen.queryByRole("button", { name: "Ask the table" })).toBeNull();
+});

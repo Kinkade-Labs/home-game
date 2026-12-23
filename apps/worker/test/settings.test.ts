@@ -139,6 +139,41 @@ test("editing schedules preserves a main-game bomb and toggles use the session i
   });
 });
 
+test("asking, voting and handing over name the session player, never one a browser sends", () => {
+  const sneaky = { player: "hunter", by: "hunter" };
+  const cmd = (c: object) => toCommand("ann", { ...sneaky, ...c } as never);
+  // A round is always for everyone at the table plus two buttons; only its worth is asked for.
+  expect(cmd({ type: "round-call", id: "nit", amount: 100, buttons: 50 })).toEqual({
+    type: "round-call",
+    player: "ann",
+    id: "nit",
+    config: { buttons: null, amount: 100 },
+  });
+  expect(cmd({ type: "round-vote", yes: true })).toEqual({
+    type: "round-vote",
+    player: "ann",
+    yes: true,
+  });
+  expect(cmd({ type: "pass-host", to: "bob" })).toEqual({
+    type: "pass-host",
+    by: "ann",
+    to: "bob",
+  });
+  expect(cmd({ type: "approve-proposal", id: "p1" })).toEqual({
+    type: "approve-proposal",
+    by: "ann",
+    id: "p1",
+  });
+  const start = { kind: "next" } as const;
+  const play = { kind: "destino", stake: 1_000 } as const;
+  expect(cmd({ type: "propose", play, start })).toEqual({
+    type: "propose",
+    player: "ann",
+    play,
+    start,
+  });
+});
+
 describe("a sit and go", () => {
   test("is rebuilt from its own settings: nothing else a browser sends gets on the table", () => {
     const s = parseSettings({

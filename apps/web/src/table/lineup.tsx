@@ -5,8 +5,9 @@
  * lineup (what, how long, when it starts), a bomb pot once or every N hands, and the repeating
  * bomb pots ("every so often"), and a hand of ¡Destino! for a stake (5A: the stake, quick stakes,
  * when). Never a special hand (¡Destino!) as a game to line up or the main game: it has its own
- * entry. Everyone sees the Next strip under the title; the host can tap it
- * to open the lineup. Taps only: amounts move in steps.
+ * entry. Everyone sees the Next strip under the title; anyone seated can tap it to open the lineup.
+ * A player who isn't the host sees it without the controls, and asks the host for an addition with
+ * the same pages; the ideas waiting are listed for everyone, and the host says yes or no. Taps only: amounts move in steps.
  */
 import type { GameChoice, GameType } from "@home-game/dealer";
 import { type ReactNode, useEffect, useState } from "react";
@@ -32,8 +33,25 @@ import { play } from "./sound";
 
 type Page = "list" | "add" | "bomb" | "destino" | "main";
 
+/** A player's idea for the lineup, waiting for the host. */
+export interface IdeaRow {
+  id: string;
+  /** "Marcus", or "You". */
+  who: string;
+  mine: boolean;
+  /** "An orbit of PLO". */
+  title: string;
+  /** "Next hand". */
+  when: string;
+}
+
 export function LineupSheet({
   show,
+  host = true,
+  hostName = "the host",
+  ideas = [],
+  onIdea,
+  onWithdraw,
   games: allGames,
   bombGames: allBombGames,
   mainChoice,
@@ -48,6 +66,14 @@ export function LineupSheet({
   onClose,
 }: {
   show: LineupShow;
+  /** Whether you're the host. Anyone else looks, and asks. */
+  host?: boolean;
+  hostName?: string;
+  ideas?: IdeaRow[];
+  /** The host's yes or no to an idea. */
+  onIdea?: (id: string, yes: boolean) => void;
+  /** Takes your own idea back. */
+  onWithdraw?: () => void;
   /** The game types the host can line up (special hands, ¡Destino!, are left out here). */
   games: GameType[];
   /** The game types a bomb pot can be played as. */
@@ -83,7 +109,9 @@ export function LineupSheet({
       : "";
   const title =
     page === "add"
-      ? "Add to the lineup"
+      ? host
+        ? "Add to the lineup"
+        : `Ask ${hostName}`
       : page === "bomb"
         ? "Bomb pot"
         : page === "destino"
@@ -135,6 +163,11 @@ export function LineupSheet({
         {page === "list" ? (
           <ListPage
             show={show}
+            host={host}
+            hostName={hostName}
+            ideas={ideas}
+            onIdea={onIdea}
+            onWithdraw={onWithdraw}
             stakesLine={stakesLine}
             onMain={() => go("main")}
             onAdd={() => go("add")}
@@ -154,6 +187,7 @@ export function LineupSheet({
         {page === "add" ? (
           <AddPage
             show={show}
+            ask={host ? null : hostName}
             games={games}
             name={name}
             onBomb={() => go("bomb")}
@@ -167,6 +201,7 @@ export function LineupSheet({
         {page === "destino" ? (
           <DestinoPage
             show={show}
+            ask={host ? null : hostName}
             bigBlind={bigBlind}
             onAdd={(spec) => {
               onAdd(spec);
@@ -177,6 +212,7 @@ export function LineupSheet({
         {page === "bomb" ? (
           <BombPage
             show={show}
+            ask={host ? null : hostName}
             games={bombGames}
             name={name}
             bigBlind={bigBlind}
@@ -209,6 +245,11 @@ export function LineupSheet({
 
 function ListPage({
   show,
+  host,
+  hostName,
+  ideas,
+  onIdea,
+  onWithdraw,
   stakesLine,
   onMain,
   onAdd,
@@ -219,6 +260,11 @@ function ListPage({
   onRemoveRepeat,
 }: {
   show: LineupShow;
+  host: boolean;
+  hostName: string;
+  ideas: IdeaRow[];
+  onIdea?: (id: string, yes: boolean) => void;
+  onWithdraw?: () => void;
   stakesLine: string;
   onMain: () => void;
   onAdd: () => void;
@@ -228,20 +274,68 @@ function ListPage({
   onRemove: (id: string) => void;
   onRemoveRepeat: (id: string) => void;
 }) {
+  const main = (
+    <span className="lu-what">
+      <b>{show.main.title}</b>
+      <small>{show.main.detail || stakesLine}</small>
+    </span>
+  );
   return (
     <>
+      {ideas.length ? (
+        <>
+          <h3>{host ? "Waiting for your yes" : `Waiting for ${hostName}`}</h3>
+          {ideas.map((idea) => (
+            <div className="lu-item" key={idea.id} data-idea={idea.id}>
+              <span className="lu-what">
+                <b>{idea.title}</b>
+                <small>
+                  {idea.who} · {idea.when}
+                </small>
+              </span>
+              <span className="lu-ctl">
+                {host ? (
+                  <>
+                    <button
+                      type="button"
+                      className="txt"
+                      aria-label={`No to ${idea.title}`}
+                      onClick={() => onIdea?.(idea.id, false)}
+                    >
+                      No
+                    </button>
+                    <button
+                      type="button"
+                      className="txt yes"
+                      aria-label={`Yes to ${idea.title}`}
+                      onClick={() => onIdea?.(idea.id, true)}
+                    >
+                      Yes
+                    </button>
+                  </>
+                ) : idea.mine ? (
+                  <button type="button" className="txt" onClick={onWithdraw}>
+                    Take back
+                  </button>
+                ) : null}
+              </span>
+            </div>
+          ))}
+        </>
+      ) : null}
       <h3>
         Main game <span className="lu-note">plays when the lineup is empty</span>
       </h3>
-      <button type="button" className="lu-item main" onClick={onMain}>
-        <span className="lu-what">
-          <b>{show.main.title}</b>
-          <small>{show.main.detail || stakesLine}</small>
-        </span>
-        <span className="lu-go">
-          Change <ChevronIcon />
-        </span>
-      </button>
+      {host ? (
+        <button type="button" className="lu-item main" onClick={onMain}>
+          {main}
+          <span className="lu-go">
+            Change <ChevronIcon />
+          </span>
+        </button>
+      ) : (
+        <div className="lu-item">{main}</div>
+      )}
 
       <h3>Coming up</h3>
       {show.rows.length === 0 ? (
@@ -264,7 +358,7 @@ function ListPage({
                   <b>{r.title}</b>
                   <small>{r.detail}</small>
                 </span>
-                <span className="lu-ctl">
+                <span className="lu-ctl" hidden={!host}>
                   <button
                     type="button"
                     aria-label={`Move ${r.title} up`}
@@ -295,17 +389,20 @@ function ListPage({
         </ol>
       )}
       <button type="button" className="btn lu-add" onClick={onAdd}>
-        + Add to the lineup
+        {host ? "+ Add to the lineup" : `+ Ask ${hostName} for something`}
       </button>
+      {!host && ideas.some((i) => i.mine) ? (
+        <p className="lu-fine">Asking again replaces what you've got waiting.</p>
+      ) : null}
 
-      <h3>Every so often</h3>
+      {host || show.repeats.length ? <h3>Every so often</h3> : null}
       {show.repeats.map((r) => (
         <div className="lu-item rule" key={r.id}>
           <span className="lu-what">
             <b>{r.title}</b>
             <small>{r.detail}</small>
           </span>
-          <span className="lu-ctl">
+          <span className="lu-ctl" hidden={!host}>
             <button type="button" className="txt" onClick={() => onEditRepeat(r)}>
               Edit
             </button>
@@ -319,9 +416,11 @@ function ListPage({
           </span>
         </div>
       ))}
-      <button type="button" className="btn ghost lu-add sm" onClick={onBomb}>
-        + {show.repeats.length ? "A bomb pot" : "A bomb pot, once or every N hands"}
-      </button>
+      {host ? (
+        <button type="button" className="btn ghost lu-add sm" onClick={onBomb}>
+          + {show.repeats.length ? "A bomb pot" : "A bomb pot, once or every N hands"}
+        </button>
+      ) : null}
     </>
   );
 }
@@ -330,6 +429,7 @@ function ListPage({
 
 function AddPage({
   show,
+  ask,
   games,
   name,
   onBomb,
@@ -337,6 +437,8 @@ function AddPage({
   onAdd,
 }: {
   show: LineupShow;
+  /** The host's name when you're asking them, or null when it's you. */
+  ask: string | null;
   games: GameType[];
   name: (id: string | null) => string;
   onBomb: () => void;
@@ -363,7 +465,11 @@ function AddPage({
             {g.name}
           </Choice>
         ))}
-        <Choice on={false} onClick={onBomb} small="once, or every N hands">
+        <Choice
+          on={false}
+          onClick={onBomb}
+          small={ask ? "one hand, everyone antes" : "once, or every N hands"}
+        >
           Bomb pot…
         </Choice>
         <Choice on={false} onClick={onDestino} small="one hand for a stake, winner takes all">
@@ -422,7 +528,7 @@ function AddPage({
         disabled={!game}
         onClick={() => onAdd(spec)}
       >
-        Add
+        {ask ? `Ask ${ask}` : "Add"}
       </button>
     </>
   );
@@ -432,6 +538,7 @@ function AddPage({
 
 function BombPage({
   show,
+  ask,
   games,
   name,
   bigBlind,
@@ -440,6 +547,7 @@ function BombPage({
   onAdd,
 }: {
   show: LineupShow;
+  ask: string | null;
   games: GameType[];
   name: (id: string | null) => string;
   bigBlind: number;
@@ -516,17 +624,25 @@ function BombPage({
           In a few hands
           <Steps value={wait} min={1} max={20} set={setWait} label="hands from now" />
         </Choice>
-        <Choice on={when === "every"} onClick={() => setWhen("every")} small="keeps coming back">
-          Every N hands
-          <Steps value={every} min={2} max={100} set={setEvery} label="hands between" />
-        </Choice>
+        {ask ? null : (
+          <Choice on={when === "every"} onClick={() => setWhen("every")} small="keeps coming back">
+            Every N hands
+            <Steps value={every} min={2} max={100} set={setEvery} label="hands between" />
+          </Choice>
+        )}
       </div>
       <p className="lu-sum" aria-live="polite">
         {addSummary(spec, show, (id) => games.find((g) => g.id === id)?.short ?? name(id))}
       </p>
       <p className="lu-fine">{bombDetail(twoBoards, ante)}</p>
       <button type="button" className="btn primary lu-go-btn" onClick={() => onAdd(spec)}>
-        {editing ? "Save" : when === "every" ? "Add repeating bomb pot" : "Add bomb pot"}
+        {ask
+          ? `Ask ${ask}`
+          : editing
+            ? "Save"
+            : when === "every"
+              ? "Add repeating bomb pot"
+              : "Add bomb pot"}
       </button>
     </>
   );
@@ -539,10 +655,12 @@ const DESTINO_STAKES = [1_000, 2_000, 5_000, 10_000];
 
 function DestinoPage({
   show,
+  ask,
   bigBlind,
   onAdd,
 }: {
   show: LineupShow;
+  ask: string | null;
   bigBlind: number;
   onAdd: (spec: AddDestino) => void;
 }) {
@@ -621,7 +739,7 @@ function DestinoPage({
         Agreed in chat. 52 ÷ players cards each, at most ten. {DESTINO_DETAIL}.
       </p>
       <button type="button" className="btn primary lu-go-btn" onClick={() => onAdd(spec)}>
-        Set {destinoTitle(stake)} for {whenText}
+        {ask ? `Ask ${ask}` : `Set ${destinoTitle(stake)} for ${whenText}`}
       </button>
     </>
   );
@@ -765,14 +883,14 @@ function Steps({
   );
 }
 
-/** Under the title, for everyone: what's next. The host taps it to open the lineup. */
+/** Under the title, for everyone: what's next. Anyone seated taps it to open the lineup. */
 export function NextStrip({
   show,
-  host,
+  canOpen,
   onOpen,
 }: {
   show: LineupShow | null;
-  host: boolean;
+  canOpen: boolean;
   onOpen: () => void;
 }) {
   const line = show ? nextLine(show) : null;
@@ -782,10 +900,10 @@ export function NextStrip({
       <span className="nx-lbl">{line.label}</span>
       <b>{line.what}</b>
       {line.more ? <span className="nx-then">{line.more}</span> : null}
-      {host ? <ChevronIcon /> : null}
+      {canOpen ? <ChevronIcon /> : null}
     </>
   );
-  return host ? (
+  return canOpen ? (
     <button
       type="button"
       className="nextup"

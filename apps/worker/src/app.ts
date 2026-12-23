@@ -5,7 +5,7 @@
  */
 
 import { feedbackNotes, gameResults, games, players } from "@home-game/db";
-import { TableError } from "@home-game/dealer";
+import { SIDE_GAMES, TableError } from "@home-game/dealer";
 import { type BuildInfo, FEEDBACK_LIMIT, type FeedbackNote } from "@home-game/protocol";
 import { and, desc, eq, getTableColumns, notExists, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
@@ -280,6 +280,9 @@ app.post("/api/games", async (c) => {
   // The name is optional: a game without one is known by what it plays.
   const name = typeof body.name === "string" ? body.name.trim().slice(0, 60) : "";
   const settings = parseSettings(body.settings);
+  // A game played by the round (nit) starts at the table, by a vote: an older browser's setup may
+  // still send it.
+  settings.sideGames = settings.sideGames.filter((g) => !SIDE_GAMES[g.id]?.roundOver);
   const id = gameId(name, settings);
   const stub = c.env.TABLES.get(c.env.TABLES.idFromName(id));
   try {

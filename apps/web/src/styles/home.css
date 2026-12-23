@@ -992,6 +992,11 @@ body {
   color: var(--text-2);
   font-weight: 500;
 }
+.home .sg-note {
+  margin: 0;
+  font-size: var(--t-13);
+  color: var(--text-3);
+}
 .home .field .help {
   font-size: var(--t-13);
   color: var(--text-3);

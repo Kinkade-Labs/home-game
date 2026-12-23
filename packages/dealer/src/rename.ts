@@ -6,7 +6,16 @@
 import type { LogEvent } from "./table";
 
 /** Fields whose text is a player. */
-const PLAYER = new Set(["player", "host", "by", "approvedBy", "from", "to", "button"]);
+const PLAYER = new Set([
+  "player",
+  "host",
+  "by",
+  "approvedBy",
+  "from",
+  "to",
+  "button",
+  "proposedBy",
+]);
 /** Records keyed by player. */
 const BY_PLAYER = new Set(["stacks", "ledger"]);
 

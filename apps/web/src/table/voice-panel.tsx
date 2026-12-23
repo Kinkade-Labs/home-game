@@ -39,14 +39,20 @@ export function VoiceControl({
 }) {
   const { status, mic, sound, mode, peers, talkKey } = voice;
   if (status !== "in") {
-    const label = status === "joining" ? "Joining voice" : `Voice, ${peers.length} in`;
+    const label =
+      status === "joining"
+        ? "Joining voice"
+        : peers.length
+          ? `Voice chat is on, ${peers.length} in. Join in`
+          : "Voice, nobody in";
     return (
-      <div className="voice-dock">
+      // People are talking without you: the button glows until you're in.
+      <div className="voice-dock" data-live={peers.length > 0 || undefined}>
         <button
           type="button"
           className="ib voice-button"
           aria-label={label}
-          title="Voice"
+          title={peers.length ? label : "Voice"}
           aria-haspopup="dialog"
           aria-expanded={open}
           disabled={status === "joining"}

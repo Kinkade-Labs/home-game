@@ -96,6 +96,11 @@ export interface SideGame<Config, State> {
   asksToShow?(
     ctx: SideGameContext<Config, State> & { hand: HandSummary },
   ): { player: string; text: string }[];
+  /**
+   * Only for a side game played by the round (the nit game): whether its round is over. The table
+   * then switches it off until players vote for another; no setting switches one on.
+   */
+  roundOver?(state: State): boolean;
   /** A count per player to show at their seat (the nit game's buttons). */
   counts?(config: Config, state: State): Record<string, number>;
 }

@@ -62,6 +62,14 @@ end a game there or in Game info at the table. The hand finishes before the sett
 Game info also has Sit out and I'm back for your seat, and Pause game and Resume game for the
 host. Pausing lets the current hand finish and holds the next deal.
 
+The host can hand the game to anyone else at the table (Game info, **Change host**); they're the
+host right away. Anyone seated can open the **Lineup** and ask the host for something: it waits
+there, with a count on the host's Lineup button, for a yes or no.
+
+The **nit game** is played by the round. Anyone seated asks for one in Game info, under Side games,
+and the table votes. If more than half say yes it starts next hand with everyone in, and when the
+last button goes it's off again.
+
 A new game waits for its host. Players sit down, and nothing deals until the host taps **Start the
 game** (two players must be ready; the host needn't be seated). A game nobody starts ends itself
 like any idle one.
@@ -116,7 +124,8 @@ game's. **Call it off** ends it early with every entry returned.
 
 ## Voice
 
-Tap the microphone at the table to see who's in and **Join voice**. You join listening, with your
+While anyone's in voice and you're not, the microphone at the table glows green with how many are in.
+Tap it to see who's in and **Join voice**. You join listening, with your
 microphone off and not asked for. Then there are two small controls: the talk button, and a chip that
 says how you are (**Mic off**, **Mic on**, **Sound off**) and how many are in. Tap the chip for the
 rest: who's in and how each of them is, muting someone just for you, your sound, your microphone, and

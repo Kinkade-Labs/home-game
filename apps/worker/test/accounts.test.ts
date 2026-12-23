@@ -158,7 +158,7 @@ describe("the API's guards", () => {
       name: "Sunday Hold'em",
       settings: {
         stakes: { smallBlind: 100, bigBlind: 200 },
-        sideGames: [{ id: "bounty" }, { id: "nope" }],
+        sideGames: [{ id: "bounty" }, { id: "nope" }, { id: "nit" }],
       },
     });
     expect(made.status).toBe(200);

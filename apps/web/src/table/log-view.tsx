@@ -323,6 +323,10 @@ function Mine({ event, down = false }: { event: PrivateEvent; down?: boolean }) 
   );
 }
 
+/** How a vote on a round came out: "Nit round is on: 4 of 6 said yes". */
+export const roundResult = (e: Extract<LogEvent, { type: "round-vote" }>) =>
+  `${e.passed ? "" : "No "}${SIDE_GAMES[e.game]?.name ?? e.game} round${e.passed ? " is on" : ""}: ${e.yes} of ${e.of} said yes`;
+
 /** A line for anything outside a hand's actions: `<div class="ev">`. */
 export function eventText(e: LogEvent, n: Names, ctx: LogContext = {}): ReactNode {
   const nm = (id: string, start = true) =>
@@ -448,9 +452,51 @@ export function eventText(e: LogEvent, n: Names, ctx: LogContext = {}): ReactNod
         <>
           {bomb}
           {nm(e.by)} lined up {e.text}
+          {e.proposedBy ? (
+            <>, {e.proposedBy === n.you ? "your" : <>{nm(e.proposedBy)}’s</>} idea</>
+          ) : null}
         </>
       );
     }
+    case "lineup-propose":
+      return (
+        <>
+          {nm(e.player)} asked for {e.text}
+        </>
+      );
+    case "lineup-propose-end":
+      return e.by === e.player ? (
+        <>
+          {nm(e.player)} took back the ask for {e.text}
+        </>
+      ) : (
+        <>
+          {nm(e.by)} said no to {e.text}
+        </>
+      );
+    case "host":
+      return (
+        <>
+          {nm(e.by)} made {nm(e.to, false)} the host
+        </>
+      );
+    case "round-ask": {
+      const amount = (e.config as { amount?: number } | null)?.amount;
+      return (
+        <>
+          {nm(e.by)} asked the table for a {SIDE_GAMES[e.game]?.name ?? e.game} round
+          {amount ? `, ${tableAmount(amount)} a button` : ""}
+        </>
+      );
+    }
+    case "round-answer":
+      return (
+        <>
+          {nm(e.player)} said {e.yes ? "yes" : "no"} to {SIDE_GAMES[e.game]?.name ?? e.game}
+        </>
+      );
+    case "round-vote":
+      return <>{roundResult(e)}</>;
     case "lineup-move":
       return <>{nm(e.by)} changed the lineup’s order</>;
     case "lineup-remove":

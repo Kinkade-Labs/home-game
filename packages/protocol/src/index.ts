@@ -257,6 +257,14 @@ export type ClientCommand =
    */
   | { type: "settings"; settings: TableSettings }
   | { type: "side-game-toggle"; id: string; enabled: boolean }
+  /**
+   * Anyone seated: asks the table for a round of a side game played by the round (the nit game),
+   * for `amount` cents a button. Everyone seated votes (TableView.roundVote); asking is a yes.
+   */
+  | { type: "round-call"; id: string; amount: number }
+  | { type: "round-vote"; yes: boolean }
+  /** Host only: makes another seated player the host. */
+  | { type: "pass-host"; to: string }
   /** Host only: changes a sit and go (once it's started, only `levelMinutes`). */
   | { type: "tournament"; changes: Partial<TournamentSettings> }
   /** Host only: lines up `settings.bombPot` for the next hand (a lineup entry). */
@@ -268,6 +276,11 @@ export type ClientCommand =
    * `{ kind: "next" }`, `{ kind: "in", hands }` or `{ kind: "after" }` (after what's queued).
    */
   | { type: "lineup-add"; play: LineupPlay; start: LineupStart }
+  /** Anyone seated: asks the host to add to the lineup (one idea waiting each). */
+  | { type: "propose"; play: LineupPlay; start: LineupStart }
+  | { type: "withdraw-proposal" }
+  /** Host only: yes or no to a player's idea (TableView.proposals), by its id. */
+  | { type: "approve-proposal" | "deny-proposal"; id: string }
   /** Host only: moves entry `id` to index `to` in the lineup (0 is next). */
   | { type: "lineup-move"; id: string; to: number }
   /** Host only: takes entry `id` out of the lineup. */

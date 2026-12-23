@@ -214,6 +214,37 @@ describe("the lineup sheet", () => {
     return props;
   };
 
+  it("anyone else looks, asks the host, and can take it back", () => {
+    const onWithdraw = vi.fn();
+    const ideas = [
+      { id: "p1", who: "You", mine: true, title: "PLO bomb pot", when: "Next hand" },
+      { id: "p2", who: "Dev", mine: false, title: "¡Destino! $20", when: "After the lineup" },
+    ];
+    const p = sheet({ host: false, hostName: "Hunter", ideas, onWithdraw });
+    expect(screen.queryByRole("button", { name: /^(Move|Remove|Yes|No) / })).toBeNull();
+    expect(screen.queryByText("Change")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Take back" }));
+    expect(onWithdraw).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "+ Ask Hunter for something" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Bomb pot…/ }));
+    // Only the host sets up one that keeps coming back.
+    expect(screen.queryByText(/Every N hands/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Ask Hunter" }));
+    expect(p.onAdd).toHaveBeenCalledTimes(1);
+  });
+
+  it("the host says yes or no to an idea", () => {
+    const onIdea = vi.fn();
+    sheet({
+      onIdea,
+      ideas: [{ id: "p2", who: "Dev", mine: false, title: "An orbit of PLO", when: "Next hand" }],
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Yes to An orbit of PLO" }));
+    expect(onIdea).toHaveBeenLastCalledWith("p2", true);
+    fireEvent.click(screen.getByRole("button", { name: "No to An orbit of PLO" }));
+    expect(onIdea).toHaveBeenLastCalledWith("p2", false);
+  });
+
   it("lists what's coming in order, with the hands each covers", () => {
     sheet();
     const items = within(screen.getByRole("list")).getAllByRole("listitem");
@@ -447,10 +478,10 @@ describe("¡Destino! in the lineup, from the table's view", () => {
 describe("the Next strip", () => {
   it("is a button for the host and words for everyone else", () => {
     const onOpen = vi.fn();
-    const { rerender } = render(<NextStrip show={show()} host onOpen={onOpen} />);
+    const { rerender } = render(<NextStrip show={show()} canOpen onOpen={onOpen} />);
     fireEvent.click(screen.getByRole("button", { name: /^Next: PLO bomb pot/ }));
     expect(onOpen).toHaveBeenCalled();
-    rerender(<NextStrip show={show()} host={false} onOpen={onOpen} />);
+    rerender(<NextStrip show={show()} canOpen={false} onOpen={onOpen} />);
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.getByLabelText("Next")).toHaveTextContent("NextPLO bomb pot · two boards");
   });

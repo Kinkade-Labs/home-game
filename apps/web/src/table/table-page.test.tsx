@@ -1,6 +1,6 @@
 import { practice, seededRandom, tableView, wake } from "@home-game/dealer";
 import { DEFAULT_PLAYER_SETTINGS } from "@home-game/protocol";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { vi } from "vitest";
 import { TablePage } from "./table-page";
@@ -73,6 +73,31 @@ function renderPractice(phone: boolean, nit = false) {
       ),
   };
 }
+
+it("asks a seated player who hasn't answered about a nit round, until they have", () => {
+  const { container, command, data, redraw } = renderPractice(true);
+  const vote = {
+    game: "nit",
+    config: { buttons: null, amount: 100 },
+    by: "bot:ace",
+    answers: { "bot:ace": true } as Record<string, boolean>,
+    deadline: Date.now() + 60_000,
+    needed: 5,
+  };
+  const room = () => container.querySelector(".room");
+  expect(room()).not.toHaveAttribute("data-ask", "round");
+  data.view = { ...data.view, hand: null, roundVote: vote };
+  redraw();
+  expect(room()).toHaveAttribute("data-ask", "round");
+  const bar = container.querySelector("#roundbar") as HTMLElement;
+  expect(bar).toHaveTextContent("Nit round? $1 a button");
+  fireEvent.click(within(bar).getByRole("button", { name: "Yes" }));
+  expect(command).toHaveBeenLastCalledWith({ type: "round-vote", yes: true });
+  const answers = { ...vote.answers, hunter: true };
+  data.view = { ...data.view, roundVote: { ...vote, answers } };
+  redraw();
+  expect(room()).not.toHaveAttribute("data-ask", "round");
+});
 
 it.each([true, false])("opens one chat and clears unread messages (phone %s)", (phone) => {
   const { container, data, viewport } = renderPractice(phone);

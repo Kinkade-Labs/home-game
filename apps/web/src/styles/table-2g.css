@@ -3422,6 +3422,16 @@ body:has(.room[data-state]) {
   padding: 0 var(--s-12);
   font-size: var(--t-13);
 }
+.room .lu-ctl button.txt.yes {
+  background: var(--amber);
+  color: var(--amber-ink);
+}
+.room .lu-ctl[hidden] {
+  display: none;
+}
+.room .round-worth {
+  align-items: center;
+}
 .room .lu-empty {
   margin: 0 0 var(--s-8);
   font-size: var(--t-13);
@@ -3570,7 +3580,8 @@ button.nextup:hover {
   border-top-color: var(--amber-line);
 }
 .room[data-ask="sit"] #sitbar,
-.room[data-ask="straddle"] #straddlebar {
+.room[data-ask="straddle"] #straddlebar,
+.room[data-ask="round"] #roundbar {
   transform: none;
   pointer-events: auto;
   transition: transform var(--d-spring) var(--spring);
@@ -4815,6 +4826,41 @@ button.nextup:hover {
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
+}
+/* a voice chat you're not in: the mic turns voice's green, with a slow ring going out from it */
+.room .voice-dock[data-live] .voice-button {
+  position: relative;
+  border-color: var(--voice);
+  color: var(--voice);
+}
+.room .voice-dock[data-live] .voice-button .badge {
+  background: var(--voice);
+  color: #06251c;
+}
+.room .voice-dock[data-live] .voice-button::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 2px solid var(--voice);
+  opacity: 0.5;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .room .voice-dock[data-live] .voice-button::after {
+    animation: voice-live 2.4s ease-out infinite;
+  }
+}
+@keyframes voice-live {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  70%,
+  to {
+    transform: scale(1.35);
+    opacity: 0;
+  }
 }
 .room .voice-button[data-mic="on"] {
   background: var(--voice);

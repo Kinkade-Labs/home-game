@@ -125,7 +125,8 @@ describe("a finished game in the database", () => {
         game.now - 3_600_000,
       );
     const finish = {
-      state: game.state,
+      // Handed over during the night: the past game says who ended up hosting.
+      state: { ...game.state, host: "marcus" },
       log: game.log.map((e, i) => ({ seq: i + 1, at: e.at, event: e.event })),
       privateRecords: game.privateRecords,
       chat: [{ seq: 1, at: game.now, username: "dev", text: "you'll miss me when I'm gone" }],
@@ -145,6 +146,7 @@ describe("a finished game in the database", () => {
 
     const past = await pastGame(t.env as never, "thursday-abcd", "marcus");
     expect(past?.hands).toBe(game.state.handNumber);
+    expect(past?.host).toBe("marcus");
     expect(past?.results.length).toBe(3);
     expect(past?.log.length).toBe(game.log.length);
     // Marcus's own cards come back, and nobody else's.

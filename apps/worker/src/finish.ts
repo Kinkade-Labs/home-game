@@ -113,6 +113,8 @@ export async function finishGame(
       .update(games)
       .set({
         status: "ended",
+        // It may have been handed over during the night.
+        host: game.state.host,
         hands: game.state.handNumber,
         endedAt: game.endedAt,
         // The host can change a sit and go before it starts: past games name it as it was played.

@@ -67,17 +67,7 @@ describe("starting", () => {
     );
     expect(NIT.checkConfig?.({ buttons: null, amount: 0 })).toBe("Give a nit button a worth.");
     expect(NIT.checkConfig?.({ buttons: null, amount: 200 })).toBeNull();
-    const t = table();
-    expect(() =>
-      t.do({
-        type: "settings",
-        by: "hunter",
-        settings: {
-          ...t.state.settings,
-          sideGames: [{ id: "nit", config: { buttons: 0, amount: 200 } }],
-        },
-      }),
-    ).toThrow(TableError);
+    expect(() => table({ buttons: 0, amount: 200 })).toThrow(TableError);
   });
 });
 
@@ -238,9 +228,11 @@ describe("the end", () => {
       ann: (before.ann ?? 0) + 400,
       bob: (before.bob ?? 0) + 200,
     });
-    expect(nit(t).over).toBe(true);
+    // The round's over, so it's off until the table votes for another.
+    expect(nit(t)).toBeUndefined();
+    expect(t.state.settings.sideGames).toEqual([]);
     expect(view(t).strip).toEqual([]);
-    expect(view(t).sideCounts.nit).toEqual({});
+    expect(view(t).sideCounts.nit).toBeUndefined();
     // Over: nothing more is taken, and nobody's asked to show for it.
     t.foldTo("ann");
     expect(view(t).showAsks).toEqual([]);
@@ -327,26 +319,29 @@ describe("the end", () => {
     ]);
   });
 
-  test("switched off mid-game it ends unpaid; switched on again it starts afresh", () => {
+  test("called off mid-round it ends unpaid; voted on again it starts afresh", () => {
     const t = table();
     t.deal();
     t.foldTo("ann");
     t.do({ type: "show", player: "ann" });
     t.deal();
-    const off = t.do({
-      type: "settings",
-      by: "hunter",
-      settings: { ...t.state.settings, sideGames: [] },
-    });
+    // Other settings leave a round alone.
+    t.do({ type: "settings", by: "hunter", settings: { ...t.state.settings, sideGames: [] } });
+    expect(t.state.settings.sideGames).toHaveLength(1);
+    const off = t.do({ type: "side-game-toggle", by: "hunter", id: "nit", enabled: false });
     expect(nitEvents(off)).toEqual([]);
     expect(view(t).sideCounts.nit?.ann).toBe(1);
     t.foldTo("bob");
     expect(nitEvents(t.deal()).map((e) => e.kind)).toEqual(["unfinished"]);
-    const on = {
-      ...t.state.settings,
-      sideGames: [{ id: "nit", config: { buttons: null, amount: 200 } }],
-    };
-    t.do({ type: "settings", by: "hunter", settings: on });
+    // Nobody switches it on alone, the host included.
+    const sideGames = [{ id: "nit", config: { buttons: null, amount: 200 } }];
+    t.do({ type: "settings", by: "hunter", settings: { ...t.state.settings, sideGames } });
+    expect(t.state.settings.sideGames).toEqual([]);
+    expect(() =>
+      t.do({ type: "side-game-toggle", by: "hunter", id: "nit", enabled: true }),
+    ).toThrow(TableError);
+    t.do({ type: "round-call", player: "bob", id: "nit", config: sideGames[0]?.config });
+    t.do({ type: "round-vote", player: "ann", yes: true });
     expect(nit(t)).toBeUndefined();
     t.foldTo("bob");
     t.deal();

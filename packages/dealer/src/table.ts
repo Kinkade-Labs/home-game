@@ -23,6 +23,7 @@ import {
   PICK_SECONDS,
   REACTIONS,
   type Reaction,
+  ROUND_VOTE_SECONDS,
   RUN_IT_TWICE,
   RUN_TWICE_SECONDS,
   type RunItTwice,
@@ -255,6 +256,12 @@ export interface TableState {
   /** Before a hand that isn't the main game: who's asked to sit it out, and their answers. */
   sitOut: SitOutAsk | null;
   rebuyRequests: { player: string; amount: number }[];
+  /** What players have asked the host to line up, oldest first: one each. Missing is none. */
+  proposals?: LineupProposal[];
+  /** The table voting on a round of a side game (the nit game), or missing. */
+  roundVote?: RoundVote;
+  /** What each side game played by the round was last played for, by side game id. */
+  lastRounds?: Record<string, unknown>;
   /** Every player's buy-ins and cash-outs this game: the settle-up starts from it. */
   ledger: Record<string, Ledger>;
   /**
@@ -282,6 +289,27 @@ export interface SitOutAsk {
   deadline: number;
   /** ¡Destino!'s offer: unanswered is out; only those who opt in (answer false) play. */
   optIn?: boolean;
+}
+
+/** A player's idea for the lineup, waiting for the host's yes or no. */
+export interface LineupProposal {
+  id: string;
+  player: string;
+  play: LineupPlay;
+  start: LineupStart;
+}
+
+/**
+ * A round of a side game put to the table (`round-call`): everyone seated has a vote, and calling
+ * it is a yes. It starts once more than half of them have said yes, for everyone; it's dropped once
+ * that can't happen, or at `deadline`.
+ */
+export interface RoundVote {
+  game: string;
+  config: unknown;
+  by: string;
+  answers: Record<string, boolean>;
+  deadline: number;
 }
 
 export type TableEvent =
@@ -315,7 +343,24 @@ export type TableEvent =
    * Something joined the lineup: the host's (`by`), or a repeating bomb pot that fell due (`by`
    * null). Dealer's-choice picks are logged as `game-pick`.
    */
-  | { type: "lineup-add"; by: string | null; entry: LineupEntry; text: string }
+  | {
+      type: "lineup-add";
+      by: string | null;
+      entry: LineupEntry;
+      text: string;
+      /** Whose idea it was, when the host said yes to a player's proposal. */
+      proposedBy?: string;
+    }
+  /** A player asked the host to line something up (it replaces any idea of theirs still waiting). */
+  | { type: "lineup-propose"; player: string; text: string }
+  /** The host said no to it (`by`), or the player took it back (`by` is the player). */
+  | { type: "lineup-propose-end"; player: string; by: string; text: string }
+  /** The host (`by`) made another player the host. */
+  | { type: "host"; by: string; to: string }
+  /** A player asked the table for a round of a side game, a player voted, and how it came out. */
+  | { type: "round-ask"; by: string; game: string; config: unknown }
+  | { type: "round-answer"; player: string; game: string; yes: boolean }
+  | { type: "round-vote"; game: string; passed: boolean; yes: number; of: number }
   | { type: "lineup-move"; by: string; id: string; to: number }
   /** `text` says what it was ("an orbit of PLO"); missing in logs from before it did. */
   | { type: "lineup-remove"; by: string; id: string; text?: string }
@@ -371,13 +416,23 @@ export type Command =
   | { type: "pick-game"; player: string; game: string }
   | { type: "react"; from: string; to: string; kind: Reaction }
   | { type: "settings"; by: string; settings: TableSettings }
+  /** A side game played by the round can only be switched off here: starting one is a vote. */
   | { type: "side-game-toggle"; by: string; id: string; enabled: boolean }
+  /** Anyone seated asks the table for a round of a side game (the nit game). */
+  | { type: "round-call"; player: string; id: string; config: unknown }
+  | { type: "round-vote"; player: string; yes: boolean }
+  /** The host makes another seated player the host. */
+  | { type: "pass-host"; by: string; to: string }
   /** The host changes a sit and go: anything before the start, then only the level length. */
   | { type: "tournament"; by: string; changes: Partial<TournamentSettings> }
   /** The host lines up their bomb pot (`settings.bombPot`) for the next hand. */
   | { type: "call-bomb-pot"; by: string }
   /** The host adds to the lineup. */
   | { type: "lineup-add"; by: string; play: LineupPlay; start: LineupStart }
+  /** A seated player asks the host to add to the lineup, or takes their idea back. */
+  | { type: "propose"; player: string; play: LineupPlay; start: LineupStart }
+  | { type: "withdraw-proposal"; player: string }
+  | { type: "approve-proposal" | "deny-proposal"; by: string; id: string }
   /** The host moves an entry to index `to`. */
   | { type: "lineup-move"; by: string; id: string; to: number }
   | { type: "lineup-remove"; by: string; id: string }
@@ -470,6 +525,12 @@ const CASH_ONLY = new Set<Command["type"]>([
   "lineup-move",
   "lineup-remove",
   "main-game",
+  "propose",
+  "withdraw-proposal",
+  "approve-proposal",
+  "deny-proposal",
+  "round-call",
+  "round-vote",
 ]);
 
 /** Applies one command. Throws TableError when it isn't allowed. */
@@ -644,6 +705,17 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
         throw new TableError("Check the side game.");
       const current = state.settings.sideGames;
       if (current.some((g) => g.id === command.id) === command.enabled) break;
+      if (game.roundOver) {
+        if (command.enabled) throw new TableError(`Ask the table for a ${game.name} round.`);
+        setSideGames(
+          state,
+          r,
+          ctx,
+          current.filter((g) => g.id !== command.id),
+        );
+        r.events.push({ type: "settings", by: command.by, settings: state.settings });
+        break;
+      }
       const entry = state.handSideGames?.find((g) => g.id === command.id) ?? {
         id: command.id,
         config: game.defaultConfig,
@@ -673,6 +745,91 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
     case "lineup-add": {
       requireHost(state, command.by);
       addToLineup(state, r, ctx, command.by, command.play, command.start);
+      break;
+    }
+    case "propose": {
+      requireSeat(state, command.player);
+      if (command.player === state.host) {
+        // They were made the host while choosing: no need to ask.
+        addToLineup(state, r, ctx, command.player, command.play, command.start);
+        break;
+      }
+      const { play, start } = checkAddition(state, command.play, command.start, ctx);
+      const waiting = state.proposals ?? [];
+      const id = `p${state.nextEntry}`;
+      state.nextEntry += 1;
+      state.proposals = [
+        ...waiting.filter((p) => p.player !== command.player),
+        { id, player: command.player, play, start },
+      ];
+      const text = playText(state, ctx, play);
+      r.events.push({ type: "lineup-propose", player: command.player, text });
+      break;
+    }
+    case "withdraw-proposal": {
+      const mine = state.proposals?.find((p) => p.player === command.player);
+      if (!mine) throw new TableError("Nothing of yours is waiting.");
+      endProposal(state, r, ctx, mine, command.player);
+      break;
+    }
+    case "approve-proposal":
+    case "deny-proposal": {
+      requireHost(state, command.by);
+      const idea = state.proposals?.find((p) => p.id === command.id);
+      if (!idea) throw new TableError("That idea isn't waiting any more.");
+      if (command.type === "deny-proposal") {
+        endProposal(state, r, ctx, idea, command.by);
+        break;
+      }
+      state.proposals = state.proposals?.filter((p) => p !== idea);
+      addToLineup(state, r, ctx, command.by, idea.play, idea.start, idea.player);
+      break;
+    }
+    case "round-call": {
+      requireSeat(state, command.player);
+      if (state.status !== "open") throw new TableError("This game is ending.");
+      const game = sideGamesOf(ctx)[command.id];
+      if (!game?.roundOver || game.id !== command.id) throw new TableError("Check the side game.");
+      if (state.roundVote) throw new TableError("The table's already voting.");
+      const on = [...state.settings.sideGames, ...(state.handSideGames ?? [])];
+      if (on.some((g) => g.id === game.id)) throw new TableError(`${game.name} is already on.`);
+      if (voters(state).length < 2) throw new TableError("It takes two players.");
+      const problem = game.checkConfig?.(command.config);
+      if (problem) throw new TableError(problem);
+      state.roundVote = {
+        game: game.id,
+        config: structuredClone(command.config),
+        by: command.player,
+        answers: { [command.player]: true },
+        deadline: ctx.now + ROUND_VOTE_SECONDS * 1000,
+      };
+      r.events.push({
+        type: "round-ask",
+        by: command.player,
+        game: game.id,
+        config: structuredClone(command.config),
+      });
+      break;
+    }
+    case "round-vote": {
+      requireSeat(state, command.player);
+      const vote = state.roundVote;
+      if (!vote) throw new TableError("There's no vote on.");
+      const yes = command.yes === true;
+      if (vote.answers[command.player] === yes) break;
+      vote.answers[command.player] = yes;
+      r.events.push({ type: "round-answer", player: command.player, game: vote.game, yes });
+      break;
+    }
+    case "pass-host": {
+      requireHost(state, command.by);
+      if (state.status !== "open") throw new TableError("This game is ending.");
+      if (command.to === state.host) throw new TableError("You're already the host.");
+      const seat = state.seats[seatOf(state, command.to) ?? -1];
+      if (!seat || seat.leaving) throw new TableError("The host has to be at the table.");
+      if (seat.away) throw new TableError("They're away. Pick someone who's here.");
+      state.host = command.to;
+      r.events.push({ type: "host", by: command.by, to: command.to });
       break;
     }
     case "lineup-move": {
@@ -802,6 +959,7 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
       break;
     }
   }
+  countRoundVote(state, r, ctx);
   return tallied(r);
 }
 
@@ -863,13 +1021,17 @@ export function wake(previous: TableState, ctx: TableContext): TableResult {
     r.events.push({ type: "idle-end", minutes: IDLE_END_MINUTES });
     if (!handInPlay(state)) endGame(state, r, ctx);
   }
+  countRoundVote(state, r, ctx);
   return tallied(r);
 }
 
 /** When the table next needs waking, or null. */
 export function nextAlarm(state: TableState): number | null {
   const idle = state.status === "open" ? (state.idleEndsAt ?? null) : null;
-  const times = [state.deadline, state.nextDealAt, idle].filter((t): t is number => t !== null);
+  const vote = state.roundVote?.deadline ?? null;
+  const times = [state.deadline, state.nextDealAt, idle, vote].filter(
+    (t): t is number => t !== null,
+  );
   return times.length ? Math.min(...times) : null;
 }
 
@@ -1225,18 +1387,39 @@ function describeNext(state: TableState, ctx: Pick<TableContext, "gameTypes">, n
   return entry ? describePlay(entry.play, name) : name(next.gameType);
 }
 
-/** The host adds to the lineup. */
+/** The host adds to the lineup, or says yes to a player's idea (`proposedBy`). */
 function addToLineup(
   state: TableState,
   r: TableResult,
   ctx: TableContext,
   by: string,
+  asked: LineupPlay,
+  askedStart: LineupStart,
+  proposedBy?: string,
+) {
+  const { play, start } = checkAddition(state, asked, askedStart, ctx);
+  const entry = newEntry(state, play, { kind: "host" });
+  state.lineup = insertEntry(state.lineup, entry, start, Math.max(2, dealable(state).length));
+  const placed = state.lineup.find((e) => e.id === entry.id) as LineupEntry;
+  r.events.push({
+    type: "lineup-add",
+    by,
+    entry: structuredClone(placed),
+    text: playText(state, ctx, play),
+    ...(proposedBy ? { proposedBy } : {}),
+  });
+  lineupChanged(state, ctx);
+}
+
+/** Something to line up and when, checked and with only its own fields; throws when it can't be. */
+function checkAddition(
+  state: TableState,
   play: LineupPlay,
   start: LineupStart,
-) {
+  ctx: TableContext,
+): { play: LineupPlay; start: LineupStart } {
   if (state.status !== "open") throw new TableError("This game is ending.");
   checkPlay(state, play, ctx);
-  play = cleanPlay(play);
   if (start?.kind === "in") {
     if (!(Number.isInteger(start.hands) && start.hands >= 0 && start.hands <= 100)) {
       throw new TableError("Start it in 0 to 100 hands.");
@@ -1245,18 +1428,31 @@ function addToLineup(
     throw new TableError("Say when it starts.");
   }
   if (state.lineup.length >= LINEUP_MAX) throw new TableError("The lineup is full.");
-  const entry = newEntry(state, play, { kind: "host" });
-  state.lineup = insertEntry(state.lineup, entry, start, Math.max(2, dealable(state).length));
-  const placed = state.lineup.find((e) => e.id === entry.id) as LineupEntry;
-  const name = (id: string | null) =>
-    (ctx.gameTypes ?? GAME_TYPES)[id ?? mainGameNow(state)]?.short ?? id ?? "";
-  r.events.push({
-    type: "lineup-add",
-    by,
-    entry: structuredClone(placed),
-    text: describePlay(play, name),
-  });
-  lineupChanged(state, ctx);
+  return {
+    play: cleanPlay(play),
+    start: start.kind === "in" ? { kind: "in", hands: start.hands } : { kind: start.kind },
+  };
+}
+
+/** "an orbit of PLO", for the log. */
+function playText(state: TableState, ctx: Pick<TableContext, "gameTypes">, play: LineupPlay) {
+  return describePlay(
+    play,
+    (id) => (ctx.gameTypes ?? GAME_TYPES)[id ?? mainGameNow(state)]?.short ?? id ?? "",
+  );
+}
+
+/** A player's idea for the lineup goes: the host said no, or they took it back. */
+function endProposal(
+  state: TableState,
+  r: TableResult,
+  ctx: TableContext,
+  idea: LineupProposal,
+  by: string,
+) {
+  state.proposals = state.proposals?.filter((p) => p !== idea);
+  const text = playText(state, ctx, idea.play);
+  r.events.push({ type: "lineup-propose-end", player: idea.player, by, text });
 }
 
 /** A checked play, rebuilt with only its own fields (it came from a browser). */
@@ -1507,6 +1703,7 @@ function closeHand(state: TableState, r: TableResult, ctx: TableContext) {
     syncSideGames(state, r, ctx, state.handSideGames, state.settings.sideGames);
     delete state.handSideGames;
   }
+  endRounds(state, ctx);
   if (state.tournament) {
     finishBusted(state, r, hand);
     return;
@@ -1759,7 +1956,67 @@ function standUp(state: TableState, r: TableResult, player: string) {
   ledgerOf(state, player).cashedOut += stack;
   state.seats[at] = null;
   state.rebuyRequests = state.rebuyRequests.filter((q) => q.player !== player);
+  state.proposals = state.proposals?.filter((p) => p.player !== player);
   r.events.push({ type: "stand", player, stack });
+}
+
+/** Who has a vote: everyone seated who isn't on their way out. */
+function voters(state: TableState): string[] {
+  return state.seats.flatMap((s) => (s && !s.leaving ? [s.player] : []));
+}
+
+/**
+ * Counts the vote on a round, after anything that could settle it: an answer, someone sitting or
+ * standing, or its time running out. More than half the table saying yes starts it next hand.
+ */
+function countRoundVote(state: TableState, r: TableResult, ctx: TableContext) {
+  const vote = state.roundVote;
+  if (!vote) return;
+  if (state.status !== "open") {
+    delete state.roundVote;
+    return;
+  }
+  const all = voters(state);
+  const yes = all.filter((p) => vote.answers[p] === true).length;
+  const no = all.filter((p) => vote.answers[p] === false).length;
+  const passed = all.length >= 2 && yes * 2 > all.length;
+  if (!passed && all.length >= 2 && no * 2 < all.length && ctx.now < vote.deadline) return;
+  delete state.roundVote;
+  r.events.push({ type: "round-vote", game: vote.game, passed, yes, of: all.length });
+  if (!passed) return;
+  state.lastRounds = { ...state.lastRounds, [vote.game]: vote.config };
+  const entry = { id: vote.game, config: vote.config };
+  setSideGames(state, r, ctx, [...state.settings.sideGames, entry]);
+}
+
+/** A side game played by the round goes off once its round is over, until the next vote. */
+function endRounds(state: TableState, ctx: TableContext) {
+  const sideGames = sideGamesOf(ctx);
+  const over = state.settings.sideGames.filter((g) =>
+    sideGames[g.id]?.roundOver?.(state.sideGames[g.id]),
+  );
+  if (!over.length) return;
+  for (const g of over) {
+    state.lastRounds = { ...state.lastRounds, [g.id]: g.config };
+    delete state.sideGames[g.id];
+  }
+  state.settings = {
+    ...state.settings,
+    sideGames: state.settings.sideGames.filter((g) => !over.includes(g)),
+  };
+}
+
+/** The side games change. A hand keeps its own through the voluntary show window and settlement. */
+function setSideGames(
+  state: TableState,
+  r: TableResult,
+  ctx: TableContext,
+  next: TableSettings["sideGames"],
+) {
+  const now = state.settings.sideGames;
+  if (state.handClosed) syncSideGames(state, r, ctx, now, next);
+  else if (JSON.stringify(next) !== JSON.stringify(now)) state.handSideGames ??= now;
+  state.settings = { ...state.settings, sideGames: next };
 }
 
 function syncSideGames(
@@ -1799,6 +2056,13 @@ function changeSettings(
   ctx: TableContext,
 ) {
   settings = normalizeSettings(settings);
+  // Rounds are the table's: settings neither start one nor stop one (a sheet opened before a round
+  // started would otherwise call it off).
+  const byRound = (g: { id: string }) => !!sideGamesOf(ctx)[g.id]?.roundOver;
+  settings.sideGames = [
+    ...settings.sideGames.filter((g) => !byRound(g)),
+    ...state.settings.sideGames.filter(byRound),
+  ];
   checkSettings(settings, ctx);
   if (settings.seats < state.seats.length) {
     if (state.seats.slice(settings.seats).some((s) => s)) {
@@ -1808,12 +2072,7 @@ function changeSettings(
   } else {
     while (state.seats.length < settings.seats) state.seats.push(null);
   }
-  // A hand keeps its original games through the voluntary show window and settlement.
-  if (state.handClosed) {
-    syncSideGames(state, r, ctx, state.settings.sideGames, settings.sideGames);
-  } else if (JSON.stringify(settings.sideGames) !== JSON.stringify(state.settings.sideGames)) {
-    state.handSideGames ??= state.settings.sideGames;
-  }
+  setSideGames(state, r, ctx, settings.sideGames);
   const choiceChanged = JSON.stringify(settings.game) !== JSON.stringify(state.settings.game);
   // Repeating bomb pots keep their count by place; one removed leaves its queued bomb pot as the
   // host's own (they can take it out).
@@ -1882,6 +2141,8 @@ function endGame(state: TableState, r: TableResult, ctx: TableContext) {
   state.nextDealAt = null;
   state.sitOut = null;
   state.rebuyRequests = [];
+  delete state.proposals;
+  delete state.roundVote;
   r.events.push({ type: "game-end", stacks, ledger: structuredClone(state.ledger) });
 }
 
@@ -1962,6 +2223,12 @@ export interface TableView {
   stakesByGame: Record<string, GameStakes>;
   /** Rebuys waiting: the host sees all of them, a player only their own. */
   rebuyRequests: { player: string; amount: number }[];
+  /** Players' ideas for the lineup, waiting for the host. Everyone sees them. */
+  proposals: LineupProposal[];
+  /** The vote on a round of a side game, or null. Everyone sees who's said what. */
+  roundVote: (RoundVote & { /** How many yeses start it. */ needed: number }) | null;
+  /** For each side game played by the round: what the next one starts from (the last one's). */
+  rounds: Record<string, unknown>;
   ledger: Record<string, Ledger>;
   /**
    * Each player's badges this game, by username: hands won and the current streak (hands won in
@@ -2041,6 +2308,18 @@ export function tableView(
       Object.values(gameTypes).map((g) => [g.id, stakesOf(state.settings, g)]),
     ),
     rebuyRequests: state.rebuyRequests.filter((q) => viewer === state.host || q.player === viewer),
+    proposals: structuredClone(state.proposals ?? []),
+    roundVote: state.roundVote
+      ? {
+          ...structuredClone(state.roundVote),
+          needed: Math.floor(voters(state).length / 2) + 1,
+        }
+      : null,
+    rounds: Object.fromEntries(
+      Object.values(sideGames)
+        .filter((g) => g.roundOver)
+        .map((g) => [g.id, structuredClone(state.lastRounds?.[g.id] ?? g.defaultConfig)]),
+    ),
     ledger: structuredClone(state.ledger),
     stats: structuredClone(state.badges?.players ?? {}),
   };

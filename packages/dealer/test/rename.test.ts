@@ -28,6 +28,16 @@ test("renames a player wherever a log event holds one, and nothing else", () => 
   expect(
     rename({ type: "lineup-add", by: null, entry: { source: { kind: "pick", player: "fold" } } }),
   ).toEqual({ type: "lineup-add", by: null, entry: { source: { kind: "pick", player: "ann" } } });
+  expect(rename({ type: "lineup-add", by: "bob", proposedBy: "fold" })).toEqual({
+    type: "lineup-add",
+    by: "bob",
+    proposedBy: "ann",
+  });
+  expect(rename({ type: "host", by: "bob", to: "fold" })).toEqual({
+    type: "host",
+    by: "bob",
+    to: "ann",
+  });
   expect(rename({ type: "pick-due", player: "bob", gameTypes: ["plo"] }, "plo")).toEqual({
     type: "pick-due",
     player: "bob",

@@ -175,13 +175,17 @@ it("shows who's in before you join, then says how you are, with the rest in the 
     );
   }
   const page = render(<Page />);
-  fireEvent.click(screen.getByRole("button", { name: "Voice, 2 in" }));
+  // On without you: the button glows, and says so.
+  const button = screen.getByRole("button", { name: "Voice chat is on, 2 in. Join in" });
+  expect(button.closest(".voice-dock")).toHaveAttribute("data-live");
+  fireEvent.click(button);
   expect(screen.getByRole("list", { name: "In voice" })).toHaveTextContent("BobMic onCatSound off");
   expect(screen.getByRole("button", { name: "Join voice" })).toBeInTheDocument();
   await join();
   page.rerender(<Page />);
   expect(screen.getByRole("button", { name: "Hold to talk" })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Voice: Mic off, 1 in" })).toBeInTheDocument();
+  expect(document.querySelector("[data-live]")).toBeNull();
   expect(screen.getByRole("switch", { name: "Sound" })).toBeChecked();
 });
 

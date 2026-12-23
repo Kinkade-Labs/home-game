@@ -256,7 +256,8 @@ export function nitSettle(
  * run counts), but only if the winner's cards are shown: at a showdown they are; a winner nobody
  * called is asked to show between hands, and not showing before the next deal leaves the button in
  * play. When the last button goes, everyone tied for the fewest pays everyone else the difference
- * in buttons × the button's worth. A game that ends first ends it unpaid.
+ * in buttons × the button's worth. A game that ends first ends it unpaid. It's played by the round:
+ * the table votes for each one (`round-call`), and it goes off when the last button does.
  */
 export const NIT: SideGame<NitConfig, NitState> = {
   id: "nit",
@@ -335,6 +336,7 @@ export const NIT: SideGame<NitConfig, NitState> = {
     };
   },
   held: () => 0,
+  roundOver: (state) => state.over,
   strip: (_config, state) =>
     state.over
       ? null

@@ -156,9 +156,18 @@ browsers; every rule is here.
   followed by the settle-up (`nitSettle`, `kind: "settle"`): of the players dealt a hand while it
   ran and still seated, everyone tied for the fewest pays each other player (their buttons − the
   fewest) × `amount`, the most-owed first, never more than they have; all level, nobody pays. The
-  game ending first (`onGameEnd`, also when the host switches it off) logs `kind: "unfinished"`
-  and pays nothing. A finished nit game stays finished; switch it off and on for another. The
+  game ending first (`onGameEnd`, also when the host calls it off) logs `kind: "unfinished"`
+  and pays nothing. The
   practice table's bots show when asked (`practice/driver.ts`), and there's a nit demo.
+- **Rounds**: a side game with `roundOver` (the nit game) is played by the round. No setting starts
+  one: a seated player's `round-call` puts it to a vote (`TableState.roundVote`, `round-vote`), and
+  more than half the table saying yes adds it to `settings.sideGames` for the next hand. The table
+  takes it out when `roundOver` says so; the host can only call it off (`side-game-toggle`), and the
+  `settings` command leaves it alone. `openTable` still takes one in its settings (practice and the
+  tests); the Worker drops it from a new game.
+- **Ideas and the host**: `propose` keeps a player's addition in `TableState.proposals` until the
+  host's `approve-proposal` or `deny-proposal`; `pass-host` changes `TableState.host`
+  (`test/together.test.ts`).
 - **Worked out from the log** (`settle.ts`, `stats.ts`): the fewest payments that square a game;
   VPIP, PFR, aggression, total bet, hands won and **tank time** (VPIP and PFR count the first
   betting round, from the first `street` to the next: 3rd street, before the first draw; a

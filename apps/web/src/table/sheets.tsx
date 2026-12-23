@@ -32,6 +32,7 @@ import { BeaconControl } from "./beacon";
 import { useChatWindow } from "./chat-window";
 import { BackIcon, CloseIcon, DockIcon, PopOutIcon, SendIcon } from "./icons";
 import { eventText, firstName, LogBody } from "./log-view";
+import { HostRow, RoundRow } from "./round";
 import { finishOf, SitAndGoInfo } from "./sit-and-go";
 import { play, setVolume } from "./sound";
 
@@ -890,12 +891,17 @@ export function InfoSheet({
   const bomb = s.bombPot;
   const canEdit = host && view.status === "open";
   const types = s.game.mode === "fixed" ? [s.game.gameType] : s.game.gameTypes;
+  // A side game played by the round (nit) has its own row, for everyone.
+  const always = s.sideGames.filter((x) => !SIDE_GAMES[x.id]?.roundOver);
+  const rounds = Object.values(SIDE_GAMES).filter((g) => g.roundOver);
   const games = Object.values(SIDE_GAMES).filter(
     (g) =>
-      types.some((id) => {
+      !g.roundOver &&
+      (types.some((id) => {
         const type = GAME_TYPES[id];
         return type && g.worksWith(type);
-      }) || s.sideGames.some((x) => x.id === g.id),
+      }) ||
+        s.sideGames.some((x) => x.id === g.id)),
   );
   // A bomb pot is next (called, lined up, or a repeating one due).
   const bombNext = !!view.lineup.next?.bomb;
@@ -963,6 +969,7 @@ export function InfoSheet({
                 </button>
               </div>
             )}
+            <HostRow view={view} you={you} name={name} onCommand={onCommand} />
             {beaconGame && view.status === "open" && (
               <BeaconControl key={beaconGame} id={beaconGame} />
             )}
@@ -1209,8 +1216,8 @@ export function InfoSheet({
             {canEdit ? (
               <>
                 <p className="fine">
-                  Changes start next hand. Turning a game off ends its streaks. Unfinished Nit
-                  buttons pay nothing and unclaimed SB bounties are refunded.
+                  Changes start next hand. Turning a game off ends its streaks. Unclaimed SB
+                  bounties are refunded.
                 </p>
                 {games.map((g) => {
                   const selected = s.sideGames.find((x) => x.id === g.id);
@@ -1240,12 +1247,12 @@ export function InfoSheet({
                   );
                 })}
               </>
-            ) : s.sideGames.length === 0 ? (
+            ) : always.length === 0 ? (
               <div className="opt">
-                <span className="grow muted">None this game</span>
+                <span className="grow muted">None on all game</span>
               </div>
             ) : (
-              s.sideGames.map((g) => {
+              always.map((g) => {
                 const sg = SIDE_GAMES[g.id];
                 return (
                   <div className="opt" key={g.id}>
@@ -1258,6 +1265,17 @@ export function InfoSheet({
                 );
               })
             )}
+
+            {rounds.map((g) => (
+              <RoundRow
+                key={g.id}
+                game={g}
+                view={view}
+                you={you}
+                host={host}
+                onCommand={onCommand}
+              />
+            ))}
 
             {mine && !host ? (
               <>

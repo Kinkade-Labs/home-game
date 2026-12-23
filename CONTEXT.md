@@ -1,5 +1,5 @@
 ---
-checked: 2026-12-21
+checked: 2026-12-22
 covers: [packages/dealer/src/table.ts, packages/dealer/src/hand.ts, packages/dealer/src/lineup.ts, packages/dealer/src/stakes.ts, packages/dealer/src/stats.ts, packages/dealer/src/tournament.ts, packages/dealer/src/rules/types.ts, packages/dealer/src/rules/stud.ts, packages/dealer/src/rules/triple-draw.ts, packages/dealer/src/rules/destino.ts, packages/dealer/src/side-games/types.ts, packages/dealer/src/side-games/games.ts]
 ---
 
@@ -25,8 +25,10 @@ as the code uses them.
   (`IDLE_END_MINUTES`; a paused game counts as idle). Its name is optional: without one it's
   known by what it plays and the stakes ("PLO $1/$2", `gameTitle`). Played at its **table**
   (`TableRoom`, a Durable Object; `TableState` in the dealer).
-- **Host**: whoever opened the game. Approves top-ups for players with chips, changes the settings, steers the lineup
-  (and calls bomb pots), pauses, resumes and ends the game.
+- **Host**: whoever opened the game, until they **hand it over** (`pass-host`) to someone else at the
+  table, who's the host from then on, with whatever was waiting. Approves top-ups for players with
+  chips, changes the settings, steers the lineup (and calls bomb pots), says yes or no to **ideas**,
+  pauses, resumes and ends the game.
 - **Beacon**: the host’s call to the group. A push notification goes to every other player who
   turned it on, with an optional line from the host. Once every 30 minutes per game.
 - **Merge**: an admin says two accounts are one person. Everything the **duplicate** did becomes the
@@ -84,6 +86,9 @@ as the code uses them.
   (`LineupEntry`): a game type for one hand, N hands, an orbit, or **from now on** (it becomes
   the main game), a bomb pot, or one hand of ¡Destino! with a stake. Each starts next hand, in N
   hands, or after what's queued. Everyone sees it ("Next: PLO bomb pot · two boards").
+- **Idea** (`LineupProposal`): something a seated player who isn't the host asks to have lined up.
+  Everyone sees it waiting; the host's yes adds it to the lineup, and the log says whose it was. One
+  waiting per player: asking again replaces it.
 - **¡Destino!**: a one-off for a **stake**, set up by the host through the lineup (`{ kind:
   "destino", stake }`). Its **offer** asks everyone seated who can cover the stake to **opt in**
   (unanswered is a pass: `TableView.sitOut.optIn`); those in put the stake in, no betting. Each
@@ -123,15 +128,19 @@ as the code uses them.
   game**. Its payouts are **transfers** between stacks, logged the moment they happen. Each says
   which games it works with: the bounty and the nit game every game but ¡Destino!, the SB
   bounty games with blinds (not stud's or Celestial's antes), the 7-2 game Hold'em.
-- **Nit game** (`NIT`): a set of **nit buttons** in play (a setting; by default the players at the
-  table when it starts, plus two), each worth a set amount. Each hand won alone takes one (a split
+- **Nit game** (`NIT`): played by the **round**, voted for at the table. A round is a set of **nit
+  buttons** in play (the players at the table when it starts, plus two), each worth a set amount. Each hand won alone takes one (a split
   pot, or pots won by different players, gives none; run twice, the first run counts), but only
   once the winner's cards are shown: at a showdown they are; a winner nobody called is asked
   ("Nit's on: show to take the button", `TableView.showAsks`) and must show before the next deal or
   the button stays in play. When the last button goes, everyone tied for the fewest pays everyone
   else (their buttons − the fewest) × the button's worth: its **settle-up**, transfers like any
-  side game's. Only the nit game's players still at the table settle; a game ended (or a nit game
-  switched off) before the last button ends it with nobody paying.
+  side game's. Only the nit game's players still at the table settle; a game ended (or a round
+  the host calls off) before the last button ends it with nobody paying.
+- **Round** and **round vote**: anyone seated may ask the table for a nit round (`round-call`), for an
+  amount a button. Everyone seated votes; asking is a yes. Once more than half have said yes it
+  starts next hand with everyone in, the noes too. It's dropped once that can't happen, or after
+  `ROUND_VOTE_SECONDS`. When the round's over, nit is off until the next vote.
 - **Show to take**: between hands, a side game may ask a player to show their cards to claim
   something (`SideGame.asksToShow`); showing is the same `show` that claims a 7-2.
 - **Rabbit hunt**: after everyone but one folds, anyone at the table can reveal the undealt

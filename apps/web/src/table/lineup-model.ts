@@ -344,6 +344,20 @@ export function nextText(view: TableView, next: NextHand): string {
   return title;
 }
 
+/** What a player has asked for, and when: "PLO bomb pot", "Next hand". */
+export function ideaText(idea: TableView["proposals"][number]): { title: string; when: string } {
+  const { start } = idea;
+  return {
+    title: entryTitle(idea.play),
+    when:
+      start.kind === "in" && start.hands > 0
+        ? `In ${start.hands} hand${start.hands === 1 ? "" : "s"}`
+        : start.kind === "after"
+          ? "After the lineup"
+          : "Next hand",
+  };
+}
+
 /** The table's command for an addition: a lineup entry, or a new repeating bomb pot. */
 export function commandFor(
   spec: AddSpec,

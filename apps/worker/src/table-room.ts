@@ -13,6 +13,7 @@
  */
 
 import { DurableObject } from "cloudflare:workers";
+import { games } from "@home-game/db";
 import {
   apply,
   type Command,
@@ -23,6 +24,7 @@ import {
   openTable,
   type PrivateEvent,
   type Random,
+  SIDE_GAMES,
   startIdleClock,
   TableError,
   type TableResult,
@@ -42,6 +44,7 @@ import type {
   PublicPlayer,
   ServerMessage,
 } from "@home-game/protocol";
+import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { sessionUserByHash } from "./accounts";
 import type { Env } from "./env";
@@ -306,11 +309,27 @@ export class TableRoom extends DurableObject<Env> {
     }
     this.broadcast(entries);
 
+    if (result.events.some((e) => e.type === "host")) await this.storeHost(result.state);
     if (result.events.some((e) => e.type === "game-end")) {
       await this.ctx.storage.put("finishPending", true);
       await this.finish(now);
     }
     await this.afterCommit();
+  }
+
+  /**
+   * The game was handed over: the database's copy of who hosts it (the beacon asks it). The table
+   * itself is what decides, so a failure here only waits for the game's end to be put right.
+   */
+  private async storeHost(table: TableState) {
+    try {
+      await drizzle(this.env.DB)
+        .update(games)
+        .set({ host: table.host })
+        .where(eq(games.id, table.id));
+    } catch (error) {
+      console.error("storing the new host failed", (error as Error).message);
+    }
   }
 
   /** When the last hand was dealt, or the game opened if none was. */
@@ -611,6 +630,24 @@ export function toCommand(player: string, cmd: ClientCommand): Command {
       return { type: "react", from: player, to: cmd.to, kind: cmd.kind };
     case "side-game-toggle":
       return { type: cmd.type, by: player, id: cmd.id, enabled: cmd.enabled };
+    case "round-call":
+      return {
+        type: "round-call",
+        player,
+        id: String(cmd.id),
+        config: { ...SIDE_GAMES[cmd.id]?.defaultConfig, amount: cmd.amount },
+      };
+    case "round-vote":
+      return { type: "round-vote", player, yes: cmd.yes === true };
+    case "pass-host":
+      return { type: "pass-host", by: player, to: String(cmd.to) };
+    case "propose":
+      return { type: "propose", player, play: cmd.play, start: cmd.start };
+    case "withdraw-proposal":
+      return { type: "withdraw-proposal", player };
+    case "approve-proposal":
+    case "deny-proposal":
+      return { type: cmd.type, by: player, id: String(cmd.id) };
     case "tournament":
       return { type: "tournament", by: player, changes: parseTournament(cmd.changes) };
     case "settings":

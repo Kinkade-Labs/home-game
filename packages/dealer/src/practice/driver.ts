@@ -97,6 +97,11 @@ export function botCommand(
       };
     }
   }
+  // Asked for a round of a side game, the bots are always up for it.
+  const vote = state.roundVote;
+  const voter =
+    vote && state.seats.find((s) => s && isBot(s.player) && !(s.player in vote.answers));
+  if (voter) return { command: { type: "round-vote", player: voter.player, yes: true }, cursor };
   if (hand?.phase === "run-twice" && hand.runTwice) {
     // Asked to run it twice, a bot says yes (from what everyone can see: who's still to answer).
     const ask = hand.runTwice;

@@ -39,6 +39,12 @@ export const STRADDLE_SECONDS = 6;
  */
 export const DESTINO_OFFER_SECONDS = 15;
 
+/**
+ * Seconds the table has to vote on a round of a side game (the nit game). Hands keep going
+ * meanwhile, so it's long enough to answer after your own turn.
+ */
+export const ROUND_VOTE_SECONDS = 60;
+
 /** Seconds a Destino chaser has to turn their next card before the table turns it for them. */
 export const FLIP_SECONDS = 8;
 

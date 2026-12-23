@@ -72,12 +72,13 @@ import {
 import { fitTable, type Place, placesFor, studPlacesFor } from "./layout";
 import { LimitControl, type LimitOptions } from "./limit-control";
 import { LineupSheet, NextStrip } from "./lineup";
-import { commandFor, nextText, showOf, stakesLine, withoutRepeat } from "./lineup-model";
-import { firstName, shownNames } from "./log-view";
+import { commandFor, ideaText, nextText, showOf, stakesLine, withoutRepeat } from "./lineup-model";
+import { firstName, roundResult, shownNames } from "./log-view";
 import { AmountDialog, EnterDialog, MyMenu, PickDialog, PlayerMenu } from "./menus";
 import { PracticeBanner } from "./practice-banner";
 import { REACTION_EMOJI } from "./reactions";
 import { ReplayModal } from "./replay-modal";
+import { RoundVoteBar } from "./round";
 import { RunTwiceBar } from "./run-twice";
 import { ChatSheet, InfoSheet, LogSheet, SettingsSheet } from "./sheets";
 import { BlindClock } from "./sit-and-go";
@@ -420,6 +421,18 @@ export function TablePage({
             b.bubble(e.player, `${e.place === 1 ? "Winner" : ordinal(e.place)}${prize}`, true);
           } else if (e.type === "level") {
             say(`Blinds up: ${chipText(e.smallBlind)}/${chipText(e.bigBlind)}`);
+          } else if (e.type === "round-vote") {
+            say(roundResult(e));
+          } else if (e.type === "host") {
+            say(
+              e.to === you
+                ? "You're the host now"
+                : `${firstName(data.players, e.to)} is the host now`,
+            );
+          } else if (e.type === "lineup-propose-end" && e.player === you && e.by !== you) {
+            say(`${firstName(data.players, e.by)} said no to ${e.text}`);
+          } else if (e.type === "lineup-propose" && you === data.view.host && e.player !== you) {
+            b.bubble(e.player, `Asks for ${e.text}: open Lineup`, true);
           } else if (e.type === "rebuy-request" && you === data.view.host && e.player !== you) {
             b.bubble(e.player, `Asks to rebuy ${tableAmount(e.amount)}: ⓘ to approve`, true);
           }
@@ -798,6 +811,30 @@ export function TablePage({
   // The rows above the table: the practice banner, the Next strip, the side-game strip.
   const topRows = phone ? 0 : (data.practice ? 1 : 0) + (hasNext ? 1 : 0) + (hasStrip ? 1 : 0);
   const requests = host ? view.rebuyRequests.length : 0;
+  // The lineup: the host's to change, and anyone seated may look and ask.
+  const lineupOpens = !tournament && !replaying && (host || !!mySeat);
+  const ideas = (view.proposals ?? []).map((p) => ({
+    id: p.id,
+    who: p.player === you ? "You" : firstName(data.players, p.player),
+    mine: p.player === you,
+    ...ideaText(p),
+  }));
+  // A vote you've still to answer, kept out of the way of your turn and of the short questions.
+  const vote =
+    view.roundVote &&
+    mySeat &&
+    you &&
+    !mySeat.leaving &&
+    !(you in view.roundVote.answers) &&
+    !replaying &&
+    !upNow &&
+    !asked &&
+    !straddleOffer &&
+    !sitOut &&
+    !destino &&
+    !(view.showAsks ?? []).some((a) => a.player === you)
+      ? view.roundVote
+      : null;
 
   const tapSeat = (player: string, el: HTMLElement | null) =>
     setOverlay({ kind: "player", who: player, anchor: el });
@@ -815,7 +852,13 @@ export function TablePage({
       : turn === you && !straddling && !replaying
         ? "you"
         : "other";
-  const dataAsk = straddleOffer ? "straddle" : sitOut && !destino ? "sit" : undefined;
+  const dataAsk = straddleOffer
+    ? "straddle"
+    : sitOut && !destino
+      ? "sit"
+      : vote
+        ? "round"
+        : undefined;
   // ¡Destino!: the offer, the hand, or its winner (5A's phases).
   const destinoPhase = !destino
     ? undefined
@@ -873,7 +916,7 @@ export function TablePage({
   const tableDetails = (
     <>
       {data.practice && <PracticeBanner info={data.practice} phone={phone} />}
-      <NextStrip show={lineup} host={host} onOpen={() => open("lineup")} />
+      <NextStrip show={lineup} canOpen={lineupOpens} onOpen={() => open("lineup")} />
       {tournament && <BlindClock t={tournament} offset={data.offset} />}
       {!destino && <Strip view={view} alert={alert} />}
     </>
@@ -1048,15 +1091,16 @@ export function TablePage({
               </button>
               {phone && feed}
               <div className="tools" hidden={replaying}>
-                {host && !tournament ? (
+                {lineupOpens ? (
                   <button
                     type="button"
                     className="ib"
-                    aria-label="Lineup"
+                    aria-label={host && ideas.length ? `Lineup, ${ideas.length} waiting` : "Lineup"}
                     aria-pressed={panel === "lineup"}
                     onClick={() => open("lineup")}
                   >
                     <LineupIcon />
+                    {host && ideas.length ? <span className="badge">{ideas.length}</span> : null}
                   </button>
                 ) : null}
                 {!phone && voiceButton}
@@ -1228,6 +1272,13 @@ export function TablePage({
                     offset={data.offset}
                     onAnswer={(out) => send({ type: "sit-this-out", out })}
                   />
+                  <RoundVoteBar
+                    vote={vote}
+                    gameName={SIDE_GAMES[view.roundVote?.game ?? ""]?.name ?? ""}
+                    who={vote ? firstName(data.players, vote.by) : ""}
+                    offset={data.offset}
+                    onAnswer={(yes) => send({ type: "round-vote", yes })}
+                  />
                   <StraddleBar
                     offer={
                       straddleOffer
@@ -1308,9 +1359,18 @@ export function TablePage({
             onChange={changeSettings}
             onClose={closePanel}
           />
-          {host && !tournament ? (
+          {lineupOpens ? (
             <LineupSheet
+              // A new host starts from the list, not halfway through asking.
+              key={host ? "host" : "asking"}
               show={lineup}
+              host={host}
+              hostName={firstName(data.players, view.host)}
+              ideas={ideas}
+              onIdea={(idea, yes) =>
+                send({ type: yes ? "approve-proposal" : "deny-proposal", id: idea })
+              }
+              onWithdraw={() => send({ type: "withdraw-proposal" })}
               games={Object.values(GAME_TYPES)}
               bombGames={Object.values(GAME_TYPES).filter((g) =>
                 g.steps.some((st) => st.kind === "deal-board"),
@@ -1319,7 +1379,10 @@ export function TablePage({
               bigBlind={bigBlind}
               bombAnte={view.settings.bombPot.ante}
               stakesLine={stakesLine(view)}
-              onAdd={(spec, replace) => send(commandFor(spec, view, replace))}
+              onAdd={(spec, replace) => {
+                const cmd = commandFor(spec, view, replace);
+                send(!host && cmd.type === "lineup-add" ? { ...cmd, type: "propose" } : cmd);
+              }}
               onMove={(entry, to) => send({ type: "lineup-move", id: entry, to })}
               onRemove={(entry) => send({ type: "lineup-remove", id: entry })}
               onRemoveRepeat={(index) =>
