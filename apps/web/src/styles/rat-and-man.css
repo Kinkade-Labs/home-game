@@ -334,9 +334,19 @@
   filter: grayscale(1);
   opacity: 0.5;
 }
-.rm-card .rm-portrait {
+/* Who they really are, quietly, under their picture. */
+.rm-pic {
   flex: none;
   width: 104px;
+  text-align: center;
+}
+.rm-pic small {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--cream-2);
+}
+.rm-card .rm-portrait {
   border-radius: 10px;
   background-color: #5c7a32;
 }

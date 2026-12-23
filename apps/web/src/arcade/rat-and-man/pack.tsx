@@ -66,7 +66,10 @@ export function PackPicker({
                 data-off={off.has(c.id)}
                 onClick={() => setOpen(c.id)}
               >
-                <Portrait id={c.id} claimed={names[c.id]} />
+                <span className="rm-pic">
+                  <Portrait id={c.id} claimed={names[c.id]} />
+                  {c.person && <small>{c.person}</small>}
+                </span>
                 <span className="rm-what">
                   <strong>{names[c.id] ?? c.name}</strong>
                   <span className="rm-kind">

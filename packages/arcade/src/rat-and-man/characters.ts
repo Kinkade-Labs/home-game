@@ -12,7 +12,7 @@ export interface Character {
   id: string;
   /** The character's own name. An open spot is called by its animal. */
   name: string;
-  /** The friend they really are: on their detail card only. */
+  /** The friend they really are: shown small, under their picture and on their detail card. */
   person?: string;
   title: string;
   kingdom: Kingdom;
@@ -163,19 +163,20 @@ const men: Character[] = [
     stats: { attack: 1, defense: 1, magic: 0, speed: 5 },
     joke: "Fastest guy in the kingdom, and he always has news.",
     quirk: {
-      name: "Panic",
-      about: "Anything big gets close and he hides under his parchment.",
+      name: "Duck and cover",
+      about:
+        "Quick as anything. When something big swings at him he ducks, and barely takes a scratch.",
     },
     power: {
-      name: "Bolt",
-      about: "Runs twice as fast and forgets to be scared.",
+      name: "Express delivery",
+      about: "Runs twice as fast, straight past anything in the way.",
       cooldown: 12,
     },
     says: {
       arrive: ["Urgent news!", "In, out, nobody sees me"],
-      power: ["Gotta go gotta go", "NOPE"],
-      quirk: ["I'm not here!", "Oh no oh no oh no"],
-      die: ["Tell them… it was urgent", "I knew it!"],
+      power: ["Express delivery!", "Too slow!"],
+      quirk: ["Missed me!", "Nice try!"],
+      die: ["Message… delivered", "Worth the trip"],
     },
   },
   {
@@ -504,9 +505,9 @@ const rats: Character[] = [
   },
   {
     id: "jake",
-    name: "Sir Flatterby",
+    name: "The Hype Man",
     person: "Jake",
-    title: "Silver-tongued weasel",
+    title: "Smooth-talking weasel",
     kingdom: "rats",
     animal: "weasel",
     role: "support",
@@ -521,19 +522,20 @@ const rats: Character[] = [
     stats: { attack: 1, defense: 1, magic: 4, speed: 3 },
     joke: "The nicest thing anyone says all battle comes from him.",
     quirk: {
-      name: "Yes-man",
-      about: "Everyone near him hits a third harder. On his own, he runs home.",
+      name: "Good vibes",
+      about:
+        "Everyone near him hits a third harder. A team player: on his own, he heads back to the group.",
     },
     power: {
-      name: "Flattery",
-      about: "Three enemies blush so hard they can't fight.",
+      name: "Charm offensive",
+      about: "Three enemies are so flattered they forget to fight.",
       cooldown: 14,
     },
     says: {
-      arrive: ["Brilliant plan, sire.", "Love this for us"],
+      arrive: ["Let's GO, team!", "Love this for us"],
       power: ["Is that a new haircut?", "You look GREAT"],
-      quirk: ["Guys? …Guys?"],
-      die: ["But I agreed with you!"],
+      quirk: ["Back to the group!", "Wait for me!"],
+      die: ["Great game, everyone"],
     },
   },
   {
