@@ -1,10 +1,10 @@
 /** The reactions a player throws, as 2G's player menu names them. */
-import type { Reaction } from "@home-game/dealer";
+import type { Friend, Reaction } from "@home-game/dealer";
 
-export const REACTION_ORDER: Reaction[] = [
+/** What you throw; the friends (FRIENDS) have their own row. */
+export const REACTION_ORDER: Exclude<Reaction, Friend>[] = [
   "rat",
   "cheese",
-  "jack",
   "clown",
   "clap",
   "salt",
@@ -20,7 +20,6 @@ export const REACTION_ORDER: Reaction[] = [
 export const REACTION_EMOJI: Record<Reaction, string> = {
   rat: "🐀",
   cheese: "🧀",
-  jack: "🌮",
   clown: "🤡",
   clap: "👏",
   salt: "🧂",
@@ -31,13 +30,18 @@ export const REACTION_EMOJI: Record<Reaction, string> = {
   fish: "🐟",
   whale: "🐋",
   flag: "🏳️",
+  jack: "🌮",
+  sol: "🦋",
+  dumpling: "🥟",
+  sam: "👑",
+  connor: "🦚",
+  hunter: "🦁",
 };
 
 /** The menu's label under each. */
 export const REACTION_LABEL: Record<Reaction, string> = {
   rat: "Rat",
   cheese: "Cheese",
-  jack: "Rat Jack",
   clown: "Clown",
   clap: "Nice",
   salt: "Salty",
@@ -48,13 +52,38 @@ export const REACTION_LABEL: Record<Reaction, string> = {
   fish: "Fish",
   whale: "Whale",
   flag: "Give up",
+  jack: "Rat Jack",
+  sol: "Caterpillar",
+  dumpling: "Dumpling",
+  sam: "Rat King",
+  connor: "Peacock",
+  hunter: "Lion",
+};
+
+/** "Marcus sent the peacock to Dev". By animal, not by person: everyone knows who they are. */
+export const FRIEND_NAME: Record<Friend, string> = {
+  jack: "Rat Jack",
+  sol: "the caterpillar",
+  dumpling: "the dumpling",
+  sam: "the Rat King",
+  connor: "the peacock",
+  hunter: "the lion",
+};
+
+/** What the bubble says when you call one over to your own seat. */
+export const FRIEND_CHEER: Record<Friend, string> = {
+  jack: "¡Fiesta! 🌮",
+  sol: "Back from the ashes 🦋",
+  dumpling: "Fresh out the steamer 🥟",
+  sam: "Bow to the king 👑",
+  connor: "Ta-da! 🦚",
+  hunter: "ROAR 🦁",
 };
 
 /** "Marcus threw a rat at Dev": 2G's words for each. */
-export const REACTION_THREW: Record<Reaction, string> = {
+export const REACTION_THREW: Record<Exclude<Reaction, Friend>, string> = {
   rat: "a rat",
   cheese: "cheese",
-  jack: "Rat Jack",
   clown: "a clown",
   clap: "a nice",
   salt: "salt",

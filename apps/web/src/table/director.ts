@@ -1390,7 +1390,7 @@ export class Director {
       if (m.player === this.you) buzz("destinoWin");
     } else {
       play("fiesta");
-      // Rat Jack's maracas, as he sits down (rat-jack.tsx, FiestaJack).
+      // Rat Jack's maracas, as he sits down (friends.tsx, FiestaJack).
       this.later(() => play("maracas"), 1500);
     }
     this.glow(F.burst, 160);

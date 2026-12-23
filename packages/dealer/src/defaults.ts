@@ -105,14 +105,20 @@ export type StraddleLimit = (typeof STRADDLE_LIMITS)[number];
 export const RUN_IT_TWICE = ["off", "ask"] as const;
 export type RunItTwice = (typeof RUN_IT_TWICE)[number];
 
-/** The reactions a player can throw at another. `jack` (Rat Jack) may also come to your own seat. */
+/**
+ * The friends a player can send to a seat, their own included, to celebrate. `sam` is the Rat King,
+ * `dumpling` is Dumpling Sam.
+ */
+export const FRIENDS = ["jack", "sol", "dumpling", "sam", "connor", "hunter"] as const;
+export type Friend = (typeof FRIENDS)[number];
+
+/** The reactions a player can throw at another; the friends may also come to their own seat. */
 export const REACTIONS = [
   "rat",
   "cheese",
   "clown",
   "clap",
   "salt",
-  "jack",
   // Weak play.
   "chicken",
   "bottle",
@@ -121,5 +127,8 @@ export const REACTIONS = [
   "fish",
   "whale",
   "flag",
+  ...FRIENDS,
 ] as const;
 export type Reaction = (typeof REACTIONS)[number];
+export const isFriend = (kind: Reaction): kind is Friend =>
+  (FRIENDS as readonly Reaction[]).includes(kind);

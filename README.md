@@ -50,9 +50,12 @@ bets scale together as the window or chat panel changes. At showdown, look above
 payout and winning hand as each pot or run is awarded.
 
 Tap a player to throw something at them: a rat, cheese, a clown, applause or salt;
-a chicken, a baby bottle, tissues, a limp noodle, a fish, a whale or a white flag for weak play; or send **Rat
-Jack** (from A Song of Rat and Man), who pushes his taco cart to their seat and shakes his maracas.
-Tap your own seat to celebrate with him. He opens ¡Destino! too, while everyone decides.
+a chicken, a baby bottle, tissues, a limp noodle, a fish, a whale or a white flag for weak play. Or send a friend over (mostly from A Song of Rat and Man): **Rat Jack** pushes his taco
+cart in and shakes his maracas; **Sol** nods off, crumbles to ash and rises as a butterfly;
+**Dumpling Sam** steams until he blows; **Rat King Sam** marches in and eats his cheese; **Connor** the
+peacock struts out of a closet and fans his tail; **Hunter** the lion roars and shakes the seat. One
+visits at a time. Tap your own seat to celebrate with any of them (Dumpling Sam skips in laughing).
+Rat Jack opens ¡Destino! too, while everyone decides.
 
 After everyone folds, tap a **?** on the board to rabbit hunt, or press `R`.
 

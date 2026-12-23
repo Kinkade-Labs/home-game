@@ -17,7 +17,7 @@
  * out from the update itself (moments.ts) and played by the director (director.ts).
  */
 import type { Action, Card, LogEvent, TableView } from "@home-game/dealer";
-import { FLIP_SECONDS, GAME_TYPES, SIDE_GAMES } from "@home-game/dealer";
+import { FLIP_SECONDS, GAME_TYPES, isFriend, SIDE_GAMES } from "@home-game/dealer";
 import {
   type ClientCommand,
   type ClientMessage,
@@ -78,7 +78,7 @@ import { firstName, roundResult, shownNames } from "./log-view";
 import { AmountDialog, EnterDialog, MyMenu, PickDialog, PlayerMenu } from "./menus";
 import { type Notice, NoticeBanner, noticeFor, type Payout, PayoutBanner } from "./payout";
 import { PracticeBanner } from "./practice-banner";
-import { REACTION_EMOJI } from "./reactions";
+import { FRIEND_CHEER, REACTION_EMOJI, REACTION_LABEL } from "./reactions";
 import { RebuyCard } from "./rebuy-card";
 import { ReplayModal } from "./replay-modal";
 import { RoundVoteBar } from "./round";
@@ -469,9 +469,17 @@ export function TablePage({
         for (const { event: e } of entries) {
           if (e.type === "reaction") {
             if (s && (!s.reactions || s.muted.includes(e.from))) continue;
-            if (e.kind === "jack") {
-              play("maracas");
-              b.jack(e.to, e.from === e.to ? "¡Fiesta! 🌮" : `🌮 Rat Jack, from ${name(e.from)}`);
+            if (isFriend(e.kind)) {
+              const own = e.from === e.to;
+              if (e.kind === "jack") play("maracas");
+              b.friend(
+                e.kind,
+                e.to,
+                own,
+                own
+                  ? FRIEND_CHEER[e.kind]
+                  : `${REACTION_EMOJI[e.kind]} ${REACTION_LABEL[e.kind]}, from ${name(e.from)}`,
+              );
               continue;
             }
             play("rat");

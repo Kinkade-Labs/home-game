@@ -5,6 +5,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   BETWEEN_HANDS_MS,
+  FRIENDS,
   IDLE_END_MINUTES,
   PICK_SECONDS,
   TIME_BANK_SECONDS,
@@ -666,8 +667,11 @@ describe("reactions and showing", () => {
     expect(() => t.do({ type: "react", from: "ann", to: "ann", kind: "rat" })).toThrow(
       "Aim it at someone else.",
     );
-    // Rat Jack comes to your own seat too.
-    expect(t.do({ type: "react", from: "ann", to: "ann", kind: "jack" })).toHaveLength(1);
+    // The friends come to your own seat too.
+    for (const kind of FRIENDS) {
+      expect(t.do({ type: "react", from: "ann", to: "ann", kind })).toHaveLength(1);
+      expect(t.do({ type: "react", from: "ann", to: "hunter", kind })).toHaveLength(1);
+    }
     expect(() => t.do({ type: "react", from: "zed", to: "zed", kind: "jack" })).toThrow();
     expect(() => t.do({ type: "react", from: "ann", to: "zed", kind: "rat" })).toThrow(
       "They aren't at the table.",

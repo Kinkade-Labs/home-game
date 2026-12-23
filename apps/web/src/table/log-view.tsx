@@ -7,14 +7,14 @@
  * "Dev is out".
  */
 import type { GameChoice, LogEvent, PrivateEvent } from "@home-game/dealer";
-import { DESTINO, GAME_TYPES, SIDE_GAMES } from "@home-game/dealer";
+import { DESTINO, GAME_TYPES, isFriend, SIDE_GAMES } from "@home-game/dealer";
 import type { LogEntry, PublicPlayer } from "@home-game/protocol";
 import type { ReactNode } from "react";
 import { ordinal } from "../home/format";
 import { dollars, tableAmount } from "../money";
 import { CardsXs } from "./cards";
 import { type Group, type Item, logView } from "./log";
-import { REACTION_EMOJI, REACTION_THREW } from "./reactions";
+import { FRIEND_NAME, REACTION_EMOJI, REACTION_THREW } from "./reactions";
 
 export interface Names {
   you: string | null;
@@ -416,14 +416,14 @@ export function eventText(e: LogEvent, n: Names, ctx: LogContext = {}): ReactNod
       );
     }
     case "reaction":
-      if (e.kind === "jack")
+      if (isFriend(e.kind))
         return e.from === e.to ? (
           <>
-            {REACTION_EMOJI.jack} {nm(e.from)} called Rat Jack over
+            {REACTION_EMOJI[e.kind]} {nm(e.from)} called {FRIEND_NAME[e.kind]} over
           </>
         ) : (
           <>
-            {REACTION_EMOJI.jack} {nm(e.from)} sent Rat Jack to {nm(e.to, false)}
+            {REACTION_EMOJI[e.kind]} {nm(e.from)} sent {FRIEND_NAME[e.kind]} to {nm(e.to, false)}
           </>
         );
       return (

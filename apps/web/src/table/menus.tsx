@@ -6,6 +6,8 @@
  */
 import {
   estimateMinutes,
+  FRIENDS,
+  type Friend,
   GAME_TYPES,
   prizesFor,
   type Reaction,
@@ -20,6 +22,7 @@ import { Av } from "../avatars";
 import { duration } from "../home/format";
 import { chipText, dollars, tableAmount, toCents } from "../money";
 import { seconds, useLeft } from "./clock";
+import { FriendFace } from "./friends";
 import {
   ChevronIcon,
   ChipsIcon,
@@ -32,7 +35,6 @@ import {
   StandIcon,
 } from "./icons";
 import { firstName } from "./log-view";
-import { JackFace } from "./rat-jack";
 import { REACTION_EMOJI, REACTION_LABEL, REACTION_ORDER } from "./reactions";
 import { finishOf } from "./sit-and-go";
 
@@ -120,10 +122,11 @@ export function PlayerMenu({
     <div className="pop" id="pm" role="dialog" aria-label={name} ref={ref}>
       <div className="grab" />
       <MenuHead avatar={player?.avatar ?? "shark"} name={name} stack={stack} onClose={onClose} />
+      <Friends label="Send a friend over" onPick={onThrow} />
       <div className="reacts">
         {REACTION_ORDER.map((k) => (
           <button type="button" key={k} data-throw={k} onClick={() => onThrow(k)}>
-            {k === "jack" ? <JackFace /> : <span>{REACTION_EMOJI[k]}</span>}
+            <span>{REACTION_EMOJI[k]}</span>
             {REACTION_LABEL[k]}
           </button>
         ))}
@@ -197,6 +200,21 @@ function Row({
   );
 }
 
+/** The friends you can send to a seat, in a row of their own. */
+function Friends({ label, onPick }: { label: string; onPick: (friend: Friend) => void }) {
+  return (
+    <fieldset className="reacts friends">
+      <legend>{label}</legend>
+      {FRIENDS.map((k) => (
+        <button type="button" key={k} data-throw={k} onClick={() => onPick(k)}>
+          <FriendFace friend={k} />
+          {REACTION_LABEL[k]}
+        </button>
+      ))}
+    </fieldset>
+  );
+}
+
 export function MyMenu({
   view,
   you,
@@ -244,6 +262,7 @@ export function MyMenu({
           Clear
         </button>
       </fieldset>
+      <Friends label="Celebrate" onPick={(kind) => onCommand({ type: "react", to: you, kind })} />
       {seat.timeBank !== undefined ? (
         <p className="fine bank">
           Time bank: <b className="fig">{Math.round(seat.timeBank / 1000)}s</b> left. It starts by
@@ -251,12 +270,6 @@ export function MyMenu({
         </p>
       ) : null}
       <div className="pm-rows">
-        <Row
-          icon={<JackFace />}
-          onClick={() => onCommand({ type: "react", to: you, kind: "jack" })}
-        >
-          Celebrate with Rat Jack
-        </Row>
         {onVoice && (
           <Row icon={<MicIcon />} onClick={onVoice}>
             Voice

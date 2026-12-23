@@ -373,6 +373,49 @@ const SOUNDS: Record<SoundName, Fn> = {
       noise(o, t + i * 0.14, 0.06, { f: 6500 * p, q: 1.2, vol: i % 4 === 0 ? 0.45 : 0.2 });
     }
   },
+  // The other friends (friends.tsx). Sol: a crumble to ash, then up out of it.
+  crumble: (o, t, p) => {
+    noise(o, t, 0.8, { type: "lowpass", f: 1800 * p, to: 200 * p, vol: 0.5, attack: 0.1 });
+  },
+  rise: (o, t, p) => {
+    [523, 659, 784, 1047, 1319].forEach((f, i) => {
+      tone(o, t + i * 0.11, f * p, 0.5, { type: "triangle", vol: 0.3 });
+    });
+    noise(o, t, 0.9, { f: 2000 * p, to: 7000 * p, q: 1.2, vol: 0.12, attack: 0.5 });
+  },
+  // Dumpling Sam blows: steam, and a kettle's whistle over it.
+  steam: (o, t, p) => {
+    noise(o, t, 0.7, { type: "highpass", f: 3500 * p, vol: 0.5, attack: 0.05 });
+    tone(o, t, 1500 * p, 0.6, { to: 2300 * p, glide: 0.3, vol: 0.18, attack: 0.08 });
+  },
+  // The Rat King: a small fanfare as he marches in, and a bite of cheese.
+  royal: (o, t, p) => {
+    for (const [d, f, len] of [
+      [0, 392, 0.12],
+      [0.16, 392, 0.12],
+      [0.32, 392, 0.12],
+      [0.48, 523, 0.5],
+    ] as const)
+      tone(o, t + d, f * p, len, { type: "sawtooth", vol: 0.18, attack: 0.015 });
+  },
+  munch: (o, t, p) => {
+    for (const d of [0, 0.13, 0.26])
+      noise(o, t + d, 0.07, { type: "lowpass", f: 1400 * p, q: 1, vol: 0.6 });
+  },
+  // Connor's closet door, then ta-da.
+  creak: (o, t, p) => {
+    tone(o, t, 180 * p, 0.6, { type: "sawtooth", to: 330 * p, glide: 0.5, vol: 0.14, attack: 0.1 });
+  },
+  tada: (o, t, p) => {
+    for (const f of [523, 659, 784]) {
+      tone(o, t, f * p, 0.12, { type: "sawtooth", vol: 0.12 });
+      tone(o, t + 0.18, f * p, 0.8, { type: "sawtooth", vol: 0.14, attack: 0.02 });
+    }
+  },
+  roar: (o, t, p) => {
+    tone(o, t, 170 * p, 1.1, { type: "sawtooth", to: 55 * p, glide: 0.9, vol: 0.45, attack: 0.08 });
+    noise(o, t, 1.1, { type: "lowpass", f: 700 * p, to: 250 * p, vol: 0.7, attack: 0.08 });
+  },
   // Quick sizes, − / +.
   ui: (o, t, p) => {
     tone(o, t, 1600 * p, 0.018, { vol: 0.5 });

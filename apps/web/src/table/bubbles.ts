@@ -16,7 +16,8 @@ interface Box {
   bottom: number;
 }
 
-import { rideIn } from "./rat-jack";
+import type { Friend } from "@home-game/dealer";
+import { standing, visit } from "./friends";
 import { reducedMotion, TUNE } from "./tune";
 
 const rect = (el: Element) => el.getBoundingClientRect();
@@ -36,6 +37,8 @@ type Bub = HTMLDivElement & { _t?: ReturnType<typeof setTimeout> };
 
 export class Bubbles {
   private timers = new Set<ReturnType<typeof setTimeout>>();
+  /** The friend at a seat now, and where they stand: bubbles keep off them. */
+  private visitor: { friend: Friend; to: string; from: Box; box: Box } | null = null;
 
   constructor(
     private root: HTMLElement,
@@ -101,6 +104,7 @@ export class Bubbles {
       for (const el of this.$$(q)) list.push(pad(rect(el), 4));
     }
     for (const b of this.$$(".bub:not(.out)")) if (b !== self) list.push(pad(rect(b), 6));
+    if (this.visitor) list.push(this.visitor.box);
     const sh = this.openSheet();
     if (this.shown(sh)) list.push(pad(rect(sh), 8));
     return list;
@@ -148,6 +152,14 @@ export class Bubbles {
       { x: cx - w + 22, y: S.bottom + 10, t: "down" },
       { x: cx - 22, y: S.bottom + 10, t: "down" },
     ];
+    // Someone's visiting this seat: over their head, or beside them.
+    const V = this.visitor?.to === who ? this.visitor.box : null;
+    if (V)
+      c.unshift(
+        { x: cx - w / 2, y: V.top - h - 8, t: "up" },
+        { x: V.right + 10, y: cy - h / 2, t: "tr" },
+        { x: V.left - w - 10, y: cy - h / 2, t: "tl" },
+      );
     // Yours: beside your cards, or over them (1C).
     const hole = who === this.you() ? this.$(".hole") : null;
     if (hole) {
@@ -232,19 +244,42 @@ export class Bubbles {
   /** Puts every bubble back by its seat (after the table moves, a sheet opens, a resize). */
   replaceAll() {
     requestAnimationFrame(() => {
+      this.follow();
       for (const b of this.$$(".bub:not(.out)")) b.style.visibility = this.place(b) ? "" : "hidden";
     });
   }
 
-  /** Rat Jack rides to `to`'s seat (your own: above your cards, never over them). */
-  jack(to: string, text: string) {
-    const target = this.anchorOf(to);
-    if (!target) return;
+  /** Where a friend visiting `to` stands (your own seat: above your cards, never over them). */
+  private standing(friend: Friend, to: string) {
     const mine = to === this.you();
-    const cards = mine ? this.$(".hole") : null;
-    const seat = rect(cards ?? target);
-    const at = { x: seat.left + seat.width / 2, bottom: mine ? seat.top - 2 : seat.bottom + 6 };
-    void rideIn(this.fx, at, this.phone() ? 88 : 120);
+    const by = (mine ? this.$(".hole") : null) ?? this.anchorOf(to);
+    if (!by) return null;
+    const r = rect(by);
+    const at = { x: r.left + r.width / 2, bottom: mine ? r.top - 2 : r.bottom + 6 };
+    return standing(friend, at, this.phone() ? 88 : 120);
+  }
+
+  /** The table moved under a visitor: they go with their seat. */
+  private follow() {
+    const v = this.visitor;
+    const el = this.fx.querySelector<HTMLElement>(".friend");
+    const now = v && this.standing(v.friend, v.to);
+    if (!v || !el || !now) return;
+    v.box = now;
+    el.style.translate = `${now.left - v.from.left}px ${now.bottom - v.from.bottom}px`;
+  }
+
+  /** A friend comes to `to`'s seat. One at a time: if someone's already visiting, only the bubble. */
+  friend(friend: Friend, to: string, own: boolean, text: string) {
+    const box = this.standing(friend, to);
+    const seat = this.seatOf(to);
+    if (!box || !seat) return;
+    if (!this.visitor) {
+      this.visitor = { friend, to, from: box, box };
+      void visit(this.fx, friend, box, seat, own).finally(() => {
+        this.visitor = null;
+      });
+    }
     this.bubble(to, text, true);
   }
 

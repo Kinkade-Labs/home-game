@@ -1,0 +1,471 @@
+/**
+ * The friends you can send to a seat: characters from A Song of Rat and Man, with the art they have
+ * there, and Dumpling Sam (public/friends). Each comes to someone's seat, does their bit and goes.
+ * One at a time, and they take no taps. Rat Jack also opens ¡Destino!.
+ */
+import type { Friend } from "@home-game/dealer";
+import { ART, type Clip, path } from "../arcade/rat-and-man/art";
+import { play } from "./sound";
+import { reducedMotion } from "./tune";
+
+interface Strip {
+  src: string;
+  frames: number;
+  /** Milliseconds a frame. */
+  ms: number;
+  /** How far down the picture the ground is. */
+  ground: number;
+}
+
+const strip = (clip: Clip | undefined): Strip => {
+  if (!clip) throw new Error("A friend's art is missing.");
+  return { ...clip, src: path(clip.file) };
+};
+const JACK_RIDES = strip(ART.jack?.walk);
+const JACK_SITS = strip(ART.jack?.busy);
+const SOL_CRAWLS = strip(ART.sol?.walk);
+const SOL_SLEEPS = strip(ART.sol?.sleep);
+const SAM_MARCHES = strip(ART.sam?.walk);
+const SAM_EATS = strip(ART.sam?.sleep);
+const CONNOR_STRUTS = strip(ART.connor?.walk);
+const CONNOR_FANS = strip(ART.connor?.power);
+const HUNTER_WALKS = strip(ART.hunter?.walk);
+const HUNTER_ROARS = strip(ART.hunter?.power);
+const DUMPLING_STEAMS: Strip = {
+  src: "/friends/dumpling-steam.webp",
+  frames: 12,
+  ms: 180,
+  ground: 0.98,
+};
+const DUMPLING_SKIPS: Strip = {
+  src: "/friends/dumpling-skip.webp",
+  frames: 12,
+  ms: 130,
+  ground: 0.96,
+};
+const WING = path("wing");
+
+/** Where a strip's picture sits to show one frame. */
+const at = (s: Strip, frame: number) => `${(frame / (s.frames - 1)) * 100}% 0`;
+
+/** The frame each one holds on the buttons. */
+const FACE: Record<Friend, [Strip, number]> = {
+  jack: [JACK_SITS, 0],
+  sol: [SOL_CRAWLS, 0],
+  dumpling: [DUMPLING_STEAMS, 7],
+  sam: [SAM_EATS, 0],
+  connor: [CONNOR_FANS, 3],
+  hunter: [HUNTER_ROARS, 2],
+};
+
+/** One of them standing still, for the buttons. */
+export const FriendFace = ({ friend }: { friend: Friend }) => {
+  const [s, frame] = FACE[friend];
+  return (
+    <span
+      className="friend-face"
+      aria-hidden="true"
+      style={{
+        backgroundImage: `url(${s.src})`,
+        backgroundSize: `${s.frames * 100}% 100%`,
+        backgroundPosition: at(s, frame),
+      }}
+    />
+  );
+};
+
+/**
+ * ¡Destino!'s opening: Rat Jack rolls the cart in over the title as the offer goes up, then sits and
+ * shakes the maracas while everyone decides. All in CSS (table-2g.css), so with reduced motion he's
+ * simply there.
+ */
+export const FiestaJack = () => (
+  <div className="fiesta-jack" aria-hidden="true">
+    <div className="jack riding">
+      <i style={{ backgroundImage: `url(${JACK_RIDES.src})` }} />
+    </div>
+    <div className="jack sitting">
+      <i style={{ backgroundImage: `url(${JACK_SITS.src})` }} />
+      <b className="left">🪇</b>
+      <b className="right">🪇</b>
+    </div>
+  </div>
+);
+
+const loaded = (src: string) => {
+  const image = new Image();
+  image.src = src;
+  return image.decode().catch(() => {});
+};
+const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+
+/** One friend's visit: their picture, and the moves the acts below are made of. */
+class Visit {
+  readonly el = document.createElement("div");
+  readonly body = document.createElement("i");
+  private frames: Animation | null = null;
+
+  constructor(
+    readonly size: number,
+    readonly x: number,
+    readonly y: number,
+    /** Reduced motion: they're simply there, in their best pose. */
+    readonly still: boolean,
+    /** You called them over to your own seat. */
+    readonly own: boolean,
+    /** The seat they're visiting. */
+    readonly seat: HTMLElement,
+  ) {
+    this.el.className = "friend";
+    this.el.style.width = this.el.style.height = `${size}px`;
+    this.el.style.transform = this.spot();
+    this.el.append(this.body);
+  }
+
+  /** Their place by the seat, or that far away from it. */
+  spot(dx = 0, dy = 0) {
+    return `translate(${this.x + dx}px,${this.y + dy}px)`;
+  }
+
+  /** Holds one frame. */
+  hold(s: Strip, frame: number) {
+    this.frames?.cancel();
+    this.frames = null;
+    const style = this.body.style;
+    style.backgroundImage = `url(${s.src})`;
+    style.backgroundSize = `${s.frames * 100}% 100%`;
+    style.backgroundPosition = at(s, frame);
+    style.top = `${(1 - s.ground) * 100}%`;
+  }
+
+  /** Plays a strip round and round. */
+  loop(s: Strip) {
+    this.hold(s, 0);
+    if (this.still) return;
+    this.frames = this.body.animate(
+      [{ backgroundPosition: at(s, 0) }, { backgroundPosition: at(s, s.frames - 1) }],
+      {
+        duration: s.frames * s.ms,
+        iterations: Number.POSITIVE_INFINITY,
+        easing: `steps(${s.frames}, jump-none)`,
+      },
+    );
+  }
+
+  /** Something drawn with them, in front of them or behind. */
+  prop(className: string, behind = false) {
+    const el = document.createElement("div");
+    el.className = className;
+    if (behind) this.el.prepend(el);
+    else this.el.append(el);
+    return el;
+  }
+
+  /** Moves something, and leaves it where it ends up. */
+  async move(el: HTMLElement, frames: Keyframe[], duration: number, easing = "ease-out") {
+    if (!el.isConnected) return;
+    await el.animate(frames, { duration, easing, fill: "forwards" }).finished.catch(() => {});
+  }
+
+  /** In from the left edge to the seat. */
+  async enter(s: Strip) {
+    this.loop(s);
+    if (this.still) return;
+    await this.move(
+      this.el,
+      [{ transform: `translate(${-this.size}px,${this.y}px)` }, { transform: this.spot() }],
+      Math.max(900, Math.min(2200, (this.x + this.size) * 4)),
+    );
+  }
+
+  fade = (ms = 300) => this.move(this.el, [{ opacity: 1 }, { opacity: 0 }], ms);
+
+  /** Sol's wings, one each side of him, beating. */
+  wings() {
+    for (const side of ["far", "near"]) {
+      const wing = this.prop(`wing ${side}`, side === "far");
+      wing.style.backgroundImage = `url(${WING})`;
+      const lean = side === "far" ? 7 : -7;
+      const open = `rotate(${lean + 9}deg) scaleX(-.94)`;
+      wing.style.transform = open;
+      if (!this.still)
+        wing.animate([{ transform: `rotate(${lean - 9}deg) scaleX(-.38)` }, { transform: open }], {
+          duration: 260,
+          iterations: Number.POSITIVE_INFINITY,
+          direction: "alternate",
+          easing: "ease-in-out",
+        });
+    }
+  }
+}
+
+interface Act {
+  /** Pictures to have ready before they come in. */
+  needs: (own: boolean) => string[];
+  /** How big, beside the others. */
+  scale?: number;
+  /** How far over their head they reach (wings, a sign), as a share of their size. */
+  over?: number;
+  run: (v: Visit) => Promise<void>;
+  /** With reduced motion: how they stand while they're there. */
+  pose: (v: Visit) => void;
+}
+
+const ACTS: Record<Friend, Act> = {
+  /** Pushes his taco cart in, sits down with a taco between two shaking maracas. */
+  jack: {
+    needs: () => [JACK_RIDES.src, JACK_SITS.src],
+    run: async (v) => {
+      await v.enter(JACK_RIDES);
+      v.loop(JACK_SITS);
+      for (const side of ["left", "right"]) v.prop(`maraca ${side}`).textContent = "🪇";
+      await wait(2700);
+      await v.fade();
+    },
+    pose: (v) => {
+      v.hold(JACK_SITS, 0);
+      for (const side of ["left", "right"]) v.prop(`maraca ${side}`).textContent = "🪇";
+    },
+  },
+
+  /** Crawls in, nods off, crumbles to ash, and rises out of it with wings. */
+  sol: {
+    needs: () => [SOL_CRAWLS.src, SOL_SLEEPS.src, WING],
+    over: 0.35,
+    run: async (v) => {
+      await v.enter(SOL_CRAWLS);
+      v.loop(SOL_SLEEPS);
+      await wait(1300);
+      const ash = v.prop("ash");
+      play("crumble");
+      void v.move(ash, [{ opacity: 0, transform: "scale(.6,0)" }, { opacity: 1 }], 600);
+      await v.move(
+        v.body,
+        [
+          { filter: "grayscale(0) brightness(1)", opacity: 1, transform: "none" },
+          { filter: "grayscale(1) brightness(.4)", opacity: 1, offset: 0.45 },
+          { filter: "grayscale(1) brightness(.2)", opacity: 0, transform: "scale(1.05,.1)" },
+        ],
+        800,
+        "ease-in",
+      );
+      ash.classList.add("lit");
+      await wait(500);
+      v.wings();
+      v.hold(SOL_CRAWLS, 0);
+      v.el.classList.add("risen");
+      play("rise");
+      // The wings and he come up together; the ash stays down.
+      const parts = [...v.el.querySelectorAll<HTMLElement>(".wing"), v.body];
+      for (const el of parts)
+        void v.move(
+          el,
+          el === v.body
+            ? [
+                { opacity: 0, transform: "translateY(25%)", filter: "brightness(3)" },
+                { opacity: 1, transform: "none", filter: "brightness(1)" },
+              ]
+            : [{ opacity: 0 }, { opacity: 1 }],
+          700,
+        );
+      await wait(700);
+      void v.move(ash, [{ opacity: 1 }, { opacity: 0 }], 500);
+      await wait(1000);
+      await v.move(
+        v.el,
+        [
+          { transform: v.spot() },
+          { transform: v.spot(v.size * 0.4, 12), offset: 0.25 },
+          { transform: `translate(${innerWidth + v.size}px,${-v.size}px)` },
+        ],
+        1500,
+        "ease-in",
+      );
+    },
+    pose: (v) => {
+      v.hold(SOL_CRAWLS, 0);
+      v.wings();
+    },
+  },
+
+  /** Thrown: steams in his basket until he blows. Your own seat: skips in laughing. */
+  dumpling: {
+    needs: (own) => [own ? DUMPLING_SKIPS.src : DUMPLING_STEAMS.src],
+    run: async (v) => {
+      if (v.own) {
+        await v.enter(DUMPLING_SKIPS);
+        await wait(DUMPLING_SKIPS.frames * DUMPLING_SKIPS.ms * 1.5);
+        await v.fade();
+        return;
+      }
+      v.hold(DUMPLING_STEAMS, 0);
+      await v.move(
+        v.el,
+        [
+          { transform: v.spot(0, -90), opacity: 0 },
+          { transform: v.spot(), opacity: 1, offset: 0.6 },
+          { transform: v.spot(0, -12), offset: 0.8 },
+          { transform: v.spot() },
+        ],
+        420,
+        "ease-in",
+      );
+      v.loop(DUMPLING_STEAMS);
+      // The steam blasts out on the eighth and ninth frames, each time round.
+      const blast = DUMPLING_STEAMS.ms * 7;
+      const round = DUMPLING_STEAMS.ms * DUMPLING_STEAMS.frames;
+      for (let i = 0; i < 2; i++) {
+        await wait(blast);
+        if (!v.el.isConnected) return;
+        play("steam");
+        v.body.animate(
+          [-2, 2, -2, 2, 0].map((x) => ({ translate: `${x}px 0` })),
+          { duration: 90, iterations: 4 },
+        );
+        await wait(round - blast);
+      }
+      await v.fade();
+    },
+    pose: (v) => (v.own ? v.hold(DUMPLING_SKIPS, 3) : v.hold(DUMPLING_STEAMS, 7)),
+  },
+
+  /** The Rat King marches in with his scepter and eats his cheese at them. */
+  sam: {
+    needs: () => [SAM_MARCHES.src, SAM_EATS.src],
+    run: async (v) => {
+      play("royal");
+      await v.enter(SAM_MARCHES);
+      v.loop(SAM_EATS);
+      // He bites on the third frame.
+      for (let i = 0; i < 2; i++) {
+        await wait(SAM_EATS.ms * 2);
+        if (!v.el.isConnected) return;
+        play("munch");
+        await wait(SAM_EATS.ms * 2);
+      }
+      await v.fade();
+    },
+    pose: (v) => v.hold(SAM_EATS, 0),
+  },
+
+  /** A closet (it says so) turns up by the seat, he struts out of it, and up goes the tail. */
+  connor: {
+    needs: () => [CONNOR_STRUTS.src, CONNOR_FANS.src],
+    over: 0.3,
+    run: async (v) => {
+      const closet = v.prop("closet", true);
+      const sign = document.createElement("div");
+      sign.className = "sign";
+      sign.textContent = "Closet";
+      closet.append(sign);
+      const doors = v.prop("closet doors");
+      const door = (side: string) => {
+        const el = document.createElement("div");
+        el.className = side;
+        doors.append(el);
+        return el;
+      };
+      const left = door("left");
+      const right = door("right");
+      v.hold(CONNOR_STRUTS, 0);
+      v.body.style.transformOrigin = "50% 96%";
+      v.body.style.transform = "scale(.72)";
+      await v.move(
+        v.el,
+        [
+          { transform: `${v.spot()} scale(.3)`, opacity: 0 },
+          { transform: `${v.spot()} scale(1.06)`, opacity: 1, offset: 0.7 },
+          { transform: v.spot() },
+        ],
+        360,
+      );
+      await wait(450);
+      play("creak");
+      void v.move(left, [{ transform: "none" }, { transform: "rotateY(-115deg)" }], 650);
+      await v.move(right, [{ transform: "none" }, { transform: "rotateY(115deg)" }], 650);
+      // Out he comes: the doors are behind him now.
+      closet.after(doors);
+      v.loop(CONNOR_STRUTS);
+      await v.move(
+        v.body,
+        [{ transform: "scale(.72)" }, { transform: "scale(1)" }],
+        CONNOR_STRUTS.frames * CONNOR_STRUTS.ms,
+        "linear",
+      );
+      play("tada");
+      for (let i = 0; i < CONNOR_FANS.frames; i++) {
+        v.hold(CONNOR_FANS, i);
+        await wait(CONNOR_FANS.ms);
+      }
+      await wait(1600);
+      await v.fade();
+    },
+    pose: (v) => v.hold(CONNOR_FANS, 3),
+  },
+
+  /** The lion walks in and roars, and the seat shakes. */
+  hunter: {
+    needs: () => [HUNTER_WALKS.src, HUNTER_ROARS.src],
+    scale: 1.25,
+    run: async (v) => {
+      await v.enter(HUNTER_WALKS);
+      v.hold(HUNTER_ROARS, 0);
+      await wait(350);
+      v.hold(HUNTER_ROARS, 1);
+      await wait(300);
+      v.hold(HUNTER_ROARS, 2);
+      play("roar");
+      if (v.seat.isConnected)
+        v.seat.animate(
+          [0, -5, 5, -4, 4, 0].map((x) => ({ translate: `${x}px 0` })),
+          { duration: 180, iterations: 6 },
+        );
+      await v.move(
+        v.body,
+        [{ transform: "none" }, { transform: "scale(1.08)", offset: 0.2 }, { transform: "none" }],
+        1100,
+      );
+      v.hold(HUNTER_ROARS, 3);
+      await wait(900);
+      await v.fade();
+    },
+    pose: (v) => v.hold(HUNTER_ROARS, 2),
+  },
+};
+
+/** Where a friend stands: centred on `x`, their feet at `bottom` (page pixels), kept on screen. */
+export function standing(friend: Friend, to: { x: number; bottom: number }, size: number) {
+  const act = ACTS[friend];
+  const wide = size * (act.scale ?? 1);
+  const left = Math.max(4, Math.min(to.x - wide / 2, innerWidth - wide - 4));
+  const y = Math.max(4, to.bottom - wide);
+  return { left, y, top: y - wide * (act.over ?? 0), right: left + wide, bottom: y + wide };
+}
+
+/** Brings a friend over to stand there. */
+export async function visit(
+  fx: HTMLElement,
+  friend: Friend,
+  spot: ReturnType<typeof standing>,
+  seat: HTMLElement,
+  own: boolean,
+) {
+  if (fx.querySelector(".friend") || typeof fx.animate !== "function") return;
+  const act = ACTS[friend];
+  const v = new Visit(spot.right - spot.left, spot.left, spot.y, reducedMotion(), own, seat);
+  v.el.classList.add(friend);
+  v.el.style.visibility = "hidden";
+  fx.append(v.el);
+  // Their pictures load the first time they're called.
+  await Promise.all(act.needs(own).map(loaded));
+  if (!v.el.isConnected) return;
+  v.el.style.visibility = "";
+  try {
+    if (v.still) {
+      act.pose(v);
+      await wait(3000);
+    } else await act.run(v);
+  } finally {
+    v.el.remove();
+  }
+}
