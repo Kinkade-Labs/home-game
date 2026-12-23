@@ -294,7 +294,7 @@ describe("buy-ins and rebuys", () => {
     add(2_000);
     expect(t.stack("ann")).toBe(45_000);
     expect(room("ann")).toEqual({ min: 0, max: 0 });
-    expect(() => add(4_000)).toThrow("as much as anyone");
+    expect(() => add(4_000)).toThrow("the most you can");
     // Nobody else sees what you may add.
     expect(tableView(t.state, "bob").seats[1]?.rebuy).toBeUndefined();
   });
@@ -305,6 +305,45 @@ describe("buy-ins and rebuys", () => {
     t.raise("hunter", 6_000);
     t.call("ann");
     expect(tableView(t.state, "ann").seats[1]?.rebuy?.max).toBe(10_000);
+  });
+
+  test("someone sitting down may match the biggest stack too", () => {
+    const t = seated(["hunter", "ann"]);
+    expect(tableView(t.state, null).buyIn).toEqual({ min: 4_000, max: 20_000 });
+    (t.state.seats[1] as { stack: number }).stack = 45_000;
+    expect(tableView(t.state, null).buyIn).toEqual({ min: 4_000, max: 45_000 });
+    expect(() => t.sit("bob", 2, 45_001)).toThrow(TableError);
+    t.sit("bob", 2, 45_000);
+    expect(t.stack("bob")).toBe(45_000);
+  });
+
+  test("with match the stack off, nothing goes past the most you can buy in for", () => {
+    const t = seated(["hunter", "ann"], { matchStack: false });
+    (t.state.seats[1] as { stack: number }).stack = 45_000;
+    expect(() => t.sit("bob", 2, 20_001)).toThrow(TableError);
+    expect(() => t.do({ type: "rebuy", player: "hunter", amount: 10_001 })).toThrow(TableError);
+    t.do({ type: "rebuy", player: "hunter", amount: 10_000 });
+    expect(tableView(t.state, "ann").seats[1]?.rebuy?.max).toBe(0);
+  });
+
+  test("chips never go in during a hand: in it, folded, or not dealt in, they wait for the next", () => {
+    const t = seated(["hunter", "ann", "bob"]);
+    t.deal();
+    t.sit("cal", 3);
+    t.fold("hunter");
+    for (const player of ["hunter", "ann", "cal"]) {
+      t.do({ type: "rebuy", player, amount: 5_000 });
+      // Bought, and beside the stack: nothing in play has changed.
+      expect(t.seat(player)).toMatchObject({ stack: 10_000, queuedRebuy: 5_000 });
+      expect(t.hand.players[player]?.stack ?? 0).toBeLessThanOrEqual(10_000);
+    }
+    t.foldTo("bob");
+    // Still waiting while the winner may show.
+    expect(t.seat("cal")).toMatchObject({ stack: 10_000, queuedRebuy: 5_000 });
+    t.deal();
+    const next = handStarts(t)[1]?.players;
+    expect(next).toContainEqual({ player: "cal", stack: 15_000 });
+    expect(t.state.seats.every((s) => !s?.queuedRebuy)).toBe(true);
   });
 
   test("a game opened before automatic rebuys has them too", () => {

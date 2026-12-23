@@ -400,6 +400,16 @@ function TableStep({ d, set, cap }: StepProps & { cap: number }) {
           onChange={(runItTwice) => set({ runItTwice })}
         />
         <SwitchRow
+          on={d.matchStack}
+          title="Match the stack"
+          what={
+            d.matchStack
+              ? "Sit down or rebuy for up to the biggest stack at the table"
+              : "Never more than the most you can buy in for"
+          }
+          onChange={(matchStack) => set({ matchStack })}
+        />
+        <SwitchRow
           on={d.autoRebuys}
           title="Automatic rebuys"
           what={

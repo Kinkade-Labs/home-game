@@ -62,6 +62,8 @@ export interface Draft {
   runItTwice: boolean;
   /** Rebuys go through without the host. */
   autoRebuys: boolean;
+  /** Sitting down or rebuying may match the biggest stack. */
+  matchStack: boolean;
   bomb: { mode: BombMode; every: number; game: string | null; twoBoards: boolean; ante: string };
   bounty: { on: boolean; streak: number; amount: string };
   sbBounty: { on: boolean; amount: string };
@@ -108,6 +110,7 @@ export function initialDraft(): Draft {
     straddles: d.straddles,
     runItTwice: d.runItTwice === "ask",
     autoRebuys: d.autoRebuys !== false,
+    matchStack: d.matchStack !== false,
     bomb: {
       mode: "off",
       every: 10,
@@ -412,5 +415,6 @@ export function toSettings(d: Draft): TableSettings {
     turnSeconds: d.turnSeconds,
     runItTwice: d.runItTwice ? "ask" : "off",
     autoRebuys: d.autoRebuys,
+    matchStack: d.matchStack,
   });
 }

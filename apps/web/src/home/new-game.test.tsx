@@ -79,6 +79,12 @@ describe("start a game: the draft", () => {
     expect(s.sideGames).toEqual([{ id: "bounty", config: { streak: 3, amount: 200 } }]);
     // "When I call one" is no schedule.
     expect(toSettings({ ...d, bomb: { ...d.bomb, mode: "called" } }).repeatingBombPots).toEqual([]);
+    // Rebuys go through, and match the biggest stack, unless the host says otherwise.
+    expect(s).toMatchObject({ autoRebuys: true, matchStack: true });
+    expect(toSettings({ ...d, autoRebuys: false, matchStack: false })).toMatchObject({
+      autoRebuys: false,
+      matchStack: false,
+    });
     // Straddles only where a game allows them.
     expect(toSettings({ ...d, straddles: 2 }).straddles).toBe(2);
     expect(toSettings({ ...d, game: "celestial", straddles: 2 }).straddles).toBe(0);

@@ -1141,6 +1141,33 @@ export function InfoSheet({
             </div>
             <div className="opt tall">
               <span className="grow">
+                Match the stack
+                <small>
+                  {s.matchStack !== false
+                    ? "Sit down or rebuy for up to the biggest stack at the table"
+                    : `Never more than ${tableAmount(s.buyIn.max)}`}
+                </small>
+              </span>
+              {canEdit ? (
+                <button
+                  type="button"
+                  className="sw"
+                  role="switch"
+                  aria-checked={s.matchStack !== false}
+                  aria-label="Match the stack"
+                  onClick={() =>
+                    onCommand({
+                      type: "settings",
+                      settings: { ...s, matchStack: s.matchStack === false },
+                    })
+                  }
+                />
+              ) : (
+                <span className="soft">{s.matchStack !== false ? "On" : "Off"}</span>
+              )}
+            </div>
+            <div className="opt tall">
+              <span className="grow">
                 Automatic rebuys
                 <small>
                   {s.autoRebuys !== false

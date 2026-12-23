@@ -287,7 +287,7 @@ export function MyMenu({
               : waiting
                 ? "Rebuy waiting for the host"
                 : seat.rebuy?.max === 0
-                  ? "You have as much as anyone"
+                  ? "You have the most you can"
                   : "Rebuy"}
           </Row>
         )}

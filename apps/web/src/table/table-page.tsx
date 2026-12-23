@@ -907,6 +907,7 @@ export function TablePage({
   const hasNext = lineup.rows.length > 0;
   // The rows above the table: the practice banner, the Next strip, the side-game strip.
   const topRows = phone ? 0 : (data.practice ? 1 : 0) + (hasNext ? 1 : 0) + (hasStrip ? 1 : 0);
+  const sitting = view.buyIn ?? view.settings.buyIn;
   const room = mySeat?.rebuy ?? view.settings.buyIn;
   const requests = (host ? view.rebuyRequests.length : 0) + (phone ? sideWaiting : 0);
   // The lineup: the host's to change, and anyone seated may look and ask.
@@ -1620,8 +1621,10 @@ export function TablePage({
             <AmountDialog
               title={`Sit down in seat ${dlg.seat + 1}`}
               verb="Sit down with"
-              min={view.settings.buyIn.min}
-              max={view.settings.buyIn.max}
+              min={sitting.min}
+              max={sitting.max}
+              start={view.settings.buyIn.max}
+              most={sitting.max > view.settings.buyIn.max ? "Match the biggest stack" : undefined}
               onSubmit={(buyIn) => {
                 command({ type: "sit", seat: dlg.seat, buyIn })
                   .then(closeOverlay)

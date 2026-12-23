@@ -122,6 +122,11 @@ export interface TableSettings {
    * top-up for anyone who still has chips. Missing (a game opened before it existed) is true.
    */
   autoRebuys?: boolean;
+  /**
+   * Match the stack: sitting down or rebuying may go up to the biggest stack at the table, when
+   * that's more than `buyIn.max` (Hunter, Dec 23). False: never past `buyIn.max`. Missing is true.
+   */
+  matchStack?: boolean;
   /** The main game: what's played when the lineup is empty. */
   game: GameChoice;
   /**
@@ -182,6 +187,7 @@ export function normalizeSettings(input: SettingsInput): TableSettings {
     seats: given.seats ?? DEFAULT_SETTINGS.seats,
     buyIn: { ...DEFAULT_SETTINGS.buyIn, ...given.buyIn },
     autoRebuys: given.autoRebuys !== false,
+    matchStack: given.matchStack !== false,
     game: structuredClone(given.game ?? { mode: "fixed", gameType: "nlhe" }),
     bombPot: structuredClone(given.bombPot ?? legacyBomb ?? DEFAULT_SETTINGS.bombPot),
     repeatingBombPots: structuredClone(
@@ -669,7 +675,7 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
       if (automatic && seat.queuedRebuy > 0)
         throw new TableError("Your rebuy is already in for the next hand.");
       const { min, max } = rebuyRoom(state, seat);
-      if (max <= 0) throw new TableError("You already have as much as anyone at the table.");
+      if (max <= 0) throw new TableError("You already have the most you can.");
       if (!Number.isInteger(command.amount) || command.amount < min || command.amount > max)
         throw new TableError(`Rebuy between ${dollarsText(min)} and ${dollarsText(max)}.`);
       state.rebuyRequests = state.rebuyRequests.filter((q) => q.player !== command.player);
@@ -2064,17 +2070,25 @@ function tournamentView(state: TableState): TournamentView | null {
 // Seats, rebuys, settings, the end
 // ---------------------------------------------------------------------------------------------
 
+/** A player's chips, with a rebuy on its way. During a hand, what they started it with. */
+const chipsOf = (seat: SeatState) => seat.stack + seat.queuedRebuy;
+
 /**
- * How much a player may add: up to the biggest stack at the table, or the most you can buy in for
- * if nobody has more (Hunter, Dec 23). During a hand everyone counts what they started it with.
+ * The most a player may have in front of them after buying in or rebuying: the biggest stack at the
+ * table (not counting `except`, their own), or the most you can buy in for if nobody has more.
  */
-function rebuyRoom(state: TableState, seat: SeatState): { min: number; max: number } {
-  const chips = (s: SeatState) => s.stack + s.queuedRebuy;
-  const most = Math.max(
-    state.settings.buyIn.max,
-    ...state.seats.flatMap((s) => (s && s !== seat ? [chips(s)] : [])),
+function mostChips(state: TableState, except?: SeatState): number {
+  const { buyIn, matchStack, tournament } = state.settings;
+  if (matchStack === false || tournament) return buyIn.max;
+  return Math.max(
+    buyIn.max,
+    ...state.seats.flatMap((s) => (s && s !== except ? [chipsOf(s)] : [])),
   );
-  const max = Math.max(0, most - chips(seat));
+}
+
+/** How much a player may add. */
+function rebuyRoom(state: TableState, seat: SeatState): { min: number; max: number } {
+  const max = Math.max(0, mostChips(state, seat) - chipsOf(seat));
   // Close to it already, a small one is fine.
   return { min: Math.min(state.settings.buyIn.min, max), max };
 }
@@ -2497,6 +2511,8 @@ export interface TableView {
   proposals: LineupProposal[];
   /** Players' ideas for the side games, waiting for the host. Everyone sees them. */
   sideGameIdeas: SideGameIdea[];
+  /** What sitting down now may cost: up to the biggest stack at the table (`matchStack`). */
+  buyIn: { min: number; max: number };
   /** How long the player to act was given, in seconds (not counting their time bank). */
   turnSeconds: number;
   /** Whose time bank is running: `deadline` is when it's gone. Null when nobody's. */
@@ -2590,6 +2606,7 @@ export function tableView(
     rebuyRequests: state.rebuyRequests.filter((q) => viewer === state.host || q.player === viewer),
     proposals: structuredClone(state.proposals ?? []),
     sideGameIdeas: structuredClone(state.sideGameIdeas ?? []),
+    buyIn: { min: state.settings.buyIn.min, max: mostChips(state) },
     turnSeconds: state.turnSeconds ?? state.settings.turnSeconds,
     banking: state.banking?.player ?? null,
     roundVote: state.roundVote
@@ -2677,9 +2694,10 @@ function scheduleDeal(state: TableState, now: number, delay: number) {
 }
 
 function checkBuyIn(state: TableState, amount: number) {
-  const { min, max } = state.settings.buyIn;
+  const { min } = state.settings.buyIn;
+  const max = mostChips(state);
   if (!Number.isInteger(amount) || amount < min || amount > max) {
-    throw new TableError(`Buy in for between ${min} and ${max}.`);
+    throw new TableError(`Buy in for between ${dollarsText(min)} and ${dollarsText(max)}.`);
   }
 }
 
