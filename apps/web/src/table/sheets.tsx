@@ -9,6 +9,7 @@ import { GAME_TYPES, SIDE_GAMES } from "@home-game/dealer";
 import {
   CARD_BACKS,
   type ChatMessage,
+  type ChatReaction,
   FELTS,
   type LogEntry,
   type PlayerSettings,
@@ -25,10 +26,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { Av } from "../avatars";
 import { gameTitle } from "../home/format";
 import { dollars, signed, stakes, tableAmount, tone } from "../money";
 import { BeaconControl } from "./beacon";
+import { ChatLine } from "./chat-message";
 import { useChatWindow } from "./chat-window";
 import { BackIcon, CloseIcon, DockIcon, PopOutIcon, SendIcon } from "./icons";
 import { eventText, firstName, LogBody } from "./log-view";
@@ -120,6 +121,7 @@ export function ChatSheet({
   you,
   players,
   onSay,
+  onReact,
   onClose,
 }: {
   open: boolean;
@@ -128,12 +130,17 @@ export function ChatSheet({
   log: LogEntry[];
   you: string | null;
   players: Record<string, PublicPlayer>;
-  onSay: (text: string) => boolean;
+  onSay: (text: string, replyTo?: number) => boolean;
+  onReact: (seq: number, emoji: ChatReaction, on: boolean) => void;
   onClose: () => void;
 }) {
   const win = useChatWindow(phone, open);
   const toggleLabel = win.floating ? "Dock chat" : "Pop out chat";
   const [text, setText] = useState("");
+  // The message whose reactions are showing, and the one you're answering.
+  const [acting, setActing] = useState<number | null>(null);
+  const [replyTo, setReplyTo] = useState<number | null>(null);
+  const answering = chat.find((m) => m.seq === replyTo);
   const sheet = useRef<HTMLElement>(null);
   const history = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -187,7 +194,14 @@ export function ChatSheet({
     e.preventDefault();
     const t = text.trim();
     if (!t) return;
-    if (onSay(t)) setText("");
+    if (!onSay(t, answering?.seq)) return;
+    setText("");
+    setReplyTo(null);
+  };
+  const goTo = (seq: number) => {
+    const el = history.current?.querySelector<HTMLElement>(`[data-seq="${seq}"]`);
+    el?.scrollIntoView({ block: "center" });
+    el?.animate?.([{ backgroundColor: "rgb(255 188 68 / 25%)" }, {}], { duration: 1200 });
   };
 
   return (
@@ -222,13 +236,22 @@ export function ChatSheet({
         <ul className="msgs" id="msgs">
           {items.map((it) =>
             "m" in it ? (
-              <li key={it.key} className={it.m.username === you ? "mine" : undefined}>
-                <Av name={players[it.m.username]?.avatar ?? "shark"} />
-                <div>
-                  <b>{it.m.username === you ? "You" : firstName(players, it.m.username)}</b>
-                  {it.m.text}
-                </div>
-              </li>
+              <ChatLine
+                key={it.key}
+                message={it.m}
+                answers={chat.find((m) => m.seq === it.m.replyTo)}
+                you={you}
+                players={players}
+                open={acting === it.m.seq}
+                onOpen={(on) => setActing(on ? it.m.seq : null)}
+                onReact={(emoji, on) => onReact(it.m.seq, emoji, on)}
+                onReply={() => {
+                  setActing(null);
+                  setReplyTo(it.m.seq);
+                  input.current?.focus({ preventScroll: true });
+                }}
+                onGoTo={goTo}
+              />
             ) : (
               <li key={it.key} className="ev">
                 <span>{eventText(it.r, names)}</span>
@@ -238,6 +261,20 @@ export function ChatSheet({
           {items.length === 0 ? <li className="ev">Nothing said yet.</li> : null}
         </ul>
       </div>
+      {answering ? (
+        <div className="replying">
+          <span>
+            Replying to{" "}
+            <b>
+              {answering.username === you ? "yourself" : firstName(players, answering.username)}
+            </b>
+            : {answering.text}
+          </span>
+          <button type="button" aria-label="Don't reply" onClick={() => setReplyTo(null)}>
+            <CloseIcon />
+          </button>
+        </div>
+      ) : null}
       <form className="say-form" id="sayform" autoComplete="off" onSubmit={submit}>
         <input
           ref={input}

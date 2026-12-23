@@ -1440,8 +1440,12 @@ export function TablePage({
             log={displayLog}
             you={you}
             players={data.players}
-            onSay={(text) => {
-              const ok = sayChat(text);
+            onReact={(seq, emoji, on) => {
+              if (!sendRaw({ t: "chat-react", seq, emoji, on }))
+                say("Reconnecting… try again in a moment.");
+            }}
+            onSay={(text, replyTo) => {
+              const ok = sayChat(text, replyTo);
               if (!ok) say("Reconnecting… try again in a moment.");
               // The sheet stays open, so you can send several in a row (Hunter, Dec 20).
               return ok;

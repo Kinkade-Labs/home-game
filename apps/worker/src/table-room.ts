@@ -34,14 +34,17 @@ import {
   upgradeTable,
   wake,
 } from "@home-game/dealer";
-import type {
-  ChatMessage,
-  ClientCommand,
-  ClientMessage,
-  LiveGame,
-  LogEntry,
-  PublicPlayer,
-  ServerMessage,
+import {
+  CHAT_REACTIONS,
+  type ChatMessage,
+  type ChatReaction,
+  type ChatReactions,
+  type ClientCommand,
+  type ClientMessage,
+  type LiveGame,
+  type LogEntry,
+  type PublicPlayer,
+  type ServerMessage,
 } from "@home-game/protocol";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
@@ -76,6 +79,13 @@ export class TableRoom extends DurableObject<Env> {
       );
       sql.exec(
         `CREATE TABLE IF NOT EXISTS chat (seq INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, username TEXT NOT NULL, text TEXT NOT NULL)`,
+      );
+      // What a chat message answers, and what's been put on it: for the night, so beside the chat.
+      sql.exec(
+        `CREATE TABLE IF NOT EXISTS chat_reply (seq INTEGER PRIMARY KEY, reply_to INTEGER NOT NULL)`,
+      );
+      sql.exec(
+        `CREATE TABLE IF NOT EXISTS chat_reaction (seq INTEGER NOT NULL, emoji TEXT NOT NULL, username TEXT NOT NULL, PRIMARY KEY (seq, emoji, username))`,
       );
       const stored = (await ctx.storage.get<TableState>("table")) ?? null;
       // A table stored before the lineup (settings' old bombPots, a called bomb pot, a dealer's
@@ -206,7 +216,8 @@ export class TableRoom extends DurableObject<Env> {
       return this.send(ws, { t: "error", message: "That message didn't make sense." });
     }
     if (message.t === "ping") return this.send(ws, { t: "pong" });
-    if (message.t === "chat") return this.chat(ws, player, message.text);
+    if (message.t === "chat") return this.chat(ws, player, message.text, message.replyTo);
+    if (message.t === "chat-react") return this.reactToChat(player, message);
     if (message.t === "voice") return this.voice(ws, player, message);
     if (message.t === "signal") return this.signal(ws, message.to, message.signal);
     if (message.t !== "cmd") return;
@@ -391,12 +402,17 @@ export class TableRoom extends DurableObject<Env> {
       .toArray()
       .reverse()
       .map((r) => ({ seq: r.seq, at: r.at, event: JSON.parse(r.event) as LogEvent }));
-    const chat = this.ctx.storage.sql
-      .exec<{ seq: number; at: number; username: string; text: string }>(
-        "SELECT seq, at, username, text FROM chat ORDER BY seq DESC LIMIT 100",
+    const recent = this.ctx.storage.sql
+      .exec<{ seq: number; at: number; username: string; text: string; replyTo: number | null }>(
+        "SELECT seq, at, username, text, reply_to AS replyTo FROM chat LEFT JOIN chat_reply USING (seq) ORDER BY seq DESC LIMIT 100",
       )
       .toArray()
       .reverse();
+    const reactions = this.chatReactions(recent[0]?.seq ?? 0, recent.at(-1)?.seq ?? 0);
+    const chat = recent.map(({ replyTo, ...m }): ChatMessage => {
+      const on = reactions.get(m.seq);
+      return { ...m, ...(replyTo ? { replyTo } : {}), ...(on ? { reactions: on } : {}) };
+    });
     return {
       t: "hello",
       you: player,
@@ -425,7 +441,51 @@ export class TableRoom extends DurableObject<Env> {
     return out;
   }
 
-  private chat(ws: WebSocket, username: string, text: unknown) {
+  private chatExists(seq: unknown): seq is number {
+    return (
+      Number.isInteger(seq) &&
+      this.ctx.storage.sql.exec("SELECT 1 FROM chat WHERE seq = ?", seq as number).toArray()
+        .length > 0
+    );
+  }
+
+  private reactToChat(
+    username: string,
+    { seq, emoji, on }: Extract<ClientMessage, { t: "chat-react" }>,
+  ) {
+    if (!CHAT_REACTIONS.includes(emoji) || !this.chatExists(seq)) return;
+    const changed = this.ctx.storage.sql.exec(
+      on === true
+        ? "INSERT OR IGNORE INTO chat_reaction (seq, emoji, username) VALUES (?, ?, ?)"
+        : "DELETE FROM chat_reaction WHERE seq = ? AND emoji = ? AND username = ?",
+      seq,
+      emoji,
+      username,
+    ).rowsWritten;
+    if (!changed) return;
+    const reactions = this.chatReactions(seq).get(seq) ?? {};
+    for (const s of this.ctx.getWebSockets()) this.send(s, { t: "chat-react", seq, reactions });
+  }
+
+  /** Who's reacted to each message from `first` on (or to `first` alone, with `last`). */
+  private chatReactions(first: number, last = first): Map<number, ChatReactions> {
+    const out = new Map<number, ChatReactions>();
+    for (const r of this.ctx.storage.sql
+      .exec<{ seq: number; emoji: string; username: string }>(
+        "SELECT seq, emoji, username FROM chat_reaction WHERE seq BETWEEN ? AND ? ORDER BY rowid",
+        first,
+        last,
+      )
+      .toArray()) {
+      const on = out.get(r.seq) ?? {};
+      const emoji = r.emoji as ChatReaction;
+      on[emoji] = [...(on[emoji] ?? []), r.username];
+      out.set(r.seq, on);
+    }
+    return out;
+  }
+
+  private chat(ws: WebSocket, username: string, text: unknown, replyTo?: unknown) {
     if (typeof text !== "string" || !text.trim()) return;
     const clean = text.trim().slice(0, CHAT_MAX);
     const at = Date.now();
@@ -445,6 +505,14 @@ export class TableRoom extends DurableObject<Env> {
       )
       .one();
     const message: ChatMessage = { seq: row.seq, at, username, text: clean };
+    if (this.chatExists(replyTo)) {
+      this.ctx.storage.sql.exec(
+        "INSERT INTO chat_reply (seq, reply_to) VALUES (?, ?)",
+        row.seq,
+        replyTo,
+      );
+      message.replyTo = replyTo;
+    }
     for (const s of this.ctx.getWebSockets()) this.send(s, { t: "chat", message });
   }
 

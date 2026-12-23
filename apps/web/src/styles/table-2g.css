@@ -1820,6 +1820,137 @@ body:has(.room[data-state]) {
 .room .msgs li.mine b {
   color: var(--amber);
 }
+/* a message's reactions and reply (chat-message.tsx) */
+.room .msgs li[data-seq] {
+  position: relative;
+  padding-right: 28px;
+  border-radius: 6px;
+}
+.room .msgs button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.room .msgs .msg-more {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 36px;
+  height: 36px;
+  padding: 9px;
+  color: var(--text-3);
+  opacity: 0.55;
+}
+.room .msgs .msg-more svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.room .msgs li:hover .msg-more,
+.room .msgs .msg-more:focus-visible {
+  opacity: 1;
+}
+.room .msgs .quote {
+  display: block;
+  max-width: 100%;
+  margin: 2px 0 3px;
+  padding: 1px 0 1px 8px;
+  border-left: 2px solid var(--line-2);
+  color: var(--text-3);
+  font-size: var(--t-13);
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.room .msgs li > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.room .on-msg,
+.room .msg-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+.room .msgs .on-msg button {
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--line-2);
+  border-radius: 13px;
+  background: var(--surface-3);
+  font-size: var(--t-13);
+  line-height: 1;
+}
+.room .msgs .on-msg button[aria-pressed="true"] {
+  border-color: var(--amber-line);
+  background: var(--amber-soft);
+}
+.room .msg-acts {
+  flex-wrap: nowrap;
+  gap: 0;
+  width: max-content;
+  max-width: calc(100% + 28px);
+  border: 1px solid var(--line-2);
+  border-radius: 20px;
+  background: var(--surface-3);
+}
+.room .msgs .msg-acts button {
+  flex: none;
+  width: 36px;
+  height: 38px;
+  padding: 0;
+  font-size: 18px;
+}
+.room .msgs .msg-acts button[aria-pressed="true"] {
+  border-radius: 19px;
+  background: var(--amber-soft);
+}
+.room .msgs .msg-acts .reply {
+  width: auto;
+  padding: 0 14px 0 10px;
+  font-size: var(--t-14);
+  font-weight: 500;
+}
+.room .replying {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  padding: 6px var(--s-16) 0 var(--s-24);
+  border-top: 1px solid var(--line);
+  color: var(--text-3);
+  font-size: var(--t-13);
+  flex: none;
+}
+.room .replying span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.room .replying button {
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+}
+.room .replying button svg {
+  width: 18px;
+  height: 18px;
+}
+.room .replying + .say-form {
+  border-top: 0;
+  padding-top: var(--s-4);
+}
 .room .say-form {
   display: flex;
   gap: var(--s-8);

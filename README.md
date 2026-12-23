@@ -62,6 +62,9 @@ desktop, use the top bar or press `/` to open chat. Choose **Pop out chat** to d
 the header and resize it from the bottom right. **Dock chat** puts it back beside the table.
 The browser remembers the layout. Recent actions appear in the upper right of the table.
 
+Tap a chat message to put an emoji on it or reply. A reply quotes the message it answers; tap the quote
+to go to it. Both last as long as the game: a past game's chat keeps only the messages.
+
 Practice offers six-, nine- and ten-handed Hold’em tables. Choose **Sit down** beside the
 table size you want and bots fill the other seats.
 

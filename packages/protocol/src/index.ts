@@ -298,7 +298,9 @@ export type ClientCommand =
 
 export type ClientMessage =
   | { t: "cmd"; id?: number; cmd: ClientCommand }
-  | { t: "chat"; text: string }
+  | { t: "chat"; text: string; replyTo?: number }
+  /** Puts your reaction on a chat message (`on`), or takes it off. */
+  | { t: "chat-react"; seq: number; emoji: ChatReaction; on: boolean }
   /**
    * Join voice, or say what's changed once in. `muted`: your microphone is off (push to talk
    * counts as off until the button's held). `deaf`: your sound is off, so your microphone is too.
@@ -349,7 +351,16 @@ export interface ChatMessage {
   at: number;
   username: string;
   text: string;
+  /** The message this answers, by its seq. */
+  replyTo?: number;
+  /** Who's reacted, by emoji. Kept with the replies at the table only, not with a past game's chat. */
+  reactions?: ChatReactions;
 }
+
+/** What you can put on a chat message. */
+export const CHAT_REACTIONS = ["😂", "🔥", "💀", "👍", "❤️", "🐀"] as const;
+export type ChatReaction = (typeof CHAT_REACTIONS)[number];
+export type ChatReactions = Partial<Record<ChatReaction, string[]>>;
 
 export type ServerMessage =
   /** On connect: everything to draw the table and its sheets. */
@@ -376,6 +387,8 @@ export type ServerMessage =
     }
   | { t: "mine"; hand: number; event: PrivateEvent }
   | { t: "chat"; message: ChatMessage }
+  /** Everyone's reactions to one message, after one changed. */
+  | { t: "chat-react"; seq: number; reactions: ChatReactions }
   /** Who's in voice, on connecting and after every change. `me`: your own id, when you're in. `full`: you asked to join and there's no room. */
   | { t: "voice"; me: string | null; peers: VoicePeer[]; full?: true }
   | { t: "signal"; from: string; signal: VoiceSignal }

@@ -204,6 +204,15 @@ export function useTable(gameId: string, live: Live, practice = false, replay?: 
             liveRef.current.onChat?.(m.message, next);
             break;
           }
+          case "chat-react": {
+            if (!prev) break;
+            const { seq, reactions } = m;
+            commit({
+              ...prev,
+              chat: prev.chat.map((c) => (c.seq === seq ? { ...c, reactions } : c)),
+            });
+            break;
+          }
           case "voice":
             liveRef.current.onVoice?.(m, firstVoice);
             firstVoice = false;
@@ -302,7 +311,11 @@ export function useTable(gameId: string, live: Live, practice = false, replay?: 
     [sendRaw],
   );
 
-  const say = useCallback((text: string) => sendRaw({ t: "chat", text }), [sendRaw]);
+  const say = useCallback(
+    (text: string, replyTo?: number) =>
+      sendRaw({ t: "chat", text, ...(replyTo === undefined ? {} : { replyTo }) }),
+    [sendRaw],
+  );
 
   return { data, connection, failures, command, say, sendRaw };
 }
