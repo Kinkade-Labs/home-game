@@ -39,6 +39,8 @@ async function setup() {
     "INSERT INTO payments (id,game_id,from_user,to_user,amount) VALUES ('p','two','hunter','connor-2',50)",
   );
   run("INSERT INTO feedback_notes (id,author,text,created_at) VALUES ('n','connor-2','x',0)");
+  run("INSERT INTO arcade_runs VALUES ('r','connor-2','rat-and-man','men',1,90,1,2,3,0)");
+  run("INSERT INTO arcade_spots VALUES ('owl','connor-2',1)");
   const merge = (keep: string, duplicate: string, cookie = admin) =>
     t.call("POST", "/api/admin/merge", { keep, duplicate }, { Cookie: cookie });
   const all = (query: string) => t.d1.db.query(query).all();
@@ -59,6 +61,8 @@ test("everything the duplicate did becomes the kept account's, Google and sign-i
       "game_chat",
       "payments",
       "feedback_notes",
+      "arcade_runs",
+      "arcade_spots",
     ].map((table) => t.all(`SELECT * FROM ${table}`)),
   );
   expect(dump).not.toContain("connor-2");
@@ -66,6 +70,7 @@ test("everything the duplicate did becomes the kept account's, Google and sign-i
     { google_sub: "g", google_email: "c@example.test" },
   ]);
   expect(t.all("SELECT game_id FROM game_results WHERE username='ceedee'")).toHaveLength(2);
+  expect(t.all("SELECT claimed_by FROM arcade_spots")).toEqual([{ claimed_by: "ceedee" }]);
   // The log keeps every entry, in order, with only the name changed.
   const log = t.all("SELECT seq, event FROM game_log ORDER BY seq") as { event: string }[];
   expect(log).toHaveLength(1101);

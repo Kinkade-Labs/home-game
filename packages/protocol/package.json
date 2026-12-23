@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@home-game/arcade": "workspace:*",
     "@home-game/dealer": "workspace:*"
   }
 }

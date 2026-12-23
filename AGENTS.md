@@ -39,4 +39,4 @@ never edit them here. Open work is in the [workspace tracker](../../../hq-home/t
 - `.env.example` is the one list of every setting; a new setting goes there in the same change
   as the code that reads it. Never open `.dev.env` or `.prod.env`.
 - Phone first: every page works at 390 wide; the table is designed for one thumb. Taps and the
-  standard slider only.
+  standard slider only; the arcade's battlefield also takes drags (Hunter, Dec 22).

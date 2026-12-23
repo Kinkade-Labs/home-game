@@ -9,6 +9,10 @@
  * your own is the one kept.
  */
 import {
+  arcadeBattlePlayers,
+  arcadeBattles,
+  arcadeRuns,
+  arcadeSpots,
   feedbackNotes,
   gameChat,
   gameLog,
@@ -21,7 +25,7 @@ import {
   sessions,
 } from "@home-game/db";
 import { type LogEvent, renamePlayer } from "@home-game/dealer";
-import { eq, or, sql } from "drizzle-orm";
+import { and, eq, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { AccountError } from "./accounts";
 import { admins, type Env } from "./env";
@@ -116,6 +120,28 @@ export async function mergePlayers(env: Env, by: string, keep: string, duplicate
         .update(pushSubscriptions)
         .set({ playerId: keep })
         .where(eq(pushSubscriptions.playerId, duplicate)),
+      db.update(arcadeRuns).set(to).where(eq(arcadeRuns.username, duplicate)),
+      db.update(arcadeBattles).set({ host: keep }).where(eq(arcadeBattles.host, duplicate)),
+      // If they somehow fought each other, the kept account's own result stands.
+      db
+        .update(arcadeBattlePlayers)
+        .set(to)
+        .where(
+          and(
+            eq(arcadeBattlePlayers.username, duplicate),
+            sql`battle_id NOT IN (SELECT battle_id FROM arcade_battle_players WHERE username = ${keep})`,
+          ),
+        ),
+      // One arcade spot each: the duplicate's moves over unless the kept account has its own.
+      db
+        .update(arcadeSpots)
+        .set({ claimedBy: keep })
+        .where(
+          and(
+            eq(arcadeSpots.claimedBy, duplicate),
+            sql`NOT EXISTS (SELECT 1 FROM arcade_spots WHERE claimed_by = ${keep})`,
+          ),
+        ),
       // Whoever's signed in on the duplicate stays signed in, as the account that's kept.
       db.update(sessions).set(to).where(eq(sessions.username, duplicate)),
       ...logs,

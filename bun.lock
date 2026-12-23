@@ -16,6 +16,7 @@
       "name": "@home-game/web",
       "version": "0.0.0",
       "dependencies": {
+        "@home-game/arcade": "workspace:*",
         "@home-game/dealer": "workspace:*",
         "@home-game/protocol": "workspace:*",
         "react": "^19.3.0",
@@ -38,6 +39,7 @@
       "name": "@home-game/worker",
       "version": "0.0.0",
       "dependencies": {
+        "@home-game/arcade": "workspace:*",
         "@home-game/db": "workspace:*",
         "@home-game/dealer": "workspace:*",
         "@home-game/protocol": "workspace:*",
@@ -48,6 +50,10 @@
         "@cloudflare/workers-types": "^5.20261013.1",
         "wrangler": "^4.149.0",
       },
+    },
+    "packages/arcade": {
+      "name": "@home-game/arcade",
+      "version": "0.0.0",
     },
     "packages/db": {
       "name": "@home-game/db",
@@ -67,6 +73,7 @@
       "name": "@home-game/protocol",
       "version": "0.0.0",
       "dependencies": {
+        "@home-game/arcade": "workspace:*",
         "@home-game/dealer": "workspace:*",
       },
     },
@@ -237,6 +244,8 @@
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.25.12", "", { "os": "win32", "cpu": "x64" }, "sha512-alJC0uCZpTFrSL0CCDjcgleBXPnCrEAhTBILpeAp7M/OFgoqtAetfBzX0xM00MUsVVPpVjlPuMbREqnZCXaTnA=="],
 
     "@exodus/bytes": ["@exodus/bytes@1.16.0", "", { "peerDependencies": { "@noble/hashes": "^1.8.0 || ^2.0.0" }, "optionalPeers": ["@noble/hashes"] }, "sha512-IcpW84uEn3N7ETtNZMlxKhfl6Pec8rUNGOTBtWbK1FKhJxIFAptZyVrvVRVBimAJxJCgc3PxepxkdWWG4DVzfA=="],
+
+    "@home-game/arcade": ["@home-game/arcade@workspace:packages/arcade"],
 
     "@home-game/db": ["@home-game/db@workspace:packages/db"],
 

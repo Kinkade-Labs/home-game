@@ -1,0 +1,101 @@
+/* The arcade on Home (/arcade) and its way in. Each game styles itself; the pictures of the
+   characters are shared. */
+.rm-portrait {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+.rm-portrait svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #ffc65c;
+  font-family: "Barlow Semi Condensed", sans-serif;
+  font-weight: 700;
+}
+
+.home .arcade-entry {
+  background: transparent;
+}
+.home .arcade-entry h4 {
+  font-size: var(--t-16);
+}
+.home .arcade-peek {
+  display: flex;
+  flex: none;
+}
+.home .arcade-peek .rm-portrait {
+  width: 44px;
+}
+.home .arcade-peek .rm-portrait + .rm-portrait {
+  transform: scaleX(-1);
+  margin-left: -8px;
+}
+
+.home .arcade-game {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  margin-top: var(--s-24);
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-panel);
+}
+.home .arcade-game:hover {
+  border-color: var(--amber-line);
+}
+.home .arcade-game:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+.home .arcade-scene {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 190px;
+  background: url(/arcade/rat-and-man/ground.webp) 50% 0 / 780px auto;
+}
+.home .arcade-scene .rm-portrait {
+  width: 34%;
+  max-width: 170px;
+}
+.home .arcade-scene .rm-portrait:nth-child(1) {
+  width: 27%;
+}
+.home .arcade-scene .rm-portrait:nth-child(3) {
+  width: 28%;
+  transform: scaleX(-1);
+}
+.home .arcade-words {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-16) var(--s-20) var(--s-20);
+  color: var(--text-2);
+}
+.home .arcade-words strong {
+  font:
+    400 var(--t-24) / 1.2 Shrikhand,
+    serif;
+  color: var(--text);
+}
+.home .arcade-words small {
+  font-size: var(--t-13);
+  color: var(--amber);
+}
+
+.home .arcade-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-8);
+  margin: var(--s-16) 0 var(--s-24);
+}
+.home .arcade .other {
+  max-width: 640px;
+}

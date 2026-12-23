@@ -41,7 +41,9 @@
     "bindings": [
       { "name": "TABLES", "class_name": "TableRoom" },
       // Practice tables: bots and demos, a separate class that never holds a real game.
-      { "name": "PRACTICE", "class_name": "PracticeRoom" }
+      { "name": "PRACTICE", "class_name": "PracticeRoom" },
+      // Arcade battles between friends, one object each.
+      { "name": "BATTLES", "class_name": "BattleRoom" }
     ],
     // Tables take new code as it deploys, with their pages. The default leaves a busy table on the
     // old code for five minutes. Pages reconnect by themselves; the game is in storage.
@@ -49,7 +51,8 @@
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["TableRoom"] },
-    { "tag": "v2", "new_sqlite_classes": ["PracticeRoom"] }
+    { "tag": "v2", "new_sqlite_classes": ["PracticeRoom"] },
+    { "tag": "v3", "new_sqlite_classes": ["BattleRoom"] }
   ],
   "workers_dev": true,
   // Version preview URLs would be a second address for the same Worker, with its production data.

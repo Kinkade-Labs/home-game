@@ -211,3 +211,81 @@ export const feedbackNotes = sqliteTable(
   },
   (t) => [index("feedback_author_time").on(t.author, t.createdAt)],
 );
+
+/** One finished run of an arcade game. Nothing here is money or poker. */
+export const arcadeRuns = sqliteTable(
+  "arcade_runs",
+  {
+    id: text("id").primaryKey(),
+    username: text("username")
+      .notNull()
+      .references(() => players.username, { onDelete: "cascade" }),
+    /** Which arcade game: "rat-and-man". */
+    game: text("game").notNull(),
+    kingdom: text("kingdom", { enum: ["men", "rats", "wild"] }).notNull(),
+    /** The last level beaten; 0 for none. The board goes by this, then the points. */
+    level: integer("level").notNull(),
+    points: integer("points").notNull(),
+    seconds: integer("seconds").notNull(),
+    kills: integer("kills").notNull(),
+    /** Gold taken from the other castles. */
+    taken: integer("taken").notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [
+    index("arcade_runs_best").on(t.game, t.level, t.points),
+    index("arcade_runs_user").on(t.username, t.createdAt),
+  ],
+);
+
+/** What the group has changed about a Rat and Man character: who claimed the spot, and off or on. */
+export const arcadeSpots = sqliteTable("arcade_spots", {
+  character: text("character").primaryKey(),
+  /** One spot each. */
+  claimedBy: text("claimed_by")
+    .unique()
+    .references(() => players.username, { onDelete: "set null" }),
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+});
+
+/** A battle between friends: open, being fought, or over. It's fought in its Durable Object. */
+export const arcadeBattles = sqliteTable(
+  "arcade_battles",
+  {
+    id: text("id").primaryKey(),
+    host: text("host")
+      .notNull()
+      .references(() => players.username, { onDelete: "cascade" }),
+    status: text("status", { enum: ["waiting", "live", "done", "off"] }).notNull(),
+    max: integer("max").notNull(),
+    /** Who's in it, JSON: usernames, and null for the computer. */
+    people: text("people").notNull().default("[]"),
+    seconds: integer("seconds").notNull().default(0),
+    createdAt: integer("created_at").notNull(),
+    endedAt: integer("ended_at"),
+  },
+  (t) => [index("arcade_battles_status").on(t.status, t.createdAt)],
+);
+
+/** How each person did in a finished battle with at least two people in it. */
+export const arcadeBattlePlayers = sqliteTable(
+  "arcade_battle_players",
+  {
+    battleId: text("battle_id")
+      .notNull()
+      .references(() => arcadeBattles.id, { onDelete: "cascade" }),
+    username: text("username")
+      .notNull()
+      .references(() => players.username, { onDelete: "cascade" }),
+    kingdom: text("kingdom", { enum: ["men", "rats", "wild"] }).notNull(),
+    /** 1 won. */
+    place: integer("place").notNull(),
+    points: integer("points").notNull(),
+    kills: integer("kills").notNull(),
+    taken: integer("taken").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.battleId, t.username] }),
+    index("arcade_battle_players_user").on(t.username),
+  ],
+);

@@ -1,3 +1,4 @@
+import type { BattleRoom } from "./battle-room";
 import type { PracticeRoom } from "./practice-room";
 import type { TableRoom } from "./table-room";
 
@@ -7,6 +8,8 @@ export interface Env {
   TABLES: DurableObjectNamespace<TableRoom>;
   /** Practice tables: bots and demos, never a real game (practice-room.ts). */
   PRACTICE: DurableObjectNamespace<PracticeRoom>;
+  /** Arcade battles between friends (battle-room.ts). */
+  BATTLES: DurableObjectNamespace<BattleRoom>;
   /** Admins' usernames, comma-separated (.env.example). */
   ADMINS: string;
   GROUP_PASSCODE?: string;

@@ -20,6 +20,17 @@ export function testApp(admins = "hunter", origin = "http://localhost") {
     GOOGLE_CLIENT_ID: "",
     GOOGLE_CLIENT_SECRET: "",
     ASSETS: { fetch: async () => new Response("<html>home</html>") },
+    BATTLES: {
+      idFromName: (name: string) => name,
+      get: (id: string) => ({
+        open: async (...input: unknown[]) => {
+          opened.push(input);
+        },
+        callOff: async () => {
+          d1.db.exec(`UPDATE arcade_battles SET status='off' WHERE id='${id}'`);
+        },
+      }),
+    },
     TABLES: {
       idFromName: (name: string) => name,
       get: () => ({

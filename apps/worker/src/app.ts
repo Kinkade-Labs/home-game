@@ -29,6 +29,7 @@ import {
   useResetLink,
   verifyPasscode,
 } from "./accounts";
+import { arcade } from "./arcade";
 import { beacon } from "./beacon";
 import { type AppEnv, admins, type Env } from "./env";
 import {
@@ -183,6 +184,7 @@ app.use("/api/*", async (c, next) => {
 });
 
 app.route("/api", beacon);
+app.route("/api/arcade", arcade);
 
 function requireAdmin(c: { env: Env; get: (k: "user") => string }) {
   if (!admins(c.env).has(c.get("user"))) throw new AccountError("Admins only.", 403);

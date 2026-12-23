@@ -3,8 +3,8 @@ kind: app
 company: personal
 state: building
 patterns: [stack, workers-and-deploys, data, secrets-and-access, testing]
-checked: 2026-12-20
-covers: [package.json, apps/worker/wrangler.jsonc, apps/worker/src/practice-room.ts, apps/worker/src/app.ts, apps/worker/src/accounts.ts, apps/worker/src/table-room.ts, apps/web/vite.config.ts, .github/workflows/home-game.yml, .env.example, scripts]
+checked: 2026-12-22
+covers: [package.json, packages/arcade/src/rat-and-man, apps/worker/src/arcade.ts, apps/worker/src/battle.ts, apps/worker/src/battle-room.ts, apps/worker/wrangler.jsonc, apps/worker/src/practice-room.ts, apps/worker/src/app.ts, apps/worker/src/accounts.ts, apps/worker/src/table-room.ts, apps/web/vite.config.ts, .github/workflows/home-game.yml, .env.example, scripts]
 ---
 
 # Home Game
@@ -65,6 +65,46 @@ host. Pausing lets the current hand finish and holds the next deal.
 A new game waits for its host. Players sit down, and nothing deals until the host taps **Start the
 game** (two players must be ready; the host needn't be seated). A game nobody starts ends itself
 like any idle one.
+
+## Arcade
+
+**Arcade** on Home (`/arcade`) holds the group's little games. Nothing in it touches money, stats or
+poker. There's one so far:
+
+**A Song of Rat and Man** (`/arcade/rat-and-man`): the friends as animals, in three kingdoms: the men,
+the rats and the wild. Pick one and pack five characters. Your **gold is your life**: it pays for
+everyone you send out, the others are after it, and with none left and nobody on the field you're
+bust. Tap a card, then the field, to land someone near your castle or on a gold patch you hold. They
+fight by themselves; drag a box round them (two fingers, or scrolling, move the view), then drag them (or tap) to a spot, an enemy, a castle or
+a gold pile. The round buttons use their powers. Gold comes from patches, from fighters you flatten,
+from thieves, and from hitting a castle.
+
+Drag with two fingers (or scroll) to move the view, pinch or use + and − to zoom, and touch the
+overview map to jump there.
+
+**On your own**, you climb a ladder: each level is a rival captain to bust, every third is a **ground
+war** against both other kingdoms, and each starts with a fresh pile plus a tip from the last. The
+leaderboard goes by the last level beaten, then points: what the fighters you flattened had cost, plus
+the gold you took from castles (patches pay no points).
+
+**With friends**, start a battle for two to five and send the link; open battles are also listed in the
+arcade and on Home. Any kingdom, repeats included: colour belongs to the seat. The host can put the
+computer in empty seats, and it minds your seat if you drop off. The map grows with the players. Wins
+between people go on their own leaderboard. The host can call a battle off before it starts, and an
+admin any time.
+
+Friends without finished art have a "?" for a face. An **open spot** can be claimed from its card
+(one each), and admins can switch any character but the foot soldiers off for everyone. To
+add someone's art, see
+[the art guide](apps/web/src/arcade/rat-and-man/art/README.md).
+
+The rules are `packages/arcade` (pure, seeded, no I/O; the computer plays through
+`mind.ts`). After changing a price, a number or a power, run the balance lab,
+`bun packages/arcade/scripts/balance.ts`: each kingdom should win about half its battles. In the app,
+the screen is `apps/web/src/arcade`, and claims, switches and runs are `apps/worker/src/arcade.ts`.
+Runs on your own are played in the browser, so scores are taken on trust. Each battle with friends is
+run by its own Durable Object (`apps/worker/src/battle-room.ts`, its rules in `battle.ts`), which
+sends every screen the field ten times a second and keeps going through a deploy.
 
 ## Sit and go
 

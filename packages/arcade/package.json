@@ -1,0 +1,13 @@
+{
+  "name": "@home-game/arcade",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "bun test --timeout 60000",
+    "typecheck": "tsc --noEmit"
+  }
+}

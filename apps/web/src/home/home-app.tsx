@@ -7,6 +7,7 @@
 import type { GroupMember, Home, Me } from "@home-game/protocol";
 import { useCallback, useEffect, useMemo } from "react";
 import { matchPath, useLocation, useNavigate } from "react-router-dom";
+import { ArcadeView } from "../arcade/arcade";
 import { Av } from "../avatars";
 import { Foot } from "../foot";
 import { useMe } from "../me";
@@ -42,6 +43,7 @@ function HomeFor({ me }: { me: Me }) {
   const sitAndGo = pathname === "/new/sit-and-go";
   const feedback = pathname === "/feedback";
   const practicing = pathname === "/practice";
+  const arcade = pathname === "/arcade";
 
   const home = useLoad<Home>("/api/home");
   const group = useLoad<GroupMember[]>(tab !== "games" ? "/api/group" : null);
@@ -61,12 +63,14 @@ function HomeFor({ me }: { me: Me }) {
   useEffect(() => {
     document.title = feedback
       ? "Feedback · Home Game"
-      : tab === "group"
-        ? "The group · Home Game"
-        : tab === "me"
-          ? "My profile · Home Game"
-          : "Home Game";
-  }, [tab, feedback]);
+      : arcade
+        ? "Arcade · Home Game"
+        : tab === "group"
+          ? "The group · Home Game"
+          : tab === "me"
+            ? "My profile · Home Game"
+            : "Home Game";
+  }, [tab, feedback, arcade]);
 
   const go = (to: string) => (e: React.MouseEvent) => {
     e.preventDefault();
@@ -116,8 +120,13 @@ function HomeFor({ me }: { me: Me }) {
             <PracticeView />
           </section>
         )}
+        {arcade && (
+          <section className="view" aria-label="Arcade">
+            <ArcadeView />
+          </section>
+        )}
         {feedback && <FeedbackView admin={me.admin} />}
-        {tab === "games" && !practicing && !feedback && (
+        {tab === "games" && !practicing && !arcade && !feedback && (
           <section className="view" aria-label="Games">
             {pathname === "/" && <InstallCard />}
             {home.data ? (

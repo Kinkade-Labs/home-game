@@ -2,6 +2,7 @@
  * What the Worker and the browser say to each other: the API's shapes and the table's WebSocket
  * messages. Types only.
  */
+import type { ratAndMan } from "@home-game/arcade";
 import type {
   Action,
   BombPot,
@@ -407,4 +408,103 @@ export interface FeedbackNote {
   createdAt: number;
   doneAt: number | null;
   doneBy: string | null;
+}
+
+/** An arcade player's best run at A Song of Rat and Man. */
+export interface ArcadeBest {
+  username: string;
+  displayName: string;
+  avatar: Avatar;
+  kingdom: "men" | "rats" | "wild";
+  /** The last level beaten; 0 for none. */
+  level: number;
+  points: number;
+  seconds: number;
+  kills: number;
+  taken: number;
+}
+
+/** A character somebody has claimed or an admin has switched off; any other is on and unclaimed. */
+export interface ArcadeSpot {
+  character: string;
+  claimedBy: { username: string; displayName: string; avatar: Avatar } | null;
+  active: boolean;
+}
+
+/** A battle that's open to join, or being fought. */
+export interface OpenBattle {
+  id: string;
+  host: string;
+  status: "waiting" | "live";
+  /** Display names; the computer isn't listed. */
+  people: string[];
+  max: number;
+  createdAt: number;
+}
+
+/** Someone's record against friends. */
+export interface VersusRecord {
+  username: string;
+  displayName: string;
+  avatar: Avatar;
+  wins: number;
+  battles: number;
+}
+
+export interface RecentBattle {
+  id: string;
+  endedAt: number;
+  seconds: number;
+  /** Winner first. */
+  people: { username: string; displayName: string; kingdom: ratAndMan.Kingdom; points: number }[];
+}
+
+export interface RatAndManLobby {
+  best: ArcadeBest[];
+  spots: ArcadeSpot[];
+  open: OpenBattle[];
+  versus: VersusRecord[];
+  recent: RecentBattle[];
+}
+
+/** A battle's room as everyone in it sees it. */
+export interface BattleView {
+  id: string;
+  host: string;
+  max: number;
+  /** `off`: called off before anyone won. */
+  status: "waiting" | "live" | "done" | "off";
+  seats: {
+    /** Null for the computer. */
+    username: string | null;
+    kingdom: ratAndMan.Kingdom;
+    pack: string[];
+    here: boolean;
+  }[];
+  people: Record<string, { displayName: string; avatar: Avatar }>;
+  winner: number | null;
+}
+
+export type BattleWorld = Omit<ratAndMan.World, "rng" | "nextId">;
+
+export type BattleClientMessage =
+  | { t: "sit"; kingdom: ratAndMan.Kingdom; pack: string[] }
+  | { t: "leave" }
+  | { t: "start"; computers: number }
+  | { t: "cmd"; cmd: ratAndMan.Command };
+
+export type BattleServerMessage =
+  | { t: "room"; room: BattleView }
+  | { t: "world"; world: BattleWorld }
+  | { t: "no"; why: string };
+
+/** What a finished run sends in. */
+export interface ArcadeRun {
+  kingdom: "men" | "rats" | "wild";
+  /** The last level beaten; 0 for none. */
+  level: number;
+  points: number;
+  seconds: number;
+  kills: number;
+  taken: number;
 }

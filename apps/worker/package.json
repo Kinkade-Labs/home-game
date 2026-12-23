@@ -17,6 +17,7 @@
     "wrangler": "^4.149.0"
   },
   "dependencies": {
+    "@home-game/arcade": "workspace:*",
     "@home-game/db": "workspace:*",
     "@home-game/dealer": "workspace:*",
     "@home-game/protocol": "workspace:*",
