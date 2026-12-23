@@ -79,13 +79,14 @@ import { AmountDialog, EnterDialog, MyMenu, PickDialog, PlayerMenu } from "./men
 import { type Notice, NoticeBanner, noticeFor, type Payout, PayoutBanner } from "./payout";
 import { PracticeBanner } from "./practice-banner";
 import { REACTION_EMOJI } from "./reactions";
+import { RebuyCard } from "./rebuy-card";
 import { ReplayModal } from "./replay-modal";
 import { RoundVoteBar } from "./round";
 import { RunTwiceBar } from "./run-twice";
 import { ChatSheet, InfoSheet, LogSheet, SettingsSheet } from "./sheets";
 import { SideGamesDialog } from "./side-games";
 import { BlindClock } from "./sit-and-go";
-import { configureSound, play, unlockOnFirstTap } from "./sound";
+import { buzz, configureSound, play, unlockOnFirstTap } from "./sound";
 import { TUNE } from "./tune";
 import { useTurnClock } from "./turn-clock";
 import { type ReplayFeed, type TableData, useTable } from "./use-table";
@@ -500,7 +501,9 @@ export function TablePage({
               true,
             );
           } else if (e.type === "rebuy-request" && you === data.view.host && e.player !== you) {
-            b.bubble(e.player, `Asks to rebuy ${tableAmount(e.amount)}: ⓘ to approve`, true);
+            // The card says who and how much (rebuy-card.tsx).
+            play("ask");
+            buzz("yourTurn");
           }
         }
       }, 60);
@@ -1245,6 +1248,16 @@ export function TablePage({
             >
               {!phone && tableDetails}
               {phone && !destino && <NitBanner view={view} onOpen={openSide} />}
+              {host && !replaying && view.status === "open" ? (
+                <RebuyCard
+                  requests={view.rebuyRequests}
+                  name={(p) => (p === you ? "You" : firstName(data.players, p))}
+                  players={data.players}
+                  onAnswer={(player, yes) =>
+                    send({ type: yes ? "approve-rebuy" : "deny-rebuy", player })
+                  }
+                />
+              ) : null}
               {destino && !phone && <Picado phone={phone} />}
               {!phone && feed}
               <main className="stage" id="stage">

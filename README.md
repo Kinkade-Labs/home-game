@@ -75,6 +75,9 @@ end a game there or in Game info at the table. The hand finishes before the sett
 Game info also has Sit out and I'm back for your seat, and Pause game and Resume game for the
 host. Pausing lets the current hand finish and holds the next deal.
 
+A rebuy that needs the host pops up as a card at the top left of their table, with a sound, and stays
+until they answer it.
+
 The host can hand the game to anyone else at the table (Game info, **Change host**); they're the
 host right away. Anyone seated can open the **Lineup** and propose another game in one tap: it waits
 there, with a count on the host's Lineup button, for a yes or no.

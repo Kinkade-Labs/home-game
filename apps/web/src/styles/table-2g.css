@@ -588,6 +588,84 @@ body:has(.room[data-state]) {
   font: 700 11px / 18px var(--fig);
   text-align: center;
 }
+/* a rebuy waiting for the host: top left, over the table's edge, until it's answered */
+.room .rebuy-card {
+  position: absolute;
+  z-index: 9;
+  bottom: auto;
+  left: var(--s-16);
+  top: var(--s-16);
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  width: 380px;
+  max-width: calc(100% - 2 * var(--s-16));
+  padding: 8px 8px 8px 12px;
+  border: 2px solid #ffce64;
+  border-radius: 14px;
+  background: #20190f;
+  box-shadow:
+    0 6px 24px #0009,
+    0 0 26px #ffb02e55;
+  color: #fff3ce;
+  font-size: var(--t-14);
+}
+.room .rebuy-card .grow {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  line-height: 1.25;
+}
+.room .rebuy-card .who {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.room .rebuy-card .fig {
+  color: #ffcf64;
+  font-size: var(--t-18);
+}
+.room .rebuy-card small {
+  color: #d9c9a0;
+}
+.room .rebuy-card .av {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.room .rebuy-card .btn {
+  flex: none;
+  height: 44px;
+  padding: 0 var(--s-12);
+}
+@media (min-width: 761px) {
+  /* under the bars above the table, beside the first seat */
+  .room .rebuy-card {
+    top: auto;
+    grid-row: -2 / -1;
+    align-self: start;
+    margin-top: var(--s-16);
+  }
+}
+@media (max-width: 760px) {
+  .room .rebuy-card {
+    top: 4px;
+    left: 8px;
+    max-width: calc(100% - 16px);
+    padding-block: 3px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .room .rebuy-card {
+    animation: rebuy-in 260ms ease-out;
+  }
+  @keyframes rebuy-in {
+    from {
+      opacity: 0;
+      transform: translateY(-16px);
+    }
+  }
+}
 /* a nit round is on, said the whole time: a small pill on the phone, in the strip above the table
    that the recent actions already have to themselves, so the table keeps its size */
 .room .nit-banner {
