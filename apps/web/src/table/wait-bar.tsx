@@ -1,7 +1,6 @@
 /**
  * The bar under your seat when it isn't your turn (2G's waitbar): who's acting, and "Check / fold"
- * and "Call any" to act ahead. Between hands it offers to show your cards, one or all (and when a side game
- * waits for you to show, says so: "Nit's on: show to take the button"); sitting out or out of
+ * and "Call any" to act ahead. Between hands it offers to show your cards, one or all; sitting out or out of
  * chips, it offers Sit in and Rebuy; watching, it says how to sit down.
  */
 import type { Card, TableView } from "@home-game/dealer";
@@ -40,12 +39,6 @@ function Toggle({
       {children}
     </button>
   );
-}
-
-/** "Nit's on: show to take the button" → ["Nit's on", "show to take the button"]. */
-function splitAsk(text: string): [string, string] {
-  const at = text.indexOf(": ");
-  return at < 0 ? [text, ""] : [text.slice(0, at), text.slice(at + 2)];
 }
 
 export function WaitBar({
@@ -242,21 +235,7 @@ export function WaitBar({
       (!view.paused || view.nextDealAt !== null) &&
       !!me &&
       (me.shown?.length ?? 0) < (hand?.you?.cards.length ?? 0);
-    // A side game waits for you to show (the nit game's button for a win nobody called).
-    const ask = canShow ? (view.showAsks ?? []).find((a) => a.player === you) : undefined;
-    const [lead, rest] = ask ? splitAsk(ask.text) : ["", ""];
-    who = ask ? (
-      <span className="showask">
-        <b>{lead}</b>
-        {rest ? `: ${rest}` : ""}
-        {view.nextDealAt !== null ? (
-          <>
-            {" · "}
-            <Countdown at={view.nextDealAt} offset={offset} />
-          </>
-        ) : null}
-      </span>
-    ) : (
+    who = (
       <span>
         {view.nextDealAt !== null ? (
           <>
@@ -289,12 +268,8 @@ export function WaitBar({
                 </button>
               ))
             : null}
-          <button
-            type="button"
-            className={ask ? "btn ahead take" : "btn ahead plain"}
-            onClick={() => onShow()}
-          >
-            {ask ? "Show to take it" : up.length ? "Show the rest" : "Show all"}
+          <button type="button" className="btn ahead plain" onClick={() => onShow()}>
+            {up.length ? "Show the rest" : "Show all"}
           </button>
         </div>
       );

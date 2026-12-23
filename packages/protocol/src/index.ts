@@ -243,9 +243,8 @@ export type ClientCommand =
    */
   | { type: "sit-this-out"; out: boolean }
   /**
-   * Between hands: turn your cards face up. How a 7-2 is claimed, and how a winner nobody called
-   * takes a nit button (TableView.showAsks names them) before the next deal: both need the whole
-   * hand. `cards`: only these (then more, if you like).
+   * Between hands: turn your cards face up. How a 7-2, a nit button or a bounty chip is claimed
+   * before the next deal by a winner nobody called: they need the whole hand, and nobody's asked. `cards`: only these (then more, if you like).
    */
   | { type: "rabbit"; hand: number }
   | { type: "seat-status"; status: SeatStatus | null }
@@ -257,12 +256,16 @@ export type ClientCommand =
    * pot they call (`bombPot`), `repeatingBombPots`, `straddles`, side games and the rest.
    */
   | { type: "settings"; settings: TableSettings }
-  | { type: "side-game-toggle"; id: string; enabled: boolean }
+  /** Host only: one side game on (with `config`, or as it was) or off. */
+  | { type: "side-game-toggle"; id: string; enabled: boolean; config?: unknown }
+  /** Anyone seated: asks the host to change a side game (`config` null: to switch it off). */
+  | { type: "propose-side-game"; id: string; config: unknown }
   /**
    * Anyone seated: asks the table for a round of a side game played by the round (the nit game),
-   * for `amount` cents a button. Everyone seated votes (TableView.roundVote); asking is a yes.
+   * for `amount` cents a button and `buttons` of them (null or missing: the players at the table
+   * plus two). Everyone seated votes (TableView.roundVote); asking is a yes.
    */
-  | { type: "round-call"; id: string; amount: number }
+  | { type: "round-call"; id: string; amount: number; buttons?: number | null }
   | { type: "round-vote"; yes: boolean }
   /** Host only: makes another seated player the host. */
   | { type: "pass-host"; to: string }
@@ -279,8 +282,8 @@ export type ClientCommand =
   | { type: "lineup-add"; play: LineupPlay; start: LineupStart }
   /** Anyone seated: asks the host to add to the lineup (one idea waiting each). */
   | { type: "propose"; play: LineupPlay; start: LineupStart }
-  | { type: "withdraw-proposal" }
-  /** Host only: yes or no to a player's idea (TableView.proposals), by its id. */
+  | { type: "withdraw-proposal"; id?: string }
+  /** Host only: yes or no to a player's idea (TableView.proposals or sideGameIdeas), by its id. */
   | { type: "approve-proposal" | "deny-proposal"; id: string }
   /** Host only: moves entry `id` to index `to` in the lineup (0 is next). */
   | { type: "lineup-move"; id: string; to: number }

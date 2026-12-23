@@ -447,7 +447,34 @@ export function eventText(e: LogEvent, n: Names, ctx: LogContext = {}): ReactNod
           {nm(e.player)} picked {gameShort(e.game)} for the orbit
         </>
       );
+    case "time-bank":
+      return (
+        <>
+          {nm(e.player)} {is(e.player, "is", "are")} into {is(e.player, "their", "your")} time bank:{" "}
+          {e.seconds}s
+        </>
+      );
+    case "side-game-propose":
+      return (
+        <>
+          {nm(e.player)} asked {e.config === null ? "to stop" : "for"}{" "}
+          {SIDE_GAMES[e.game]?.name ?? e.game}
+        </>
+      );
     case "settings":
+      if (e.sideGame) {
+        const g = SIDE_GAMES[e.sideGame.game];
+        const { config, proposedBy } = e.sideGame;
+        return (
+          <>
+            {nm(e.by)} {config === null ? "switched off" : "set"} {g?.name ?? e.sideGame.game}
+            {config === null || !g ? "" : `: ${g.describe(config)}`}
+            {proposedBy ? (
+              <> ({proposedBy === n.you ? "your" : <>{nm(proposedBy)}’s</>} idea)</>
+            ) : null}
+          </>
+        );
+      }
       return <>{nm(e.by)} changed the game’s settings</>;
     case "bomb-pot-called":
       return <>💣 {nm(e.by)} called a bomb pot</>;

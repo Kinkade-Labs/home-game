@@ -626,7 +626,9 @@ export function Felt({
           <Count className="stk" id={`stack:${s.player}`} value={s.stack} />
           <NitBadge count={nits[s.player]} />
         </span>
-        <span className="clock">{isActing && sec !== null ? `${sec}s` : ""}</span>
+        <span className="clock">
+          {isActing && sec !== null ? `${view.banking === s.player ? "Bank " : ""}${sec}s` : ""}
+        </span>
         {stud && h && hand ? <StudRow winning={winning} h={h} why={whyOf(s.player)} /> : null}
       </button>
     );
@@ -876,7 +878,9 @@ export function Felt({
             <span className="bar">
               <i id="tbar" />
             </span>
-            <span className="fig sec">{myTurn && sec !== null ? `${sec}s` : ""}</span>
+            <span className="fig sec">
+              {myTurn && sec !== null ? `${view.banking === you ? "Time bank " : ""}${sec}s` : ""}
+            </span>
           </div>
         </div>
       ) : null}

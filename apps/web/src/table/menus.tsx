@@ -244,6 +244,12 @@ export function MyMenu({
           Clear
         </button>
       </fieldset>
+      {seat.timeBank !== undefined ? (
+        <p className="fine bank">
+          Time bank: <b className="fig">{Math.round(seat.timeBank / 1000)}s</b> left. It starts by
+          itself when your time runs out with a bet to answer.
+        </p>
+      ) : null}
       <div className="pm-rows">
         <Row
           icon={<JackFace />}

@@ -77,6 +77,8 @@ export type Moment =
       /** Who had paid into the kitty they won. */
       paidIn?: Record<string, number>;
     }
+  /** Out of time with a bet to answer: their time bank is running. */
+  | { k: "bank"; player: string }
   /** A player took a nit button (it pops onto their seat). */
   | { k: "nit-button"; player: string }
   /** A side game's settle-up (the nit game's end): chips move from stack to stack. */
@@ -474,6 +476,11 @@ export function momentsFor(
       m.k === "flip" ||
       m.k === "lanes",
   );
+  // The same decision, now on their time bank: not a new turn.
+  if (toAct && toAct === was && !moved && next.banking === toAct && prev.banking !== toAct) {
+    out.push({ k: "bank", player: toAct });
+    return out;
+  }
   if (toAct && (toAct !== was || moved || prev.deadline !== next.deadline)) {
     out.push({ k: "turn", player: toAct });
   }
@@ -544,6 +551,7 @@ export function lengthOf(m: Moment, nextIsBoard: boolean, runout = false): numbe
     case "runs":
       // The answer sinks in before the first card.
       return m.runs === 2 ? 1200 : 600;
+    case "bank":
     case "ask":
     case "answer":
     case "turn":

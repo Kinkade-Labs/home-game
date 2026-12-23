@@ -24,7 +24,6 @@ import {
   openTable,
   type PrivateEvent,
   type Random,
-  SIDE_GAMES,
   startIdleClock,
   TableError,
   type TableResult,
@@ -50,7 +49,7 @@ import { sessionUserByHash } from "./accounts";
 import type { Env } from "./env";
 import { finishGame } from "./finish";
 import { publicPlayers } from "./players";
-import { parseSettings, parseTournament } from "./settings";
+import { parseSettings, parseTournament, sideGameConfig } from "./settings";
 import { cleanSignal, noteOf, VOICE_MAX, voicePeers } from "./voice";
 
 /** Set by the Worker on the upgrade request: the signed-in player. Browsers can't set it. */
@@ -632,13 +631,19 @@ export function toCommand(player: string, cmd: ClientCommand): Command {
     case "react":
       return { type: "react", from: player, to: cmd.to, kind: cmd.kind };
     case "side-game-toggle":
-      return { type: cmd.type, by: player, id: cmd.id, enabled: cmd.enabled };
+      return {
+        type: cmd.type,
+        by: player,
+        id: cmd.id,
+        enabled: cmd.enabled,
+        ...(cmd.config === undefined ? {} : { config: sideGameConfig(cmd.id, cmd.config) }),
+      };
     case "round-call":
       return {
         type: "round-call",
         player,
         id: String(cmd.id),
-        config: { ...SIDE_GAMES[cmd.id]?.defaultConfig, amount: cmd.amount },
+        config: sideGameConfig(cmd.id, { amount: cmd.amount, buttons: cmd.buttons }),
       };
     case "round-vote":
       return { type: "round-vote", player, yes: cmd.yes === true };
@@ -647,7 +652,18 @@ export function toCommand(player: string, cmd: ClientCommand): Command {
     case "propose":
       return { type: "propose", player, play: cmd.play, start: cmd.start };
     case "withdraw-proposal":
-      return { type: "withdraw-proposal", player };
+      return {
+        type: "withdraw-proposal",
+        player,
+        ...(cmd.id === undefined ? {} : { id: String(cmd.id) }),
+      };
+    case "propose-side-game":
+      return {
+        type: "propose-side-game",
+        player,
+        id: String(cmd.id),
+        config: cmd.config === null ? null : sideGameConfig(cmd.id, cmd.config),
+      };
     case "approve-proposal":
     case "deny-proposal":
       return { type: cmd.type, by: player, id: String(cmd.id) };

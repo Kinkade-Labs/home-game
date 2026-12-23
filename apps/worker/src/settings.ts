@@ -49,13 +49,7 @@ export function parseSettings(raw: unknown): TableSettings {
         const e = (entry ?? {}) as Record<string, unknown>;
         const sideGame = typeof e.id === "string" ? SIDE_GAMES[e.id] : undefined;
         if (!sideGame) return [];
-        const config = { ...sideGame.defaultConfig } as Record<string, unknown>;
-        const given = (e.config ?? {}) as Record<string, unknown>;
-        for (const key of Object.keys(config)) {
-          if (typeof given[key] === "number")
-            config[key] = cents(given[key], config[key] as number);
-        }
-        return [{ id: sideGame.id, config }];
+        return [{ id: sideGame.id, config: sideGameConfig(sideGame.id, e.config) }];
       })
     : [];
   return {
@@ -99,6 +93,15 @@ export function parseSettings(raw: unknown): TableSettings {
       ? (s.runItTwice as RunItTwice)
       : d.runItTwice,
   };
+}
+
+/** A side game's settings from a browser: only its own fields, whole numbers, the rest default. */
+export function sideGameConfig(id: unknown, raw: unknown): Record<string, unknown> {
+  const defaults = typeof id === "string" ? SIDE_GAMES[id]?.defaultConfig : undefined;
+  const config = { ...defaults } as Record<string, unknown>;
+  const given = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  for (const key of Object.keys(config)) if (whole(given[key])) config[key] = given[key];
+  return config;
 }
 
 /** A sit and go's settings from a browser: only the parts given, and only whole numbers. */

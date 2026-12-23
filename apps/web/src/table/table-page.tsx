@@ -16,7 +16,7 @@
  * log, and your own private record of cards. Each update's moments (sound and motion) are worked
  * out from the update itself (moments.ts) and played by the director (director.ts).
  */
-import type { Action, Card, LogEvent, TableView } from "@home-game/dealer";
+import type { Action, Card, LogEvent, NitConfig, TableView } from "@home-game/dealer";
 import { FLIP_SECONDS, GAME_TYPES, SIDE_GAMES } from "@home-game/dealer";
 import {
   type ClientCommand,
@@ -62,6 +62,7 @@ import { results } from "./hands";
 import {
   BackIcon,
   ChatIcon,
+  ChevronIcon,
   CloseIcon,
   FeedbackIcon,
   InfoIcon,
@@ -82,6 +83,7 @@ import { ReplayModal } from "./replay-modal";
 import { RoundVoteBar } from "./round";
 import { RunTwiceBar } from "./run-twice";
 import { ChatSheet, InfoSheet, LogSheet, SettingsSheet } from "./sheets";
+import { SideGamesDialog } from "./side-games";
 import { BlindClock } from "./sit-and-go";
 import { configureSound, play, unlockOnFirstTap } from "./sound";
 import { TUNE } from "./tune";
@@ -97,7 +99,8 @@ type Dlg =
   | { t: "rebuy" }
   | { t: "mine" }
   | { t: "pick" }
-  | { t: "voice" };
+  | { t: "voice" }
+  | { t: "side" };
 /** What's open over the table: a player's menu or a small dialog (the panel stays as it is). */
 type Overlay =
   | { kind: "player"; who: string; anchor: HTMLElement | null }
@@ -256,7 +259,19 @@ function SideChip({
   );
 }
 
-function Strip({ view, alert }: { view: TableView; alert: ReturnType<typeof bountyAlert> }) {
+/** What's on over the table. Tapping it (`onOpen`) opens the side games popup. */
+function Strip({
+  view,
+  alert,
+  waiting,
+  onOpen,
+}: {
+  view: TableView;
+  alert: ReturnType<typeof bountyAlert>;
+  /** Ideas waiting for you, the host. */
+  waiting: number;
+  onOpen: (() => void) | null;
+}) {
   const items = view.strip
     .filter((game) => !alert || game.id !== "bounty")
     .map((game) => <SideChip key={game.id} game={game} />);
@@ -271,12 +286,49 @@ function Strip({ view, alert }: { view: TableView; alert: ReturnType<typeof boun
       </span>,
     );
   }
-  if (!items.length) return null;
-  return (
-    <section className="strip" aria-label="Side games">
-      {view.strip.length ? <span className="strip-lbl">Active side games</span> : null}
+  if (!items.length && !onOpen) return null;
+  const body = (
+    <>
+      <span className="strip-lbl">
+        {view.strip.length ? "Active side games" : "Side games: none on"}
+        {waiting ? <span className="req">{waiting}</span> : null}
+        {onOpen ? <ChevronIcon /> : null}
+      </span>
       {items}
+    </>
+  );
+  return onOpen ? (
+    <button type="button" className="strip" aria-label="Side games" onClick={onOpen}>
+      {body}
+    </button>
+  ) : (
+    <section className="strip" aria-label="Side games">
+      {body}
     </section>
+  );
+}
+
+/** While a nit round is on, for as long as it's on. */
+function NitBanner({ view, onOpen }: { view: TableView; onOpen: (() => void) | null }) {
+  const nit = view.strip.find((g) => g.id === "nit");
+  if (!nit) return null;
+  const config = (view.handSideGames ?? view.settings.sideGames).find((g) => g.id === "nit")
+    ?.config as NitConfig | undefined;
+  return (
+    <button
+      type="button"
+      className="nit-banner"
+      disabled={!onOpen}
+      onClick={() => onOpen?.()}
+      data-close={/^[12] left$/.test(nit.text) || undefined}
+    >
+      {NIT_BUTTON}
+      <b>Nit game is on</b>
+      <span>
+        {nit.text}
+        {config ? ` · ${tableAmount(config.amount)} a button` : ""}
+      </span>
+    </button>
   );
 }
 
@@ -445,6 +497,13 @@ export function TablePage({
             say(`${firstName(data.players, e.by)} said no to ${e.text}`);
           } else if (e.type === "lineup-propose" && you === data.view.host && e.player !== you) {
             b.bubble(e.player, `Asks for ${e.text}: open Lineup`, true);
+          } else if (e.type === "side-game-propose" && you === data.view.host && e.player !== you) {
+            const what = SIDE_GAMES[e.game]?.name ?? e.game;
+            b.bubble(
+              e.player,
+              `Asks ${e.config === null ? "to stop" : "for"} ${what}: open Side games`,
+              true,
+            );
           } else if (e.type === "rebuy-request" && you === data.view.host && e.player !== you) {
             b.bubble(e.player, `Asks to rebuy ${tableAmount(e.amount)}: ⓘ to approve`, true);
           }
@@ -602,7 +661,11 @@ export function TablePage({
     you,
     view?.deadline ?? null,
     data?.offset ?? 0,
-    flipClock ? FLIP_SECONDS : (view?.settings.turnSeconds ?? 30),
+    flipClock
+      ? FLIP_SECONDS
+      : view?.banking && view.banking === turn
+        ? (view.seats.find((s) => s?.player === turn)?.timeBank ?? 0) / 1000
+        : (view?.settings.turnSeconds ?? 30),
     flipClock ? TUNE.destino.hurry : TUNE.clock.hurry,
   );
 
@@ -813,14 +876,18 @@ export function TablePage({
   const host = you === view.host;
   // ¡Destino!'s papel picado hangs where the side-game strip goes.
   const tournament = view.tournament ?? null;
+  // Side games: the host changes them, and anyone seated may look and ask.
+  const sideOpens = !tournament && !replaying && !destino && (host || !!mySeat);
+  const openSide = sideOpens ? () => setOverlay({ kind: "dlg", dlg: { t: "side" } }) : null;
+  const sideWaiting = host ? (view.sideGameIdeas?.length ?? 0) : 0;
   const hasStrip =
-    !!tournament || destinoOn(view) || view.strip.length > 0 || bombIn(view) !== null;
+    !!tournament || destinoOn(view) || view.strip.length > 0 || bombIn(view) !== null || sideOpens;
   const nameOf = (p: string) => (p === you ? "you" : firstName(data.players, p));
   const lineup = showOf(view, nameOf);
   const hasNext = lineup.rows.length > 0;
   // The rows above the table: the practice banner, the Next strip, the side-game strip.
   const topRows = phone ? 0 : (data.practice ? 1 : 0) + (hasNext ? 1 : 0) + (hasStrip ? 1 : 0);
-  const requests = host ? view.rebuyRequests.length : 0;
+  const requests = (host ? view.rebuyRequests.length : 0) + (phone ? sideWaiting : 0);
   // The lineup: the host's to change, and anyone seated may look and ask.
   const lineupOpens = !tournament && !replaying && (host || !!mySeat);
   const ideas = (view.proposals ?? []).map((p) => ({
@@ -841,8 +908,7 @@ export function TablePage({
     !asked &&
     !straddleOffer &&
     !sitOut &&
-    !destino &&
-    !(view.showAsks ?? []).some((a) => a.player === you)
+    !destino
       ? view.roundVote
       : null;
 
@@ -928,7 +994,7 @@ export function TablePage({
       {data.practice && <PracticeBanner info={data.practice} phone={phone} />}
       <NextStrip show={lineup} canOpen={lineupOpens} onOpen={() => open("lineup")} />
       {tournament && <BlindClock t={tournament} offset={data.offset} />}
-      {!destino && <Strip view={view} alert={alert} />}
+      {!destino && <Strip view={view} alert={alert} waiting={sideWaiting} onOpen={openSide} />}
     </>
   );
   const status =
@@ -1053,18 +1119,7 @@ export function TablePage({
                     <span className="compact-games">
                       <BlindClock t={tournament} offset={data.offset} compact />
                     </span>
-                  ) : phone && featured && !destino ? (
-                    <span className="compact-games">
-                      {alert ? (
-                        <BountyAlert alert={alert} compact />
-                      ) : (
-                        <SideChip game={featured} compact />
-                      )}
-                      {view.strip.length > 1 ? (
-                        <small className="more-games">+{view.strip.length - 1}</small>
-                      ) : null}
-                    </span>
-                  ) : phone && (hasStrip || hasNext) ? (
+                  ) : phone && hasNext ? (
                     <span className="info-dot" />
                   ) : null}
                   {!phone && practice ? <span className="tag">Practice</span> : null}
@@ -1102,6 +1157,26 @@ export function TablePage({
                   </span>
                 )}
               </button>
+              {phone && !tournament && !destino && (featured || openSide) ? (
+                <button
+                  type="button"
+                  className="compact-games"
+                  aria-label="Side games"
+                  disabled={!openSide}
+                  onClick={() => openSide?.()}
+                >
+                  {alert ? (
+                    <BountyAlert alert={alert} compact />
+                  ) : featured ? (
+                    <SideChip game={featured} compact />
+                  ) : (
+                    <span className="side-chip none">Side games</span>
+                  )}
+                  {view.strip.length > 1 ? (
+                    <small className="more-games">+{view.strip.length - 1}</small>
+                  ) : null}
+                </button>
+              ) : null}
               {phone && feed}
               <div className="tools" hidden={replaying}>
                 {lineupOpens ? (
@@ -1149,6 +1224,7 @@ export function TablePage({
               }
             >
               {!phone && tableDetails}
+              {phone && !destino && <NitBanner view={view} onOpen={openSide} />}
               {destino && !phone && <Picado phone={phone} />}
               {!phone && feed}
               <main className="stage" id="stage">
@@ -1290,6 +1366,7 @@ export function TablePage({
                     onAnswer={(out) => send({ type: "sit-this-out", out })}
                   />
                   <RoundVoteBar
+                    view={view}
                     vote={vote}
                     gameName={SIDE_GAMES[view.roundVote?.game ?? ""]?.name ?? ""}
                     who={vote ? firstName(data.players, vote.by) : ""}
@@ -1411,6 +1488,7 @@ export function TablePage({
           ) : null}
           <InfoSheet
             onLineup={() => open("lineup")}
+            onSideGames={openSide ?? undefined}
             feedback={
               <NoteButton
                 dialogRef={feedbackDialog}
@@ -1463,6 +1541,16 @@ export function TablePage({
 
           {dlg?.t === "voice" ? (
             <VoicePanel voice={voice} you={you} phone={phone} onClose={closeOverlay} />
+          ) : null}
+          {dlg?.t === "side" && !tournament ? (
+            <SideGamesDialog
+              view={view}
+              you={you}
+              hostName={firstName(data.players, view.host)}
+              name={(p) => (p === you ? "You" : firstName(data.players, p))}
+              onCommand={send}
+              onClose={closeOverlay}
+            />
           ) : null}
           {dlg?.t === "mine" && you ? (
             <MyMenu

@@ -8,11 +8,11 @@ import { cards } from "../cards";
 import type { Action } from "../hand";
 import { GAME_TYPES } from "../rules/registry";
 import { cryptoRandom, type Random } from "../shuffle";
+import { SIDE_GAMES } from "../side-games/games";
 import {
   apply,
   type Command,
   openTable,
-  showAsks,
   type TableContext,
   type TableResult,
   type TableState,
@@ -127,9 +127,17 @@ export function botCommand(
       cursor: { hand: state.handNumber, used: { ...used, [bot]: step + 1 } },
     };
   }
-  // A side game asks a bot to show (the nit game's button for a win nobody called): it does.
-  const asked = showAsks(state).find((ask) => isBot(ask.player));
-  if (asked) return { command: { type: "show", player: asked.player }, cursor };
+  // The nit game and the bounty count a win only if it's shown: a bot always remembers.
+  const counts = state.settings.sideGames.some((g) => SIDE_GAMES[g.id]?.countsShown);
+  if (counts && hand?.phase === "done" && !state.handClosed) {
+    const winner = hand.order.find(
+      (id) =>
+        isBot(id) &&
+        (hand.won[id] ?? 0) > 0 &&
+        (hand.shown[id]?.length ?? 0) < (hand.players[id]?.hole.length ?? 0),
+    );
+    if (winner) return { command: { type: "show", player: winner }, cursor };
+  }
   if (!hand || hand.phase === "done") {
     for (const seat of state.seats) {
       if (!seat || !isBot(seat.player) || seat.stack > 0 || seat.queuedRebuy > 0) continue;

@@ -90,7 +90,7 @@ it("asks a seated player who hasn't answered about a nit round, until they have"
   redraw();
   expect(room()).toHaveAttribute("data-ask", "round");
   const bar = container.querySelector("#roundbar") as HTMLElement;
-  expect(bar).toHaveTextContent("Nit round? $1 a button");
+  expect(bar).toHaveTextContent("Nit round? 11 buttons, $1 each");
   fireEvent.click(within(bar).getByRole("button", { name: "Yes" }));
   expect(command).toHaveBeenLastCalledWith({ type: "round-vote", yes: true });
   const answers = { ...vote.answers, hunter: true };

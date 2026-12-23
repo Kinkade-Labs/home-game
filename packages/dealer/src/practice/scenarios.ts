@@ -189,8 +189,11 @@ export const SCENARIOS: Scenario[] = [
   {
     id: "bounty",
     title: "Bounty: three in a row",
-    about: "Win three hands in a row and everyone in the third pays you.",
-    steps: ["Bet or raise whenever it's your turn: the bots fold to bets. Win three in a row."],
+    about: "Win three hands in a row, showing the second and third, and everyone pays you.",
+    steps: [
+      "Bet or raise whenever it's your turn: the bots fold to bets. Win three in a row.",
+      "Tap Show all after the second and the third: a win you don't show doesn't count.",
+    ],
     expect: "After your third win in a row, Ace and Brick each pay you $5, and the strip resets.",
     settings: practice({
       seats: 3,
@@ -228,7 +231,7 @@ export const SCENARIOS: Scenario[] = [
     about:
       "Five buttons in play (three players + 2). Win a hand and show to take one; when they're gone, the fewest pay everyone else.",
     steps: [
-      "Bet and the bots fold: then tap Show when the table says “Nit's on: show to take the button”. Check it down and the showdown's winner takes one.",
+      "Bet and the bots fold: then tap Show all before the next deal (nobody reminds you). Check it down and the showdown's winner takes one.",
       "Win one without showing and the button stays in play. Keep going until all five are taken.",
     ],
     expect:

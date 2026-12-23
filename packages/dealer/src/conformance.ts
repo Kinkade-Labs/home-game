@@ -38,7 +38,6 @@ import {
   defaultSettings,
   type LogEvent,
   openTable,
-  showAsks,
   type TableContext,
   type TableState,
   wake,
@@ -501,21 +500,13 @@ function playRandomGame(
         });
       }
     } else if (hand?.phase === "done" && randomBelow(choices, 3) === 0) {
-      // Asked to show (the nit game's button): usually they do; sometimes anyone shows.
-      const asks = showAsks(state, { gameTypes, sideGames: { [game.id]: game } });
-      for (const ask of asks) {
-        if (!hand.order.includes(ask.player) || !((hand.won[ask.player] ?? 0) > 0) || !ask.text) {
-          note(
-            `game ${seed}, hand ${state.handNumber}: asked ${ask.player} to show, who didn't win`,
-          );
-        }
-      }
-      const asked = asks[0]?.player;
+      // Usually a winner shows (a nit button, a bounty chip); sometimes anyone does.
+      const winner = hand.order.find((id) => (hand.won[id] ?? 0) > 0);
       step({
         type: "show",
         player:
-          asked && randomBelow(choices, 4) > 0
-            ? asked
+          winner && randomBelow(choices, 4) > 0
+            ? winner
             : (hand.order[randomBelow(choices, hand.order.length)] as string),
       });
     } else {

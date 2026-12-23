@@ -1,5 +1,5 @@
 ---
-checked: 2026-12-22
+checked: 2026-12-23
 covers: [packages/dealer/src/table.ts, packages/dealer/src/hand.ts, packages/dealer/src/lineup.ts, packages/dealer/src/stakes.ts, packages/dealer/src/stats.ts, packages/dealer/src/tournament.ts, packages/dealer/src/rules/types.ts, packages/dealer/src/rules/stud.ts, packages/dealer/src/rules/triple-draw.ts, packages/dealer/src/rules/destino.ts, packages/dealer/src/side-games/types.ts, packages/dealer/src/side-games/games.ts]
 ---
 
@@ -89,6 +89,7 @@ as the code uses them.
 - **Idea** (`LineupProposal`): something a seated player who isn't the host asks to have lined up.
   Everyone sees it waiting; the host's yes adds it to the lineup, and the log says whose it was. One
   waiting per player: asking again replaces it.
+  The same goes for side games (`SideGameIdea`): switching one on or off, or changing its amounts.
 - **¡Destino!**: a one-off for a **stake**, set up by the host through the lineup (`{ kind:
   "destino", stake }`). Its **offer** asks everyone seated who can cover the stake to **opt in**
   (unanswered is a pass: `TableView.sitOut.optIn`); those in put the stake in, no betting. Each
@@ -125,7 +126,8 @@ as the code uses them.
 - **Badges**: at each seat, the hands that player has won this game and their **streak** (hands
   won in a row; a hand they're dealt and lose resets it, a hand they sit out doesn't).
 - **Side game**: money on top of the poker, triggered by what happens in hands, as a plug-in
-  (`SideGame`): the **bounty** (N in a row), the **SB bounty** (the button feeds a bounty; win
+  (`SideGame`): the **bounty** (N chips in a row: a win is a chip, but after the first only a win you
+  show; not showing leaves you where you were, losing a hand you're dealt starts you over), the **SB bounty** (the button feeds a bounty; win
   from the small blind to take it), the **7-2 game** (win with 7-2 and show it) and the **nit
   game**. Its payouts are **transfers** between stacks, logged the moment they happen. Each says
   which games it works with: the bounty and the nit game every game but ¡Destino!, the SB
@@ -133,18 +135,22 @@ as the code uses them.
 - **Nit game** (`NIT`): played by the **round**, voted for at the table. A round is a set of **nit
   buttons** in play (the players at the table when it starts, plus two), each worth a set amount. Each hand won alone takes one (a split
   pot, or pots won by different players, gives none; run twice, the first run counts), but only
-  once the winner's cards are shown: at a showdown they are; a winner nobody called is asked
-  ("Nit's on: show to take the button", `TableView.showAsks`) and must show before the next deal or
+  once the winner's cards are shown: at a showdown they are; a winner nobody called has until the
+  next deal to show, and nobody reminds them, or
   the button stays in play. When the last button goes, everyone tied for the fewest pays everyone
   else (their buttons − the fewest) × the button's worth: its **settle-up**, transfers like any
   side game's. Only the nit game's players still at the table settle; a game ended (or a round
   the host calls off) before the last button ends it with nobody paying.
-- **Round** and **round vote**: anyone seated may ask the table for a nit round (`round-call`), for an
-  amount a button. Everyone seated votes; asking is a yes. Once more than half have said yes it
+- **Round** and **round vote**: anyone seated may ask the table for a nit round (`round-call`), for a
+  number of buttons and an amount each. Everyone seated votes; asking is a yes. Once more than half have said yes it
   starts next hand with everyone in, the noes too. It's dropped once that can't happen, or after
   `ROUND_VOTE_SECONDS`. When the round's over, nit is off until the next vote.
-- **Show to take**: between hands, a side game may ask a player to show their cards to claim
-  something (`SideGame.asksToShow`); showing is the same `show` that claims a 7-2.
+- **Nobody's asked to show**: the table never prompts a player to show for a side game (Hunter, Dec
+  23). While one that counts only shown hands is on, it waits a little longer between hands
+  (`TIME_TO_SHOW_MS`).
+- **Time bank**: each player's extra time for the game (`TIME_BANK_SECONDS`). It starts by itself when
+  their turn runs out with a bet to answer, instead of folding them; what they don't use is kept, and
+  a little comes back every few hands (`TIME_BANK_REFILL`). Not while they're disconnected.
 - **Showdown order**: cards go face up from whoever made the last bet or raise (nobody bet: the
   first to act), then round to the left. The first must show, beaten or not; after them a hand shows
   only if it beats or ties what's up for some pot it's in, and **mucks** otherwise. At an all-in with

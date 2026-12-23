@@ -144,21 +144,21 @@ browsers; every rule is here.
   the nit game every game type but special ones (¡Destino!), the SB bounty games with blinds
   (triple draw yes; stud's and Celestial's antes have no small blind), the 7-2 game two-card
   Hold'em. A plug-in may also check its config
-  (`checkConfig`, run with the table's settings), ask a winner to show between hands
-  (`asksToShow`, shown as `tableView.showAsks`; the next deal closes them), give each player a
+  (`checkConfig`, run with the table's settings), say a win counts only when shown
+  (`countsShown`: the table waits a little longer between hands, and never prompts anyone), give each player a
   count for their seat (`counts`, `tableView.sideCounts`), tag a log entry with its own `kind`, and
   log more than one entry from one hand (`more`). The table logs each as a `side-game` event.
 - **The nit game** (`side-games/games.ts`, `NIT`): `{ buttons, amount }` (buttons null: the
   players seated when it starts, plus two). Its first hand's `beforeHand` counts the buttons and
   logs `kind: "start"`; each hand whose pots went to one player alone (first run only) gives that
   player a button if their cards are in the summary's `shown` (a showdown, or a `show` before the
-  next deal; `asksToShow` asks a winner nobody called): `kind: "button"`. The last button is
+  next deal; nobody is reminded): `kind: "button"`. The last button is
   followed by the settle-up (`nitSettle`, `kind: "settle"`): of the players dealt a hand while it
   ran and still seated, everyone tied for the fewest pays each other player (their buttons − the
   fewest) × `amount`, the most-owed first, never more than they have; all level, nobody pays. The
   game ending first (`onGameEnd`, also when the host calls it off) logs `kind: "unfinished"`
   and pays nothing. The
-  practice table's bots show when asked (`practice/driver.ts`), and there's a nit demo.
+  practice table's bots remember to show (`practice/driver.ts`), and there's a nit demo.
 - **Rounds**: a side game with `roundOver` (the nit game) is played by the round. No setting starts
   one: a seated player's `round-call` puts it to a vote (`TableState.roundVote`, `round-vote`), and
   more than half the table saying yes adds it to `settings.sideGames` for the next hand. The table
@@ -202,8 +202,7 @@ suite: `checkRulesPackage` or `checkSideGame` (`conformance.ts`; tests in
 `test/conformance.test.ts`). It plays many random hands or games and checks cards and chips are
 conserved, someone can always act, the pot is fully awarded, play is deterministic, state is
 plain JSON, and no card reaches a public event or the wrong view. Side games also must accept
-their own default config, and ask only a winner of the hand to show (the random players mostly
-show when asked). Hands are offered straddles
+their own default config. Hands are offered straddles
 where the game allows them; side games' random games run with the host steering the lineup,
 repeating bomb pots, players sitting lineup hands out, and straddles. Nothing else changes. Add a
 game type to `rules/registry.ts` to make it playable; give it `straddles: true` to allow them,

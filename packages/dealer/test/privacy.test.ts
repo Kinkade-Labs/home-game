@@ -228,10 +228,10 @@ function playAndCheck(seed: number, handsWanted: number): Checked {
       else run({ type: "act", player: hand.toAct, action: randomAction(hand, r) });
     } else if (hand?.phase === "done" && !state.handClosed && chance(2)) {
       // Between hands: someone shows (in the hand or not); often whoever the nit game asks.
-      const asked = tableView(state, null, ctx).showAsks[0]?.player;
+      const won = hand.order.find((id) => (hand.won[id] ?? 0) > 0);
       run({
         type: "show",
-        player: asked && chance(2) ? asked : chance(4) ? someone : pick(hand.order),
+        player: won && chance(2) ? won : chance(4) ? someone : pick(hand.order),
       });
     } else {
       for (const p of seated()) {

@@ -195,3 +195,65 @@ describe("a nit round", () => {
     expect(() => call(t, "bob")).toThrow("already voting");
   });
 });
+
+describe("an idea for a side game", () => {
+  const on = (t: Table) => t.state.settings.sideGames;
+  const BOUNTY = { streak: 3, amount: 200 };
+
+  test("the host's yes switches it on with those settings; a later idea changes or ends it", () => {
+    const t = table();
+    t.do({ type: "propose-side-game", player: "ann", id: "bounty", config: BOUNTY });
+    expect(on(t)).toEqual([]);
+    const id = () => tableView(t.state, "cal").sideGameIdeas[0]?.id as string;
+    expect(() => t.do({ type: "approve-proposal", by: "ann", id: id() })).toThrow("Only the host");
+    t.do({ type: "approve-proposal", by: "hunter", id: id() });
+    expect(on(t)).toEqual([{ id: "bounty", config: BOUNTY }]);
+    expect(t.of("settings").at(-1)?.sideGame).toEqual({
+      game: "bounty",
+      config: BOUNTY,
+      proposedBy: "ann",
+    });
+    t.do({ type: "propose-side-game", player: "bob", id: "bounty", config: null });
+    t.do({ type: "deny-proposal", by: "hunter", id: id() });
+    expect(on(t)).toHaveLength(1);
+    t.do({ type: "propose-side-game", player: "bob", id: "bounty", config: null });
+    t.do({ type: "approve-proposal", by: "hunter", id: id() });
+    expect(on(t)).toEqual([]);
+    expect(t.state.sideGameIdeas).toEqual([]);
+  });
+
+  test("lives beside a lineup idea, and each can be taken back on its own", () => {
+    const t = table();
+    t.do({ type: "propose", player: "ann", play: PLO, start: next });
+    t.do({ type: "propose-side-game", player: "ann", id: "bounty", config: BOUNTY });
+    const id = t.state.sideGameIdeas?.[0]?.id as string;
+    expect(() => t.do({ type: "withdraw-proposal", player: "bob", id })).toThrow();
+    t.do({ type: "withdraw-proposal", player: "ann", id });
+    expect(t.state.sideGameIdeas).toEqual([]);
+    expect(t.state.proposals).toHaveLength(1);
+  });
+
+  test("refuses what couldn't be played, and a nit round, which is a vote", () => {
+    const t = table();
+    const ask = (id: string, config: unknown) => () =>
+      t.do({ type: "propose-side-game", player: "ann", id, config });
+    expect(ask("bounty", { streak: 3, amount: 0 })).toThrow("amount");
+    expect(ask("nit", NIT)).toThrow("side game");
+    expect(ask("nope", {})).toThrow("side game");
+  });
+
+  test("the host changes the amount of one that's on, and streaks carry on", () => {
+    const t = table();
+    const set = (config?: unknown) =>
+      t.do({ type: "side-game-toggle", by: "hunter", id: "bounty", enabled: true, config });
+    set(BOUNTY);
+    t.deal();
+    t.foldTo("ann");
+    t.deal();
+    set({ streak: 3, amount: 500 });
+    t.foldTo("bob");
+    t.deal();
+    expect(on(t)).toEqual([{ id: "bounty", config: { streak: 3, amount: 500 } }]);
+    expect(tableView(t.state, null).sideCounts.bounty?.bob).toBe(1);
+  });
+});

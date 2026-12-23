@@ -80,29 +80,26 @@ describe("game info", () => {
   });
 });
 
-it("lets only the host toggle side games and manage bomb pots", () => {
-  const onCommand = vi.fn(),
-    onLineup = vi.fn();
+it("only the host manages bomb pots, and side games open in their own popup", () => {
+  const onLineup = vi.fn();
+  const onSideGames = vi.fn();
   const props = {
-    view: viewOf({}),
+    view: viewOf({ sideGames: [{ id: "bounty", config: { streak: 3, amount: 500 } }] }),
     players: {},
     orbitBy: null,
-    onCommand,
+    onCommand: vi.fn(),
     onLineup,
+    onSideGames,
     onClose: vi.fn(),
   };
   const { rerender } = render(<InfoSheet {...props} you="hunter" />);
-  fireEvent.click(screen.getByRole("switch", { name: "7-2" }));
-  expect(onCommand).toHaveBeenCalledWith({
-    type: "side-game-toggle",
-    id: "seven-deuce",
-    enabled: true,
-  });
   fireEvent.click(screen.getByRole("button", { name: /Manage bomb pots/ }));
   expect(onLineup).toHaveBeenCalled();
   rerender(<InfoSheet {...props} you="dev" />);
-  expect(screen.queryByRole("switch", { name: "7-2" })).toBeNull();
   expect(screen.queryByText(/Manage bomb pots/)).toBeNull();
+  expect(screen.getByText("Bounty")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Side games" }));
+  expect(onSideGames).toHaveBeenCalled();
 });
 
 it("hands the game to someone else at the table", () => {
@@ -114,28 +111,4 @@ it("hands the game to someone else at the table", () => {
   expect(onCommand).toHaveBeenCalledWith({ type: "pass-host", to: "marcus" });
   rerender(<InfoSheet {...props} you="dev" />);
   expect(screen.queryByRole("button", { name: "Change host" })).toBeNull();
-});
-
-it("anyone seated asks for a nit round, and votes on one", () => {
-  const onCommand = vi.fn();
-  const view = viewOf({});
-  const props = { players: {}, orbitBy: null, onCommand, onClose: vi.fn(), you: "dev" };
-  const { rerender } = render(<InfoSheet {...props} view={view} />);
-  fireEvent.click(screen.getByRole("button", { name: "Smaller button" }));
-  fireEvent.click(screen.getByRole("button", { name: "Ask the table" }));
-  expect(onCommand).toHaveBeenLastCalledWith({ type: "round-call", id: "nit", amount: 150 });
-  const roundVote = {
-    game: "nit",
-    config: { buttons: null, amount: 150 },
-    by: "marcus",
-    answers: { marcus: true },
-    deadline: 9_000,
-    needed: 2,
-  };
-  rerender(<InfoSheet {...props} view={{ ...view, roundVote }} />);
-  expect(screen.getByText("1 yes · 2 start it")).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Yes" }));
-  expect(onCommand).toHaveBeenLastCalledWith({ type: "round-vote", yes: true });
-  rerender(<InfoSheet {...props} you="watcher" view={view} />);
-  expect(screen.queryByRole("button", { name: "Ask the table" })).toBeNull();
 });

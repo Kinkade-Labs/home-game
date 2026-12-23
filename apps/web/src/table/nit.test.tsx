@@ -68,7 +68,6 @@ function between(you: string, o: Partial<TableView> = {}): TableView {
       { seat: 0, player: "dev", stack: 19_800, sittingOut: false, away: false, leaving: false },
       { seat: 1, player: "hunter", stack: 20_200, sittingOut: false, away: false, leaving: false },
     ],
-    showAsks: [{ game: "nit", player: "hunter", text: "Nit's on: show to take the button" }],
     sideCounts: { nit: { hunter: 2 } },
     ...o,
   } as TableView;
@@ -104,27 +103,12 @@ describe("the nit game at the table", () => {
     expect(screen.queryByRole("img", { name: /nit button/ })).toBeNull();
   });
 
-  it("a winner nobody called is asked to show to take the button, and tapping shows", () => {
+  it("a winner nobody called can show, and nothing tells them it's worth it", () => {
     const onShow = vi.fn();
     bar(between("hunter"), "hunter", onShow);
-    expect(screen.getByText("Nit's on")).toBeInTheDocument();
-    expect(document.querySelector(".showask")?.textContent).toMatch(
-      /^Nit's on: show to take the button · \d+s$/,
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Show to take it" }));
-    expect(onShow).toHaveBeenCalledOnce();
-  });
-
-  it("nobody else is asked, and once shown the ask is gone", () => {
-    bar(between("dev"), "dev");
-    expect(screen.queryByText("Nit's on")).toBeNull();
-    expect(screen.getByRole("button", { name: "Show all" })).toBeInTheDocument();
-  });
-
-  it("without an ask, the winner is only offered to show their cards", () => {
-    bar(between("hunter", { showAsks: [] }), "hunter");
-    expect(screen.queryByText("Nit's on")).toBeNull();
+    expect(screen.queryByText(/nit/i)).toBeNull();
     expect(screen.getByText(/Next hand in/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Show all" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Show all" }));
+    expect(onShow).toHaveBeenCalledOnce();
   });
 });

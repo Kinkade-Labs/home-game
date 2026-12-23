@@ -73,8 +73,15 @@ The host can hand the game to anyone else at the table (Game info, **Change host
 host right away. Anyone seated can open the **Lineup** and ask the host for something: it waits
 there, with a count on the host's Lineup button, for a yes or no.
 
-The **nit game** is played by the round. Anyone seated asks for one in Game info, under Side games,
-and the table votes. If more than half say yes it starts next hand with everyone in, and when the
+**Side games** opens from the bar over the table (on a phone, the chip beside the title) or from Game
+info. The host switches games on and off there and sets their amounts; anyone else seated asks the
+host for the same.
+
+Run out of time with a bet to answer and your **time bank** starts: a minute for the game, with a
+little back every ten hands.
+
+The **nit game** is played by the round. Anyone seated asks for one in **Side games**, choosing how
+many buttons and what each is worth, and the table votes. If more than half say yes it starts next hand with everyone in, and when the
 last button goes it's off again.
 
 A new game waits for its host. Players sit down, and nothing deals until the host taps **Start the

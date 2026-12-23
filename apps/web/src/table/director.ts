@@ -798,6 +798,11 @@ export class Director {
         play("out");
         this.sayLane(m.player, "out", "Out", 1200);
         return;
+      case "bank":
+        play("bank");
+        this.say(m.player, "sit", "Time bank", undefined, 1600);
+        if (m.player === you) buzz("yourTurn");
+        return;
       case "turn": {
         this.hooks.setTurn(m.player);
         this.bump(this.avEl(m.player), 1.1);

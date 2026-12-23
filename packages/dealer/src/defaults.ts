@@ -6,8 +6,23 @@
 /** Seconds a player has to act. When it runs out they check if they can, else fold. */
 export const TURN_SECONDS = 30;
 
+/**
+ * Each player's time bank for the game, in seconds: it starts by itself when their time runs out
+ * with a bet to answer (instead of folding them), and keeps what they don't use.
+ */
+export const TIME_BANK_SECONDS = 60;
+
+/** Everyone gets this much of it back every so many hands, never past a full one. */
+export const TIME_BANK_REFILL = { hands: 10, seconds: 10 };
+
 /** The pause between hands, in milliseconds: time to see the result and to show cards. */
 export const BETWEEN_HANDS_MS = 5_000;
+
+/**
+ * The same pause while a side game that counts only shown hands is on (nit, the bounty, 7-2): a
+ * moment longer to remember to show. Nobody is told to.
+ */
+export const TIME_TO_SHOW_MS = 8_000;
 
 /**
  * The pause after a hand that ended with cards shown: long enough to read who won what, and with

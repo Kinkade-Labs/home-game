@@ -48,7 +48,7 @@ export function noticeFor(
       return {
         icon: "🪡",
         title: "Nit round started",
-        text: `${total ? `${total} buttons` : "Buttons"}${config ? `, ${tableAmount(config.amount)} each` : ""}. Win a hand and show to take one.`,
+        text: `${total ? `${total} buttons` : "Buttons"}${config ? `, ${tableAmount(config.amount)} each` : ""}.`,
       };
     }
   }
@@ -60,7 +60,7 @@ export function noticeFor(
   return {
     icon: "🎯",
     title: `${alert.count}-button alert: ${alert.names}`,
-    text: `One more win takes ${tableAmount(config?.amount ?? 0)} from everyone`,
+    text: `One more takes ${tableAmount(config?.amount ?? 0)} from everyone`,
   };
 }
 

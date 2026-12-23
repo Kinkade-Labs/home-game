@@ -32,7 +32,7 @@ import { BeaconControl } from "./beacon";
 import { useChatWindow } from "./chat-window";
 import { BackIcon, CloseIcon, DockIcon, PopOutIcon, SendIcon } from "./icons";
 import { eventText, firstName, LogBody } from "./log-view";
-import { HostRow, RoundRow } from "./round";
+import { HostRow } from "./round";
 import { finishOf, SitAndGoInfo } from "./sit-and-go";
 import { play, setVolume } from "./sound";
 
@@ -857,6 +857,7 @@ export function bombLine(bomb: {
 
 export function InfoSheet({
   onLineup,
+  onSideGames,
   feedback,
   beaconGame,
   details,
@@ -869,6 +870,8 @@ export function InfoSheet({
   onClose,
 }: {
   onLineup?: () => void;
+  /** Opens the side games popup. */
+  onSideGames?: () => void;
   feedback?: ReactNode;
   beaconGame?: string;
   details?: ReactNode;
@@ -890,19 +893,8 @@ export function InfoSheet({
   const game = GAME_TYPES[s.game.mode === "fixed" ? s.game.gameType : view.game];
   const bomb = s.bombPot;
   const canEdit = host && view.status === "open";
-  const types = s.game.mode === "fixed" ? [s.game.gameType] : s.game.gameTypes;
-  // A side game played by the round (nit) has its own row, for everyone.
-  const always = s.sideGames.filter((x) => !SIDE_GAMES[x.id]?.roundOver);
-  const rounds = Object.values(SIDE_GAMES).filter((g) => g.roundOver);
-  const games = Object.values(SIDE_GAMES).filter(
-    (g) =>
-      !g.roundOver &&
-      (types.some((id) => {
-        const type = GAME_TYPES[id];
-        return type && g.worksWith(type);
-      }) ||
-        s.sideGames.some((x) => x.id === g.id)),
-  );
+  const on = s.sideGames;
+  const ideas = view.sideGameIdeas?.length ?? 0;
   // A bomb pot is next (called, lined up, or a repeating one due).
   const bombNext = !!view.lineup.next?.bomb;
   const repeating = view.lineup.repeating.filter((r) => !r.queued);
@@ -1213,69 +1205,21 @@ export function InfoSheet({
             </div>
 
             <h3>Side games</h3>
-            {canEdit ? (
-              <>
-                <p className="fine">
-                  Changes start next hand. Turning a game off ends its streaks. Unclaimed SB
-                  bounties are refunded.
-                </p>
-                {games.map((g) => {
-                  const selected = s.sideGames.find((x) => x.id === g.id);
-                  const active = (view.handSideGames ?? s.sideGames).find((x) => x.id === g.id);
-                  const pending = !!active !== !!selected;
-                  return (
-                    <div className="opt tall" key={g.id}>
-                      <span className="grow">
-                        {g.icon !== g.name ? `${g.icon} ` : ""}
-                        {g.name}
-                        <small>{g.describe((selected ?? active)?.config ?? g.defaultConfig)}</small>
-                        {pending && (
-                          <small>{selected ? "Starts next hand" : "Ends after this hand"}</small>
-                        )}
-                      </span>
-                      <button
-                        type="button"
-                        className="sw"
-                        role="switch"
-                        aria-checked={!!selected}
-                        aria-label={g.name}
-                        onClick={() =>
-                          onCommand({ type: "side-game-toggle", id: g.id, enabled: !selected })
-                        }
-                      />
-                    </div>
-                  );
-                })}
-              </>
-            ) : always.length === 0 ? (
-              <div className="opt">
-                <span className="grow muted">None on all game</span>
-              </div>
-            ) : (
-              always.map((g) => {
-                const sg = SIDE_GAMES[g.id];
-                return (
-                  <div className="opt" key={g.id}>
-                    <span className="grow">
-                      {sg && sg.icon !== sg.name ? `${sg.icon} ` : ""}
-                      {sg?.name ?? g.id}
-                      <small>{sg ? sg.describe(g.config) : ""}</small>
-                    </span>
-                  </div>
-                );
-              })
-            )}
-
-            {rounds.map((g) => (
-              <RoundRow
-                key={g.id}
-                game={g}
-                view={view}
-                you={you}
-                host={host}
-                onCommand={onCommand}
-              />
-            ))}
+            <div className="opt tall">
+              <span className="grow">
+                {on.length ? on.map((g) => SIDE_GAMES[g.id]?.name ?? g.id).join(", ") : "None on"}
+                <small>
+                  {ideas
+                    ? `${ideas} waiting for ${host ? "you" : name(view.host)}`
+                    : "How each works"}
+                </small>
+              </span>
+              {onSideGames ? (
+                <button type="button" className="btn" onClick={onSideGames}>
+                  Side games
+                </button>
+              ) : null}
+            </div>
 
             {mine && !host ? (
               <>

@@ -1,7 +1,7 @@
 /**
  * The progressive nit game, played through the table: buttons counted when it starts, one taken
  * per hand won alone (a split gives none; run twice, the first run counts), only by a winner whose
- * cards are shown (the table asks a winner nobody called), and the settle-up when the last one
+ * cards are shown (nobody reminds them), and the settle-up when the last one
  * goes: everyone tied for the fewest pays everyone else the difference.
  */
 import { describe, expect, test } from "bun:test";
@@ -85,7 +85,6 @@ describe("taking a button", () => {
     t.call("ann");
     t.checkDown();
     expect(t.hand.won).toEqual({ ann: 600 });
-    expect(view(t).showAsks).toEqual([]);
     const events = nitEvents(t.deal());
     expect(events).toEqual([
       {
@@ -102,33 +101,27 @@ describe("taking a button", () => {
     expect(view(t).strip[0]?.text).toBe("4 left");
   });
 
-  test("a winner nobody called is asked to show, and takes it by showing before the next deal", () => {
+  test("a winner nobody called takes it by showing before the next deal", () => {
     const t = table();
     t.deal();
     t.foldTo("ann");
-    const ask = [{ game: "nit", player: "ann", text: "Nit's on: show to take the button" }];
-    // Everyone sees the ask; it names the winner and carries no card.
-    expect(view(t, "ann").showAsks).toEqual(ask);
-    expect(view(t, "bob").showAsks).toEqual(ask);
     t.do({ type: "show", player: "ann" });
-    expect(view(t, "ann").showAsks).toEqual([]);
     expect(nitEvents(t.deal()).map((e) => [e.player, e.kind])).toEqual([["ann", "button"]]);
     expect(nit(t).taken).toEqual({ ann: 1 });
   });
 
-  test("not shown before the next hand starts: no button, and it stays in play", () => {
+  test("not shown: they win the pot but no button, and nobody reminds them", () => {
     const t = table();
     t.deal();
     t.foldTo("ann");
-    expect(view(t).showAsks).toHaveLength(1);
+    // Nothing anyone is sent says Ann could show for it.
+    expect(JSON.stringify(view(t, "ann"))).not.toMatch(/show to/i);
     // Someone else showing doesn't help.
     t.do({ type: "show", player: "bob" });
-    expect(view(t).showAsks).toHaveLength(1);
     expect(nitEvents(t.deal())).toEqual([]);
+    expect(t.of("award").at(-1)?.player).toBe("ann");
     expect(nit(t).taken).toEqual({});
     expect(view(t).strip[0]?.text).toBe("5 left");
-    // The ask has gone with the deal, and showing now is too late.
-    expect(view(t).showAsks).toEqual([]);
     expect(() => t.do({ type: "show", player: "ann" })).toThrow("Show your cards between hands.");
   });
 
@@ -145,7 +138,6 @@ describe("taking a button", () => {
     t.call("ann");
     t.checkDown();
     expect(t.hand.won).toEqual({ ann: 200, bob: 200 });
-    expect(view(t).showAsks).toEqual([]);
     expect(nitEvents(t.deal())).toEqual([]);
     expect(nit(t).taken).toEqual({});
   });
@@ -233,9 +225,8 @@ describe("the end", () => {
     expect(t.state.settings.sideGames).toEqual([]);
     expect(view(t).strip).toEqual([]);
     expect(view(t).sideCounts.nit).toBeUndefined();
-    // Over: nothing more is taken, and nobody's asked to show for it.
+    // Over: nothing more is taken.
     t.foldTo("ann");
-    expect(view(t).showAsks).toEqual([]);
     t.do({ type: "show", player: "ann" });
     const end = nitEvents(t.do({ type: "end", by: "hunter" }));
     expect(end).toEqual([]);
@@ -365,15 +356,13 @@ describe("practice", () => {
   });
 });
 
-test("showing one card takes no button: the table keeps asking for the hand", () => {
+test("showing one card takes no button: it takes the whole hand", () => {
   const t = table();
   t.deal();
   t.foldTo("ann");
   const [card] = t.hand.players.ann?.hole ?? [];
   t.do({ type: "show", player: "ann", cards: [card as string as never] });
-  expect(view(t).showAsks).toHaveLength(1);
   t.do({ type: "show", player: "ann" });
-  expect(view(t).showAsks).toEqual([]);
   t.deal();
   expect(nit(t).taken).toEqual({ ann: 1 });
 });
@@ -402,11 +391,23 @@ describe("the summary it sees", () => {
   test("a pot won by two players (two boards, two ways, side pots) gives none", () => {
     const hand = summary({ won: { a: 300, b: 100 }, shown: { a: ["Ah", "Ad"], b: ["Kh", "Kd"] } });
     expect(NIT.afterHand(ctx(hand)).notes).toEqual([]);
-    expect(NIT.asksToShow?.(ctx(hand))).toEqual([]);
   });
 
   test("someone joining later is in it from their first hand", () => {
     const hand = summary({ dealtIn: ["a", "b", "c", "d"], won: { d: 300 } });
     expect(NIT.afterHand(ctx(hand)).state.players).toEqual(["a", "b", "c", "d"]);
   });
+});
+
+test("there's a moment longer to show while showing counts for something", () => {
+  const wait = (t: Table) => {
+    t.deal();
+    t.foldTo("ann");
+    return (t.state.nextDealAt ?? 0) - t.now;
+  };
+  const plain = new Table(defaultSettings());
+  THREE.forEach((p, i) => {
+    plain.sit(p, i);
+  });
+  expect(wait(table())).toBeGreaterThan(wait(plain));
 });

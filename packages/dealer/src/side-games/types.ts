@@ -5,8 +5,8 @@
  * between stacks the moment they happen, and the table logs them.
  *
  * A side game sees only what the table saw: `HandSummary` is built from public facts (who won,
- * cards that were shown). It never sees a hole card nobody showed. To claim a 7-2, show it; to take
- * a nit button after a hand nobody called, show (the table asks: `asksToShow`).
+ * cards that were shown). It never sees a hole card nobody showed. To claim a 7-2, a nit
+ * button or a bounty chip after a hand nobody called, show: the table never asks.
  *
  * Adding one is a new plug-in that passes the side-game conformance suite (conformance.ts).
  */
@@ -91,13 +91,8 @@ export interface SideGame<Config, State> {
   strip(config: Config, state: State, name: (player: string) => string): string | null;
   /** What's wrong with a config the host chose, or null. The table refuses settings with one. */
   checkConfig?(config: Config): string | null;
-  /**
-   * Between hands: players the table should ask to show their cards, and what to say ("Nit's on:
-   * show to take the button"). It sees only the public summary, like `afterHand`.
-   */
-  asksToShow?(
-    ctx: SideGameContext<Config, State> & { hand: HandSummary },
-  ): { player: string; text: string }[];
+  /** A win nobody called counts here only if it's shown: the table leaves longer to show it. */
+  countsShown?: true;
   /**
    * Only for a side game played by the round (the nit game): whether its round is over. The table
    * then switches it off until players vote for another; no setting switches one on.

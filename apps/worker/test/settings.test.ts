@@ -142,8 +142,20 @@ test("editing schedules preserves a main-game bomb and toggles use the session i
 test("asking, voting and handing over name the session player, never one a browser sends", () => {
   const sneaky = { player: "hunter", by: "hunter" };
   const cmd = (c: object) => toCommand("ann", { ...sneaky, ...c } as never);
-  // A round is always for everyone at the table plus two buttons; only its worth is asked for.
-  expect(cmd({ type: "round-call", id: "nit", amount: 100, buttons: 50 })).toEqual({
+  expect(cmd({ type: "round-call", id: "nit", amount: 100, buttons: 9, x: 1 })).toMatchObject({
+    config: { buttons: 9, amount: 100 },
+  });
+  expect(cmd({ type: "propose-side-game", id: "bounty", config: { amount: 200, x: 1 } })).toEqual({
+    type: "propose-side-game",
+    player: "ann",
+    id: "bounty",
+    config: { streak: 3, amount: 200 },
+  });
+  expect(cmd({ type: "propose-side-game", id: "bounty", config: null })).toMatchObject({
+    config: null,
+  });
+  // Buttons left out: the players at the table plus two.
+  expect(cmd({ type: "round-call", id: "nit", amount: 100 })).toEqual({
     type: "round-call",
     player: "ann",
     id: "nit",

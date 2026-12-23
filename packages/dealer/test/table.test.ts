@@ -3,7 +3,12 @@
  * the host's powers and the end. Hands are played through commands, as the app will.
  */
 import { describe, expect, test } from "bun:test";
-import { BETWEEN_HANDS_MS, IDLE_END_MINUTES, PICK_SECONDS } from "../src/defaults";
+import {
+  BETWEEN_HANDS_MS,
+  IDLE_END_MINUTES,
+  PICK_SECONDS,
+  TIME_BANK_SECONDS,
+} from "../src/defaults";
 import { NLHE } from "../src/rules/nlhe";
 import type { GameType } from "../src/rules/types";
 import { nets } from "../src/settle";
@@ -122,7 +127,9 @@ describe("the turn timer", () => {
     t.deal();
     expect(t.toAct).toBe("hunter");
     expect(t.wake(29_999)).toEqual([]);
-    const events = t.wake(1);
+    // First their time bank, then the fold (time-bank.test.ts).
+    expect(t.wake(1).map((e) => e.type)).toEqual(["time-bank"]);
+    const events = t.wake(TIME_BANK_SECONDS * 1000);
     expect(events[0]).toEqual({ type: "timeout", player: "hunter", action: "fold" });
     expect(events[1]).toEqual({ type: "fold", player: "hunter" });
     expect(t.hand.phase).toBe("done");

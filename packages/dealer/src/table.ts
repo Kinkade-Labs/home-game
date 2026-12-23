@@ -33,6 +33,9 @@ import {
   STRADDLE_LIMITS,
   STRADDLE_SECONDS,
   type StraddleLimit,
+  TIME_BANK_REFILL,
+  TIME_BANK_SECONDS,
+  TIME_TO_SHOW_MS,
 } from "./defaults";
 import type { HandEvent, Whisper } from "./events";
 import {
@@ -259,6 +262,12 @@ export interface TableState {
   rebuyRequests: { player: string; amount: number }[];
   /** What players have asked the host to line up, oldest first: one each. Missing is none. */
   proposals?: LineupProposal[];
+  /** What players have asked the host to change about the side games: one each. Missing is none. */
+  sideGameIdeas?: SideGameIdea[];
+  /** What's left of each player's time bank, in ms. Missing is a full one. */
+  timeBanks?: Record<string, number>;
+  /** Whose time bank is running (the deadline is when it's gone), and since when. */
+  banking?: { player: string; since: number };
   /** The table voting on a round of a side game (the nit game), or missing. */
   roundVote?: RoundVote;
   /** What each side game played by the round was last played for, by side game id. */
@@ -300,6 +309,14 @@ export interface LineupProposal {
   start: LineupStart;
 }
 
+/** A player's idea for a side game, waiting for the host: its settings, or null to switch it off. */
+export interface SideGameIdea {
+  id: string;
+  player: string;
+  game: string;
+  config: unknown;
+}
+
 /**
  * A round of a side game put to the table (`round-call`): everyone seated has a vote, and calling
  * it is a yes. It starts once more than half of them have said yes, for everyone; it's dropped once
@@ -339,7 +356,17 @@ export type TableEvent =
   | { type: "reaction"; from: string; to: string; kind: Reaction }
   | { type: "pick-due"; player: string; gameTypes: string[] }
   | { type: "game-pick"; player: string; game: string; auto: boolean }
-  | { type: "settings"; by: string; settings: TableSettings }
+  | {
+      type: "settings";
+      by: string;
+      settings: TableSettings;
+      /** When it was one side game that changed: its settings now (null: off), and whose idea. */
+      sideGame?: { game: string; config: unknown; proposedBy?: string };
+    }
+  /** A player asked the host to change a side game (`config` null: to switch it off). */
+  | { type: "side-game-propose"; player: string; game: string; config: unknown }
+  /** Out of time with a bet to answer: their time bank started, with this many seconds in it. */
+  | { type: "time-bank"; player: string; seconds: number }
   /** Only in logs from before the lineup: the host called a bomb pot. Now a `lineup-add`. */
   | { type: "bomb-pot-called"; by: string }
   /**
@@ -421,7 +448,9 @@ export type Command =
   | { type: "react"; from: string; to: string; kind: Reaction }
   | { type: "settings"; by: string; settings: TableSettings }
   /** A side game played by the round can only be switched off here: starting one is a vote. */
-  | { type: "side-game-toggle"; by: string; id: string; enabled: boolean }
+  | { type: "side-game-toggle"; by: string; id: string; enabled: boolean; config?: unknown }
+  /** A seated player asks the host to change a side game (`config` null: to switch it off). */
+  | { type: "propose-side-game"; player: string; id: string; config: unknown }
   /** Anyone seated asks the table for a round of a side game (the nit game). */
   | { type: "round-call"; player: string; id: string; config: unknown }
   | { type: "round-vote"; player: string; yes: boolean }
@@ -435,7 +464,8 @@ export type Command =
   | { type: "lineup-add"; by: string; play: LineupPlay; start: LineupStart }
   /** A seated player asks the host to add to the lineup, or takes their idea back. */
   | { type: "propose"; player: string; play: LineupPlay; start: LineupStart }
-  | { type: "withdraw-proposal"; player: string }
+  /** `id`: which of theirs (a side game's); missing: the lineup's. */
+  | { type: "withdraw-proposal"; player: string; id?: string }
   | { type: "approve-proposal" | "deny-proposal"; by: string; id: string }
   /** The host moves an entry to index `to`. */
   | { type: "lineup-move"; by: string; id: string; to: number }
@@ -530,6 +560,7 @@ const CASH_ONLY = new Set<Command["type"]>([
   "lineup-remove",
   "main-game",
   "propose",
+  "propose-side-game",
   "withdraw-proposal",
   "approve-proposal",
   "deny-proposal",
@@ -710,26 +741,44 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
       if (!game || game.id !== command.id || typeof command.enabled !== "boolean")
         throw new TableError("Check the side game.");
       const current = state.settings.sideGames;
-      if (current.some((g) => g.id === command.id) === command.enabled) break;
-      if (game.roundOver) {
-        if (command.enabled) throw new TableError(`Ask the table for a ${game.name} round.`);
-        setSideGames(
-          state,
-          r,
-          ctx,
-          current.filter((g) => g.id !== command.id),
-        );
-        r.events.push({ type: "settings", by: command.by, settings: state.settings });
+      const on = current.find((g) => g.id === command.id);
+      if (!command.enabled) {
+        if (on) setSideGame(state, r, ctx, command.by, command.id, null);
         break;
       }
-      const entry = state.handSideGames?.find((g) => g.id === command.id) ?? {
-        id: command.id,
-        config: game.defaultConfig,
-      };
-      const sideGames = command.enabled
-        ? [...current, entry]
-        : current.filter((g) => g.id !== command.id);
-      changeSettings(state, r, command.by, { ...state.settings, sideGames }, ctx);
+      if (game.roundOver) throw new TableError(`Ask the table for a ${game.name} round.`);
+      if (on && command.config === undefined) break;
+      const config =
+        command.config ??
+        state.handSideGames?.find((g) => g.id === command.id)?.config ??
+        game.defaultConfig;
+      setSideGame(state, r, ctx, command.by, command.id, config);
+      break;
+    }
+    case "propose-side-game": {
+      requireSeat(state, command.player);
+      if (state.status !== "open") throw new TableError("This game is ending.");
+      const game = sideGamesOf(ctx)[command.id];
+      if (!game || game.id !== command.id || game.roundOver)
+        throw new TableError("Check the side game.");
+      const config = command.config ?? null;
+      checkSideGame(state, ctx, command.id, config);
+      if (command.player === state.host) {
+        setSideGame(state, r, ctx, command.player, command.id, config);
+        break;
+      }
+      const id = `s${state.nextEntry}`;
+      state.nextEntry += 1;
+      state.sideGameIdeas = [
+        ...(state.sideGameIdeas ?? []).filter((p) => p.player !== command.player),
+        { id, player: command.player, game: command.id, config: structuredClone(config) },
+      ];
+      r.events.push({
+        type: "side-game-propose",
+        player: command.player,
+        game: command.id,
+        config: structuredClone(config),
+      });
       break;
     }
     case "settings": {
@@ -773,7 +822,17 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
       break;
     }
     case "withdraw-proposal": {
-      const mine = state.proposals?.find((p) => p.player === command.player);
+      const side = state.sideGameIdeas?.find(
+        (p) => p.player === command.player && p.id === command.id,
+      );
+      if (side) {
+        endSideGameIdea(state, r, ctx, side, command.player);
+        break;
+      }
+      const mine =
+        command.id === undefined || state.proposals?.some((p) => p.id === command.id)
+          ? state.proposals?.find((p) => p.player === command.player)
+          : undefined;
       if (!mine) throw new TableError("Nothing of yours is waiting.");
       endProposal(state, r, ctx, mine, command.player);
       break;
@@ -781,6 +840,16 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
     case "approve-proposal":
     case "deny-proposal": {
       requireHost(state, command.by);
+      const side = state.sideGameIdeas?.find((p) => p.id === command.id);
+      if (side && command.type === "deny-proposal") {
+        endSideGameIdea(state, r, ctx, side, command.by);
+        break;
+      }
+      if (side) {
+        state.sideGameIdeas = state.sideGameIdeas?.filter((p) => p !== side);
+        setSideGame(state, r, ctx, command.by, side.game, side.config, side.player);
+        break;
+      }
       const idea = state.proposals?.find((p) => p.id === command.id);
       if (!idea) throw new TableError("That idea isn't waiting any more.");
       if (command.type === "deny-proposal") {
@@ -997,18 +1066,22 @@ export function wake(previous: TableState, ctx: TableContext): TableResult {
       const gameType = gameTypeOf(state, ctx);
       const opts = options(state.hand, gameType);
       const want = opts?.kind === "bet" && opts.canCheck ? "check" : "fold";
-      const action =
-        opts?.kind === "draw"
-          ? "stand pat"
-          : opts?.kind === "straddle"
-            ? "no straddle"
-            : opts?.kind === "bring-in"
-              ? "bring in"
-              : opts?.kind === "flip"
-                ? "flip"
-                : want;
-      r.events.push({ type: "timeout", player: state.hand.toAct, action });
-      autoAct(state, r, ctx, want);
+      // A bet to answer: their time bank first, if there's any left.
+      const banking = opts?.kind === "bet" && !opts.canCheck && startTimeBank(state, r, ctx);
+      if (!banking) {
+        const action =
+          opts?.kind === "draw"
+            ? "stand pat"
+            : opts?.kind === "straddle"
+              ? "no straddle"
+              : opts?.kind === "bring-in"
+                ? "bring in"
+                : opts?.kind === "flip"
+                  ? "flip"
+                  : want;
+        r.events.push({ type: "timeout", player: state.hand.toAct, action });
+        autoAct(state, r, ctx, want);
+      }
     } else if (state.sitOut) {
       // The "sit this one out?" window closed: deal, without whoever said they're out.
       deal(state, r, ctx);
@@ -1245,6 +1318,16 @@ function deal(state: TableState, r: TableResult, ctx: TableContext) {
   // A side game can't knock the button out of the hand, but if chips ran out, move it on.
   const dealtButton = buttonAt(inHand);
   state.handNumber += 1;
+  // Every so often everyone gets a little of their time bank back.
+  if (state.timeBanks && state.handNumber % TIME_BANK_REFILL.hands === 0) {
+    const most = TIME_BANK_SECONDS * 1000;
+    state.timeBanks = Object.fromEntries(
+      Object.entries(state.timeBanks).map(([p, ms]) => [
+        p,
+        Math.min(most, ms + TIME_BANK_REFILL.seconds * 1000),
+      ]),
+    );
+  }
   state.idleEndsAt = idleEnd(ctx.now);
   const out = startHand(
     {
@@ -1592,6 +1675,7 @@ function handAct(
   } catch (error) {
     throw new TableError((error as Error).message);
   }
+  stopTimeBank(state, ctx.now);
   afterHandStep(state, r, ctx);
 }
 
@@ -1671,8 +1755,18 @@ function afterHandStep(state: TableState, r: TableResult, ctx: TableContext) {
         ? runTwiceMs(hand, r.events)
         : showdown
           ? AFTER_SHOWDOWN_MS
-          : BETWEEN_HANDS_MS);
+          : showingCounts(state, ctx)
+            ? TIME_TO_SHOW_MS
+            : BETWEEN_HANDS_MS);
   }
+}
+
+/** Whether a side game this hand counts a win only when it's shown. */
+function showingCounts(state: TableState, ctx: TableContext): boolean {
+  const sideGames = sideGamesOf(ctx);
+  return (state.handSideGames ?? state.settings.sideGames).some(
+    (g) => sideGames[g.id]?.countsShown,
+  );
 }
 
 /** The pause after a hand run twice: time for both runs' streets and pots, one after the other. */
@@ -1987,7 +2081,100 @@ function standUp(state: TableState, r: TableResult, player: string) {
   state.seats[at] = null;
   state.rebuyRequests = state.rebuyRequests.filter((q) => q.player !== player);
   state.proposals = state.proposals?.filter((p) => p.player !== player);
+  state.sideGameIdeas = state.sideGameIdeas?.filter((p) => p.player !== player);
   r.events.push({ type: "stand", player, stack });
+}
+
+/** The side games with one changed (`config` null: off). */
+function withSideGame(state: TableState, id: string, config: unknown): TableSettings["sideGames"] {
+  const now = state.settings.sideGames;
+  if (config === null) return now.filter((g) => g.id !== id);
+  return now.some((g) => g.id === id)
+    ? now.map((g) => (g.id === id ? { id, config } : g))
+    : [...now, { id, config }];
+}
+
+/** Whether a side game can be changed to this here; throws TableError when not. */
+function checkSideGame(state: TableState, ctx: TableContext, id: string, config: unknown) {
+  if (config === null) return;
+  checkSettings({ ...state.settings, sideGames: withSideGame(state, id, config) }, ctx);
+}
+
+/** The host changes one side game, or says yes to a player's idea for it (`proposedBy`). */
+function setSideGame(
+  state: TableState,
+  r: TableResult,
+  ctx: TableContext,
+  by: string,
+  id: string,
+  config: unknown,
+  proposedBy?: string,
+) {
+  checkSideGame(state, ctx, id, config);
+  setSideGames(state, r, ctx, withSideGame(state, id, structuredClone(config)));
+  r.events.push({
+    type: "settings",
+    by,
+    settings: structuredClone(state.settings),
+    sideGame: {
+      game: id,
+      config: structuredClone(config),
+      ...(proposedBy ? { proposedBy } : {}),
+    },
+  });
+}
+
+/** A player's idea for a side game goes: the host said no, or they took it back. */
+function endSideGameIdea(
+  state: TableState,
+  r: TableResult,
+  ctx: TableContext,
+  idea: SideGameIdea,
+  by: string,
+) {
+  state.sideGameIdeas = state.sideGameIdeas?.filter((p) => p !== idea);
+  const name = sideGamesOf(ctx)[idea.game]?.name ?? idea.game;
+  r.events.push({
+    type: "lineup-propose-end",
+    player: idea.player,
+    by,
+    text: idea.config === null ? `switching ${name} off` : name,
+  });
+}
+
+/** What's left of a player's time bank, in ms. */
+function timeBankOf(state: TableState, player: string): number {
+  return state.timeBanks?.[player] ?? TIME_BANK_SECONDS * 1000;
+}
+
+/**
+ * The player to act is out of time: starts their time bank, or says there's none to start (it has
+ * just run out, it's empty, or they aren't there to use it).
+ */
+function startTimeBank(state: TableState, r: TableResult, ctx: TableContext): boolean {
+  const player = state.hand?.toAct;
+  const seat = player ? state.seats[seatOf(state, player) ?? -1] : null;
+  if (!player || !seat) return false;
+  if (state.banking?.player === player) {
+    state.timeBanks = { ...state.timeBanks, [player]: 0 };
+    delete state.banking;
+    return false;
+  }
+  const left = timeBankOf(state, player);
+  if (left < 1000 || seat.away || seat.leaving || seat.sittingOut) return false;
+  state.banking = { player, since: ctx.now };
+  state.deadline = ctx.now + left;
+  r.events.push({ type: "time-bank", player, seconds: Math.round(left / 1000) });
+  return true;
+}
+
+/** Someone acted: a time bank that was running stops, less what it used. */
+function stopTimeBank(state: TableState, now: number) {
+  const running = state.banking;
+  if (!running) return;
+  const left = Math.max(0, timeBankOf(state, running.player) - (now - running.since));
+  state.timeBanks = { ...state.timeBanks, [running.player]: left };
+  delete state.banking;
 }
 
 /** Who has a vote: everyone seated who isn't on their way out. */
@@ -2172,6 +2359,8 @@ function endGame(state: TableState, r: TableResult, ctx: TableContext) {
   state.sitOut = null;
   state.rebuyRequests = [];
   delete state.proposals;
+  delete state.sideGameIdeas;
+  delete state.banking;
   delete state.roundVote;
   r.events.push({ type: "game-end", stacks, ledger: structuredClone(state.ledger) });
 }
@@ -2205,6 +2394,8 @@ export interface TableView {
     sittingOut: boolean;
     away: boolean;
     leaving: boolean;
+    /** What's left of their time bank, in ms (as it was when it started, while it's running). */
+    timeBank?: number;
   } | null)[];
   buttonSeat: number | null;
   handNumber: number;
@@ -2218,12 +2409,6 @@ export interface TableView {
   picker: string | null;
   /** The live state of each side game, for the strip. */
   strip: { id: string; icon: string; text: string }[];
-  /**
-   * Between hands, before the next deal: players a side game asks to show their cards, and what
-   * to say (the nit game: "Nit's on: show to take the button" to a winner nobody called). Showing
-   * is the `show` command; the next deal closes the asks.
-   */
-  showAsks: { game: string; player: string; text: string }[];
   /** Each side game's count per player for their seat (the nit game's buttons), by side game id. */
   sideCounts: Record<string, Record<string, number>>;
   /**
@@ -2255,6 +2440,10 @@ export interface TableView {
   rebuyRequests: { player: string; amount: number }[];
   /** Players' ideas for the lineup, waiting for the host. Everyone sees them. */
   proposals: LineupProposal[];
+  /** Players' ideas for the side games, waiting for the host. Everyone sees them. */
+  sideGameIdeas: SideGameIdea[];
+  /** Whose time bank is running: `deadline` is when it's gone. Null when nobody's. */
+  banking: string | null;
   /** The vote on a round of a side game, or null. Everyone sees who's said what. */
   roundVote: (RoundVote & { /** How many yeses start it. */ needed: number }) | null;
   /** For each side game played by the round: what the next one starts from (the last one's). */
@@ -2303,6 +2492,7 @@ export function tableView(
         sittingOut: seat.sittingOut,
         away: seat.away,
         leaving: seat.leaving,
+        timeBank: timeBankOf(state, seat.player),
       };
     }),
     buttonSeat: state.buttonSeat,
@@ -2323,7 +2513,6 @@ export function tableView(
       );
       return text ? [{ id: entry.id, icon: game.icon, text }] : [];
     }),
-    showAsks: showAsks(state, ctx),
     sideCounts: Object.fromEntries(
       (state.handSideGames ?? state.settings.sideGames).flatMap((entry) => {
         const game = sideGames[entry.id];
@@ -2339,6 +2528,8 @@ export function tableView(
     ),
     rebuyRequests: state.rebuyRequests.filter((q) => viewer === state.host || q.player === viewer),
     proposals: structuredClone(state.proposals ?? []),
+    sideGameIdeas: structuredClone(state.sideGameIdeas ?? []),
+    banking: state.banking?.player ?? null,
     roundVote: state.roundVote
       ? {
           ...structuredClone(state.roundVote),
@@ -2353,34 +2544,6 @@ export function tableView(
     ledger: structuredClone(state.ledger),
     stats: structuredClone(state.badges?.players ?? {}),
   };
-}
-
-/**
- * Between hands, before the next deal: who the side games ask to show their cards, from the
- * finished hand's public summary (TableView.showAsks).
- */
-export function showAsks(
-  state: TableState,
-  ctx: Pick<TableContext, "gameTypes" | "sideGames"> = {},
-): TableView["showAsks"] {
-  const hand = state.hand;
-  if (hand?.phase !== "done" || state.handClosed) return [];
-  const gameType = (ctx.gameTypes ?? GAME_TYPES)[hand.plan.gameTypeId];
-  if (!gameType) return [];
-  const sideGames = sideGamesOf(ctx);
-  const summary = summarize(hand);
-  return (state.handSideGames ?? state.settings.sideGames).flatMap((entry) => {
-    const game = sideGames[entry.id];
-    if (!game?.asksToShow || !game.worksWith(gameType)) return [];
-    return game
-      .asksToShow({
-        config: entry.config,
-        state: state.sideGames[entry.id],
-        stacks: stacksNow(state),
-        hand: summary,
-      })
-      .map((ask) => ({ game: entry.id, player: ask.player, text: ask.text }));
-  });
 }
 
 // ---------------------------------------------------------------------------------------------

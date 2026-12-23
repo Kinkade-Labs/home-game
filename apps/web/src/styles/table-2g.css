@@ -542,6 +542,102 @@ body:has(.room[data-state]) {
   flex: none;
   max-width: 61%;
 }
+.room button.compact-games {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 44%;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.room .side-chip.none {
+  color: var(--text-2);
+  border-style: dashed;
+  background: none;
+}
+/* the bar over the table opens the side games */
+.room button.strip {
+  width: 100%;
+  border-width: 0 0 1px;
+  background: none;
+  text-align: left;
+  font-family: var(--sans);
+  cursor: pointer;
+}
+.room button.strip:hover .strip-lbl {
+  color: var(--text);
+}
+.room .strip-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.room .strip-lbl svg {
+  width: 14px;
+  height: 14px;
+}
+.room .strip-lbl .req {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--amber);
+  color: var(--amber-ink);
+  font: 700 11px / 18px var(--fig);
+  text-align: center;
+}
+/* a nit round is on: said the whole time, over the phone's table */
+.room .nit-banner {
+  grid-row: 1;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 var(--s-12);
+  border: 0;
+  background: #82edda;
+  color: #082e33;
+  font: 500 13px / 1 var(--sans);
+}
+.room:has(.nit-banner) .top .hand-feed {
+  translate: 0 32px;
+}
+.room .nit-banner svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+.room .nit-banner[data-close] {
+  background: var(--amber);
+  color: var(--amber-ink);
+}
+.room .pop.dlg:has(.side-games) {
+  max-height: min(80vh, 640px);
+  overflow-y: auto;
+}
+.room .side-games .side-game {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: var(--s-8);
+}
+.room .side-games .side-game .opt {
+  border-bottom: 0;
+}
+.room .round-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: var(--t-13);
+  color: var(--text-2);
+}
+.room .bank {
+  margin: var(--s-8) 0 0;
+}
 .room .compact-games .side-chip {
   padding: 0 6px;
   gap: 3px;
@@ -2437,6 +2533,8 @@ body:has(.room[data-state]) {
   }
   .room .title {
     height: 44px;
+    /* the side games beside it give way first */
+    min-width: 78px;
   }
   .room .title .nm {
     font-size: var(--t-16);

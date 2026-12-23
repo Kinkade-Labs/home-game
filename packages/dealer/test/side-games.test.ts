@@ -37,6 +37,7 @@ describe("bounty", () => {
     t.foldTo("ann");
     t.deal();
     t.foldTo("ann");
+    t.do({ type: "show", player: "ann" });
     const before = { ...t.hand.players };
     const events = t.deal();
     const paid = events.filter((e) => e.type === "side-game");
@@ -59,6 +60,42 @@ describe("bounty", () => {
     });
     expect(tableView(t.state, null).sideCounts.bounty?.ann).toBe(0);
     expect(t.state.sideGames.bounty).toEqual({ streaks: { ann: 0, bob: 0, hunter: 0 } });
+  });
+
+  test("after the first win, only a win you show counts; not showing leaves you where you were", () => {
+    const three = [{ id: "bounty", config: { streak: 3, amount: 300 } }];
+    const t = table(three);
+    const chips = () => tableView(t.state, null).sideCounts.bounty?.ann;
+    const win = (show: boolean) => {
+      t.foldTo("ann");
+      if (show) t.do({ type: "show", player: "ann" });
+      t.deal();
+    };
+    t.deal();
+    win(false);
+    // The first is free.
+    expect(chips()).toBe(1);
+    win(false);
+    win(false);
+    expect(chips()).toBe(1);
+    win(true);
+    expect(chips()).toBe(2);
+    expect(t.of("side-game")).toEqual([]);
+    win(true);
+    expect(t.of("side-game").map((e) => [e.player, e.transfers.length])).toEqual([["ann", 2]]);
+    expect(chips()).toBe(0);
+  });
+
+  test("one card isn't enough to count", () => {
+    const t = table(bounty);
+    t.deal();
+    t.foldTo("ann");
+    t.deal();
+    t.foldTo("ann");
+    t.do({ type: "show", player: "ann", cards: t.hand.players.ann?.hole.slice(0, 1) });
+    t.deal();
+    expect(t.of("side-game")).toEqual([]);
+    expect(tableView(t.state, null).sideCounts.bounty?.ann).toBe(1);
   });
 
   test("a hand you're dealt and don't win resets your streak", () => {
@@ -94,6 +131,7 @@ describe("bounty", () => {
     t.deal();
     expect(t.state.sideGames.bounty).toEqual({ streaks: { ann: 1, bob: 1, hunter: 0 } });
     t.foldTo("ann");
+    t.do({ type: "show", player: "ann" });
     t.deal();
     expect(t.of("side-game").map((e) => [e.player, e.transfers.length])).toEqual([["ann", 2]]);
     expect(t.state.sideGames.bounty).toEqual({ streaks: { ann: 0, bob: 0, hunter: 0 } });

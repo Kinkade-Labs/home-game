@@ -17,6 +17,10 @@ const dollars = (cents: number) =>
 
 // ---------------------------------------------------------------------------------------------
 
+/** What's wrong with what a side game pays, or null. */
+const payProblem = (amount: unknown) =>
+  Number.isInteger(amount) && (amount as number) > 0 ? null : "Give the side game an amount.";
+
 export interface BountyConfig {
   /** How many hands in a row. */
   streak: number;
@@ -28,26 +32,35 @@ export interface BountyState {
 }
 
 /**
- * Bounty: win `streak` hands in a row (taking any of the pot) and everyone else in that hand pays
- * you. A hand you're dealt and don't win resets you; hands you sit out don't count either way.
+ * Bounty: collect `streak` chips without losing a hand and everyone else in that hand pays you.
+ * Winning a hand (taking any of the pot) is a chip, but every one after the first only if your cards
+ * are shown: a win you don't show leaves you where you were, and nobody reminds you. A hand you're
+ * dealt and don't win resets you; hands you sit out don't count either way.
  */
 export const BOUNTY: SideGame<BountyConfig, BountyState> = {
   id: "bounty",
+  countsShown: true,
   name: "Bounty",
   icon: "🎯",
   optIn: false,
   // Every game played hand after hand; not ¡Destino!, a one-off.
   worksWith: (gameType) => !gameType.special,
   defaultConfig: { streak: 3, amount: 500 },
-  describe: (c) => `${dollars(c.amount)} from everyone for ${c.streak} in a row`,
+  describe: (c) =>
+    `${dollars(c.amount)} from everyone for ${c.streak} in a row. After your first win, show your cards for it to count`,
+  checkConfig: (c) =>
+    !(Number.isInteger(c.streak) && c.streak >= 1 && c.streak <= 20)
+      ? "The bounty takes 1 to 20 in a row."
+      : payProblem(c.amount),
   initial: () => ({ streaks: {} }),
   afterHand({ config, state, hand, stacks }) {
     const streaks = { ...state.streaks };
     const transfers = [];
     const notes = [];
     for (const p of hand.dealtIn) {
-      if ((hand.won[p] ?? 0) > 0) streaks[p] = (streaks[p] ?? 0) + 1;
-      else streaks[p] = 0;
+      const had = streaks[p] ?? 0;
+      if ((hand.won[p] ?? 0) <= 0) streaks[p] = 0;
+      else if (!had || hand.shown[p]) streaks[p] = had + 1;
     }
     for (const p of hand.dealtIn) {
       if ((streaks[p] ?? 0) >= config.streak) {
@@ -93,6 +106,7 @@ export const SMALL_BLIND_BOUNTY: SideGame<SmallBlindBountyConfig, SmallBlindBoun
   // Games with blinds (Hold'em, PLO, triple draw): stud and Celestial ante, with no small blind.
   worksWith: (gameType) => gameType.forced === "blinds",
   defaultConfig: { amount: 50 },
+  checkConfig: (c) => payProblem(c.amount),
   describe: (c) => `the button adds ${dollars(c.amount)}; win from the small blind to take it`,
   initial: () => ({ pot: 0, paidIn: {} }),
   beforeHand({ config, state, button, stacks }) {
@@ -146,11 +160,13 @@ export interface SevenDeuceConfig {
  */
 export const SEVEN_DEUCE: SideGame<SevenDeuceConfig, Record<string, never>> = {
   id: "seven-deuce",
+  countsShown: true,
   name: "7-2",
   icon: "7-2",
   optIn: false,
   worksWith: (gameType) => gameType.holeCards === 2,
   defaultConfig: { amount: 200 },
+  checkConfig: (c) => payProblem(c.amount),
   describe: (c) => `win with 7-2 and show it: ${dollars(c.amount)} from everyone`,
   initial: () => ({}),
   afterHand({ config, state, hand, stacks }) {
@@ -189,9 +205,6 @@ export interface NitState {
   /** The last button's gone and it's settled (or the game ended first). */
   over: boolean;
 }
-
-/** The button the table offers: "Nit's on: show to take the button". */
-export const NIT_SHOW_TEXT = "Nit's on: show to take the button";
 
 /** The one player who took every chip of a hand (its first run), or null (a split, or nobody). */
 function soleWinner(hand: HandSummary): string | null {
@@ -255,13 +268,14 @@ export function nitSettle(
  * The progressive nit game: a set of buttons is in play (by default the players at the table when
  * it starts, plus two). Each hand won alone takes one (a split pot gives none; run twice, the first
  * run counts), but only if the winner's cards are shown: at a showdown they are; a winner nobody
- * called is asked to show between hands, and not showing before the next deal leaves the button in
+ * called has until the next deal to show, and nobody reminds them. Not shown, the button stays in
  * play. When the last button goes, everyone tied for the fewest pays everyone else the difference
  * in buttons × the button's worth. A game that ends first ends it unpaid. It's played by the round:
  * the table votes for each one (`round-call`), and it goes off when the last button does.
  */
 export const NIT: SideGame<NitConfig, NitState> = {
   id: "nit",
+  countsShown: true,
   name: "Nit",
   icon: "Nit",
   optIn: false,
@@ -320,11 +334,6 @@ export const NIT: SideGame<NitConfig, NitState> = {
       kind: "button",
       more: [nitSettle(config, next, stacks)],
     };
-  },
-  asksToShow({ state, hand }) {
-    if (state.over || state.total === null) return [];
-    const winner = soleWinner(hand);
-    return winner && !hand.shown[winner] ? [{ player: winner, text: NIT_SHOW_TEXT }] : [];
   },
   onGameEnd({ state }) {
     if (state.over || state.total === null) return { state, transfers: [], notes: [] };
