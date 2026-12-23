@@ -445,11 +445,20 @@ export function PickDialog({
   view,
   offset,
   onPick,
+  onClose,
 }: {
   view: TableView;
   offset: number;
   onPick: (game: string) => void;
+  /** Puts it aside to see the table; the bar under your seat brings it back. */
+  onClose: () => void;
 }) {
+  // It comes up where "Show all" just was: a tap on its way there mustn't pick a game.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setReady(true), 500);
+    return () => clearTimeout(t);
+  }, []);
   const left = useLeft(view.deadline, offset);
   const list = view.settings.game.mode === "dealers-choice" ? view.settings.game.gameTypes : [];
   return (
@@ -457,10 +466,26 @@ export function PickDialog({
       <div className="k-h">
         <h2>Your pick: the game for your orbit</h2>
         {left !== null ? <span className="fig clock-on">{seconds(left)}s</span> : null}
+        <button
+          type="button"
+          className="ib"
+          aria-label="Close for now"
+          style={{ border: 0 }}
+          onClick={onClose}
+        >
+          <CloseIcon />
+        </button>
       </div>
       <div className="pm-rows">
         {list.map((g) => (
-          <button type="button" className="row" key={g} onClick={() => onPick(g)}>
+          <button
+            type="button"
+            className="row"
+            key={g}
+            onClick={() => {
+              if (ready) onPick(g);
+            }}
+          >
             <span className="grow">
               {GAME_TYPES[g]?.name ?? g}
               {view.game === g ? <small className="muted"> · last orbit</small> : null}

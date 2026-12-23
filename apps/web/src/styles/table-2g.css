@@ -5163,6 +5163,10 @@ button.nextup:hover {
   gap: 2px;
   color: #d9c9a0;
 }
+/* stays for as long as it takes, unlike the ones that come and go */
+.room .payout.picking {
+  animation: none;
+}
 .room .payout.notice strong {
   color: #ffcf64;
 }

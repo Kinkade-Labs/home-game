@@ -52,6 +52,7 @@ export function WaitBar({
   onSitIn,
   onRebuy,
   onStart,
+  onPick,
 }: {
   view: TableView;
   you: string | null;
@@ -64,6 +65,8 @@ export function WaitBar({
   onSitIn: () => void;
   onRebuy: () => void;
   onStart: () => void;
+  /** Opens the list of games, when the pick is yours. */
+  onPick: () => void;
 }) {
   const hand = view.hand;
   const live = hand && hand.phase !== "done" ? hand : null;
@@ -230,6 +233,13 @@ export function WaitBar({
         </span>
       </>
     );
+    if (view.picker === you) {
+      buttons = (
+        <button type="button" className="btn ahead wide take" onClick={onPick}>
+          Pick the game
+        </button>
+      );
+    }
   } else if (view.betweenHands) {
     const canShow =
       (!view.paused || view.nextDealAt !== null) &&

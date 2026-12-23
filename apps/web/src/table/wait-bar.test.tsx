@@ -22,6 +22,7 @@ function bar(you: string, seated: string[]) {
       onSitIn={() => {}}
       onRebuy={() => {}}
       onStart={onStart}
+      onPick={() => {}}
     />,
   );
   return onStart;

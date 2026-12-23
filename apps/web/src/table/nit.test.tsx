@@ -87,6 +87,7 @@ const bar = (view: TableView, you: string, onShow = vi.fn()) =>
         onSitIn={() => {}}
         onRebuy={() => {}}
         onStart={() => {}}
+        onPick={() => {}}
       />
     </div>,
   );

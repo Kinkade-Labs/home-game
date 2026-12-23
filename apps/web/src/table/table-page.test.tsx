@@ -401,3 +401,46 @@ it("pages through one hand at a time and holds the selection as new hands arrive
   fireEvent.touchEnd(panel, { changedTouches: [{ clientX: 200, clientY: 60 }] });
   expect(visible()).toEqual(["2"]);
 });
+
+it("your pick in dealer's choice can't be tapped away, and comes back if you put it aside", () => {
+  vi.useFakeTimers();
+  try {
+    const { container, data, redraw, command } = renderPractice(true);
+    const hand = data.view.hand;
+    if (!hand) throw new Error("Expected a practice hand");
+    data.view = {
+      ...data.view,
+      settings: {
+        ...data.view.settings,
+        game: { mode: "dealers-choice", gameTypes: ["nlhe", "plo"] },
+      },
+      hand: {
+        ...hand,
+        phase: "done",
+        toAct: null,
+        options: null,
+        boards: [["Ac", "7s", "4h", "2d", "9c"]],
+      },
+      betweenHands: true,
+      picker: "hunter",
+    };
+    redraw();
+    const list = () => screen.queryByRole("dialog", { name: "Pick the game" });
+    expect(list()).toBeInTheDocument();
+    // The hand before is off the felt.
+    expect(container.querySelector(".board .pc:not(.slot)")).toBeNull();
+    // A tap that was on its way to something else.
+    fireEvent.click(container.querySelector(".scrim.over") as Element);
+    fireEvent.click(screen.getByRole("button", { name: "Pot-limit Omaha" }));
+    expect(list()).toBeInTheDocument();
+    expect(command).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Close for now" }));
+    expect(list()).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Pick the game" }));
+    act(() => void vi.advanceTimersByTime(600));
+    fireEvent.click(screen.getByRole("button", { name: "Pot-limit Omaha" }));
+    expect(command).toHaveBeenLastCalledWith({ type: "pick-game", game: "plo" });
+  } finally {
+    vi.useRealTimers();
+  }
+});

@@ -618,7 +618,7 @@ export function TablePage({
   const rabbitKey = JSON.stringify([view?.id, hand?.number, you]);
   const hideRabbit = !!hand?.rabbit && revealedRabbit !== rabbitKey;
   // There's a hunt to be had: nobody's asked yet, or someone has and you haven't looked.
-  const canHunt = !!hand && !replay && (hand.canRabbit || hideRabbit);
+  const canHunt = !!hand && !replay && !view?.picker && (hand.canRabbit || hideRabbit);
   const hunt = useCallback(() => {
     if (!hand || !canHunt) return;
     setRevealedRabbit(rabbitKey);
@@ -1035,7 +1035,7 @@ export function TablePage({
   const featured = others[0];
   const phoneTitle =
     status ??
-    ((view.strip.length || tournament) && !destino ? (
+    ((view.strip.length || tournament || openSide) && !destino ? (
       <>
         {gameTitle} <small>{stakesTitle}</small>
       </>
@@ -1276,15 +1276,27 @@ export function TablePage({
                   <TableSpace phone={phone}>
                     {payouts.length ? (
                       <PayoutBanner payouts={payouts} players={data.players} name={bountyName} />
+                    ) : view.picker ? (
+                      <div className="payout notice picking" role="status">
+                        <strong>
+                          {view.picker === you
+                            ? "Your pick"
+                            : `${firstName(data.players, view.picker)} is picking`}
+                        </strong>
+                        <span>The next game, for an orbit</span>
+                      </div>
                     ) : notice ? (
                       <NoticeBanner key={notice.title} notice={notice} />
                     ) : null}
                     <Felt
-                      awards={awards}
+                      awards={view.picker ? [] : awards}
                       view={
-                        hideRabbit && hand
-                          ? { ...view, hand: { ...hand, rabbit: undefined, canRabbit: true } }
-                          : view
+                        view.picker
+                          ? // The last hand's done with: it was on screen for its full time.
+                            { ...view, hand: null }
+                          : hideRabbit && hand
+                            ? { ...view, hand: { ...hand, rabbit: undefined, canRabbit: true } }
+                            : view
                       }
                       you={you}
                       players={data.players}
@@ -1438,6 +1450,7 @@ export function TablePage({
                       onSitIn={() => send({ type: "sit-in" })}
                       onRebuy={() => setOverlay({ kind: "dlg", dlg: { t: "rebuy" } })}
                       onStart={() => send({ type: "start" })}
+                      onPick={() => setOverlay({ kind: "dlg", dlg: { t: "pick" } })}
                     />
                   )}
                 </div>
@@ -1446,7 +1459,14 @@ export function TablePage({
           </div>
 
           <div className="scrim" id="scrim" onClick={closePanel} aria-hidden="true" />
-          <div className="scrim over" onClick={closeOverlay} aria-hidden="true" />
+          <div
+            className="scrim over"
+            // A stray tap doesn't put your pick away: everyone's waiting on it.
+            onClick={() => {
+              if (dlg?.t !== "pick") closeOverlay();
+            }}
+            aria-hidden="true"
+          />
 
           <ChatSheet
             phone={phone}
@@ -1663,6 +1683,7 @@ export function TablePage({
                   .then(closeOverlay)
                   .catch((e: Error) => say(e.message));
               }}
+              onClose={closeOverlay}
             />
           ) : null}
 
