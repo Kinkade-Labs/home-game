@@ -65,7 +65,13 @@ interface Line {
   waiting: RTCIceCandidateInit[];
   /** One step at a time: each message waits for the one before. */
   queue: Promise<void>;
+  /** Looks again, while it isn't through: when it goes off, the caller calls afresh. */
+  retry?: ReturnType<typeof setTimeout>;
+  tries: number;
 }
+
+/** A line that hasn't got through (or has gone quiet) this long is called again, then less often. */
+const RETRY_MS = [6_000, 10_000, 15_000, 30_000];
 
 /**
  * Phones only play sound that a tap started, and people join long after your tap: so the tap
@@ -92,6 +98,8 @@ export class VoiceCall {
     private readonly servers: RTCIceServer[],
     private readonly send: (to: string, signal: VoiceSignal) => void,
     private silenced: ReadonlySet<string>,
+    /** Who you can't hear, nor they you, because their connection to you isn't through. */
+    private readonly onLost: (players: ReadonlySet<string>) => void = () => {},
   ) {}
 
   /** Connects to whoever's new and drops whoever left. A new `me` (reconnected) starts afresh. */
@@ -105,7 +113,8 @@ export class VoiceCall {
   /** What the others hear: your microphone, or nothing. */
   async speak(track: MediaStreamTrack | null) {
     this.track = track;
-    await Promise.all(
+    // One line closing under us mustn't stop the others hearing you.
+    await Promise.allSettled(
       [...this.lines.values()].map((line) =>
         line.pc.getTransceivers()[0]?.sender.replaceTrack(track),
       ),
@@ -179,7 +188,7 @@ export class VoiceCall {
     const audio = this.speakers.pop() ?? new Audio();
     audio.autoplay = true;
     audio.muted = this.deaf || this.silenced.has(player);
-    const line: Line = { player, pc, audio, waiting: [], queue: Promise.resolve() };
+    const line: Line = { player, pc, audio, waiting: [], queue: Promise.resolve(), tries: 0 };
     this.lines.set(id, line);
     pc.onicecandidate = (e) => {
       if (e.candidate) this.send(id, { candidate: { ...e.candidate.toJSON() } });
@@ -188,17 +197,57 @@ export class VoiceCall {
       audio.srcObject = new MediaStream([e.track]);
       void audio.play().catch(() => {});
     };
-    if ((this.me ?? "") > id) return;
+    const caller = (this.me ?? "") <= id;
+    pc.onconnectionstatechange = () => this.watch(id, line, caller);
+    this.watch(id, line, caller);
+    if (!caller) return;
     pc.onnegotiationneeded = () =>
       this.step(line, async () => {
         await pc.setLocalDescription();
         this.describe(id, line);
       });
-    // Wi-Fi to mobile data and the like: find another way through.
-    pc.onconnectionstatechange = () => {
-      if (pc.connectionState === "failed") pc.restartIce();
-    };
     pc.addTransceiver(this.track ?? "audio", { direction: "sendrecv" });
+  }
+
+  /**
+   * Keeps a line up. Wi-Fi to mobile data, a sleeping laptop, an answer that never came: whatever
+   * the reason, while it isn't through the caller looks for another way every so often, for as long
+   * as you're both in.
+   */
+  private watch(id: string, line: Line, caller: boolean) {
+    const through = line.pc.connectionState === "connected";
+    clearTimeout(line.retry);
+    if (through) line.tries = 0;
+    else {
+      const failed = line.pc.connectionState === "failed";
+      const wait = RETRY_MS[Math.min(line.tries, RETRY_MS.length - 1)] as number;
+      line.retry = setTimeout(
+        () => {
+          line.tries += 1;
+          if (caller)
+            this.step(line, async () => {
+              const { pc } = line;
+              await pc.setLocalDescription(await pc.createOffer({ iceRestart: true }));
+              this.describe(id, line);
+            });
+          this.watch(id, line, caller);
+        },
+        // Failed for sure: straight away, the first time.
+        failed && !line.tries ? 0 : wait,
+      );
+    }
+    this.report();
+  }
+
+  /** Only worth saying once a first try hasn't got through. */
+  private report() {
+    this.onLost(
+      new Set(
+        [...this.lines.values()]
+          .filter((l) => l.tries > 0 && l.pc.connectionState !== "connected")
+          .map((l) => l.player),
+      ),
+    );
   }
 
   private describe(id: string, line: Line) {
@@ -218,10 +267,13 @@ export class VoiceCall {
     const line = this.lines.get(id);
     if (!line) return;
     this.lines.delete(id);
+    clearTimeout(line.retry);
+    line.pc.onconnectionstatechange = null;
     line.pc.close();
     line.audio.pause();
     line.audio.srcObject = null;
     this.speakers.push(line.audio);
+    this.report();
   }
 }
 
@@ -229,14 +281,38 @@ export class VoiceCall {
 interface Mic {
   track: MediaStreamTrack;
   level: () => number;
+  /** The meter's running, so a level of nothing means nothing's coming in. */
+  measuring: () => boolean;
+  /** Sound has come in at some point since it opened. */
+  heard: boolean;
+  /** How long it's been sending since it opened, in ms. */
+  sentMs: number;
   close: () => void;
 }
 
-async function openMic(): Promise<Mic> {
+/** Any quieter than this isn't a quiet room, it's no signal: the wrong mic, or one switched off. */
+const NOTHING = 0.0008;
+const DEVICE_KEY = "home-game.voice-mic";
+
+function savedDevice(): string {
+  try {
+    return localStorage.getItem(DEVICE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+async function openMic(deviceId: string): Promise<Mic> {
   if (!navigator.mediaDevices?.getUserMedia)
     throw new Error("This browser can’t use a microphone.");
   const stream = await navigator.mediaDevices.getUserMedia({
-    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+    audio: {
+      echoCancellation: true,
+      noiseSuppression: true,
+      autoGainControl: true,
+      // Unplugged since: the browser's own choice.
+      ...(deviceId ? { deviceId: { ideal: deviceId } } : {}),
+    },
   });
   const track = stream.getAudioTracks()[0] as MediaStreamTrack;
   const sound = new AudioContext();
@@ -247,12 +323,16 @@ async function openMic(): Promise<Mic> {
   const wave = new Float32Array(meter.fftSize);
   return {
     track,
+    heard: false,
+    sentMs: 0,
+    measuring: () => sound.state === "running",
     level: () => {
       meter.getFloatTimeDomainData(wave);
       return Math.sqrt(wave.reduce((sum, x) => sum + x * x, 0) / wave.length);
     },
     close: () => {
       track.onended = null;
+      track.onmute = null;
       track.stop();
       void sound.close().catch(() => {});
     },
@@ -312,6 +392,16 @@ export interface Voice {
   peers: VoicePeer[];
   /** Players you've muted, for you only, on this device. */
   silenced: ReadonlySet<string>;
+  /** Players your connection to isn't through: you can't hear each other, and it keeps trying. */
+  lost: ReadonlySet<string>;
+  /** Your microphones, once one's been allowed, and the one you picked ("" is the device's own). */
+  mics: { id: string; label: string }[];
+  micId: string;
+  pickMic: (id: string) => void;
+  /** Your microphone is on and nothing at all is coming in. */
+  silentMic: boolean;
+  /** How loud your microphone is right now, 0 to 1. */
+  micLevel: () => number;
   join: () => void;
   leave: () => void;
   /** Push to talk: held, and let go. */
@@ -345,6 +435,11 @@ export function useVoice(
   const [peers, setPeers] = useState<VoicePeer[]>([]);
   const [silenced, setSilenced] = useState<ReadonlySet<string>>(savedSilenced);
   const silencedRef = useRef(silenced);
+  const [lost, setLost] = useState<ReadonlySet<string>>(new Set());
+  const [mics, setMics] = useState<{ id: string; label: string }[]>([]);
+  const [micId, setMicId] = useState(savedDevice);
+  const micIdRef = useRef(micId);
+  const [silentMic, setSilentMic] = useState(false);
   const you = useRef<string | null>(null);
   const mic = useRef<Mic | null>(null);
   const call = useRef<VoiceCall | null>(null);
@@ -368,6 +463,8 @@ export function useVoice(
     setStatus("off");
     setMicState("off");
     setSound(true);
+    setLost(new Set());
+    setSilentMic(false);
   }, []);
 
   const leave = useCallback(() => {
@@ -390,6 +487,11 @@ export function useVoice(
         iceServers,
         (to, signal) => void send({ t: "signal", to, signal }),
         silencedRef.current,
+        (players) =>
+          // The same people as before is no change, so nothing's drawn again.
+          setLost((was) =>
+            was.size === players.size && [...players].every((p) => was.has(p)) ? was : players,
+          ),
       );
       if (!send({ t: "voice", on: true, muted: true }))
         throw new Error("Reconnecting… try again in a moment.");
@@ -430,6 +532,7 @@ export function useVoice(
     opening.current = null;
     transmit(false);
     setMicState("off");
+    setSilentMic(false);
     if (!mic.current) return;
     mic.current.close();
     mic.current = null;
@@ -448,7 +551,7 @@ export function useVoice(
     setMicState("opening");
     try {
       audioSession("play-and-record");
-      const opened = await openMic();
+      const opened = await openMic(micIdRef.current);
       if (opening.current !== mine) return opened.close();
       // Silent until we know it's still wanted.
       opened.track.enabled = false;
@@ -458,6 +561,19 @@ export function useVoice(
         say("Your microphone stopped. Turn it on again to talk.");
       };
       mic.current = opened;
+      setSilentMic(false);
+      // Names come with permission, so the list is read now. It's only for choosing: never a reason
+      // not to talk.
+      void navigator.mediaDevices
+        .enumerateDevices?.()
+        .then((all) =>
+          setMics(
+            all
+              .filter((d) => d.kind === "audioinput" && d.deviceId && d.label)
+              .map((d) => ({ id: d.deviceId, label: d.label })),
+          ),
+        )
+        .catch(() => {});
       await call.current?.speak(opened.track);
       if (opening.current !== mine) return;
       opening.current = null;
@@ -480,6 +596,37 @@ export function useVoice(
       );
     }
   }, [say, transmit, closeMic]);
+
+  /** Another microphone, now: talking carries on through it. */
+  const pickMic = useCallback(
+    (id: string) => {
+      micIdRef.current = id;
+      setMicId(id);
+      save(DEVICE_KEY, id);
+      const { want } = now.current;
+      if (!mic.current && !opening.current) return;
+      closeMic();
+      if (want) void talk();
+    },
+    [closeMic, talk],
+  );
+  const micLevel = useCallback(() => (now.current.on ? (mic.current?.level() ?? 0) : 0), []);
+
+  // A phone takes the microphone away for a call or another app, and doesn't always give it back:
+  // the browser says "muted" and everyone hears nothing. Back at the table, open it again.
+  useEffect(() => {
+    if (status !== "in") return;
+    const back = () => {
+      const m = mic.current;
+      if (document.hidden || !m || opening.current) return;
+      if (!m.track.muted && m.track.readyState !== "ended") return;
+      const { want } = now.current;
+      closeMic();
+      if (want) void talk();
+    };
+    document.addEventListener("visibilitychange", back);
+    return () => document.removeEventListener("visibilitychange", back);
+  }, [status, closeMic, talk]);
 
   const press = useCallback(() => void talk(), [talk]);
   const release = useCallback(() => {
@@ -594,10 +741,20 @@ export function useVoice(
   useEffect(() => {
     if (!on) return;
     const heard = new Map<string, number>();
+    const mine = now.current;
     const show = () => {
       const now = Date.now();
       const levels = new Map(call.current?.levels());
-      if (you.current && mic.current) levels.set(you.current, mic.current.level());
+      const m = mic.current;
+      if (you.current && m) {
+        const level = m.level();
+        levels.set(you.current, level);
+        if (mine.on) m.sentMs += 100;
+        if (level > NOTHING) m.heard = true;
+        // Two seconds of holding the button and not a sound. (Always on, give them longer to speak.)
+        const long = mine.mode === "push" ? 2_000 : 10_000;
+        setSilentMic(!m.heard && m.measuring() && m.sentMs >= long);
+      }
       for (const [player, level] of levels) if (level > LOUD) heard.set(player, now);
       for (const el of root.current?.querySelectorAll<HTMLElement>(".voice-badge") ?? []) {
         const player = el.dataset.voice ?? "";
@@ -619,6 +776,21 @@ export function useVoice(
     };
   }, [on, root]);
 
+  // Said once each, and in the panel for as long as it's so.
+  const told = useRef(new Set<string>());
+  useEffect(() => {
+    if (!on) told.current.clear();
+    for (const p of lost) {
+      if (told.current.has(p)) continue;
+      told.current.add(p);
+      const name = peers.find((x) => x.player === p)?.name ?? p;
+      say(`You and ${name} can’t hear each other yet. Still trying to connect.`);
+    }
+  }, [on, lost, peers, say]);
+  useEffect(() => {
+    if (silentMic) say("Nobody can hear you: your mic isn’t picking anything up.");
+  }, [silentMic, say]);
+
   // Leaving the table leaves voice.
   const leaveRef = useRef(leave);
   leaveRef.current = leave;
@@ -639,6 +811,12 @@ export function useVoice(
     talkKey,
     peers,
     silenced,
+    lost,
+    mics,
+    micId,
+    pickMic,
+    silentMic,
+    micLevel,
     join,
     leave,
     press,

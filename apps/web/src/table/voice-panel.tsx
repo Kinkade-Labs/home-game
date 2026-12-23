@@ -4,7 +4,7 @@
  * says how you are ("Mic off", "Mic on", "Sound off") and how many are in; tapping the chip opens
  * the panel: who's in and how each of them is, your sound, how your microphone works, and leaving.
  */
-import { type KeyboardEvent, type PointerEvent, useEffect, useState } from "react";
+import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
 import { CloseIcon, MicIcon, MicOffIcon, SoundOffIcon } from "./icons";
 import { Dialog } from "./menus";
 import { keyTaken, seatOf, type Voice, type VoiceSeat } from "./voice";
@@ -13,6 +13,7 @@ import { keyTaken, seatOf, type Voice, type VoiceSeat } from "./voice";
 function youAre(voice: Voice): string {
   if (!voice.sound) return "Sound off";
   if (voice.mic === "opening") return "Opening mic";
+  if (voice.silentMic) return "Mic silent";
   return voice.mic === "on" ? "Mic on" : "Mic off";
 }
 
@@ -163,6 +164,55 @@ function KeyPicker({ voice }: { voice: Voice }) {
   );
 }
 
+/**
+ * Whether your microphone is picking you up, before anyone has to tell you: a bar that moves with
+ * your voice while it's on, and which microphone it is when there's more than one.
+ */
+function MicCheck({ voice }: { voice: Voice }) {
+  const { mic, mics, micId, pickMic, silentMic, micLevel, mode } = voice;
+  const bar = useRef<HTMLElement>(null);
+  const on = mic === "on";
+  useEffect(() => {
+    if (!on) return;
+    const timer = setInterval(() => {
+      if (bar.current)
+        bar.current.style.transform = `scaleX(${Math.min(1, Math.sqrt(micLevel()) * 1.6).toFixed(2)})`;
+    }, 80);
+    return () => clearInterval(timer);
+  }, [on, micLevel]);
+  return (
+    <div className="mic-check">
+      {on ? (
+        <div className="mic-bar">
+          <i ref={bar} />
+        </div>
+      ) : null}
+      <small className={silentMic ? "err" : undefined}>
+        {silentMic
+          ? "Your mic isn’t picking anything up. Check it isn’t switched off, or pick another."
+          : on
+            ? "The bar moves when your mic hears you"
+            : mode === "push"
+              ? "Nobody hears you unless you’re holding the button"
+              : "Your mic is off: tap the microphone to turn it on"}
+      </small>
+      {mics.length > 1 ? (
+        <label>
+          <span className="sr">Microphone</span>
+          <select className="field" value={micId} onChange={(e) => pickMic(e.target.value)}>
+            <option value="">This device’s own choice</option>
+            {mics.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
+    </div>
+  );
+}
+
 export function VoicePanel({
   voice,
   you,
@@ -195,13 +245,14 @@ export function VoicePanel({
           {peers.map((p) => {
             const seat = seatOf(p);
             const muted = silenced.has(p.player);
+            const lost = on && voice.lost.has(p.player);
             return (
-              <li key={p.id} data-seat={seat}>
+              <li key={p.id} data-seat={seat} data-lost={lost || undefined}>
                 <SeatIcon seat={seat} />
                 <span className="grow">
                   {p.player === you ? "You" : p.name}
                   <small>
-                    {SEAT_WORDS[seat]}
+                    {lost ? "Can’t connect to you yet, trying again" : SEAT_WORDS[seat]}
                     {muted ? " · muted for you" : ""}
                   </small>
                 </span>
@@ -254,6 +305,7 @@ export function VoicePanel({
               ))}
             </fieldset>
             {phone ? null : <KeyPicker voice={voice} />}
+            <MicCheck voice={voice} />
           </div>
           <button
             type="button"

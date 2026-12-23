@@ -5439,6 +5439,38 @@ button.nextup:hover {
   flex: none;
   color: var(--text-3);
 }
+.room .voice-list li[data-lost] small,
+.room .mic-check .err {
+  color: var(--amber);
+}
+.room .mic-check {
+  display: grid;
+  gap: 6px;
+  padding: var(--s-8) var(--s-4) 0;
+  border-top: 1px solid var(--line);
+}
+.room .mic-check small {
+  color: var(--text-3);
+  font-size: var(--t-12);
+}
+.room .mic-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.room .mic-bar i {
+  display: block;
+  height: 100%;
+  background: var(--voice);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 80ms linear;
+}
+.room .mic-check select {
+  width: 100%;
+  height: 40px;
+}
 .room .voice-list li[data-seat="talking"] svg {
   color: var(--voice);
 }

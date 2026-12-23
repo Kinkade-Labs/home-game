@@ -175,7 +175,12 @@ The sound goes straight between the players' browsers (WebRTC), encrypted; the t
 says who's in and connects them (`apps/worker/src/voice.ts`, `apps/web/src/table/voice.ts`).
 Nothing is recorded or stored. Connecting directly shows players' devices each other's IP address.
 Some networks, often mobile data, can't connect directly: set `TURN_KEY_ID` and
-`TURN_KEY_API_TOKEN` (a TURN key from Cloudflare's Realtime page) to relay those.
+`TURN_KEY_API_TOKEN` (a TURN key from Cloudflare's Realtime page) to relay those. Without it, two such
+players can each hear everyone else and never each other.
+
+A connection that isn't through is called again, by itself, for as long as both are in; the panel
+says who you can't hear, on both sides. It also has a bar that moves when your microphone hears you
+and, with more than one, a choice of which. A microphone that's on but picks up nothing says so.
 
 Admins can open a finished game's results in Past games and confirm **Delete test game**.
 This removes the whole game from D1, including hands, card records, chat, payments and results

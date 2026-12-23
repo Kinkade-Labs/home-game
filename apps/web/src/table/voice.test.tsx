@@ -2,7 +2,7 @@ import type { VoicePeer } from "@home-game/protocol";
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { useState } from "react";
 import { vi } from "vitest";
-import { keyTaken, useVoice, type VoiceSeat, VoiceSeats } from "./voice";
+import { keyTaken, useVoice, VoiceCall, type VoiceSeat, VoiceSeats } from "./voice";
 import { VoiceBadge } from "./voice-badge";
 import { VoiceControl, VoicePanel } from "./voice-panel";
 
@@ -216,4 +216,109 @@ it("badges a talker, a listener, someone with the sound off, and nobody who isn'
     "Listening to voice",
     "In voice, sound off",
   ]);
+});
+
+describe("a connection that isn't through", () => {
+  /** A browser connection that says what it's told to. */
+  class Pc {
+    static all: Pc[] = [];
+    connectionState = "new";
+    localDescription: { type: string; sdp: string } | null = null;
+    onconnectionstatechange: (() => void) | null = null;
+    onnegotiationneeded: (() => void) | null = null;
+    constructor() {
+      Pc.all.push(this);
+    }
+    addTransceiver() {
+      queueMicrotask(() => this.onnegotiationneeded?.());
+    }
+    getTransceivers() {
+      return [];
+    }
+    createOffer(o?: { iceRestart?: boolean }) {
+      return Promise.resolve({ type: "offer", sdp: o?.iceRestart ? "again" : "first" });
+    }
+    setLocalDescription(d = { type: "offer", sdp: "first" }) {
+      this.localDescription = d;
+      return Promise.resolve();
+    }
+    close() {}
+    becomes(state: string) {
+      this.connectionState = state;
+      this.onconnectionstatechange?.();
+    }
+  }
+  const bob: VoicePeer = { id: "b", player: "bob", name: "Bob", muted: true };
+  /** Ann ("a" calls) or, as "c", the one who's called. */
+  function line(id = "a") {
+    vi.useFakeTimers();
+    Pc.all = [];
+    vi.stubGlobal("RTCPeerConnection", Pc);
+    vi.stubGlobal(
+      "Audio",
+      class {
+        pause() {}
+        play = () => Promise.resolve();
+      },
+    );
+    const offers: string[] = [];
+    let lost: string[] = [];
+    const call = new VoiceCall(
+      [],
+      [],
+      (_, s) => {
+        if ("description" in s) offers.push(s.description.sdp);
+      },
+      new Set(),
+      (players) => {
+        lost = [...players];
+      },
+    );
+    call.sync(id, [{ ...me, id }, bob]);
+    return { call, offers, lost: () => lost, pc: () => Pc.all.at(-1) as Pc };
+  }
+  const wait = (ms: number) => vi.advanceTimersByTimeAsync(ms);
+  afterEach(() => vi.useRealTimers());
+
+  it("calls again when nothing came of the first call, says who, and stops once it's through", async () => {
+    const { offers, lost, pc } = line();
+    await wait(100);
+    expect(offers).toEqual(["first"]);
+    expect(lost()).toEqual([]);
+    await wait(6_000);
+    expect(offers).toEqual(["first", "again"]);
+    expect(lost()).toEqual(["bob"]);
+    await wait(10_000);
+    expect(offers).toHaveLength(3);
+    pc().becomes("connected");
+    expect(lost()).toEqual([]);
+    await wait(120_000);
+    expect(offers).toHaveLength(3);
+  });
+
+  it("a line that drops is picked up: at once if it failed, after a moment if it went quiet", async () => {
+    const { offers, pc } = line();
+    pc().becomes("connected");
+    await wait(60_000);
+    const before = offers.length;
+    pc().becomes("disconnected");
+    await wait(1_000);
+    // Often back by itself.
+    expect(offers).toHaveLength(before);
+    pc().becomes("connected");
+    pc().becomes("failed");
+    await wait(10);
+    expect(offers).toHaveLength(before + 1);
+  });
+
+  it("only the caller calls again, but both know they can't hear each other", async () => {
+    const { offers, lost, call } = line("c");
+    await wait(30_000);
+    expect(offers).toEqual([]);
+    expect(lost()).toEqual(["bob"]);
+    call.hangUp();
+    expect(lost()).toEqual([]);
+    await wait(60_000);
+    expect(offers).toEqual([]);
+  });
 });
