@@ -78,6 +78,11 @@ export function PackPicker({
                   </span>
                   {off.has(c.id) && <span>Switched off</span>}
                   <Stats of={c} />
+                  {c.job && (
+                    <span className="rm-does">
+                      <b>{c.job.name}.</b> {c.job.about}
+                    </span>
+                  )}
                   {c.power && (
                     <span className="rm-does">
                       <b>{c.power.name}.</b> {c.power.about}
@@ -216,6 +221,11 @@ function About({
         )}
         <p className="rm-joke">{c.joke}</p>
         <Stats of={c} />
+        {c.job && (
+          <p>
+            <b>{c.job.name}.</b> {c.job.about}
+          </p>
+        )}
         {c.power && (
           <p>
             <b>{c.power.name}.</b> {c.power.about}

@@ -42,10 +42,18 @@ export interface Character {
   /** Out of five, for the card. */
   stats: { attack: number; defense: number; magic: number; speed: number };
   joke: string;
+  /** What they're for, when it isn't fighting. */
+  job?: { name: string; about: string };
   quirk: { name: string; about: string } | null;
   power: { name: string; about: string; cooldown: number } | null;
   says: { arrive: string[]; power: string[]; quirk: string[]; die: string[] };
 }
+
+const GOLD_RUNNER = {
+  name: "Gold runner",
+  about:
+    "Sneaks into the enemy castle, grabs their gold and runs it home, where it's worth half as much again.",
+};
 
 const men: Character[] = [
   {
@@ -162,6 +170,7 @@ const men: Character[] = [
     armour: 0,
     stats: { attack: 1, defense: 1, magic: 0, speed: 5 },
     joke: "Fastest guy in the kingdom, and he always has news.",
+    job: GOLD_RUNNER,
     quirk: {
       name: "Duck and cover",
       about:
@@ -882,6 +891,7 @@ const wild: Character[] = [
     armour: 0,
     stats: { attack: 1, defense: 1, magic: 0, speed: 5 },
     joke: "Just looking. Honest.",
+    job: GOLD_RUNNER,
     quirk: {
       name: "Ooh, shiny",
       about: "Stops to count the gold right after stealing it.",

@@ -74,6 +74,13 @@ describe("the cast", () => {
   });
 });
 
+describe("cards", () => {
+  test("whoever steals gold says so", () => {
+    for (const c of g.CHARACTERS) expect(!!c.job, c.id).toBe(c.role === "thief");
+    expect(g.STOLEN_BONUS).toBe(1.5);
+  });
+});
+
 describe("a battle", () => {
   test("is the same every time for the same seed and orders", () => {
     expect(play("men", 3, 5, 7)).toEqual(play("men", 3, 5, 7));
