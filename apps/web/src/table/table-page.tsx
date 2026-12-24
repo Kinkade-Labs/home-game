@@ -1692,6 +1692,7 @@ export function TablePage({
               view={view}
               you={you}
               player={data.players[you]}
+              stats={stats[you]}
               onCommand={(cmd) => {
                 send(cmd);
                 closeOverlay();

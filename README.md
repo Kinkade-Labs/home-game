@@ -50,8 +50,9 @@ bets scale together as the window or chat panel changes. At showdown, look above
 payout and winning hand as each pot or run is awarded.
 
 Tap a player to see how they're playing this game: VPIP, PFR, aggression, hands and hands won, dimmed
-until there are ten hands to go on. Tap your own seat, then **Your game so far**, for yours and a line
-of your stack at the start of every hand, with the chips you bought marked. A past game's results
+until there are ten hands to go on. Tap your own seat for yours, with your total buy-ins and your
+profit or loss (chips in the pot and a rebuy on its way included) in a cash game. **Your game so
+far** there is a line of your stack at the start of every hand, with the chips you bought marked. A past game's results
 have the line too. Only you are shown it.
 
 From the same menu, throw something at them: a rat, cheese, a clown, applause or salt;

@@ -195,6 +195,10 @@ as the code uses them.
 - **Ledger**: each player's buy-ins and cash-outs in a game. **Net** = cashed out − bought in.
 - **Settle-up**: at the end of a game, the fewest payments that square the nets, each paid on
   Venmo, then marked: "I've paid" by the payer, "Got it" or "It didn't arrive" by the receiver.
+- **Combined payment**: several open payments between the same two people, shown in Your money as
+  their net with each game underneath, and marked together by that net (`markCombined`,
+  `combinedId`). It covers only the games on screen when it was marked; "It didn't arrive" reopens
+  them all. Any one of them can still be marked by itself, which takes it out of the net.
 - **The group**: everyone's stats in one table. A player's overall net is sent only to them, so
   nobody is ranked by money.
 - **Stats**: worked out from the log. **VPIP**, **PFR** (preflop raise), **aggression** (bets

@@ -1,0 +1,1 @@
+ALTER TABLE `payments` ADD `combined_id` text;

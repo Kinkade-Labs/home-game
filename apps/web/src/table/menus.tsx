@@ -22,7 +22,7 @@ import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "re
 import { Link } from "react-router-dom";
 import { Av } from "../avatars";
 import { duration } from "../home/format";
-import { chipText, dollars, tableAmount, toCents } from "../money";
+import { chipText, dollars, signed, tableAmount, toCents, tone } from "../money";
 import { seconds, useLeft } from "./clock";
 import { FriendFace } from "./friends";
 import { GameStats, StackChart } from "./game-stats";
@@ -37,6 +37,7 @@ import {
   ProfileIcon,
   StandIcon,
 } from "./icons";
+import { standing } from "./ledger";
 import { firstName } from "./log-view";
 import { REACTION_EMOJI, REACTION_LABEL, REACTION_ORDER } from "./reactions";
 import { finishOf } from "./sit-and-go";
@@ -258,6 +259,7 @@ export function MyMenu({
   view,
   you,
   player,
+  stats,
   onCommand,
   onRebuy,
   onStack,
@@ -267,6 +269,8 @@ export function MyMenu({
   view: TableView;
   you: string;
   player: PublicPlayer | undefined;
+  /** How you're playing this game. */
+  stats: PlayerStats | undefined;
   onCommand: (cmd: import("@home-game/protocol").ClientCommand) => void;
   onRebuy: () => void;
   onStack: () => void;
@@ -278,6 +282,7 @@ export function MyMenu({
   if (!seat) return null;
   const t = view.tournament;
   const out = finishOf(view, you);
+  const money = standing(view, you);
   const waiting = !seat.canSelfRebuy && view.rebuyRequests.some((r) => r.player === you);
   return (
     <Dialog label="Your seat">
@@ -287,6 +292,21 @@ export function MyMenu({
         stack={seat.stack}
         onClose={onClose}
       />
+      <GameStats stats={stats} />
+      {t ? null : (
+        <section className="game-stats" aria-label="Your money this game">
+          <dl className="money">
+            <div>
+              <dt>Buy-ins</dt>
+              <dd>{dollars(money.boughtIn)}</dd>
+            </div>
+            <div>
+              <dt>Profit / loss</dt>
+              <dd className={tone(money.net)}>{signed(money.net)}</dd>
+            </div>
+          </dl>
+        </section>
+      )}
       <fieldset className="reacts seat-status">
         <legend>Seat status</legend>
         {SEAT_STATUSES.map((status) => (

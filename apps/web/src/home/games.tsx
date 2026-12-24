@@ -18,7 +18,7 @@ import {
   stakesText,
   typeShort,
 } from "./format";
-import { Debt } from "./payments";
+import { Debts } from "./payments";
 import { PracticeEntry } from "./practice";
 import { CopyButton, Icon, Signed } from "./ui";
 
@@ -97,9 +97,7 @@ export function GamesView({
             </div>
           </div>
           {home.money.open.length ? (
-            home.money.open.map((p) => (
-              <Debt key={p.id} payment={p} me={me.username} people={people} onChange={reload} />
-            ))
+            <Debts open={home.money.open} me={me.username} people={people} onChange={reload} />
           ) : (
             <div className="debt">
               <div className="say">You're all square</div>

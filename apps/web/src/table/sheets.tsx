@@ -32,6 +32,7 @@ import { BeaconControl } from "./beacon";
 import { ChatLine } from "./chat-message";
 import { useChatWindow } from "./chat-window";
 import { BackIcon, CloseIcon, DockIcon, PopOutIcon, SendIcon } from "./icons";
+import { standing } from "./ledger";
 import { eventText, firstName, LogBody } from "./log-view";
 import { HostRow } from "./round";
 import { finishOf, SitAndGoInfo } from "./sit-and-go";
@@ -340,12 +341,8 @@ function GameLedger({
   you: string | null;
 }) {
   if (view.tournament) return <EntryLedger view={view} players={players} you={you} />;
-  const rows = Object.entries(view.ledger).map(([id, { boughtIn, cashedOut }]) => {
-    const seat = view.seats.find((s) => s?.player === id);
-    const stack = seat?.stack ?? 0;
-    const committed = seat?.inPot ?? 0;
-    const queued = seat?.queuedRebuy ?? 0;
-    const net = stack + committed + queued + cashedOut - boughtIn;
+  const rows = Object.keys(view.ledger).map((id) => {
+    const { seat, boughtIn, cashedOut, stack, committed, queued, net } = standing(view, id);
     return {
       id,
       boughtIn,

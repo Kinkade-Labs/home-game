@@ -40,7 +40,7 @@ import {
   pendingGoogle,
   startCookie,
 } from "./google";
-import { gameReplay, group, home, markPayment, pastGame } from "./home";
+import { gameReplay, group, home, markCombined, markPayment, pastGame } from "./home";
 import { mergePlayers } from "./merge";
 import { sha256 } from "./passwords";
 import { displayNameOf } from "./players";
@@ -378,6 +378,29 @@ app.get("/api/practice/:id/ws", async (c) => {
 app.get("/api/voice/ice", async (c) => {
   c.header("Cache-Control", "no-store");
   return c.json({ iceServers: await iceServers(c.env) });
+});
+
+/** Several payments with one person, marked together by their net. */
+app.post("/api/payments/combined/:what", async (c) => {
+  const what = c.req.param("what");
+  if (
+    what !== "paid" &&
+    what !== "received" &&
+    what !== "disputed" &&
+    what !== "nudge" &&
+    what !== "even"
+  ) {
+    return c.json({ error: "Not a payment action." }, 404);
+  }
+  const body = (await c.req.json().catch(() => null)) as { ids?: unknown } | null;
+  const ids = Array.isArray(body?.ids) ? [...new Set(body.ids)] : [];
+  // Each is bound twice in one statement, and D1 allows 100.
+  if (!ids.length || ids.length > 40 || !ids.every((id) => typeof id === "string")) {
+    return c.json({ error: "Which payments?" }, 400);
+  }
+  const problem = await markCombined(c.env, ids as string[], c.get("user"), what, now());
+  if (problem) return c.json({ error: problem }, 403);
+  return c.json({ ok: true });
 });
 
 app.post("/api/payments/:id/:what", async (c) => {

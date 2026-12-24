@@ -151,6 +151,16 @@ export interface Payment {
   disputedAt: number | null;
   receivedAt: number | null;
   nudgedAt: number | null;
+  /** Set when one payment of the net between two people squared this with others: they share it. */
+  combinedId: string | null;
+}
+
+/** What `me` is owed across these payments, less what they owe: negative when they owe. */
+export function netOwed(payments: Pick<Payment, "from" | "to" | "amount">[], me: string): number {
+  return payments.reduce(
+    (sum, p) => sum + (p.to === me ? p.amount : p.from === me ? -p.amount : 0),
+    0,
+  );
 }
 
 export interface PastGame {
