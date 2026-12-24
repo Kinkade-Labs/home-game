@@ -927,6 +927,9 @@ const equityGuessDrill: Generator = (dice, level, id, style) => {
 
 /* ---------- Combos ---------- */
 
+/** The start of a sentence. */
+const upper = (text: string) => `${text[0]?.toUpperCase()}${text.slice(1)}`;
+
 /** How a hand's live combos are counted out loud. */
 function countedOut(
   name: string,
@@ -942,7 +945,7 @@ function countedOut(
   const [m, n] = [left(a), left(b)];
   let say: string;
   if (a === b) {
-    say = `${ranksName(rank(a))}: ${m} left, so ${count} ${count === 1 ? "combo" : "combos"}`;
+    say = `${upper(ranksName(rank(a)))}: ${m} left, so ${count} ${count === 1 ? "combo" : "combos"}`;
   } else if (name.length === 2) {
     const some = (many: number, of: number) =>
       `${many} ${many === 1 ? rankName(of) : ranksName(of)}`;
@@ -1235,7 +1238,7 @@ const geometricDrill: Generator = (dice, level, id, style) => {
   const names = streets === 2 ? ["turn", "river"] : ["flop", "turn", "river"];
   const steps = plan.bets.map(
     (bet, i) =>
-      `${names[i]}: ${money(Math.round(bet))} into ${money(Math.round(plan.pots[i] as number))}`,
+      `${i ? names[i] : upper(names[0] as string)}: ${money(Math.round(bet))} into ${money(Math.round(plan.pots[i] as number))}`,
   );
   const linear = stack / pot / streets;
   return asNumber(

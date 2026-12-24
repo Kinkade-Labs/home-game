@@ -1138,3 +1138,38 @@ export function checkContent(
   }
   return checker.problems;
 }
+
+/**
+ * Everything wrong with the drill bank (bank/index.ts): each drill, as in a lesson, with spot ids
+ * that nothing in the curriculum has and drill ids used once in the whole bank. With `only`, a
+ * set's id, just that set's drills are dealt.
+ */
+export function checkBank(
+  bank: { id: string; title: string; drills: DrillItem[] }[],
+  modules: Module[],
+  glossary: GlossaryEntry[],
+  only?: string,
+): Problem[] {
+  const checker = new Checker(modules, glossary);
+  for (const module of modules) {
+    for (const { path, table } of tablesIn(module)) checker.name(path, table.spot);
+  }
+  checker.unique(
+    "bank",
+    "set",
+    bank.map((set) => set.id),
+  );
+  checker.unique(
+    "bank",
+    "drill",
+    bank.flatMap((set) => set.drills.map((d) => d.id)),
+  );
+  for (const set of bank) {
+    if (only !== undefined && set.id !== only) continue;
+    const path = `bank.${set.id}`;
+    checker.text(path, set.title, "title", true);
+    if (!set.drills.length) checker.error(path, "has no drills");
+    for (const drill of set.drills) checker.drill(`${path} ${drill.id}`, drill);
+  }
+  return checker.problems;
+}
