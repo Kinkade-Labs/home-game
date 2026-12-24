@@ -2,7 +2,7 @@
 import { handName, toRange } from "../poker/ranges";
 import { COMBOS, comboAt, HIGH, indexOf, LOW } from "./board";
 import { addSizes, type Choice, clamp, ease } from "./choice";
-import { PREFLOP } from "./preflop-ranges";
+import { HEADS_UP, PREFLOP } from "./preflop-ranges";
 import type { Profile } from "./profile";
 import type { Situation } from "./situation";
 
@@ -94,7 +94,7 @@ export function preflop(s: Situation, combo: number, profile: Profile): Choice[]
   const called = did.includes("call");
 
   /** How much of the hands someone calls with can stand this price. 1 at normal ones. */
-  const price = s.toCall / Math.max(1, s.pot + s.toCall);
+  const price = s.toCall / Math.max(1, s.pot - s.uncallable + s.toCall);
   const cost = (s.toCall / bb) * (price / 0.42);
   const share = ALL_IN_SHARE[combo] as number;
   const good = clamp((2.7 / Math.max(1, cost)) * d.callsJams, 0.012, 1);
@@ -105,6 +105,18 @@ export function preflop(s: Situation, combo: number, profile: Profile): Choice[]
   // The nuts never fold, whatever the price.
   const aces = share <= 6 / COMBOS + 1e-6;
 
+  /** 0 with a normal stack, 1 with about twenty-five big blinds or less: push or fold country. */
+  const short = clamp((42 - (s.effective + s.committed) / bb) / 16, 0, 1);
+  const last = (s.effective + s.committed) / bb < 14 ? 0.3 : 0;
+  const pushes = short > 0 ? short * often(r.jam, combo, d.loose * 0.5 + last) : 0;
+  /** What's left of the calling when there's nothing behind to win with it. */
+  const patience = 1 - short * (1 - d.flatsShort);
+  /** Calls are worked out for about $10 at $1/$2: more puts the fringe off, less brings it in. */
+  const size = (s.committed + s.toCall) / bb;
+  const range = (notation: string, extra = 0) =>
+    often(notation, combo, d.loose + extra - clamp(0.22 * Math.log(size / 5), -0.12, 0.3)) *
+    (size > 5.5 ? Math.exp(-0.5 * d.priceSense * Math.log(size / 5.5)) : 1);
+
   let raise = 0;
   let call = 0;
   let raiseWhy: Choice["why"] = "open";
@@ -112,9 +124,9 @@ export function preflop(s: Situation, combo: number, profile: Profile): Choice[]
 
   if (s.raises === 0) {
     const free = s.canCheck;
-    const range = s.limpers > 0 || free ? r.iso : r.open;
+    const list = s.limpers > 0 || free ? r.iso : r.open;
     const seat = s.seat === "big" && !free ? "small" : s.seat;
-    raise = often(range[free ? "big" : seat], combo, d.raisy + d.loose * 0.5);
+    raise = often(list[free ? "big" : seat], combo, d.raisy + d.loose * 0.5);
     raiseWhy = s.limpers > 0 ? "iso" : "open";
     if (free) {
       call = 1 - raise;
@@ -124,16 +136,22 @@ export function preflop(s: Situation, combo: number, profile: Profile): Choice[]
       call = (1 - raise) * often(r.limp[seat], combo, d.loose + Math.min(3, s.limpers) * 0.04);
       callWhy = s.limpers > 0 ? "peek" : "limp";
     }
+    // With a short stack there's no point limping a hand you'd push over a raise.
+    if (!free && pushes > 0) {
+      raise = Math.max(raise, 0.85 * pushes);
+      call = Math.min(call * (0.4 + 0.6 * patience), 1 - raise);
+    }
     // Heads-up the button plays most hands: the raisers raise them, the rest come along.
-    if (s.players === 2 && !free) {
-      if (profile.type === "reg" || profile.type === "maniac") {
-        raise = Math.max(raise, 0.9 * often(PREFLOP.maniac.open.button, combo, d.raisy));
-        call = Math.min(call, 1 - raise);
-      } else call = Math.max(call, (1 - raise) * often(r.limp.small, combo, d.loose));
+    if (s.players === 2) {
+      const duel = HEADS_UP[profile.type];
+      raise = Math.max(raise, (free ? 0.6 : 0.9) * often(duel.raise, combo, d.raisy));
+      call = free
+        ? 1 - raise
+        : Math.max(Math.min(call, 1 - raise), (1 - raise) * often(duel.play, combo, d.loose));
     }
   } else if (s.raises === 1 && limped) {
-    raise = often(r.limpRaise, combo, 0);
-    raiseWhy = "trap-raise";
+    raise = Math.max(often(r.limpRaise, combo, 0), 0.8 * pushes);
+    raiseWhy = pushes > 0 ? "jam" : "trap-raise";
     call = affordable((1 - raise) * d2(r.limpCalls, s, d.priceSense));
     callWhy = "peek";
   } else if (s.raises === 1) {
@@ -145,11 +163,20 @@ export function preflop(s: Situation, combo: number, profile: Profile): Choice[]
     raiseWhy = share > 0.09 ? "three-bet-light" : "three-bet";
     // A very big raise takes the light ones out.
     if (cost > 11 && share > 0.09) raise *= 0.25;
-    const flat = s.seat === "big" ? r.call.big : r.call[from];
-    call = affordable((1 - raise) * often(flat, combo, d.loose));
+    // Short, the big hands and the pretty good ones go in now. The rest mostly wait for one.
+    if (pushes > raise) {
+      raise = pushes;
+      raiseWhy = "jam";
+    }
+    // Their own straddle is a blind: most of the price is paid and nobody acts behind them. The
+    // people who like to put one out also hate to see it go.
+    const straddled = s.seat !== "big" && !did.length && s.committed >= bb;
+    const flat = straddled || s.seat === "big" ? r.call.big : r.call[from];
+    call = affordable((1 - raise) * range(flat, straddled ? 0.3 * d.straddles : 0) * patience);
     if (s.players === 2) {
-      const wider = 0.6 * (1 - raise) * often(r.limp.small, combo, d.loose);
-      call = Math.max(call, affordable(wider));
+      const duel = HEADS_UP[profile.type];
+      raise = Math.max(raise, 0.7 * often(r.threeBet.late, combo, d.raisy + 0.15));
+      call = Math.max(call, affordable((1 - raise) * 0.85 * range(duel.play) * patience));
     }
     // The small blind has the worst seat and people half know it.
     if (s.seat === "small") call *= 1 - Math.min(0.5, d.priceSense * 0.7);
@@ -157,8 +184,15 @@ export function preflop(s: Situation, combo: number, profile: Profile): Choice[]
     const cold = !raised && !limped && !called;
     raise = often(r.fourBet, combo, d.raisy) * (cold && share > 0.02 ? 0.3 : 1);
     raiseWhy = share > 0.05 ? "three-bet-light" : "three-bet";
-    const base = often(r.callThreeBet, combo, d.loose);
-    call = affordable((1 - raise) * base * (raised ? 1 : cold ? 0.35 + 0.15 * d.callsJams : 0.6));
+    // Acting last makes the fringe worth a look.
+    const base = often(r.callThreeBet, combo, d.loose + (raised && s.inPosition ? 0.12 : 0));
+    // About $32 over their $10 is the usual price. The more it is past that, the fewer come.
+    const dear = Math.min(1, ((16 * bb) / (s.committed + s.toCall)) ** (1.2 * d.priceSense));
+    call = affordable(
+      (1 - raise) * base * dear * (raised ? 1 : cold ? 0.35 + 0.15 * d.callsJams : 0.6),
+    );
+    // A short stack's shove over their own raise: there's no more betting, so it's a price.
+    if (raised && s.aggressorAllIn && s.callers === 0) call = Math.max(call, (1 - raise) * stands);
   } else {
     raise = share <= 12 / COMBOS + 1e-6 ? 0.85 : stands * (share < 0.04 ? 0.3 : 0);
     raiseWhy = "three-bet";
@@ -226,7 +260,7 @@ export function preflop(s: Situation, combo: number, profile: Profile): Choice[]
 
 /** The share of a limping range that calls a raise, less when the raise is big and they mind. */
 function d2(share: number, s: Situation, priceSense: number): number {
-  const size = s.currentBet / s.bb;
+  const size = (s.committed + s.toCall) / s.bb;
   return share * Math.exp(-priceSense * 0.5 * Math.max(0, Math.log(size / 5)));
 }
 

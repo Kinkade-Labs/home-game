@@ -58,8 +58,13 @@ export interface Situation {
   /** Who bet or raised last this round, and what they had to go up to. */
   aggressor: string | null;
   aggressorSeat: SeatGroup | null;
+  /** That bet or raise was everything they had. */
+  aggressorAllIn: boolean;
   /** The last bet or raise, as a share of the pot it was made into (after the call, for a raise). */
   betShare: number;
+
+  /** Chips of theirs you couldn't match if you called: they come back, so they aren't in your price. */
+  uncallable: number;
 
   /** What you've done, by street so far. */
   mine: Did[][];
@@ -273,7 +278,9 @@ export class HandLog {
       aggressorSeat: this.aggressor
         ? this.seatOf(this.seats.findIndex((s) => s.id === this.aggressor))
         : null,
+      aggressorAllIn: this.seats.some((s) => s.id === this.aggressor && s.allIn),
       betShare: this.betShare,
+      uncallable: Math.max(0, this.currentBet - me.committed - toCall),
       mine: me.did.slice(0, this.street + 1).map((d) => [...d]),
       theirs: (facingSeat?.did ?? [[], [], [], []]).slice(0, this.street + 1).map((d) => [...d]),
       initiative: previous === player,

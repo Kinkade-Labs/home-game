@@ -14,7 +14,8 @@ import {
   type Step,
   taughtIn,
 } from "../src/content";
-import { checkContent, type Problem } from "../src/content/check";
+import { BANK } from "../src/content/bank";
+import { checkBank, checkContent, type Problem } from "../src/content/check";
 import { EXAMPLE } from "../src/content/example";
 import { evaluate, sumsTo } from "../src/content/sum";
 import type { Spot } from "../src/spot";
@@ -23,6 +24,29 @@ const errors = (problems: Problem[]) => problems.filter((p) => p.severity === "e
 
 test("the curriculum holds: every spot deals, every number adds up", async () => {
   expect(errors(checkContent(await loadModules(), GLOSSARY))).toEqual([]);
+});
+
+test("the drill bank holds, with ids nothing else has", async () => {
+  expect(errors(checkBank(BANK, await loadModules(), GLOSSARY))).toEqual([]);
+  expect(BANK.map((set) => set.id)).toEqual([
+    "multiway",
+    "limped",
+    "middle-seat",
+    "bomb-and-straddle",
+  ]);
+  for (const set of BANK) expect(set.drills.length).toBeGreaterThanOrEqual(40);
+});
+
+test("a drill id used twice in the bank is caught, whichever sets it's in", () => {
+  const [one, two] = BANK as [(typeof BANK)[number], (typeof BANK)[number]];
+  const drill = one.drills[0] as (typeof one.drills)[number];
+  const twice = [
+    { ...one, drills: [drill] },
+    { ...two, drills: [drill] },
+  ];
+  expect(errors(checkBank(twice, [], GLOSSARY)).map((p) => p.message)).toEqual([
+    `two drills are called "${drill.id}"`,
+  ]);
 });
 
 test("the example holds, with nothing left to look at", () => {

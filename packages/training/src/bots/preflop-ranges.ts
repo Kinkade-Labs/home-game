@@ -25,7 +25,46 @@ export interface PreflopRanges {
   /** You limped and somebody raised: how much of the limping range calls, and what raises back. */
   limpCalls: number;
   limpRaise: string;
+  /** With about twenty big blinds, somebody has raised: what they push in with. */
+  jam: string;
 }
+
+/**
+ * Two players, so everyone's in a blind every hand: what they play at all, by how loose they are.
+ * Even a nit works out that folding three in four means paying the blinds all night.
+ */
+export const HEADS_UP: Record<PlayerType, { raise: string; play: string }> = {
+  nit: {
+    raise: "22+, A5s+, K9s+, Q9s+, J9s+, T9s, A8o+, KTo+, QJo",
+    play: "22+, A2s+, K4s+, Q7s+, J8s+, T8s+, 97s+, 86s+, 76s, 65s, A2o+, K8o+, Q9o+, J9o+, T9o",
+  },
+  reg: {
+    raise:
+      "22+, A2s+, K2s+, Q2s+, J2s+, T3s+, 95s+, 84s+, 74s+, 63s+, 53s+, 43s, A2o+, K2o+, Q2o+, J5o+, T6o+, 96o+, 86o+, 75o+, 65o, 54o",
+    play: "22+, A2s+, K2s+, Q2s+, J2s+, T4s+, 94s+, 84s+, 74s+, 63s+, 53s+, 43s, A2o+, K2o+, Q5o+, J7o+, T7o+, 97o+, 86o+, 76o",
+  },
+  rec: {
+    raise: "44+, A7s+, K9s+, QTs+, JTs, A8o+, KTo+, QJo",
+    play: "22+, A2s+, K2s+, Q2s+, J2s+, T4s+, 95s+, 84s+, 74s+, 63s+, 53s+, 43s, A2o+, K2o+, Q5o+, J7o+, T7o+, 96o+, 86o+, 75o+, 65o",
+  },
+  station: {
+    raise: "88+, ATs+, AJo+, KQs, KJs:0.5, KQo:0.5",
+    play: "22+, A2s+, K2s+, Q2s+, J2s+, T3s+, 94s+, 84s+, 73s+, 63s+, 52s+, 42s+, A2o+, K2o+, Q4o+, J6o+, T7o+, 96o+, 86o+, 75o+, 65o",
+  },
+  whale: {
+    raise: "44+, A7s+, K9s+, QTs+, JTs, A8o+, KTo+, QJo, 98s:0.4, 76s:0.4",
+    play: "22+, A2s+, K2s+, Q2s+, J2s+, T2s+, 92s+, 82s+, 72s+, 62s+, 52s+, 42s+, 32s, A2o+, K2o+, Q2o+, J3o+, T5o+, 95o+, 85o+, 74o+, 64o+, 54o",
+  },
+  maniac: {
+    raise:
+      "22+, A2s+, K2s+, Q2s+, J2s+, T4s+, 94s+, 84s+, 73s+, 63s+, 52s+, 42s+, A2o+, K2o+, Q4o+, J6o+, T7o+, 96o+, 86o+, 75o+, 65o",
+    play: "22+, A2s+, K2s+, Q2s+, J2s+, T3s+, 94s+, 84s+, 73s+, 63s+, 52s+, 42s+, A2o+, K2o+, Q4o+, J6o+, T7o+, 96o+, 86o+, 75o+, 65o",
+  },
+  unknown: {
+    raise: "33+, A5s+, K8s+, Q9s+, J9s+, T9s, A7o+, KTo+, QTo+",
+    play: "22+, A2s+, K2s+, Q4s+, J6s+, T6s+, 96s+, 85s+, 75s+, 64s+, 54s, A2o+, K5o+, Q8o+, J8o+, T8o+, 98o",
+  },
+};
 
 const same = (range: string): BySeat => ({
   early: range,
@@ -73,9 +112,10 @@ export const PREFLOP: Record<PlayerType, PreflopRanges> = {
       big: "22-JJ, A8s+, A4s-A5s, K9s+, QTs+, J9s+, T9s, 98s, 87s, 76s:0.6, ATo+, KJo+, QJo:0.5",
     },
     fourBet: "KK+, QQ:0.15",
-    callThreeBet: "99-QQ, AKs, AKo:0.8, AQs:0.6",
+    callThreeBet: "99-QQ, 88:0.8, 55-77:0.5, AQs+, AJs:0.6, ATs:0.3, AKo, AQo:0.6, KQs:0.5",
     limpCalls: 0.62,
     limpRaise: "KK+:0.5",
+    jam: "TT+, AQs+, AQo+",
   },
   reg: {
     open: {
@@ -124,6 +164,7 @@ export const PREFLOP: Record<PlayerType, PreflopRanges> = {
       "88-QQ, 66-77:0.4, AQs+, AJs:0.7, KQs:0.8, KJs:0.4, AKo, AQo:0.4, JTs:0.6, T9s:0.5, 98s:0.3, A5s:0.3",
     limpCalls: 0.7,
     limpRaise: "AA:0",
+    jam: "66+, A8s+, A5s:0.6, KTs+, QJs:0.5, ATo+, KQo",
   },
   rec: {
     open: {
@@ -170,6 +211,7 @@ export const PREFLOP: Record<PlayerType, PreflopRanges> = {
       "55-QQ, 22-44:0.6, ATs+, KTs+, QJs, JTs, AJo+, KQo:0.8, A9s:0.6, ATo:0.5, KJo:0.4, T9s:0.6",
     limpCalls: 0.84,
     limpRaise: "KK+:0.7, QQ:0.3, AKs:0.15",
+    jam: "77+, A9s+, ATo+, KQs",
   },
   station: {
     open: {
@@ -201,6 +243,7 @@ export const PREFLOP: Record<PlayerType, PreflopRanges> = {
     callThreeBet: "22+, A7s+, KTs+, QTs+, JTs, T9s, ATo+, KJo+",
     limpCalls: 0.92,
     limpRaise: "AA:0.6, KK:0.4",
+    jam: "99+, AJs+, AQo+, AJo:0.5, KQs:0.4",
   },
   whale: {
     open: {
@@ -240,6 +283,7 @@ export const PREFLOP: Record<PlayerType, PreflopRanges> = {
     callThreeBet: "22+, A2s+, K8s+, Q9s+, J9s+, T8s+, 97s+, 87s, 76s, 65s, A8o+, KTo+, QTo+, JTo",
     limpCalls: 0.95,
     limpRaise: "QQ+:0.5, AKs:0.3, JTs:0.05",
+    jam: "55+, A7s+, A2s-A6s:0.5, KTs+, QTs+, JTs, A9o+, KJo+, A7o-A8o:0.5",
   },
   maniac: {
     open: {
@@ -291,6 +335,7 @@ export const PREFLOP: Record<PlayerType, PreflopRanges> = {
       "22+, A2s+, K9s+, Q9s+, J9s+, T8s+, 97s+, 87s, 76s, 65s, A9o+, KTo+, QJo, JTo:0.5",
     limpCalls: 0.75,
     limpRaise: "TT+:0.4, AJs+:0.4, AQo+:0.4",
+    jam: "22+, A2s+, A5o+, KTs+, KTo+, QTs+, QJo, JTs",
   },
   unknown: {
     open: {
@@ -326,13 +371,14 @@ export const PREFLOP: Record<PlayerType, PreflopRanges> = {
     },
     call: {
       early:
-        "22-JJ, A5s+, A2s-A4s:0.6, K9s+, Q9s+, J9s+, T8s+, 98s, 87s, 76s, 65s:0.6, ATo+, KJo+, KTo:0.5, QJo:0.7",
-      late: "22-TT, A2s+, K7s+, Q8s+, J8s+, T8s+, 97s+, 86s+, 76s, 65s, 54s, A8o+, A5o-A7o:0.5, KTo+, QTo+, JTo, T9o:0.5",
+        "22-JJ, A2s+, K7s+, Q8s+, J8s+, T8s+, 97s+, 87s, 76s, 65s, 54s:0.6, A9o+, A5o-A8o:0.4, KTo+, QTo+, JTo:0.7",
+      late: "22-TT, A2s+, K6s+, Q8s+, J8s+, T7s+, 97s+, 86s+, 75s+, 65s, 54s, A7o+, A2o-A6o:0.5, K9o+, Q9o+, J9o+, T9o",
       big: "22-TT, A2s+, K4s+, Q6s+, J7s+, T7s+, 96s+, 85s+, 75s+, 64s+, 54s, A5o+, A2o-A4o:0.6, K9o+, Q9o+, J9o+, T9o, 98o",
     },
     fourBet: "KK+, QQ:0.3, AKs:0.3, AKo:0.15",
     callThreeBet: "77-QQ, 22-66:0.5, AJs+, KQs, KJs:0.6, QJs:0.4, JTs:0.6, AQo+, AJo:0.4",
     limpCalls: 0.8,
     limpRaise: "KK+:0.6",
+    jam: "77+, A9s+, ATs+, AJo+, ATo:0.5, KQs",
   },
 };
