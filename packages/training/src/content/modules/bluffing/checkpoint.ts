@@ -7,7 +7,13 @@ export const nitAce: Spot = {
   id: "bluffing.cp-76-nit-ace",
   hero: "BTN",
   cards: "7s 6s",
-  villains: { BB: { type: "nit" } },
+  villains: {
+    BB: {
+      type: "nit",
+      notes:
+        "Earlier the turn checked through, somebody bet the river, and he folded ace-nine face up on an ace-high board.",
+    },
+  },
   line: {
     pre: "BTN raise 10, BB call",
     flop: { cards: "Ac Td 4s", acts: "BB check, BTN bet 12, BB call" },
@@ -83,7 +89,12 @@ export const eightSevenReg: Spot = {
   stack: 800,
   hero: "CO",
   cards: "8c 7c",
-  villains: { BB: { type: "reg" } },
+  villains: {
+    BB: {
+      type: "reg",
+      notes: "Folded third pair to a normal river bet an hour ago, without much of a think.",
+    },
+  },
   line: {
     pre: "CO raise 15, BB call",
     flop: { cards: "Td 6c 3s", acts: "BB check, CO bet 20, BB call" },
@@ -206,8 +217,8 @@ export const checkpoint: DrillItem[] = [
           {
             id: "check",
             act: "check",
-            verdict: "wrong",
-            why: "Seven-high beats nothing he'd call a flop with.",
+            verdict: "fine",
+            why: "Seven-high beats nothing he'd call a flop with. But if he keeps all his aces, only about a third of his hands go, and you need 40%.",
           },
           {
             id: "small",
@@ -221,11 +232,11 @@ export const checkpoint: DrillItem[] = [
             act: "bet",
             size: 0.66,
             verdict: "best",
-            why: "Pocket jacks and ten-x are gone, and ace-nine from a nit doesn't enjoy $30 with a king on the board.",
+            why: "Pocket jacks, nines and ten-x are gone, and you've watched him fold ace-nine in just this spot.",
           },
         ],
         explain:
-          "The hands that fold: pocket jacks, a ten, and a lot of his weak aces. He's shown no interest for two streets and he's somebody who lets go. If he'd called the turn too, you'd check.",
+          "The hands that fold: pocket jacks and nines, a ten, and his weak aces. Ace-queen and ace-jack stay. That's about half, and it needs 40%. The weak aces are what put it over, so without that fold you saw, it's a coin toss. If he'd called the turn too, you'd check.",
       },
     ],
     tags: { level: 2, players: ["nit"], street: "river", depth: "normal", ...LAST_TO_ACT },
@@ -909,7 +920,7 @@ export const checkpoint: DrillItem[] = [
               act: "bet",
               size: 2,
               verdict: "wrong",
-              why: "It folds the nines and fours you'd like to charge and keeps the tens.",
+              why: "It folds the nines and eights you'd like to charge and keeps the tens.",
             },
           ],
           explain: "Plenty of help if he calls, so you don't need many folds.",
@@ -941,7 +952,7 @@ export const checkpoint: DrillItem[] = [
                 act: "bet",
                 size: 0.66,
                 verdict: "best",
-                why: "Nobody calls with a four. His nines and ace-highs are as uncomfortable as they were.",
+                why: "Hardly anyone calls with a four, next to all his tens and nines. The nines and eights are as uncomfortable as they were.",
               },
               {
                 id: "over",
@@ -951,7 +962,7 @@ export const checkpoint: DrillItem[] = [
                 why: "You'd be folding out all the hands a river bluff needs.",
               },
             ],
-            explain: "Whose four is it? Nobody's. Carry on.",
+            explain: "Whose four is it? Almost nobody's. Carry on.",
           },
           shift:
             "Your hand's the same and so are his. A paired board only matters when it's his card that paired.",
@@ -968,13 +979,14 @@ export const checkpoint: DrillItem[] = [
             think: "choose",
             concepts: ["bluff", "paired-board"],
             kind: "act",
-            prompt: "$105. Queen-high.",
+            prompt:
+              "$105. No straight, so you've got the board's two pair and a queen, like anyone else with a queen.",
             options: [
               {
                 id: "check",
                 act: "check",
                 verdict: "best",
-                why: "This one is his card. Tens were the biggest group that called twice, and they've all got full houses or trips.",
+                why: "This one is his card. Tens were the biggest group that called twice, and every one of them has a full house.",
               },
               {
                 id: "third",

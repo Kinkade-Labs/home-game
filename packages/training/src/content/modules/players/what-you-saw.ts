@@ -105,7 +105,7 @@ const foldsThreeBets: Spot = {
     CO: {
       type: "reg",
       notes:
-        "Raised and then folded to a re-raise four times tonight. You haven't seen a river from them.",
+        "Has been re-raised five times tonight, to around $30, and folded four. You haven't seen a river from them.",
     },
   },
   line: { pre: "CO raise 10" },
@@ -385,7 +385,7 @@ export const WHAT_YOU_SAW: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Now a note almost nobody keeps: the thing that *hasn't* happened.\n\nForty hands, nineteen limps, no raises. In that time they've very likely picked up some decent stuff: ace-jack, king-queen, sevens. All of it went in as a limp. You saw that, even if you never saw the cards.",
+          text: "Now a note almost nobody keeps: the thing that *hasn't* happened.\n\nForty hands, nineteen limps, no raises. You never saw the cards, so you can't be certain. But most people get dealt an ace-jack, a king-queen or a pair of sevens at least once in forty hands: about two times in three. Whatever this person got, it didn't get raised.",
         },
         {
           kind: "question",
@@ -422,7 +422,7 @@ export const WHAT_YOU_SAW: Lesson = {
               },
             ],
             explain:
-              "Every ordinary hand they limped came *out* of their raising range. Against tens and up plus the big aces, your ace-jack wins about 28% of the time.",
+              "Nineteen hands were worth playing and none was worth a raise. Even for a stranger, a raise from first position is a decent hand; from this one, take the bottom off it. Against tens and up plus the big aces, your ace-jack wins about 28% of the time.",
           },
         },
         {
@@ -455,7 +455,7 @@ export const WHAT_YOU_SAW: Lesson = {
               },
             ],
             explain:
-              "Against somebody who opens a normal range you'd play this hand. The cards are the same. What moved is one sentence: *this person doesn't raise ace-ten.*",
+              "Against somebody who opens a normal range you'd play this hand. The cards are the same. What moved is one sentence: *I doubt this person raises ace-ten.*",
           },
         },
       ],
@@ -850,7 +850,7 @@ export const WHAT_YOU_SAW: Lesson = {
               id: "fold",
               act: "fold",
               verdict: "wrong",
-              why: "You've watched them fold to this four times. Use it.",
+              why: "You've watched them fold to this four times out of five. Use it.",
             },
             {
               id: "call",
@@ -1039,16 +1039,17 @@ export const WHAT_YOU_SAW: Lesson = {
           concepts: ["read", "node"],
           kind: "say",
           prompt:
-            "You watched this: they called a $15 flop bet and a $45 turn bet with a flush draw, missed, and folded to $30 on the river. Your note says “calls too much”. Fix it.",
+            "You watched this: they called a $15 flop bet and a $45 turn bet with a flush draw, missed, and folded it face up to $30 on the river. Your note says “calls too much”. Fix it.",
           model:
-            "Calls flop and turn with a flush draw, even $45 on the turn. Folds the river when it misses, even for $30. So charge the turn, and a small bluff works on a river where the draw missed.",
+            "Calls flop and turn with a flush draw, even $45 on the turn. Let a missed draw go for $30, which is what most people do. So charge the turn. I don't know yet what they do with a small pair on the river, and I'd want to see that before I bluff one.",
           points: [
             "It says what they called, and on which streets",
             "It says what they folded, and for how much",
-            "There's something to do with it: bet the turn big, or bluff the missed river",
+            "There's something to do with it: bet the turn big",
+            "It doesn't claim they fold rivers. You saw them fold nothing",
           ],
           explain:
-            "“Calls too much” would have had you giving up on that river. The same person calls too much on Tuesday's turn and folds too much one card later.",
+            "The turn half is worth money tonight. The river half only tells you they don't call with jack-high. A river bluff needs the hands that *beat* you to fold, and you haven't seen one of those yet.",
         },
       ],
     },

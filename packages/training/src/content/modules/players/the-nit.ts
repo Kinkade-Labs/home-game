@@ -47,7 +47,8 @@ export const nitBarrel: Spot = {
   villains: {
     BB: {
       type: "nit",
-      notes: "Earlier they folded king-queen face up when an ace came on the turn. The bet was $30.",
+      notes:
+        "Earlier they folded king-queen face up when an ace came on the turn. The bet was $30.",
     },
   },
   line: {
@@ -257,7 +258,7 @@ export const THE_NIT: Lesson = {
                 why: "They were ahead a second ago and now there's an ace. Plenty of nits let it go right here; a stubborn one calls once more.",
               },
               { id: "tens", label: "J-J, T-T, 9-9, 8-8", hands: "JJ, TT, 99, 88", in: "folds" },
-              
+
               { id: "aq", label: "A-Q", hands: "AQ", in: "stays" },
               { id: "sets", label: "7-7 and 2-2", hands: "77, 22", in: "stays" },
             ],

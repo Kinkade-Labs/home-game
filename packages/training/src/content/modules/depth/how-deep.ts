@@ -98,16 +98,17 @@ const threeStacks: Spot = {
   },
 };
 
-const sidePot: Spot = {
-  id: "depth.side-pot",
-  stack: 300,
-  hero: "CO",
-  cards: "Qs Js",
-  villains: { BTN: { type: "rec" }, BB: { type: "station", stack: 60 } },
-  line: {
-    pre: "CO raise 12, BTN call, BB allin, CO call, BTN call",
-    flop: { cards: "Ad 8c 5h", acts: "" },
+/** Deep with one of them and not with the other. */
+const foursTwoDepths: Spot = {
+  id: "depth.44-two-depths",
+  stack: 400,
+  hero: "BTN",
+  cards: "4h 4c",
+  villains: {
+    UTG: { type: "rec", stack: 70 },
+    CO: { type: "whale", notes: "Paid off a $90 river an hour ago with bottom pair." },
   },
+  line: { pre: "UTG raise 12, HJ fold, CO call" },
 };
 
 export const howDeep: Lesson = {
@@ -399,11 +400,11 @@ export const howDeep: Lesson = {
                       id: "all-in",
                       act: "allin",
                       verdict: "best",
-                      why: "Twelve blinds. Everyone folds a good share of the time, and you're in fair shape when they don't.",
+                      why: "Twelve blinds. Everyone folds about half the time, and you're not far behind when one of them doesn't.",
                     },
                   ],
                   explain:
-                    "If each of them calls with about the best eighth of their hands (fives and up, decent aces, big kings), all five fold half the time and you pocket $31. When you're called, you win a bit over half. That's worth around $20 on average, and there's no hard decision left to get wrong.",
+                    "If each of them calls with about the best eighth of their hands (fives and up, decent aces, big kings), all five fold half the time and you pocket $31. When one of them calls you win about 46%, and with the dead money in there that costs you only a few dollars. Two callers is worse, and rare. Add it up and it's worth around $10 a go, nearly all of it from the folds. If this lot never folded an ace or a pair, it'd be worth nothing.",
                 },
                 shift:
                   "Now there isn't a flop to plan. Ace-jack never changed and neither did your $200. The whole difference is what a blind was worth.",
@@ -651,77 +652,75 @@ export const howDeep: Lesson = {
       ],
     },
     {
-      id: "side-pot",
-      table: { spot: sidePot },
+      id: "fours-two-depths",
+      table: { spot: foursTwoDepths },
       tags: {
         level: 3,
-        players: ["rec", "station"],
-        street: "flop",
-        depth: "deep",
-        position: "middle",
-        pot: "3bet",
+        players: ["rec", "whale"],
+        street: "pre",
+        pot: "single",
         multiway: true,
       },
       questions: [
         {
-          id: "who-folds",
-          think: "predict",
-          concepts: ["effective-stack", "bluff"],
+          id: "from-the-raiser",
+          think: "read",
+          concepts: ["effective-stack", "implied-odds"],
           kind: "choice",
           prompt:
-            "The station shoved $60, you and the button called, and you've missed. There's $181 in the middle. If you bet $90 and the button folds, what have you won?",
+            "Under the gun started with $70 and makes it $12. The whale has $400 like you, and calls. You have pocket fours. If you call and flop a set, whose money makes it worth it?",
           options: [
+            {
+              id: "raiser",
+              label: "The raiser's. They're the one with a hand",
+              verdict: "wrong",
+              why: "They've got $58 left. Even getting all of it every time, that isn't enough to pay for the flops you miss.",
+            },
+            {
+              id: "whale",
+              label: "The whale's",
+              verdict: "best",
+              why: "$388 behind, and they pay with bottom pair.",
+            },
             {
               id: "pot",
-              label: "The $181 that's in the middle",
+              label: "Nobody's in particular. The pot's a good size already",
               verdict: "wrong",
-              why: "The station can't fold. They're all in and going to showdown.",
-            },
-            {
-              id: "nothing-yet",
-              label: "Nothing yet, with one hand still to beat",
-              verdict: "best",
-              why: "You've removed one hand from the race and still have queen-high in it.",
-            },
-            {
-              id: "side",
-              label: "Only what's in the side pot",
-              verdict: "fine",
-              why: "True, and there's $0 in it.",
+              why: "$27 for your $12. You flop a set one time in eight and a half.",
             },
           ],
           explain:
-            "The $181 is the main pot and one of the people in it has no chips left. A bet can only win what's in the side pot, which so far is nothing.",
+            "You miss seven and a half times for each hit, at $12 a go: $90. The pot gives you back $27 of it. The other $63 has to come from somebody after the flop, and the raiser hasn't got $63.",
         },
         {
-          id: "move",
+          id: "fours-move",
           think: "choose",
-          concepts: ["effective-stack", "bluff"],
+          concepts: ["implied-odds", "effective-stack"],
           kind: "act",
-          prompt: "Your move, with the button still to act.",
+          prompt: "$27 in the middle, $12 to call. The blinds are still behind you.",
           options: [
             {
-              id: "check",
-              act: "check",
+              id: "fold",
+              act: "fold",
+              verdict: "wrong",
+              why: "Right if it were only the raiser. There's a second person in this pot and they're 200 blinds deep with you.",
+            },
+            {
+              id: "call",
+              act: "call",
               verdict: "best",
-              why: "You need a card, and betting doesn't deal you one.",
+              why: "You're 35 blinds deep with one of them and 200 with the other. You're calling for the other.",
             },
             {
-              id: "bet",
-              act: "bet",
-              size: 0.5,
+              id: "raise",
+              act: "raise",
+              to: 45,
               verdict: "wrong",
-              why: "Best case, the button folds a hand that might have beaten the station for you, and you lose at showdown anyway.",
-            },
-            {
-              id: "all-in",
-              act: "allin",
-              verdict: "wrong",
-              why: "$240 to win an empty side pot.",
+              why: "The $58 goes in with a better hand and the whale calls anyway. Fours don't want either.",
             },
           ],
           explain:
-            "When somebody's all in and the side pot's empty, a bluff has almost nothing to win. Bet if you can beat the station's hands and want the button's money too. Queen-high does neither.",
+            "Same cards, same $12, and the answer depends on who else came. Take the whale out and it's a fold: a $58 stack can't pay for a set. Give the *whale* the $70 and the raiser the $400 and it's closer than it looks, because then you need a careful person to pay you off.",
         },
       ],
     },

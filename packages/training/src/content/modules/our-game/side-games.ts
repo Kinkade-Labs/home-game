@@ -27,7 +27,8 @@ export const theirStreak: Spot = {
   villains: {
     BTN: {
       type: "rec",
-      notes: "Won the last two hands and showed both. Didn't look at these cards for long.",
+      notes:
+        "Won the last two hands and showed both. On two chips earlier, raised two hands blind and called a re-raise with one of them.",
     },
   },
   line: { pre: "UTG fold, HJ fold, CO fold, BTN raise 12, SB fold" },
@@ -212,7 +213,7 @@ export const sideGames: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Ours is usually three in a row for $5 a head, and then *again for every win after that* until you lose one. The host can change the numbers. It's the rules about showing that catch people.",
+          text: "Ours is usually three in a row for $5 a head, and then *again for every win after that* until you lose one. The host can change the numbers. And nobody pays more than they've got left, so when somebody's just gone broke, $25 is $20.\n\nIt's the rules about showing that catch people.",
         },
         {
           kind: "question",
@@ -273,7 +274,7 @@ export const sideGames: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Now it's them. Two chips, both shown, and they've made it $12 on the button after about half a second of thought. You've got [Ad Js] in the big blind.\n\nYou just did this sum from the other side. What did it tell you to raise?",
+          text: "Now it's them. Two chips, both shown, and they've made it $12 on the button after about half a second of thought. The last time they were on two chips they raised without looking, twice, and one of those times they called a re-raise. You've got [Ad Js] in the big blind.\n\nYou just did this sum from the other side. What did it tell you to raise?",
         },
         {
           kind: "question",
@@ -301,11 +302,11 @@ export const sideGames: Lesson = {
                 act: "raise",
                 to: 40,
                 verdict: "best",
-                why: "Most of what they raised can't stand it, and what can isn't much ahead of you.",
+                why: "You're ahead of most of it. If they fold, good. If they can't bring themselves to, with $25 riding on it, better.",
               },
             ],
             explain:
-              "On a normal hand ace-jack has 55% against what a rec raises there. If they're raising any two cards, it's 63%, and nearly all of that junk folds to $40. Calling was the normal play. The bounty made it a raise.",
+              "On a normal hand ace-jack has 55% against what a rec raises there. If they're raising any two cards, it's 63%.\n\nDon't count on folds, though. “They'll raise anything” and “they'll fold anything” are two different reads, and you've only got the first. For $28 more they're playing for the pot *and* the bounty, so plenty of that junk comes along. Ace-jack is happy either way, and that's what makes it a raise.",
           },
         },
         {
@@ -323,7 +324,7 @@ export const sideGames: Lesson = {
         },
         {
           kind: "text",
-          text: "Everybody at the table wants the streak stopped, and everybody would like somebody else to do it. If you're the last one left who can, that's $5 of your own on the line. Call a bit wider, and raise a bit wider than that.",
+          text: "Everybody at the table wants the streak stopped, and everybody would like somebody else to do it. If you're the last one left who can, that's $5 of your own on the line. Call a bit wider, and raise the hands that don't mind being called.",
         },
       ],
     },
@@ -376,7 +377,7 @@ export const sideGames: Lesson = {
         },
         {
           kind: "text",
-          text: "So it's a call if they fire all three with it about three times in four, and a fold if they mostly give up. They've shown you two for two. Call, and try not to look too pleased.",
+          text: "So you need about twelve of the sixteen: they have to raise it before the flop *and* fire all three streets with it three times in four. Folding is reasonable. Two hands you saw say they *can*, and you didn't see the ones they threw away.\n\nHow many could there be? Anybody's dealt seven-deuce about once in 83 hands. In an evening of 150 or so that's one or two, and this nit has shown you two. That doesn't leave much room for ones they quietly folded. It's why I'd call, by a hand or so, and why with one showing I wouldn't.",
         },
       ],
     },
@@ -386,7 +387,7 @@ export const sideGames: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "The nit game looks like $2 a button, and for an hour that's what it is. Then there's one left.\n\nSix of you, so eight buttons. Seven are gone and two people have none. When the last one goes, everyone tied for the *fewest* pays each of the others $2 for every button they're behind.",
+          text: "The nit game looks like $2 a button, and for an hour that's what it is. Then there's one left.\n\nSix of you, so eight buttons to start with. Seven are gone and two people have none. When the last one goes, everyone tied for the *fewest* pays each of the others $2 for every button they're behind.",
         },
         {
           kind: "math",
@@ -415,7 +416,7 @@ export const sideGames: Lesson = {
             concepts: ["read", "ev"],
             kind: "choice",
             prompt:
-              "Last button. One friend has three, two have two… and two have none. Who does the $18 push into the next pot?",
+              "Last button. One friend has three, one has two, two have one… and two have none. Who does the $18 push into the next pot?",
             options: [
               {
                 id: "leader",
@@ -580,7 +581,7 @@ export const sideGames: Lesson = {
                   },
                 ],
                 explain:
-                  "Their price to raise was tiny, so their range is huge, and most of it can't take a raise back.",
+                  "Their price to raise was tiny, so their range is huge, and you're a long way ahead of it whether they fold or not.",
               },
             },
             twists: [
@@ -653,7 +654,7 @@ export const sideGames: Lesson = {
                       act: "raise",
                       to: 40,
                       verdict: "fine",
-                      why: "Also good. They fold most of it, and you're not dead when they don't.",
+                      why: "All right if they let some of it go. This one called a re-raise last time, and nine-high would rather see the flop for $10.",
                     },
                   ],
                   explain:
@@ -684,15 +685,15 @@ export const sideGames: Lesson = {
                     {
                       id: "call",
                       act: "call",
-                      verdict: "wrong",
-                      why: "49% if they truly have any two and nobody ever bets. You'll have queen-high and a decision, three times.",
+                      verdict: "fine",
+                      why: "49% if they truly have any two, and you need 33. You won't see all of that 49, first to act with queen-high and three decisions coming. Close.",
                     },
                     {
                       id: "raise",
                       act: "raise",
                       to: 40,
-                      verdict: "fine",
-                      why: "If you're sure they're raising anything, this works on its own. Be sure: it's $38 on a feeling.",
+                      verdict: "wrong",
+                      why: "It needs them to fold about two times in three. They've got $25 of reasons not to, and last time they didn't.",
                     },
                   ],
                   explain:
@@ -826,17 +827,18 @@ export const sideGames: Lesson = {
               {
                 id: "fold",
                 act: "fold",
-                verdict: "wrong",
-                why: "A very good fold, against somebody who hasn't got sixteen reasons to be doing this.",
+                verdict: "fine",
+                why: "You need twelve of the sixteen to have got here. If you think a few were folded before the flop or gave up on the turn, this is right.",
               },
               {
                 id: "call",
                 act: "call",
                 verdict: "best",
-                why: "Sixteen hands you beat, against thirty-two you don't, at a 27.5% price.",
+                why: "Up to sixteen hands you beat, against thirty-two you don't, at a 27.5% price. Two shown in one evening is about as many as anybody gets dealt.",
               },
             ],
-            explain: "You lose this two times in three. It's still a call.",
+            explain:
+              "You lose this at least two times in three, and the price is only just better than that. Close, and it rests entirely on how many of the sixteen they play.",
           },
         },
         twists: [
@@ -898,7 +900,7 @@ export const sideGames: Lesson = {
               id: "wider",
               label: "Kings, eights, and small pairs that would usually give up",
               verdict: "best",
-              why: "Folding costs them $16 for certain, on top of the pot.",
+              why: "If you win this and show it, the button's gone and they owe $16. They know that.",
             },
             {
               id: "tighter",
@@ -908,7 +910,7 @@ export const sideGames: Lesson = {
             },
           ],
           explain:
-            "It isn't that $18 changes the arithmetic of a $65 call much. It changes how it feels to fold.",
+            "It isn't that $18 changes the arithmetic of a $65 call much. They needed 30% and now they need 28. What moves is how it feels to fold, and you've seen it: they've stopped doing it.",
         },
         {
           id: "size",
@@ -1087,7 +1089,7 @@ export const sideGames: Lesson = {
               id: "early",
               label: "No nit buttons, six left",
               in: "same",
-              why: "Plenty of time. It's worth $2, not $18.",
+              why: "Plenty of time. One button now is worth a few dollars at most, depending who ends up last. It isn't $18.",
             },
             {
               id: "unshown",

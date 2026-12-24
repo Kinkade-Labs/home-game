@@ -282,7 +282,7 @@ export const WHAT_IS_IT_FOR: Lesson = {
               },
             ],
             explain:
-              "K-J against eights on that board gets there about one time in four by the river. K-J, Q-T, A-9 and the rest of them make up most of what's out there, so each fold is worth a quarter of the pot, and hardly anything that calls is ahead of you. Nine-eight against your tens is a ninth of the pot, and the hands that call are the ones that beat you. Same idea both times: their chance times the pot, set against what the bet costs when a better hand pays it.\n\nIf the honest reason is “I didn't want to face a river bet”, that's nerves. It happens to everybody. Just don't call it protection.",
+              "K-J against eights on that board gets there about one time in four by the river. K-J, Q-T, A-9 and the rest of them make up most of what's out there, so each fold is worth a quarter of the pot, and hardly anything that calls is ahead of you.\n\nNine-eight against your tens is a ninth of the pot, and the hands that call are the ones that beat you. Same idea both times: their chance times the pot, set against what the bet costs when a better hand pays it.\n\nIf the honest reason is “I didn't want to face a river bet”, that's nerves. It happens to everybody. Just don't call it protection.",
           },
         },
       ],

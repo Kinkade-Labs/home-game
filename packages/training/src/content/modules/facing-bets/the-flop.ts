@@ -306,12 +306,12 @@ export const theFlop: Lesson = {
               {
                 id: "five-three",
                 label: "[5d 3d]",
-                verdict: "wrong",
-                why: "Two small cards, no diamond, and a pair of fives wouldn't be good. This is hoping.",
+                verdict: "fine",
+                why: "A four makes you a straight, so it isn't nothing. But that's the only card you want, and a pair of fives wouldn't be good.",
               },
             ],
             explain:
-              "Rank them by how many turn cards give you something to do. [Ac 4c] has any club and any ace. [Kd 4d] has three kings. [5d 3d] needs a four and then another good card.",
+              "Rank them by how many turn cards give you something to do. [Ac 4c] has any club and any ace. [Kd 4d] has three kings. [5d 3d] has four fours.",
           },
         },
       ],
@@ -430,7 +430,7 @@ export const theFlop: Lesson = {
         },
         {
           kind: "text",
-          text: "So a solver keeps about two hands in three here. It's right, against another solver. The number protects you from somebody who's bluffing the right amount.\n\nThe nit in seat four isn't. Fold more than a third to them and nothing bad happens, because the bluffs you're guarding against aren't coming. The maniac isn't either, in the other direction, and folding a third to them is far too much.",
+          text: "So if you folded more than about one hand in three, a $10 bet with any two cards would make money on the spot. It's a yardstick for one bet. It knows nothing about position, or the turn, or what either of you raises with, so even a solver only uses it as a starting point. And what it protects you from is somebody who's bluffing a lot.\n\nThe nit in seat four isn't. Fold more than a third to them and nothing bad happens, because the bluffs you're guarding against aren't coming. The maniac isn't either, in the other direction, and folding a third to them is far too much.",
         },
         {
           kind: "callout",

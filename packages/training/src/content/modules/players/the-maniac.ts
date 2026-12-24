@@ -45,7 +45,11 @@ export const dryEights: Spot = {
   hero: "BB",
   cards: "8c 8d",
   villains: {
-    BTN: { type: "maniac", notes: "Bets every flop that's checked to them, and most turns. Raised on the flop three times tonight, and folded all three." },
+    BTN: {
+      type: "maniac",
+      notes:
+        "Bets every flop that's checked to them, and most turns. Raised on the flop three times tonight, and folded all three.",
+    },
   },
   line: {
     pre: "BTN raise 12, BB call",
@@ -658,10 +662,12 @@ export const THE_MANIAC: Lesson = {
               id: "raise",
               act: "raise",
               to: 60,
-              verdict: "wrong", why: "It has to work six times in ten, and this one's been raised twice tonight and hasn't folded yet.",
+              verdict: "wrong",
+              why: "It has to work six times in ten, and this one's been raised twice tonight and hasn't folded yet.",
             },
           ],
-          explain: "“They're bluffing” isn't enough to call. You need a hand that beats a bluff.\n\nIt isn't enough to raise, either. Some maniacs bet everything and let go the moment somebody raises. If you've watched that happen, $60 to win $43 is a fine bluff. This one fights back, so save the chips for a hand.",
+          explain:
+            "“They're bluffing” isn't enough to call. You need a hand that beats a bluff.\n\nIt isn't enough to raise, either. Some maniacs bet everything and let go the moment somebody raises. If you've watched that happen, $60 to win $43 is a fine bluff. This one fights back, so save the chips for a hand.",
         },
       ],
     },

@@ -30,7 +30,7 @@ const aceHighVsStab: StackSetup = {
   coach: {
     about:
       "You missed, you checked, and they took that as an invitation. Easy to shrug and let $21 go. But they'd bet here with any two cards that hadn't won yet, and ace-jack beats most of those as it stands.",
-    plan: "Call, or raise to about $40 and take it now. If you call and they give up, a bet on the river usually finishes it. If they bet the river too, you can let it go.",
+    plan: "Call, and act last on the river. If they give up, turn your ace over, or bet most of the pot: they come out about level. If they bet the river too, you can let it go. Raising to about $40 now is all right, it just spends more to chase off hands you were mostly beating.",
     streets: {
       turn: {
         they: "Nines, sixes and the occasional trap. Then king-ten, queen-ten, jack-ten, and straight draws like eight-seven and five-three. About half of it hasn't got a pair.",
@@ -43,8 +43,8 @@ const aceHighVsStab: StackSetup = {
           },
           {
             act: "raise",
-            grade: "strong",
-            say: "You checked the flop and then came alive, which looks a lot like a big hand taking its time. They fold everything they were only trying on, and that's half of it.",
+            grade: "fine",
+            say: "Half of it folds, and that's nice. But the half that folds is mostly king-highs and straight draws you were ahead of, and you've put $40 at risk to win $33. Calling keeps those in, with a stab at the river still in them.",
           },
           {
             act: "fold",
@@ -59,13 +59,19 @@ const aceHighVsStab: StackSetup = {
         choices: [
           {
             act: "bet",
+            size: [0.5, 1.3],
             grade: "strong",
-            say: "After a check, good. They fold the sixes, the fours and the king-highs that caught nothing. About the size of the pot does it.",
+            say: "Be clear what it's for. The king-highs fold, and you were beating those. It pays when about four in ten of their pairs let go as well, and sixes and fours do that for a real bet. It comes out about level with checking.",
+          },
+          {
+            act: "bet",
+            grade: "fine",
+            say: "Small, a six calls and the king-highs you were beating leave. Huge, you're risking most of your stack to move a pair that would have moved for less.",
           },
           {
             act: "check",
-            grade: "fine",
-            say: "You'll win some at showdown. You'll also lose to a pair of sixes that would have folded.",
+            grade: "strong",
+            say: "Good. Ace-high beats everything they were only trying on, and nothing worse was calling a bet. A pair of sixes takes it off you sometimes, and that's part of the price.",
           },
           {
             act: "call",
@@ -299,12 +305,12 @@ const flushOnPairedBoard: StackSetup = {
       {
         ask: "What if you'd both started with $200?",
         think:
-          "Then there's $50 left to call into about $350, and you need one in eight. Call. You'd hate it and you'd be right to. Shallow, a big flush is as good as the best one. Deep, it isn't.",
+          "Then there's $50 left to call into about $350, and you need one in eight. There are seven ways to have the tens, sevens and threes, so one or two smaller flushes that go in for the last $50 are enough. For $50, even a nit puts in a queen-high flush. Call. For $250 they don't, and that's the whole difference.",
       },
       {
         ask: "What if you have [Ad Jd] here?",
         think:
-          "Now only the full houses beat you, and they can't have the ace-high flush because you do. That's bad news as well: it takes away the hand you'd most like to be shown. Against this nit it's still close, and I'd still be unhappy. Against anybody else, call.",
+          "Now it's only the full houses and four tens, seven ways in all. But $250 to win $553 still needs 31%, so you want three or four worse flushes that shove. Which ones? This nit raised before the flop with [Kd Qd] and not many others. If they'd shove that and nothing smaller, it's still a fold. Against somebody who can't slow down with any flush, call.",
       },
     ],
   },
@@ -420,7 +426,11 @@ const maniacThirdBullet: StackSetup = {
     cards: "Ts 9s",
     stack: 240,
     villains: {
-      UTG: { type: "maniac", notes: "Has shoved two rivers tonight. King-high and a set." },
+      UTG: {
+        type: "maniac",
+        notes:
+          "Has shoved three rivers tonight and been called each time. King-high, jack-high, and a set.",
+      },
     },
     line: {
       pre: "UTG raise 15, BTN call",
@@ -434,10 +444,10 @@ const maniacThirdBullet: StackSetup = {
   coach: {
     about:
       "Second pair, a nine for a kicker, and $155 to call. You'd fold it to nearly anybody. This is the nearly. All the straight draws missed, and the person betting is the one who bets those.",
-    plan: "Call. You need to be right about one time in three, and against this person on this board it's better than that by a distance. Then turn over whatever it is with good grace.",
+    plan: "Call. You need to be right about one time in three. Count the misses, count the queens, and this person doesn't have to bluff with all of the first pile to get you there. Then turn over whatever it is with good grace.",
     streets: {
       river: {
-        they: "King-jack, ace-jack, jack-nine, jack-eight, nine-eight: the draws that never came, plus ace-high along for the ride. That's more than half of it. The rest is queens, big pairs, and the odd set.",
+        they: "King-jack, ace-jack, jack-nine, jack-eight, nine-eight: the draws that never came, around fifty to seventy ways to have them. Queens, big pairs and sets come to about the same. If they shove all the good ones, they need to shove a bit under half of the misses for this to be a call. The note says they do.",
         want: "To pay for the bluffs without needing them to be bluffing each time. $155 to win $328 needs 32%.",
         choices: [
           {
@@ -447,13 +457,13 @@ const maniacThirdBullet: StackSetup = {
           },
           {
             act: "fold",
-            grade: "leak",
-            say: "It's a comfortable fold, and it's why they shove. If you fold a ten here, you're only calling with a queen, and you don't get dealt enough of those.",
+            grade: "fine",
+            say: "Three showdowns isn't a lot to put $155 on, so I understand it. You'd be right against nearly everybody else. Just notice that all the obvious draws missed, and that this is the person who bets them.",
           },
         ],
       },
     },
-    luck: "King-queen. They had it, and it cost you the lot. That's what a good call looks like about one time in three. If you only call when you can't lose, you're not catching bluffs, you're just calling with the best hand.",
+    luck: "King-queen. They had it, and it cost you the lot. You'll be shown something like that about half the time, and you only needed to be good one time in three. If you only call when you can't lose, you're not catching bluffs, you're just calling with the best hand.",
     whatIf: [
       {
         ask: "What if it's the nit who shoves?",
@@ -497,11 +507,11 @@ const maniacTurnRaise: StackSetup = {
   coach: {
     about:
       "Fold one pair to a turn raise. It's one of the best rules in low-stakes poker, and it's a rule about who's doing the raising. This is the person it wasn't written for.",
-    plan: "Call, and call the rest on the river unless it's a card that fills the straights. Or put it all in now and make the draws pay. Both are fine. The fold isn't.",
+    plan: "Call, and expect to call the rest on the river unless it's a card that fills the straights. All in now charges the draws, but it lets go of the ones with nothing, and those are why you're still here.",
     streets: {
       turn: {
         they: "Two pair for real, like queen-six and nine-six, about four in ten. Then ten-eight, jack-ten, jack-eight: draws, with a drawer's optimism. A queen with a worse kicker, and a few that are just noise.",
-        want: "To get to the end against all of that. $70 to win $201 needs 26%, and you're ahead of more than half of it.",
+        want: "To get to the end against all of that. $70 to win $201 needs 26%. If the last $115 always goes in too, it's 37% for the lot. You're ahead of more than half of it, so both are fine.",
         choices: [
           {
             act: "call",
@@ -510,8 +520,8 @@ const maniacTurnRaise: StackSetup = {
           },
           {
             act: "raise",
-            grade: "strong",
-            say: "There's $115 behind after a call, so all in isn't much more than you're about to pay anyway, and a ten-eight has to put its money in with eight good cards or so.",
+            grade: "fine",
+            say: "You're ahead of what they raise with, so it isn't wrong, and a ten-eight that calls is putting its money in with about eight good cards. But the gutshots and the noise fold, and they were going to bet the river for you.",
           },
           {
             act: "fold",
@@ -562,7 +572,7 @@ const maniacTurnRaise: StackSetup = {
   again: [
     {
       holds: { BB: "Qc 6c" },
-      luck: "Queen-six. They raised with the thing they were supposed to have. About four times in ten that's what you'll see, and you can afford it: the price only asked you to be right one time in four.",
+      luck: "Queen-six. They raised with the thing they were supposed to have. About four times in ten that's what you'll see, and you can afford it: even for the whole stack you only had to be right a bit over one time in three.",
     },
   ],
 };
@@ -597,8 +607,8 @@ const regThirdBet: StackSetup = {
     plan: "Call. It's close, and nobody sensible will shout at you for folding. The missed spades and small straight draws are just about enough, and the note says they'll use them.",
     streets: {
       river: {
-        they: "Ahead of you: ten-nine, which the queen filled, queens, aces and kings, two pair and sets, about six in ten. Behind you: missed spades, seven-six, six-five, ace-five, a worse jack now and then. That's about four in ten.",
-        want: "To be right 29% of the time. $80 to win $195, and you're somewhere around 40%.",
+        they: "Ahead of you: ten-nine, which the queen filled, queens, aces and kings, two pair and sets, about two in three. Behind you: missed spades, seven-six, six-five, ace-five, a worse jack now and then. That's the other third, if they fire most of what missed.",
+        want: "To be right 29% of the time. $80 to win $195, and by my count you're a few points over it.",
         choices: [
           {
             act: "call",
@@ -612,17 +622,17 @@ const regThirdBet: StackSetup = {
           },
           {
             act: "raise",
-            grade: "fine",
-            say: "It makes some better hands sweat, and they'd have to fold a queen for it to be worth it. A call already beats all the bluffs, and this costs you another $63 when it goes wrong.",
+            grade: "leak",
+            say: "They'd have $63 to call for a pot of over $400. Nobody folds a queen at that price, let alone two pair. A call already beats all the bluffs, so all this does is pay the better hands another $63.",
           },
         ],
       },
     },
     whatIf: [
       {
-        ask: "What if the river is the [2c]?",
+        ask: "What if the river is the [3d], pairing the board?",
         think:
-          "Easier. The queen gave them ten-nine, and all those queens. On a blank, those are misses too, and king-jack is ahead of a lot more than half of what bets. Call and hardly think.",
+          "Easier. The queen gave them ten-nine, and all those queens. On the three, those are misses too, and nothing that was drawing got there. It's bluffs against overpairs, ace-jack and sets, and there are now plenty of the first. Call and hardly think.",
       },
       {
         ask: "What if you have [Ks Jd] instead?",
@@ -635,7 +645,7 @@ const regThirdBet: StackSetup = {
     { holds: { BTN: "7s 6s" } },
     {
       holds: { BTN: "Tc 9c" },
-      luck: "Ten-nine, and the queen was the card. About six times in ten you're shown something better here. The call is for the other four.",
+      luck: "Ten-nine, and the queen was the card. About two times in three you're shown something better here. The call is for the other one.",
     },
   ],
 };
@@ -666,7 +676,7 @@ const secondBarrel: StackSetup = {
     plan: "Fold. It's close, and a call isn't a blunder. But an average stranger who bets twice, with a king out there, has you beaten more than the price can stand.",
     streets: {
       turn: {
-        they: "Overpairs that were always ahead. Ace-king and king-queen, which just got there. Sets. Ace-jack, queen-jack and tens on the other side. From the average person it's about one in five that you're beating.",
+        they: "Overpairs from tens up, which were ahead all along. Ace-king and king-queen, which just got there. Sets. On the other side, ace-jack, queen-jack and the odd eight-seven. From the average person it's about one in five that you're beating.",
         want: "To be sure you're not just being stubborn. $35 to win $82 needs 30%, and there's a river bet to come.",
         choices: [
           {
@@ -723,7 +733,7 @@ const secondBarrel: StackSetup = {
       {
         ask: "What if the turn is [4c] and not [Kc]?",
         think:
-          "Then nothing got better for them. Overpairs still bet, but ace-king hasn't arrived and a lot of ace-highs stop. Nines are worth another call.",
+          "Closer, and it turns on what they do with ace-king now it's missed twice. If they bet it again, you're beating a big part of this and you call. If they stop, and most strangers do, what's still betting is tens and up, and it's the same fold on a friendlier-looking card.",
       },
     ],
   },
@@ -741,7 +751,11 @@ const setOnAStraight: StackSetup = {
     cards: "6c 6d",
     stack: 300,
     villains: {
-      BB: { type: "rec", notes: "Checks and calls until the card they want comes. Then they bet." },
+      BB: {
+        type: "rec",
+        notes:
+          "Made a straight earlier and bet it. The board paired on the river and they still paid off $120.",
+      },
     },
     line: {
       pre: "BTN raise 10, BB call",
@@ -753,7 +767,7 @@ const setOnAStraight: StackSetup = {
   runout: "Th 9d 6s 8c 2h",
   coach: {
     about:
-      "Three sixes on ten-nine-six was a lovely flop. The eight is the ugliest card in the deck: a lone seven has a straight, and so does queen-jack. They'd been checking to you. Now they've stopped.",
+      "Three sixes on ten-nine-six was a lovely flop. The eight is the ugliest card in the deck: a lone seven has a straight, and so does queen-jack. They were checking to you. Now they've stopped.",
     plan: "Call the $60, as somebody drawing to a full house and not as somebody with a big hand. If the board pairs, get it all in. If it doesn't and they bet big again, fold.",
     streets: {
       turn: {
@@ -763,7 +777,7 @@ const setOnAStraight: StackSetup = {
           {
             act: "call",
             grade: "strong",
-            say: "$60 to win $117 isn't enough on its own. You need to win about $100 more when the board pairs. There's $212 behind and they love their straight, so you will.",
+            say: "$60 to win $117 isn't enough on its own. You need to win about $100 more when the board pairs. There's $212 behind, and you've watched them pay with a straight on a paired board. That's what makes it a call.",
           },
           {
             act: "fold",
@@ -806,7 +820,7 @@ const setOnAStraight: StackSetup = {
       {
         ask: "What if you'd both started with $130?",
         think:
-          "Then after calling $60 there's about $42 left to win, and you needed about $100. Same cards, same odds, and now it's a fold. Drawing to a full house needs a pile behind it.",
+          "Then after calling $60 there's about $42 left to win, and against a straight you needed about $100. If you're sure it's a straight, it's a fold: drawing to a full house needs a pile behind it. You do have to be sure. With so little left, one hand in ten that's only two pair is enough to turn it back into a call.",
       },
       {
         ask: "What if you have [9c 9s] and they have the same straight?",
@@ -1112,7 +1126,7 @@ const tinyRiverBet: StackSetup = {
           {
             act: "call",
             grade: "strong",
-            say: "You don't need a read on them for this. You need to be good one time in seven, and you're good more than half the time.",
+            say: "You don't need a read on them for this. You need to be good a bit more than one time in seven, and you're good more than half the time.",
           },
           {
             act: "raise",
@@ -1136,7 +1150,7 @@ const tinyRiverBet: StackSetup = {
       {
         ask: "What if it's the nit betting $10?",
         think:
-          "Call anyway. Even if a nit has it eight times in ten, one in seven is all you need. It's hard to find a person who makes a bet this small worth folding to.",
+          "Then ask what worse hand they'd do it with, because it can't be nothing. If a pair of fours or pocket sixes bets $10 here to keep you honest, two of those for every eleven nines and kings is all you need, and you call. If the small ones you've seen from them were all nines and kings, fold. It's the same $10. There are just fewer ways to win it.",
       },
     ],
   },
@@ -1144,7 +1158,7 @@ const tinyRiverBet: StackSetup = {
     { holds: { BB: "Qs Js" } },
     {
       holds: { BB: "9d 7d" },
-      luck: "A pair of nines, betting small so you wouldn't bet big. It cost $10. At that price you can be shown a better hand six times running and still have made a good call.",
+      luck: "A pair of nines, betting small so you wouldn't bet big. It cost $10. At that price you can be shown a better hand five times running and still have made a good call.",
     },
   ],
 };

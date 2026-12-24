@@ -60,7 +60,8 @@ const kingsThreeFigures: Spot = {
   villains: {
     BB: {
       type: "rec",
-      notes: "Called $85 with top pair earlier, fast. Had top pair again in a pot the same size, took a full minute over $110, and folded it face up.",
+      notes:
+        "Called $85 with top pair earlier, fast. Had top pair again in a pot the same size, took a full minute over $110, and folded it face up.",
     },
   },
   line: {
@@ -188,7 +189,7 @@ export const dollars: Lesson = {
               {
                 upTo: 0.45,
                 verdict: "best",
-                why: "$15 to $35. Real money that pocket sevens can still say yes to.",
+                why: "$16 to $35. Real money that pocket sevens can still say yes to.",
               },
               {
                 upTo: 0.75,
@@ -198,7 +199,7 @@ export const dollars: Lesson = {
               {
                 upTo: 1.5,
                 verdict: "wrong",
-                why: "$55 and up, on the flop. Sevens have gone home.",
+                why: "$60 and up, on the flop. Sevens have gone home.",
               },
             ],
             explain:
@@ -282,7 +283,7 @@ export const dollars: Lesson = {
                 why: "Nobody lays down a pair for the price of a sandwich.",
               },
               {
-                upTo: 1.2,
+                upTo: 1.1,
                 verdict: "fine",
                 why: "A pot-sized bet of $29. It sounds firmer than it feels.",
               },
@@ -484,7 +485,7 @@ export const dollars: Lesson = {
             from: 0.1,
             to: 1.8,
             bands: [
-              { upTo: 0.3, verdict: "fine", why: "Gets the calls. Doesn't provoke anyone." },
+              { upTo: 0.27, verdict: "fine", why: "Gets the calls. Doesn't provoke anyone." },
               {
                 upTo: 0.7,
                 verdict: "best",
@@ -659,7 +660,13 @@ export const dollars: Lesson = {
               verdict: "best",
               why: "As big as it gets with two digits.",
             },
-            { id: "pot", act: "bet", size: 1, verdict: "wrong", why: "Over the wall." },
+            {
+              id: "pot",
+              act: "bet",
+              size: 1,
+              verdict: "wrong",
+              why: "Over the price they folded this to.",
+            },
           ],
           explain:
             "Same number, two sides of it. You've seen this before; here the number happens to be round.",

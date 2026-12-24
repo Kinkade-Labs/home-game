@@ -51,7 +51,8 @@ export const tenNineRiverFolder: Spot = {
     BB: {
       type: "rec",
       tendencies: ["overfolds-to-big-bets"],
-      notes: "In most pots. Three times tonight he called twice and folded the river.",
+      notes:
+        "In most pots. Four times tonight he called a flop and a turn, and he folded the river all four times. One was top pair.",
     },
   },
   line: {
@@ -76,7 +77,7 @@ export const whoFolds: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You had [Ts 8s] and an {open-ender} from the flop. You bet $25, then a big $150, and he called both. The river missed you. $402 in the middle, he checks, and your neighbour leans over to say it isn't worth it, he calls everything.\n\nTap him on the table and read the note before you answer.",
+          text: "You had [Ts 8s] and an {open-ender} from the flop. You bet $25, then $75, and he called both. The river missed you. $252 in the middle, he checks, and your neighbour leans over to say it isn't worth it, he calls everything.\n\nTap him on the table and read the note before you answer.",
         },
         {
           kind: "question",
@@ -109,7 +110,7 @@ export const whoFolds: Lesson = {
                 id: "nothing",
                 label: "Nothing you can use, it's only two hands",
                 verdict: "wrong",
-                why: "Two is thin, but it's exactly the thing you're about to ask him to do. It beats a label.",
+                why: "Two is thin. But it's the same line, the same street and the same size you're about to ask him about, and it beats a label.",
               },
             ],
             explain:
@@ -141,7 +142,7 @@ export const whoFolds: Lesson = {
               "Rare. Stay out of the way.",
             ],
           ],
-          note: "Top left is a lot of recs. They're loose for $12 and tight for $400. Top right is the {station}.",
+          note: "Top left is a lot of recs. They're loose for $12 and tight for $250. Top right is the {station}.",
         },
         {
           kind: "callout",
@@ -158,7 +159,7 @@ export const whoFolds: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "So ask the useful question: what does he have **here**, and does **that** fold?\n\nOn a flop like nine-seven-deuce with two clubs, he raises sets and two pair straight away. He just called. Then he called $150 with a four on the turn, which cost him most of the gutshots and the bottom pairs. What's left is nines, sevens, and draws. And the river didn't complete the clubs.",
+          text: "So ask the useful question: what does he have **here**, and does **that** fold?\n\nOn a flop like nine-seven-deuce with two clubs, he raises sets and two pair straight away. He just called. Then he called $75 with a four on the turn, which cost him the ace-highs and most of the bottom pairs. What's left is nines, sevens, and draws. And the river didn't complete the clubs.",
         },
         {
           kind: "question",
@@ -221,15 +222,15 @@ export const whoFolds: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "The 37 that missed fold to anything. By themselves they're 26%. The 27 sevens are the next to go: they called $150 hoping, and it hasn't improved. That gets you to 64 of 144.\n\nThen the nines. All 66 of them, and they're the hand. He's shown you twice that he lets a pair go when the number's big. You don't need every nine. You need some.",
+          text: "The 37 that missed fold to anything. By themselves they're 26%. The 27 sevens are the next to go: they called $75 hoping, and it hasn't improved. That gets you to 64 of 144.\n\nThen the nines. All 66 of them, and they're the hand. He's shown you twice that he lets a pair go when the number's big, and one of those was top pair. You don't need every nine. If only one in four goes, that's 80 of 144, and still more than half.",
         },
         {
           kind: "math",
           title: "What each size needs, and who it has to fold",
           lines: [
-            { say: "$200 needs", sum: "200 / (200 + 402)", is: 33, unit: "%" },
+            { say: "$125 needs", sum: "125 / (125 + 252)", is: 33, unit: "%" },
             { say: "Missed draws alone", sum: "37 / 144", is: 26, unit: "%" },
-            { say: "$400 needs", sum: "400 / (400 + 402)", is: 50, unit: "%" },
+            { say: "$250 needs", sum: "250 / (250 + 252)", is: 50, unit: "%" },
             {
               say: "Missed, sevens and half the nines",
               sum: "(37 + 27 + 33) / 144",
@@ -245,7 +246,7 @@ export const whoFolds: Lesson = {
             think: "choose",
             concepts: ["fold-equity", "bluff"],
             kind: "act",
-            prompt: "$402 in the middle, $800 behind.",
+            prompt: "$252 in the middle, $875 behind.",
             options: [
               {
                 id: "check",
@@ -258,24 +259,24 @@ export const whoFolds: Lesson = {
                 act: "bet",
                 size: 0.5,
                 verdict: "wrong",
-                why: "Sevens and nines both call $200. You'd fold out the hands with nothing and get looked up by all the pairs.",
+                why: "Sevens and nines both call $125. You'd fold out the hands with nothing and get looked up by all the pairs.",
               },
               {
                 id: "pot",
                 act: "bet",
                 size: 1,
                 verdict: "best",
-                why: "Four hundred is the kind of number he's folded a pair to. It needs half his hands and gets more than that.",
+                why: "Two-fifty is the kind of number he's folded a pair to. It needs half his hands and gets more than that.",
               },
               {
                 id: "all-in",
                 act: "allin",
-                verdict: "fine",
-                why: "It folds more nines, but now it needs two in three. You pay an extra $400 for the last few of them.",
+                verdict: "wrong",
+                why: "It folds more nines, but now it needs nearly four in five. You pay an extra $625 for the last few of them.",
               },
             ],
             explain:
-              "The target is a nine that doesn't like itself. Four hundred moves it. Two hundred doesn't, and eight hundred is shouting.",
+              "The target is a nine that doesn't like itself. Two-fifty moves it. A hundred and twenty-five doesn't, and the whole stack is shouting.",
           },
         },
       ],
@@ -360,15 +361,15 @@ export const whoFolds: Lesson = {
               },
               {
                 id: "overbet",
-                label: "Ten-eight has to shove now, since $400 doesn't work",
+                label: "Ten-eight has to shove now, since $250 doesn't work",
                 verdict: "wrong",
-                why: "If $400 doesn't fold a nine, and $800 doesn't, the problem isn't the number.",
+                why: "If $250 doesn't fold a nine, and $875 doesn't, the problem isn't the number.",
               },
               {
                 id: "avoid",
                 label: "I should stay out of big pots with him altogether",
                 verdict: "wrong",
-                why: "You've found someone who'll pay $800 with a pair of nines. Stay close.",
+                why: "You've found someone who'll pay $875 with a pair of nines. Stay close.",
               },
             ],
             explain:
@@ -399,13 +400,13 @@ export const whoFolds: Lesson = {
                 think: "predict",
                 concepts: ["fold-equity"],
                 kind: "choice",
-                prompt: "You bet $400 into $402. Which hand is the bet talking to?",
+                prompt: "You bet $250 into $252. Which hand is the bet talking to?",
                 options: [
                   {
                     id: "nines",
                     label: "The middling nines and sevens",
                     verdict: "best",
-                    why: "The missed draws were folding to $50. These are the ones who needed the $400.",
+                    why: "The missed draws were folding to $50. These are the ones who needed the $250.",
                   },
                   {
                     id: "draws",
@@ -435,13 +436,13 @@ export const whoFolds: Lesson = {
                   think: "choose",
                   concepts: ["station", "bluff"],
                   kind: "act",
-                  prompt: "$402, and a cheerful check.",
+                  prompt: "$252, and a cheerful check.",
                   options: [
                     {
                       id: "check",
                       act: "check",
                       verdict: "best",
-                      why: "Loose and sticky. The sevens call, the fours call. Save the $400 for ace-nine.",
+                      why: "Loose and sticky. The sevens call, the fours call. Save the $250 for ace-nine.",
                     },
                     {
                       id: "pot",
@@ -479,15 +480,15 @@ export const whoFolds: Lesson = {
                     {
                       id: "check",
                       act: "check",
-                      verdict: "fine",
-                      why: "Close, and nobody can fault it. You win against eight-six and six-five, which is a few percent.",
+                      verdict: "best",
+                      why: "Ten-eight isn't quite nothing now. It beats eight-six and six-five and splits with his own ten-eights. That's about $20 of this pot.",
                     },
                     {
                       id: "third",
                       act: "bet",
                       size: 0.33,
-                      verdict: "best",
-                      why: "The missed draws are the only folders left and they fold to $135. It needs one in four; they're about a third.",
+                      verdict: "fine",
+                      why: "The missed draws are the only folders left, and they're a third of his hands. If every one of them goes, this makes about $27, so it beats checking by a few dollars. If three of them look you up, it doesn't.",
                     },
                     {
                       id: "pot",
@@ -498,10 +499,10 @@ export const whoFolds: Lesson = {
                     },
                   ],
                   explain:
-                    "The card promoted the exact hands that $400 was for. Six-five and ace-five missed now too, so there's still a group that folds, and it doesn't need to be asked twice.",
+                    "The card promoted the exact hands that $250 was for. Six-five and ace-five missed now too, so there's still a group that folds to a small bet. The trouble is that some of that group was losing to you anyway.",
                 },
                 shift:
-                  "You aim at whoever's left. The pairs stopped listening, so the target became the missed draws, and the price came down with it.",
+                  "The pairs stopped listening, so the only target left is the missed draws. That's a small bet at most, and it has to beat what checking wins.",
               },
               {
                 id: "ace-nine",
@@ -527,25 +528,25 @@ export const whoFolds: Lesson = {
                       act: "bet",
                       size: 0.4,
                       verdict: "best",
-                      why: "$160 is a call for king-nine and for ace-seven on a good day. It's under his number instead of over it.",
+                      why: "$100 is a call for king-nine and for ace-seven on a good day. It's under his number instead of over it.",
                     },
                     {
                       id: "pot",
                       act: "bet",
                       size: 1,
                       verdict: "wrong",
-                      why: "You just worked out that $400 folds his nines. That was the point of it.",
+                      why: "You just worked out that $250 folds his nines. That was the point of it.",
                     },
                   ],
                   explain:
-                    "The $400 that made ten-eight money loses it for ace-nine. You know the number where he lets a nine go, so bluff over it and value-bet under it.",
+                    "The $250 that made ten-eight money loses it for ace-nine. You know the number where he lets a nine go, so bluff over it and value-bet under it.",
                 },
                 shift:
                   "He didn't change and neither did his hands. You went from wanting nines to leave to wanting them to stay, so the number moved to the other side of the line.",
               },
             ],
             lesson:
-              "One question, three times: who's still here, and does **that** hand fold to **this** number? The answer fires, changes target, or turns into a value bet.",
+              "One question, three times: who's still here, and does **that** hand fold to **this** number? The answer fires, checks, or turns into a value bet.",
           },
         },
       ],
@@ -710,7 +711,7 @@ export const whoFolds: Lesson = {
           concepts: ["paired-board", "scare-card"],
           kind: "pick",
           prompt:
-            "Rewind: he's just called your $150 on the turn, and the river isn't out yet. The plan is a big bet to fold his nines and sevens. Which rivers spoil it?",
+            "Rewind: he's just called your $75 on the turn, and the river isn't out yet. The plan is a big bet to fold his nines and sevens. Which rivers spoil it?",
           options: [
             {
               id: "nine",
@@ -728,7 +729,7 @@ export const whoFolds: Lesson = {
               id: "ace",
               label: "[Ad]",
               right: false,
-              why: "Helps ace-nine and nothing else you're aiming at. Every other nine likes it less.",
+              why: "Helps ace-nine and ace-seven, so you lose a couple of dozen combos. Every other nine and seven likes it less.",
             },
             {
               id: "king",
@@ -740,7 +741,7 @@ export const whoFolds: Lesson = {
               id: "deuce",
               label: "[2h]",
               right: false,
-              why: "It pairs the board, but nobody here called $150 with a deuce. A nine has two pair now and so does anyone else.",
+              why: "It pairs the board, but nobody here called $75 with a deuce. A nine has two pair now and so does anyone else.",
             },
           ],
           explain:
@@ -800,7 +801,7 @@ export const whoFolds: Lesson = {
                   id: "not-much",
                   label: "Not often, and the bet's still good",
                   verdict: "best",
-                  why: "It's an instalment. You're buying the river fold, and there's $30 more to win when it comes.",
+                  why: "It's an instalment, and it's only good because of those four river folds. There's $30 more of his to win when the fifth one comes.",
                 },
                 {
                   id: "often",
@@ -811,12 +812,12 @@ export const whoFolds: Lesson = {
                 {
                   id: "so-check",
                   label: "Not often, so I should check",
-                  verdict: "wrong",
-                  why: "Right about him, wrong about the hand. Check and there's $45 to steal on the river. Bet and there's $105.",
+                  verdict: "fine",
+                  why: "Check, then bet $45 at the river, and you risk far less. If he folds rivers three times in four or less, this is the better plan.",
                 },
               ],
               explain:
-                "He calls twice and folds the third time. So the second bet isn't trying to win. It's filling the pot he's about to give you.",
+                "He calls twice and folds the third time. So the second bet isn't trying to win. It's filling the pot he's about to give you.\n\nThat has a price. Bet $30, then $105, and you win $75 or lose $135. Check, then bet $45, and you win $45 or lose $45. The bigger plan only comes out ahead if he folds the river more than three times in four.",
             },
             shift:
               "The bet got worse at folding him today and stayed right, because the fold's coming on the river.",
@@ -857,14 +858,14 @@ export const whoFolds: Lesson = {
                 },
               ],
               explain:
-                "He's folded this exact spot three times. The king helps, since his queens and eights both feel smaller, but the habit is why you're here.",
+                "He's folded this exact spot four times out of four. The king helps, since his queens and eights both feel smaller, but the habit is why you're here.",
             },
             shift:
               "The hand still has nothing in it. He's reached the street where he lets go, so now the size goes up.",
           },
         ],
         lesson:
-          "Loose early, tight late: small, medium, then big. Against somebody who pays rivers, the same three bets are the worst hand you'll play all night.",
+          "Loose early, tight late: small, medium, then big. Every extra dollar he calls on the turn wins you one when he folds and costs you three when he doesn't, so be sure about the river before you pay for it.",
       },
       questions: [],
       tags: { level: 3, players: ["rec"], street: "flop", depth: "deep", ...LAST_TO_ACT },
@@ -973,9 +974,9 @@ export const whoFolds: Lesson = {
           concepts: ["station", "fold-equity"],
           kind: "say",
           prompt:
-            "The station has just checked this river to your ten-high. A friend says “go big, he can't call $400 with a seven”. Answer them.",
+            "The station has just checked this river to your ten-high. A friend says “go big, he can't call $250 with a seven”. Answer them.",
           model:
-            "He can. He's called $175 already with a seven, and size has never bothered him. Only the missed draws fold, that's about a quarter of his hands, and $400 needs half. I'd rather have ace-nine here and bet the same $400.",
+            "He can. He's called $100 already with a seven, and size has never bothered him. Only the missed draws fold, that's about a quarter of his hands, and $250 needs half. I'd rather have ace-nine here and bet the same $250.",
           points: [
             "You said which hands fold and roughly how many",
             "You compared that with what the bet needs",

@@ -202,8 +202,20 @@ const theQuitter: StackSetup = {
         choices: [
           {
             act: "bet",
+            size: [0.4, 1.1],
             grade: "strong",
             say: "This is what the $10 was for. Two-thirds of the pot needs to work four times in ten, and against that check it's closer to six. You've still got four jacks if it doesn't.",
+          },
+          {
+            act: "bet",
+            size: [0, 0.4],
+            grade: "fine",
+            say: "Right moment, wrong number. Ace-high and tens can peel one more for this. Make it a bet they have to think about.",
+          },
+          {
+            act: "bet",
+            grade: "fine",
+            say: "They were folding for two-thirds of the pot. Risking this much has to work far more often, and the hands that stay don't care how much it was.",
           },
           {
             act: "check",
@@ -544,7 +556,7 @@ const nitSlowsDown: StackSetup = {
       UTG: {
         type: "nit",
         notes:
-          "Keeps betting when they're happy. Checked and folded jacks on a queen-high board an hour ago.",
+          "Keeps betting when they're happy. Twice tonight they've bet, checked the turn, and folded to one bet.",
       },
     },
     line: { pre: "UTG raise 10, HJ call", flop: { cards: "Ks 9d 3c", acts: "UTG bet 12" } },
@@ -583,8 +595,20 @@ const nitSlowsDown: StackSetup = {
         choices: [
           {
             act: "bet",
+            size: [0.4, 1.1],
             grade: "strong",
-            say: "They've just shown you a hand that doesn't like the king. Two-thirds of the pot has to work four times in ten, and it works more like two in three. You've still got four tens if you're wrong.",
+            say: "They've just shown you a hand that doesn't like the king. Two-thirds of the pot has to work four times in ten, and pocket pairs that have already said they're worried are most of what's here. You've still got four tens if you're wrong.",
+          },
+          {
+            act: "bet",
+            size: [0, 0.4],
+            grade: "fine",
+            say: "Right idea. Tens can call this and hope you stop, and you'd rather they had to decide now.",
+          },
+          {
+            act: "bet",
+            grade: "fine",
+            say: "It gets the same folds as two-thirds of the pot, and the kings that were being shy cost you a lot more.",
           },
           {
             act: "check",
@@ -624,6 +648,7 @@ const nitSlowsDown: StackSetup = {
           },
           {
             act: "check",
+            grade: "fine",
             say: "Queen-high doesn't win, so you're giving it up. Fine if you think it's a king. If you think it's tens, you've stopped one bet short.",
           },
           {
@@ -679,7 +704,7 @@ const deepAgainstNit: StackSetup = {
         type: "nit",
         tendencies: ["overfolds-to-big-bets"],
         notes:
-          "Folded aces face up on an eight-high turn last month. Still brings it up as a good fold.",
+          "Folded aces face up to a big turn bet last month, then kings two weeks later. Brings up both as good folds.",
       },
     },
     line: { pre: "UTG raise 10, BTN call", flop: { cards: "Tc 7s 4d", acts: "UTG bet 14" } },
@@ -688,8 +713,8 @@ const deepAgainstNit: StackSetup = {
   runout: "Tc 7s 4d Jc Qs",
   coach: {
     about:
-      "The nit has a big pair, you know it, they know you know it. You've got six-high with eight cards to a straight and $390 behind. Most nits don't fold kings on this flop to one raise, and you'd need to hit. This one has a story about folding aces, and they tell it with pride.",
-    plan: "Raise the flop to $45 to $70, or call and raise the turn. Either way, make them picture the next two bets. You have eight outs for when they surprise you. If they put in a third raise, that's a set, and you're gone.",
+      "The nit has a big pair, you know it, they know you know it. You've got six-high with eight cards to a straight and $390 behind. Most nits don't fold kings on this flop to one raise, and you'd need to hit. This one has two stories about folding them, and tells both with pride.",
+    plan: "Raise the flop to $45 to $70, or call and raise the turn. Either way, make them picture the next two bets. You have eight outs for when they surprise you. If they put in a third raise, that's a set, and you're gone. If they call the big turn bet, stop there unless you hit.",
     streets: {
       flop: {
         they: "Tens and up, ace-king, a set now and then. Sets are about one hand in twenty. The rest is one pair or less, and they know this flop is better for your hands than theirs.",
@@ -718,7 +743,7 @@ const deepAgainstNit: StackSetup = {
         ],
       },
       turn: {
-        they: "Still one big pair, usually, liking each card a bit less. If they called a raise, or bet twice, sets are a bigger slice of it. A check means they've started to worry.",
+        they: "Still one big pair, usually, liking each card a bit less. The jack isn't free, though: pocket jacks just made a set. If they called a raise, or bet twice, sets are a bigger slice of it. A check means they've started to worry.",
         want: "One big bet with a big river bet standing behind it.",
         choices: [
           {
@@ -754,15 +779,16 @@ const deepAgainstNit: StackSetup = {
         ],
       },
       river: {
-        they: "If they're still here after a big bet, it's a set or a pair that's made its peace with it. If it's been quiet, a big pair on a board they can't stand.",
+        they: "If they're still here after a big bet, it's a set or a pair that's made its peace with it. If it's been quiet, a big pair. Count again, though: the queen gave ace-king a straight and queens a set, and jacks had theirs already. What's left to fold is kings and aces.",
         want: "The straight, or one last big number they can tell people about folding to.",
         choices: [
           {
             act: "bet",
-            say: "If you hit, bet big. If you didn't, big is still the only size that makes sense: these cards look terrible to kings. But if they called a proper raise earlier, you've had your answer, and it's cheaper to stop.",
+            say: "If you hit, bet big. If you didn't, big is still the only size that makes sense, and it's kings and aces you're aiming at, nothing else in there folds. If they've already called a proper raise, you've had your answer, and it's cheaper to stop.",
           },
           {
             act: "check",
+            grade: "fine",
             say: "Six-high loses. That's fine if they've already called once more than they wanted to. If nobody's applied any pressure yet, this was the last chance.",
           },
           {
@@ -791,7 +817,7 @@ const deepAgainstNit: StackSetup = {
     { holds: { UTG: "Ac Ah" } },
     {
       holds: { UTG: "Ts Th" },
-      luck: "Tens. Top set, and the one hand in the whole range that was enjoying itself. That's about one in twenty of what they raise and bet. You ran into it, and the other nineteen are the reason to do it.",
+      luck: "Tens. Top set. A set is about one in twenty of what they raise and bet on that flop, and a bigger share of what's still there once the jack and the queen have come. If you raised once and then believed them, you did it right.",
     },
   ],
 };
@@ -1348,7 +1374,7 @@ const maniacInTheBlind: StackSetup = {
   coach: {
     about:
       "Just the two of you, and the other one bets because it's fun. You've got the middle pair. At a full table that's a careful hand. Here it's ahead of most of what they've got, and the only way to ruin it is to scare them off or lose your nerve.",
-    plan: "Call the flop, call the turn, and call most rivers. Don't raise. A raise tells them to stop, and them not stopping is where all the money is. If a card comes that really does change it, you can think again, but decide now that an overcard on its own isn't one.",
+    plan: "Call the flop, call the turn, and call an ordinary river bet. Don't raise. A raise tells them to stop, and them not stopping is where all the money is. A shove on the river is its own decision, and a close one: look at what the last card filled before you make it.",
     streets: {
       flop: {
         they: "Half the deck, near enough. A jack or better about one time in six. Six in ten have no pair at all and are betting anyway.",
@@ -1400,16 +1426,17 @@ const maniacInTheBlind: StackSetup = {
         ],
       },
       river: {
-        they: "Real hands about four times in ten: a jack, two pair, a straight that got there. Nearly all the rest is a story with no ending.",
+        they: "Real hands about half the time: a jack, two pair, whatever paired the last card, and queen-ten if it was a king. Nearly all the rest is a story with no ending.",
         want: "To make one good call and then breathe out.",
         choices: [
           {
             act: "call",
-            say: "Even a shove for one and a half times the pot only needs you to be good four times in ten. They've shown you air twice. Any jack or straight beats you, and so does whatever just paired the river, and there still isn't enough of it.",
+            say: "An ordinary bet, yes. A shove for one and a half times the pot asks you to be good nearly four times in ten. There are about fifty ways for them to have you beaten here, so they need about thirty with nothing that they'd shove. You've seen them do it twice, so I'd call. It's close.",
           },
           {
             act: "fold",
-            say: "People you'd respect would fold second pair to a shove. Against anybody else at the table, so should you. Against this one you've given up the hand at the moment it was going to pay.",
+            grade: "fine",
+            say: "To a small bet it's too tight. To a shove it's close enough that nobody should tell you off: the last card helped them more often than a blank would have, and two bluffs is two bluffs. I lean the other way against this one.",
           },
           {
             act: "check",
@@ -1444,7 +1471,7 @@ const maniacInTheBlind: StackSetup = {
     { holds: { SB: "Qh 6h" }, runout: "Jc 9s 4h 2c Ad" },
     {
       holds: { SB: "Kc Jh" },
-      luck: "They had it: a jack on the flop and a king on the end. A maniac gets real hands as often as anyone and bets them just the same, which is what makes the bluffs work on everybody else. You only need to win four of these in ten, and against this person it's about half.",
+      luck: "They had it: a jack on the flop and a king on the end. A maniac gets real hands as often as anyone and bets them just the same, which is what makes the bluffs work on everybody else. Even for a shove you only need to win four of these in ten, and against this person it's in that neighbourhood.",
     },
   ],
 };

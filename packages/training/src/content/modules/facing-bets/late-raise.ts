@@ -65,14 +65,14 @@ const smallBetRaised: Spot = {
     BB: {
       type: "reg",
       notes:
-        "Raised a small river bet last week. You folded, and they showed you nothing and said nothing. The week before, somebody called one: jack-ten, missed.",
+        "You've seen them raise a small river bet three times this month. Two got called: a missed flush draw, and jack-ten that missed. Nobody called the third.",
     },
   },
   line: {
     pre: "BTN raise 10, BB call",
-    flop: { cards: "Kc 9h 4s", acts: "BB check, BTN bet 12, BB call" },
+    flop: { cards: "Kc 9h 4h", acts: "BB check, BTN bet 12, BB call" },
     turn: { card: "4d", acts: "BB check, BTN bet 25, BB call" },
-    river: { card: "2h", acts: "BB check, BTN bet 20, BB raise 75" },
+    river: { card: "2s", acts: "BB check, BTN bet 20, BB raise 75" },
   },
 };
 const afterTheCall: Spot = {
@@ -329,12 +329,12 @@ export const lateRaiseLesson: Lesson = {
     },
     {
       id: "turn-raise",
-      title: "Top two pair and a nice price",
+      title: "Two pair and a nice price",
       table: { spot: lateRaise },
       blocks: [
         {
           kind: "text",
-          text: "$2/$5, and the small blind has $625. Five of you saw [Ah Jd 4s]. You bet $35 with [As Jh], and two called. The [Ks] comes, you bet $60, and the small blind, who hasn't raised after a flop in three hours, checks and then makes it $125.\n\nTop two pair. It's only $65 more, and there's $365 in there.",
+          text: "$2/$5, and the small blind has $625. Five of you saw [Ah Jd 4s]. You bet $35 with [As Jh], and two called. The [Ks] comes, you bet $60, and the small blind, who hasn't raised after a flop in three hours, checks and then makes it $125.\n\nAces and jacks. That was top two until the king. It's only $65 more, and there's $365 in there.",
         },
         {
           kind: "question",
@@ -420,7 +420,7 @@ export const lateRaiseLesson: Lesson = {
               },
             ],
             explain:
-              "Queen-ten is still most of it, so you're usually behind. At 15% usually behind is fine. Measuring your hand against the scariest one they can have is the commonest way to fold too much.",
+              "Five of those six king-jacks are offsuit, and so are twelve of the sixteen queen-tens. Somebody who calls along with one calls along with the other. If this person only plays the suited ones, there's a single king-jack left, and it's a fold.\n\nQueen-ten is still most of it, so you're usually behind. At 15% usually behind is fine. Measuring your hand against the scariest one they can have is the commonest way to fold too much.",
           },
         },
       ],
@@ -493,7 +493,7 @@ export const lateRaiseLesson: Lesson = {
               },
             ],
             explain:
-              "One condition. If the river's a blank and they bet big, you're finished, top two or not. A raise and then a big river bet is where king-jack drops out of the list. With ace-queen you'd fold right now. It loses to all of this list and wins 12% of the time, nearly always by catching a ten.",
+              "One condition. If the river's a blank and they bet big, you're finished, two pair or not. A jack makes you a full house that beats all of this. An ace makes one too, and only ace-king's is bigger. A raise and then a big river bet is where king-jack drops out of the list. With ace-queen you'd fold right now. It loses to all of this list and wins 12% of the time, nearly always by catching a ten.",
           },
         },
         {
@@ -521,7 +521,7 @@ export const lateRaiseLesson: Lesson = {
             concepts: ["block-bet", "read"],
             kind: "act",
             prompt:
-              "[Ac Kd] on [Kc 9h 4s 4d 2h]. This reg makes it $75. Two weeks ago somebody called them in a spot like this and saw jack-ten.",
+              "[Ac Kd] on [Kc 9h 4h 4d 2s]. This reg makes it $75. Twice this month somebody called them in a spot like this, and both times they had nothing.",
             options: [
               {
                 id: "fold",
@@ -533,7 +533,7 @@ export const lateRaiseLesson: Lesson = {
                 id: "call",
                 act: "call",
                 verdict: "best",
-                why: "Three missed straight draws on this board, a small bet that looked weak, and a person who's been caught doing it.",
+                why: "The hearts missed, your small bet looked weak, and this is a person who's been caught doing it twice.",
               },
               {
                 id: "raise",
@@ -543,7 +543,7 @@ export const lateRaiseLesson: Lesson = {
               },
             ],
             explain:
-              "You need 22%. Fours, nines and king-nine come to about 16 combos, and there are nearly 50 of queen-jack, queen-ten and jack-ten. They'd have to raise about one in ten of those. For nearly anyone else you'd say no.",
+              "You need 22%. Fours, full houses and king-nine come to about 23 combos, so you want six or seven bluffs. The hands that could have called $12 and $25 and missed are about sixteen heart draws and the odd jack-ten. They'd have to raise one in three of those. For nearly anyone else you'd say no. Don't count every queen-jack that ever saw a flop: most of those didn't pay $25 for a gutshot.",
           },
         },
       ],
@@ -556,7 +556,7 @@ export const lateRaiseLesson: Lesson = {
           kind: "what-if",
           whatIf: {
             id: "top-two",
-            title: "Top two against the small blind",
+            title: "Two pair against the small blind",
             start: {
               table: { spot: lateRaise },
               question: {
@@ -662,7 +662,7 @@ export const lateRaiseLesson: Lesson = {
                     },
                   ],
                   explain:
-                    "You go from drawing thin to being ahead about 70% of the time. Now calling is easy, and so is calling the river. Top two is a *strong hand* here, which is a strange thing to forget because of one raise.",
+                    "You go from drawing thin to being ahead about 70% of the time. Now calling is easy, and so is calling most rivers. If a queen or a ten comes and they bet big, count again. Two pair is a *strong hand* here, which is a strange thing to forget because of one raise.",
                 },
                 shift:
                   "Queen-ten's still there, all 16 of it. It just used to be most of the list, and now it's a small part.",
@@ -684,7 +684,7 @@ export const lateRaiseLesson: Lesson = {
                   within: 0,
                   unit: "outs",
                   explain:
-                    "Three aces, three jacks, three kings and a four: ten, or about 23%. The price is 15%. A set is only a bit better than top two on the turn, but it has more than twice as many ways out.",
+                    "Three aces, three jacks, three kings and a four: ten, or about 23%. The price is 15%. A set is only a bit better than two pair on the turn, but it has more than twice as many ways out.",
                 },
                 shift:
                   "Both hands lose to queen-ten right now. What changed is how often you get out of it, and that turned a close call into a trivial one.",
@@ -975,7 +975,7 @@ export const lateRaiseLesson: Lesson = {
           concepts: ["bluff-catcher", "commitment"],
           kind: "act",
           prompt:
-            "You called the $65 with top two. The river's the [7c] and they bet $250 into $430.",
+            "You called the $65 with aces and jacks. The river's the [7c] and they bet $250 into $430.",
           options: [
             {
               id: "fold",

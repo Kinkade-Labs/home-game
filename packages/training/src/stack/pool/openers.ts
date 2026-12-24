@@ -465,7 +465,7 @@ const recMissedDraw: StackSetup = {
   coach: {
     about:
       "You had a flush draw, you bet it, and it didn't come. Eight-high never wins this by checking. So it's fold equity or nothing, and this person told you earlier exactly what buys a fold.",
-    plan: "Bet the pot or shove, and mean it. Checking hands over a pot this person would have given you. The small, sensible-looking bet is worse still: it costs money and gets called.",
+    plan: "Bet the pot or shove, and mean it. Checking gives up a pot this person has shown you how to win. The small, sensible-looking bet is the one to avoid: it costs money and gets called.",
     streets: {
       river: {
         they: "One pair that hoped you'd stop. They play big hands fast, so calling twice means a ten, a five, some pocket pair in between. A few kings. Now and then ace-four or a two pair that crept in.",
@@ -473,8 +473,8 @@ const recMissedDraw: StackSetup = {
         choices: [
           {
             act: "check",
-            grade: "leak",
-            say: "Safe, and it loses the pot every time. Eight-high beats nothing that called two bets.",
+            grade: "fine",
+            say: "It costs nothing more and it loses the pot: eight-high beats nothing that called two bets. Fair enough if one big fold isn't enough evidence for you. It's enough for me.",
           },
           {
             act: "bet",
@@ -825,9 +825,14 @@ const deepSet: StackSetup = {
           },
           {
             act: "bet",
-            size: [0, 0.45],
+            size: [0, 0.3],
             grade: "fine",
-            say: "They call, sure. Then do the sum: the river can't get the rest in without a bet that looks like a typo.",
+            say: "They call, sure, and the pot barely moves. There's a hand here that would pay a real bet, and only one street after this one to get the rest.",
+          },
+          {
+            act: "bet",
+            size: [0.3, 0.5],
+            say: "If you raised the flop there's about $200 out there, and this still leaves an ordinary river bet for the rest. Good. If you only called, it leaves a river bet of twice the pot or more, so make this one bigger.",
           },
           {
             act: "bet",
@@ -859,7 +864,7 @@ const deepSet: StackSetup = {
         ],
       },
       river: {
-        they: "One pair, mostly, wondering how the pot got so big. The king helped king-queen and worried ace-queen.",
+        they: "One pair, mostly, wondering how the pot got so big. The king helped king-queen and worried ace-queen. It also gave jack-ten a straight and pocket kings a bigger set.",
         want: "All of it.",
         choices: [
           {
@@ -880,17 +885,21 @@ const deepSet: StackSetup = {
           },
           {
             act: "raise",
-            grade: "strong",
-            say: "They bet, you have a set, there's money left. Yes.",
+            say: "Good when one pair is still in there betting: king-queen and aces will pay it. If they've led big into your flop raise, or checked and then raised, jack-ten and the bigger sets are most of it, and a call does the job.",
           },
           {
             act: "call",
-            say: "It can't be a bad result, but ask what beats you. Jack-ten got there with the king, and there are three bigger sets. That's a short list. If there's money left, raise.",
+            say: "Never a bad result with a set against somebody this fond of one pair. Raise when there's money left and the bet looks like king-queen. When they've woken up on this exact card, calling is plenty.",
+          },
+          {
+            act: "fold",
+            facing: "raise",
+            say: "You bet, they raised, and the king filled jack-ten and pocket kings. Against a huge raise it's a real question. Against a small one the price settles it: call.",
           },
           {
             act: "fold",
             grade: "leak",
-            say: "You'd need them to never have one pair here, and they nearly always have one pair here.",
+            say: "To one bet, no. They'd need to have jack-ten or a bigger set almost all the time, and this person bets one pair.",
           },
         ],
       },
@@ -1159,7 +1168,7 @@ const shortTens: StackSetup = {
   coach: {
     about:
       "Forty big blinds, a pair of tens, a raise from someone who raises everything and a call from someone who calls everything. There's $23 in the middle already. You're not looking for a flop. You're looking for the money to go in now.",
-    plan: "Raise so that you can't get away: all in, or $35 and up, which is the same thing slower. Then stop thinking about it.",
+    plan: "All in. A raise to $35 or more puts you in for the rest as well, only now they get to see a flop first and fold when it misses them. Then stop thinking about it.",
     streets: {
       pre: {
         they: "The maniac raises getting on for half of what they're dealt, and the whale called because there was a hand going on. Tens beat nearly all of that. The hands you're scared of, jacks and up, are a sliver.",
@@ -1167,9 +1176,15 @@ const shortTens: StackSetup = {
         choices: [
           {
             act: "raise",
-            to: [35, 1000],
+            to: [60, 1000],
             grade: "strong",
-            say: "With $80, a big raise is a promise to put in the rest. Overcards that miss this flop pay you now and couldn't have later. And if everybody folds, you won $23 with tens.",
+            say: "Everything that's behind you has to pay for all five cards now. Overcards that would have folded this flop have put the money in already. And if everybody folds, you won $23 with tens.",
+          },
+          {
+            act: "raise",
+            to: [35, 60],
+            grade: "fine",
+            say: "You're not folding after this, so it's nearly the shove. But $35 gets both of them a flop for $25 more, and they only have to pay the rest when it helps them.",
           },
           {
             act: "raise",
@@ -1200,20 +1215,31 @@ const shortTens: StackSetup = {
           {
             act: "bet",
             grade: "strong",
-            say: "There's about a pot-sized bet or two left. One pair, one overcard, and two people who don't need a reason to call. In it goes.",
+            say: "One pair, one overcard, and two people who don't need a reason to call. If you put in the big raise before the flop, what's left goes in now.",
           },
           {
             act: "call",
+            facing: "bet",
             grade: "strong",
-            say: "One queen out there doesn't undo the rest of what they play. With this little behind, you're not folding tens to these two.",
+            say: "One queen out there doesn't undo the rest of what they play, and one of these two bets whatever comes. You're not folding tens to the first bet.",
           },
           {
             act: "raise",
-            grade: "strong",
-            say: "All of it. A free card is worth more to them than to you.",
+            say: "With not much behind, all of it: a free card is worth more to them than to you. If you only called before the flop, there's $70 left and the maniac was going to keep betting, so a call is as good.",
           },
           {
             act: "fold",
+            facing: "raise",
+            say: "A bet and a raise is two people, and they can't both be messing about. If half your stack's in already, you're staying. If you only called $10, folding here is fine.",
+          },
+          {
+            act: "call",
+            facing: "raise",
+            say: "With most of your stack in, yes. With $70 behind and two people fighting over a queen-high flop, somebody has the queen.",
+          },
+          {
+            act: "fold",
+            facing: "bet",
             grade: "leak",
             say: "You had a good hand and a short stack, and folded to the person who always bets.",
           },
@@ -1230,14 +1256,9 @@ const shortTens: StackSetup = {
           { act: "bet", grade: "strong", say: "Any pair calls, and you beat most pairs." },
           {
             act: "call",
-            grade: "strong",
-            say: "You're nearly all in already, and still ahead of most of what bets.",
+            say: "If you raised before the flop, you're nearly all in and still ahead of most of what bets. If you only called, look at who's betting: the maniac, yes. The whale and the maniac both, much less.",
           },
-          {
-            act: "raise",
-            grade: "strong",
-            say: "The rest. There's nothing left to protect it for.",
-          },
+          { act: "raise", say: "The rest. There's nothing left to protect it for." },
           {
             act: "fold",
             say: "With this much of your stack in there, you need a very good reason. One bet from a maniac isn't one.",
@@ -1260,8 +1281,7 @@ const shortTens: StackSetup = {
           },
           {
             act: "call",
-            grade: "strong",
-            say: "At this price, against this pair of characters, you don't need to be good often.",
+            say: "For the last of a short stack, yes: you don't need to be good often. If the pot stayed small and now somebody's bet big, tens are a pair with a card or two over them.",
           },
           {
             act: "raise",

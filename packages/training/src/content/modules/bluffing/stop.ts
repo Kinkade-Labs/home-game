@@ -562,29 +562,29 @@ export const stop: Lesson = {
                     {
                       id: "check",
                       act: "check",
-                      verdict: "fine",
-                      why: "King-high wins a few against a range this silly, and you keep your outs against most of it.",
+                      verdict: "best",
+                      why: "King-jack is *ahead* of the rubbish. Eight-six and jack-seven need to catch up, and they might bluff at you first.",
                     },
                     {
                       id: "small",
                       act: "bet",
                       to: 55,
-                      verdict: "best",
-                      why: "It needs one in five. Eight-six and jack-seven raised that flop and they'd like to leave now.",
+                      verdict: "wrong",
+                      why: "Eight-six and jack-seven would leave, and you're winning about nine times in ten against those. The full houses stay.",
                     },
                     {
                       id: "big",
                       act: "bet",
                       to: 180,
                       verdict: "wrong",
-                      why: "The rubbish goes for $55. The rest are the times he had it.",
+                      why: "The rubbish you beat goes. The rest are the times he had it.",
                     },
                   ],
                   explain:
-                    "His raises have air in them, and air didn't fill up when the ten came. A small bet finally has a customer.",
+                    "His raises have air in them, and air didn't fill up when the ten came. So there are hands that would fold at last. The trouble is that they're worse than yours. A bluff needs *better* hands to go, and the only ones here are a few ace-highs.",
                 },
                 shift:
-                  "The card did just as much to queen-ten as before. The difference is all the hands he raises that aren't queen-ten.",
+                  "Same check, third reason. Against the rec you had nobody to beat and nobody to fold. Here you've got somebody to beat, so king-high is worth showing down.",
               },
             ],
             lesson:
@@ -779,7 +779,7 @@ export const stop: Lesson = {
                   act: "bet",
                   size: 0.85,
                   verdict: "best",
-                  why: "Eights are third pair now, jacks are second. Two-thirds of what he has can go, and it needs 46%.",
+                  why: "Eights are third pair now, and with the missed draws they're about 55% of what called twice. It needs 46%, so you don't even need a jack to fold.",
                 },
               ],
               explain:
@@ -884,13 +884,13 @@ export const stop: Lesson = {
               id: "three-hundred",
               label: "The choice was about the $300, and who folds to it",
               verdict: "best",
-              why: "If two in five fold, shove it with anything. If nobody does, you've saved $300. The $220 is the same either way.",
+              why: "If *more* than two in five fold, shove it with nothing. If nobody does, you've saved $300. The $220 is the same either way.",
             },
             {
               id: "price",
               label: "You were getting a good price, so it's close",
               verdict: "wrong",
-              why: "$300 into $450 needs 40% folds. It's a fine price for a bluff, if there's someone to sell it to.",
+              why: "$300 into $450 needs 40% folds just to come out even, and more if you'd sometimes win by checking. It's a fair price for a bluff, if there's someone to sell it to.",
             },
             {
               id: "committed",

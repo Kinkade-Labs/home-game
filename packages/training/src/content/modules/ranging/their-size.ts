@@ -236,7 +236,7 @@ export const THEIR_SIZE: Lesson = {
               },
             ],
             explain:
-              "Big when he's greedy or scared: he wants to be paid, or he wants you gone. Small when he's hoping. That's most of the room, and it means you can hear quite a lot in a number.",
+              "Big when he's greedy or scared: he wants to be paid, or he wants you gone. Small when he's hoping. He's shown you two of each tonight. Plenty of recs do the same, and it means you can hear quite a lot in a number.",
           },
         },
       ],
@@ -298,13 +298,13 @@ export const THEIR_SIZE: Lesson = {
               },
               {
                 id: "many",
-                label: "A lot: roughly one draw for each two big hands",
+                label: "A lot: about two draws for every three big hands",
                 verdict: "best",
-                why: "Go from 8% towards 33% and you need a big pile of hands you beat. A couple of stray draws won't do it.",
+                why: "Around 26 draws next to his 38. Put in all nine of his club draws and you're still only at 20%.",
               },
             ],
             explain:
-              "That's a useful way to test a read. Ask how wrong you'd have to be before the answer changed. Here, very wrong. So you can trust it even though it's rough.",
+              "That's a useful way to test a read. Ask how wrong you'd have to be before the answer changed. Here, very wrong. Either he bets piles of draws big, or most of his big hands bet some other number. So you can trust it even though it's rough.",
           },
         },
       ],
@@ -535,7 +535,7 @@ export const THEIR_SIZE: Lesson = {
                     },
                   ],
                   explain:
-                    "Folding top pair for one more bet feels silly. If he'd shown you a flush draw at this size, you'd call. All you know is that he's an ordinary rec on a scary board with a big number in front of him.",
+                    "Folding top pair for one more bet feels silly. One flush draw shown at this size wouldn't change it, either. Give him all nine of his club draws and you're at 20% for a price of 33. And he's shown you what he does with those: he bets them small.",
                 },
                 shift:
                   "The board, the man and your cards stayed put. The number swapped one pile of hands for the other, and your hand is only as good as the pile in front of it.",
@@ -744,10 +744,10 @@ export const THEIR_SIZE: Lesson = {
                 },
               ],
               explain:
-                "Now it's a king that isn't sure, or a ten. With A-T you can still call, since worse tens do this. You just shouldn't be expecting to see nine-high.",
+                "Now it's a king that isn't sure, or a ten. With A-T you can still call, since worse tens do this. You just shouldn't be expecting to see nine-high.\n\n(She got here differently as well, raising and betting the flop where last time she called twice. That changes which tens and sevens she has. It isn't what took the misses out.)",
             },
             shift:
-              "The bet size, the board and the person didn't change. Her other option did: checking used to mean handing you the decision, and now it means a free look.",
+              "The bet size, the board and the person didn't change, and her list is a bit different because she did the raising. The big change is her other option: checking used to mean handing you the decision, and now it means a free look.",
           },
         ],
         lesson: "Before you read a small bet, ask what checking would have done for her.",

@@ -184,7 +184,7 @@ export const SIX_WAYS: Lesson = {
               ],
             },
           ],
-          note: "We gave the nit about 40 hands: A-Q, 8-8, 4-4, suited K-Q and Q-J, jacks to nines, and hearts like [Ah Jh]. The station gets nearly 280: any queen, any eight, any small pair, two hearts, gutshots. The other four sit in between.",
+          note: "We gave the nit about 40 hands: A-Q, 8-8, 4-4, suited K-Q and Q-J, jacks to nines, and hearts like [Ah Jh]. The station gets nearly 280: any queen, any eight, any small pair, two hearts, {gutshot|gutshots}. The other four sit in between.",
         },
         {
           kind: "question",
@@ -803,7 +803,7 @@ export const SIX_WAYS: Lesson = {
                       id: "over",
                       act: "bet",
                       size: 1.25,
-                      v: "fine",
+                      verdict: "fine",
                       why: "They have a lot of nothing here, and nothing folds. You'd be relying on an eight to feel brave for $150.",
                     },
                   ],
@@ -884,7 +884,7 @@ export const SIX_WAYS: Lesson = {
               {
                 id: "fold",
                 act: "fold",
-                v: "wrong",
+                verdict: "wrong",
                 why: "Some of the time it's six-five or queen-eight. You'd need it to be, three times in four.",
               },
               {

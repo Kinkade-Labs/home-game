@@ -672,7 +672,12 @@ export const THE_WHALE: Lesson = {
               right: false,
               why: "Missed. Even a whale needs a pair for this. Mostly.",
             },
-            { id: "94", label: "[9s 4s]", right: false, why: "Oh, it calls. It also beats you, so it isn't why you're betting." },
+            {
+              id: "94",
+              label: "[9s 4s]",
+              right: false,
+              why: "Oh, it calls. It also beats you, so it isn't why you're betting.",
+            },
           ],
           explain: "Queens, nines and even sixes. That's a long list of customers for one pair.",
         },

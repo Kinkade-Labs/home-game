@@ -732,11 +732,15 @@ export const theMiddle: Lesson = {
               why: "$30 to $40, the nines' and tens' price. The jacks pay it too.",
             },
             {
-              upTo: 0.58,
+              upTo: 0.55,
               verdict: "wrong",
               why: "Too much for nines, too little for jacks. You found the hole.",
             },
-            { upTo: 0.9, verdict: "best", why: "$60 to $90. A jack's budget, and nobody below a jack." },
+            {
+              upTo: 0.9,
+              verdict: "best",
+              why: "$60 to $90. A jack's budget, and nobody below a jack.",
+            },
             { upTo: 2.2, verdict: "wrong", why: "They fold a jack to a big one. You were told." },
           ],
           explain:

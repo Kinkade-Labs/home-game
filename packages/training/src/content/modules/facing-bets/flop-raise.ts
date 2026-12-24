@@ -365,7 +365,7 @@ export const flopRaiseLesson: Lesson = {
                 id: "kj",
                 label: "[Kc Jd]",
                 right: true,
-                why: "Eight cards make a straight. It's a call on price plus what you win later, though two of them are spades.",
+                why: "Eight cards make a straight, though two of them are spades. The price alone isn't enough. You need about $240 more from them each time you hit, and somebody this attached, with $870 behind, will usually pay it. At $1/$2 depths it's a fold.",
               },
               {
                 id: "q9",
@@ -865,12 +865,12 @@ export const flopRaiseLesson: Lesson = {
             {
               id: "shove",
               act: "allin",
-              verdict: "fine",
-              why: "It's not terrible: 40% when they call. But two pair and sets don't fold to it, so you're mostly just flipping a slightly bad coin.",
+              verdict: "wrong",
+              why: "What calls a shove is two pair and sets, and you win about 32% of those. They'd have to fold two times in five to make up for it. This raise says they won't.",
             },
           ],
           explain:
-            "Raising again is for people who can fold. This raise says they like their hand, so take the good price and let them pay you when it comes.",
+            "That 40% counts everything they raise. What calls a shove is the good end of it. Raising again is for people who raise a lot and then fold. This raise says they like their hand, so take the good price and let them pay you when it comes.",
         },
         {
           id: "turns",

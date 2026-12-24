@@ -529,7 +529,7 @@ export const STARTING_POINT: Lesson = {
         },
         {
           kind: "text",
-          text: "The strongest version is the thing you've **never** seen. He's sat in the big blind fifteen times tonight, called ten raises and re-raised none. So every good hand he was dealt back there went into a call. Now you know something about his calls that he doesn't.",
+          text: "Be careful with the thing you've **never** seen, though. Say he's called ten raises from the big blind tonight and re-raised none. That could mean his kings go into the call. It could also mean he hasn't had kings. Queens or better and A-K turn up about once in forty hands, so three times out of four he simply wasn't dealt one in those ten.\n\nWhat settles it is a hand he turns over. If he calls a raise and shows kings, his big hands go into the call, and from then on you leave them in there.",
         },
       ],
     },
@@ -881,9 +881,9 @@ export const STARTING_POINT: Lesson = {
             },
             {
               id: "station",
-              label: "A station who hasn't re-raised since you sat down",
+              label: "A station you've never seen re-raise",
               in: "not",
-              why: "He's had good hands in that time. They went somewhere, and it was into his calls.",
+              why: "Maybe he hasn't been dealt one, maybe he calls with them. You don't know, so you can't cross them off.",
             },
             { id: "reg", label: "A reg who re-raises about one hand in ten", in: "capped" },
             {
@@ -966,7 +966,7 @@ export const STARTING_POINT: Lesson = {
             },
           ],
           explain:
-            "Folding queens feels awful and takes about four seconds. If he'd ever shown A-Q or tens this way, you'd be all in.",
+            "Folding queens feels awful and takes about four seconds.\n\nIf he'd shown you tens this way, you'd look again at the $145: six ways to have tens would take you from 27% to about 42%, and the call only needs 31. Shoving is a bigger question, even then. You'd be putting in $925, and for that you'd want to know how often he folds, and what he'd call it with that you beat. One pair of tens doesn't answer either.",
         },
       ],
     },

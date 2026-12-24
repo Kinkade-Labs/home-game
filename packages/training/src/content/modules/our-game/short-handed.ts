@@ -10,7 +10,11 @@ export const queenNine: Spot = {
   cards: "Qc 9c",
   villains: {
     SB: { type: "nit", notes: "Has been folding since nine and sees no reason to stop." },
-    BB: { type: "rec", notes: "Plays a hand, tells you about it, plays the next one." },
+    BB: {
+      type: "rec",
+      notes:
+        "Plays a hand, tells you about it, plays the next one. Paid a $45 river with a pair of sevens.",
+    },
   },
   line: { pre: "CO fold" },
 };
@@ -26,13 +30,11 @@ const queenNineFull = vary(queenNine, {
 });
 
 /** The same hand played on, against the rec. */
-const queenNineRiver = vary(queenNine, {
-  id: "our-game.q9-three-streets",
+const queenNineFlop = vary(queenNine, {
+  id: "our-game.q9-flop",
   line: {
     pre: "CO fold, BTN raise 8, SB fold, BB call",
-    flop: { cards: "Qh 7d 3s", acts: "BB check, BTN bet 10, BB call" },
-    turn: { card: "5c", acts: "BB check, BTN bet 25, BB call" },
-    river: { card: "2d", acts: "BB check" },
+    flop: { cards: "Qh 7d 3s", acts: "BB check" },
   },
 });
 const queenNineRaised = vary(queenNine, {
@@ -102,7 +104,8 @@ const kingTen: Spot = {
   villains: {
     BTN: {
       type: "reg",
-      notes: "Raises most buttons now. Showed nine-high after betting all three streets.",
+      notes:
+        "Raises most buttons now. Bet three rivers tonight after two calls: a set, then nine-high, then a missed ace-jack.",
     },
   },
   line: {
@@ -330,12 +333,12 @@ export const shortHanded: Lesson = {
     },
     {
       id: "and-the-flop",
-      title: "Top pair goes up",
-      table: { spot: queenNineRiver, at: { street: "flop", acts: 1 } },
+      title: "Top pair, from this chair",
+      table: { spot: queenNineFlop },
       blocks: [
         {
           kind: "text",
-          text: "You made it $8, the rec called, and there's a queen. At a full table, queen-nine on a queen-high board makes people nervous, and fairly: whoever's in there with you came in with better queens.\n\nThe rec in the big blind called with half of everything. Queen-eight, queen-five suited, sevens, threes, ace-four.",
+          text: "You made it $8, the rec called, and there's a queen. All evening queen-nine on a queen-high board has made you nervous, and fairly: somebody raised from up front, two people called, and one of them had a better queen.\n\nThis is a different pot. You raised the button and only the big blind came, with about half of everything. Queen-eight, queen-five suited, sevens, threes, ace-four. It would be the same pot at a table of nine. You just get to play it a lot more often with four.",
         },
         {
           kind: "question",
@@ -363,11 +366,11 @@ export const shortHanded: Lesson = {
                 id: "three",
                 label: "Two for sure, and a third on a quiet river",
                 verdict: "best",
-                why: "$10, $25, and about $50. You're ahead of what calls each one, by a bit less as you go.",
+                why: "$10, $25, and about $50 if nothing scary comes. You've seen this one pay a river with a pair of sevens, and that's who the last bet is for.",
               },
             ],
             explain:
-              "Count what calls. On the flop you win three times in four when they come along, on the turn two in three, and on a blank river about 57%. So the last bet is a small winner, and it stops being one if a card fills in the straights. Top pair was a two-bet hand all evening. It got promoted because the other two people's cards got worse.",
+              "Count what calls. On the flop it's any pair and some hope, and you're well ahead. On the turn it's still sevens and pocket pairs. The river's the thin one. There are 32 queens with a better kicker than yours and only a handful with a worse one, so if *only* queens call the $50, you're the one paying. It makes money against somebody who pays with a seven. Against a rec you hadn't seen do that, bet twice and turn them over.",
           },
         },
       ],
@@ -503,19 +506,19 @@ export const shortHanded: Lesson = {
                     {
                       id: "fold",
                       act: "fold",
-                      verdict: "wrong",
-                      why: "Between them they let it go about three times in four. You need 73%, and that's if you lose whenever you're called.",
+                      verdict: "fine",
+                      why: "You're giving up pennies. If each of them folds 85% of the time, both fold 72%, and you need 73.",
                     },
                     {
                       id: "raise",
                       act: "raise",
                       to: 8,
                       verdict: "best",
-                      why: "Their two hands are the ones that matter, and they don't like them.",
+                      why: "Five big blinds folded in a row, and the other one's been folding since nine. Their two hands are the ones that matter, and they don't like them.",
                     },
                   ],
                   explain:
-                    "It's just about break-even on folds alone, and now and then you flop two pair. If one of them calls, you're finished with it unless the flop is very kind. Do it too often and even a nit looks up.",
+                    "It's just about break-even on folds alone, and now and then you flop two pair. An hour of watching can't tell you whether somebody folds 85% or 90%, and that's the whole difference between a small loss and a small win. If one of them calls, you're finished with it unless the flop is very kind.",
                 },
                 shift:
                   "Your cards went from mattering to not mattering, because of one name. You'd raise this with a bus ticket.",
@@ -614,8 +617,8 @@ export const shortHanded: Lesson = {
   takeaways: [
     "Count who's still to act behind you. Two behind is the button list, whatever the seat's called.",
     "Four-handed the blinds cost 75 cents a hand. Waiting for aces isn't free.",
-    "With two nits behind, raise nearly anything. With a rec, raise hands that can take a call.",
-    "Top pair is worth another bet. A raise from a quiet player still means what it meant.",
+    "With two people behind who've shown you they fold, you can raise nearly anything. With a rec, raise hands that can take a call.",
+    "Button against big blind, top pair is good for a couple of bets. A raise from a quiet player still means what it meant.",
   ],
   drills: [
     {
@@ -965,19 +968,19 @@ export const shortHanded: Lesson = {
           concepts: ["bluff-catcher", "hero-call", "pot-odds"],
           kind: "act",
           prompt: "The four of diamonds. $70 into $85.",
-          hint: "They've shown you what they do with nothing.",
+          hint: "Count what beats you, then how many misses you need.",
           options: [
             {
               id: "fold",
               act: "fold",
-              verdict: "wrong",
-              why: "You need 31%. Against somebody who's shown nine-high here, you get there.",
+              verdict: "fine",
+              why: "Reasonable. Three rivers is a short record, and this one costs $70.",
             },
             {
               id: "call",
               act: "call",
               verdict: "best",
-              why: "About 44% against a reg who fires all three. You'll lose more of these than you win, and still make money.",
+              why: "You need 31%, and two of the three rivers they've bet were misses. You'll lose more of these than you win, and still come out ahead.",
             },
             {
               id: "raise",
@@ -987,7 +990,7 @@ export const shortHanded: Lesson = {
             },
           ],
           explain:
-            "The read carries it. Three bets from a wide range includes a lot of jack-nines and ace-jacks that never got there. Take away “showed nine-high” and it's close; swap in a rec and it's a fold, since they've got it nearly every time.",
+            "Count it. Big pairs, sets and queen-ten are about 25 combos. Add ace-queen and king-queen and it's around 45. To call $70 you need close to one miss for every two of those, so somewhere from 12 to 20.\n\nAre they there? King-jack and ace-jack alone are 28 combos, and there are spades and nine-eights behind them. So it works if this reg fires about half of what missed, and two shown out of three says they might. With only the one nine-high to go on, I'd fold. From a rec, fold: that range hasn't got the misses in it.",
         },
       ],
     },
@@ -1006,19 +1009,19 @@ export const shortHanded: Lesson = {
             concepts: ["bluff-catcher"],
             kind: "act",
             prompt:
-              "King-ten, four-handed, $70 on the river from the reg with the nine-high on their record.",
+              "King-ten, four-handed, $70 on the river from the reg who's shown two misses out of three.",
             options: [
               {
                 id: "fold",
                 act: "fold",
-                verdict: "wrong",
-                why: "You've seen this film and it ended with nine-high.",
+                verdict: "fine",
+                why: "It's close, and three rivers isn't many to go on.",
               },
               {
                 id: "call",
                 act: "call",
                 verdict: "best",
-                why: "31% needed, and they bluff enough.",
+                why: "31% needed, and so far they bluff more than that.",
               },
             ],
             explain: "A wide start, three bets, and evidence. All three matter.",

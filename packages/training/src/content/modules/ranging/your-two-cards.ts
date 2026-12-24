@@ -1109,9 +1109,9 @@ export const YOUR_TWO_CARDS: Lesson = {
             },
             {
               id: "few",
-              label: "Not much: his draws got there",
+              label: "Not much: most of his draws got there",
               verdict: "best",
-              why: "Maybe [Ad] with a pair, turned into a bluff. That's a rare man.",
+              why: "One natural one is left, T-9 without diamonds, and that's three combos. You aren't holding any of it.",
             },
             {
               id: "lots",
@@ -1121,7 +1121,7 @@ export const YOUR_TWO_CARDS: Lesson = {
             },
           ],
           explain:
-            "The blocker cut one pile by a third. The other pile was almost empty before you looked. So it's kings, one pair, and a fold, unless you've seen this man turn an ace of diamonds into a shove.",
+            "The blocker cut one pile by a third. The other pile was almost empty before you looked. Walk T-9 back through the hand: it called a re-raise from the hijack, then $60, then $140 with eight outs. Some of the time it folded somewhere on the way.\n\nThe call needs 33%. Say five flushes shove. If all three T-9s got here and all three shove too, you're good three times in eight, and it's a call. If only one of them does, it's one in six. Add a set he'd shove and it's worse again. So it's kings, one pair, and a fold, unless you've seen this man shove a river with a draw that missed.",
         },
       ],
     },

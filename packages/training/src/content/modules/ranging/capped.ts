@@ -19,6 +19,10 @@ const tenTurn = vary(aceQueen, {
   id: "ranging.ace-queen-ten",
   line: { turn: { card: "Ts", acts: "BB check" } },
 });
+const kingTurn = vary(aceQueen, {
+  id: "ranging.ace-queen-king-diamonds",
+  line: { turn: { card: "Kd", acts: "BB check" } },
+});
 const deep = vary(aceQueen, { id: "ranging.ace-queen-deep", stack: 2500 });
 
 const queenEight: Spot = {
@@ -87,7 +91,13 @@ const youCheckBack: Spot = {
   id: "ranging.you-check-back",
   hero: "BTN",
   cards: "Kc Td",
-  villains: { BB: { type: "reg" } },
+  villains: {
+    BB: {
+      type: "reg",
+      notes:
+        "Overbets the turn when somebody checks back a flop. Four shown tonight: two flush draws, an open-ender and a set.",
+    },
+  },
   line: {
     pre: "BTN raise 10, BB call",
     flop: { cards: "Th 9h 6c", acts: "BB check, BTN check" },
@@ -975,7 +985,7 @@ export const CAPPED: Lesson = {
           concepts: ["capped", "elastic"],
           kind: "sort",
           prompt:
-            "All four of these are capped. Which are also *weak*: full of hands that would let go of a decent bet?",
+            "All four of these have lost their best hands. Which are also *weak*: full of hands that would let go of a decent bet?",
           buckets: [
             { id: "weak", label: "Capped and weak" },
             { id: "sticky", label: "Capped, not weak" },
@@ -995,9 +1005,10 @@ export const CAPPED: Lesson = {
             },
             {
               id: "small-call",
-              label: "Nit who called $6 into $40 on [Kd 7c 2h]",
+              label:
+                "Nit who raised both his sets on dry flops tonight, and just called $6 into $40 on [Kd 7c 2h]",
               in: "weak",
-              why: "Pocket sixes for the price of a coffee. Ask him for $30 and he's gone.",
+              why: "Pocket sixes for the price of a coffee. Ask him for $30 and he's gone. If you hadn't seen him raise those sets, you'd have to leave 7-7 and 2-2 in here: it's the board people wait on.",
             },
             { id: "wet-call", label: "Rec who called on [Qs Jd 9d]", in: "sticky" },
           ],
@@ -1039,7 +1050,7 @@ export const CAPPED: Lesson = {
             },
           ],
           explain:
-            "All of this works in both directions. You're holding top pair with a good kicker, close to the best hand he thinks you can have. That's exactly what makes his big bet easier to call.",
+            "All of this works in both directions. You're holding top pair with a good kicker, close to the best hand he thinks you can have. That tells you what he thinks of you. It doesn't tell you what he's holding, and that's the part you're paying for.",
         },
         {
           id: "call-it",
@@ -1051,14 +1062,14 @@ export const CAPPED: Lesson = {
             {
               id: "fold",
               act: "fold",
-              verdict: "wrong",
-              why: "You checked a hand strong enough to call, and then you'd be folding the top of it.",
+              verdict: "fine",
+              why: "Right against anybody you haven't seen do this. The $30 needs 37%, and against sets, two pair and a few big draws you'd have about 25.",
             },
             {
               id: "call",
               act: "call",
               verdict: "best",
-              why: "He's betting because he thinks you can't have this. Let him keep thinking so.",
+              why: "Three of the four he's shown were draws. If he brings all his Q-J and most of his hearts, you're over 40%.",
             },
             {
               id: "raise",
@@ -1069,28 +1080,59 @@ export const CAPPED: Lesson = {
             },
           ],
           explain:
-            "If this were a nit betting $30 into $21, the story would be about his hand and you could fold with a clear conscience.",
+            "Having the best hand he thinks you can have isn't a reason to call by itself. What he bets like this is, and you've seen it. If this were a nit, or somebody new, you'd fold with a clear conscience.\n\nKnow what happens next, too. A heart, or any seven, eight, jack or queen, gets one of his draws there: if he bets big again you're finished. On a blank his draws have missed, and you call an ordinary bet.",
         },
       ],
     },
     {
       id: "count-the-lid",
-      table: { spot: tenTurn, at: checkedTurn },
+      table: { spot: kingTurn, at: checkedTurn },
       tags: tags(2, "turn", "in", ["rec"]),
       questions: [
         {
+          id: "groups",
+          think: "read",
+          concepts: ["capped", "combo"],
+          kind: "sort",
+          prompt:
+            "A new turn: the [Kd]. Here's what called your flop bet. What did that card make each group?",
+          buckets: [
+            { id: "big", label: "A straight or a flush" },
+            { id: "two-pair", label: "Two pair" },
+            { id: "pair", label: "Still one pair" },
+          ],
+          items: [
+            { id: "tens", label: "Anything with a ten", hands: "AT, QT, JT, T9, TT", in: "big" },
+            {
+              id: "diamonds",
+              label: "Two diamonds, no pair",
+              hands: "Ad8d, Ad7d, Ad6d, Ad5d, Ad4d, Ad3d, Ad2d, 8d7d, 7d6d, 6d5d, 8d6d, 7d5d, 5d4d",
+              in: "big",
+            },
+            { id: "kings", label: "K-Q, K-J, suited K-9", hands: "KQ, KJ, K9s", in: "two-pair" },
+            { id: "queens", label: "A-Q, suited Q-8", hands: "AQ, Q8s", in: "pair" },
+            {
+              id: "small",
+              label: "Jacks, nines and eights",
+              hands: "AJ, J8s, A9, 98, 97s, 88",
+              in: "pair",
+            },
+          ],
+          explain:
+            "Two of the five groups just got the best hands back, and the kings went past your ace-queen too.",
+        },
+        {
           id: "share",
           think: "read",
-          concepts: ["combo", "uncapped"],
+          concepts: ["capped", "combo"],
           kind: "number",
-          prompt:
-            "On the [Ts] turn, 51 of her 125 combos are straights. Roughly what percent of the time does she have one?",
-          hint: "50 out of 125 is two in five.",
-          answer: 41,
-          within: 4,
+          prompt: "So roughly what percent of the time does she have a straight or a flush now?",
+          hint: "The first two groups, over all five.",
+          answer: 48,
+          within: 6,
           unit: "%",
           explain:
-            "About 41%. On the turn before it was zero, or close to it. That's the difference one card makes to a list full of kings, eights and pairs.",
+            "63 out of 131, just under half. On the flop it was close to none. That's what one card can do to a list full of tens and diamonds.",
         },
       ],
     },

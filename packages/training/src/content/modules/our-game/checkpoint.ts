@@ -72,7 +72,13 @@ const eightFour: Spot = {
   id: "our-game.cp-84-small-blind",
   hero: "SB",
   cards: "8h 4c",
-  villains: { BB: { type: "nit", notes: "Has shown down one hand since dinner. Kings." } },
+  villains: {
+    BB: {
+      type: "nit",
+      notes:
+        "Four small-blind raises tonight, four folds. Shown down one hand since dinner: kings.",
+    },
+  },
   line: { pre: "UTG fold, HJ fold, CO fold, BTN fold" },
 };
 /** The missed straight draw, against a reg who's only ever seen you with it. */
@@ -118,8 +124,8 @@ export const checkpoint: DrillItem[] = [
           {
             id: "fold",
             act: "fold",
-            verdict: "wrong",
-            why: "You're folding eight-four. They were about to fold too.",
+            verdict: "fine",
+            why: "It saves you thinking, and costs a dollar. They were about to fold too, though.",
           },
           {
             id: "limp",
@@ -132,11 +138,11 @@ export const checkpoint: DrillItem[] = [
             act: "raise",
             to: 7,
             verdict: "best",
-            why: "It needs folds two times in three. This person's good for five in six.",
+            why: "It needs folds two times in three. So far this person's four for four.",
           },
         ],
         explain:
-          "One opponent, and a tight one. If they call, you're finished with it. With a rec there, throw it away.",
+          "One opponent, and one you've watched let it go each time. If they call, you're finished with it. With a rec there, or a tight player you hadn't seen fold to this, throw it away.",
       },
     ],
   },
@@ -583,8 +589,8 @@ export const checkpoint: DrillItem[] = [
           {
             id: "check",
             act: "check",
-            verdict: "wrong",
-            why: "Queen-high wins this almost never, and you've been handed a reputation.",
+            verdict: "fine",
+            why: "You keep your $80. Queen-high wins this almost never, though, and you've been handed a reputation.",
           },
           {
             id: "small",

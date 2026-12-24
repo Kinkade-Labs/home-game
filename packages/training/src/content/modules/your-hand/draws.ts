@@ -4,10 +4,7 @@ import type { Lesson } from "../../types";
 /*
  * The hijack rec on K-7-2 with two hearts, after raising and checking. Calls $15: KQ, KJ, KTs, AK,
  * AA, QQ-88, 77, AhQh, AhJh, AhTh, QhJh (76 combos). Folds: AQo, AJo, ATo, A9s, QJo, JTo, 66, 55
- * (75). The dollar comparisons between players were played out against the app's practice players:
- * bet $35 or check the turn, then bet 70% of the pot if a heart comes and give up if it doesn't.
- * The practice rec looks this bet up with more ace-highs than that, and folds about 30%; he also
- * raises some kings. Betting still comes out about $2 ahead of the free card.
+ * (75). The turn table is a sum: $35 into $53 with nine outs in 44, nobody betting again.
  */
 
 const onFlop = { street: "flop", acts: 1 } as const;
@@ -331,17 +328,17 @@ export const draws: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You bet, he called, the turn is the [3s], and he checks again. Everything about your hand got worse: nine hearts, one card, about one time in five.\n\nSo now it depends almost entirely on whether **he** can still fold. We played this exact turn out against our practice players, betting $35 and checking.",
+          text: "You bet, he called, the turn is the [3s], and he checks again. Everything about your hand got worse: nine hearts, one card, about one time in five.\n\nSo now it depends almost entirely on whether **he** can still fold. Here's $35 against a free card, for three people.",
         },
         {
           kind: "compare",
-          head: ["He is", "Bet again", "Check"],
+          head: ["He folds", "$35 is worth", "Checking is worth"],
           rows: [
-            ["A nit", "$24", "$10"],
-            ["A rec", "$22", "$16"],
-            ["A station", "$11", "$17"],
+            ["Six times in ten: most nits", "$28", "$11"],
+            ["Four in ten: some recs", "$15", "$11"],
+            ["One in ten: a station", "-$4", "$11"],
           ],
-          note: "Average won from here on, out of the $53 already there and whatever follows. Bots, so read it for the direction.",
+          note: "Nine hearts out of 44 cards, and nobody bets the river. He needs to fold about one time in three for the bet to win. If he pays you off when a heart comes, both columns go up.",
         },
         {
           kind: "question",
@@ -405,23 +402,23 @@ export const draws: Lesson = {
                 id: "call",
                 act: "call",
                 verdict: "fine",
-                why: "Cheap, and he'll pay when it comes. But you're the favorite, and you're letting him put in $15 when he'd put in $55.",
+                why: "Cheap, and he'll pay when it comes. You give up the times he'd have folded, and those were the best ones.",
               },
               {
                 id: "raise",
                 act: "raise",
                 size: 0.8,
                 verdict: "best",
-                why: "He calls with his queens, and against his queens you win 54% of the time. You want this pot big.",
+                why: "If he folds, you win $38 with jack-high. If he calls with a queen you win 54% of the time, so that's fine too.",
               },
             ],
             explain:
-              "Raise, and hope he calls. Fifteen cards twice over makes you a small favorite against the hands he calls with, so this is a bet for value with jack-high. Our practice rec calls about three times in four, and raising made roughly $10 more than calling.\n\nAgainst a nit who folds to raises you'd do the same thing for the opposite reason: take the $38 now. Same raise, and one of them disappoints you by folding.",
+              "Raise, because nothing he does hurts you. Say nobody bets again after this street. If you just call, you come out about $14 ahead. If you raise and he calls, about $17. If you raise and he folds, $38.\n\nSo even at 54% a fold is worth more today than a call. What makes this hand special is that the call is good as well. And if he's the kind to put the rest in with a queen when your card comes, the call catches up.",
           },
         },
         {
           kind: "text",
-          text: "Very few draws can say that. Put the small flush draw in the same seat, [6h 5h], and against those queens you win about 37%. Now a big pot is bad news and a caller is no friend. Against this man a call is plenty: $15 to win $38 is a fair price, and he's the sort who pays when the heart comes.",
+          text: "Very few draws can say that. Put the small flush draw in the same seat, [6h 5h], and against those queens you win about 37%. Now a raise that gets called loses money, and he calls. Against this man a call is plenty: $15 to win $38 is a fair price, and he's the sort who pays when the heart comes.",
         },
       ],
     },
@@ -539,7 +536,7 @@ export const draws: Lesson = {
                       id: "more-folds",
                       label: "He folds more often, since you've got the ace",
                       verdict: "wrong",
-                      why: "He can't see it. He folds the same hands he folded before.",
+                      why: "If anything a little less often. You're holding one of the aces, so there are fewer ace-highs over there to fold.",
                     },
                     {
                       id: "called-well",
@@ -555,10 +552,10 @@ export const draws: Lesson = {
                     },
                   ],
                   explain:
-                    "Nine-eight wanted the fold most. Ace-five would honestly like a call: it wins 43% against the calling hands, and the flush it makes can't be beaten on this board.",
+                    "Nine-eight badly wanted the fold. Ace-five still likes one: $23 now beats the $8 or so it makes when he calls and nobody bets again. But it wins 43% against the hands that call, and the flush it makes can't be beaten on this board. If he pays that flush off with a smaller one, the call becomes the good ending. Watch whether he does.",
                 },
                 shift:
-                  "Same bet, same size, and the reason's turned around: from “go away” to “stay, I dare you”. The best draws don't need the fold.",
+                  "Same bet, same size, and it leans less on the fold: from “go away” to “go or stay, up to you”.",
               },
               {
                 id: "station-turn",
@@ -634,7 +631,7 @@ export const draws: Lesson = {
               },
             ],
             lesson:
-              "The rec sold folds, the ace-high draw didn't need them, the station had none, and the maniac might raise the price. You were looking at a flush draw every time.",
+              "The rec sold folds, the ace-high draw could live without them, the station had none, and the maniac might raise the price. You were looking at a flush draw every time.",
           },
         },
       ],
@@ -643,7 +640,7 @@ export const draws: Lesson = {
   takeaways: [
     "Two good endings: he folds, or you see a card cheaply. Work out which one is on offer.",
     "The outs are insurance. The folds are the business.",
-    "The best draws are happy to be called. The small ones aren't.",
+    "The best draws can stand a call. The small ones need the fold.",
     "When the card comes, change jobs: now you want company.",
   ],
   drills: [
@@ -881,7 +878,7 @@ export const draws: Lesson = {
               id: "call",
               act: "call",
               verdict: "fine",
-              why: "Never bad with this much. But he won't pay you much when it comes, and he'd have folded now. Worth about half of what raising is.",
+              why: "Never bad with this much. But he won't pay you much when it comes, and he'd have folded now.",
             },
             {
               id: "raise",
@@ -892,7 +889,7 @@ export const draws: Lesson = {
             },
           ],
           explain:
-            "Against the rec who pays off you raised too, and wanted a call. This man folds two times in three, and that's what you're after: he won't pay the flush, but he'll sell you the pot today.",
+            "Against the rec who pays people off you raised too, and could live with a call. This man usually folds, and that's the better ending: he won't pay the flush, but he'll sell you the pot today.",
         },
       ],
     },
@@ -1109,17 +1106,17 @@ export const draws: Lesson = {
               id: "call",
               act: "call",
               verdict: "best",
-              why: "You're around 42% against his raises, in position, and he'll pay when it comes. Uncomfortable and right.",
+              why: "You're around 42% against his raises if you see both cards, you're in position, and he'll pay when it comes. Uncomfortable and right.",
             },
             {
               id: "shove",
               act: "allin",
-              verdict: "fine",
-              why: "It guarantees both cards and folds a little. You're a small underdog when he calls.",
+              verdict: "best",
+              why: "It guarantees both cards and folds some of his nonsense. As good as calling, if he can fold at all.",
             },
           ],
           explain:
-            "The call's all right. What it isn't is free, and it was free a minute ago. If there was a mistake, it came before the raise.",
+            "The 42% counts two cards, and a call only buys one. Miss the turn, which happens four times in five, and he bets his last $130 at you, and you're guessing. So the call needs him to put that $130 in when the heart does come. He probably will.\n\nThe shove buys both cards now. When he calls you're about $6 behind on the deal, and every fold wins you $98. If he gives up one time in seven or more, it's the better of the two. Neither is free, and the card was free a minute ago. If there was a mistake, it came before the raise.",
         },
       ],
     },

@@ -267,8 +267,8 @@ export const checkpoint: DrillItem[] = [
           {
             id: "check",
             act: "check",
-            verdict: "wrong",
-            why: "Ace-high might be good. It'd also like fours, fives and ace-queen to go away, and they will for $25.",
+            verdict: "fine",
+            why: "Ace-high wins some of these by itself, so it isn't a disaster. But fours, fives, sevens and ace-queen all beat you, and they go for $25.",
           },
           {
             id: "bet",
@@ -286,7 +286,7 @@ export const checkpoint: DrillItem[] = [
           },
         ],
         explain:
-          "$25 has to work two times in five. Against somebody who bets every flop and folds turns, it does. The $8 was the first half of this play. If you check now, you paid it for nothing.",
+          "$25 has to work two times in five. Against somebody who bets every flop and folds turns, it does. And most of what folds is a small pair or a better ace, so you aren't just chasing off hands you'd beaten. If this person called turns with any pair, you'd check and hope ace-high is good.",
       },
     ],
   },
@@ -684,7 +684,7 @@ export const checkpoint: DrillItem[] = [
           },
         ],
         explain:
-          "They raise when they've got it. If you've seen this station raise two pair even once, the price is good enough to call.",
+          "They raise when they've got it. There are 19 flushes and straights in that pile, so for $60 you'd need about five of the 18 two pairs to be raising too. Seeing this station raise two pair once would tell you they can. You'd want to have seen it more than once.",
       },
     ],
   },
@@ -707,7 +707,7 @@ export const checkpoint: DrillItem[] = [
         concepts: ["thin-value", "value-target"],
         kind: "choice",
         prompt:
-          "They bet the flop, checked the turn, and bet $20 into $45 on the third diamond. What are you hoping they have?",
+          "They bet the flop, checked the turn, and bet $20 into $45 on the third diamond. You're going to raise. Which hand are you setting the price for?",
         options: [
           {
             id: "king",
@@ -719,7 +719,7 @@ export const checkpoint: DrillItem[] = [
             id: "flush",
             label: "A smaller flush",
             verdict: "wrong",
-            why: "You'd love it. It's rare, and it isn't who you should be pricing this for.",
+            why: "You'd love it, and it pays any price. There are too few of them to build the raise around.",
           },
           {
             id: "bluff",

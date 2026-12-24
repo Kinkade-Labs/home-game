@@ -4,9 +4,9 @@ import { LAST_TO_ACT, sevenSix } from "./spots";
 
 /**
  * Two counts here. The blank turn (5h), facing $70: jacks 51, club draws 15,
- * open-enders 30 and 55 3 stay; KTo, Q8o and 88, 77, 44 (39) go; the 42 nines go either way.
- * The river after the flush card and a $20 call: nines 42, missed straight draws 48, a bare ace of clubs 9, TT and 88 12
- * fold to $125; quiet flushes 7 and sets 6 call; the 51 jacks go either way.
+ * open-enders 30 and 55 3 stay; KTo, Q8o and 88, 77, 44 (39) go; the 42 nines and TT 6 go either way.
+ * The river after the flush card and a $20 call: nines 42, missed straight draws 48, TT and 88 12
+ * fold to $125; quiet flushes 7 and 55 3 call; the 51 jacks go either way.
  */
 export const sevenSixBlank = vary(sevenSix, {
   id: "bluffing.76-blank-turn",
@@ -49,7 +49,13 @@ export const fiveFourDiamonds: Spot = {
   stack: 300,
   hero: "CO",
   cards: "5s 4s",
-  villains: { BB: { type: "rec", notes: "Raises flushes as soon as he makes them." } },
+  villains: {
+    BB: {
+      type: "rec",
+      notes:
+        "Raises straights and two pair on wet flops, and flushes as soon as he makes them. Folded a good top pair to a big river bet when three hearts were out.",
+    },
+  },
   line: {
     pre: "CO raise 10, BB call",
     flop: { cards: "Td 7d 6c", acts: "BB check, CO bet 12, BB call" },
@@ -142,7 +148,7 @@ export const theCap: Lesson = {
           board: "Jc 9c 2s 5h",
           dead: "7d 6d",
           layers: [
-            { label: "Small pairs", range: "88, 77, 55, 44", tone: "air" },
+            { label: "Pairs under the jack", range: "TT, 88, 77, 55, 44", tone: "air" },
             { label: "Straight draws", range: "QT, T8, KTo, Q8o", tone: "draw" },
             { label: "Nines", range: "A9, K9s, Q9s, T9, 98", tone: "medium" },
             { label: "Jacks", range: "AJ, KJ, QJ, JT, J8s", tone: "value" },
@@ -175,8 +181,8 @@ export const theCap: Lesson = {
               },
               {
                 id: "nines",
-                label: "Nines: A-9 to 9-8",
-                hands: "A9, K9s, Q9s, T9, 98",
+                label: "Tens, and nines: A-9 to 9-8",
+                hands: "TT, A9, K9s, Q9s, T9, 98",
                 in: ["stays", "goes"],
                 why: "Some let go of second pair for $70 and some don't. We'll count it both ways.",
               },
@@ -204,7 +210,7 @@ export const theCap: Lesson = {
               { id: "small", label: "8-8, 7-7, 4-4", hands: "88, 77, 44", in: "goes" },
             ],
             explain:
-              "39 of 180 go for certain, which is 22%. Give yourself every single nine as well and it's 81, or 45%, for a bet that needs 61. The jacks and the draws are more than half of him, and they decided to stick around on the flop.",
+              "39 of 186 go for certain, which is 21%. Give yourself every single nine and pair of tens as well and it's 87, or 47%, for a bet that needs 61. The jacks and the draws are more than half of him, and they decided to stick around on the flop.",
           },
         },
         {
@@ -412,12 +418,11 @@ export const theCap: Lesson = {
                 in: "folds",
               },
               {
-                id: "bare-ace",
-                label: "The bare [Ac] with nothing",
-                hands: "AcQd, AcQh, AcQs, AcTd, AcTh, AcTs, Ac8d, Ac8h, Ac8s",
+                id: "nines",
+                label: "Nines",
+                hands: "A9, K9s, Q9s, T9, 98",
                 in: "folds",
               },
-              { id: "nines", label: "Nines", hands: "A9, K9s, Q9s, T9, 98", in: "folds" },
               { id: "tens", label: "T-T and 8-8", hands: "TT, 88", in: "folds" },
               {
                 id: "jacks",
@@ -426,16 +431,17 @@ export const theCap: Lesson = {
                 in: ["folds", "calls"],
                 why: "Three clubs, a big bet, and he lets one pair go when a flush comes in. More fold than call.",
               },
-              { id: "sets", label: "5-5 and 3-3", hands: "55, 33", in: "calls" },
+              { id: "sets", label: "5-5", hands: "55", in: "calls" },
               {
                 id: "quiet",
                 label: "A flush that kept quiet",
                 hands: "Ac8c, KcTc, Qc8c, Tc8c, 8c7c, Kc4c, Ac4c",
                 in: "calls",
+                why: "He raises them as a rule. Leave a few in, because nobody follows their own rule every time.",
               },
             ],
             explain:
-              "111 fold before you even ask a jack. That's 63% of 175, already over the bar. Half the jacks going takes it to about 78%.",
+              "102 fold before you even ask a jack. That's 63% of 163, already over the bar. Half the jacks going takes it to about 78%.",
           },
         },
         {
@@ -1011,11 +1017,11 @@ export const theCap: Lesson = {
                   act: "bet",
                   size: 1.1,
                   verdict: "best",
-                  why: "There's a king and three diamonds out there. Tens, sevens and sixes don't want any part of $90.",
+                  why: "There's a king and three diamonds out there. You've seen him let a better pair than a ten go on a board like this.",
                 },
               ],
               explain:
-                "He raises flushes and he didn't raise. He'd have raised two pair on that flop. So the best he has is a king or a ten, and there are far more hands below that than above it.",
+                "He raises flushes and he didn't raise. A nine-eight or two pair would have raised the flop. King-ten made two pair on the turn, so that can still be here, nine ways. Against it there are nearly 50 combos with a ten, and those are who the $90 is for.",
             },
             shift:
               "Your draw's dead, and the bet's much better than it was a street ago. He answered the question.",

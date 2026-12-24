@@ -58,7 +58,13 @@ const threeBets: Spot = {
   stack: 300,
   hero: "BB",
   cards: "Ah Th",
-  villains: { CO: { type: "rec", notes: "Quiet. Has bet a river once tonight, and had it." } },
+  villains: {
+    CO: {
+      type: "rec",
+      notes:
+        "Bets any ace on the flop, and usually the turn. Has bet one river tonight, and had it.",
+    },
+  },
   line: {
     pre: "CO raise 10, BB call",
     flop: { cards: "As 8d 3c", acts: "BB check, CO bet 15, BB call" },
@@ -179,11 +185,11 @@ export const aceHigh: Lesson = {
           kind: "compare",
           head: ["Of 100 of their hands", "Fold to $14", "Fold to $40"],
           rows: [
-            ["65 have nothing", "50", "56"],
-            ["17 have a seven or a pocket pair", "1", "2"],
-            ["18 have an ace or better", "0", "0"],
+            ["65 have nothing", "Most of them", "Most, and a few more"],
+            ["17 have a seven or a pocket pair", "Hardly any", "Hardly any"],
+            ["18 have an ace or better", "None", "None"],
           ],
-          note: "What the app's rec does when you hold [Ac Qh]. A more careful player folds more of the small pairs.",
+          note: "A loose rec who called from the big blind, when you hold [Ac Qh]. A more careful player folds more of the small pairs.",
         },
         text(
           "Nearly triple the price, and almost the same people leave. They aren't looking at your number. They're looking down to see if they have a pair.\n\nNow you know what you'd do with each kind of hand. If you want calls, charge the callers properly, since they're staying. If you want folds, pay as little as you can, since the folders were leaving anyway.",
@@ -259,13 +265,18 @@ export const aceHigh: Lesson = {
           title: "Is $14 worth it?",
           lines: [
             { say: "How often it has to work", sum: "14 / (42 + 14)", is: 25, unit: "%" },
-            { say: "How often this rec folds, about", sum: "46%", is: 46, unit: "%" },
+            {
+              say: "65 in 100 have nothing. If seven in ten of those go, they fold",
+              sum: "0.65 * 0.7",
+              is: 45.5,
+              unit: "%",
+            },
             { say: "How often $40 would have to work", sum: "40 / (42 + 40)", is: 49, unit: "%" },
-            { say: "How often they fold to that", sum: "52%", is: 52, unit: "%" },
+            { say: "If eight in ten go for that, they fold", sum: "0.65 * 0.8", is: 52, unit: "%" },
           ],
         },
         text(
-          "This works on a dry ace better than nearly anywhere. On jack-nine-deuce with two hearts, plenty of what missed has a draw and stays. Here, if they missed, they missed.",
+          "This works on a dry ace better than nearly anywhere. On jack-nine-deuce with two hearts, plenty of what missed has a draw and stays. Here, if they missed, they mostly missed altogether: five-four, five-trey and four-trey are the only draws, four cards each.\n\nIt does need someone who gives up when they miss. A person who calls once with any two big cards, or likes to {check-raise} a small bet, spoils it.",
         ),
       ],
     },
@@ -315,7 +326,7 @@ export const aceHigh: Lesson = {
               "again",
               "bet",
               "wrong",
-              "$50 has to work 42% of the time. This rec folds about 35%.",
+              "$50 has to work 42% of the time, and most of what's left has a pair.",
               0.7,
             ),
           ],
@@ -367,7 +378,7 @@ export const aceHigh: Lesson = {
             wrong(
               "missed",
               "Missed draws",
-              "Which ones? Ace-eight-three, three suits. There was never anything to miss.",
+              "There are a few: five-four, seven-five, nine-seven. This person has bet one river all night, and it wasn't with one of those.",
             ),
             wrong(
               "weak",
@@ -376,7 +387,7 @@ export const aceHigh: Lesson = {
             ),
           ],
           explain:
-            "A board with no draws has no busted draws. That's the other thing “dry” tells you: when the river comes there's no natural bluff in anybody's hand.",
+            "A board with few draws has few busted ones. That's the other thing “dry” tells you: when the river comes there's hardly a natural bluff in anybody's hand. And a missed five-four still has to be fired three times to count.",
         }),
         ask({
           id: "at-river",
@@ -528,7 +539,7 @@ export const aceHigh: Lesson = {
                     best(
                       "few",
                       "A few small pairs and a bit of leftover king-high",
-                      "About a third of what's there. $50 needs 42%.",
+                      "Not enough of them. $50 needs 42%.",
                     ),
                     wrong(
                       "aces",
@@ -786,11 +797,15 @@ export const aceHigh: Lesson = {
         concepts: ["value-target"],
         kind: "pick",
         prompt:
-          "You bet twice with your set and they called twice. Which of these are still in there and worse than yours?",
+          "You bet twice with your set and they called twice. Which of these will pay you a third time, and lose?",
         options: [
           yes("aq", "[Ah Qc]"),
           yes("aj", "[Ac Jc]", "Two pair, and it thinks it's winning."),
-          no("missed", "[Ks Qs]", "It's in there, but it missed. It won't pay you a cent."),
+          no(
+            "missed",
+            "[Ks Qs]",
+            "It's still in there and you beat it. But it missed, so it won't pay you a cent.",
+          ),
           no("99", "[9c 9d]", "In there, and it beats you. Not much you can do about that one."),
           yes("a8", "[Ad 8d]"),
         ],
@@ -970,22 +985,26 @@ export const aceHigh: Lesson = {
         concepts: ["dry", "underbluff"],
         kind: "choice",
         prompt:
-          "Two rivers. On [Ac 8d 3s 6h Kd] and on [Jh Th 4c 2s 3d], the same rec has bet all three streets. On which one can they have a missed draw?",
+          "Two rivers. On [Ac 8d 3s 6h Kd] and on [Jh Th 4c 2s 3d], the same rec has bet all three streets. Which one is likelier to be a missed draw?",
         options: [
           best(
             "jack",
             "The jack-ten board",
             "Hearts, king-queen, nine-eight, queen-nine. All of it missed.",
           ),
-          wrong("ace", "The ace-high board", "Missed what? You'd have to invent it."),
+          wrong(
+            "ace",
+            "The ace-high board",
+            "It's possible: five-four, seven-five, nine-seven. That's a short list, and it takes nerve to bet it three times.",
+          ),
           wrong(
             "both",
             "Either: people bluff any board",
-            "Some people do. They still need a hand to do it with, and one of these boards hands them plenty.",
+            "Some people do. Most need a hand to do it with, and one of these boards hands them far more.",
           ),
         ],
         explain:
-          "Dry or wet on the *flop* tells you about bluffs on the *river*. No draws at the start means nobody arrives with a good excuse to fire.",
+          "Dry or wet on the *flop* tells you about bluffs on the *river*. Few draws at the start means few people arrive with an excuse to fire. Even with one in hand, plenty of them give up, so count who bets their misses as well as who has them.",
       },
     ),
     drill(
@@ -1000,7 +1019,7 @@ export const aceHigh: Lesson = {
         prompt:
           "You bet $7 with this, got called, and the turn's a nine. The friend behind you whispers: “Keep going, the ace is your card.” Answer them.",
         model:
-          "The first one was for king-high and queen-high, and it worked nearly half the time. This person didn't fold, so now they've got a pair or an ace, and a nine doesn't scare either. A second bet needs about four folds in ten and I'd get three and a half. I'll check and hope for an eight.",
+          "The first one was for king-high and queen-high, and it worked nearly half the time. This person didn't fold, so now they've got a pair or an ace, and a nine doesn't scare either. A second bet needs about four folds in ten, and people with a pair don't give me that. I'll check and hope for an eight.",
         points: [
           "You said who the first bet was aimed at",
           "You said who's left, and that they're different people",
@@ -1077,18 +1096,18 @@ export const aceHigh: Lesson = {
                   "fold",
                   "fold",
                   "fine",
-                  "Early, but not silly. A second big bet from a quiet player is mostly a good ace.",
+                  "Right against someone who needs a good ace to bet twice: you'd win about 14% of the time. This one bets the little ones too.",
                 ),
                 move(
                   "call",
                   "call",
                   "best",
-                  "You still beat ace-nine, ace-seven and the odd piece of nonsense. One more, and decide now what you'll do on the river.",
+                  "They usually keep betting an ace, so ace-nine, ace-seven and ace-five are in there. One more, and decide now what you'll do on the river.",
                 ),
                 move("raise", "allin", "wrong", "Only hands that beat you will be interested."),
               ],
               explain:
-                "It's close. The call is fine only if you've already decided you're not calling a third.",
+                "It's close even with that note. You need 30%, and against ace-king down to ace-nine, the small suited aces, and the sets and two pairs, you've got about 32. The bets on a still board don't tell you much, so what you know about the person has to.\n\nPlanning to fold the river doesn't make a bad turn call good. If you don't think their small aces bet twice, fold now.",
             },
             shift:
               "The card did nothing. Their second bet did, and it cut out most of the bluffs and the small aces.",
@@ -1111,9 +1130,14 @@ export const aceHigh: Lesson = {
                   "fold",
                   "fold",
                   "best",
-                  "Three bets, no draws, a quiet player. You knew this on the turn.",
+                  "Three bets, hardly a draw, and one river bet all night. You knew this on the turn.",
                 ),
-                move("call", "call", "wrong", "What missed? Nothing was ever trying to get there."),
+                move(
+                  "call",
+                  "call",
+                  "wrong",
+                  "What missed? A five-four, perhaps. The little aces have stopped betting.",
+                ),
                 move(
                   "raise",
                   "allin",

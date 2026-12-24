@@ -16,7 +16,8 @@ export const aceJack: Spot = {
   villains: {
     CO: {
       type: "rec",
-      notes: "Raised, then called your re-raise after a short look at the ceiling.",
+      notes:
+        "Called your re-raise after a short look at the ceiling. Raised a flop with king-jack earlier, “to get rid of the spades”.",
     },
   },
   line: {
@@ -82,7 +83,7 @@ export const eightSeven: Spot = {
     BB: {
       type: "rec",
       notes:
-        "Calls flops with most things. Twice tonight they've folded a small pair on the river.",
+        "Calls most flops. Calls turns with any pair or any straight draw. Folded two rivers tonight and showed: fives, then a missed gutshot.",
     },
   },
   line: {
@@ -119,7 +120,7 @@ export const tens: Spot = {
     BB: {
       type: "maniac",
       notes:
-        "Shoved two rivers tonight and got called on both: nine-high, and a missed straight. Raises good hands on the flop.",
+        "Shoved three rivers tonight after the turn was checked. Called each time: nine-high, a missed straight, a pair of sixes. Raises good hands on the flop.",
     },
   },
   line: {
@@ -182,7 +183,8 @@ export const queenJackSteaming = vary(queenJack, {
   villains: {
     BB: {
       type: "rec",
-      notes: "Lost $400 with aces two hands ago. Has called every bet since, quickly.",
+      notes:
+        "Lost $400 with aces half an hour ago. Has called every bet since, including $90 on a river with third pair.",
     },
   },
 });

@@ -152,7 +152,7 @@ export const why: Lesson = {
         },
         {
           kind: "text",
-          text: "That's $6 better than checking. It won't make a story. But you play a dozen of these a night and most people check every one, so call it $70 a night left on the felt, six dollars at a time, and nobody will ever mention it to you.",
+          text: "That's $6 better than checking. It won't make a story. Most people check this one every time it comes up, and nobody will ever mention it to them.",
         },
       ],
     },
@@ -206,6 +206,7 @@ export const why: Lesson = {
                 label: "Ace-high: A-T, A-9, A-7",
                 hands: "AT, A9, A7",
                 in: "folds",
+                why: "You've seen him call a flop with ace-seven high. It was worth one look, and this is the third.",
               },
               {
                 id: "missed",
@@ -236,18 +237,34 @@ export const why: Lesson = {
               is: 38,
               unit: "%",
             },
+            {
+              say: "But checking wins 12% of the time, so to beat *that*",
+              sum: "(25 + 0.12 * 41) / (25 + 41)",
+              is: 45,
+              unit: "%",
+            },
             { say: "What you counted", sum: "107 / 194", is: 55, unit: "%" },
           ],
         },
         {
           kind: "text",
-          text: "That first number is the {break-even|break-even point}, and it's lower than it feels. You can be called four times in ten, turn over jack-high four times in ten, hear about it from the whole table, and still be making money.",
+          text: "That first number is the {break-even|break-even point}: past it, the bet makes money. The second is the one you play by, because a check was worth something too. Even that's lower than it feels. You can be called four times in ten, hear about it from the whole table, and still have done better than checking.",
+        },
+        {
+          kind: "compare",
+          head: ["Ace-highs that called the flop", "He folds", "So"],
+          rows: [
+            ["All 44", "55%", "Bet"],
+            ["Half of them", "49%", "Bet, just"],
+            ["None", "42%", "Check"],
+          ],
+          note: "The ace-highs are the biggest group on the list, and plenty of people fold them on the flop. That's why the ace-seven you saw matters.",
         },
         {
           kind: "callout",
           tone: "key",
           title: "Names first",
-          text: "A {bluff} is a bet with a list of names on it: ace-ten, king-ten, a pair of threes. Read the list, count it, compare it with the bar. If you can't write the list, check.",
+          text: "A {bluff} is a bet with a list of names on it: ace-ten, king-ten, a pair of threes. Read the list, count it, compare it with the bar. Then ask of each name whether it would still be here. If you can't write the list, check.",
         },
       ],
     },
@@ -410,7 +427,7 @@ export const why: Lesson = {
                     why: "Ace-high, king-ten and threes go away.",
                   },
                 ],
-                explain: "More than half his hands fold and you only need four in ten.",
+                explain: "More than half his hands fold, and a bit under half would do.",
               },
             },
             twists: [

@@ -26,7 +26,7 @@ const maniacJamEights: StackSetup = {
   coach: {
     about:
       "A short stack shoves, there's a caller behind you, and you have a middling pair. With one of them all in, half of this is just arithmetic. The other half is what to do about the person who isn't.",
-    plan: "Raise big, $110 or more, so the rec goes away and you play eights against one loose hand. Calling is all right. Then the rec may come too, and eights don't enjoy company.",
+    plan: "Get the $36 in, one way or the other. Raising big, $110 or more, usually gets you the short stack alone. Just calling is as good: the rec may come too, but you've risked $64 less on the times they were sitting there with tens.",
     streets: {
       pre: {
         they: "From the short stack, any pair, any decent ace, two big cards. Eights are about even money against that lot. The rec called $10 and would like a flop.",
@@ -36,18 +36,18 @@ const maniacJamEights: StackSetup = {
             act: "raise",
             to: [105, 1000],
             grade: "strong",
-            say: "This is what the big raise is for. The rec folds king-nine and pocket fives, their $10 stays behind, and you're heads-up at a very good price.",
+            say: "The rec folds king-nine and pocket fives, their $10 stays behind, and you're heads-up at a very good price. When they don't fold, they've got something, and you've put $64 more next to it.",
           },
           {
             act: "raise",
             to: [47, 105],
             grade: "fine",
-            say: "Right idea, but now the rec has a price again. You wanted the door shut, and this leaves it open.",
+            say: "Neither one thing nor the other. You've put in more than you had to, and the rec still has a price.",
           },
           {
             act: "call",
-            grade: "fine",
-            say: "The price is good, so it makes money. But you've invited the rec, and with two people drawing at overcards, eights win a lot less often.",
+            grade: "strong",
+            say: "The price is good, so it makes money by itself. If the rec comes along you win less often and win more when you do, which comes out about level. And you haven't built anything for a hand that beats eights.",
           },
           {
             act: "fold",
@@ -63,7 +63,7 @@ const maniacJamEights: StackSetup = {
           {
             act: "check",
             grade: "strong",
-            say: "Good when there are cards higher than your eights out there. The side pot has next to nothing in it, so there's no prize for bluffing at it.",
+            say: "Good when there are cards higher than your eights out there. If you both only called, there's nothing on the side to bet at. If the rec paid your big raise, there's a real side pot, and a hand that did that to win it with.",
           },
           {
             act: "bet",
@@ -71,11 +71,11 @@ const maniacJamEights: StackSetup = {
           },
           {
             act: "call",
-            say: "Someone betting into a dry side pot has a hand. They can't win anything by bluffing you, because the short stack still has to be beaten.",
+            say: "If the side pot's empty, a bet means a hand: there's nothing out there to win by bluffing you. If it's a big one, it's worth fighting over, so it means a little less. Eights under two overcards still don't want to pay much to find out.",
           },
           {
             act: "fold",
-            say: "With one pair and overcards about, fine. Nobody bluffs into an empty side pot unless they've forgotten how it works.",
+            say: "With one pair and overcards about, fine. Not many people bluff when somebody's already all in, because the bluff still has to beat that hand at the end.",
           },
           { act: "raise", say: "With an eight, happily. With just the pair, no." },
         ],
@@ -523,8 +523,8 @@ const nitEarlyRaise: StackSetup = {
           },
           {
             act: "raise",
-            grade: "fine",
-            say: "You're hoping a nit folds a better king. Some would, which is why I can't call it terrible. The ones who don't have you crushed, and that's your stack.",
+            grade: "leak",
+            say: "You're hoping a nit folds a better king to one raise, on the second bet. You haven't seen this one do it. When they don't, you're crushed and that's most of your stack.",
           },
         ],
       },
@@ -548,17 +548,17 @@ const nitEarlyRaise: StackSetup = {
           { act: "fold", grade: "strong", say: "Three bets, one nit, no mystery." },
           {
             act: "raise",
-            grade: "fine",
-            say: "This is a pure bluff now: no worse hand calls. It works on a nit with one pair who respects raises. Know that it's what you're doing.",
+            grade: "leak",
+            say: "This is a pure bluff now: no worse hand calls. They've bet three times with ace-king or better, and they'd be getting a big price to look.",
           },
         ],
       },
     },
     whatIf: [
       {
-        ask: "What if it's the reg raising from the button?",
+        ask: "What if it's the reg, raising to $8 from the button?",
         think:
-          "Then king-ten is a comfortable call, and a re-raise now and then. They're opening nearly half their hands from there, so your king is often the best one. The seat moved, and your hand went from dominated to dominating.",
+          "Then it's a call. $6 to win $11 needs a bit over a third, and against the wide pile of hands they open from there you've got about half. Out of position you won't win all of your share, but there's room. At $15 there wouldn't be much. The seat and the price both moved.",
       },
       {
         ask: "What if you have [6d 6c]?",
@@ -740,7 +740,7 @@ const recFourBet: StackSetup = {
     streets: {
       pre: {
         they: "Kings and aces, twelve ways. Then ace-king, up to sixteen ways, if they play it like this. Recs mostly just call with it. You've seen this person call with everything else.",
-        want: "$82 to win $161 needs 34%. Against kings and aces alone queens win 18%. Put in all sixteen ace-kings and it's 40%. You need them to raise at least half of those, and then there's still $180 behind.",
+        want: "$82 to win $161 needs 34%. Against kings and aces alone queens win 18%. Put in all sixteen ace-kings and it's 40%. So you need about half of those in there just for this bet. If the last $180 goes in as well, you need 43%, and even all sixteen don't get you there.",
         choices: [
           {
             act: "fold",
@@ -755,7 +755,7 @@ const recFourBet: StackSetup = {
           {
             act: "raise",
             grade: "leak",
-            say: "Ace-king might fold and kings won't. That's the wrong way round: you want the ace-kings to stay.",
+            say: "All in is $262 to win $341, so you need 43% when they call, and with every ace-king in there you have 40%. It would be lovely if ace-king folded. Somebody who's just put in $120 isn't looking for a reason to.",
           },
         ],
       },
@@ -831,7 +831,7 @@ const recFourBet: StackSetup = {
     { holds: { UTG: "Ad Ac" } },
     {
       holds: { UTG: "As Ks" },
-      luck: "It was ace-king this time, one of the hands you were hoping for. You'd have been a small favourite. But they need to turn up with that about half the time to make the call right, and from this person they don't.",
+      luck: "It was ace-king this time, one of the hands you were hoping for. You'd have been a small favourite. For the whole stack to be right, though, it has to be ace-king about two times in three, and from this person it isn't.",
     },
   ],
 };

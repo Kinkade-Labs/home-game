@@ -535,14 +535,14 @@ export const nameTheCard: Lesson = {
           move(
             "check",
             "check",
-            "fine",
-            "Keeps it small, which is fair. It also gives every diamond and every ten a free river.",
+            "best",
+            "Half of what called has just passed you. Keep it small and see the river.",
           ),
           move(
             "small",
             "bet",
             "best",
-            "Tens, weaker jacks and diamonds still pay this. If you're raised, it's a hand off your list and you can go.",
+            "Tens, weaker jacks and diamonds can still pay this. If you're raised, it's a hand off your list and you can go.",
             0.4,
           ),
           move(
@@ -554,7 +554,7 @@ export const nameTheCard: Lesson = {
           ),
         ],
         explain:
-          "You were beating more than nine in ten of the hands that called. Now it's about seven in ten. That's still a bet, just a smaller one than you had planned for a deuce, and you know exactly who you're afraid of.",
+          "Count the hands you just sorted, now that one queen is on the table. 56 have gone past you and 57 haven't. A minute ago you were beating nearly all of them.\n\nSo it's level. Checking gives up nothing much. $20 earns a little if the tens, the weak jacks and a few bare diamonds all pay, and if you fold to a raise. What you can't do is bet it like the deuce came.",
       },
     ),
     drill(
@@ -661,7 +661,7 @@ export const nameTheCard: Lesson = {
           move("raise", "allin", "wrong", "Flushes call. Nothing better folds."),
         ],
         explain:
-          "Take the note away and it's closer: some recs lead a king here because the spade frightens them. The one lead you've seen from this person was the real thing. With the ace of spades in your hand you'd call whoever it was.",
+          "Take the note away and it's closer: some recs lead a king here because the spade frightens them. The one lead you've seen from this person was the real thing.\n\nThe [As] in your hand would help less than it feels. Against a flush it gives you seven spades out of 44, which is 16%, and the call needs 29%. You'd have to win about $100 more on average when the fourth spade came, and a fourth spade is exactly when people stop paying. Call with it if you know they pay those off.",
       },
     ),
     drill(

@@ -17,7 +17,7 @@ const ninesFull: Spot = {
     pre: "BTN raise 10, BB call",
     flop: { cards: "Ts 9s 4d", acts: "BB check, BTN bet 15, BB call" },
     turn: { card: "4c", acts: "BB check, BTN bet 25, BB call" },
-    river: { card: "Kh", acts: "BB check" },
+    river: { card: "2h", acts: "BB check" },
   },
 };
 
@@ -111,7 +111,7 @@ export const twoTargets: Lesson = {
               },
             ],
             explain:
-              "54 hands you beat, 15 that beat you. ([4h 3h] would be a straight flush, and it isn't calling a re-raise before the flop.) You're well ahead of what they've got. That doesn't mean you're well ahead of what *calls*.",
+              "54 hands you beat, 15 that beat you. (A-4 made three of a kind on the turn and would have told you. [4h 3h] would be a straight flush, and it isn't calling a re-raise before the flop.) You're well ahead of what they've got. That doesn't mean you're well ahead of what *calls*.",
           },
         },
       ],
@@ -123,7 +123,7 @@ export const twoTargets: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Ask each group what makes it fold. A pair of nines on this board? It's sick of it already. You've seen this person pay $260 with tens and let jacks go for more, so call it $275. A small pair pays about half that.\n\nA straight's different. They've made their hand, and it's a *straight*. It'll pay $450 and tell you about it.",
+          text: "Ask each group what makes it fold. A pair of nines on this board? It's sick of it already. You've seen this person pay $250 and $260 with hands like that and let jacks go for $500, so call it $275. A small pair pays about half that.\n\nA straight's different. They've made their hand, and it's a *straight*. It'll pay $450 and tell you about it.",
         },
         {
           kind: "question",
@@ -182,6 +182,12 @@ export const twoTargets: Lesson = {
             { say: "At $450, worse hands calling", is: 12 },
             { say: "Take off the 15", sum: "12 - 15", is: -3 },
             { say: "Which comes to", sum: "-3 * 450", is: -1350, unit: "$" },
+            {
+              say: "And at $120, where the 12 small pairs come too",
+              sum: "(30 + 12 + 12 - 15) * 120",
+              is: 4680,
+              unit: "$",
+            },
           ],
         },
         {
@@ -213,7 +219,52 @@ export const twoTargets: Lesson = {
               },
             ],
             explain:
-              "At $450 more than half your callers have you beat. It stopped being a value bet somewhere in the middle, and nothing about your hand changed to tell you.\n\nThe $275 has room for error, too. Say only half the pairs come along. That's 15 + 12 worse against 15 better, still 12 hands to the good. If hardly any pair pays, check, and that's why the note about the tens matters.",
+              "At $450 more than half your callers have you beat. It stopped being a value bet somewhere in the middle, and nothing about your hand changed to tell you.",
+          },
+        },
+      ],
+    },
+    {
+      id: "how-sure",
+      title: "How sure are you about the nines?",
+      table: { spot: eightSevenHearts },
+      blocks: [
+        {
+          kind: "text",
+          text: "$275 wins if the pairs pay it. You've seen eights and tens do it, so it's a fair bet that nines and jacks do too. It isn't a promise. So before you put it in, see what happens when you're wrong.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "half-the-pairs",
+            kind: "choice",
+            think: "choose",
+            concepts: ["value-target", "elastic"],
+            prompt:
+              "Say only 15 of the 30 pairs would call $275, and everything else is as you had it. Every pair still pays $120. Which bet collects most now?",
+            hint: "Worse hands that call, minus the 15 that beat you, times the bet.",
+            options: [
+              {
+                id: "one-twenty",
+                label: "$120",
+                verdict: "best",
+                why: "54 worse, 15 better: 39 × $120 is $4,680.",
+              },
+              {
+                id: "two-seventy-five",
+                label: "$275",
+                verdict: "wrong",
+                why: "15 pairs and 12 straights, less the 15 that beat you, is 12. That's $3,300: better than checking, and not as good as $120.",
+              },
+              {
+                id: "check",
+                label: "Nothing: check",
+                verdict: "wrong",
+                why: "You're still well ahead of what calls either bet.",
+              },
+            ],
+            explain:
+              "The switch comes at 21 pairs out of 30. If you think at least that many pay $275, bet it. If you'd guess half, bet $120 and take the small pairs along. You don't check because one price got shaky. You try the next one down.",
           },
         },
       ],
@@ -243,7 +294,7 @@ export const twoTargets: Lesson = {
               {
                 upTo: 0.7,
                 verdict: "best",
-                why: "$220 to $300: what a pair of nines will stand, and no more.",
+                why: "$225 to $305: what a pair of nines will stand, and no more.",
               },
               {
                 upTo: 0.95,
@@ -257,7 +308,7 @@ export const twoTargets: Lesson = {
               },
             ],
             explain:
-              "It's the biggest group, they pay a decent price, and you beat all of them. Let the straights have their discount.\n\nThat's the hard part, emotionally. You'll bet $275, a three will snap-call, and you'll think “I could've had more”. From that one, yes.",
+              "It's the biggest group, they pay a decent price, and you beat all of them. Let the straights have their discount. Without the two hands on the note, $120 or so is the bet.\n\nThat's the hard part, emotionally. You'll bet $275, a three will snap-call, and you'll think “I could've had more”. From that one, yes.",
           },
         },
         {
@@ -275,7 +326,7 @@ export const twoTargets: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Biggest group usually wins, but it's arithmetic, not a rule. Nines full here. $101 in the middle.\n\nTens, and a few new kings, pay about $60. There are about 30 of those. Somebody with a four has trips and will pay whatever's in front of them, up to $250. There are six of those.",
+          text: "Biggest group usually wins, but it's arithmetic, not a rule. Nines full here. $101 in the middle, and the [2h] changed nothing.\n\nThe tens pay about $60. There are 30 of those. Somebody with a four has trips and will pay whatever's in front of them, up to $250. There are six of those. The straight draws and the spades have missed.",
         },
         {
           kind: "question",
@@ -307,7 +358,7 @@ export const twoTargets: Lesson = {
               },
             ],
             explain:
-              "Now move the numbers. Say the tens had mostly folded the turn and there were only 15 pairs left. $60 gets 21 × 60, which is $1,260, and the shove for $1,500 becomes right.\n\nSo it's worth being precise about one thing: how many of the cheap ones are *still here*.",
+              "Now move the numbers. Say the tens had mostly folded the turn and there were only 15 pairs left. $60 gets 21 × 60, which is $1,260, and the shove for $1,500 becomes right.\n\nAnd if a four would raise your $60 instead of calling it, the small bet gets the big money too.\n\nSo it's worth being precise about one thing: how many of the cheap ones are *still here*.",
           },
         },
       ],
@@ -476,7 +527,7 @@ export const twoTargets: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "They called $55 and the river is the [Jh]. That's the flush, and Q-8, 8-7 and K-Q all make straights now. Not your card. $161 in the middle, $120 behind.\n\nDo it again from the top. Don't carry the turn's answer over.",
+          text: "They called $55 and the river is the [Jh]. The hearts got there, 8-7 made a straight and J-T made two pair. Not your card. $161 in the middle, $120 behind.\n\nDo it again from the top. Don't carry the turn's answer over.",
         },
         {
           kind: "question",
@@ -491,14 +542,14 @@ export const twoTargets: Lesson = {
                 id: "check",
                 act: "check",
                 verdict: "best",
-                why: "The stubborn draws have arrived, and the tens have gone shy. Show the kings.",
+                why: "The draws that got there beat you, and the tens may have gone shy. Show the kings.",
               },
               {
                 id: "small",
                 act: "bet",
                 size: 0.25,
-                verdict: "fine",
-                why: "$40, for A-T and Q-T. It's a real target. You can't enjoy a raise, though.",
+                verdict: "best",
+                why: "$40, for A-T, Q-T and Q-J. It's a real target. You fold to a raise.",
               },
               {
                 id: "shove",
@@ -508,7 +559,7 @@ export const twoTargets: Lesson = {
               },
             ],
             explain:
-              "Board: every draw got there. Shape: finished hands and nervous pairs. Piles: the ones that pay a lot beat you, and the ones you beat pay very little. So the size is small, or nothing.\n\nThat's the same four questions as a minute ago, and one card turned the answer over.",
+              "Take the 58 hands that called the turn. 22 beat you now: ten flushes, nine J-T, three 8-7. You beat the other 36: A-T, Q-T, and Q-J with its new pair.\n\nSo $40 comes down to those 36. If they all look you up, it's 36 against 22 and a good bet. If 22 or fewer do, checking is as good or better. The scarier this card looks to them, and the more K-Q or Q-8 they play, the closer you are to checking. These two are close. $120 isn't.\n\nSame questions as a minute ago, and one card turned a big bet into a small one or none.",
           },
         },
         {
@@ -704,7 +755,7 @@ export const twoTargets: Lesson = {
   takeaways: [
     "Two groups at two prices? Pick one. The number in between hits nobody.",
     "Worse hands that call, minus better hands that call, times the bet. Rough is fine.",
-    "The biggest group usually wins. Check when the smaller one pays a lot more.",
+    "The biggest group usually wins. If you're not sure they'll pay, halve them and add it up again against the next price down.",
     "Monsters or junk, nothing between: with one pair there's nobody to bet for.",
   ],
   drills: [
@@ -726,23 +777,28 @@ export const twoTargets: Lesson = {
           ],
           items: [
             { id: "fours", label: "A-4, 6-4, 5-4 suited", hands: "A4s, 64s, 54s", in: "both" },
-            { id: "tens", label: "A-T suited, Q-T, J-T", hands: "ATs, QT, JT", in: "changes" },
             {
-              id: "kings",
-              label: "K-Q and K-J of spades",
-              hands: "KsQs, KsJs",
+              id: "tens",
+              label: "Q-T, J-T, and A-T, K-T suited",
+              hands: "ATs, KTs, QT, JT",
               in: "changes",
-              why: "A draw that missed and made a pair. It'll find $50.",
+            },
+            {
+              id: "eights",
+              label: "Pocket eights and sevens",
+              hands: "88, 77",
+              in: "changes",
+              why: "$50 is about as brave as they get.",
             },
             {
               id: "missed",
               label: "Q-J, and small spades",
-              hands: "QJ, As8s, As7s, As5s, 7s6s, 8s6s",
+              hands: "QJ, KsQs, KsJs, As8s, As7s, As5s, 7s6s, 8s6s",
               in: "neither",
             },
           ],
           explain:
-            "The changers outnumber the trips by about five to one. So $50, or a little over, and if they happen to have a four they'll raise and do it for you.",
+            "The changers outnumber the trips by about seven to one. So $50, or a little over, and if they happen to have a four they'll raise and do it for you.",
         },
         {
           id: "bet",
@@ -754,7 +810,11 @@ export const twoTargets: Lesson = {
           to: 2.2,
           bands: [
             { upTo: 0.4, verdict: "fine", why: "Called. They'd told you $60." },
-            { upTo: 0.66, verdict: "best", why: "$40 to $65. Tens and kings." },
+            {
+              upTo: 0.66,
+              verdict: "best",
+              why: "$45 to $65. Tens, and a pair of eights that can't help itself.",
+            },
             {
               upTo: 1,
               verdict: "fine",
@@ -958,7 +1018,7 @@ export const twoTargets: Lesson = {
               id: "check",
               label: "Check, and hope a busted draw bets",
               verdict: "fine",
-              why: "It has a shot at the other half. But they've checked it to you, so there's no more betting to hope for.",
+              why: "They've already checked, and you're last. Your check ends the hand, so nobody gets to bet anything.",
             },
           ],
           explain:
@@ -985,7 +1045,7 @@ export const twoTargets: Lesson = {
             {
               upTo: 1.25,
               verdict: "best",
-              why: "$415 to $545. Past the pairs. Not trying to move a straight.",
+              why: "$420 to $545. Past the pairs. Not trying to move a straight.",
             },
             {
               upTo: 1.75,
@@ -1065,7 +1125,7 @@ export const twoTargets: Lesson = {
                 {
                   upTo: 1.4,
                   verdict: "best",
-                  why: "$45 to $70. Leaves about the pot or less, which suits an overpair on a good river.",
+                  why: "$50 to $70. Leaves about the pot or less, which suits an overpair on a good river.",
                 },
                 { upTo: 2.5, verdict: "fine", why: "Draws still come. Q-T starts to have doubts." },
               ],
@@ -1112,7 +1172,7 @@ export const twoTargets: Lesson = {
                 "So $100 isn't a value bet with kings any more. Check, or $40 for a stubborn ten.",
             },
             shift:
-              "Your hand didn't change. The group that was paying is now the group that's winning.",
+              "Your hand didn't change. The hands that would pay $100 are now the ones that beat it.",
           },
           {
             id: "good-river",

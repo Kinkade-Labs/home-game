@@ -45,6 +45,15 @@ const flush: Spot = {
   },
 };
 const BEFORE = { street: "river", acts: 1 } as const;
+const flushKnown = vary(flush, {
+  id: "hard-spots.nine-high-flush-known-bluffer",
+  villains: {
+    BB: {
+      notes:
+        "Folds one pair on flush boards. Has shoved four rivers on you holding only the ace of the flush suit. Twice more they had it and let it go.",
+    },
+  },
+});
 const flushRec = vary(flush, {
   id: "hard-spots.nine-high-flush-rec",
   villains: {
@@ -55,7 +64,15 @@ const flushRec = vary(flush, {
     },
   },
 });
-const nutFlush = vary(flush, { id: "hard-spots.ace-high-flush-paired", cards: "As 8s" });
+const nutFlush = vary(flushKnown, {
+  id: "hard-spots.ace-high-flush-paired",
+  cards: "As 8s",
+  line: { river: { card: "7d", acts: "BB check" } },
+});
+const nutFlushJammed = vary(nutFlush, {
+  id: "hard-spots.ace-high-flush-paired-jammed",
+  line: { river: { card: "7d", acts: "BB check, BTN bet 70, BB allin" } },
+});
 
 const jacksUp: Spot = {
   id: "hard-spots.ace-jack-paired-river",
@@ -84,20 +101,16 @@ const kingQueen: Spot = {
     BB: {
       type: "rec",
       notes:
-        "Called a river with ace-high to “keep you honest”. Raises rivers with a full house, by the look of it, and nothing else.",
+        "Pays rivers with any pair. When they've had king-jack or king-ten and somebody bet a river, they called three times and raised once.",
     },
   },
   line: {
     pre: "BTN raise 10, BB call",
     flop: { cards: "Ks 9d 4c", acts: "BB check, BTN bet 12, BB call" },
     turn: { card: "9h", acts: "BB check, BTN check" },
-    river: { card: "2s", acts: "BB check" },
+    river: { card: "2s", acts: "BB check, BTN bet 25, BB raise 90" },
   },
 };
-const kingQueenRaised = vary(kingQueen, {
-  id: "hard-spots.king-queen-paired-nine-raised",
-  line: { river: { card: "2s", acts: "BB check, BTN bet 25, BB raise 90" } },
-});
 const tens: Spot = {
   id: "hard-spots.tens-full-inducing",
   stack: 250,
@@ -125,7 +138,7 @@ const aceNine: Spot = {
     BB: {
       type: "reg",
       notes:
-        "Check-raises rivers with the goods and with missed draws, about equally. Folds one pair to river bets.",
+        "Shoves rivers over a bet with the goods and with missed draws, about equally. Folds one pair to river bets.",
     },
   },
   line: {
@@ -133,6 +146,24 @@ const aceNine: Spot = {
     flop: { cards: "9d 6h 5h", acts: "BB check, CO bet 15, BB call" },
     turn: { card: "Kc", acts: "BB check, CO check" },
     river: { card: "9c", acts: "BB check" },
+  },
+};
+const nitRaise: Spot = {
+  id: "hard-spots.queen-high-flush-raised",
+  stack: 250,
+  hero: "BTN",
+  cards: "Qd Td",
+  villains: {
+    SB: {
+      type: "nit",
+      notes: "You've seen them raise two rivers in a year of Fridays. Both were full houses.",
+    },
+  },
+  line: {
+    pre: "BTN raise 10, SB call",
+    flop: { cards: "Jd 6d 3s", acts: "SB check, BTN bet 12, SB call" },
+    turn: { card: "2d", acts: "SB check, BTN bet 30, SB call" },
+    river: { card: "6h", acts: "SB check, BTN bet 45, SB raise 135" },
   },
 };
 
@@ -150,51 +181,69 @@ export const goodCallBadPlan: Lesson = {
       text(
         "You raise [9s 8s] on the button and a reg calls. You bet the flop, make your flush on the [2s] and bet again. The [7d] pairs the board. They check.\n\nYou bet $40, partly to get paid and partly hoping they'd do something silly. They move all in. $208 more.",
       ),
+      sums("The price", ["$208 to win what's out there", "208 / (105 + 40 + 248 + 208)", 35, "%"]),
       ask(
-        act(
-          "call-it",
-          { think: "choose", on: ["bluff-catcher", "inducing"] },
-          "$208 to call. There's $393 in the middle, and you know what they shoved with an hour ago.",
-          [
-            move(
-              "fold",
-              "fold",
-              "wrong",
-              "You'd be laying down a hand that beats every one of their bluffs, to a person you've watched bluff exactly here.",
-            ),
-            move(
-              "call",
-              "call",
-              "best",
-              "You need 35% and they've got enough bluffs to give you more than that.",
-            ),
-          ],
-          "Call. We'll count it in a second, but it isn't close to a fold. So that all worked out, and the $40 was a good idea. Wasn't it?",
+        number(
+          "bluffs-needed",
+          { think: "read", on: ["bluff-catcher", "combo"] },
+          "Eight hands you lose to shove here: sevens, king-seven, seven-four and fours. You need to win 34.6% of the time. How many bluffs do they have to have?",
+          [5, 0, "combos"],
+          "Four bluffs out of 12 is 33%, just short. Five out of 13 is 38%. So it's five. Say the number before you think about whether they'd do it.",
         ),
       ),
     ),
     step(
-      "count-call",
-      "The call, counted",
+      "one-hand",
+      "Can you find five?",
       { spot: flush },
+      text(
+        "The bluff you saw was the bare ace of the suit. Here that's the [As] with a queen, jack or ten. Nine combos, **if** they called the big blind with all of them, called the flop with ace-high and one spade, called $30 on the turn, and then shoved.\n\nSo you need more than half of everything that could do this to actually do it.",
+      ),
+      ask(
+        act(
+          "call-it",
+          { think: "choose", on: ["bluff-catcher", "read"] },
+          "$208 to call, $393 in the middle. You've seen the bare ace shoved once.",
+          [
+            move(
+              "fold",
+              "fold",
+              "best",
+              "One hand proves they can. It doesn't get you to five out of nine.",
+            ),
+            move(
+              "call",
+              "call",
+              "wrong",
+              "It could turn out right. You'd be paying $208 for a habit you've seen one time.",
+            ),
+          ],
+          "Two bluffs in there and the call loses about $88. Three, and it loses about $44. If your first thought was “I've seen them do this”, it's a good thought. It needs four more like it.",
+        ),
+      ),
+    ),
+    step(
+      "better-read",
+      "Now give yourself the read",
+      { spot: flushKnown },
+      text(
+        "Same hand against somebody you know far better. You've watched them reach a river six times with only the ace of the suit. They shoved four and gave up twice. That's two in three, so of nine bare aces, six shove.",
+      ),
       sums(
-        "$208 to win what's out there",
-        ["What you need", "208 / (105 + 40 + 248 + 208)", 35, "%"],
-        ["Full houses and quads that shove", "1 + 2 + 2 + 3 + 3", 11],
-        ["Bare ace of spades: ace-queen, ace-jack, ace-ten", "3 + 3 + 3", 9],
-        ["How often you win", "9 / (9 + 11)", 45, "%"],
-        ["What the call makes, on average", "9 / 20 * 393 - 11 / 20 * 208", 62, "$"],
+        "The call, with six bluffs",
+        ["How often you win", "6 / (6 + 8)", 43, "%"],
+        ["What the call makes, on average", "(6 * 393 - 8 * 208) / 14", 50, "$"],
       ),
       text(
-        "Pocket sevens, king-seven, seven-four, fours and deuces make eleven. Nine bluffs against that is 45%, and the price wanted 35%. The call makes $62 every time you face it. Nobody can argue with the call.",
+        "Now it's a call, and it makes $50 every time you face it. So that all worked out, and the $40 bet was a good idea. Wasn't it?",
       ),
     ),
     step(
       "rewind",
-      "Now back up ten seconds",
-      { spot: flush, at: BEFORE },
+      "Back up ten seconds",
+      { spot: flushKnown, at: BEFORE },
       text(
-        "Here's the river before you touched your chips. $105 in the middle and they've checked. Forget the shove and ask what each of their hands was worth to you **if you'd simply checked behind**.\n\nThe nine bluffs? You beat them all. You'd have won $105 from them for nothing.",
+        "Here's the river before you touched your chips. $105 in the middle and they've checked. Ask what each of their hands was worth to you **if you'd simply checked behind**.\n\nThe six bluffs? You beat them all. You'd have won $105 from them for nothing.",
       ),
       ask(
         sort(
@@ -205,30 +254,30 @@ export const goodCallBadPlan: Lesson = {
           [
             item(
               "bluffs",
-              "Bluffs with the bare ace",
+              "Bare aces (six of the nine shove)",
               "more",
               "AsQh, AsQd, AsQc, AsJh, AsJd, AsJc, AsTh, AsTd, AsTc",
-              "Plus $248 each. That's the dream.",
+              "Plus $248 for each one that shoves. That's the dream.",
             ),
             item(
               "boats",
               "Full houses and quads",
               "less",
-              "77, K7s, 74s, 44, 22",
-              "Minus $248 each. You'd have lost nothing more by checking.",
+              "77, K7s, 74s, 44",
+              "Minus $248 each. Checking would have cost you nothing more.",
             ),
             item(
               "bigger",
               "Bigger flushes that just call",
               "less",
-              "AsQs, AsJs, AsTs, As6s, As5s, As3s, QsJs, QsTs, JsTs",
+              "AsJs, AsTs, As6s, As5s, As4s, As3s, QsJs, QsTs, JsTs",
               "Minus $40.",
             ),
             item(
               "payers",
               "Trips and smaller flushes",
               "more",
-              "A7s, 87s, 76s, 75s, 97s, T7s, 6s5s, 6s4s, 5s4s, 6s3s, 5s3s",
+              "A7s, 87s, 76s, 75s, 97s, T7s, 6s5s, 6s4s, 5s4s, 5s3s",
               "Plus $40.",
             ),
             item(
@@ -236,62 +285,60 @@ export const goodCallBadPlan: Lesson = {
               "King-queen, king-jack, king-ten",
               "same",
               "KQ, KJ, KT",
-              "They fold to this person's idea of a scary board. You'd already won.",
+              "This person folds them on flush boards. You'd already won.",
             ),
           ],
-          "Nine at +$248, eleven at −$248. That part's upside down already, by two hands. Then seventeen payers at $40 against nine bigger flushes at $40 puts a bit back.",
+          "Six at +$248, eight at −$248. That part's upside down already. Then 16 payers at $40 against nine bigger flushes at $40 puts a bit back.",
         ),
       ),
       sums(
         "Bet $40 and call, compared with checking",
-        ["Bluffs against full houses", "9 * 248 - 11 * 248", -496, "$"],
-        ["Payers against bigger flushes", "17 * 40 - 9 * 40", 320, "$"],
-        ["All of it, over 46 combos", "(-496 + 320) / 46", -4, "$"],
+        ["Bluffs against full houses", "6 * 248 - 8 * 248", -496, "$"],
+        ["Payers against bigger flushes", "16 * 40 - 9 * 40", 280, "$"],
+        ["All of it, over the 39 that put money in", "(-496 + 280) / 39", -5.5, "$"],
       ),
     ),
     step(
       "two-bars",
       "Two different bars",
-      { spot: flush, at: BEFORE },
+      { spot: flushKnown, at: BEFORE },
       text(
-        "How can a $62 call sit inside a plan that loses $4? The two plays are measured from different places.\n\nBy the time they've shoved, the $105 and your $40 are in the middle and you're fighting for them. That's why 35% is enough. But before you bet, the bluffs **already belonged to you**. All you were buying was their last $248, and you were putting up your own $248 to get it. For that, every full house cancels one bluff.",
-      ),
-      key(
-        "35 to call, 50 to start",
-        "Facing the shove, compare with folding. Before the bet, compare with checking. If they'd only ever bluff or have it, a bet made to get bluff-raised needs more bluffs than real hands, however sweet the price looks later.",
+        "How can a $50 call sit inside a plan that loses $5? They're measured from different places.\n\nBy the time they've shoved, the $105 and your $40 are in the middle and you're fighting for them. That's why 35% is enough. Before you bet, the bluffs **already belonged to you**. All you were buying was their last $248, with $248 of your own. For that, every full house cancels one bluff.",
       ),
       ask(
         number(
-          "payers-needed",
-          { think: "predict", on: ["ev", "value-bet"] },
-          "Keep the eleven full houses, nine bluffs and nine bigger flushes. Each hand that just calls $40 with worse is worth $40. Roughly how many of those do you need for the bet to draw level with checking?",
-          [21, 2, "combos"],
-          "Two extra full houses cost 2 × $248, and nine bigger flushes cost 9 × $40. That's $856, or about 21 calls of $40. This reg has 17, because they fold their kings. So it's the ordinary, boring callers who decide whether the clever bet was any good.",
+          "bluffs-to-start",
+          { think: "predict", on: ["ev", "inducing"] },
+          "Keep the eight full houses, and the $280 you net from ordinary calls. How many bluffs do you need before betting beats checking?",
+          [7, 0, "combos"],
+          "At six you're $496 down on the shoves and $280 up on the calls. At seven it's $248 down and $280 up, so you're in front by a hair. Five to call, seven to have wanted it.",
         ),
+      ),
+      key(
+        "Five to call, seven to start",
+        "Facing the shove, compare with folding. Before the bet, compare with checking. The second bar is higher, and the ordinary callers decide how much.",
       ),
     ),
     step(
-      "bet-fold",
-      "The third plan",
-      { spot: flush, at: BEFORE },
+      "every-plan",
+      "Every plan, same six bluffs",
+      { spot: flushKnown, at: BEFORE },
       compare(
         ["Plan, against this reg", "Compared with checking"],
         [
           ["Check behind", "$0"],
-          ["Bet $40, call the shove", "−$4"],
-          ["Bet $40, fold to the shove", "−$31"],
+          ["Bet $40, call the shove", "−$5.50"],
+          ["Bet $40, fold to the shove", "−$23"],
+          ["All in yourself", "−$83"],
         ],
-        "Averages over the 46 combos that don't fold. The point is the order.",
+        "Averages over the 39 combos. All in assumes full houses and bigger flushes call, and four smaller flushes do.",
       ),
       text(
-        "Betting and then folding is the worst of the three here. It hands the $105 to nine hands you had beaten.\n\nBut run it with somebody who has never raised a river without a full house. There are no bluffs to lose to, so folding costs nothing, and the bet only has to find worse hands that call. That's most of our table.",
+        "Bet and fold hands the $105 to six hands you had beaten. Shoving gets called by 17 hands that beat you and four that don't.\n\nNow run it with somebody who has raised one river in their life and had a full house. There are no bluffs to lose to, so folding costs nothing, and the bet only has to find worse hands that call. That's most of our table.",
       ),
       trap(
         "“I bet to induce”",
         "It's a real play, and it's a lovely thing to say. Then ask what you had without it. If you already beat the hands you're trying to wake up, and they'd have checked, you own that pot. Now you're betting your stack to win theirs.",
-      ),
-      text(
-        "Good players argue about bets like this one. The ones who like it think there are fourteen bluffs in there, not nine. They could be right. What settles it is a count of what this person turns over after a shove like that, and one hand an hour ago isn't a count.",
       ),
     ),
     steps(
@@ -299,28 +346,23 @@ export const goodCallBadPlan: Lesson = {
         "flush-run",
         "Before you bet the river",
         {
-          table: { spot: flush, at: BEFORE },
+          table: { spot: flushKnown, at: BEFORE },
           question: act(
             "start",
             { think: "choose", on: ["inducing", "ev"] },
-            "Nine-eight of spades, board paired, they check. $105.",
+            "Nine-eight of spades, board paired, they check. $105. This reg shoves two bare aces in three and folds kings.",
             [
-              move(
-                "check",
-                "check",
-                "best",
-                "The bluffs are yours already and the kings don't pay.",
-              ),
+              move("check", "check", "best", "Six bluffs, and you wanted seven."),
               move(
                 "bet",
                 "bet",
                 "fine",
-                "About $4 worse on our count. With a few more payers or a few more bluffs it would be right.",
+                "About $5 worse on our count. One more bluff in there and it's right.",
                 0.38,
               ),
               move("big", "bet", "wrong", "Trips start folding. Full houses don't.", 1),
             ],
-            "Close, and decided by who calls $40.",
+            "Close, and the count is what makes it close. “They bluff a lot” would have had you betting.",
           ),
         },
         [
@@ -339,11 +381,11 @@ export const goodCallBadPlan: Lesson = {
                   "bet",
                   "bet",
                   "best",
-                  "Kings, trips and small flushes call: 53 worse hands against 20 better.",
+                  "Kings, trips and small flushes call: 52 against 17.",
                   0.38,
                 ),
               ],
-              "The bet's worth about $18 a time now, and there's nothing cute about it. It's plain value.",
+              "35 more worse hands than better ones, $40 each, over 69 hands: about $20 a time. There's nothing cute about it.",
             ),
             "Your flush beats the same hands. But 36 combos went from folding to paying, and the bluffs went away. Fewer bluffs made this bet better.",
           ),
@@ -367,19 +409,19 @@ export const goodCallBadPlan: Lesson = {
                   "call",
                   "call",
                   "wrong",
-                  "The price is the same one you had against the reg. The nine bluffs aren't there to go with it.",
+                  "Same price as before. You still need five bluffs, and you've never seen one.",
                 ),
               ],
-              "You still need 35%. With this person you'd be lucky to get five.",
+              "Folding here is part of the plan, and the plan's still a good one.",
             ),
-            "Same $208, same board, opposite answer. And the plan's still a good one: folding here is part of it.",
+            "The price stayed at 35%. The bluffs that made it a call belonged to somebody else.",
             { from: "last" },
           ),
           twist(
             "nut-flush",
             "cards",
-            "Back to the reg. You're holding [As 8s], the best flush there is.",
-            { spot: nutFlush, at: BEFORE },
+            "Back to the reg you know well. You're holding [As 8s], the best flush there is.",
+            { spot: nutFlush },
             act(
               "nut-bet",
               { think: "choose", on: ["value-bet", "blocker"] },
@@ -389,19 +431,47 @@ export const goodCallBadPlan: Lesson = {
                   "check",
                   "check",
                   "wrong",
-                  "All the smaller flushes pay now, and none of the flushes beat you.",
+                  "Trips and ten smaller flushes pay. Eight hands beat you.",
                 ),
                 move(
                   "bet",
                   "bet",
                   "best",
-                  "Trips and eleven smaller flushes call. Only the full houses are better.",
+                  "22 worse hands pay, eight better ones don't fold.",
                   0.66,
                 ),
               ],
-              "Bet for the calls. Don't bet for the raise: you're holding the ace of spades, so the hands they bluffed with an hour ago aren't in the deck. If they shove now, it's a full house or a flush that's got carried away.",
+              "Bet for the calls. All nine of their bluffs had the ace of spades in them, and you're holding it.",
             ),
-            "A stronger hand, a fatter bet, and less reason to expect a bluff. The bluffs were all in your hand.",
+            "A stronger hand, a fatter bet, and no bluffs left to catch. They were all in your hand.",
+          ),
+          twist(
+            "nut-jammed",
+            "action",
+            "You bet $70 and they move all in.",
+            { spot: nutFlushJammed },
+            act(
+              "nut-fold",
+              { think: "choose", on: ["blocker", "bluff-catcher"] },
+              "$178 to call, $423 in the middle.",
+              [
+                move(
+                  "fold",
+                  "fold",
+                  "best",
+                  "Eight full houses, and the bluff you know about can't be there.",
+                ),
+                move(
+                  "call",
+                  "call",
+                  "fine",
+                  "It needs four smaller flushes to shove for value. If you've seen them do that, call.",
+                ),
+              ],
+              "You need 30%, which is four worse hands against the eight. You've got the best flush and a much worse call than you had with nine-eight.",
+            ),
+            "Better cards, tighter fold. What you hold decides what they can hold.",
+            { from: "last" },
           ),
         ],
         "Price the shove against folding. Price the bet against checking. People do the first sum and think they've done both.",
@@ -409,10 +479,10 @@ export const goodCallBadPlan: Lesson = {
     ),
   ],
   takeaways: [
-    "A call has to beat its price. A bet has to beat checking.",
-    "Hands you beat that would have checked are already yours. Waking them up costs you your own stack when you're wrong.",
-    "Bet to be called by worse. Treat a bluff-raise as a bonus, and count the callers first.",
-    "Against someone who never bluff-raises, bet and fold. That's a whole plan.",
+    "Before you call, say how many bluffs you need. Then see if you can name them.",
+    "A call has to beat its price. A bet has to beat checking, and that takes more bluffs.",
+    "Hands you beat that would have checked are already yours.",
+    "Against someone who doesn't bluff-raise, bet and fold. That's a whole plan.",
   ],
   drills: [
     drill(
@@ -453,86 +523,99 @@ export const goodCallBadPlan: Lesson = {
     drill(
       "ace-jack-check",
       { spot: jacksUp },
-      tags(2, "river", "in", "reg"),
+      tags(3, "river", "in", "reg"),
+      sort(
+        "aj-list",
+        { think: "read", on: ["combo", "showdown-value"] },
+        "They called the flop and the turn. Which of these do you beat on [Jh 8c 4d Qh 8s]?",
+        { beat: "You beat it", lose: "It beats you" },
+        [
+          item("queens", "King-queen, queen-ten, queen-jack", "lose", "KQ, QT, QJ"),
+          item("eights", "Eights", "lose", "A8s, 98s, 87s, T8s"),
+          item(
+            "ten-nine",
+            "Ten-nine suited",
+            "lose",
+            "T9s",
+            "It was a draw on the flop. The queen finished it.",
+          ),
+          item(
+            "jacks",
+            "King-jack, jack-ten",
+            "beat",
+            "KJ, JT",
+            "Jack-ten had the draw and missed.",
+          ),
+          item("pairs", "Tens and nines", "beat", "TT, 99"),
+          item(
+            "hearts",
+            "Hearts that missed",
+            "beat",
+            "Ah9h, Ah7h, Ah5h, Kh9h, 9h7h, 7h6h, KhTh",
+            "Nine-seven had a gutshot and then picked up hearts.",
+          ),
+        ],
+        "42 beat you, 35 don't. Jack-ten and ten-nine sound like the same draw, and one of them got there on the turn.",
+      ),
       act(
         "aj-river",
         { think: "choose", on: ["showdown-value", "inducing"] },
-        "Second pair now, best kicker. $91 in the middle, and they check.",
+        "$91 in the middle, and they check.",
         [
           move(
             "check",
             "check",
             "best",
-            "You beat their missed draws for free. The worse jacks are the only reason to bet, and there aren't many.",
+            "You beat the missed hearts for free, and you win nearly half of these.",
           ),
           move(
             "small",
             "bet",
             "wrong",
-            "You'll get raised by missed draws, and by eights and queens. You'd be guessing for $155 with a pot you'd already won half the time.",
+            "28 worse hands might pay, 42 better ones will. Then they raise with what's left.",
             0.33,
           ),
           move("big", "bet", "wrong", "King-jack folds and a queen calls.", 1),
         ],
-        "You've called two of those raises, so you know they come. It still isn't a reason to ask for one. Jack-ten and ten-nine lose to you if everybody checks.",
-      ),
-    ),
-    drill(
-      "king-queen-bet",
-      { spot: kingQueen },
-      tags(1, "river", "in", "rec"),
-      act(
-        "kq-river",
-        { think: "choose", on: ["value-bet", "thin-value"] },
-        "The turn checked through. $45 in the middle, and they check the [2s].",
-        [
-          move("check", "check", "wrong", "They called a river with ace-high tonight. Let them."),
-          move("bet", "bet", "best", "Worse kings, pocket pairs and curiosity all call.", 0.55),
-        ],
-        "Plenty of worse hands pay, and this person doesn't raise as a bluff. Bet, and know what you'll do if they do.",
+        "You know the bluff-raise comes. The hands it comes from were already losing to you.",
       ),
     ),
     drill(
       "king-queen-raised",
-      { spot: kingQueenRaised },
-      tags(1, "river", "in", "rec"),
+      { spot: kingQueen },
+      tags(3, "river", "in", "rec"),
+      act(
+        "kq-river",
+        { think: "choose", on: ["value-bet", "thin-value"], at: BEFORE },
+        "The turn checked through. $45 in the middle, and they check the [2s].",
+        [
+          move("check", "check", "wrong", "They pay with any pair. Let them."),
+          move("bet", "bet", "best", "Worse kings, tens, eights and fours all call.", 0.55),
+        ],
+        "There are far more worse pairs than nines. That much is “One more thin one”. The new part's coming.",
+      ),
+      number(
+        "kq-need",
+        { think: "read", on: ["bluff-catcher", "combo"] },
+        "They make it $90. $65 to call into $160 is a 29% price. Fifteen hands with a full house or a nine raise. There are 16 combos of king-jack and king-ten. How many of those have to raise too?",
+        [7, 0, "combos"],
+        "Six in 21 is 28.6%, a hair short of 28.9%. Seven in 22 is 32%. So seven of the 16.",
+      ),
       act(
         "kq-raised",
         { think: "choose", on: ["bluff-catcher"] },
-        "You bet $25 and they make it $90. $65 to call, $160 in the middle.",
+        "They've had a king in this spot four times: three calls and one raise.",
         [
-          move("fold", "fold", "best", "The raise is a nine or better. The bet was still right."),
+          move("fold", "fold", "best", "One in four of 16 is four combos. You needed seven."),
           move(
             "call",
             "call",
             "wrong",
-            "29% is a fair price against somebody who bluffs. You've got no evidence that's who this is.",
+            "“They've raised worse before” is true. They haven't done it often enough.",
           ),
+          move("jam", "allin", "wrong", "Nines call."),
         ],
-        "You didn't bet to find out where you were. You bet because worse hands call. This is the other thing that sometimes happens, and it costs $25.",
-      ),
-      choice(
-        "kq-grade",
-        { think: "goal", on: ["ev"] },
-        "You fold and they show you nine-eight. How was your river?",
-        [
-          best(
-            "good",
-            "Good twice: the bet and the fold",
-            "The bet had payers and the fold had a reason.",
-          ),
-          wrong(
-            "bet-bad",
-            "The fold was good but the bet was a mistake",
-            "Out of a hundred of these, most of the calls are worse than king-queen. This was one of the others.",
-          ),
-          wrong(
-            "see",
-            "I should have paid to see it",
-            "They showed you for nothing. Usually they won't, and you still fold.",
-          ),
-        ],
-        "Mark the two decisions separately. That works in both directions: in the first hand of this lesson the call was good and the bet wasn't.",
+        "A worse hand that sometimes raises is a real thing to know. It moves you from 0% to 21%, and the price is 29%.",
       ),
     ),
     drill(
@@ -560,7 +643,7 @@ export const goodCallBadPlan: Lesson = {
             0.9,
           ),
         ],
-        "Here inducing is simply right. Count the hands on the wrong side: pocket queens and quad sixes, four combos. When almost nothing better can raise you, every bluff is profit and nothing cancels it.",
+        "Queens full and quad sixes are four combos. With so few to cancel them out, a fifth bluff-raise already puts you ahead. The nine-high flush had eight hands on the wrong side.",
       ),
     ),
     drill(
@@ -599,29 +682,18 @@ export const goodCallBadPlan: Lesson = {
       { level: 3, players: ["reg"], street: "river", position: "in", pot: "single" },
       whatIf(
         "trip-nines",
-        "Trip nines, last to act",
+        "When the bluffs and the goods cancel",
         {
           table: { spot: aceNine },
           question: act(
             "nines-start",
             { think: "choose", on: ["inducing", "ev"] },
-            "You made trips on the river with the best kicker. $51 in the middle, and a tricky reg checks. They fold one pair here.",
+            "Trip nines, best kicker. $51, they check. When this reg shoves it's half bluffs. Worse nines and six-five are eight combos that just call.",
             [
-              move(
-                "check",
-                "check",
-                "fine",
-                "It beats all the missed draws. But worse nines and stubborn pairs won't be putting in money by themselves.",
-              ),
-              move(
-                "bet",
-                "bet",
-                "best",
-                "Very little beats you: some straights and a few full houses. Everything else that raises is a gift.",
-                0.6,
-              ),
+              move("check", "check", "fine", "You win the $51 and leave eight calls behind."),
+              move("bet", "bet", "best", "The shoves cancel out. The eight calls don't.", 0.6),
             ],
-            "Unlike the small flush, not many hands are ahead of you. Eight-seven made a straight on the flop and usually raised it.",
+            "Take the shoves: as many win you $225 as lose you $225, measured from a check. That's zero. So the whole decision is who simply calls $30. Worse nines and six-five do, and the better hands shove.",
           ),
         },
         [
@@ -638,65 +710,54 @@ export const goodCallBadPlan: Lesson = {
             act(
               "nines-heart",
               { think: "choose", on: ["showdown-value", "ev"] },
-              "[9d 6h 5h Kc Th], and they check.",
+              "[9d 6h 5h Kc Th], and they check. Half their shoves are still bluffs. Sixes, eights, sevens and worse nines fold.",
               [
                 move(
                   "check",
                   "check",
                   "best",
-                  "You beat what missed, for free. Bet and you're raised by flushes and by bluffs, and you can't tell which.",
+                  "Shoves cancel again, and this time nobody worse calls.",
                 ),
                 move(
                   "bet",
                   "bet",
                   "wrong",
-                  "One pair folds, as advertised. So who's paying you?",
+                  "Two pair, sets and small flushes call it. All of them beat you.",
                   0.4,
                 ),
               ],
-              "Half their raises are bluffs, so if you did bet and call you'd be about right on the price. You'd also have turned a pot you often win for nothing into a coin flip for $225.",
+              "Do any better hands fold? A bare king would, but it had to call a flop of nine-six-five with king-high to be here. Hardly any did. So a bet gets called by better, folds worse, and breaks even on the drama.",
             ),
-            "The person and their raises are the same. You went from beating almost everything to beating only bluffs, and bluffs were already yours.",
+            "The shoves were worth zero both times. You went from eight ordinary customers to none.",
           ),
         ],
-        "How many real hands beat me when they raise? With few, wake them up. With plenty, let them sleep.",
+        "When their raises are half and half, cross them out. Decide on the people who only call.",
       ),
     ),
     drill(
-      "flush-again",
-      { spot: flushRec, at: BEFORE },
-      tags(2, "river", "in", "rec"),
+      "nit-wakes-up",
+      { spot: nitRaise },
+      tags(1, "river", "in", "nit"),
       act(
-        "flush-turn",
-        { think: "choose", on: ["value-bet"], at: { street: "turn", acts: 1 } },
-        "Rewind to the turn. You've just made the flush. $45 in the middle and this person pays with kings.",
+        "nit-raise-fold",
+        { think: "choose", on: ["bluff-catcher", "pot-odds"] },
+        "Queen-high flush. You bet $45 into $106 and the nit makes it $135. $90 to call, $286 in the middle.",
         [
           move(
-            "check",
-            "check",
-            "wrong",
-            "Kings, sevens and a lone big spade all pay now. The next spade or the next pair shuts them up.",
+            "fold",
+            "fold",
+            "best",
+            "Two river raises in a year, both full houses. The board's just paired.",
           ),
-          move("bet", "bet", "best", "Charge while a king still feels like a good hand.", 0.66),
-        ],
-        "Small flushes want their money early.",
-      ),
-      act(
-        "flush-river-rec",
-        { think: "choose", on: ["value-bet", "thin-value"] },
-        "The [7d]. $105 in the middle, and they check.",
-        [
-          move("check", "check", "wrong", "You'd be playing this rec as if they were the reg."),
-          move("bet", "bet", "best", "A price king-ten has already said yes to.", 0.38),
           move(
-            "big",
-            "bet",
+            "call",
+            "call",
             "wrong",
-            "They paid $45 last time. $105 is a different question, and full houses love it.",
-            1,
+            "24% is a lovely price. You'd need them to raise a smaller flush one time in four, and you've never seen it.",
           ),
+          move("jam", "allin", "wrong", "They aren't folding a full house because you're brave."),
         ],
-        "The bet is for kings. So it's a kings-sized bet, and a raise is a fold.",
+        "The bet was for smaller flushes, jacks and overpairs. It got one of the hands it wasn't for.",
       ),
     ),
   ],

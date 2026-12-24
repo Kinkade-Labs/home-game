@@ -32,6 +32,7 @@ const topPairRaised = vary(topPair, {
 const nutDraw = vary(topPair, { id: "our-game.bomb-a4-hearts", cards: "Ah 4h" });
 const fives = vary(topPair, { id: "our-game.bomb-fives", cards: "5s 5d" });
 const eightFour = vary(topPair, { id: "our-game.bomb-84", cards: "8c 4d" });
+const eightFourChecked = vary(topPairChecked, { id: "our-game.bomb-84-checked", cards: "8c 4d" });
 const nineSeven = vary(topPair, { id: "our-game.bomb-97", cards: "9s 7s" });
 
 /** You bet $25 when it was checked round; two came along. */
@@ -197,25 +198,7 @@ export const bombPots: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Back up. Suppose the whale doesn't check to you, but bets $20 into five people. The rec, right behind them, just calls.\n\nTwo hands nobody chose, and now two of them have said something.",
-        },
-        {
-          kind: "thinking",
-          lines: [
-            {
-              think: "read",
-              text: "The bet means a piece of this: a jack, an eight, sometimes nothing, because it's them. The call means less than you'd think. This rec raises two pair, so it's mostly draws and a weak pair.",
-            },
-            {
-              think: "goal",
-              text: "Get paid by the worse jacks and the draws, and lose some of the crowd behind.",
-            },
-            {
-              think: "predict",
-              text: "Call, and three more people get a price. Make it $90 and those three mostly leave, the whale stays half the time, and the draws pay too much.",
-            },
-            { think: "choose", text: "Raise to $90." },
-          ],
+          text: "Back up. Suppose the whale doesn't check to you, but bets $20 into five people. The rec, right behind them, just calls.\n\nTwo hands nobody chose, and now two of them have said something. The whale has a piece of this: a jack, an eight, sometimes nothing, because it's them. And you know this rec raises two pair the moment it turns up.",
         },
         {
           kind: "question",
@@ -249,6 +232,24 @@ export const bombPots: Lesson = {
             explain:
               "In an ordinary pot people bet top pair here and you'd wonder about your kicker. In a bomb pot jack-four is in there, and so is eight-deuce. Your kicker is a much bigger deal than usual, because theirs is so much worse.",
           },
+        },
+        {
+          kind: "thinking",
+          lines: [
+            {
+              think: "read",
+              text: "The bet is a jack or less, most of the time. The call isn't two pair, so it's mostly draws and a weak pair.",
+            },
+            {
+              think: "goal",
+              text: "Get paid by the worse jacks and the draws, and lose some of the crowd behind.",
+            },
+            {
+              think: "predict",
+              text: "Call, and three more people get a price. Make it $90 and those three mostly leave, the whale stays half the time, and the draws pay too much.",
+            },
+            { think: "choose", text: "So raise, to $90." },
+          ],
         },
       ],
     },
@@ -308,7 +309,7 @@ export const bombPots: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Where do the stacks go in these? With one pair or two pair winning less than half of six-way pots by the river, it's bigger hands colliding. And with nobody folding before the flop, the small ones run into the big ones.\n\nTake a heart on the turn. With [6h 4h] you've made a flush, and one time in eight somebody already has a better one, before you've seen a single bet. With [Ah 4h] that number is zero.",
+          text: "Where do the stacks go in these? With one pair or two pair winning less than half of six-way pots by the river, it's bigger hands colliding. And with nobody folding before the flop, the small ones run into the big ones.\n\nTake a heart on the turn. With [6h 4h] you've made a flush, and one time in eight somebody already has a better one, before you've seen a single bet. With [Ah 4h] nobody has a better flush. If the heart is the [9h], somebody could have a *straight* flush, the [Qh Th] or the [Th 7h], and that's two exact cards. Rare enough to forget about, until an ordinary person re-raises you for everything.",
         },
         {
           kind: "question",
@@ -384,7 +385,7 @@ export const bombPots: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "The host can also put out two boards. You've got one hand, each board pays half the pot, and to take it all you need both. With six random Hold'em hands somebody manages that about one time in six. The rest get cut up.\n\nSay it's down to you and one other person. There's $30 in the middle and they bet $60. You're very likely to win the top board. The bottom one, you've got nothing.",
+          text: "The host can also put out two boards. You've got one hand, each board pays half the pot, and to take it all you need both. With six random Hold'em hands somebody manages that about one time in six. The rest get cut up.\n\nSay it's the river, and down to you and one other person. There's $30 in the middle and they bet $60. You're very likely to win the top board. The bottom one, you've got nothing.",
         },
         {
           kind: "math",
@@ -427,12 +428,22 @@ export const bombPots: Lesson = {
                 id: "freeroll",
                 label: "Nothing to lose: you've got one board locked",
                 verdict: "wrong",
-                why: "Top pair isn't a lock on anything here. If it's beaten, you've paid $60 for no boards at all.",
+                why: "If it really were locked you'd call, and take the $15. Top pair isn't a lock on anything here. If it's beaten, you've paid $60 for no boards at all.",
               },
             ],
             explain:
               "A one-board hand folds to big bets far more often than people think. What you want is something on *both*: a good pair up there and a flush draw down here. Then the other person's the one paying to win half.",
           },
+        },
+        {
+          kind: "compare",
+          head: ["They bet", "Whole pot", "Only one board"],
+          rows: [
+            ["Half the pot", "25%", "50%"],
+            ["The pot", "33%", "67%"],
+            ["Twice the pot", "40%", "80%"],
+          ],
+          note: "How often you need to win, two of you left and no more betting. Half the prize, twice the price.",
         },
       ],
     },
@@ -456,7 +467,7 @@ export const bombPots: Lesson = {
         },
         {
           kind: "text",
-          text: "- **Two pair isn't a hand.** Neither, mostly, is one pair of aces.\n- **Draw to the best one.** With 24 cards dealt out, if there's a better flush possible, picture somebody holding it.\n- **Play for a board and a piece of the other.** One player takes both about 15% of the time. The money's made by the person who has one board locked and is still drawing at the second.\n- **With only half to win, fold to big bets,** exactly as above.\n\nAnd if you're not sure what you've got, that's normal, and check.",
+          text: "- **Two pair isn't a hand.** Neither, mostly, is one pair of aces.\n- **Draw to the best one.** With 24 cards dealt out, if there's a better flush possible, picture somebody holding it.\n- **Play for a board and a piece of the other.** One player takes both about 15% of the time. The money's made by the person who has one board locked and is still drawing at the second.\n- **With only half to win, you need to win it twice as often,** exactly as above. Against a big bet that means nearly always.\n\nAnd if you're not sure what you've got, that's normal, and check.",
         },
       ],
     },
@@ -576,16 +587,56 @@ export const bombPots: Lesson = {
                     },
                   ],
                   explain:
-                    "“Any pair in a bomb pot” is how most of the $30 pots turn into somebody else's $150. A weak pair can bet when it's checked round. It can't call into a crowd.",
+                    "“Any pair in a bomb pot” is how most of the $30 pots turn into somebody else's $150. Two people have said they like this flop, and all you've got to say back is “eight”.",
                 },
                 shift:
                   "The price is good and the pair is real. What's missing is any card you'd be glad to see.",
               },
               {
+                id: "all-check",
+                changes: "action",
+                from: "last",
+                say: "Same eight-four, same six of you. This time nobody bets. Five checks, and it's your turn.",
+                table: { spot: eightFourChecked },
+                question: {
+                  id: "all-check",
+                  think: "choose",
+                  concepts: ["showdown-value", "bomb-pot", "multiway"],
+                  kind: "act",
+                  prompt: "$30 in the middle, and nobody's claimed it.",
+                  options: [
+                    {
+                      id: "check",
+                      act: "check",
+                      verdict: "best",
+                      why: "Against five random hands an eight is best about three times in ten. Their checks help, but shy jacks check too. Take the card.",
+                    },
+                    {
+                      id: "bet",
+                      act: "bet",
+                      size: 0.66,
+                      verdict: "fine",
+                      why: "$20 as a stab, and it'll work now and then. Five people is a lot to get through, and you won't enjoy a call.",
+                    },
+                    {
+                      id: "big",
+                      act: "bet",
+                      size: 2,
+                      verdict: "wrong",
+                      why: "$60 to win $30, called by jacks and better.",
+                    },
+                  ],
+                  explain:
+                    "Nobody betting is good news, and it isn't enough. With that many hands out there, somebody usually has you beaten and just doesn't love it.",
+                },
+                shift:
+                  "The bet and the call went away, so you don't have to fold. There are still five of them, so you still can't charge anybody.",
+              },
+              {
                 id: "three-of-you",
                 changes: "players",
                 from: "last",
-                say: "Eight-four again, late at night. There are only three of you, so $15 in the middle, and they've both checked.",
+                say: "Late at night. Everyone's gone home but three of you, so $15 in the middle, and the other two have checked.",
                 table: { spot: threeHanded },
                 question: {
                   id: "three-of-you",
@@ -616,10 +667,10 @@ export const bombPots: Lesson = {
                     },
                   ],
                   explain:
-                    "Against two hands, second pair is a favorite. Against five, with a bet and a call in front, it was a fold.",
+                    "Against two random hands your eight is best about six times in ten. Against five it was three.",
                 },
                 shift:
-                  "You're holding the same rotten eight. It got better because there were three fewer people to be beaten by, and nobody'd claimed the pot.",
+                  "The same rotten eight, and the same checks in front of you. It turned from a check into a bet because there were three fewer people to be beaten by.",
               },
             ],
             lesson:
@@ -633,7 +684,7 @@ export const bombPots: Lesson = {
     "Everyone has any two cards, so ordinary two pairs are real and so is your kicker.",
     "Top pair: bet it now, raise a bet with it, fold it to a raise.",
     "Draw to the best flush or straight, not to a flush or straight.",
-    "Two boards: a hand that can only win one of them needs to win it four times in five.",
+    "Two boards: a hand that can only win one of them needs to win it twice as often as the usual price says.",
   ],
   drills: [
     {

@@ -24,7 +24,8 @@ const nutsQuiet = vary(floppedNuts, {
     CO: {
       type: "rec",
       tendencies: ["raises-only-the-nuts"],
-      notes: "On wet boards tonight: just called $20 with two pair, then just called $25 with a set.",
+      notes:
+        "On wet boards tonight: just called $20 with two pair, then just called $25 with a set.",
     },
   },
 });
@@ -369,7 +370,7 @@ export const smallBets: Lesson = {
               },
             ],
             explain:
-              "The hands with nothing are inelastic: they fold to any bet at all, so pay as little as you can for it. The aces are inelastic too, the other way.\n\nIt needs a person who gives up when they miss. Somebody who calls once with any two overcards, or likes to check-raise a small bet, takes the profit out of it.\n\nThen stop. If they call, they've got an ace or a pair, and the folding part of their range went home on the flop. A second bet is asking the people who stayed.",
+              "The hands with nothing are inelastic: they fold to any bet at all, so pay as little as you can for it. The aces are inelastic too, the other way.\n\nIt needs a person who gives up when they miss. Somebody who calls once with any two overcards, or likes to {check-raise} a small bet, takes the profit out of it.\n\nThen stop. If they call, they've got an ace or a pair, and the folding part of their range went home on the flop. A second bet is asking the people who stayed.",
           },
         },
       ],
@@ -958,7 +959,7 @@ export const smallBets: Lesson = {
             {
               upTo: 0.5,
               verdict: "best",
-              why: "$5 to $17: threes, fours and ace-high can be nosy for that, and kings obviously pay.",
+              why: "$5 to $18: threes, fours and ace-high can be nosy for that, and kings obviously pay.",
             },
             {
               upTo: 1,

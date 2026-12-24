@@ -8,7 +8,7 @@ const flushReg = vary(flushRiver, {
     BTN: {
       type: "reg",
       notes:
-        "You've seen them bet top pair on three rivers tonight, and fire a missed draw on another.",
+        "Four rivers tonight. Bet top pair on three of them, once with a flush card just out, and fired a missed draw on the other.",
     },
   },
 });
@@ -219,6 +219,13 @@ export const betFirst: Lesson = {
             items: [
               { id: "jacks", label: "A-J, K-J, Q-J", hands: "AJ, KJ, QJ", in: "calls" },
               {
+                id: "flushes",
+                label: "Smaller flushes, like [Ks 8s] and [7s 6s]",
+                hands: "KsQs, Ks8s, Ks7s, Ks6s, Ks5s, Qs8s, 8s7s, 7s6s, 6s5s",
+                in: ["bets", "calls"],
+                why: "These do bet, and they'd call a raise. They also call your bet, and some of them raise it for you.",
+              },
+              {
                 id: "two-pair",
                 label: "J-9",
                 hands: "J9",
@@ -230,7 +237,7 @@ export const betFirst: Lesson = {
                 label: "9-9 and 2-2",
                 hands: "99, 22",
                 in: ["bets", "calls"],
-                why: "The one group a check might get a bet out of. There are six of them.",
+                why: "Another group a check might get a bet out of. There are six of them.",
               },
               {
                 id: "missed",
@@ -249,7 +256,7 @@ export const betFirst: Lesson = {
               },
             ],
             explain:
-              "33 combos of jacks, and a check gets nothing from any of them. The six sets might bet. The misses give up. Checking is good when they bet too many hands, and here they bet almost none.",
+              "33 combos of jacks, and a check gets nothing from any of them. The nine smaller flushes and the six sets might bet for you, and then you'd raise. But they'll put money in when you lead as well. The misses give up. So a check only wins extra from the hands that were paying you either way, and loses all the jacks.",
           },
         },
         {
@@ -301,7 +308,7 @@ export const betFirst: Lesson = {
               },
             ],
             explain:
-              "In our bots' hands $80 gets called about two times in three, and $155 a bit under half, which comes to nearly the same money and slightly favours the big one. So pick from what you know about them. If this person can't fold a jack, go to the top. If they looked sick when the spade came, come down.",
+              "Do it in dollars. $80 that gets called two times in three makes you $53. $155 only has to be called a bit over one time in three to match that. So a big one has room to scare people off and still come out ahead. If you've seen this person fold one pair to a big river bet, come down. If you haven't, go towards the top.",
           },
         },
       ],
@@ -407,7 +414,7 @@ export const betFirst: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Third use, and the rarest. You called $10 with [8h 7h], the turn checked through, and everything missed. Eight-high. You can't win this by checking.\n\nThe usual advice is that a bluff from the front has to be loud, because people don't believe little leads. That's true if they've got a pair. So before you pick a number, ask what they've got.",
+          text: "Third use, and the rarest. You called $10 with [8h 7h], the turn checked through, and nearly everything missed. Eight-high. You can't win this by checking.\n\nThe usual advice is that a bluff from the front has to be loud, because people don't believe little leads. That's true if they've got a pair. So before you pick a number, ask what they've got.",
         },
         {
           kind: "question",
@@ -439,7 +446,7 @@ export const betFirst: Lesson = {
               },
             ],
             explain:
-              "$10 was mostly draws and hope, and none of it got there. Then they passed on the turn. That's a lot of hands that can't call anything.",
+              "$10 was mostly draws and hope, and none of it got there, bar the odd ace-five or six-five. Then they passed on the turn. That's a lot of hands that can't call anything.",
           },
         },
         {
@@ -456,7 +463,7 @@ export const betFirst: Lesson = {
               {
                 upTo: 0.8,
                 verdict: "best",
-                why: "$20 to $35 folds about three in four of our bot recs. The misses go for any price, and the nines mostly weren't going.",
+                why: "The misses go for any price, and the misses are most of it. The nines mostly weren't going.",
               },
               {
                 upTo: 1.3,
@@ -1210,19 +1217,19 @@ export const betFirst: Lesson = {
               id: "half",
               act: "bet",
               size: 0.5,
-              verdict: "best",
-              why: "A king calls, a nine might, and the station's seen this film before and likes it.",
+              verdict: "fine",
+              why: "A king calls, a nine might, and the station's in. If they both pay you've made $100, and that's the good version.",
             },
             {
               id: "pot",
               act: "bet",
               size: 1.2,
-              verdict: "fine",
-              why: "The station may pay it. The rec with K-T probably doesn't, and it's nice to have two chances.",
+              verdict: "best",
+              why: "One call from the station is $120. That's more than both of them paying the small one.",
             },
           ],
           explain:
-            "With two people to call, a size that both can manage beats one that only the stubborn one can. You're selling to the table.",
+            "It feels right to pick a price both of them can manage. Add it up: two calls at $50 is $100, and the rec won't always have a hand that calls. One call at $120 beats it, and you've got a station to make it. The small bet is better when neither of them pays off a big one.",
         },
       ],
     },

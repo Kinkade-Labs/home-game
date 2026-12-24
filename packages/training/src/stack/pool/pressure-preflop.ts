@@ -474,7 +474,7 @@ const smallPairFamily: StackSetup = {
       {
         ask: "What if everybody has $100 instead of $300?",
         think:
-          "Fold. The ticket still costs $10 and still comes in one time in eight, but the prize is now $90 at the very most, and you don't win it every time you hit.",
+          "Closer, and I'd let it go. The $23 already in there plus their last $90 makes $113, and you needed about $80 a hit. So it works if queens pay you off nearly every time. But some of those raises are ace-king that missed, and they pay nothing. At $300 there's room for that. At $100 there isn't much.",
       },
       {
         ask: "What if you have [Tc Td]?",
@@ -509,7 +509,7 @@ const blindStealNit: StackSetup = {
   coach: {
     about:
       "It's folded to you in the small blind and the only person left is the one who folds. Your cards hardly matter for the first $7. They start to matter when the nit calls, because then you're holding jack-high, first to act, against someone who picked their hand on purpose.",
-    plan: "Raise to $6 to $8 and expect to win right there most of the time. If you're called, one small bet at the flop is worth a try. After that, believe them, unless a card comes that helps you.",
+    plan: "Raise to $6 to $8 and expect to win right there most of the time. If you're called, one small bet at the flop is worth a try. After that, believe them, unless a card comes that helps you. A second diamond on the turn does.",
     streets: {
       pre: {
         they: "Two random cards, for now. But a nit throws away about eight in ten of them when somebody raises.",
@@ -574,27 +574,28 @@ const blindStealNit: StackSetup = {
         ],
       },
       turn: {
-        they: "If they called you, it's a queen or a stubborn little pair, about half and half. If everybody checked, it's weak: ace-high and little pairs that didn't fancy it.",
-        want: "If nobody's bet yet, to take it now. If they've called once, to be out of this cheaply.",
+        they: "If they called you, it's a queen or a stubborn little pair, about half and half. If everybody checked, it's weak: ace-high and little pairs that didn't fancy it. The ten helps a few of those. It helps you more: you've got a flush draw now.",
+        want: "A diamond, one time in five, and now and then a jack. If nobody's bet yet, the pot will do.",
         choices: [
           {
             act: "check",
-            say: "After a call, fine: you tried, they have something. After a quiet flop it's too timid, that check of theirs was permission.",
+            say: "After a call, fine: you tried, they have something, and a free card with nine diamonds in it is worth having. After a quiet flop it's a bit timid. That check of theirs was permission.",
           },
           {
             act: "bet",
-            say: "Reasonable either way. An eight does fold here some of the time, because a nit with one small pair hates a second bet. A queen doesn't. Make this the last one.",
+            say: "Reasonable either way, and better than it was on the flop. An eight folds some of the time, a queen doesn't, and when you're called there are nine diamonds to come.",
           },
-          { act: "fold", grade: "strong", say: "They've woken up. Off you go." },
+          {
+            act: "fold",
+            say: "It's about the price now. Nine diamonds is one in five, so a bet close to the pot is a fold. To something small you're leaving too early.",
+          },
           {
             act: "call",
-            grade: "leak",
-            say: "You've got a jack, and a nit who's betting. The jack isn't even live as often as you'd like.",
+            say: "Up to about half the pot, go ahead: you're nearly getting the price from the diamonds alone, a jack is good against the small pairs, and there's more to win when you get there. Past that, no.",
           },
           {
             act: "raise",
-            grade: "leak",
-            say: "There are people you can do this to. They don't sit still this long.",
+            say: "You do have the draw if you're wrong. But a nit who bets here mostly has the queen, and that one isn't leaving. It needs a hand that can fold. Calling a small bet gets you the same card for less.",
           },
         ],
       },
@@ -665,7 +666,7 @@ const smallBlindLimps: StackSetup = {
   coach: {
     about:
       "Everyone's out except the small blind, who put in $1 because it was only $1. You could check and see a free flop. But you'll act last on every street, and they haven't said they like their hand.",
-    plan: "Raise to about $7 to $10. They fold now and then, and when they don't, you're playing a bigger pot in position with a slightly better hand than theirs. Bet most flops once. If they call, slow down until you've got something.",
+    plan: "Raise to about $7 to $10. They fold now and then, and when they don't, you're playing a bigger pot in position with a slightly better hand than theirs. On most flops, bet small once or take the free card. If they call a bet, slow down until you've got something.",
     streets: {
       pre: {
         they: "Around half the deck. It's a dollar into a $3 pot, so nobody's choosy, and the hands they really like usually raise.",
@@ -688,11 +689,6 @@ const smallBlindLimps: StackSetup = {
             say: "You can't lose money on a free flop. You also can't win much of a $4 pot. It's only a small miss, but you'll get this spot every round.",
           },
           // The checker wants something for a bet wherever there's nothing to call. It's a raise here.
-          {
-            act: "bet",
-            grade: "strong",
-            say: "King-nine is a shade ahead of the half of the deck they'd limp, and you've got the seat. Make them pay more than a dollar for this.",
-          },
         ],
       },
       flop: {
@@ -701,9 +697,9 @@ const smallBlindLimps: StackSetup = {
         choices: [
           {
             act: "bet",
-            size: [0, 0.75],
+            size: [0, 0.6],
             grade: "strong",
-            say: "You'd bet an ace here, so say you've got one. Ten-nine and queen-six can't argue, and if you check they get two more cards to beat king-high with.",
+            say: "You'd bet an ace here, so say you've got one. Half the pot has to work one time in three. Some of what folds was behind you, but it had two live cards, and it doesn't get to use them.",
           },
           {
             act: "bet",
@@ -711,8 +707,8 @@ const smallBlindLimps: StackSetup = {
           },
           {
             act: "check",
-            grade: "fine",
-            say: "King-high can win a small pot now and then. But the person who bets first at a pot this size usually gets it, and you had the chance.",
+            grade: "strong",
+            say: "About as good. King-high is ahead of plenty that checked, and it gets to a cheap showdown fairly often. You give ten-nine a free look, and you don't pay an ace to tell you it's there.",
           },
           {
             act: "fold",
@@ -785,7 +781,7 @@ const smallBlindLimps: StackSetup = {
       {
         ask: "What if the small blind raises to $8 instead of limping?",
         think:
-          "It's a different person's hand now. This rec raises about one hand in twelve there, and king-nine is behind that. You're in position and getting a fair price, so one call is all right, but the pot isn't lying around waiting for you any more.",
+          "It's a different person's hand now. This rec raises about one hand in twelve there, and king-nine wins about three times in ten against that. $6 to win $10 asks for more than one in three. Position makes up some of it and not all of it. Let it go, and call the ones who raise there every time.",
       },
       {
         ask: "What if you have [7c 2d]?",
@@ -831,19 +827,19 @@ const fourHandedSteal: StackSetup = {
     plan: "Raise to about $6. If one of them calls, you still get to act last: bet small once at a flop with an ace or king on it, and stop there if they stay. A nit who calls twice has a hand.",
     streets: {
       pre: {
-        they: "Any two cards each, but they only play about one hand in five. Both of them fold more than two times in three.",
+        they: "Any two cards each. They've been playing one hand in ten. Say they loosen up in the blinds and each plays one in seven: then both fold nearly three times in four.",
         want: "Both to fold. If not, one caller, with you behind them.",
         choices: [
           {
             act: "raise",
-            to: [4, 12],
+            to: [4, 8.5],
             grade: "strong",
-            say: "$6 to win $3 has to get through two times in three if it's a pure steal. It does that by itself against these two, and ten-eight suited in position wins its share of the rest.",
+            say: "$6 to win $3 has to get through two times in three if it's a pure steal. By that count it does, with a little to spare. And when one of them calls, you've got ten-eight suited and the last word.",
           },
           {
             act: "raise",
             grade: "fine",
-            say: "They weren't going to call $6 with rubbish either. All the extra does is make it dearer when one of them has it.",
+            say: "They weren't going to call $6 with rubbish either. At $12 it has to work four times in five, and that's more than even these two fold.",
           },
           {
             act: "call",
@@ -873,7 +869,7 @@ const fourHandedSteal: StackSetup = {
           {
             act: "check",
             grade: "fine",
-            say: "Close enough. You might pick up a gutshot or a pair for free, but ten-high won't win many, and queen-jack just got a free draw to beat you with.",
+            say: "Close enough. You might pick up a gutshot or a pair for free. But queen-jack is beating you right now, and it would have gone away for $4.",
           },
           {
             act: "fold",
@@ -1019,8 +1015,20 @@ const headsUpKing: StackSetup = {
         choices: [
           {
             act: "bet",
+            size: [0.25, 0.85],
             grade: "strong",
             say: "Half the pot has to work one time in three. Their hand is a miss more often than not, and somebody with jack-nine has no way to know that yours is too.",
+          },
+          {
+            act: "bet",
+            size: [0, 0.25],
+            grade: "fine",
+            say: "It might take it. A jack-nine that would have left for half the pot can stay and look for this.",
+          },
+          {
+            act: "bet",
+            grade: "fine",
+            say: "Seven in ten have missed, and they fold to half the pot as well. The bigger you go, the more often it has to work, and the queens and fives are the same people at any price.",
           },
           {
             act: "check",
@@ -1047,8 +1055,14 @@ const headsUpKing: StackSetup = {
         choices: [
           {
             act: "bet",
+            size: [0.25, 1.2],
             grade: "strong",
             say: "You've got two ways to win now. A five or a deuce can fold to the ace, and if it doesn't, there are nine spades to come.",
+          },
+          {
+            act: "bet",
+            grade: "fine",
+            say: "You do have the draw underneath. But a five that folds to this folded to a normal bet too, and the queen that calls has made the river expensive.",
           },
           {
             act: "check",
@@ -1143,10 +1157,10 @@ const suitedAceTakeover: StackSetup = {
   coach: {
     about:
       "Seven raises in eight buttons. Nobody gets dealt that many hands. Calling with ace-five means playing it out of position, one bet at a time, against a better-than-average player. There's another way, and it makes them prove it.",
-    plan: "Re-raise to around $30. They fold a lot, and you're holding an ace, so they have aces less often. If they call, bet again on boards you'd like with ace-king, especially when you've picked up a draw. If they're still there after a second bet, it's a real hand.",
+    plan: "Re-raise to around $30, or call if you'd rather see how they take it first. They fold a lot, and you're holding an ace, so they have aces less often. If they call, bet again on boards you'd like with ace-king, especially when you've picked up a draw. If they're still there after a second bet, it's a real hand.",
     streets: {
       pre: {
-        they: "A lot of the deck, going by the last eight. Maybe one hand in seven of it can stand a re-raise.",
+        they: "A lot of the deck, going by the last eight. To stop you doing this at a profit they'd have to stay with close to half of it, and that's a lot of queen-seven.",
         want: "The $11 and the button back. If they come along, a pot where you've got the lead and a hand that can make the nuts.",
         choices: [
           {
@@ -1161,8 +1175,8 @@ const suitedAceTakeover: StackSetup = {
           },
           {
             act: "call",
-            grade: "fine",
-            say: "You're getting a decent price and nobody would blame you. You'll be first to act with ace-high most of the time, against somebody who's good at betting when you check.",
+            grade: "strong",
+            say: "Also good. You're getting a fair price with a hand that's ahead of a lot of what they open, and you haven't seen how they take a re-raise. The catch is that you'll be first to act with ace-high, against somebody who's good at betting when you check.",
           },
           {
             act: "fold",
@@ -1177,8 +1191,7 @@ const suitedAceTakeover: StackSetup = {
           {
             act: "bet",
             size: [0, 0.8],
-            grade: "strong",
-            say: "You re-raised and a king came. That's ace-king's favourite flop, and eights through queens know it. Most of them call once anyway. That's all right: you have a flush draw, and this bet makes room for the one they fold to.",
+            say: "If you re-raised, this is the flop for it: a king is ace-king's favourite card, and eights through queens know it. Most of them call once anyway. That's all right, you've a flush draw, and this bet makes room for the one they fold to. If you only called, leading isn't much of a story. Check, and let them bet into your draw.",
           },
           {
             act: "bet",
@@ -1340,8 +1353,7 @@ const squeezeTheCallers: StackSetup = {
           {
             act: "bet",
             size: [0, 0.45],
-            grade: "strong",
-            say: "Good against one of them. It gets king-queen to pay or go, and it doesn't cost much when they've got the pair. Into two people it's mostly a gift.",
+            say: "If you re-raised and one of them came along, good: it gets king-queen to pay or go, and it doesn't cost much when they've got the pair. Into both of them it's mostly a gift. If you only called before the flop, there's no story behind it and two people to tell it to.",
           },
           {
             act: "bet",
@@ -1755,7 +1767,7 @@ const strangerReraises: StackSetup = {
       {
         ask: "What if you have [Tc Td]?",
         think:
-          "Closer, and with $200 behind still not great. You'll flop a set one time in eight, and that needs to win about $165 to pay for the misses. That's all they've got left. With $400 each it's a comfortable call.",
+          "Closer, and with $200 each still not great. You'll flop a set about one time in eight, so each one has to bring in about $165. $45 of that is in the middle already. The other $120 has to come out of their last $168, and ace-king that missed isn't paying it. With $400 each it's a comfortable call.",
       },
     ],
   },

@@ -121,15 +121,15 @@ export const aceQueen: Spot = {
   villains: {
     BB: {
       type: "maniac",
-      stack: 600,
+      stack: 390,
       notes:
-        "Shoved two rivers tonight and got called both times: a flush, and ten-high. Raises big draws and big hands straight away.",
+        "Shoved four rivers tonight and got called every time: a flush, ten-high, two pair, eight-high. Raises big draws and big hands straight away.",
     },
   },
   line: {
     pre: "BTN raise 20, BB call",
     flop: { cards: "Qs Jd 9d", acts: "BB check, BTN bet 20, BB call" },
-    turn: { card: "5h", acts: "BB check, BTN bet 100, BB call" },
+    turn: { card: "5h", acts: "BB check, BTN bet 50, BB call" },
     river: { card: "3d", acts: "BB allin" },
   },
 };
@@ -138,8 +138,8 @@ export const aceQueenRec = vary(aceQueen, {
   villains: { BB: { type: "rec", notes: "Polite, sociable, hasn't shown a river bluff." } },
 });
 export const aceQueenSmall = vary(aceQueen, {
-  id: "facing-bets.ace-queen-bet-90",
-  line: { river: { card: "3d", acts: "BB bet 90" } },
+  id: "facing-bets.ace-queen-bet-60",
+  line: { river: { card: "3d", acts: "BB bet 60" } },
 });
 export const aceQueenTurnChecked = vary(aceQueen, {
   id: "facing-bets.ace-queen-turn-checked",
@@ -166,7 +166,7 @@ export const jacks: Spot = {
   id: "facing-bets.jacks-shove",
   players: 9,
   blinds: [2, 5],
-  stack: 1000,
+  stack: 970,
   hero: "UTG",
   cards: "Js Jc",
   villains: {
@@ -340,7 +340,7 @@ export const tenEight: Spot = {
       type: "rec",
       tendencies: ["overfolds-to-big-bets"],
       notes:
-        "Earlier: bet $160 on a river with a set. Folded ace-king face up to a big river raise, and was proud of it.",
+        "Bet $160 into about $200 on a river with a set. Bet small on two other rivers with one pair, got raised to more than $300 both times, and folded both face up: ace-king on a king-high board, then queens.",
     },
   },
   line: {

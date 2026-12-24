@@ -56,7 +56,8 @@ const tripleBluffyEight = vary(tripleThinEight, {
   villains: {
     CO: {
       tendencies: ["barrels-too-much"],
-      notes: "Two rivers seen, three bets each time. Called on both, and showed queen-ten high and a missed flush draw.",
+      notes:
+        "Two rivers seen, three bets each time. Called on both, and showed queen-ten high and a missed flush draw.",
     },
   },
 });
@@ -70,7 +71,8 @@ export const regChecksRiver: Spot = {
   villains: {
     CO: {
       type: "reg",
-      notes: "Bet a river with second pair for value an hour ago, and got paid. Checked another one and folded to a bet.",
+      notes:
+        "Bet a river with second pair for value an hour ago, and got paid. Checked another one and folded to a bet.",
     },
   },
   line: {
@@ -329,7 +331,8 @@ export const THE_REG: Lesson = {
               {
                 id: "check",
                 act: "check",
-                verdict: "fine", why: "It costs nothing, and you've only got two hands to go on. But nine-high never wins, and this looks like somebody who's finished.",
+                verdict: "fine",
+                why: "It costs nothing, and you've only got two hands to go on. But nine-high never wins, and this looks like somebody who's finished.",
               },
               {
                 id: "small",
@@ -525,7 +528,8 @@ export const THE_REG: Lesson = {
                     {
                       id: "fold",
                       act: "fold",
-                      verdict: "fine", why: "You've seen two hands, not a habit. If queens, jacks and tens only sometimes come this far, folding is right.",
+                      verdict: "fine",
+                      why: "You've seen two hands, not a habit. If queens, jacks and tens only sometimes come this far, folding is right.",
                     },
                     {
                       id: "call",

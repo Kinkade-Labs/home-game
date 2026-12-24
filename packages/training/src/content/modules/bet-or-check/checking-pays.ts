@@ -2,6 +2,23 @@ import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
 import { IN, IN_3BET, IN_100, OUT_100 } from "./spots";
 
+const kingJackRaised: Spot = {
+  id: "bet-or-check.kj-maniac-raises",
+  hero: "BTN",
+  cards: "Kc Jd",
+  villains: {
+    BB: {
+      type: "maniac",
+      notes:
+        "Raises small bets when they think you're weak: four times tonight. Showed nine-high and bottom pair.",
+    },
+  },
+  line: {
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Kd 7s 2h", acts: "BB check, BTN bet 7, BB raise 30" },
+  },
+};
+
 const topSet: Spot = {
   id: "bet-or-check.kings-full-of-patience",
   stack: 300,
@@ -892,7 +909,12 @@ export const CHECKING_PAYS: Lesson = {
               verdict: "wrong",
               why: "You need to be good about one time in four, and you gave them every reason to be bluffing.",
             },
-            { id: "call", act: "call", verdict: "best", why: "Rope, meet hand." },
+            {
+              id: "call",
+              act: "call",
+              verdict: "best",
+              why: "$12 to win $33. A tired seven and a bluff are both in there, and tens beat both.",
+            },
             {
               id: "raise",
               act: "raise",
@@ -939,7 +961,7 @@ export const CHECKING_PAYS: Lesson = {
             },
           ],
           explain:
-            "Sometimes a check is a plan, and sometimes it's nerves with a plan's coat on. Ask who it's for. If you can't name someone who bets or someone who needs to catch up, it's nerves.",
+            "Ask who the check is for. Here it would need a hand that bets when you don't, or one that's a card short of calling. Eights and worse queens are neither: they're ready to pay $40 now.",
         },
         {
           id: "move",
@@ -958,6 +980,75 @@ export const CHECKING_PAYS: Lesson = {
             },
           ],
           explain: "This is the hand you've been folding all night to get. Send the bill.",
+        },
+      ],
+    },
+    {
+      id: "bet-and-call",
+      table: { spot: kingJackRaised },
+      tags: { ...IN_100, level: 3, street: "flop", players: ["maniac"] },
+      questions: [
+        {
+          id: "open-the-door",
+          at: { street: "flop", acts: 1 },
+          kind: "act",
+          think: "choose",
+          concepts: ["giving-rope", "maniac"],
+          prompt:
+            "King-jack, a quiet flop, $21 in the middle. They check. This one likes to raise small bets.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "fine",
+              why: "They'll probably bet the turn. A check works on this person too. It just starts a street later.",
+            },
+            {
+              id: "small",
+              act: "bet",
+              to: 7,
+              verdict: "best",
+              why: "Sevens and small pairs call it, and the hands with nothing raise it.",
+            },
+            {
+              id: "big",
+              act: "bet",
+              size: 1,
+              verdict: "wrong",
+              why: "$20 looks like you mean it. The hands with nothing go home.",
+            },
+          ],
+          explain:
+            "Checking isn't the only way to let somebody bluff. This person has shown you what they do to a small bet, so a small bet does it too. Before you make it, decide what you'll do when the raise comes.",
+        },
+        {
+          id: "and-call-it",
+          kind: "act",
+          think: "choose",
+          concepts: ["giving-rope", "pot-odds"],
+          prompt: "You bet $7. They make it $30. $23 more to you, and $58 out there.",
+          options: [
+            {
+              id: "fold",
+              act: "fold",
+              verdict: "wrong",
+              why: "Against most people, yes. This is the person you bet $7 to hear from.",
+            },
+            {
+              id: "call",
+              act: "call",
+              verdict: "best",
+              why: "You need to be good a bit under three times in ten, and their junk stays in to try again.",
+            },
+            {
+              id: "shove",
+              act: "allin",
+              verdict: "wrong",
+              why: "The junk folds. Sets and two pair don't.",
+            },
+          ],
+          explain:
+            "Sets and two pair are only about eight hands on this flop. Four or so bluffs to go with them and $23 is a fair price, and this person finds a lot more than four.\n\nPut an ordinary rec in that seat and it's the same bet and a fold to the raise. What makes a decent hand worth calling with is who's raising it.",
         },
       ],
     },

@@ -97,12 +97,12 @@ export const wouldThey: Lesson = {
   steps: [
     {
       id: "the-shove",
-      title: "$460, and a flush card",
+      title: "$300, and a flush card",
       table: { spot: aceQueen },
       blocks: [
         {
           kind: "text",
-          text: "$2/$5. Ace-queen on [Qs Jd 9d]. You bet $20, then $100 when the [5h] came, and the big blind called both. The river is the [3d] and they shove $460 into $282.\n\nThe diamonds got there. Your stomach has an opinion. Park it, because first there's something to notice about the two calls. This is a {maniac} who raises big hands and big draws the moment they get them.",
+          text: "$2/$5. Ace-queen on [Qs Jd 9d]. You bet $20, then $50 when the [5h] came, and the big blind called both. The river is the [3d] and they shove $300 into $182.\n\nThe diamonds got there. Your stomach has an opinion. Park it, because first there's something to notice about the two calls. This is a {maniac} who raises big hands and big draws the moment they get them.",
         },
         {
           kind: "question",
@@ -146,7 +146,7 @@ export const wouldThey: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "So what's in this person's hand? Not what you fear, and not what you hope. Everything that calls a raise, calls $20 and calls $100, and is looking at that [3d] now.",
+          text: "So what's in this person's hand? Not what you fear, and not what you hope. Everything that calls a raise, calls $20 and calls $50, and is looking at that [3d] now.",
         },
         {
           kind: "question",
@@ -177,15 +177,15 @@ export const wouldThey: Lesson = {
               },
               {
                 id: "tens",
-                label: "A ten with a small card: T-7, T-6, T-5, T-4",
-                hands: "T7o, Ts7s, Th7h, Tc7c, Ts6s, Th6h, Tc6c, Ts5s, Tc5c, Ts4s, Th4h, Tc4c",
+                label: "A ten with a small card: T-7, T-6, T-4",
+                hands: "T7o, Ts7s, Th7h, Tc7c, Ts6s, Th6h, Tc6c, Ts4s, Th4h, Tc4c",
                 in: "nothing",
                 why: "9-T-J-Q: open-ended for two streets, and now ten-high.",
               },
               {
                 id: "eights",
-                label: "8-7",
-                hands: "87o, 8s7s, 8h7h, 8c7c",
+                label: "8-7, half the time (only a {gutshot}, so some folded the turn)",
+                hands: "87o:0.5, 8s7s:0.5, 8h7h:0.5, 8c7c:0.5",
                 in: "nothing",
                 why: "A ten would have done it. Eight-high.",
               },
@@ -197,7 +197,7 @@ export const wouldThey: Lesson = {
               },
             ],
             explain:
-              "26 beat you. 38 have nothing at all. The worse pairs mostly check and hope to win for free, so leave them out. That 38 is the **could** column: hands they could be bluffing with. It's a fact about the deck, and it would be about the same for anybody who called twice.",
+              "26 beat you. About 28 have nothing at all. The worse pairs mostly check and hope to win for free, so leave them out. That 28 is the **could** column: hands they could be bluffing with. It comes from what this person plays before the flop and what they'll call $50 with. Somebody who folds ten-six and lets gutshots go has a much shorter one.",
           },
         },
       ],
@@ -209,18 +209,18 @@ export const wouldThey: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Now the part that isn't about the deck. Of those 38, how many does *this person* push in for $460?\n\nMost people, most of the time: hardly any. They look at ten-high, look at the pot, sigh, and check. Holding a missed draw is common. Betting it is a personality trait. At $1/$2 and $2/$5 people hold missed draws far more often than they bet them, and the bigger the bet the wider that gap gets.\n\nSo don't ask “could they have ten-seven?”. Yes. Ask four things, in this order.",
+          text: "Now the part that isn't about the deck. Of those 28, how many does *this person* push in for $300?\n\nMost people, most of the time: hardly any. They look at ten-high, look at the pot, sigh, and check. Holding a missed draw is common. Betting it is a personality trait. At $1/$2 and $2/$5 people hold missed draws far more often than they bet them, and the bigger the bet the wider that gap gets.\n\nSo don't ask “could they have ten-seven?”. Yes. Ask four things, in this order.",
         },
         {
           kind: "compare",
           head: ["Ask", "The maniac", "A friendly rec"],
           rows: [
+            ["**1.** Is there anything to bluff with?", "28 hands with nothing", "Nearly as many"],
             [
-              "**1.** Is there anything to bluff with?",
-              "38 hands with nothing",
-              "About the same 38",
+              "**2.** Do they bluff like this?",
+              "You've seen ten-high and eight-high",
+              "Never seen it",
             ],
-            ["**2.** Do they bluff like this?", "You've paid to see ten-high", "Never seen it"],
             ["**3.** Did I give them a reason?", "Doesn't need one", "You bet twice. No"],
             [
               "**4.** Does this size look like it?",
@@ -238,7 +238,7 @@ export const wouldThey: Lesson = {
             concepts: ["underbluff", "read"],
             kind: "choice",
             prompt:
-              "Swap one player for the other. How many of the 38 *possible* bluffs disappear?",
+              "Swap one player for the other. How many of the 28 *possible* bluffs disappear?",
             options: [
               {
                 id: "most",
@@ -248,9 +248,9 @@ export const wouldThey: Lesson = {
               },
               {
                 id: "none",
-                label: "None. They still hold them. They just check",
+                label: "Hardly any. They still hold them. They just check",
                 verdict: "best",
-                why: "The cards are the same. What changes is what happens to them on the river.",
+                why: "A rec plays a few less of the worst tens. The big change is what happens to the rest on the river.",
               },
               {
                 id: "half",
@@ -272,7 +272,7 @@ export const wouldThey: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "It helps to sit in their chair for a minute. You're the rec. You have ten-seven, you called $20 and $100, and you missed.\n\nThe other person has bet twice. They obviously like something. Your whole $460 is in front of you. If you shove and get called, you have to turn over ten-high with everybody watching, and explain it. If you check, you lose the $140 you've already said goodbye to.\n\nSo you check. Nearly everyone does. They're not bad at poker. Bluffing big is unpleasant, and checking is free.",
+          text: "It helps to sit in their chair for a minute. You're the rec. You have ten-seven, you called $20 and $50, and you missed.\n\nThe other person has bet twice. They obviously like something. Your last $300 is in front of you. If you shove and get called, you have to turn over ten-high with everybody watching, and explain it. If you check, you lose the $90 you've already said goodbye to.\n\nSo you check. Nearly everyone does. They're not bad at poker. Bluffing big is unpleasant, and checking is free.",
         },
         {
           kind: "question",
@@ -315,17 +315,17 @@ export const wouldThey: Lesson = {
       blocks: [
         {
           kind: "math",
-          title: "$460 to win $742",
+          title: "$300 to win $482",
           lines: [
-            { say: "The price", sum: "460 / (742 + 460)", is: 38, unit: "%" },
-            { say: "If they shove all 38 with nothing", sum: "38 / (26 + 38)", is: 59, unit: "%" },
-            { say: "If they shove half", sum: "19 / (26 + 19)", is: 42, unit: "%" },
-            { say: "If they shove one in ten", sum: "4 / (26 + 4)", is: 13, unit: "%" },
+            { say: "The price", sum: "300 / (482 + 300)", is: 38, unit: "%" },
+            { say: "If they shove all 28 with nothing", sum: "28 / (26 + 28)", is: 52, unit: "%" },
+            { say: "If they shove half", sum: "14 / (26 + 14)", is: 35, unit: "%" },
+            { say: "If they shove one in ten", sum: "3 / (26 + 3)", is: 10, unit: "%" },
           ],
         },
         {
           kind: "text",
-          text: "So it's a call if they fire a bit less than half of what they missed with. Now you've got something to judge. Not “is he bluffing?”, but “does this person shove ten-seven here at least four times in ten?”",
+          text: "So it's a call if they fire a bit more than half of what they missed with: 16 of the 28. Now you've got something to judge. Not “is he bluffing?”, but “does this person shove ten-seven here more often than they check it?”\n\nThere's an easier way to ask it if you've seen some of these shoves turned over. Out of all of them, more than 38% have to be nothing.",
         },
         {
           kind: "question",
@@ -335,23 +335,23 @@ export const wouldThey: Lesson = {
             concepts: ["maniac", "bluff-catcher"],
             kind: "act",
             prompt:
-              "They've been called on two river shoves tonight. One was a flush. One was ten-high. Over to you.",
+              "They've been called on four river shoves tonight. A flush, ten-high, two pair, eight-high. Over to you.",
             options: [
               {
                 id: "fold",
                 act: "fold",
-                verdict: "wrong",
-                why: "If this folds, you're folding because of the size of the bet and not because of who made it.",
+                verdict: "fine",
+                why: "Four hands is a small sample and the flush card did come. If you'd only seen one of those bluffs, this would be right.",
               },
               {
                 id: "call",
                 act: "call",
                 verdict: "best",
-                why: "There's plenty to bluff with, and this is a person who does.",
+                why: "Two of the four you've seen were nothing, and you need about two in five.",
               },
             ],
             explain:
-              "You'll lose this fairly often, and it'll be a flush, and somebody will say “well, the diamonds came”. Call anyway. Two shoves isn't a huge sample, but a bluff you had to pay to see is the best evidence there is.",
+              "You'll lose this fairly often, and it'll be a flush, and somebody will say “well, the diamonds came”. It's close, and what makes it a call is what got turned over. One ten-high would have told you they can. Four shoves with the cards up start to tell you how often.",
           },
         },
       ],
@@ -363,7 +363,7 @@ export const wouldThey: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Everything's the same but the seat. This is a sociable rec who hasn't turned over a river bluff. They called $20, called $100, and pushed.",
+          text: "Everything's the same but the seat. This is a sociable rec who hasn't turned over a river bluff. They called $20, called $50, and pushed.",
         },
         {
           kind: "question",
@@ -372,7 +372,7 @@ export const wouldThey: Lesson = {
             think: "choose",
             concepts: ["rec", "underbluff"],
             kind: "act",
-            prompt: "$460 to call with ace-queen.",
+            prompt: "$300 to call with ace-queen.",
             options: [
               {
                 id: "fold",
@@ -384,7 +384,7 @@ export const wouldThey: Lesson = {
                 id: "call",
                 act: "call",
                 verdict: "wrong",
-                why: "You'd need this person to be shoving stacks with ten-high four times in ten. Can you picture it?",
+                why: "You'd need this person to shove ten-high more often than they check it. Can you picture it?",
               },
             ],
             explain:
@@ -500,7 +500,7 @@ export const wouldThey: Lesson = {
         },
         {
           kind: "text",
-          text: "One thing beats all of that: having seen it. If you called this person last month and they turned over air in this exact spot, use that. If they *showed* you a bluff after you folded, be careful. That one was free, and they picked it. People advertise when they'd like more calls.",
+          text: "One thing beats all of that: having seen it. If you called this person last month and they turned over air in this exact spot, use that. If they *showed* you a bluff after you folded, be careful. It's real, so you know they can. But they picked it, and you'll never see the ones they didn't show.",
         },
       ],
     },
@@ -520,17 +520,18 @@ export const wouldThey: Lesson = {
                 think: "choose",
                 concepts: ["maniac", "bluff-catcher"],
                 kind: "act",
-                prompt: "The maniac shoves $460 on the third diamond.",
+                prompt: "The maniac shoves $300 on the third diamond.",
                 options: [
                   {
                     id: "fold",
                     act: "fold",
-                    verdict: "wrong",
-                    why: "38 missed hands and somebody who bets them.",
+                    verdict: "fine",
+                    why: "It's close. Four showdowns isn't many.",
                   },
                   { id: "call", act: "call", verdict: "best", why: "Could, and would." },
                 ],
-                explain: "Both columns say yes, and the price needs less than half of them.",
+                explain:
+                  "Half of the shoves you've seen were nothing, and the price needs a bit less than that.",
               },
             },
             twists: [
@@ -566,7 +567,8 @@ export const wouldThey: Lesson = {
                       why: "It's 38% in both. The price doesn't know who's betting.",
                     },
                   ],
-                  explain: "Same 26 hands ahead of you. The 38 behind you turned into about four.",
+                  explain:
+                    "Same 26 hands ahead of you. The 28 behind you turned into two or three.",
                 },
                 shift:
                   "The cards, the count and the price are identical. The person emptied the second column.",
@@ -575,14 +577,14 @@ export const wouldThey: Lesson = {
                 id: "ninety",
                 changes: "size",
                 from: "start",
-                say: "Back to the maniac. They bet **$90** instead of everything.",
+                say: "Back to the maniac. They bet **$60** instead of everything.",
                 table: { spot: aceQueenSmall },
                 question: {
                   id: "ninety",
                   think: "choose",
                   concepts: ["pot-odds", "thin-value"],
                   kind: "act",
-                  prompt: "$90 into $282.",
+                  prompt: "$60 into $182.",
                   options: [
                     {
                       id: "fold",
@@ -601,14 +603,14 @@ export const wouldThey: Lesson = {
                       act: "raise",
                       size: 0.8,
                       verdict: "wrong",
-                      why: "Flushes call, ten-high folds, and king-queen starts to think. Take your $372 pot.",
+                      why: "Flushes call, ten-high folds, and king-queen starts to think. Take the pot you've got.",
                     },
                   ],
                   explain:
-                    "The size let some hands you beat back in: worse queens that would never shove but are happy to bet $90. And the price dropped from 38% to 19%. It's the easier call of the two, though nobody will remember it.",
+                    "The size let some hands you beat back in: worse queens that would never shove but are happy to bet $60. And the price dropped from 38% to 20%. It's the easier call of the two, though nobody will remember it.",
                 },
                 shift:
-                  "You still call, for a different reason. Against $460 you were only beating bluffs. Against $90 you beat some of the value as well.",
+                  "You still call, for a different reason. Against $300 you were only beating bluffs. Against $60 you beat some of the value as well.",
               },
               {
                 id: "turn-checked",
@@ -633,13 +635,13 @@ export const wouldThey: Lesson = {
                       id: "wider",
                       label: "Kept the junk in, and told them you don't have much",
                       verdict: "best",
-                      why: "King-eight and seven-four were folding to $100. Now they're here, and they've got an idea.",
+                      why: "King-eight and seven-four were folding to $50. Now they're here, and they've got an idea.",
                     },
                     {
                       id: "same",
                       label: "Nothing. They call the turn with everything anyway",
                       verdict: "wrong",
-                      why: "Even they fold king-high to a bet bigger than the pot now and then. More hands got here for free.",
+                      why: "Even they fold king-high to a real bet now and then. More hands got here for free.",
                     },
                   ],
                   explain:
@@ -660,7 +662,7 @@ export const wouldThey: Lesson = {
     "“They could have missed” is about the deck. “They'd bet it” is about them. You need both.",
     "Anything to bluff with? Do they do this? Did I give them a reason? Does this size look like it?",
     "Ordinary people bluff small, after you've looked weak. Big bets into strength are what they look like.",
-    "A bluff you paid to see is evidence. One they showed you for free is an advert.",
+    "A bluff you paid to see is evidence. One they showed you for free is evidence they picked.",
   ],
   drills: [
     {
@@ -842,7 +844,7 @@ export const wouldThey: Lesson = {
             { id: "tt", label: "[Ts Td]", right: false, why: "That's a set." },
           ],
           explain:
-            "About 11 heart draws, a dozen K-Js, a few J-9s. Two dozen hands with nothing, against about 35 that beat you.",
+            "About 11 heart draws, a dozen K-Js, a few J-9s. Two dozen hands with nothing, against about 36 that beat you, or a few more if they bet two pair here as well.",
         },
         {
           id: "move",
@@ -855,14 +857,14 @@ export const wouldThey: Lesson = {
             {
               id: "fold",
               act: "fold",
-              verdict: "wrong",
-              why: "Against the room, reasonable. Against this person you've got better information than that.",
+              verdict: "fine",
+              why: "Against the room it's right. Here you've got two hands, on other boards, and you need about 15 of the two dozen to be firing.",
             },
             {
               id: "call",
               act: "call",
               verdict: "best",
-              why: "You need 27%. If they fire a bit more than half of what missed, you're there, and you've twice watched them do it.",
+              why: "You need 27% of these bets to be nothing. You've paid to see two of this person's river bets and both were.",
             },
             {
               id: "raise",
@@ -872,7 +874,7 @@ export const wouldThey: Lesson = {
             },
           ],
           explain:
-            "The hand hasn't got better than the king-queen you folded to the nit. The board has more missed draws and the person has a history. Both columns, both full.",
+            "The hand hasn't got better than the king-queen you folded to the nit. The board has more missed draws and the person has a history. Two hands isn't a lot. It's two more than you had on the nit.",
         },
       ],
     },
@@ -1186,23 +1188,23 @@ export const wouldThey: Lesson = {
               id: "bluffer",
               label: "They bluff here. Call this one",
               verdict: "wrong",
-              why: "They chose to show you that. When did anyone last show you the one where they had it?",
+              why: "You've gone from “they can” to “they are”. You'd need more of these bets turned over, and not only the ones they liked.",
             },
             {
               id: "advert",
-              label: "They'd like to be called next time",
+              label: "They can bluff here. How often is still a blank",
               verdict: "best",
-              why: "Nobody spends a good secret for nothing. If this bet were another bluff, the last thing they'd want is your call.",
+              why: "It's a real hand, so it counts for that. But they chose it, and you don't know what they chose not to show.",
             },
             {
               id: "nothing",
               label: "Nothing. One hand is one hand",
               verdict: "wrong",
-              why: "It's not much, but it isn't nothing. A choice tells you about the person who made it.",
+              why: "It's not much, but it isn't nothing. An hour ago you didn't know they had it in them.",
             },
           ],
           explain:
-            "If you'd *called* and seen eight-high, that would be different: they didn't want you to see it. Paid for, it's a fact about how they play. Free, it's a fact about what they want you to think.",
+            "If you'd *called* and seen eight-high, you'd weigh it more: nobody picked that one. As for why they showed it, you can guess. Maybe they'd like a call next time, maybe they were just pleased with themselves. A guess about that isn't a reason to call or to fold.",
         },
       ],
     },
@@ -1241,7 +1243,7 @@ export const wouldThey: Lesson = {
               id: "rec",
               label: "A rec who shows you their bluffs",
               in: "fewer",
-              why: "Shown for free. See the last question.",
+              why: "They can bluff. But you only see the ones they pick, so start from what recs usually do here.",
             },
           ],
           explain:

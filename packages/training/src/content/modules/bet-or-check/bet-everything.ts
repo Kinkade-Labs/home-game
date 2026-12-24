@@ -28,7 +28,10 @@ const kingHigh: Spot = {
   hero: "BTN",
   cards: "Qd Jd",
   villains: {
-    CO: { type: "rec", notes: "Quiet. This is the first time they've raised after a flop." },
+    CO: {
+      type: "rec",
+      notes: "Quiet. One flop raise tonight: king-ten on king-high, “to see where I was”.",
+    },
   },
   line: {
     pre: "CO raise 10, BTN raise 35, CO call",
@@ -160,7 +163,7 @@ export const BET_EVERYTHING: Lesson = {
             within: 0.4,
             unit: "",
             explain:
-              "$25 ÷ $98 is about 25%, and they fold about that often. So the bet roughly pays for itself with two blank pieces of card.\n\nYou don't have blanks. You have a king to pair, or an ace, or aces. Whatever your hand is worth goes on top. And if this rec turns out to be stickier than you thought? Your good hands get paid more, and you lose a little with the worst few.",
+              "$25 ÷ $98 is about 25%, and they fold about that often. So the bet roughly pays for itself with two blank pieces of card.\n\nYou don't have blanks. You have a king to pair, or an ace, or aces, and that's worth something when they call.\n\nIt's worth something when you check, too, so don't count it twice. Breaking even means as good as giving up. The bet has to beat checking. With aces it does that easily, because they get paid. With king-ten it's close: run it out with nobody betting again and it's about $19 for betting and $18 for checking. That's the bottom of your range. It only has to not cost you much, and it doesn't.",
           },
         },
       ],
@@ -786,7 +789,7 @@ export const BET_EVERYTHING: Lesson = {
                 id: "shove",
                 act: "allin",
                 verdict: "wrong",
-                why: "First raise all night. This isn't the one to test.",
+                why: "They've got a king at the least, and people don't raise a king to fold it.",
               },
             ],
             explain: "No pair, no draw, no argument.",
@@ -809,14 +812,14 @@ export const BET_EVERYTHING: Lesson = {
                 {
                   id: "fold",
                   act: "fold",
-                  verdict: "wrong",
-                  why: "You need one in four. That would take somebody who only ever raises sets, and there are six combos of those against eight of king-queen. If three of those kings raise too, you're fine.",
+                  verdict: "fine",
+                  why: "Right against somebody who only raises sets. This one raised king-ten an hour ago, and three worse kings are enough to make the call good.",
                 },
                 {
                   id: "call",
                   act: "call",
                   verdict: "best",
-                  why: "You beat king-queen, king-jack and the odd act of bravery. You lose to sevens and deuces. See the turn, and what size comes with it.",
+                  why: "You beat king-queen, king-jack and king-ten. You lose to sevens and deuces. See the turn, and what size comes with it.",
                 },
                 {
                   id: "shove",
@@ -826,7 +829,7 @@ export const BET_EVERYTHING: Lesson = {
                 },
               ],
               explain:
-                "Good enough to call once, not good enough to be thrilled. If a big bet follows on the turn, you can have a second conversation with yourself.",
+                "It comes down to a couple of kings. You need to be good 24% of the time. Six sets and nothing else would make this a clear fold. Add two worse kings and you're at 22%. Add three and you're at 29%. There are 24 combos of king-queen, king-jack and king-ten, and this person has shown you one of them doing exactly this.\n\nAgainst a quiet player who'd never raised a king, folding is right. And here, if they bet $100 or more on the turn, let it go: one worried pair usually raises once.",
             },
             shift:
               "Their raise means exactly what it did a second ago. What changed is that you're now ahead of some of it.",
@@ -864,7 +867,7 @@ export const BET_EVERYTHING: Lesson = {
                 },
               ],
               explain:
-                "So call here too. A hand's rank in the deck matters less than where it sits against what's raising.",
+                "So call here too, a bit more happily. You aren't holding a king, so there are half as many again of the worse ones. The sets haven't changed. A hand's rank in the deck matters less than where it sits against what's raising.",
             },
             shift:
               "From ace-king to aces, the play stays where it was. The range bet gave you three very different hands, and the raise made you look at each one.",
@@ -1088,7 +1091,7 @@ export const BET_EVERYTHING: Lesson = {
           prompt:
             "You bet $25 with king-high and got called. Your friend asks why you'd bet “with nothing”. Tell them, and tell them when you wouldn't.",
           model:
-            "I bet there with everything. On queen-seven-deuce their king-jacks and jack-tens have nothing, so they fold about one time in four, and that's all $25 into $73 needs. My good hands get called by worse, and this person hardly ever raises, so I don't get pushed off much. If they were a check-raiser, or the flop had given them all a draw, or somebody else had called too, I'd look at my cards first.",
+            "I bet there with everything. On queen-seven-deuce their king-jacks and jack-tens have nothing, so they fold about one time in four, and that's about what $25 into $73 needs. With king-ten I gain next to nothing over checking. The money's in my good hands, which get called by worse, and this person hardly ever raises, so I don't get pushed off much. If they were a check-raiser, or the flop had given them all a draw, or somebody else had called too, I'd look at my cards first.",
           points: [
             "You said it's the same bet with your good hands",
             "You said what the fold needs to be, roughly, and why they get there",

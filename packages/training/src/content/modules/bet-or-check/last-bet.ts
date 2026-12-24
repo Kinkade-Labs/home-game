@@ -1,6 +1,6 @@
 import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
-import { IN, IN_100, tenEight } from "./spots";
+import { IN, IN_100, OUT_100, tenEight } from "./spots";
 
 const nitRiver = vary(tenEight, {
   id: "bet-or-check.ten-eight-river-nit",
@@ -98,12 +98,31 @@ const acesNit: Spot = {
   },
 };
 
+const kingTenLead: Spot = {
+  id: "bet-or-check.kt-thin-lead",
+  hero: "CO",
+  cards: "Kh Th",
+  villains: {
+    BTN: {
+      type: "rec",
+      notes:
+        "Calls rivers with second pair. Two river raises so far: a set, and two pair. Checks behind when unsure.",
+    },
+  },
+  line: {
+    pre: "CO raise 10, BTN call",
+    flop: { cards: "Kd 8s 4c", acts: "CO bet 15, BTN call" },
+    turn: { card: "6s", acts: "CO bet 35, BTN call" },
+    river: { card: "2h", acts: "CO bet 45, BTN allin" },
+  },
+};
+
 export const LAST_BET: Lesson = {
   id: "bet-or-check.last-bet",
   title: "One more thin one",
   asks: "The river's checked to me. Is there any money left?",
   summary:
-    "Is there a worse hand in there, and does this person call with it? Two yeses and you bet.",
+    "Find a worse hand this person calls with. Then check that enough of them call at your price.",
   teaches: ["thin-value"],
   steps: [
     {
@@ -142,11 +161,11 @@ export const LAST_BET: Lesson = {
                 act: "bet",
                 size: 1.5,
                 verdict: "best",
-                why: "They called a river with fours tonight. Sevens on this board look like a good hand to them, and every draw missed.",
+                why: "They paid $160 with fours tonight. Sevens on this board look like a good hand to them, and every draw missed.",
               },
             ],
             explain:
-              "$155 with second pair. It looks reckless until you ask who calls it: sevens, nines, sixes, fives. Against this station you're ahead about three times in four when they call. There won't be many better bets tonight.",
+              "$155 with second pair. It looks reckless until you ask who calls it: sevens, nines, sixes, the odd five. Against this station you're ahead about three times in five when they call, and you've seen them pay $160 with fours.\n\nThe other half of it is the queens. Twice tonight a river made them a hand and they led it. If you hadn't seen that, there'd be twice as many queens in their check, and $50 would be the better bet.",
           },
         },
       ],
@@ -158,7 +177,7 @@ export const LAST_BET: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Start with what they **didn't** do. They didn't raise the flop, they didn't bet the turn when you'd left it open, and they've checked the river. Each time, some of the good hands dropped out.",
+          text: "Start with what they **didn't** do. They didn't raise the flop, and they've checked a river that turned every queen into three of a kind. This person leads those. Each time, some of the good hands dropped out.",
         },
         {
           kind: "question",
@@ -196,11 +215,11 @@ export const LAST_BET: Lesson = {
                 label: "K-Q, Q-J and Q-9",
                 hands: "KQ, QJ, Q9",
                 in: "beats",
-                why: "Three queens, and about half the time a station just checks them. They're real.",
+                why: "Three queens. This one usually leads them, so a third or so are still in here. They're real.",
               },
             ],
             explain:
-              "So there **are** worse hands, plenty of them, and some better ones too. That's what thin means: you're a favorite against what calls, not a lock. A river bet with no better hands calling is one you should have been making for years.",
+              "51 worse hands call for sure. 24 tens beat you, and so do about eight of the queens. So there **are** worse hands, plenty of them, and some better ones too. That's what thin means: you're a favorite against what calls, not a lock. A river bet with no better hands calling is one you should have been making for years.",
           },
         },
       ],
@@ -220,9 +239,9 @@ export const LAST_BET: Lesson = {
           rows: [
             ["Sevens and sixes", "Call", "Fold"],
             ["Better tens, queens", "Call", "Queens call"],
-            ["You win when called", "About 3 in 4", "Hardly ever"],
+            ["You win when called", "About 3 in 5", "Hardly ever"],
           ],
-          note: "Counted against our own bots with a $155 bet. Real people wobble. The gap between those two columns doesn't.",
+          note: "For $155. The station's column is the sort you just did. People wobble, but not by enough to close that gap.",
         },
         {
           kind: "question",
@@ -237,7 +256,7 @@ export const LAST_BET: Lesson = {
                 id: "check",
                 act: "check",
                 verdict: "best",
-                why: "You win at showdown about three times in four. When you bet, you mostly win the times you'd have won anyway.",
+                why: "You win most of these at showdown. When you bet, you mostly win the times you'd have won anyway.",
               },
               {
                 id: "small",
@@ -313,7 +332,7 @@ export const LAST_BET: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Here's the bar. Forget the times they fold, since you'd have won those by checking. Look only at the times you're called. If you win more than half of those, the bet makes money.",
+          text: "Here's the bar. Forget the times they fold, since you'd have won those by checking. Look only at the times you're called. If you win more than half of those, the bet makes money. A raise you have to fold to goes in the losing pile with the better hands.",
         },
         {
           kind: "math",
@@ -414,7 +433,12 @@ export const LAST_BET: Lesson = {
                 kind: "act",
                 prompt: "[Qs 6s 5c], [Th], [Qd]. The station checks.",
                 options: [
-                  { id: "check", act: "check", verdict: "wrong", why: "Two yeses, no bet." },
+                  {
+                    id: "check",
+                    act: "check",
+                    verdict: "wrong",
+                    why: "Two yeses, and more worse hands than better. No bet.",
+                  },
                   {
                     id: "half",
                     act: "bet",
@@ -430,7 +454,8 @@ export const LAST_BET: Lesson = {
                     why: "Worse hands are there, and this one pays.",
                   },
                 ],
-                explain: "Worse hand in there? Yes. Does this person call with it? Very much so.",
+                explain:
+                  "Worse hand in there? Yes. Does this person call with it? Very much so. Enough of them to outnumber the better tens and the odd queen? About three to two.",
               },
             },
             twists: [
@@ -469,7 +494,7 @@ export const LAST_BET: Lesson = {
                     },
                   ],
                   explain:
-                    "They have the flush about one time in twenty-five here, and one pair of queens four or five times as often. On the last river those queens beat you. Now you beat them.",
+                    "This person leads a river that makes their hand, so most of the flushes and nine-sevens would have bet. One pair of queens checks and calls, and there are a lot of those. On the last river the queens beat you. Now you beat them.",
                 },
                 shift:
                   "Everything looks different: new hand, new board, flush out there. Ask the same two questions and you get the same two yeses. The payers used to be sevens. Now they're queens.",
@@ -497,7 +522,7 @@ export const LAST_BET: Lesson = {
                       id: "first",
                       label: "The first: a nit has no worse hands by now",
                       verdict: "wrong",
-                      why: "They've got plenty. You're winning about three showdowns in four.",
+                      why: "They've got plenty. You're winning most of the showdowns.",
                     },
                     {
                       id: "neither",
@@ -506,8 +531,7 @@ export const LAST_BET: Lesson = {
                       why: "Even at $30, most of what calls has you beaten.",
                     },
                   ],
-                  explain:
-                    "Check, and win your three in four. There's no size that makes a nit curious.",
+                  explain: "Check, and win most of them. There's no size that makes a nit curious.",
                 },
                 shift:
                   "You're ahead of them nearly as often as you were of the station. What you lost is somebody who can't bear not knowing.",
@@ -556,15 +580,15 @@ export const LAST_BET: Lesson = {
               },
             ],
             lesson:
-              "Two questions, in this order: is there a worse hand, and does **this person** call with it? Your own hand comes into it exactly once, to decide what counts as worse.",
+              "Two questions find the bet: is there a worse hand, and does **this person** call with it? Then a count: do enough of them call at this price to pay for the better hands? Your own cards come into it once, to decide what counts as worse.",
           },
         },
       ],
     },
   ],
   takeaways: [
-    "Two checks: a worse hand's in there, and this person calls with it.",
-    "Win more than half the times you're **called** and the bet's good.",
+    "Two checks find the bet: a worse hand's in there, and this person calls with it.",
+    "Then count. More worse than better among the calls at this price, with raises counted as better.",
     "Decide to fold to a raise before you bet. Then stop worrying about it.",
     "Thin is how often you're good. It isn't how much you bet.",
   ],
@@ -880,6 +904,69 @@ export const LAST_BET: Lesson = {
       ],
     },
     {
+      id: "lead-then-fold",
+      table: { spot: kingTenLead },
+      tags: { ...OUT_100, level: 3, street: "river", players: ["rec"] },
+      questions: [
+        {
+          id: "first-to-act",
+          at: { street: "river", acts: 0 },
+          kind: "act",
+          think: "choose",
+          concepts: ["thin-value", "position"],
+          prompt:
+            "King-ten, first to act. They've called on [Kd 8s 4c] and again on the [6s]. The river's the [2h]. $123 in the middle, $140 behind.",
+          hint: "If you check, what do their eights and nines do?",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "fine",
+              why: "You'll get to showdown cheaply. But eights and pocket nines check behind, and the hands that bet are mostly the ones that beat you.",
+            },
+            {
+              id: "thin",
+              act: "bet",
+              to: 45,
+              verdict: "best",
+              why: "Eights, nines and small kings pay $45. They'd never bet it for you.",
+            },
+            {
+              id: "big",
+              act: "allin",
+              verdict: "wrong",
+              why: "An eight folds at last. King-queen and better don't.",
+            },
+          ],
+          explain:
+            "About 40 worse hands can call a small one: any eight, pocket sevens, nines and tens, king-nine. Sixteen better kings call too, and a few two pairs raise. That's a bet.\n\nWhen you're last you can check and see their cards. Out here a check hands them the choice, and people take the free showdown with everything you wanted paid by.",
+        },
+        {
+          id: "then-a-raise",
+          kind: "act",
+          think: "choose",
+          concepts: ["thin-value", "pot-odds"],
+          prompt: "You bet $45. They think for a second and move all in for $140. $95 more to you.",
+          options: [
+            {
+              id: "fold",
+              act: "fold",
+              verdict: "best",
+              why: "You've seen two river raises from them, and two pair was the weaker one.",
+            },
+            {
+              id: "call",
+              act: "call",
+              verdict: "wrong",
+              why: "You need to be good one time in four. King-queen calls, eights call. What's left to raise is ahead of you.",
+            },
+          ],
+          explain:
+            "Bet, then fold, with the same hand on the same street. It feels like changing your mind and it isn't. The $45 was for eights and nines, and this raise doesn't come from eights and nines.\n\nAgainst someone who raises rivers as a bluff, check instead of betting, and call.",
+        },
+      ],
+    },
+    {
       id: "eights-check",
       table: { spot: eightsNoPay },
       tags: { ...IN_100, level: 1, street: "river", players: ["rec"] },
@@ -1103,11 +1190,11 @@ export const LAST_BET: Lesson = {
           prompt:
             "You're about to bet $155 with second pair. Say the two checks out loud, and what you'll do if they raise.",
           model:
-            "Is there a worse hand? Yes: sevens, nines, any six. They'd have made more noise with most of their queens. Does this person call with it? They called a river with fours an hour ago, so yes. If they raise, they've got a queen or better and I fold.",
+            "Is there a worse hand? Yes: sevens, nines, any six. They lead most of their queens on a river like this. Does this person call with it? They paid $160 with fours an hour ago, so yes. Enough of them? About 50 against 30-odd that beat me. If they raise, they've got a queen or better and I fold.",
           points: [
             "Two or more worse hands by name",
             "Something this person has done, for why they'd call",
-            "You admitted what beats you",
+            "You admitted what beats you, and there's less of it",
             "Fold to a raise, decided now",
           ],
           explain: "Ten seconds, out loud if you like. Then bet it like you mean it.",

@@ -153,7 +153,7 @@ export const leaveRoom: Lesson = {
             think: "choose",
             concepts: ["semi-bluff", "fold-equity", "spr"],
             prompt:
-              "$367 in the middle, $620 behind. This rec calls a raise with a jack and gets unhappier with each bet.",
+              "$367 in the middle, $620 behind. This rec calls a raise with a jack, and has folded to a really big bet afterwards three times out of three.",
             options: [
               {
                 id: "check",
@@ -195,7 +195,7 @@ export const leaveRoom: Lesson = {
         },
         {
           kind: "text",
-          text: "Forty-one dollars, on average, when it goes wrong. When it goes right you win $367. If they fold even one time in ten it's level, and a rec with jack-ten folds a good deal more than that. That's what fifteen outs do for you, and next street you won't have them.",
+          text: "Forty-one dollars, on average, when it goes wrong, against $367 when it goes right. One fold in ten and you're better off than if you'd given up.\n\nGiving up isn't the other choice, though. Checking is. If they always checked behind, you'd see the river free and win about a third of the time, and then the shove needs nearly four folds in ten to beat that. If they bet half the time you check, it needs about one in four.\n\nSo the outs make it cheap, and the folds make it good. This person has given you three out of three. Against one you'd never seen fold a jack, check.",
         },
       ],
     },
@@ -222,7 +222,7 @@ export const leaveRoom: Lesson = {
                 id: "check",
                 act: "check",
                 verdict: "wrong",
-                why: "They put the $130 in, and now you're the one deciding whether to call it with ten-high hopes.",
+                why: "They put the $130 in, and now you're the one calling with nothing yet, and nobody can fold but you.",
               },
               {
                 id: "sixty",
@@ -239,7 +239,7 @@ export const leaveRoom: Lesson = {
               },
             ],
             explain:
-              "And it isn't even brave. Called by jacks, sets and better draws you win about 37% of a $403 pot, which is $149 back for your $130. Each fold is a $143 bonus on top.\n\nSo at our stacks this whole lesson gets short: after a raise on the flop, count what's left. It's usually one bet, and the turn is where it goes.",
+              "And it isn't even brave. Called by jacks, sets and better draws you win about 36% of a $403 pot, which is $145 back for your $130. When they fold you get the $143 instead. A free river would be worth about $50 to you, so a fold or so in four makes this better than checking, even if they'd never bet.\n\nSo at our stacks this whole lesson gets short: after a raise on the flop, count what's left. It's usually one bet, and the turn is where it goes.",
           },
         },
       ],
@@ -263,6 +263,12 @@ export const leaveRoom: Lesson = {
             prompt: "What now?",
             options: [
               {
+                id: "check",
+                act: "check",
+                verdict: "fine",
+                why: "Reasonable, and right against someone you haven't seen fold. You've got no pair and a free river's worth having.",
+              },
+              {
                 id: "small",
                 act: "bet",
                 size: 0.5,
@@ -284,7 +290,7 @@ export const leaveRoom: Lesson = {
               },
             ],
             explain:
-              "Small now, huge later. The turn bet isn't trying to fold a jack. It wants the jack's $185, and then $1,035 on the river to ask for it back.",
+              "Small now, huge later. The turn bet isn't trying to fold a jack. It wants the jack's $185, and then $1,035 on the river to ask for it back.\n\nThe chips fitting is one question. Whether to fire them is another. $1,035 into $737 has to work 58% of the time, and more than that once you count the $185. This person has folded to that kind of bet every time you've seen. If all you knew was the stack sizes, you'd check.",
           },
         },
         {
@@ -301,7 +307,7 @@ export const leaveRoom: Lesson = {
         },
         {
           kind: "text",
-          text: "Call, call, fold is the most profitable thing a person can do against a bluff. You collect two streets of their money and then the pot. It only works if they *can* fold at the end, so save this for people you've seen do it.",
+          text: "Call, call, fold is the most profitable thing a person can do against a bluff. You collect two streets of their money and then the pot. It only works if they *can* fold at the end, so save this for people you've seen do it more than once.\n\nAnd pick your stop cards now. A jack on the river gives their jacks three of a kind, and those don't fold. An ace helps ace-jack. A queen gives you a pair that might win by checking. On those, keep the $1,035.",
         },
       ],
     },
@@ -389,9 +395,9 @@ export const leaveRoom: Lesson = {
               },
               {
                 id: "turn",
-                label: "The turn: $80 should have been $175 or so",
+                label: "The turn: $80 should have been $215 or so",
                 verdict: "best",
-                why: "$175 makes a pot of $597 with $705 behind. Now a big river bet looks like a normal one.",
+                why: "$215 makes a pot of $677 with $665 behind. Now all of it is a pot-sized bet, not twice the pot.",
               },
               {
                 id: "river",
@@ -401,7 +407,7 @@ export const leaveRoom: Lesson = {
               },
             ],
             explain:
-              "It's too late by the river. You'll bet $300, get called, and take $500 home with you that could have been in the middle.\n\nFunny thing: with king-ten this same line was perfect, since $800 into $407 was exactly the bet we wanted. $80 isn't a good or a bad turn bet. It's a good one for a bluff.",
+              "It's too late by the river. You'll bet $300, get called, and take $500 home with you that could have been in the middle.\n\nFunny thing: with king-ten this same line was fine, since it left plenty of room for a $600 bluff into $407. $80 isn't a good or a bad turn bet. It's a good one for a bluff.",
           },
         },
         {
@@ -710,7 +716,7 @@ export const leaveRoom: Lesson = {
                   act: "bet",
                   size: 0.25,
                   verdict: "wrong",
-                  why: "All that building, for $43.",
+                  why: "All that building, for $45.",
                 },
               ],
               explain:
@@ -741,20 +747,20 @@ export const leaveRoom: Lesson = {
               id: "check",
               act: "check",
               verdict: "fine",
-              why: "Good if they check too. If they bet, you're calling with a draw instead of betting with one.",
+              why: "Good if they check too. If they shove you'd need 34%, and you've got about that against king-queen and less against better, so it's a poor call. Better to be the one betting.",
             },
             {
               id: "half",
               act: "bet",
               size: 0.45,
               verdict: "wrong",
-              why: "$41 leaves $54 for a pot of $173. That river bet folds nobody.",
+              why: "$40 leaves $55 for a pot of $171. That river bet folds nobody.",
             },
             {
               id: "shove",
               act: "allin",
               verdict: "best",
-              why: "One pot-sized bet left. It works best while you have nine hearts and maybe three aces.",
+              why: "One pot-sized bet left. It works best while there's a card to come: nine hearts, three more fours for the wheel, and maybe an ace.",
             },
           ],
           explain:
@@ -955,15 +961,15 @@ export const leaveRoom: Lesson = {
           concepts: ["spr", "barrel"],
           prompt: "Queen-ten of spades, $1,220 behind. Say your plan for this street and the next.",
           model:
-            "I bet about $185. If they call, there's roughly $740 in the middle and a bit over $1,000 behind. If I hit, I bet something a jack can call. If I miss and nothing awful came, I bet all of it, since that's too much for one pair. If they raise the turn, I look at the price and probably let it go.",
+            "I bet about $185. If they call, there's roughly $740 in the middle and a bit over $1,000 behind. If I hit, I bet something a jack can call. If I miss and nothing awful came, I bet all of it, since I've watched them fold one pair to that. If it's a jack or an ace, I check and give up. If they raise the turn, I look at the price and probably let it go.",
           points: [
             "You gave a turn size and the river numbers it makes",
             "You had a different river bet for hitting and for missing",
-            "You said who's folding on the river",
-            "You said what makes you stop",
+            "You said who's folding on the river, and what you've seen that says so",
+            "You named a card that makes you stop",
           ],
           explain:
-            "The numbers don't need to be exact. The river does need to be a place you chose to go.",
+            "The numbers don't need to be exact. The river does need to be a place you chose to go, against a person who folds there.",
         },
       ],
     },

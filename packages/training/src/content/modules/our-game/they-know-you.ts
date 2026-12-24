@@ -18,7 +18,11 @@ export const aceTen: Spot = {
 export const aceTenCaught = vary(aceTen, {
   id: "our-game.at-caught-bluffing",
   villains: {
-    BB: { type: "reg", notes: "Saw you turn over a missed draw an hour ago and hasn't let it go." },
+    BB: {
+      type: "reg",
+      notes:
+        "Saw you turn over a missed draw an hour ago. Since then, called your river bet with a pair of sevens and wasn't sorry.",
+    },
   },
 });
 const aceTenQuiet = vary(aceTen, {
@@ -29,7 +33,13 @@ const aceTenQuiet = vary(aceTen, {
 });
 const aceTenPhone = vary(aceTen, {
   id: "our-game.at-rec-on-phone",
-  villains: { BB: { type: "rec", notes: "Booking a holiday. Looks up when it's their turn." } },
+  villains: {
+    BB: {
+      type: "rec",
+      notes:
+        "Booking a holiday. Called two rivers tonight with second pair and went back to the phone.",
+    },
+  },
 });
 const missedCaught = vary(aceTenCaught, { id: "our-game.98-caught-bluffing", cards: "9s 8s" });
 const missedQuiet = vary(aceTenQuiet, { id: "our-game.98-quiet-night", cards: "9s 8s" });
@@ -99,6 +109,13 @@ export const theyKnowYou: Lesson = {
                 in: "beats",
               },
               {
+                id: "straight",
+                label: "6-5 suited",
+                hands: "65s",
+                in: "beats",
+                why: "It had a {gutshot} on the flop, and the four was the card.",
+              },
+              {
                 id: "tens",
                 label: "Worse tens: Q-T, J-T, T-9, T-8 suited",
                 hands: "QT, JT, T9, T8s",
@@ -113,7 +130,7 @@ export const theyKnowYou: Lesson = {
               { id: "pairs", label: "8-8, 9-9, 6-6", hands: "88, 99, 66", in: "folds" },
             ],
             explain:
-              "The king is a bad card for a second bet of value: it makes your pair look smaller to everyone. Seventeen hands beat you. If about half the tens pay, the money's going both ways and you're slightly on the wrong end of it. So on a normal night, check.",
+              "The king is a bad card for a second bet of value: it makes your pair look smaller to everyone. Twenty-one hands beat you. There are 26 worse tens, and if about half of them pay, that's 13. You'd be betting to lose more often than you win. So on a normal night, check.",
           },
         },
       ],
@@ -125,7 +142,7 @@ export const theyKnowYou: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Same hand. But an hour ago you bet three streets with a flush draw that never came, somebody called, and you had to turn over nine-high. This reg was sitting next to you. They've brought it up twice, once while you were in the kitchen.",
+          text: "Same hand. But an hour ago you bet three streets with a flush draw that never came, somebody called, and you had to turn over nine-high. This reg was sitting next to you. They've brought it up twice, once while you were in the kitchen. And half an hour ago they called your river bet with a pair of sevens, lost, and said they'd do it again.",
         },
         {
           kind: "question",
@@ -139,15 +156,15 @@ export const theyKnowYou: Lesson = {
               {
                 id: "check",
                 act: "check",
-                verdict: "wrong",
-                why: "Right on any other night. Tonight you'd be hiding a good hand from somebody who's decided you haven't got one.",
+                verdict: "fine",
+                why: "Right on any other night. If all you had was them going on about the bluff, I'd still check. But you've seen them pay.",
               },
               {
                 id: "sixty",
                 act: "bet",
                 size: 0.57,
                 verdict: "best",
-                why: "All the tens call now, and most of the sevens. They're not calling your hand, they're calling the last one.",
+                why: "If they called with sevens, they're calling with a ten. They're not calling your hand, they're calling the last one.",
               },
               {
                 id: "jam",
@@ -157,7 +174,7 @@ export const theyKnowYou: Lesson = {
               },
             ],
             explain:
-              "Do the count again with the tens and sevens all in. The same seventeen hands beat you, and more than thirty worse ones pay: about two calls in three are good for you. Your cards didn't improve. Your reputation got worse, and that's worth money.",
+              "Do the count again. The same 21 hands beat you. To be worth betting, you need at least 21 worse ones to pay, and there are 26 tens and eight sevens. So nearly all the tens have to call, or most of them and a few sevens.\n\nPeople talking about your bluff doesn't get you there. Somebody who's *called* with a pair of sevens since does. Your cards didn't improve. Your reputation got worse, and that's worth money.",
           },
         },
       ],
@@ -357,8 +374,8 @@ export const theyKnowYou: Lesson = {
                   {
                     id: "check",
                     act: "check",
-                    verdict: "wrong",
-                    why: "They want to catch you again. Let them.",
+                    verdict: "fine",
+                    why: "Safe. You're saving them from a call they've shown you they want to make.",
                   },
                   {
                     id: "bet",
@@ -429,7 +446,7 @@ export const theyKnowYou: Lesson = {
                       act: "bet",
                       size: 0.7,
                       verdict: "best",
-                      why: "$75 needs to work 42% of the time. A careful reg folds more like 70% here, before you even count the last hour.",
+                      why: "$75 needs to work 42% of the time. The sevens and pocket pairs go, and so do half the tens, which is just about enough on a normal night. After an hour of folding, more of the tens believe you.",
                     },
                     {
                       id: "shove",
@@ -461,14 +478,14 @@ export const theyKnowYou: Lesson = {
                       id: "check",
                       act: "check",
                       verdict: "wrong",
-                      why: "They called twice with something, and they're not worried about kings.",
+                      why: "They called twice with something, and a river bet hasn't put them off yet tonight.",
                     },
                     {
                       id: "bet",
                       act: "bet",
                       size: 0.57,
                       verdict: "best",
-                      why: "When a rec calls this you're good about three times in four.",
+                      why: "Any ten calls, and a seven might. You've watched them do it twice, for no reason to do with you.",
                     },
                   ],
                   explain:
@@ -652,14 +669,14 @@ export const theyKnowYou: Lesson = {
             {
               id: "fold",
               act: "fold",
-              verdict: "wrong",
-              why: "Close, against this reg on a normal night. Tonight they're betting because it's you.",
+              verdict: "fine",
+              why: "Close. You haven't actually seen one of those river bets turned over. It's just a lot of rivers.",
             },
             {
               id: "call",
               act: "call",
               verdict: "best",
-              why: "31% needed. About a third on an average night, and there are more bluffs in it now.",
+              why: "31% needed, which is about what a decent king has here on an average night. Betting *every* river means more bluffs than that.",
             },
             {
               id: "raise",
@@ -697,7 +714,12 @@ export const theyKnowYou: Lesson = {
             prompt:
               "King-nine. The reg who's bet each river at you since you started folding them.",
             options: [
-              { id: "fold", act: "fold", verdict: "wrong", why: "That's what the bet's for." },
+              {
+                id: "fold",
+                act: "fold",
+                verdict: "fine",
+                why: "That's what the bet's for. It isn't a terrible fold, just the fourth one.",
+              },
               {
                 id: "call",
                 act: "call",

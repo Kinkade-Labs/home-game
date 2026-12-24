@@ -5,7 +5,11 @@ import { leadCheck, tags } from "./spots";
 const regChecks = vary(leadCheck, {
   id: "ranging.lead-then-check-reg",
   villains: {
-    BB: { type: "reg", notes: "Bet the river with top pair, bad kicker, an hour ago. For value." },
+    BB: {
+      type: "reg",
+      notes:
+        "When he's bet twice he bets again with any good jack or king: four times tonight. Checked two rivers after betting twice, and both were missed draws.",
+    },
   },
 });
 const flushRiver = vary(leadCheck, {
@@ -497,7 +501,7 @@ export const THEIR_CHECK: Lesson = {
                 id: "reg",
                 changes: "player",
                 from: "start",
-                say: "Same line, same cards. This time it's a reg, and you've seen him bet top pair with a bad kicker on a river tonight, for value.",
+                say: "Same line, same cards. This time it's a reg. Four times tonight he's bet all three streets with an ordinary top pair, and both times he stopped on the river he'd missed.",
                 table: { spot: regChecks },
                 question: {
                   id: "reg",
@@ -510,7 +514,7 @@ export const THEIR_CHECK: Lesson = {
                       id: "calls",
                       label: "He calls, the same as she did",
                       verdict: "wrong",
-                      why: "With what? The jacks that call would have been betting.",
+                      why: "With what? You've watched the jacks that would call go on betting.",
                     },
                     {
                       id: "trap",
@@ -526,7 +530,7 @@ export const THEIR_CHECK: Lesson = {
                     },
                   ],
                   explain:
-                    "The bluff that was throwing money away against her is a decent idea against him.",
+                    "About 28 hands check, and 17 of them are nothing. That's six in ten, and $70 into $95 needs a bit over four. It's a decent idea against him, and it hangs on those jacks: let him check just a third of his good ones and it stops working. One thin bet you once saw wouldn't be enough to go on.\n\nLook at the price, too. You're only folding out hands that missed, and they'd fold to $30. That needs one time in four.",
                 },
                 shift:
                   "Not a card moved. What moved was one fact: does this person bet a medium jack on the river? It empties the check or it fills it.",

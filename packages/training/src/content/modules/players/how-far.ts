@@ -250,7 +250,13 @@ export const HOW_FAR: Lesson = {
               is: 56,
               unit: "%",
             },
-            { say: "Hands that missed, out of what they bet", sum: "89 / 125", is: 71, unit: "%" }, { say: "Leave out the 8 with two hearts, which won't fold", sum: "81 / 125", is: 65, unit: "%" },
+            { say: "Hands that missed, out of what they bet", sum: "89 / 125", is: 71, unit: "%" },
+            {
+              say: "Leave out the 8 with two hearts, which won't fold",
+              sum: "81 / 125",
+              is: 65,
+              unit: "%",
+            },
           ],
         },
         {

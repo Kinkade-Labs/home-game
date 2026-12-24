@@ -10,7 +10,8 @@ export const nines: Spot = {
     BTN: {
       type: "rec",
       tendencies: ["barrels-too-much"],
-      notes: "Bet all three streets twice tonight. Once with a hand.",
+      notes:
+        "Bet all three streets twice tonight, once with a hand. Called a check-raise to $100 with a king and no kicker.",
     },
   },
   line: {
@@ -47,7 +48,11 @@ export const gutshot: Spot = {
   hero: "BTN",
   cards: "Ks Ts",
   villains: {
-    BB: { type: "rec", notes: "Two raises after the flop tonight. Showed two pair both times." },
+    BB: {
+      type: "rec",
+      notes:
+        "Two raises after the flop tonight, two pair both times. Paid off a $170 river with one of them after the straight came in.",
+    },
   },
   line: {
     pre: "BTN raise 10, BB call",

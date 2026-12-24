@@ -143,8 +143,8 @@ export const whoPutsItIn: Lesson = {
                 id: "fifteen",
                 act: "bet",
                 size: 0.18,
-                verdict: "wrong",
-                why: "“Keep them in.” They were in. Now you're two streets away from an awkward river. We'll get to it.",
+                verdict: "fine",
+                why: "“Keep them in.” They were in. It can work, if the next bet's a proper one. If it isn't, you get an awkward river, and we'll get to that.",
               },
               {
                 id: "thirty-five",
@@ -161,7 +161,7 @@ export const whoPutsItIn: Lesson = {
               },
             ],
             explain:
-              "$35 is an easy yes for the pairs, and it turns your last $175 into one bet about the size of the pot. The turn shove looks normal because you built it on the flop. $55 does the same job, a bit better if they're loose.",
+              "$35 is an easy yes for the pairs, and it turns your last $175 into one bet about the size of the pot. The turn shove looks normal because you built it on the flop. $55 does the same job, a bit better if they're loose.\n\nThink their eights would fold to a shove there? Then split it: $65 on the turn, and $110 into $282 on the river. The point is to know which before you bet the flop.",
           },
         },
       ],
@@ -173,7 +173,7 @@ export const whoPutsItIn: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Here's the same hand played “softly, softly”. $15 on the flop, called. $40 on the turn, called. Nobody made a mistake you'd notice at the time.",
+          text: "Here's the same hand played “softly, softly”. $15 on the flop, called. $40 on the turn, called. Nobody made a mistake you'd notice at the time. The $15 wasn't even the bad one. $15 and then $60 leaves $135 for a $232 pot, which is a fine river bet. It's the *second* little bet that did it.",
         },
         {
           kind: "math",
@@ -257,12 +257,12 @@ export const whoPutsItIn: Lesson = {
           kind: "compare",
           head: ["Flop bet", "Turn pot", "Left", "So the turn is"],
           rows: [
-            ["$15", "$112", "$195", "1¾ pots. Awkward"],
+            ["$15", "$112", "$195", "1¾ pots. Too big"],
             ["$35", "$152", "$175", "A bit over the pot"],
             ["$60", "$202", "$150", "Three quarters"],
             ["$90", "$262", "$120", "Under half"],
           ],
-          note: "Bet twice into the pot, once off your stack. Any row but the first gives you a turn shove that looks like a bet.",
+          note: "Bet twice into the pot, once off your stack. Any row but the first gives you a turn shove that looks like a bet. The first needs all three streets.",
         },
         {
           kind: "text",
@@ -455,12 +455,54 @@ export const whoPutsItIn: Lesson = {
       ],
     },
     {
+      id: "three-times",
+      title: "The same slice, three times",
+      blocks: [
+        {
+          kind: "text",
+          text: "Two bets is a re-raised pot. In an ordinary one you usually have three streets, and one table is worth knowing. Someone made it $10, one caller, $21 in the middle. If you bet the same share of the pot on the flop, turn and river, and nobody ever raises, how big does each bet have to be to finish?",
+        },
+        {
+          kind: "compare",
+          head: ["Started with", "Each bet, three times", "Which is"],
+          rows: [
+            ["$80", "49% of the pot", "Half pot. Easy"],
+            ["$200", "84%", "Big, every time"],
+            ["$500", "131%", "More than people like to call"],
+            ["$1,200", "193%", "Two pots, three times. No"],
+          ],
+          note: "If somebody checks a street, there are only two bets to do it in and each one's bigger.",
+        },
+        {
+          kind: "text",
+          text: "So at $80 normal bets do it for you. At $200 you can get there, but only if you start on the flop and mean it. Past that, bets alone won't. Somebody has to *raise* once, and with a monster it had better be you.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "half-and-half",
+            think: "predict",
+            concepts: ["geometric", "spr"],
+            kind: "number",
+            prompt:
+              "$200 each, $21 in the middle, $190 behind. You bet $10 and get called, then $20 and get called. How much is left for the river?",
+            hint: "$190, less the two bets.",
+            answer: 160,
+            within: 0,
+            unit: "$",
+            explain:
+              "$160, into a pot of $81. Two half-pot bets felt like getting paid, and they left four fifths of the money behind. $18, $48 and then $124 into $153 would have finished it.",
+          },
+        },
+      ],
+    },
+    {
       id: "four-stacks",
       title: "A set at four stacks",
       blocks: [
         {
           kind: "text",
-          text: "And here's the other end of it. You have a monster every time. What moves is how much has to go in, and so how early you have to start.\n\nThe rec on the button bets and keeps betting. You've seen three streets from them twice, once with a hand.",
+          text: "And here's the other end of it. You have a monster every time. What moves is how much has to go in, and so how early you have to start.\n\nThe rec on the button bets and keeps betting. You've seen three streets from them twice, once with a hand. You've also seen them call a check-raise to $100 with a king and nothing beside it.",
         },
         {
           kind: "what-if",
@@ -565,7 +607,7 @@ export const whoPutsItIn: Lesson = {
                       act: "raise",
                       to: 45,
                       verdict: "fine",
-                      why: "It's a raise, which is most of it. You'd have to bet more than the pot later to finish.",
+                      why: "It's a raise, which is most of it. It leaves $445 behind a $111 pot, so you need a full pot on the turn and another on the river. That can happen. It's a lot to ask twice.",
                     },
                     {
                       id: "ninety",
@@ -610,8 +652,8 @@ export const whoPutsItIn: Lesson = {
                       id: "forty-five",
                       act: "raise",
                       to: 45,
-                      verdict: "wrong",
-                      why: "Now you'd need a river bet of three or four pots. Those only get called by kings full of regret.",
+                      verdict: "fine",
+                      why: "Miles better than calling. But even after a full pot on the turn you'd need three pots on the river, so you've decided on the flop that it isn't all going in.",
                     },
                     {
                       id: "one-thirty",
@@ -622,7 +664,7 @@ export const whoPutsItIn: Lesson = {
                     },
                   ],
                   explain:
-                    "$130 over a $15 bet looks rude. A rec with a king mostly asks “do I have a king?”, and a draw asks “do I have a draw?”. If this one folds kings to $130, come back to $90 and accept you won't get it all.",
+                    "$130 over a $15 bet looks rude. You can do it here because this one called $100 with a king and no kicker, so you know roughly how they hear it. Against somebody who'd fold a king to $130, make it $60 or $90 and accept you won't get it all. The number has to be one their worse hands say yes to.",
                 },
                 shift:
                   "Nothing about your hand or theirs changed from $80 to $1,200. $45, $45, $90, $130: the stack picked each number.",
@@ -649,7 +691,7 @@ export const whoPutsItIn: Lesson = {
         },
         {
           kind: "text",
-          text: "At $80 and $200 you can raise to nearly anything. At $1,200 the small raise earns less than half of what the big one does, and the damage is done on the flop, two streets before you'd notice. Calling is worth about $58 however rich everybody is.",
+          text: "At $80 and $200 you can raise to nearly anything. At $1,200 the small raise earns less than half of what the big one does against somebody who calls like this, and the damage is done on the flop, two streets before you'd notice. Calling is worth about $58 however rich everybody is.",
         },
       ],
     },

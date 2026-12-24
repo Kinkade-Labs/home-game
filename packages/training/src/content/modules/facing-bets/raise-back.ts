@@ -46,11 +46,10 @@ const missedAgainstPolar: Spot = {
     river: { card: "2h", acts: "CO bet 70" },
   },
 };
-/** The ace-eight hand from the very first module, at $2/$5 and with one fold seen. */
+/** The ace-eight hand from the very first module, dollar for dollar, with one fold seen. */
 const aceEight: Spot = {
   id: "facing-bets.ace-eight-against-jacks",
-  blinds: [2, 5],
-  stack: 1300,
+  stack: 300,
   hero: "BB",
   cards: "Ac 8c",
   villains: {
@@ -61,12 +60,14 @@ const aceEight: Spot = {
     },
   },
   line: {
-    pre: "HJ raise 20, BB call",
-    flop: { cards: "9c 8s 6h", acts: "BB check, HJ bet 20, BB call" },
+    pre: "HJ raise 10, BB call",
+    flop: { cards: "9c 8s 6h", acts: "BB check, HJ bet 10, BB call" },
     turn: { card: "Kc", acts: "BB check, HJ check" },
-    river: { card: "2d", acts: "BB check, HJ bet 50" },
+    river: { card: "2d", acts: "BB check, HJ bet 25" },
   },
 };
+/** Calling beats the worse tens, so a bluff has more to beat. */
+const aceTenThin = vary(tenEight, { id: "facing-bets.ace-ten-thin", cards: "Ac Tc" });
 const sevensRaise: Spot = {
   id: "facing-bets.sevens-value-raise",
   stack: 300,
@@ -124,7 +125,7 @@ export const raiseBack: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "$2/$5. You defend the big blind with [Ts 8s]. The flop's [Td 7d 5h] and a rec bets $28, then $55 on the [2c]. You called both. The river's the [6d], which puts out three diamonds and a possible straight. You check. They bet **$70**, into $208.\n\nEarlier tonight they had a set on a river and bet $160.",
+          text: "$2/$5. You defend the big blind with [Ts 8s]. The flop's [Td 7d 5h] and a rec bets $28, then $55 on the [2c]. You called both. The river's the [6d], which puts out three diamonds and a possible straight. You check. They bet **$70**, into $208.\n\nEarlier tonight they had a set on a river, with about the same money in the middle, and bet $160.",
         },
         {
           kind: "question",
@@ -252,7 +253,7 @@ export const raiseBack: Lesson = {
             concepts: ["fold-equity", "merged", "combo"],
             kind: "sort",
             prompt:
-              "You check-raise to $350. This player folded ace-king face up to a big raise earlier. What goes?",
+              "You check-raise to $350. This player has bet one pair small on a river twice and folded it to a raise this size both times. What goes?",
             buckets: [
               { id: "folds", label: "Mostly folds" },
               { id: "stays", label: "Stays" },
@@ -286,6 +287,12 @@ export const raiseBack: Lesson = {
             { say: "You risk $350 to win what's there", sum: "208 + 70", is: 278, unit: "$" },
             { say: "It has to work", sum: "350 / (350 + 278)", is: 56, unit: "%" },
             { say: "If only the tens, jacks and queens fold", sum: "44 / 65", is: 68, unit: "%" },
+            {
+              say: "If they only bet half of those tens a third time",
+              sum: "28 / 49",
+              is: 57,
+              unit: "%",
+            },
           ],
         },
       ],
@@ -297,7 +304,7 @@ export const raiseBack: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "This raise looks clever, so people start seeing it everywhere. It needs all four of these.\n\n1. **The top's missing.** They'd have played a monster differently.\n2. **The size says middling.** Not big, not a token chip.\n3. **You could have it.** You called twice in the big blind. You can have diamonds, nine-eight, a set.\n4. **They can fold.** You've seen it. Not “anybody would”.\n\nMiss any one and fold, and be pleased you looked.",
+          text: "This raise looks clever, so people start seeing it everywhere. It needs all four of these.\n\n1. **The top's missing.** They'd have played a monster differently.\n2. **The size says middling.** Not big, not a token chip.\n3. **You could have it.** You called twice in the big blind. You can have diamonds, nine-eight, a set.\n4. **They can fold.** You've seen it, to about this much money. Not “anybody would”.\n\nThe second and the fourth are carrying it. If they check most of their tens on this river, or call with half of them, the 56% isn't there.\n\nMiss any one and fold, and be pleased you looked.",
         },
         {
           kind: "text",
@@ -336,7 +343,7 @@ export const raiseBack: Lesson = {
                 act: "raise",
                 size: 0.8,
                 verdict: "best",
-                why: "All four boxes ticked, against somebody you've watched fold ace-king.",
+                why: "All four boxes ticked, against somebody you've watched bet one pair small and fold it, twice.",
               },
             ],
             explain:
@@ -429,7 +436,7 @@ export const raiseBack: Lesson = {
     },
     {
       id: "what-if",
-      title: "Ten-eight, three more times",
+      title: "Ten-eight, four more times",
       blocks: [
         {
           kind: "what-if",
@@ -586,7 +593,46 @@ export const raiseBack: Lesson = {
                     "One read, two opposite uses. With ten-eight you picked the number they can't pay. With the flush you pick the biggest one they can.",
                 },
                 shift:
-                  "Their range is identical in both. You swapped wanting folds for wanting calls, so $350 became $190.",
+                  "Their habits are the same. You're holding two diamonds, so there are fewer flushes about, but one pair is still most of it. You swapped wanting folds for wanting calls, so $350 became $190.",
+              },
+              {
+                id: "ace-ten",
+                changes: "cards",
+                from: "start",
+                say: "One more. Same player, same $70. You have [Ac Tc].",
+                table: { spot: aceTenThin },
+                question: {
+                  id: "ace-ten",
+                  think: "choose",
+                  concepts: ["bluff-catcher", "showdown-value"],
+                  kind: "act",
+                  prompt: "$70 to call, and now you beat their king-ten, queen-ten and jack-ten.",
+                  options: [
+                    {
+                      id: "fold",
+                      act: "fold",
+                      verdict: "wrong",
+                      why: "You need 20%, and you're good a bit under half the time.",
+                    },
+                    {
+                      id: "call",
+                      act: "call",
+                      verdict: "best",
+                      why: "It makes about $80 on average, against a list with every worse ten in it. The raise has to beat that.",
+                    },
+                    {
+                      id: "raise",
+                      act: "raise",
+                      size: 0.8,
+                      verdict: "fine",
+                      why: "Jacks and queens go, and that's worth something. So do all the tens that were paying you.",
+                    },
+                  ],
+                  explain:
+                    "With ten-eight a call was worth nothing, so the raise only had to beat zero. That took 56% folds. Here a call is worth about $80, so $350 has to work about 68% of the time just to match it. They fold about that often. You'd be risking five times as much to end up in the same place.",
+                },
+                shift:
+                  "Same bet, same person, same folds. What moved is the bar, because this time you're giving something up when you raise.",
               },
             ],
             lesson:
@@ -598,7 +644,7 @@ export const raiseBack: Lesson = {
   ],
   takeaways: [
     "“If they had it, would they bet this little?” Ask it every time a river bet looks small.",
-    "Big or nothing: medium hands call or fold. Only a middling bet can be bluff-raised.",
+    "Big or nothing: medium hands call or fold. To bluff somebody off a better pair, you need a bet that has pairs in it.",
     "Bluff-raising needs four things: no top, a middling size, a story you could tell, a person who folds.",
     "When you raise for value, size it for the hand that's paying.",
   ],
@@ -842,7 +888,7 @@ export const raiseBack: Lesson = {
           concepts: ["fold-equity", "elastic"],
           kind: "size",
           prompt:
-            "Ten-eight again, against the player who folded ace-king. You've decided to raise the $70. How big? (A share of the pot after calling.)",
+            "Ten-eight again, against the player who folded ace-king and queens. You've decided to raise the $70. How big? (A share of the pot after calling.)",
           from: 0.2,
           to: 2,
           bands: [
@@ -1077,13 +1123,13 @@ export const raiseBack: Lesson = {
           concepts: ["fold-equity", "break-even"],
           kind: "number",
           prompt:
-            "You know this one, though it's $2/$5 now and there's something new in their notes. [Ac 8c], and they've bet $20, checked the king, and bet $50 into $82. If you raise to $420, how often do they have to fold?",
+            "You know this one, but there's something new in their notes. [Ac 8c], and they've bet $10, checked the king, and bet $25 into $41. If you raise to $210, how often do they have to fold?",
           hint: "What you risk, over what you risk plus what's out there.",
           answer: 76,
           within: 3,
           unit: "%",
           explain:
-            "420 ÷ (420 + 132) is 76%. Ten-eight's raise only had to work 56% of the time, because there was $278 to win. Here there's less than half that, and one pair still needs a big number before it goes.",
+            "210 ÷ (210 + 66) is 76%. Ten-eight's raise only had to work 56% of the time, because there was a lot in the middle for the size of it. Here there's $66, and one pair still needs a big number before it goes.",
         },
         {
           id: "move",
@@ -1096,7 +1142,7 @@ export const raiseBack: Lesson = {
               id: "fold",
               act: "fold",
               verdict: "best",
-              why: "Losing $20 on the flop and nothing after it is fine. Good players fold here every night.",
+              why: "Losing $10 on the flop and nothing after it is fine. Good players fold here every night.",
             },
             {
               id: "call",
@@ -1109,18 +1155,18 @@ export const raiseBack: Lesson = {
               act: "raise",
               size: 0.5,
               verdict: "wrong",
-              why: "$140. Jacks and tens can pay that.",
+              why: "$70. Jacks and tens can pay that.",
             },
             {
               id: "big",
               act: "raise",
-              to: 420,
+              to: 210,
               verdict: "wrong",
               why: "You've read the hand right and all four boxes are ticked. You also need three folds in four, and you've seen exactly one.",
             },
           ],
           explain:
-            "Run the boxes. Big hands bet that turn, so the top's gone. $50 is a one-pair size. You could easily have a king or better. And an hour ago they folded queens and showed everyone. That's four, and then there's the price. The boxes tell you a raise *could* work. They don't tell you it works three times in four. If you'd watched this person do it all night, go ahead.",
+            "Run the boxes. Big hands bet that turn, so the top's gone. $25 is a one-pair size. You could easily have a king or better. And an hour ago they folded queens and showed everyone. That's four, and then there's the price. The boxes tell you a raise *could* work. They don't tell you it works three times in four. If you'd watched this person do it four times out of four, to about this much, go ahead.",
         },
       ],
     },

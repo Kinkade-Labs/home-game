@@ -114,7 +114,7 @@ export const runItTwice: Lesson = {
               },
               {
                 id: "nobody",
-                label: "Neither. The average is the same to the penny",
+                label: "Neither. On average the pot splits the same way, to the penny",
                 verdict: "best",
                 why: "Each board, seen by itself, is the same random turn and river.",
               },
@@ -464,7 +464,7 @@ export const runItTwice: Lesson = {
               id: "gone",
               label: "It's gone. You lost the board that counts",
               verdict: "best",
-              why: "The second board moves chips and nothing else.",
+              why: "The second board moves the pot and nothing else.",
             },
             {
               id: "same",
@@ -474,7 +474,7 @@ export const runItTwice: Lesson = {
             },
           ],
           explain:
-            "The one place in our game where the two boards aren't equal. If there's $25 on the streak, the first board is worth more than the second, though you still can't do anything about it.",
+            "The one place in our game where the two boards aren't equal. If there's $25 on the streak, the first board is worth more than the second.\n\nThere's a small twist the other way round. People only pay a bounty out of what's in front of them when the hand's over. If you win the first board and the person you're all in with is broke, you're $5 short. If they win the second one, they've got chips again, and they owe you. On average that's worth about a dollar to you, and only when you're the one on two chips.",
         },
       ],
     },

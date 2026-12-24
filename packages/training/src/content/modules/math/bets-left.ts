@@ -340,7 +340,7 @@ export const BETS_LEFT: Lesson = {
         },
         {
           kind: "text",
-          text: "Exact again, and doable while he's looking at the turn card. It's for when you've got between about two and four pots behind. Under that, one big bet does the job, or two small ones. Pick whichever his worse hands will pay. Over four, the answer comes out bigger than the pot, which means you're a street too late. If you'd rather be all in on the river without ever betting full pot, make the three bets the same share: that's called {geometric|geometric sizing}, and from nine pots it's a bit over 80% each time.",
+          text: "Exact again, and doable while he's looking at the turn card. It's for when you've got between about two and four pots behind. Under that, one big bet does the job, or two small ones. Pick whichever his worse hands will pay.\n\nOver four, the answer comes out bigger than the pot, which means you're a street too late. If you'd rather be all in on the river without ever betting full pot, make the three bets the same share: that's called {geometric|geometric sizing}, and from nine pots it's a bit over 80% each time.",
         },
         {
           kind: "question",

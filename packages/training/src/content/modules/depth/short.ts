@@ -7,7 +7,12 @@ const aceTen: Spot = {
   hero: "BB",
   cards: "Ah Tc",
   villains: {
-    CO: { type: "rec", stack: 80, notes: "Down to the last of a $200 buy-in. Hasn't reloaded." },
+    CO: {
+      type: "rec",
+      stack: 80,
+      notes:
+        "Down to the last of a $200 buy-in. Most of it went in with pocket eights on a queen-high board.",
+    },
   },
   line: { pre: "CO raise 8, BB call", flop: { cards: "Ts 6s 4d", acts: "BB check, CO bet 10" } },
 };
@@ -17,7 +22,10 @@ const aceTenDeep = vary(aceTen, {
   villains: { CO: { stack: 300 } },
 });
 const nineEight = vary(aceTen, { id: "depth.98-short", cards: "9h 8h" });
-const aceTenNit = vary(aceTen, { id: "depth.at-short-nit", villains: { CO: { type: "nit" } } });
+const aceTenNit = vary(aceTen, {
+  id: "depth.at-short-nit",
+  villains: { CO: { type: "nit", notes: "Three hands all evening. Lost a flip early on." } },
+});
 const aceTenShoved: Spot = {
   ...aceTen,
   id: "depth.at-raised",
@@ -33,7 +41,12 @@ const drawShoved: Spot = {
   stack: 80,
   hero: "BTN",
   cards: "9s 8s",
-  villains: { BB: { type: "rec" } },
+  villains: {
+    BB: {
+      type: "rec",
+      notes: "Paid off a $90 river with top pair when the flush came in. “I had to see it.”",
+    },
+  },
   line: {
     pre: "BTN raise 10, BB call",
     flop: { cards: "Ts 6s 4d", acts: "BB check, BTN bet 12, BB allin" },
@@ -81,7 +94,14 @@ const isolate: Spot = {
   stack: 300,
   hero: "BB",
   cards: "Ad Js",
-  villains: { SB: { type: "rec", stack: 50 }, BTN: { type: "rec" } },
+  villains: {
+    SB: { type: "rec", stack: 50 },
+    BTN: {
+      type: "rec",
+      notes:
+        "Comes along for $40 with any sort of draw. Folded a pair of kings to a big raise tonight.",
+    },
+  },
   line: {
     pre: "BTN raise 10, SB call, BB call",
     flop: { cards: "Jc 9c 4h", acts: "SB allin" },
@@ -127,7 +147,15 @@ const tensIsolate: Spot = {
   stack: 250,
   hero: "BTN",
   cards: "Th Td",
-  villains: { HJ: { type: "rec", stack: 65 }, SB: { type: "station" }, BB: { type: "rec" } },
+  villains: {
+    HJ: {
+      type: "rec",
+      stack: 65,
+      notes: "Third shove in twenty minutes. Showed ace-seven and pocket fives.",
+    },
+    SB: { type: "station", notes: "Called $45 cold with king-nine last orbit." },
+    BB: { type: "rec" },
+  },
   line: { pre: "UTG fold, HJ allin, CO fold" },
 };
 const aceJackNit: Spot = {
@@ -181,8 +209,8 @@ export const short: Lesson = {
               {
                 id: "call",
                 act: "call",
-                verdict: "wrong",
-                why: "You keep the pot small with a hand that wants all $80, and every overcard gets a cheap look.",
+                verdict: "fine",
+                why: "It leaves them room to keep stabbing, and that's worth something. It also gives every king-queen a cheap look, and the eights that would pay you now may not on a jack.",
               },
               {
                 id: "thirty",
@@ -199,7 +227,7 @@ export const short: Lesson = {
               },
             ],
             explain:
-              "With $300 behind, one pair doesn't want to play for everything. With $62 behind, one pair *is* what people play for everything with. That's most of this lesson.",
+              "With $300 behind, one pair doesn't want to play for everything. With $62 behind, one pair *is* what people play for everything with, and this one's just shown you they will. That's most of this lesson.",
           },
         },
       ],
@@ -268,7 +296,7 @@ export const short: Lesson = {
                 label: "Sevens, eights, nines",
                 hands: "77-99",
                 in: "calls-behind",
-                why: "Some fold. Most people with $62 left and a pair have had enough of folding.",
+                why: "You watched them do it with eights an hour ago, for a lot more.",
               },
               {
                 id: "spades",
@@ -286,7 +314,7 @@ export const short: Lesson = {
               },
             ],
             explain:
-              "28 combos call and beat you. 32 call and don't. The six draws come out about even. And 30 combos of big cards leave you the $27 without a fight, when they'd have caught up one time in four. That's why top pair is happy. With $300 behind, the 28 would be most of what called.",
+              "28 combos call and beat you. 32 call and don't. The six draws come out about even. And 30 combos of big cards leave you the $27 without a fight, when they'd have caught up one time in four. That's why top pair is happy: you win about half the time you're called, on top of the folds.\n\nThe sevens, eights and nines are doing a lot of that work. If this person folded them you'd win 39% when called, and just calling the $10 would be as good. With $300 behind, the 28 would be most of what called.",
           },
         },
         {
@@ -387,8 +415,8 @@ export const short: Lesson = {
                     {
                       id: "fold",
                       act: "fold",
-                      verdict: "wrong",
-                      why: "Against somebody who bets big and folds rivers, sure. Most recs who bet this much want to see it through.",
+                      verdict: "fine",
+                      why: "Right against somebody who shuts down when the third spade comes, and with no read that's a fair guess. You've seen this one pay.",
                     },
                     {
                       id: "call",
@@ -398,7 +426,7 @@ export const short: Lesson = {
                     },
                   ],
                   explain:
-                    "You miss 34 times for every 12 hits, so each hit has to win about $164. The pot already has $103. The other $61 is one ordinary river bet. Watch out for the nine-high part of nine-high flush, but the money's there.",
+                    "You miss 34 times for every 12 hits, so each hit has to win about $164. The pot already has $103. The other $61 is one ordinary river bet, from somebody who paid $90 in this exact spot.\n\nThat's with all twelve cards good. If they've got a set, the [4s] and the [2s] make them a full house, and you'd need nearly $95 more on each of the others. Having $220 behind doesn't pay you. Somebody who calls does.",
                 },
                 shift:
                   "Your chance is the same 26%. The money that wasn't there at $80 is back, and it turns a fold into a call.",
@@ -537,7 +565,7 @@ export const short: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Depth picks your hands for you. With 40 blinds the winner is usually whoever makes one good pair, so big cards and pairs go up. Seven-six suited wins small pots at 40 blinds, and small pots don't pay for all the folding it does.\n\nThe other change: once a third of your stack is in, you're not folding. A re-raise to $30 with $80 is a shove that hasn't admitted it.",
+          text: "Depth picks your hands for you. With 40 blinds the winner is usually whoever makes one good pair, so big cards and pairs go up. Seven-six suited wins small pots at 40 blinds, and small pots don't pay for all the folding it does.\n\nThe other change: once a third of your stack is in, the rest is so cheap next to the pot that you'll hardly ever get to fold it. So price the rest *before* you put the third in. A re-raise to $30 with $80 is usually a shove that hasn't admitted it.",
         },
         {
           kind: "question",
@@ -657,15 +685,15 @@ export const short: Lesson = {
               {
                 id: "call",
                 act: "call",
-                verdict: "wrong",
-                why: "Now the button gets to call $40 into $110 with any club, any nine, or queen-ten, and you play the turn out of position against two hands.",
+                verdict: "fine",
+                why: "It keeps worse jacks in, which is nice. It also lets the button pay $40 into $110 with two clubs, any nine or queen-ten, and you play the turn first against two hands.",
               },
               {
                 id: "raise",
                 act: "raise",
                 to: 115,
                 verdict: "best",
-                why: "The button folds most of that and you're heads-up with the short stack.",
+                why: "The button folds the draws and nines they'd have paid $40 with, and you're heads-up with the short stack.",
               },
               {
                 id: "all-in",
@@ -675,7 +703,7 @@ export const short: Lesson = {
               },
             ],
             explain:
-              "This is an {isolation|isolating} raise after the flop. You aren't bluffing, and the short stack can't fold. You're paying to have one opponent instead of two, and about 63% against a tired shove beats a three-way scramble.",
+              "This is an {isolation|isolating} raise after the flop. You aren't bluffing, and the short stack can't fold. You're paying to have one opponent instead of two, and you win about 62% of the time against a tired shove.\n\nIt works because of what this button does: cheap calls with live cards, folds to real money. Against someone who'd fold those hands to $40 anyway, just call, since all your raise loses is their worse jacks. And if the button comes over your $115, that's a set or two pair. Let it go.",
           },
         },
       ],
@@ -833,7 +861,7 @@ export const short: Lesson = {
                     },
                   ],
                   explain:
-                    "What calls is jacks to aces, sets and the odd ten, and you win about one in five of those. The shove still about pays for itself, because so much of what a nit bets here is big cards that missed. A plain call is just as good. And if the nit shoves over *your* raise, that's the one in five talking. Fold.",
+                    "What calls is jacks to aces, sets and the odd ten, and you win about one in five of those. So six in ten have to fold just to break even, which is about what a nit's bet on this board gives you. A plain call is at least as good, and simpler.\n\nAnd say you'd made it $30 and the nit shoved. It's $42 more for $161, so you'd need 26%, and against that list you've got under 20. Fold, even with $38 already in there.",
                 },
                 shift:
                   "You might press the same button and it isn't the same bet. Against the rec you wanted a call. Here you're hoping not to get one.",
@@ -1122,13 +1150,13 @@ export const short: Lesson = {
               id: "fold",
               act: "fold",
               verdict: "wrong",
-              why: "You're ahead of what people shove $65 with, about 58 to 42.",
+              why: "You've seen two of this person's shoves. Against small pairs and any decent ace, tens win about 60%.",
             },
             {
               id: "call",
               act: "call",
-              verdict: "wrong",
-              why: "The station in the small blind sees $133 and comes along with king-nine. Now any overcard is trouble.",
+              verdict: "fine",
+              why: "You save the $95 if a blind wakes up with kings. But the station sees $133 out there and comes along with king-nine, and then any overcard is trouble.",
             },
             {
               id: "raise",
@@ -1139,7 +1167,7 @@ export const short: Lesson = {
             },
           ],
           explain:
-            "Tens are great against one hand and ordinary against three. The extra $95 isn't at risk unless somebody behind you wakes up; mostly it comes straight back.",
+            "Tens are great against one hand and ordinary against three. The extra $95 isn't at risk unless somebody behind you wakes up; mostly it comes straight back.\n\nAll of that leans on the two shoves you saw. If a tight player did this for the first time tonight, it'd be jacks or better and ace-queen or better. Tens win 40% against that, you need 49, and you'd fold.",
         },
       ],
     },

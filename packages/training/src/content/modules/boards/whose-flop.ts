@@ -263,12 +263,12 @@ export const whoseFlop: Lesson = {
             wrong(
               "them",
               "Still them: big blinds have the connected hands",
-              "They do. So do buttons.",
+              "They do, and now so do you. The question used to have one name in it.",
             ),
             best(
               "both",
-              "Both of us, about equally",
-              "Nine-seven suited is in both ranges, so the thing that made this their board has mostly gone.",
+              "Both of us now, though they have them more often",
+              "Nine-seven suited is in both ranges, four combos each. Yours are spread across a lot more hands.",
             ),
             wrong(
               "me",
@@ -277,7 +277,7 @@ export const whoseFlop: Lesson = {
             ),
           ],
           explain:
-            "“Whose flop is it?” has no answer until you say who raised from where.\n\nYour average drops as well. From the first seat you were 57% here. From the button it's about even, because now your range has rubbish in it too.",
+            "Being *able* to have a hand isn't the same as having it often. Four nine-sevens among a button's 450 or so hands is about 1 in 110. The same four in this reg's 145 is 1 in 36. From the first seat you had none at all, so the gap has shrunk a lot. It hasn't closed.\n\n“Whose flop is it?” has no answer until you say who raised from where. And your average drops as well. From the first seat you were 57% here. From the button it's about even, because now your range has rubbish in it too.",
         }),
       ],
     },
@@ -287,7 +287,7 @@ export const whoseFlop: Lesson = {
       table: { spot: kingQueenFour },
       blocks: [
         text(
-          "All of this is worked out from two things: who raised, and three cards. Read that again, because there's something missing. There's no *person* in it. It gives the same answer against your sharpest friend and your drunkest one.\n\nSo treat it as a first guess. Against a good reg it's a decent one, since they know it's your flop too and they'll fold accordingly. Against most people the first real thing they do is worth more.",
+          "All of this is worked out from what each of you came in with, and three cards. A loose caller comes in with more, so that part does depend on who they are. But look at what's missing: nothing in it says what they'll **do** next. Two people with the same cards get the same answer, whether they fold every miss or none.\n\nSo treat it as a first guess. Against a good reg it's a decent one, since they know it's your flop too and they'll fold accordingly. Against most people the first real thing they do is worth more.",
         ),
         ask({
           id: "do-they-fold",
@@ -443,7 +443,7 @@ export const whoseFlop: Lesson = {
               },
             ],
             lesson:
-              "Change the person and the flop still belongs to the same range. Change the board and it doesn't. Only one of those two tells you what happens when you bet.",
+              "Change the person and the flop still mostly belongs to the same side. Change the board and it doesn't. Only one of those two tells you what happens when you bet.",
           },
         },
       ],
@@ -452,7 +452,7 @@ export const whoseFlop: Lesson = {
   takeaways: [
     "Go by the ranks: who plays these three cards together?",
     "Two counts. The raiser's seat mostly decides who's ahead on average, and the three cards decide who has the top.",
-    "Whose flop it is has no person in it. The first thing they do counts for more.",
+    "Whose flop it is says nothing about what they'll do with it. The first thing they do counts for more.",
   ],
   drills: [
     drill(
@@ -469,12 +469,12 @@ export const whoseFlop: Lesson = {
           best(
             "split",
             "I'm ahead on average, and they have more two pairs and sets",
-            "Tens through aces are yours. Seven-five, six-five, five-five and the rest are mostly theirs.",
+            "Jacks through aces are yours alone. Seven-five, six-five, five-five and the rest are mostly theirs.",
           ),
           wrong(
             "both-them",
             "They're ahead on both: it's a caller's flop",
-            "You still have every big pair and they don't. You're about 54%.",
+            "You still have jacks and up, and they'd have re-raised those. You're about 54%.",
           ),
           wrong(
             "both-me",

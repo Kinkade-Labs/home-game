@@ -5,8 +5,8 @@ import {
   ask,
   best,
   choice,
-  compare,
   drill,
+  fine,
   item,
   key,
   move,
@@ -20,25 +20,26 @@ import {
   trap,
   twist,
   whatIf,
+  whatIfDrill,
   wrong,
 } from "./kit";
 
-/** A small flush in the middle: a bet in front, a customer behind. */
-const small: Spot = {
-  id: "hard-spots.eight-high-flush-middle",
+/** The best flush in the middle: a bet in front, a customer behind. */
+const nut: Spot = {
+  id: "hard-spots.ace-high-flush-middle",
   stack: 250,
   hero: "CO",
-  cards: "8h 7h",
+  cards: "Ah Th",
   villains: {
     HJ: {
       type: "reg",
       notes:
-        "Bets rivers with a flush or with nothing, and checks one pair. Folds the nothing if you raise.",
+        "Bets this river with a flush or with nothing, and checks one pair. A small flush pays a raise to $120. He's folded one to a shove.",
     },
     BTN: {
       type: "station",
       notes:
-        "Pays one bet with any pair. Twice tonight she's folded top pair when it was raised before it got to her.",
+        "Pays one normal bet with any pair. Twice tonight she's folded top pair when it was raised before it got to her.",
     },
   },
   line: {
@@ -48,21 +49,28 @@ const small: Spot = {
     river: { card: "3h", acts: "HJ bet 40" },
   },
 };
-const nut = vary(small, { id: "hard-spots.ace-high-flush-middle", cards: "Ah Th" });
-const payer = vary(small, {
-  id: "hard-spots.eight-high-flush-payer",
-  villains: {
-    HJ: {
-      type: "rec",
-      notes: "Bets a good queen on any river, and has called a raise with one twice tonight.",
-    },
-  },
-});
-const alone = vary(small, {
-  id: "hard-spots.eight-high-flush-alone",
+const nutAlone = vary(nut, {
+  id: "hard-spots.ace-high-flush-alone",
   line: {
     flop: { cards: "Qh 9h 4c", acts: "HJ bet 15, CO call, BTN fold" },
     turn: { card: "2s", acts: "HJ check, CO check" },
+  },
+});
+const nutPaidInFront = vary(nut, {
+  id: "hard-spots.ace-high-flush-front-pays",
+  villains: {
+    HJ: {
+      type: "rec",
+      notes:
+        "Bets a good queen on any river. Raised to $120 with one tonight, called twice and folded once.",
+    },
+  },
+});
+const small = vary(nut, { id: "hard-spots.eight-high-flush-middle", cards: "8h 7h" });
+const smallNit = vary(small, {
+  id: "hard-spots.eight-high-flush-nit-in-front",
+  villains: {
+    HJ: { type: "nit", notes: "Doesn't bluff rivers, and checks sets when a flush comes." },
   },
 });
 
@@ -73,17 +81,17 @@ const aceTen: Spot = {
   hero: "HJ",
   cards: "Ah Th",
   villains: {
-    BB: { type: "whale", notes: "Bets $8 at a lot of flops, with any pair or none." },
+    BB: { type: "whale", notes: "Bets $8 at a lot of flops, with any pair, any draw, or none." },
     CO: {
       type: "rec",
       notes:
-        "Comes along for one small bet with two big cards. The one time they called a bet and a raise tonight, they had a set.",
+        "Comes along for one small bet with two big cards. Folded king-ten and jack-ten on ten-high boards tonight when it was two bets. Called two bets cold twice: a set, and pocket jacks.",
     },
   },
   line: {
     pre: "HJ raise 10, CO call, BTN fold, SB fold, BB call",
     flop: { cards: "Tc 7d 4s", acts: "BB bet 8, HJ raise 35, CO call, BB fold" },
-    turn: { card: "2h", acts: "" },
+    turn: { card: "2h", acts: "HJ check, CO bet 60" },
   },
 };
 const LEAD = { street: "flop", acts: 1 } as const;
@@ -94,7 +102,7 @@ const nutPayer: Spot = {
   hero: "CO",
   cards: "As 6s",
   villains: {
-    HJ: { type: "rec", notes: "Bets two pair on any river and won't fold it." },
+    HJ: { type: "rec", notes: "Bets two pair on any river and won't fold it to one raise." },
     BTN: { type: "nit", notes: "Hasn't put money in on a river all night." },
   },
   line: {
@@ -138,7 +146,10 @@ const fours: Spot = {
   hero: "CO",
   cards: "4d 4h",
   villains: {
-    HJ: { type: "reg", notes: "Bets rivers with a big hand or a miss. Checks the rest." },
+    HJ: {
+      type: "reg",
+      notes: "Bets rivers with three eights or better, or with a miss. Checks the rest.",
+    },
     BTN: {
       type: "station",
       notes: "Pays one bet with a pair. Goes quiet when there's a raise in front of her.",
@@ -155,17 +166,17 @@ const fours: Spot = {
 export const coldSeat: Lesson = {
   id: "hard-spots.cold-seat",
   title: "The one who has to pay twice",
-  asks: "There's a bet in front of me and somebody still behind. What does my raise say to them?",
+  asks: "I've got the best hand, there's a bet in front of me and somebody still behind. Do I raise?",
   summary:
-    "A call asks the next person for one bet. A raise asks for two at once, and they often leave.",
+    "Your raise collects in front and loses the person behind. Two sums, and the bigger one wins.",
   teaches: ["cold-call", "multiway"],
   steps: [
     step(
-      "small-flush",
-      "A flush, a bet, and a person behind",
-      { spot: small },
+      "nuts-in-the-middle",
+      "The nuts, a bet, and a person behind",
+      { spot: nut },
       text(
-        "Three of you saw [Qh 9h 4c]. The [3h] on the river gives you a small flush with [8h 7h]. The reg in front bets $40 into $78. Behind you is a station who likes any pair.\n\nMost of us look at the bettor and start thinking about how much to raise.",
+        "Three of you saw [Qh 9h 4c]. The [3h] on the river gives you the best hand there is with [Ah Th]. The reg in front bets $40 into $78. Behind you is a station who likes any pair.\n\nRaising the nuts isn't a decision most people think they have to make.",
       ),
       ask(
         act(
@@ -173,52 +184,91 @@ export const coldSeat: Lesson = {
           { think: "choose", on: ["multiway", "cold-call"] },
           "$40 to call, $118 in the middle. The station acts after you.",
           [
-            move("fold", "fold", "wrong", "You beat every bluff in there, and you need 25%."),
+            move("fold", "fold", "wrong", "It's the nuts."),
             move(
               "call",
               "call",
               "best",
-              "You keep the bluffs paid for and leave the door open behind you.",
+              "She pays $40 with any pair, and there are far more pairs behind you than flushes in front.",
             ),
             move(
               "raise",
               "raise",
+              "fine",
+              "The small flushes pay. That's one hand in four of what he's betting, and she's gone.",
+              0.51,
+            ),
+            move(
+              "jam",
+              "allin",
               "wrong",
-              "The reg's nothing folds, the station's pair folds, and the bigger flushes don't.",
-              0.5,
+              "He's folded a small flush to one of these, and she's gone.",
             ),
           ],
-          "Your hand is good. It's the customers that decide this. The only hands left that you can win more from are in the seat behind you, and she pays one bet, not two.",
+          "You can't lose this hand, so there's only one question: whose money? We'll count both seats.",
         ),
       ),
     ),
     step(
-      "what-they-hear",
-      "Same chips, two messages",
-      { spot: small },
-      text("Go round the table with each option and ask what that person is being asked to do."),
-      compare(
-        ["", "You call $40", "You raise to $120"],
-        [
-          ["Reg, with nothing", "Has already lost", "Folds. You'd won it"],
-          ["Reg, bigger flush", "Wins $40 from you", "Wins $120 or more"],
-          ["Reg, smaller flush", "Pays $40", "Pays $120. Three combos"],
-          ["Station, any pair", "$40: “go on then”", "$120: “ooh, no”"],
-        ],
-      ),
-      sums(
-        "What's in it",
-        ["Bigger flushes that beat you", "6 + 4", 10],
-        ["Smaller flushes that would pay a raise", "1 + 1 + 1", 3],
-        ["The station's queens and nines", "48 + 51", 99],
-        ["If half of those call $40, your call wins an extra", "0.5 * 40", 20, "$"],
+      "count-both",
+      "Two seats, two sums",
+      { spot: nut },
+      ask(
+        sort(
+          "front-range",
+          { think: "read", on: ["polar", "combo"] },
+          "Start in front. He opened, bet the flop, checked the turn, and now it's a flush or nothing. If you make it $120, what does he do?",
+          { pays: "Pays $80 more", folds: "Folds" },
+          [
+            item(
+              "flushes",
+              "Smaller flushes he'd open",
+              "pays",
+              "KhJh, 8h7h, 7h6h, 6h5h, 5h4h",
+              "All five lose to you.",
+            ),
+            item("ace-king", "Ace-king", "folds", "AK"),
+            item("jack-ten", "Jack-ten suited", "folds", "JTs"),
+          ],
+          "Five of 20 pay. One in four, so a raise to $120 collects $80 a quarter of the time.",
+        ),
       ),
       text(
-        "Raising swaps 99 combos that might pay $40 for three that might pay $80 more, and gives the ten bigger ones a raise.",
+        "Now behind you. She called the flop with queens, nines, pocket pairs and fours: about 92 combos of pairs. Against that there are 22 or so missed straight draws, and half a dozen flushes that'll pay you whichever way you play it. So she has a pair about three times in four.",
+      ),
+      sums(
+        "What each button collects, beyond his $40",
+        ["Raise to $120: his flushes pay", "5 / 20 * 80", 20, "$"],
+        ["All in: only the king-high flush pays", "1 / 20 * 185", 9, "$"],
+        ["Call: her pairs pay", "0.75 * 40", 30, "$"],
+      ),
+      text(
+        "Calling with the nuts makes $10 more than raising them. It isn't a trap and it isn't clever. The bigger pile of customers is on your left, and she pays one bet, not two.",
       ),
       key(
         "One bet or two?",
-        "A {cold-call|cold call} means putting in two bets at once with nothing in yet. Before you raise with someone behind, ask what they'd do with one bet, then with two. That gap is what your raise costs, or what it's for.",
+        "A {cold-call|cold call} means putting in two bets at once with nothing in yet. Your raise earns (extra dollars) × (how often the front pays). Your call earns (one bet) × (how often the back pays). Work out both.",
+      ),
+    ),
+    step(
+      "break-even",
+      "Where it turns",
+      { spot: nut },
+      ask(
+        number(
+          "her-share",
+          { think: "predict", on: ["ev", "multiway"] },
+          "He still pays your raise one time in four. How often does she have to overcall $40 before calling beats raising?",
+          [50, 3, "%"],
+          "The raise makes $20. Half of $40 is $20. So if she comes along more than half the time, leave the door open. In general: her rate has to beat his rate times two, because he'd be paying $80 and she'd be paying $40.",
+        ),
+      ),
+      text(
+        "So you need two guesses, and one of them is usually easy. With a station behind you it's hers. With a nit behind you it's nearly zero, and you raise without doing any of this.\n\n**Where the money's sitting** showed you this on a flop, with a set, where nobody could count anything exactly. On the river you can.",
+      ),
+      trap(
+        "“I've got the nuts, I have to raise”",
+        "You have to get the most money in that you can. Sometimes that's $80 from him one time in four. Sometimes it's $40 from her three times in four.",
       ),
     ),
     step(
@@ -226,37 +276,14 @@ export const coldSeat: Lesson = {
       "Now you want them gone",
       { spot: aceTen, at: LEAD },
       text(
-        "Turn it over. You raised [Ah Th], two people came, and the flop's [Tc 7d 4s]. The whale bets $8 into $31, as they do. A rec sits behind you, and you know what they do for $8: they come along with two big cards.",
+        "Turn it over. You raised [Ah Th], two people came, and the flop's [Tc 7d 4s]. The whale bets $8 into $31, as they do. A rec sits behind you, and for $8 they come along with two big cards. For two bets they don't.",
       ),
-      ask(
-        sort(
-          "door-sort",
-          { think: "predict", on: ["cold-call", "equity-denial"] },
-          "What does the rec do with each of these if you call the $8, and if you make it $35?",
-          { leaves: "Calls $8, folds to $35", stays: "Stays for both", gone: "Folds anyway" },
-          [
-            item(
-              "big-cards",
-              "King-queen, king-jack, queen-jack",
-              "leaves",
-              "KQ, KJ, QJ",
-              "Six cards that beat you, and more than one chance in four by the river.",
-            ),
-            item(
-              "ace-face",
-              "Ace-king, ace-queen, ace-jack",
-              "leaves",
-              "AK, AQ, AJ",
-              "Three cards each. They still call $8 with all of them.",
-            ),
-            item("tens", "Worse tens", "stays", "KT, QT, JT, T9s", "Good. Those you want."),
-            item("nothing", "Five-three, nine-deuce", "gone", undefined),
-          ],
-          "84 combos of overcards stay for $8 and go for $35. Each one is a hand you're beating that will beat you now and then, and you'd have let it in for the price of a coffee.",
-        ),
-      ),
-      text(
-        "Against the whale alone you'd win about three quarters of the time. With the rec's overcards along for the ride it's 58%. That's what the raise is buying. It also gets the whale's sevens to pay more, so it's doing two jobs.",
+      sums(
+        "Equity shares, if nobody bet again",
+        ["Call, and overcards come too: you win 64% of $55", "0.64 * 55 - 8", 27, "$"],
+        ["Raise to $35, whale folds a bit over half", "0.55 * 39", 21, "$"],
+        ["The rest of the time you're 81% for $101", "0.45 * (0.81 * 101 - 35)", 21, "$"],
+        ["Raise, all of it", "21.45 + 21.06", 42.5, "$"],
       ),
       ask(
         act(
@@ -267,19 +294,20 @@ export const coldSeat: Lesson = {
             move(
               "call",
               "call",
-              "fine",
-              "You'll often still be ahead. You'll just be ahead of two people, with six bad cards more.",
+              "wrong",
+              "You let 84 combos of overcards in for $8. Six live cards each, mostly.",
             ),
             move(
               "raise",
               "raise",
               "best",
-              "Two bets to the rec, and a real price for the whale.",
+              "Two bets to the rec, and a real price for the whale's sevens and draws.",
               0.57,
             ),
             move("fold", "fold", "wrong", "Top pair, top kicker, eight dollars."),
+            move("jam", "allin", "wrong", "Now it's only sets that want to talk to you."),
           ],
-          "In the first hand the raise chased off a customer. In this one it chases off a nuisance. It's the same person doing the same thing.",
+          "With the nuts, the person behind was a customer. Here they're drawing against you for next to nothing. The same two-bet squeeze that cost you money a minute ago is what you're paying for now.",
         ),
       ),
     ),
@@ -288,35 +316,39 @@ export const coldSeat: Lesson = {
       "And if they come in anyway?",
       { spot: aceTen },
       text(
-        "You make it $35. The rec thinks for a second and calls. The whale folds. The turn's the [2h], $109 in the middle, and it's your turn.\n\nAll those overcards were supposed to leave. So this isn't the person you were worried about a minute ago.",
+        "You make it $35. The rec thinks for a second and calls. The whale folds. You check the [2h], and the rec bets $60 into $109.\n\nThey fold king-ten and jack-ten to two bets. You've seen both. The two times they stayed it was a set and pocket jacks.",
+      ),
+      ask(
+        number(
+          "tens-needed",
+          { think: "read", on: ["cold-call", "combo"] },
+          "Say it's the seven sets and the 12 combos of jacks and queens. You win about 7% against those and 93% against worse tens. You need 26%. How many of the 26 worse tens would have to be in there?",
+          [6, 1, "combos"],
+          "Five gets you to 25%. Six gets you to 28%. Six out of 26 isn't many, so if you'd never seen them fold a ten, you'd call. You have.",
+        ),
       ),
       ask(
         act(
           "slow-down",
-          { think: "choose", on: ["cold-call", "pot-control"] },
-          "$109 in the middle, $255 behind. You're first.",
+          { think: "choose", on: ["cold-call", "bluff-catcher"] },
+          "$60 to call, $169 in the middle.",
           [
             move(
-              "check",
-              "check",
+              "fold",
+              "fold",
               "best",
-              "They've paid two bets cold with the raiser still to deal with. The one time you saw that, it was a set.",
+              "The hands you beat left when it was two bets. You raised so that they would.",
             ),
+            move("call", "call", "wrong", "Top pair, top kicker, against the part that beat it."),
             move(
-              "bet",
-              "bet",
-              "fine",
-              "Worse tens are in there too. Bet small and fold to a raise if you like a bet here.",
-              0.4,
+              "raise",
+              "allin",
+              "wrong",
+              "Jacks might fold. Sets won't, and you've got $255 behind.",
             ),
-            move("big", "bet", "wrong", "You're pricing this as if they'd called $8.", 0.9),
           ],
-          "Your raise worked as a filter. What gets through a filter is stronger, and that's true even when you built it to get people out.",
+          "Your raise worked as a filter. What gets through is stronger, and that's true even when you built the filter to get people out.",
         ),
-      ),
-      trap(
-        "Watching the wrong person",
-        "The whale made the bet, so you watch the whale. The person who said the most was the quiet one behind you, who put in $35 with nothing in the pot after the flop.",
       ),
     ),
     steps(
@@ -324,81 +356,52 @@ export const coldSeat: Lesson = {
         "middle-run",
         "A bet in front, a pair-lover behind",
         {
-          table: { spot: small },
+          table: { spot: nut },
           question: act(
             "start",
             { think: "choose", on: ["multiway"] },
-            "Eight-high flush. $40 to you.",
+            "The nut flush. $40 to you. He pays a raise one time in four, she pays one bet three times in four.",
             [
-              move("call", "call", "best", "Leave room for her."),
-              move("raise", "raise", "wrong", "It folds everybody you beat.", 0.5),
-              move("fold", "fold", "wrong", "Too strong at this price."),
+              move("call", "call", "best", "$30 from her beats $20 from him."),
+              move("raise", "raise", "fine", "It isn't a disaster. It's $10 less.", 0.51),
             ],
-            "One bet keeps the station in.",
+            "Leave room for her.",
           ),
         },
         [
           twist(
-            "nut-flush",
-            "cards",
-            "Same seats, but you've got [Ah Th]: the best hand there is.",
-            { spot: nut },
-            act(
-              "nut-move",
-              { think: "choose", on: ["value-bet", "multiway"] },
-              "$40 to you, the station behind.",
-              [
-                move(
-                  "call",
-                  "call",
-                  "fine",
-                  "It keeps her pairs in, and against a reg with nothing it earns more.",
-                ),
-                move(
-                  "raise",
-                  "raise",
-                  "best",
-                  "Every other flush pays now, and all of them are worse than yours.",
-                  0.5,
-                ),
-              ],
-              "With eight-seven the flushes that would call a raise mostly beat you. Holding the ace, there are a dozen that lose to you. Now there are customers for two bets as well as for one, so it's close, and the raise is a bit better. If you're sure the reg has nothing, call.",
-            ),
-            "The station's answer didn't change at all. What changed is whether anybody pays your raise.",
-          ),
-          twist(
             "station-gone",
             "action",
-            "Eight-seven again. But the station folded on the flop, so it's just you and the reg.",
-            { spot: alone },
+            "Same cards, same reg, same $40. The station folded on the flop, so nobody's behind you.",
+            { spot: nutAlone },
             act(
               "alone-move",
-              { think: "choose", on: ["polar", "bluff-catcher"] },
-              "$40 to call, $103 in the middle, nobody behind.",
+              { think: "choose", on: ["value-bet"] },
+              "$40 to call, $103 in the middle.",
               [
                 move(
                   "call",
                   "call",
-                  "best",
-                  "He has a flush or he has nothing. Yours beats the nothing.",
+                  "wrong",
+                  "You turn it over and win what's there. Nobody's left to pay.",
                 ),
                 move(
                   "raise",
                   "raise",
-                  "wrong",
-                  "Three smaller flushes pay. Ten bigger ones do too.",
-                  0.5,
+                  "best",
+                  "One in four pays $80. It used to cost you her. Now it's free.",
+                  0.56,
                 ),
               ],
-              "Same call. This time it's only because of the reg: against big-or-nothing, raising a medium hand folds the hands you beat.",
+              "His hands didn't change by a single card.",
             ),
-            "The call had two reasons, her and him. She's gone, and he's still big or nothing, so it stands up on one.",
+            "Everything about the bettor is the same. One empty seat turned the call into a raise.",
           ),
           twist(
-            "pays-raises",
+            "front-pays",
             "player",
-            "She's back. The person in front is different: a rec who bets a good queen on any river, and has called a raise with one twice tonight.",
-            { spot: payer },
+            "She's back. The person in front is a rec who bets a good queen on any river, and has paid a raise to $120 with one two times out of three.",
+            { spot: nutPaidInFront },
             act(
               "payer-move",
               { think: "choose", on: ["value-target", "multiway"] },
@@ -407,56 +410,90 @@ export const coldSeat: Lesson = {
                 move(
                   "call",
                   "call",
-                  "fine",
-                  "$20 or so from the station on average. There's more than that in front of you.",
+                  "wrong",
+                  "$30 from her. There's more than $50 in front of you.",
+                ),
+                move("raise", "raise", "best", "Two in three at $80 is $53.", 0.51),
+              ],
+              "She pays exactly what she paid before. He pays more.",
+            ),
+            "Your loss behind you stayed at $30. It's only that somebody in front started paying more than that.",
+          ),
+          twist(
+            "small-flush",
+            "cards",
+            "Back to the reg who's got a flush or nothing. You hold [8h 7h]: a small one.",
+            { spot: small },
+            act(
+              "small-move",
+              { think: "choose", on: ["multiway", "bluff-catcher"] },
+              "$40 to call, $118 in the middle.",
+              [
+                move(
+                  "fold",
+                  "fold",
+                  "wrong",
+                  "You need 25%, and two thirds of his bets are nothing.",
+                ),
+                move(
+                  "call",
+                  "call",
+                  "best",
+                  "You beat 20 of his 27 hands, and she can still pay you.",
                 ),
                 move(
                   "raise",
                   "raise",
-                  "best",
-                  "Now the raise has a customer: two dozen big queens that pay $80 more.",
-                  0.5,
+                  "wrong",
+                  "Two smaller flushes pay. Seven bigger ones do too, and that's $15 a go down the drain.",
+                  0.51,
                 ),
               ],
-              "You lose the station's $40 half the time. You gain $80 whenever it's a queen, and with this person it's a queen a lot. Compare the two amounts and take the bigger one.",
+              "Without the ace of hearts in your hand, he can have it: seven bigger flushes, two smaller, 18 misses.",
             ),
-            "She'd still pay one bet and not two. That cost was always there. It's just that somebody else is paying more.",
+            "With the ace you called because of her. With the eight you'd call even if her seat was empty, because a raise only gets action from the wrong flushes.",
+          ),
+          twist(
+            "nit-in-front",
+            "player",
+            "Same eight-seven. The person in front is a nit now. They don't bluff rivers, and they'd check a set when the flush comes.",
+            { spot: smallNit },
+            act(
+              "nit-move",
+              { think: "choose", on: ["bluff-catcher", "pot-odds"] },
+              "$40 to call, $118 in the middle.",
+              [
+                move(
+                  "fold",
+                  "fold",
+                  "best",
+                  "Seven flushes beat you, two don't, and nobody's bluffing.",
+                ),
+                move(
+                  "call",
+                  "call",
+                  "wrong",
+                  "Two in nine is 22%. The price is 25%, and she might have one too.",
+                ),
+                move("raise", "raise", "wrong", "Name a flush that folds.", 0.51),
+              ],
+              "It's close on the count and it's still a fold. You made a flush and the whole range got there with you.",
+            ),
+            "Take the 18 misses out of his range and there's nothing left holding up the call. She can't rescue it.",
+            { from: "last" },
           ),
         ],
-        "Before you raise: what does it collect in front, what does it lose behind? Two sums, and both of them are about people.",
+        "What does the raise collect in front? What does it lose behind? Then: do I even beat what bets?",
       ),
     ),
   ],
   takeaways: [
-    "A raise asks the person behind for two bets at once. Work out what they'd do with one.",
-    "Customer behind you: call. Live cards behind you: raise.",
-    "Anyone who pays two bets cold anyway is stronger than the person who started it.",
+    "A raise asks the person behind for two bets at once. Price what they'd have paid for one.",
+    "Even the nuts can be a call, if the customers are behind you.",
+    "Live cards behind you: raise. That's what the squeeze is for.",
+    "Anyone who pays two bets cold anyway has got through your filter. Believe it.",
   ],
   drills: [
-    drill(
-      "who-is-cold",
-      undefined,
-      { level: 1 },
-      sort(
-        "cold-or-warm",
-        { think: "read", on: ["cold-call"] },
-        "The flop gets bet and then raised. Who's being asked for two bets at once?",
-        { cold: "Two bets, nothing in", warm: "Already has one in" },
-        [
-          item("behind", "The person right after the raiser", "cold"),
-          item("bettor", "The person who bet first", "warm"),
-          item("caller", "The person who called before the raise", "warm"),
-          item(
-            "checked",
-            "The person who checked to the bettor",
-            "cold",
-            undefined,
-            "Checking didn't cost them anything. They're as cold as anyone.",
-          ),
-        ],
-        "The same number of dollars feels very different when you've already got $20 in. So does the hand you need.",
-      ),
-    ),
     drill(
       "two-amounts",
       undefined,
@@ -464,9 +501,9 @@ export const coldSeat: Lesson = {
       number(
         "overcall-worth",
         { think: "predict", on: ["ev", "multiway"] },
-        "River. Someone bets $40 and you've got a hand that isn't losing. Raise to $100 and the bettor pays the extra $60 one time in three, while the person behind folds. Just call, and the person behind calls $40 six times in ten. How much does the call win you from behind, on average?",
-        [24, 1, "$"],
-        "0.6 × $40 = $24. The raise makes a third of $60, which is $20. So calling is a little better, and “I had to raise, I had the best hand” costs $4.",
+        "River. Someone bets $50 and you've got the nuts. A raise to $150 gets paid by the bettor three times in ten, and the person behind always folds to it. How often does the person behind have to overcall $50 for just calling to be as good?",
+        [60, 3, "%"],
+        "0.3 × $100 = $30. And $30 ÷ $50 is 60%. A looser person behind and you'd call. A tighter one and you'd raise.",
       ),
     ),
     drill(
@@ -488,12 +525,17 @@ export const coldSeat: Lesson = {
             "raise",
             "raise",
             "best",
-            "The money's in front of you. The nit was never going to overcall.",
+            "King-jack is nine combos, and it won't fold to one raise. The nit was never going to overcall.",
             0.45,
           ),
-          move("fold", "fold", "wrong", "Only full houses beat you."),
+          move(
+            "fold",
+            "fold",
+            "wrong",
+            "Only full houses beat you, and most of those bet the turn.",
+          ),
         ],
-        "Keeping the next person in is worth exactly what they'd have paid. For this nit that's about nothing.",
+        "Keeping the next person in is worth exactly what they'd have paid. For this nit that's about nothing. If the rec raises you back, slow down: that's eights or fives full.",
       ),
     ),
     drill(
@@ -529,38 +571,49 @@ export const coldSeat: Lesson = {
           move(
             "call",
             "call",
-            "fine",
-            "Keeps the reg's ace-highs in, with two spades out there and three of you looking.",
+            "wrong",
+            "Two spades, three players, and overcards getting in for $20.",
           ),
           move(
             "raise",
             "raise",
             "best",
-            "The whale's going with any pair or draw. The reg has to face that and you.",
+            "The whale's going with any pair or draw. The reg has to pay $80 more with ace-king high.",
             0.85,
           ),
           move("fold", "fold", "wrong", "You've got an overpair and the best seat."),
         ],
-        "One raise, two conversations. To the whale it's the rest of their $45, and they've been looking for an excuse. To the reg it's $100 with someone already certain to see a showdown, so there's no bluffing you off it later. Ace-king and tens find that uncomfortable.",
+        "One raise, two conversations. To the whale it's the rest of their $45, and they've been looking for an excuse. To the reg it's $100 with someone else likely coming along, and ace-king and tens find that uncomfortable.",
       ),
-      choice(
+      number(
         "jacks-side",
         { think: "predict", on: ["side-pot"] },
-        "The reg folds and the whale calls all in. How much of your $100 raise is really at risk?",
+        "Say they both come: the reg calls $100 and the whale's all in for $65. How much is in the pot that only you and the reg can win?",
+        [70, 2, "$"],
+        "$35 each beyond the whale's $65. That's $70, and you've both got $190 behind to fight over it.",
+      ),
+      choice(
+        "jacks-turn",
+        { think: "predict", on: ["side-pot"] },
+        "The turn's the [Kd] and the reg bets $60. The whale's all in and can't fold. Can the reg be bluffing?",
         [
           best(
-            "sixty-five",
-            "$65",
-            "They had $65 after the preflop call. The rest comes back to you.",
+            "yes",
+            "Yes: for the $70, and to get you out",
+            "He can't move the whale. Moving you wins the side pot, and leaves him one opponent for the main one.",
           ),
-          wrong("hundred", "All $100", "Only what they can match plays."),
           wrong(
-            "forty-five",
-            "$45",
-            "They'd already put $20 in on this street, and you have to match that too.",
+            "no",
+            "No, there's a showdown whatever happens",
+            "There is for the main pot. The $70 can be won right now.",
+          ),
+          wrong(
+            "pointless",
+            "He could, but there's nothing in it for him",
+            "$70, plus not having to beat your jacks for the rest.",
           ),
         ],
-        "The big number was for the deep player. Against the short one, you risked $65 to play for $73 and their last $45.",
+        "People do bluff side pots less, so the bet still leans strong. It just isn't proof. “Somebody's all in” only stops the bluffs when there's no side pot.",
       ),
     ),
     drill(
@@ -570,65 +623,80 @@ export const coldSeat: Lesson = {
       choice(
         "protect-or-chase",
         { think: "goal", on: ["cold-call", "equity-denial"] },
-        "You're in the middle on the flop with bottom set on [Kd 8h 3c]. A small bet in front, two loose players behind who call one bet with any king or pocket pair. Why might a good player just call?",
+        "You're in the middle on the flop with bottom set on [Kd 8h 3c]. A bet in front, two loose players behind. What would you most like to know about those two before you decide to just call?",
         [
           best(
-            "customers",
-            "The two behind are drawing almost dead and will pay to do it",
-            "There's nobody to protect against, and two people to keep.",
+            "two-bets",
+            "Whether a king from them calls a raise",
+            "If it does, raising costs you nothing. If it doesn't, your raise throws away two customers.",
+          ),
+          fine(
+            "one-bet",
+            "Whether a king from them calls one bet",
+            "Nearly everybody's does. It's the second bet that varies.",
           ),
           wrong(
-            "trap",
-            "To look weak so the bettor bluffs again",
-            "It might happen. The bigger reason is sitting to your left.",
-          ),
-          wrong(
-            "fear",
-            "In case somebody has a bigger set",
-            "Then calling saves a bit, two or three times a year.",
+            "set",
+            "Whether one of them might have a bigger set",
+            "Two or three times a year, and you'd lose the stack anyway.",
           ),
         ],
-        "Plenty of strong players raise here anyway, because kings call a raise and stacks go in faster. What would settle it is whether those two really fold kings to two bets. If they don't, raise. On a wet board, raise and don't agonise.",
+        "Plenty of strong players raise here, because kings call a raise and stacks go in faster. The person who folds a king to two bets is the exception you need to have seen. On a wet board, raise and don't agonise.",
       ),
     ),
-    drill(
-      "ace-ten-both",
-      { spot: aceTen },
-      tags(2, "turn", "out", "rec"),
-      act(
-        "ace-ten-flop",
-        { think: "choose", on: ["equity-denial"], at: LEAD },
-        "The whale bets $8. The rec behind you comes along for one small bet with two big cards.",
+    whatIfDrill(
+      "two-behinds",
+      {
+        level: 3,
+        players: ["reg"],
+        street: "river",
+        position: "middle",
+        pot: "single",
+        multiway: true,
+      },
+      whatIf(
+        "who-is-behind",
+        "Same bettor, two people behind",
+        {
+          table: { spot: nut },
+          question: act(
+            "station-behind",
+            { think: "choose", on: ["multiway", "cold-call"] },
+            "The nuts. The reg bets $40 and pays a raise one time in four. The station behind overcalls three times in four.",
+            [
+              move("call", "call", "best", "$30 against $20."),
+              move("raise", "raise", "fine", "$20 against $30.", 0.51),
+            ],
+            "Her rate has to beat twice his rate. 75 beats 50.",
+          ),
+        },
         [
-          move("call", "call", "fine", "Cheap, and it invites king-queen."),
-          move(
-            "raise",
-            "raise",
-            "best",
-            "Name them: king-queen, king-jack, queen-jack, and the big aces. They go.",
-            0.57,
+          twist(
+            "nit-behind",
+            "player",
+            "The seat behind you has a nit in it. Overcalls a river with top pair or better, and that's perhaps one hand in three.",
+            {
+              spot: vary(nut, {
+                id: "hard-spots.ace-high-flush-nit-behind",
+                villains: {
+                  BTN: { type: "nit", notes: "Overcalls rivers with top pair, never less." },
+                },
+              }),
+            },
+            act(
+              "nit-behind-move",
+              { think: "choose", on: ["multiway"] },
+              "$40 to you, same reg.",
+              [
+                move("call", "call", "wrong", "A third of $40 is $13."),
+                move("raise", "raise", "best", "$20 in front beats $13 behind.", 0.51),
+              ],
+              "33 doesn't beat 50. Raise.",
+            ),
+            "Nothing in front of you moved. The chair on your left did.",
           ),
         ],
-        "“Protection” is allowed when you can name the hands, and here you can name 84 combos of them.",
-      ),
-      choice(
-        "ace-ten-read",
-        { think: "read", on: ["cold-call"] },
-        "The rec called the $35 cold. Which hand just got a lot less likely?",
-        [
-          best("overcards", "King-jack", "It was coming in for $8. This wasn't $8."),
-          wrong(
-            "sevens",
-            "Pocket sevens",
-            "A set is happy to pay two bets, and it might not want to scare you.",
-          ),
-          wrong(
-            "jacks",
-            "Pocket jacks",
-            "Overpairs that didn't re-raise you before the flop call this all day.",
-          ),
-        ],
-        "You raised to get those hands out. When somebody stays, believe that it worked.",
+        "The bettor gets all the attention. Look left before you raise.",
       ),
     ),
     drill(
@@ -646,26 +714,46 @@ export const coldSeat: Lesson = {
         ],
         "The reg checked, so the first bet has to be yours, and she's the first to hear it.",
       ),
+      sort(
+        "fours-front",
+        { think: "read", on: ["polar", "combo"] },
+        "The [Ad], and the reg suddenly bets $70. Three eights or better, or a miss. Which of these beat your fours full?",
+        { beat: "Beats you", worse: "Loses to you" },
+        [
+          item("jacks-aces", "Aces and jacks", "beat", "AA, JJ"),
+          item(
+            "full-eights",
+            "Ace-eight, jack-eight, pocket eights",
+            "beat",
+            "A8s, J8s, 88",
+            "The ace or the jack fills them up.",
+          ),
+          item(
+            "eights",
+            "Other eights",
+            "worse",
+            "98s, 87s, T8s, K8s",
+            "Three eights. They'd pay a raise.",
+          ),
+          item("misses", "Ten-nine, queen-ten and friends", "worse", "T9s, 97s, QTs, T7s"),
+        ],
+        "Ten beat you, eight worse eights would pay you, and 16 missed.",
+      ),
       act(
         "fours-river",
         { think: "choose", on: ["cold-call", "multiway"] },
-        "The [Ad], and the reg suddenly bets $70 into $228. The station's still to act.",
+        "$70 to call into $298. The station's still to act.",
         [
-          move("fold", "fold", "wrong", "You're beating trips, two pair and all the misses."),
+          move("fold", "fold", "wrong", "You beat 24 of his 34 hands."),
           move(
             "call",
             "call",
             "best",
-            "He's big or he's nothing. If he's nothing, a raise wins you no more, and she might still pay $70 with an ace or an eight.",
+            "The misses are already paid for, and she might still put in $70.",
           ),
-          move(
-            "raise",
-            "allin",
-            "fine",
-            "If you think he'd pay off with an eight, go. Then she's gone.",
-          ),
+          move("raise", "allin", "wrong", "Eight worse eights pay it. So do ten better hands."),
         ],
-        "A close one, honestly. An eight in his hand pays a raise, and there are a few of those. But his bluffs pay nothing and her pairs pay one bet. The more often you've seen him bluff, the better the call gets.",
+        "A full house, and a raise loses money before you even count her. When it's big or nothing in front, check which side of “big” you're on.",
       ),
     ),
   ],

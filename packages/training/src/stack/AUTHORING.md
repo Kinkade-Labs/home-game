@@ -40,6 +40,11 @@ decision, with a few rules of its own:
   everything to suit the stack somebody brings, the dollars in your words too, so `$35` is always
   35 at $1/$2 and comes out as $175 when they have $1,000. Nobody can play for more than `stack`,
   so the depth you write is the depth they get.
+- **Straddles** go in the line, first: `UTG straddle, HJ call`. The dealer decides who may (left of
+  the big blind, then the next seat; three-handed it's the button), and each is twice the one
+  before, so there's no amount to write and it grows with the stakes. A $200 `stack` is fifty
+  straddles deep. With the option, your move is a `check` or a `raise`, never a `bet`. Our bots
+  still defend their own straddle like a cold call, so don't rest a grade on how often it folds.
 - **Take over early.** The flop or before it, mostly. The turn or river when that one decision is
   the hand.
 - **Name everybody who matters** and give each of them cards in `holds`. Anyone else folds when it's
@@ -67,6 +72,10 @@ Read only once the day's done, and by somebody who may have played it any way at
     dollars, for raises before the flop.
   - A bet or raise past three times the pot isn't covered by an open-ended choice, and is never
     better than fine unless your `size` or `to` reaches it.
+  - After the flop, neither is one under about a seventh of the pot, unless your `size` starts above 0. A
+    bluff that needs folds should say from what size: `[0.4, 1.1]`, with a `fine` one below it.
+  - All in is never too small: a `size` from 0 that isn't `strong` is skipped when it's the last of
+    the money.
 - `grade` is `strong`, `fine` or `leak`. It's your call and it beats the estimate, so only give one
   where it's true on every road there. Leave it out when it depends, and say what it depends on.
 - `plan` is the whole hand in two or three sentences. `about` is why the hand is worth playing.

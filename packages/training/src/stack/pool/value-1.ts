@@ -824,8 +824,8 @@ const nitTripKings: StackSetup = {
   runout: "Kd Kc 8s 3h 5d",
   coach: {
     about:
-      "Three kings, and nobody can catch you. So the whole hand is about somebody else's jacks. They bet once, you called, and now they've checked because they've started to wonder.",
-    plan: "Bet about half the pot, small enough that jacks and tens can talk themselves into it. Then a small one on the river. There's nothing here to protect, so the size only has one job.",
+      "Three kings, and hardly anything beats you. So the whole hand is about somebody else's jacks. They bet once, you called, and now they've checked because they've started to wonder.",
+    plan: "Bet about half the pot, small enough that jacks and tens can talk themselves into it. Then a small one on the river. There's nothing here to protect, so the size only has one job. If they raise it, that's the end of the good news.",
     streets: {
       turn: {
         they: "Two groups. Pocket pairs, nines up to jacks and sometimes aces, that are worried and could still call. And ace-queen or ace-jack that bet the flop, missed and is done, which is nearly half of it.",
@@ -856,12 +856,12 @@ const nitTripKings: StackSetup = {
           {
             act: "call",
             facing: "raise",
-            grade: "fine",
-            say: "Eights full or ace-king, mostly. Both beat you, and with $160 stacks there isn't much further to go. One look isn't crazy.",
+            say: "Eights full or ace-king, mostly. Both beat you, and you win about one time in seven. A raise to double your bet is close to a price for one look. A raise for the stack asks for one in three, and you haven't got it.",
           },
           {
             act: "fold",
-            say: "A nit check-raising into a pair of kings isn't doing it with jacks. It's closer than trips ought to feel.",
+            grade: "strong",
+            say: "A nit check-raising into a pair of kings isn't doing it with jacks. It feels terrible with trips, and against ace-king and eights it's right.",
           },
           {
             act: "raise",
@@ -967,7 +967,7 @@ const regQueensStacks: StackSetup = {
     plan: "Three ordinary bets do it. $55 now makes the pot $192, about $125 on the turn makes it $440, and what's left is small change. No heroics on any street, and you can't be talked out of the hand.",
     streets: {
       flop: {
-        they: "Pairs from sevens up to jacks, ace-king, ace-queen, a few suited things. You're ahead of nearly all of it. What beats you is nines, and the odd slow-played kings.",
+        they: "Pairs, mostly sevens up to jacks, ace-king, ace-queen, a few suited things. You're ahead of nearly all of it. What beats you is nines, a set of sixes or deuces now and then, and the odd slow-played kings.",
         want: "Tens, jacks and eights to pay three times. Ace-king to pay once or go away, and you don't mind which.",
         choices: [
           {
@@ -977,15 +977,15 @@ const regQueensStacks: StackSetup = {
           },
           {
             act: "bet",
-            size: [0, 0.4],
+            size: [0, 0.2],
             grade: "fine",
-            say: "Called by plenty, and it wins. Do the sum, though: from here, the turn and river both have to be close to the pot to get the rest in.",
+            say: "It gets called and it wins. It's also a tiny piece of $260, and it leaves two big bets to find where you could have had three ordinary ones.",
           },
           {
             act: "bet",
-            size: [0.4, 1.7],
+            size: [0.2, 1.7],
             grade: "strong",
-            say: "Pairs aren't folding to this on a nine-high board, and the rest of the money now fits into two more normal bets.",
+            say: "Pairs aren't folding to this on a nine-high board. From a third of the pot up, what's left fits into two more normal bets. Around two-thirds makes the river the easy one.",
           },
           {
             act: "bet",
@@ -1019,9 +1019,14 @@ const regQueensStacks: StackSetup = {
           },
           {
             act: "bet",
-            size: [0, 0.4],
+            size: [0, 0.25],
             grade: "fine",
-            say: "A pair of tens would have paid more, and now the last bet has to be a big ugly one.",
+            say: "A pair of tens would have paid more, and most of your stack is still waiting.",
+          },
+          {
+            act: "bet",
+            size: [0.25, 0.4],
+            say: "Good if the flop went bet, call: the river is still an ordinary bet for the rest. If the flop was checked, there's a lot of stack left and this doesn't move much of it.",
           },
           {
             act: "bet",
@@ -1056,9 +1061,14 @@ const regQueensStacks: StackSetup = {
           },
           {
             act: "bet",
-            size: [0, 1.1],
+            size: [0, 0.6],
             grade: "strong",
-            say: "The bet you planned on the flop. They need a very good reason to fold a pair at this price, and they haven't got one.",
+            say: "The rest of it, or a price a pair can live with. They need a good reason to fold tens for this, and one king isn't quite it.",
+          },
+          {
+            act: "bet",
+            size: [0.6, 1.1],
+            say: "If two streets have been bet and this is what's left, fine, it was going in anyway. If there's still a lot behind, look at the river first: ace-king just got there, and tens need a smaller number than this to look at a king.",
           },
           {
             act: "bet",
@@ -1346,7 +1356,7 @@ const regAceTen: StackSetup = {
           },
           {
             act: "bet",
-            say: "You've seen what they do with a big river bet. Fold the worse hands, keep the better ones: that's a bluff's job, and you have top pair.",
+            say: "You've seen what they do with a big river bet. The tens and eights you beat go away, and the queens and straights stay. If you wanted a bluff, you'd want it to move a queen, and it won't.",
           },
           {
             act: "call",
@@ -1384,7 +1394,7 @@ const regAceTen: StackSetup = {
       {
         ask: "What if you have [Tc 9c] instead?",
         think:
-          "Check the turn and bet once, small, at the end. King-ten, queen-ten and jack-ten were your best customers, and they've all just become the shopkeeper.",
+          "Two things move. King-ten, queen-ten and jack-ten were your best customers, and now they beat you. But a seven gives you a straight. So a half-pot turn bet has something to fall back on, and a free card is worth having too. Either's fine. What you can't do any more is bet three times and call it value.",
       },
     ],
   },
@@ -1760,9 +1770,15 @@ const freeFlopWeakKing: StackSetup = {
           },
           {
             act: "bet",
-            size: [0, 1.1],
+            size: [0, 0.8],
             grade: "strong",
             say: "Still ahead of most of what called, and it's still a small number. Leave it there if they come along again.",
+          },
+          {
+            act: "bet",
+            size: [0.8, 1.1],
+            grade: "fine",
+            say: "You're ahead of what called, so it makes money. It also makes a pot where the next bet is a third of your stack, and your kicker's a four.",
           },
           {
             act: "bet",
@@ -1794,14 +1810,18 @@ const freeFlopWeakKing: StackSetup = {
         choices: [
           {
             act: "check",
-            grade: "fine",
-            say: "No harm in it with this kicker. A pair of sevens would have called a few dollars more.",
+            say: "Right after two paid streets: that was the plan, and you win most of these. If only one bet has gone in, or none, a pair of sevens would have called a few dollars more.",
           },
           {
             act: "bet",
-            size: [0, 1.1],
+            size: [0, 0.6],
             grade: "strong",
             say: "Fine, keep it modest. These two call to see it, and most of what sees it loses.",
+          },
+          {
+            act: "bet",
+            size: [0.6, 1.1],
+            say: "As the second bet of the hand, it's still only a few dollars. As the third it's most of what you sat down with, on a king with a four next to it, and that was never the plan.",
           },
           {
             act: "bet",
@@ -1833,9 +1853,9 @@ const freeFlopWeakKing: StackSetup = {
     },
     whatIf: [
       {
-        ask: "What if you have [Kc Td] instead?",
+        ask: "What if you have [Kc Jh] instead?",
         think:
-          "Now bet all three. The ten beats most of the kings that limp, so when somebody calls the river with king-six you're pleased. The kicker decides how many streets you get, and nothing else about the hand changed.",
+          "Now bet all three. The jack beats most of the kings that limp, so when somebody calls the river with king-six you're pleased. The kicker decides how many streets you get, and nothing else about the hand changed.",
       },
       {
         ask: "What if the station raises your flop bet to $30?",
@@ -1959,18 +1979,17 @@ const recSmallLead: StackSetup = {
         ],
       },
       river: {
-        they: "Whoever's left has a queen, a jack, or a draw that either got there or didn't. If the river finishes a straight, that's a small slice of it.",
+        they: "Whoever's left has a queen, a jack, or a draw that either got there or didn't. An ace is the bad one: it fills king-ten, and it puts ace-queen and ace-jack in front of you as well. Then it's about even whether you're still best.",
         want: "One more call from one pair. They've been paying since the flop.",
         choices: [
           {
             act: "check",
-            say: "Reasonable if the last card is an ace or a king and you've already got plenty in. On a harmless one, you've let a queen see it for nothing.",
+            say: "Good if the last card is an ace or a king: a lot of what calls beats you now, and you've been paid already. On a harmless one, you've let a queen see it for nothing.",
           },
           {
             act: "bet",
             size: [0, 1.1],
-            grade: "strong",
-            say: "Queens call because they've called everything else. Even on a bad card, there are more pairs than straights.",
+            say: "On a harmless card, yes, most of the pot: a queen has called everything else. On an ace, a third of the pot is about all a queen will pay, and ace-queen will pay whatever you like.",
           },
           {
             act: "bet",
@@ -1979,8 +1998,7 @@ const recSmallLead: StackSetup = {
           {
             act: "call",
             facing: "bet",
-            grade: "strong",
-            say: "Call and see. If a straight came in, that's the time you'll lose. If it didn't, a queen is betting for you.",
+            say: "On a blank, call: a queen is betting for you. On an ace, the size decides. A small one is their usual small hand. A big one, from somebody who bets small when they're unsure, is king-ten or a better two pair.",
           },
           {
             act: "call",
@@ -1998,7 +2016,7 @@ const recSmallLead: StackSetup = {
           },
           {
             act: "fold",
-            say: "To one bet, no. You've still got two pair and they still like pairs.",
+            say: "To a small bet, no: you've got two pair and they like pairs. To a big one on an ace, it's a real option.",
           },
         ],
       },
@@ -2120,7 +2138,7 @@ const jacksUnderAQueen: StackSetup = {
             act: "bet",
             size: [0, 0.75],
             grade: "strong",
-            say: "Thin, and good. This person doesn't like folding a nine, and there are three or four worse pairs for every hand that beats you.",
+            say: "Thin, and good. This person doesn't like folding a nine, and there are more than two worse pairs for every hand that beats you.",
           },
           {
             act: "bet",

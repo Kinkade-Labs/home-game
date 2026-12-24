@@ -1,6 +1,6 @@
 import { type Spot, vary } from "../../../spot";
 import type { DrillItem } from "../../types";
-import { best, CALLED, drill, FLOP, move, no, tags, wrong, yes } from "./kit";
+import { best, CALLED, drill, FLOP, fine, move, no, tags, wrong, yes } from "./kit";
 
 /** Six flops, then a few hands played on. Nothing says which idea is in play. */
 const base: Spot = {
@@ -27,6 +27,11 @@ const lowSeven = vary(base, {
 const spadesThree = vary(base, {
   id: "boards.check-kk-spades",
   cards: "Kh Kd",
+  villains: {
+    BB: {
+      notes: "Led two turns tonight. One was top pair with a flush draw, the other was a flush.",
+    },
+  },
   line: {
     flop: { cards: "9s 6s 2s", acts: "BB check, BTN bet 10, BB call" },
     turn: { card: "Qc", acts: "BB bet 30" },
@@ -71,7 +76,7 @@ const setPlayed: Spot = {
   line: {
     pre: "CO raise 10, BB call",
     flop: { cards: "Qd 7d 5s", acts: "BB check, CO bet 14, BB call" },
-    turn: { card: "Qh", acts: "BB check, CO bet 24, BB call" },
+    turn: { card: "Qh", acts: "BB check, CO bet 25, BB call" },
     river: { card: "2d", acts: "BB bet 50" },
   },
 };
@@ -105,10 +110,10 @@ export const checkpoint: DrillItem[] = [
           "They call, and you find out later",
           "Nothing's coming to catch them. Why would they raise?",
         ),
-        wrong(
+        fine(
           "raise",
           "They raise, they've flopped a set",
-          "Some do. On a flop this quiet most are happy to let you carry on.",
+          "Plenty do, with any set on any board. Nothing about this flop is pushing them to, so it's the second guess.",
         ),
         wrong(
           "lead",
@@ -116,7 +121,8 @@ export const checkpoint: DrillItem[] = [
           "Nearly everyone checks to the raiser, sets included.",
         ),
       ],
-      explain: "Top card's a king, three suits, no draws. Nobody's sweating.",
+      explain:
+        "Top card's a king, three suits, no draws. Nobody's sweating. It's a guess about a stranger, so the first set you see them turn over counts for more than the board does.",
     },
     {
       id: "hate",
@@ -287,18 +293,18 @@ export const checkpoint: DrillItem[] = [
           "fold",
           "fold",
           "fine",
-          "Nothing wrong with it if this player only leads when they've got it.",
+          "Nothing wrong with it. Against somebody who only leads when they've got it, it's the best play.",
         ),
         move(
           "call",
           "call",
           "best",
-          "A queen with a spade, a nine with a spade, queen-nine. Enough of those that $30 to win $71 is all right, once.",
+          "You've seen them lead top pair with a spade. Enough queens with a spade in there and $30 to win $71 is all right, once.",
         ),
         move("raise", "raise", "wrong", "Every hand you beat folds and every flush stays.", 1),
       ],
       explain:
-        "It's close. The queen didn't bring a spade, so ask who it helped: somebody with a queen. Call this one and fold to a big river bet or a fourth spade.",
+        "It's close, and it comes down to one kind of hand. Say five ace-high flushes and three queen-nines, which both have you beaten. Add three queens with a lone spade and you win 25% of the time. Add six and it's 35%. You need 30.\n\nThe queen helped somebody with a queen, and this person has led that before. Call this one and fold to a big river bet or a fourth spade.",
     },
   ),
   drill(
@@ -402,7 +408,7 @@ export const checkpoint: DrillItem[] = [
           "pot",
           "bet",
           "wrong",
-          "Nothing folds for $7 or $21. You've just made it dearer when they've got it.",
+          "Nothing folds for $7 or $20. You've just made it dearer when they've got it.",
           1,
         ),
       ],
@@ -421,10 +427,14 @@ export const checkpoint: DrillItem[] = [
       prompt:
         "Ace-nine-four, three suits, then a deuce and an eight. What could a nit be bluffing with?",
       options: [
-        wrong("draws", "A missed draw", "Find one."),
+        wrong(
+          "draws",
+          "A missed draw",
+          "Ace-five needed a trey, and it has a pair of aces it would sooner show down. That's about the only one.",
+        ),
         best(
           "nothing",
-          "Not a lot: there was never a draw to miss",
+          "Not a lot: there was hardly a draw to miss",
           "And this isn't somebody who makes one up.",
         ),
         wrong(
@@ -433,7 +443,8 @@ export const checkpoint: DrillItem[] = [
           "A nit with kings checked back a street ago and felt sick.",
         ),
       ],
-      explain: "Dry on the flop means short of bluffs on the river.",
+      explain:
+        "Dry on the flop means short of bluffs on the river. And having a miss isn't enough. Somebody has to fire it three times.",
     },
     {
       id: "ace-jack-act",
@@ -502,18 +513,19 @@ export const checkpoint: DrillItem[] = [
                 "half",
                 "bet",
                 "best",
-                "Queens call anything, and the diamonds can still be talked into it.",
+                "Queens call, some of them raise, and the diamonds can still be talked into it.",
                 0.5,
               ),
               move(
                 "pot-plus",
                 "bet",
-                "wrong",
-                "Queens only. You had more customers than that.",
+                "best",
+                "Queens only, and there are a lot of queens. $75 from each of them now, and the rest goes in on the river.",
                 1.5,
               ),
             ],
-            explain: "You want the diamonds to come along now. They can't win.",
+            explain:
+              "You want the diamonds to come along now. They can hardly win. But count before you bet small for them: there are about 15 flush draws and more than twice as many queens. If a queen raises you, $25 gets everything. If queens only ever call, $75 makes more. You haven't seen which, so either's good. Say it's $25.",
           },
           shift:
             "On the flop the draws were a danger you charged. On the turn they're a customer you're keeping.",
@@ -523,7 +535,7 @@ export const checkpoint: DrillItem[] = [
           changes: "action",
           next: true,
           from: "last",
-          say: "They call $24. The river's the [2d], and they bet $50 into $97.",
+          say: "They call $25. The river's the [2d], and they bet $50 into $99.",
           table: { spot: setPlayed },
           question: {
             id: "river",

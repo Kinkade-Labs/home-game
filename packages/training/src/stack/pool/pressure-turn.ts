@@ -28,7 +28,7 @@ const checkedBehind: StackSetup = {
   coach: {
     about:
       "You checked, they checked, and that second check is the most useful thing anyone's said so far. A reg with a queen bets that flop. So does a reg with a set. What's left can't stand much, and the turn has just given you a flush draw to argue with.",
-    plan: "Bet the turn, anywhere from half the pot up. If they call, they've got a seven or a little pair, and the river is where you ask the real question: bet the size of the pot or so. Check only if you've decided this person doesn't fold.",
+    plan: "Bet the turn, anywhere from half the pot up. If they call, it's mostly a seven, a little pair, or two big cards with a heart. Then look at the river. If it didn't help the big cards, you can ask the real question with a bet the size of the pot or so. If it did, or you think this person doesn't fold sevens, stop.",
     streets: {
       turn: {
         they: "Two in three are ace-high, king-high or worse. Most of the others have a seven, a four or a small pocket pair. Strong hands are nearly missing, because strong hands bet.",
@@ -36,8 +36,20 @@ const checkedBehind: StackSetup = {
         choices: [
           {
             act: "bet",
+            size: [0.3, 1.4],
             grade: "strong",
-            say: "Three in four of them fold to a two-thirds bet. They can't have much, and you can: you called from the big blind, and that's full of sevens and fours and two pairs.",
+            say: "Two-thirds of the pot has to work four times in ten, and two in three of them haven't got a pair. They can't have much, and you can: you called from the big blind, and that's full of sevens and fours and two pairs.",
+          },
+          {
+            act: "bet",
+            size: [0, 0.3],
+            grade: "fine",
+            say: "It might take it. Ace-high can call this and look at another card, though, and it couldn't have called a real one.",
+          },
+          {
+            act: "bet",
+            grade: "fine",
+            say: "It works, and it needs to work a lot more often than the ordinary bet did. The ace-highs were going for less.",
           },
           {
             act: "check",
@@ -59,7 +71,7 @@ const checkedBehind: StackSetup = {
         ],
       },
       river: {
-        they: "If they called the turn: one pair, nearly always, and not the queen. If it's gone check, check again, it's the same nothing with one more card on it.",
+        they: "If they called the turn: one pair, mostly, and not the queen. But some of it was two big cards with a heart, and a king or a jack on the end just gave those a pair they'll keep. If it's gone check, check again, it's the same nothing with one more card on it.",
         want: "A seven to look at a big bet and remember it's only a seven.",
         choices: [
           {
@@ -70,10 +82,11 @@ const checkedBehind: StackSetup = {
           {
             act: "bet",
             size: [0.4, 3],
-            say: "Two-thirds to twice the pot is how you use what you know. They told you on the flop that they don't have a big hand, so give them a big decision. If the heart came, the same size is a fine value bet.",
+            say: "Two-thirds to twice the pot is how you use what you know: they told you on the flop that they don't have a big hand. It's best after a quiet turn. If they called the turn and the last card is a big one, more of them have something they like. If the heart came, the same size is a fine value bet.",
           },
           {
             act: "check",
+            grade: "fine",
             say: "Nine-high doesn't win this by itself, so checking is folding politely. It's right if you've seen this person call down with sevens, and too soon if you haven't.",
           },
           { act: "fold", say: "With nine-high, yes. They've finally got something to say." },
@@ -118,7 +131,13 @@ const secondLook: StackSetup = {
     hero: "HJ",
     cards: "As Qd",
     stack: 140,
-    villains: { BB: { type: "unknown", notes: "New tonight. Someone's cousin." } },
+    villains: {
+      BB: {
+        type: "unknown",
+        notes:
+          "New tonight. Someone's cousin. Called a flop with bottom pair earlier, then folded it to a normal turn bet.",
+      },
+    },
     line: {
       pre: "HJ raise 10, BB call",
       flop: { cards: "9h 8h 6c", acts: "BB check, HJ check" },
@@ -130,26 +149,27 @@ const secondLook: StackSetup = {
   coach: {
     about:
       "That flop was a good one to leave alone. It helped half of what the big blind plays and none of what you had. Then a deuce came, which helped nobody, and they checked a second time. The hand you gave up on two minutes ago has come back on sale.",
-    plan: "Bet half to two-thirds of the pot now. Plenty folds, and you've got six cards to improve when it doesn't. On a quiet river, one more bet is worth a thought against small pairs. If they show real interest, you're done.",
+    plan: "Bet half to two-thirds of the pot now, or check it down: they're close. Betting gets the small pairs to go, and you've got six cards to improve when they don't. On a quiet river, one more bet is worth a thought against small pairs. If they show real interest, you're done.",
     streets: {
       turn: {
         they: "They've passed twice. A big hand would worry about the hearts and the straights and bet by now. So it's small pairs, draws, and a third or so that's just ace-high or worse.",
-        want: "The third with nothing to leave, and the draws to pay for their last card.",
+        want: "The sixes and little pairs to leave, and the draws to pay for their last card. The third with nothing you were beating anyway.",
         choices: [
           {
             act: "bet",
-            size: [0, 1.1],
+            size: [0, 0.8],
             grade: "strong",
-            say: "Checking the flop didn't mean giving up. You waited to see if anyone wanted it. About one in three folds right away, and you've still got three aces, three queens and a river.",
+            say: "Checking the flop didn't mean giving up. You waited to see if anyone wanted it. About one in three has nothing and goes. You've seen this one let a small pair go on the turn too, and that's the fold you're really after. You've still got an ace or a queen to come.",
           },
           {
             act: "bet",
-            say: "The folds come at half this price. Someone with a nine and a draw isn't leaving for either.",
+            grade: "fine",
+            say: "The folds come at a smaller price than this. Someone with a nine and a draw isn't leaving for either.",
           },
           {
             act: "check",
-            grade: "fine",
-            say: "Ace-high does win sometimes. But you're giving free cards to jack-ten and every pair of hearts, and they've asked you twice whether you want the pot.",
+            grade: "strong",
+            say: "Just as good. Ace-high is beating about a third of what's there, and the draws that miss can't pay you anyway. The cost is a free card for jack-ten, and a pair of sixes that might have left.",
           },
           {
             act: "call",
@@ -213,7 +233,7 @@ const secondLook: StackSetup = {
     { holds: { BB: "Jd Th" } },
     {
       holds: { BB: "9d 7d" },
-      luck: "They had a nine and a straight draw and kept checking it, which strangers do. You were bluffing a hand that wasn't leaving. It's one of the few, and now you know something about the cousin.",
+      luck: "They had a nine and a straight draw and kept checking it, which strangers do. You were betting at a hand that wasn't leaving. Bottom pair goes, and a nine with a draw doesn't, and now you know both things about the cousin.",
     },
   ],
 };
@@ -232,8 +252,7 @@ const kingYouCouldHave: StackSetup = {
     villains: {
       BTN: {
         type: "unknown",
-        notes:
-          "Quiet so far. Calls one bet, then looks at their cards again when the next one comes.",
+        notes: "Three times tonight they've called one bet and folded to the next one.",
       },
     },
     line: {
@@ -247,7 +266,7 @@ const kingYouCouldHave: StackSetup = {
   coach: {
     about:
       "Your first bet got called by a nine, a middling pair or ace-high. Then a king fell. You raised from up front, so you have plenty of kings; they called one small bet on a nine-high board, so they mostly don't. It's also the card that gave you a flush draw. That's about as good as a turn gets for a hand with nothing.",
-    plan: "Bet again, about two-thirds. Twelve cards make you a flush or a straight if they call. If the river's a blank, one more big bet is right against a stranger with a pair of nines. If they've shown they won't go away, you can stop there.",
+    plan: "Bet again, about two-thirds. Twelve cards make you a flush or a straight if they call. If the river's a blank, one more big bet is right against somebody who lets go this often. If they've shown they won't go away, you can stop there.",
     streets: {
       turn: {
         they: "Six in ten have a pair, and it's nines, eights, sevens or fives. Another fifth is ace-high. Only a few of them like that king.",
@@ -255,9 +274,15 @@ const kingYouCouldHave: StackSetup = {
         choices: [
           {
             act: "bet",
-            size: [0, 1.1],
+            size: [0.4, 1.1],
             grade: "strong",
             say: "You'd do this with ace-king and king-queen and they know it. Around half the time it's over. The other half, nine diamonds and three more tens keep you in the hand.",
+          },
+          {
+            act: "bet",
+            size: [0, 0.4],
+            grade: "fine",
+            say: "The right card to bet and not enough of a bet. A nine calls this without looking at the king. The folds are what you're buying, so pay for them.",
           },
           {
             act: "bet",
@@ -360,7 +385,7 @@ const deuceOfSpades: StackSetup = {
             act: "bet",
             size: [0, 1.1],
             grade: "strong",
-            say: "On a jack this would be a leak: only a king calls and you've got nothing. The deuce makes it a good bet, because when a king calls you still win about one in four, and win a lot.",
+            say: "On a jack this would be a leak: anything with a pair calls and you've got nothing. The deuce makes it a good bet, because when a king calls you still win about one time in three, counting the aces, and win a lot.",
           },
           {
             act: "bet",
@@ -421,7 +446,7 @@ const deuceOfSpades: StackSetup = {
     {
       holds: { BB: "8c 8h" },
       runout: "Kd 8s 5h 2s Qc",
-      luck: "Three eights, played like a small pair. You ran into the one that was hoping you'd bet. It's a rare hand on that board, and the twelve cards were live all the same.",
+      luck: "Three eights, played like a small pair. You ran into the one that was hoping you'd bet. It's a rare hand on that board. Even then, ten of your twelve cards were good: the king and the five of spades would have filled them up.",
     },
   ],
 };
@@ -454,7 +479,7 @@ const turnCheckRaise: StackSetup = {
   coach: {
     about:
       "On the flop you had a straight draw and just called. The deuce of diamonds put a flush draw on top, and now fifteen cards make you a very big hand. They've bet again. Calling is comfortable. But this reg bets a lot of turns they can't defend, and hardly anybody at this level check-raises one without the goods.",
-    plan: "Raise to $80 to $110. Most of their range has to fold and a bit of it calls, and when it calls you win about one time in three. On the river, bet everything if you hit. If you miss, you can stop. A call that's shrugged and cheap is second best.",
+    plan: "Raise to $80 to $110. Most of their range has to fold and a bit of it calls, and when it calls you win about one time in three. On the river, bet everything if you hit. If you miss, you can stop. Just calling is about as good: you've got the price, and they'll pay you when it comes.",
     streets: {
       turn: {
         they: "Getting on for half have a ten or better. The rest is smaller pairs, straight draws, ace-high and air that thought one more bet would do it.",
@@ -473,8 +498,8 @@ const turnCheckRaise: StackSetup = {
           },
           {
             act: "call",
-            grade: "fine",
-            say: "$28 to win $67 with one card in three: a perfectly good call. It makes money when you hit. The raise also makes money when you don't.",
+            grade: "strong",
+            say: "$28 to win $67 with one card in three: that's a good call before you count what they'll pay on the river. You make your money when you hit. The raise makes some when you don't, and costs more when they stay.",
           },
           {
             act: "fold",
@@ -521,7 +546,7 @@ const turnCheckRaise: StackSetup = {
     { holds: { BTN: "4h 4d" }, runout: "Ts 8d 4c 2d 5d" },
     {
       holds: { BTN: "8h 8c" },
-      luck: "A set of eights, and nobody folds that. They bet it exactly like the ace-highs, which is why it's hard to see coming. It's about one hand in thirty there. The raise is for the other twenty-nine.",
+      luck: "A set of eights, and nobody folds that. They bet it exactly like the ace-highs, which is why it's hard to see coming. It's about one hand in thirty of what bets there, and a bigger share of what calls a raise. You'd still have hit about three times in ten.",
     },
   ],
 };
@@ -554,7 +579,7 @@ const aceOfHearts: StackSetup = {
   coach: {
     about:
       "You've got ace-high and no draw to speak of, but one of your two cards is the [Ah]. Two hearts are out there. If a third one comes, you're the only person at the table who knows nobody has the best flush. That's worth planning around before it happens.",
-    plan: "Bet the turn big, close to the pot. This reg gives up a lot of single pairs to that. If they call and a heart comes, bet the pot again: you can have the flush, and they can't have the best one. If a blank comes, big still works against this person, and a small bet doesn't.",
+    plan: "Bet the turn big, close to the pot, or check and keep ace-high cheap. Big works if this reg gives up single pairs to it, and you've seen one go. If they call and a heart comes, you can bet the pot again: you can have the flush, and they can't have the best one. First ask what's left, though. Somebody who paid a full pot on the turn has already thrown away the hands you were hoping to fold.",
     streets: {
       turn: {
         they: "A jack about three times in ten, another three in ten with an eight or a smaller pair, and one in five on a draw. Two pair or better is rare.",
@@ -562,19 +587,25 @@ const aceOfHearts: StackSetup = {
         choices: [
           {
             act: "bet",
-            size: [0, 0.5],
+            size: [0, 0.6],
             grade: "fine",
-            say: "It gets called by every pair and every heart. That isn't useless, they'll be there on the river, but you've seen what this person folds to and it isn't this.",
+            say: "It gets called by any pair and any heart. That isn't useless, they'll be there on the river, but you've seen what this person folds to and it isn't this.",
           },
           {
             act: "bet",
+            size: [0.6, 1.4],
             grade: "strong",
-            say: "At two-thirds you get folds about four times in ten. At the full pot it's more like seven. That's what the note was telling you.",
+            say: "At the full pot it has to work a bit under half the time, with six cards to help when it doesn't. The missed high cards go, the eights and small pairs mostly go, and you've seen this one let a jack go too. That adds up, just about.",
+          },
+          {
+            act: "bet",
+            grade: "fine",
+            say: "Everything that folds to this was folding to the pot. What's left is a set and a big heart draw, and you've paid extra to meet them.",
           },
           {
             act: "check",
-            grade: "fine",
-            say: "Ace-queen has a bit of showdown and six cards to improve. It's the quiet way, and against someone who called every size, it'd be the right one.",
+            grade: "strong",
+            say: "Just as good. You're beating the draws, there are six cards to improve, and it costs nothing. One big fold isn't much evidence, and against someone who calls every size this is the only play.",
           },
           {
             act: "fold",
@@ -603,11 +634,12 @@ const aceOfHearts: StackSetup = {
           },
           {
             act: "bet",
-            say: "With a third heart out, this is your bluff: pot-sized or all in. They know you'd bet the big flush this way, and they've folded top pair to it before. Without the heart it's a thinner story, told to the same listener.",
+            say: "With a third heart out, this is your bluff: pot-sized or all in, or not at all. They know you'd bet the big flush this way, and they've folded top pair to it before. It's best when the turn was cheap. If they paid a full pot on the turn, the weak pairs are gone, and if even four in ten of what's left isn't folding, it's close to break-even.",
           },
           {
             act: "check",
-            say: "Ace-high beats the draws that missed. It doesn't beat a jack, and jacks are most of what's here. You had the right card to try it with.",
+            grade: "fine",
+            say: "Fine, and right if they paid a full pot on the turn. Ace-high beats the draws that missed. It doesn't beat a jack, and jacks are most of what's here.",
           },
           {
             act: "fold",
@@ -629,7 +661,7 @@ const aceOfHearts: StackSetup = {
       {
         ask: "What if you have [Ac Qd], with no heart?",
         think:
-          "The same bets are worse. Now they can have the big flush, and more of the hands that call you are flushes. One card you're holding made the difference, and it isn't even part of a made hand.",
+          "On a heart, the same bets are worse. Now they can have the big flush, and more of the hands that call you are flushes. On a blank it's the other way round: the [Ah] in your hand was one of the missed draws you'd have liked them to fold. The card helps the story only when the story comes true.",
       },
       {
         ask: "What if it's a rec who calls big bets with top pair?",
@@ -674,7 +706,7 @@ const wetTurnWhale: StackSetup = {
   coach: {
     about:
       "You bet the flop, they called, and the turn is the eight of hearts. Every flush draw got there, every jack-nine and six-five got there, and everyone with a seven picked up company. You still have king-high. The pot's $45 and it's calling your name.",
-    plan: "Check. You've got six overcards that may or may not be good, and a person who doesn't fold. If they check again on a harmless river, one small bet is a fair stab, because now some of it really is nothing. A big bet on either street is just generosity.",
+    plan: "Check. You've got six overcards that may or may not be good, and a person who doesn't fold. If they check again on a harmless river, turn it over: the hands that would fold are mostly ones king-high beats. If you pair up, a small bet is worth making. A big bluff on either street is just generosity.",
     streets: {
       turn: {
         they: "About one in eight has a flush or a straight already. Three in five have some pair. The rest are drawing to something, or believe they are.",
@@ -721,22 +753,21 @@ const wetTurnWhale: StackSetup = {
       },
       river: {
         they: "If they've checked again: small pairs, ace-high, and missed things. The straights and flushes would mostly have got excited.",
-        want: "A cheap showdown, or one cheap try.",
+        want: "A cheap showdown, or a small bet if you've paired.",
         choices: [
           {
             act: "bet",
             size: [0, 0.4],
-            grade: "strong",
-            say: "$15 into $45 only has to work one time in four, and after two checks, more of it than that is air. If you've paired up, it's a value bet that a seven pays.",
+            say: "If you've paired up, it's a value bet that a seven pays. With king-high, $15 into $45 looks cheap, and it does get folds. They come from queen-high and missed draws you were beating. The sevens and fours you'd like to move aren't moving.",
           },
           {
             act: "bet",
-            say: "It might work. The small one would have worked nearly as often, because what folds here is the nothing, and the nothing folds to anything.",
+            say: "With king-high it's the same trouble at a higher price: what folds here is the nothing, and you were beating the nothing. With a pair, small gets paid more often.",
           },
           {
             act: "check",
-            grade: "fine",
-            say: "No harm in it. King-high wins now and then. When it doesn't, you've lost $22 and kept the rest.",
+            grade: "strong",
+            say: "Good. King-high beats all the nothing that was going to fold, and it doesn't pay the sevens to stay. When it loses you've lost $22 and kept the rest. If you've paired, you left a small bet behind, no more.",
           },
           {
             act: "fold",
@@ -755,7 +786,7 @@ const wetTurnWhale: StackSetup = {
         ],
       },
     },
-    luck: "A pair of sevens, and this person usually takes one of those to the end. If you checked it down you lost $22, or a bit more with a stab. Some nights a big bet does move it, and that's the night you'll remember. Against everything they can have, the quiet road pays better.",
+    luck: "A pair of sevens, and this person usually takes one of those to the end. If you checked it down you lost $22. Some nights a big bet does move it, and that's the night you'll remember. Against everything they can have, the quiet road pays better.",
     whatIf: [
       {
         ask: "What if the turn is the [Ac]?",
@@ -801,7 +832,7 @@ const stopThenGo: StackSetup = {
   coach: {
     about:
       "You took one bet at the flop and got called. Now the seven of spades: three spades, and three cards in a row. That's a wonderful card for somebody who called from the big blind and a rotten one for ace-queen. It's still possible to win this pot. Just not on this street.",
-    plan: "Check the turn. If they check the river as well, the good hands have mostly ruled themselves out, and a two-thirds bet takes it a lot. If they bet at you, fold without regret. If you hit an ace or a queen, you've got something to show down.",
+    plan: "Check the turn. If they check the river as well, a two-thirds bet is worth a try: they usually have one small pair, and it's an ugly board to call with one. Checking it down is all right too. If they bet at you, fold without regret. If you hit an ace or a queen, you've got something to show down.",
     streets: {
       turn: {
         they: "Flushes, straights and two pairs are about one in seven. A ten is another third. The rest is sixes, fives and sevens with a draw attached, and those don't fold to one more bet.",
@@ -839,16 +870,17 @@ const stopThenGo: StackSetup = {
         ],
       },
       river: {
-        they: "After two more checks: one pair, and not one they're proud of. The flushes and straights had two chances to bet and most would have taken one.",
+        they: "After two more checks: one pair, mostly, and not one they're proud of. Don't lean on the turn check, because that's what this one does before a check-raise. The river check is the one that means something: a flush would want some money by now.",
         want: "That one pair to look at three spades and a straight and be glad to leave.",
         choices: [
           {
             act: "bet",
-            say: "If the turn went check, check, this is the time: two-thirds or more, and three in four fold. The board that scared you off the turn is working for you now. If you bet the turn and they called, it's a lot less good.",
+            say: "If the turn went check, check, this is the time: about two-thirds, so it has to work four times in ten. Your ace already beats the missed draws, so it's the sixes, fives and sevens you need gone, and maybe a nervous ten. Three spades and a straight out there help. If you bet the turn and they called, it's a lot less good.",
           },
           {
             act: "check",
-            say: "Ace-high loses to any pair, and they usually have one. If you've paired, checking is fine: not much worse calls.",
+            grade: "fine",
+            say: "Fine. Ace-high loses to any pair, and they usually have one, so this wins maybe one time in four. If you've paired, checking is good: not much worse calls.",
           },
           {
             act: "fold",
@@ -870,7 +902,7 @@ const stopThenGo: StackSetup = {
       {
         ask: "What if you have [As Qd], with the big spade?",
         think:
-          "Now bet the turn. You've got nine spades to the best flush when you're called, and they can't have it. The same card goes from the reason to stop to the reason to go on.",
+          "Now both are good. Betting has nine spades behind it when you're called, and they can't have the best flush. But this one check-raises exactly this card, and having to fold that draw to a big raise would be a shame. Bet if you'd call the raise. Otherwise take the free card.",
       },
       {
         ask: "What if the turn is the [Kd]?",

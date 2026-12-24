@@ -81,7 +81,7 @@ export const eightSevenRiver: Spot = {
     BB: {
       type: "rec",
       notes:
-        "Called $15 on the last river with third pair. Folded the same kind of hand to $60 the hand before.",
+        "Called $15 on a river with third pair. Folded the same kind of hand to $60, to $50, and to $75 tonight.",
     },
   },
   line: {

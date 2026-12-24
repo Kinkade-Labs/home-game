@@ -49,7 +49,7 @@ const secondPair: Spot = {
   },
   line: {
     pre: "CO raise 10, BB call",
-    flop: { cards: "Qc Jd 4s", acts: "BB check, CO bet 12, BB call" },
+    flop: { cards: "Qc Jd 4s", acts: "BB check, CO bet 13, BB call" },
     turn: { card: "6h", acts: "BB check, CO bet 25, BB call" },
     river: { card: "2c", acts: "BB check" },
   },
@@ -997,14 +997,14 @@ export const gettingPaid: Lesson = {
             {
               id: "fold",
               act: "fold",
-              verdict: "fine",
-              why: "Aces do bet here, and this person mostly has it. You only need to be right about one time in five, though.",
+              verdict: "best",
+              why: "They bet when they like their hand, and an ace just came. You can name about twenty hands that beat you and about five that don't.",
             },
             {
               id: "call",
               act: "call",
-              verdict: "best",
-              why: "22% is the price. Busted seven-six and queen-ten, an eight that got ideas, a jack for thin value: that's enough.",
+              verdict: "fine",
+              why: "The price is only 22%, so it's close. You'd need them to bet a jack for value, or to have fired more than one missed draw tonight.",
             },
             {
               id: "raise",
@@ -1014,7 +1014,7 @@ export const gettingPaid: Lesson = {
             },
           ],
           explain:
-            "The size does it. At $60 you can be wrong three times out of four and not mind. If they'd bet $150, those same hands aren't enough and kings go in the muck.",
+            "$60 looks small, so count. A-8, A-J, A-5, A-4 and A-3 suited are 13 hands. Eights are three more, and five-three suited just made a straight: four. That's 20. What you beat is a missed seven-six and the odd spade draw, five hands if they bet every one of them. Five out of 25 is 20%, and you need 22. Jacks and eights mostly check behind and hope.\n\nSo a small fold. If you'd seen this person bet two missed rivers tonight instead of one in three hours, or bet a jack like this, call.",
         },
       ],
     },
@@ -1069,7 +1069,7 @@ export const gettingPaid: Lesson = {
           think: "choose",
           concepts: ["thin-value", "barrel"],
           kind: "act",
-          prompt: "They call $12. The turn's the [6h]. They check. $45 in the middle.",
+          prompt: "They call $13. The turn's the [6h]. They check. $47 in the middle.",
           options: [
             {
               id: "check",
@@ -1101,7 +1101,7 @@ export const gettingPaid: Lesson = {
           concepts: ["thin-value", "showdown-value"],
           kind: "act",
           prompt:
-            "They call again. The river's the [2c], and they check. $95 in the middle, $153 behind.",
+            "They call again. The river's the [2c], and they check. $97 in the middle, $152 behind.",
           options: [
             {
               id: "check",

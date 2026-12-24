@@ -120,7 +120,11 @@ const paidBluff: Spot = {
   stack: 300,
   hero: "BB",
   cards: "As Td",
-  villains: { BTN: { type: "rec", notes: "You've called them down twice tonight. Flop, turn and river bets both times, and both times a flush draw that missed.",
+  villains: {
+    BTN: {
+      type: "rec",
+      notes:
+        "You've called them down twice tonight. Flop, turn and river bets both times, and both times a flush draw that missed.",
     },
   },
   line: {
@@ -133,7 +137,9 @@ const paidBluff: Spot = {
 const shownForFree = vary(paidBluff, {
   id: "players.shown-for-free",
   villains: {
-    BTN: { notes: "Twice tonight they bet the flop, the turn and the river, everyone folded, and they turned over a missed flush draw for the whole table to enjoy.",
+    BTN: {
+      notes:
+        "Twice tonight they bet the flop, the turn and the river, everyone folded, and they turned over a missed flush draw for the whole table to enjoy.",
     },
   },
 });
@@ -484,7 +490,8 @@ export const ONE_SHOWDOWN: Lesson = {
                   {
                     id: "set",
                     label: "If they bet again, it's a set after all",
-                    verdict: "wrong", why: "A second bet does make them stronger. But ace-jack and the draws bet again too, and there are a lot more of those.",
+                    verdict: "wrong",
+                    why: "A second bet does make them stronger. But ace-jack and the draws bet again too, and there are a lot more of those.",
                   },
                 ],
                 explain:
@@ -548,12 +555,14 @@ export const ONE_SHOWDOWN: Lesson = {
                     {
                       id: "fold",
                       act: "fold",
-                      verdict: "fine", why: "Something did change: they bet again, and queen-jack mostly wouldn't. If you think only ace-jack, flush draws and the real hands fire here, you win about a quarter and this is right.",
+                      verdict: "fine",
+                      why: "Something did change: they bet again, and queen-jack mostly wouldn't. If you think only ace-jack, flush draws and the real hands fire here, you win about a quarter and this is right.",
                     },
                     {
                       id: "call",
                       act: "call",
-                      verdict: "best", why: "Leave in every ace-jack, the flush draws, half the straight draws and a few queen-jacks, and you win about half. You need 28%.",
+                      verdict: "best",
+                      why: "Leave in every ace-jack, the flush draws, half the straight draws and a few queen-jacks, and you win about half. You need 28%.",
                     },
                     {
                       id: "raise",
@@ -591,7 +600,8 @@ export const ONE_SHOWDOWN: Lesson = {
                     {
                       id: "call",
                       act: "call",
-                      verdict: "fine", why: "The price is just about there, because ten-eight and queen-ten may still carry on. But the river costs more, and you won't know what to do.",
+                      verdict: "fine",
+                      why: "The price is just about there, because ten-eight and queen-ten may still carry on. But the river costs more, and you won't know what to do.",
                     },
                     {
                       id: "raise",
@@ -1038,12 +1048,14 @@ export const ONE_SHOWDOWN: Lesson = {
                 {
                   id: "fold",
                   act: "fold",
-                  verdict: "best", why: "You know they can. You don't know what the hands they didn't show you were.",
+                  verdict: "best",
+                  why: "You know they can. You don't know what the hands they didn't show you were.",
                 },
                 {
                   id: "call",
                   act: "call",
-                  verdict: "fine", why: "It's the same bluff on the same three streets, so it does count. It's a hand-picked sample, and maybe it was picked for you.",
+                  verdict: "fine",
+                  why: "It's the same bluff on the same three streets, so it does count. It's a hand-picked sample, and maybe it was picked for you.",
                 },
                 { id: "raise", act: "allin", verdict: "wrong", why: "Kings call. Good night." },
               ],

@@ -306,8 +306,8 @@ export const SHAPES: Lesson = {
             items: [
               {
                 id: "tens",
-                label: "Tens: A-T, Q-T, J-T, T-9",
-                hands: "AT, QT, JT, T9",
+                label: "Tens: A-T, K-T, Q-T, J-T, T-9",
+                hands: "AT, KT, QT, JT, T9",
                 in: "small",
                 why: "$20 gets paid by sevens. $80 only gets paid by hands that beat a ten.",
               },
@@ -335,7 +335,7 @@ export const SHAPES: Lesson = {
               { id: "two-pair", label: "T-7 and 7-6 suited", hands: "T7s, 76s", in: "both" },
             ],
             explain:
-              "Look at the tens. At $20 they're in, 32 combos of them, and the bet is {merged}. At $80 they've gone, and nothing's come in to replace them. Straights, sets and air. Same man, same river, and the shape changed because the *middle* got up and left.",
+              "Look at the tens. At $20 they're in, 38 combos of them, and the bet is {merged}. At $80 they've gone, and nothing's come in to replace them. Straights, sets and air. Same man, same river, and the shape changed because the *middle* got up and left.",
           },
         },
       ],
@@ -358,7 +358,7 @@ export const SHAPES: Lesson = {
             ["[Ah 7h], second pair", "14%", "41%"],
             ["[2s 2c], a set", "82%", "49%"],
           ],
-          note: "Both bets have straights, sets, two pair, and J-9, J-8 and Q-9 suited as bluffs. The $20 has all his tens in it too: about 70 combos against 32. The small gaps in the last column are only the cards you hold.",
+          note: "Both bets have straights, sets, two pair, and J-9, J-8 and Q-9 suited as bluffs. The $20 has all his tens in it too: about 70 combos against 32. The gaps in the last column come only from the cards you hold: your seven takes three real hands away from him.",
         },
         {
           kind: "question",
@@ -390,7 +390,7 @@ export const SHAPES: Lesson = {
               },
             ],
             explain:
-              "Against a {polar} bet your top pair and your second pair are the same hand with different pictures on it. They're {bluff-catcher|bluff-catchers}. So “but I've got top pair” isn't an argument there, and the only question left is how many bluffs he has. Against the merged bet the rank was everything.",
+              "Against a {polar} bet your top pair and your second pair are the same hand with different pictures on it. They're {bluff-catcher|bluff-catchers}. So “but I've got top pair” isn't an argument there, and the question is how many bluffs he has. The $80 needs 40%, so you're right on the edge with either of them. Against the merged bet the rank was everything.",
           },
         },
       ],
@@ -472,7 +472,7 @@ export const SHAPES: Lesson = {
                   options: [
                     {
                       id: "bluffs",
-                      label: "Seeing him show down a missed draw",
+                      label: "How often he fires his missed draws",
                       verdict: "best",
                       why: "How often he has air is the whole question.",
                     },
@@ -490,7 +490,7 @@ export const SHAPES: Lesson = {
                     },
                   ],
                   explain:
-                    "You need 40% now and you've got about 38% if he bluffs with 12 combos. It's right on the line, so his habits decide it and your kicker doesn't.",
+                    "You need 40% now, and you've got 38% if he fires every one of his 12 misses. So with K-T it's a fold, by a whisker, and a clear one if he ever gives up on a draw. His habits decide it and your kicker doesn't.",
                 },
                 shift:
                   "The tens left, so there's nothing in the middle for you to beat. Your hand went from “ahead of plenty” to “good when he's lying”.",
@@ -506,13 +506,14 @@ export const SHAPES: Lesson = {
                   think: "read",
                   concepts: ["polar", "bluff-catcher"],
                   kind: "choice",
-                  prompt: "Second pair instead of top pair. How different is this spot?",
+                  prompt:
+                    "Second pair instead of top pair. Say he really does fire all twelve misses. How different is this spot?",
                   options: [
                     {
                       id: "worse",
                       label: "Much worse. This one's an easy fold now",
                       verdict: "wrong",
-                      why: "If K-T is a fold, so is this. If K-T is a call, so is this.",
+                      why: "It beats every hand K-T beat. The pair got smaller and the job didn't change.",
                     },
                     {
                       id: "slightly",
@@ -522,15 +523,16 @@ export const SHAPES: Lesson = {
                     },
                     {
                       id: "same",
-                      label: "It isn't, really",
+                      label: "Hardly at all. If anything, a touch better",
                       verdict: "best",
-                      why: "It loses to the same hands and beats the same ones.",
+                      why: "It beats the same twelve misses. And your seven makes 7-7, T-7 and 7-6 rarer.",
                     },
                   ],
-                  explain: "Whatever you decided a minute ago, decide it again.",
+                  explain:
+                    "Second pair comes out ahead: 41% against a price of 40, where K-T had 38. So on these numbers the worse hand calls and the better one folds. Don't get attached to it. If he gives up on just one of the twelve misses, this one folds too.",
                 },
                 shift:
-                  "Your cards look much worse and nothing moved. That's how you can tell you're facing a polar bet: swap your medium hand for another one and the answer stays put.",
+                  "You dropped a whole pair and lost nothing by it. That's how you can tell you're facing a polar bet. What little moved came from the cards you're holding, and what would move it a lot is how often he bluffs.",
               },
               {
                 id: "station",
@@ -580,7 +582,7 @@ export const SHAPES: Lesson = {
   ],
   takeaways: [
     "To find the shape, ask what their medium hands just did.",
-    "Linear or merged: your kicker matters. Polar: top pair and third pair are the same hand.",
+    "Linear or merged: your kicker matters. Polar: top pair and third pair are nearly the same hand.",
     "Calls make condensed ranges. All middle, no monsters, not much rubbish.",
     "The size hints at the shape. The person confirms it.",
   ],

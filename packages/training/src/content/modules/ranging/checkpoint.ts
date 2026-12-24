@@ -22,7 +22,13 @@ const nitStory: Spot = {
   stack: 300,
   hero: "BB",
   cards: "Kd Qd",
-  villains: { UTG: { type: "nit" } },
+  villains: {
+    UTG: {
+      type: "nit",
+      notes:
+        "Bets two streets with any big pair: showed tens doing it, then queens, both under a king. The two third bets you've seen were aces and a set.",
+    },
+  },
   line: {
     pre: "UTG raise 10, BB call",
     flop: { cards: "Ks 8h 3d", acts: "BB check, UTG bet 12, BB call" },
@@ -420,7 +426,7 @@ export const CHECKPOINT: DrillItem[] = [
   {
     id: "nit-three-bets",
     table: { spot: nitStory },
-    tags: tags(1, "river", "out", ["nit"]),
+    tags: tags(2, "river", "out", ["nit"]),
     questions: [
       {
         id: "flop",
@@ -458,7 +464,7 @@ export const CHECKPOINT: DrillItem[] = [
         at: { street: "turn", acts: 2 },
         concepts: ["nit", "barrel"],
         kind: "choice",
-        prompt: "Turn [6c]. He bets $35 into $45. What came out?",
+        prompt: "Turn [6c]. He bets $35 into $45. Go by what you've seen him do. What came out?",
         options: [
           {
             id: "nothing",
@@ -474,12 +480,13 @@ export const CHECKPOINT: DrillItem[] = [
           },
           {
             id: "worse",
-            label: "A-Q, tens, jacks, most queens",
+            label: "A-Q, nines and the rest of the one-bet hands",
             verdict: "best",
-            why: "Those tried once and stopped. They don't like that king.",
+            why: "Those tried once and stopped. His tens, jacks and queens are still going.",
           },
         ],
-        explain: "Aces, A-K, sets. Maybe the other K-Q.",
+        explain:
+          "What's left is about 18 hands that beat you, aces, A-K and sets, and 15 pairs under the king. You need 30% for the $35 and you've got around 45, so you call. From a nit who stops with queens here, it'd be the 18 and nothing else, and you'd be folding now instead of on the river.",
       },
       {
         id: "river",
@@ -498,7 +505,7 @@ export const CHECKPOINT: DrillItem[] = [
             id: "call",
             act: "call",
             verdict: "wrong",
-            why: "You need 30%. His list is aces, ace-king and sets, and it hasn't changed since the turn.",
+            why: "You need 30%. The pairs you were calling for on the turn don't bet this one. It's aces, ace-king and sets.",
           },
           {
             id: "raise",
@@ -508,7 +515,7 @@ export const CHECKPOINT: DrillItem[] = [
           },
         ],
         explain:
-          "It's boring and it's right. Three streets took his list from thirty or forty hands you did fine against down to a handful that all beat you.",
+          "It's boring and it's right. The second bet still had queens and tens in it, so you called. The third one doesn't, so you don't. Same hand, same man, one more bet.",
       },
     ],
   },
@@ -577,7 +584,7 @@ export const CHECKPOINT: DrillItem[] = [
           { id: "raise", act: "allin", verdict: "wrong", why: "A nine is not going anywhere." },
         ],
         explain:
-          "If all sixteen J-Ts were betting too, you'd have your price. That's what you'd have to believe.",
+          "24 hands bet for value, so you'd need 11 misses next to them to get your 30%. That's 11 of the 16 J-Ts, from somebody you've watched check for two hours. That's what you'd have to believe.",
       },
     ],
   },

@@ -154,7 +154,7 @@ export const CHECK_EVERYTHING: Lesson = {
               },
             ],
             explain:
-              "Betting kings here is a perfectly good bet. Checking is better against **this** person, and you're not giving anything up: the money still goes in, they just start it.\n\nNow the bigger claim. In this seat, on this board, against them, you'd check a set as well. And a draw. And nothing.",
+              "Betting kings here is a perfectly good bet. Checking is a little better against **this** person, because the money still goes in and they start it, with more hands.\n\nIt does cost something. Four out of four isn't always. When they do check behind, a spade or a ten comes for free, and you'll wish you'd bet.\n\nNow the bigger claim. In this seat, on this board, against them, you'd check a set as well. And a draw. And nothing.",
           },
         },
       ],
@@ -352,7 +352,7 @@ export const CHECK_EVERYTHING: Lesson = {
                 id: "call",
                 act: "call",
                 verdict: "best",
-                why: "Ahead about three times in four, and a call keeps the jacks and the draws betting.",
+                why: "Thirty good jacks against fifteen sets and two pairs, plus some draws. A call keeps the jacks and the draws betting.",
               },
               {
                 id: "raise",
@@ -400,19 +400,19 @@ export const CHECK_EVERYTHING: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You need to know how often they bet, and people are bad at guessing. So we asked our bots, on this exact flop, with every hand they'd call your raise with.",
+          text: "You need to know how often they bet, and people are bad at guessing. Here's where to start with each kind of player on a flop like this, until you've watched them.",
         },
         {
           kind: "compare",
           head: ["Behind you", "Bets if you check", "Stays if you bet $30"],
           rows: [
-            ["{station|Station}", "1 in 8", "3 in 4"],
-            ["{rec|Rec}, no read", "1 in 3", "3 in 4"],
-            ["This rec", "6 in 10", "3 in 4"],
-            ["{reg|Reg}", "6 in 10", "3 in 4"],
-            ["{maniac|Maniac}", "7 in 10", "1 in 2"],
+            ["{station|Station}", "Hardly ever", "Mostly"],
+            ["{rec|Rec}, no read", "Sometimes", "Mostly"],
+            ["This rec", "Every time so far", "Mostly"],
+            ["{reg|Reg}", "More often than not", "Mostly"],
+            ["{maniac|Maniac}", "Nearly always", "About half"],
           ],
-          note: "Bots, so read them as leans. The middle column is the one that moves.",
+          note: "Starting guesses. A few checks you've actually watched beat any of them. The middle column is the one that moves.",
         },
         {
           kind: "question",
@@ -428,7 +428,7 @@ export const CHECK_EVERYTHING: Lesson = {
                 id: "by-hand",
                 label: "Bet my good hands, check the rest, and watch what they do",
                 verdict: "best",
-                why: "Two times in three the check gets checked. That isn't enough bets to hand them your whole range.",
+                why: "More often than not the check gets checked. That isn't enough bets to hand them your whole range.",
               },
               {
                 id: "check-all",
@@ -440,7 +440,7 @@ export const CHECK_EVERYTHING: Lesson = {
                 id: "bet-all",
                 label: "Bet everything until they prove they fight back",
                 verdict: "wrong",
-                why: "Three in four stay for $30, and you're first on the turn with ten-high.",
+                why: "Most of them stay for $30, and you're first on the turn with ten-high.",
               },
             ],
             explain:
@@ -579,7 +579,7 @@ export const CHECK_EVERYTHING: Lesson = {
                     },
                   ],
                   explain:
-                    "This person bets about one flop in eight when you check, and calls three in four when you bet. Point your chips at the mistake.",
+                    "This person hardly ever bets when you check, and calls most of the time when you bet. Point your chips at the mistake.",
                 },
                 shift:
                   "The seat's just as bad and the board's just as jumpy. What disappeared is the person who bets, and they were the entire reason.",
@@ -853,7 +853,7 @@ export const CHECK_EVERYTHING: Lesson = {
             },
           ],
           explain:
-            "Read the note, not the label. Most recs bet a wet flop when you check. This one's told you twice that they don't.",
+            "Read the note, not the label. Some recs can't help betting a wet flop when you check. This one's told you twice that they can.",
         },
       ],
     },
@@ -880,7 +880,7 @@ export const CHECK_EVERYTHING: Lesson = {
               act: "bet",
               size: 0.6,
               verdict: "best",
-              why: "They'd have bet a ten or an eight. That leaves ace-high and king-high, which beat you and fold, and small pairs. When a pair stays, any nine, queen or jack can still win it.",
+              why: "They'd have bet a ten. That leaves ace-high and king-high, which beat you and fold, and some eights and small pairs. When a pair stays, any nine, queen or jack can still win it.",
             },
             {
               id: "big",
@@ -996,7 +996,7 @@ export const CHECK_EVERYTHING: Lesson = {
                   act: "bet",
                   size: 0.65,
                   verdict: "wrong",
-                  why: "Two in three of their hands call that, and you're first again on the turn with ace-high.",
+                  why: "Most of their hands call that, and you're first again on the turn with ace-high.",
                 },
               ],
               explain:
@@ -1025,7 +1025,7 @@ export const CHECK_EVERYTHING: Lesson = {
               id: "check",
               act: "check",
               verdict: "fine",
-              why: "Tens and jacks may well bet it for you, because a nit bets what they have. Eights and sevens won't, and neither will ace-king. You're trusting somebody who bets one flop in three.",
+              why: "Tens and jacks may well bet it for you, because a nit bets what they have. Eights and sevens won't, and neither will ace-king. You're trusting somebody who only bets what they like.",
             },
             {
               id: "bet",
@@ -1284,7 +1284,7 @@ export const CHECK_EVERYTHING: Lesson = {
                   id: "call",
                   act: "call",
                   verdict: "best",
-                  why: "Ahead about three times in four. Let the ten keep betting.",
+                  why: "Ahead of every ten, and tens are most of it. Let them keep betting.",
                 },
                 {
                   id: "raise",

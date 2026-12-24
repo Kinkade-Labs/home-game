@@ -289,7 +289,8 @@ export const comboDrawTurn: Spot = {
   villains: {
     BTN: {
       type: "rec",
-      notes: "Bets when checked to. Calls a raise with a jack, then gets unhappy by the river.",
+      notes:
+        "Bets when checked to. Tonight they've called three flop raises with one pair, then folded it every time to a bet of the pot or more: once on the turn, twice on the river.",
     },
   },
   line: {
@@ -332,7 +333,7 @@ export const eightSevenHearts: Spot = {
     CO: {
       type: "rec",
       notes:
-        "Loose: calls a re-raise with any pair and most suited aces. Raises sets on the flop. Paid $260 with tens on an ugly river last month, and folded jacks to $500.",
+        "Loose: calls a re-raise with any pair and most suited aces. Raises sets on the flop. Paid $260 with tens and $250 with eights on ugly rivers last month, and folded jacks to $500.",
     },
   },
   line: {

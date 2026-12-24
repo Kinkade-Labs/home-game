@@ -57,7 +57,11 @@ const topTwo: Spot = {
   hero: "BTN",
   cards: "Ah Jh",
   villains: {
-    BB: { type: "nit", notes: "Folded ace-queen face up earlier and nobody was surprised." },
+    BB: {
+      type: "nit",
+      notes:
+        "Folded ace-queen face up earlier and nobody was surprised. Just called a river with two pair.",
+    },
   },
   line: {
     pre: "BTN raise 10, BB call",
@@ -92,7 +96,7 @@ export const theToughSpot: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Third hand. One question a street from here: what do you do, and why? Say the why out loud before you tap.\n\n$1/$2, $200 each. The big blind is a {maniac}. They raise their good hands on the flop, and they've shoved two rivers tonight, once with nine-high and once with a missed straight.",
+          text: "Third hand. One question a street from here: what do you do, and why? Say the why out loud before you tap.\n\n$1/$2, $200 each. The big blind is a {maniac}. They raise their good hands on the flop. And three times tonight, after a turn that went check, check, they've shoved the river. They got called every time and showed nine-high, a missed straight and a pair of sixes.",
         },
         {
           kind: "question",
@@ -263,10 +267,10 @@ export const theToughSpot: Lesson = {
               },
               {
                 id: "missed",
-                label: "K-8, K-7, 8-7, 8-6 offsuit",
-                hands: "K8o, K7o, 87o, 86o",
+                label: "K-8 and 8-7 offsuit",
+                hands: "K8o, 87o",
                 in: "bluff",
-                why: "Needed a ten, or a ten and a prayer. Nothing now.",
+                why: "Needed a ten. Nothing now.",
               },
               {
                 id: "nines",
@@ -277,7 +281,7 @@ export const theToughSpot: Lesson = {
               },
             ],
             explain:
-              "20 flushes on one side. 75 hands on the other that missed or nearly did. They won't shove all of those, and that's the next question.\n\nLook at the middle of their range, though. Queens and jacks don't do this. It's {polar}: a flush, or nothing.",
+              "20 flushes on one side. 51 hands on the other that missed or nearly did. They won't shove all of those, and that's the next question.\n\nLook at the middle of their range, though. Queens and jacks don't do this. It's {polar}: a flush, or nothing.",
           },
         },
       ],
@@ -300,12 +304,12 @@ export const theToughSpot: Lesson = {
               unit: "",
             },
             { say: "Then the bluffs you need are", sum: "30 * 0.45 / 0.55", is: 25, unit: "" },
-            { say: "Out of the 75 they could have", sum: "25 / 75", is: 33, unit: "%" },
+            { say: "Out of the 51 they could have", sum: "25 / 51", is: 49, unit: "%" },
           ],
         },
         {
           kind: "text",
-          text: "So the whole decision comes down to one guess: **does this person shove at least a third of their misses?**\n\nYou can't work that out. No amount of staring at the board helps. But you've seen it, twice tonight, and both times it was a miss. That isn't proof. It's enough for a call.",
+          text: "So the whole decision comes down to one guess: **does this person shove half of their misses?** That's a lot to ask. Hardly anybody does.\n\nYou can't work it out by staring at the board. But you can turn it round: are at least 45 of every 100 of their river shoves nothing? You've seen three, in this same spot, after a checked turn. Three were nothing. That isn't proof. It's enough for a call, and one or two wouldn't have been.",
         },
         {
           kind: "question",
@@ -321,7 +325,7 @@ export const theToughSpot: Lesson = {
                 id: "queens",
                 label: "“They wouldn't shove a queen.”",
                 verdict: "best",
-                why: "There are 36 or so of those in that pile. Add them to the flushes and you need about 54 bluffs out of 75. Nobody's that reliable.",
+                why: "There are 36 or so of those in that pile. Add them to the flushes and you'd need about 54 bluffs. They've only got 51 hands to do it with.",
               },
               {
                 id: "tens",
@@ -370,7 +374,7 @@ export const theToughSpot: Lesson = {
                     id: "call",
                     act: "call",
                     verdict: "best",
-                    why: "Needs a third of their misses, and you've watched them shove two.",
+                    why: "Needs nearly half their shoves to be nothing. All three you've seen were.",
                   },
                 ],
                 explain:
@@ -408,7 +412,7 @@ export const theToughSpot: Lesson = {
                     "The flushes are still there: a rec calls the flop with any two diamonds, and checks the turn. K-T and T-8 are more likely too, because they don't raise as much. What's missing is the bluffs. It could happen. It doesn't happen half the time.",
                 },
                 shift:
-                  "The cards they can have are nearly the same. The third of their misses that you needed isn't there, and that was the whole call.",
+                  "The cards they can have are nearly the same. The half of their misses that you needed isn't there, and that was the whole call.",
               },
               {
                 id: "small-bet",
@@ -443,10 +447,10 @@ export const theToughSpot: Lesson = {
                     },
                   ],
                   explain:
-                    "At this size, queens and jacks might bet for value too, so their range has a middle again. That's a few more hands that beat you, against a much better price. It comes out as an easy call.",
+                    "At this size, queens might bet for value too, so their range has a middle again. Count half of them in and 48 hands beat you. At 30% you need 21 misses to go with those, where the shove needed 25. If every queen bets it's 28. So it's a better price for you and not the present it looks like. Still a call, from somebody who does something with their misses.",
                 },
                 shift:
-                  "Two things moved in opposite directions. The bet's more likely to be an honest medium hand, and you need to be right a lot less often. The price moved more.",
+                  "Two things moved in opposite directions. The bet's more likely to be an honest medium hand, and you need to be right a lot less often. The price moved a little more.",
               },
             ],
             lesson:
@@ -470,7 +474,7 @@ export const theToughSpot: Lesson = {
             prompt:
               "Finish it off. You're calling the maniac's shove with tens. Say why, and what you'd have to know to fold.",
             model:
-              "I need about 45%. Queens and straights don't get here, so it's flushes against missed straights and nines, and I've seen this person shove a miss. I'd fold if I knew they shoved top pair for value, or if they'd gone quiet for an hour and this was their first big bet.",
+              "I need about 45%. Queens and straights don't get here, so it's flushes against missed straights and nines, and I've seen this person shove a miss three times after a checked turn. I'd fold if I knew they shoved top pair for value, or if they'd gone quiet for an hour and this was their first big bet.",
             points: [
               "The rough price",
               "What beats you, and what doesn't fit",
@@ -805,13 +809,13 @@ export const theToughSpot: Lesson = {
               id: "fold",
               act: "fold",
               verdict: "best",
-              why: "Sixes, nines, fours, and the one way left to have jacks. The odd worse two pair doesn't get you to 24%.",
+              why: "Sixes, nines, and maybe fours. The two pairs you beat are hands this nit just calls with.",
             },
             {
               id: "call",
               act: "call",
               verdict: "wrong",
-              why: "You'd need a nit to raise the river with ace-queen, or to be bluffing. Both would be firsts.",
+              why: "You'd need ace-nine or ace-six to be raising. You've watched this person call with two pair and look relieved.",
             },
             {
               id: "shove",
@@ -821,7 +825,7 @@ export const theToughSpot: Lesson = {
             },
           ],
           explain:
-            "It hurts, since only eleven hands beat you. That's the wrong eleven to count from. Start from what this person **raises rivers with**, and those eleven are nearly all of it. Against a whale, who raises ace-nine for the fun of it, you'd call and not think twice.",
+            "Forget ace-queen, it was never raising. What could change this is two exact hands: ace-nine and ace-six of clubs, two pair that got here honestly and loses to yours.\n\nSay both of them raise, along with the six combos of sixes and nines. That's two in eight, 25%, and the price is 24. A coin's width. Now let pocket fours in as well and it's two in eleven, and you're nowhere near. So the whole hand is one question: does this nit raise a river with two pair? You've seen the answer. Against a whale, who does it for the fun of it, you'd call and not think twice.",
         },
       ],
     },

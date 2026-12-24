@@ -805,7 +805,7 @@ export const CHECKPOINT: DrillItem[] = [
               },
             ],
             explain:
-              "One hand isn't a lot of evidence, but it agrees with how most recs bet: small when they hope, big when they like it. If you'd seen them bet $100 with a missed draw, you'd call.",
+              "One hand isn't a lot of evidence, but it agrees with how most recs bet: small when they hope, big when they like it. If you'd seen a couple of big ones turn out to be missed draws, you'd be calling.",
           },
           shift:
             "Your queens and the board stayed put. Seventy dollars more and it's a different list.",

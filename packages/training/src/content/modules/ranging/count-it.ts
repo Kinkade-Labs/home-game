@@ -56,7 +56,13 @@ const aceKingRaised: Spot = {
 };
 const aceKingRaisedManiac = vary(aceKingRaised, {
   id: "ranging.ace-king-turn-raise-maniac",
-  villains: { BTN: { type: "maniac", notes: "Has raised two turns tonight with a gutshot." } },
+  villains: {
+    BTN: {
+      type: "maniac",
+      notes:
+        "Calls flops with any two big cards: showed Q-J and Q-T that had nothing. Raised two turns tonight with just a straight draw.",
+    },
+  },
 });
 const flushCount: Spot = {
   id: "ranging.flushes-one-each",
@@ -836,7 +842,7 @@ export const COUNT_IT: Lesson = {
             id: "maniac",
             changes: "player",
             from: "start",
-            say: "Same raise, same board. It's the maniac, and he's raised two turns tonight with a gutshot.",
+            say: "Same raise, same board. It's the maniac. He's paid flops with two big cards and no pair, and raised two turns with a draw.",
             table: { spot: aceKingRaisedManiac },
             question: {
               id: "maniac",
@@ -862,7 +868,7 @@ export const COUNT_IT: Lesson = {
                   label: "Q-T, the straight draw",
                   hands: "QT",
                   in: "in",
-                  why: "This is what he's shown you.",
+                  why: "It had nothing at all on the flop, and he's shown you he pays anyway. Then it's a draw on the turn, and he's shown you what he does with those.",
                 },
                 {
                   id: "junk",
@@ -880,7 +886,7 @@ export const COUNT_IT: Lesson = {
                 },
               ],
               explain:
-                "16 or so beat you, and there are 16 combos of Q-T alone that don't, before you add any kings. Now it *is* close, and it's worth the twenty seconds.",
+                "16 or so beat you, and there are 16 combos of Q-T alone that don't, before you add any kings. Now it *is* close: you'd win about 44% and the call needs 28.\n\nIt rests on that flop call. Twelve of the sixteen Q-Ts are offsuit, and most people fold those for $14. Leave him only the suited four and you're at 20%, and it's a fold again. When you add bluffs to a raise, check they could have got there.",
             },
             shift:
               "The hands that beat you hardly grew. The other pile went from nothing to as big as the first, and that's all that separates a snap fold from a real decision.",
@@ -956,7 +962,8 @@ export const COUNT_IT: Lesson = {
           answer: 70,
           within: 3,
           unit: "%",
-          explain: "21 ÷ 30 is 70%. He'd have to bet an enormous amount before that wasn't a call.",
+          explain:
+            "21 ÷ 30 is 70%, and that's a call at any size. Even the biggest bet in the world only asks for just under half. What a bigger bet can do is change the 21, because people don't bet their medium hands huge. That's the next question.",
         },
         {
           id: "flip",
@@ -1001,7 +1008,7 @@ export const COUNT_IT: Lesson = {
           concepts: ["whale", "combo"],
           kind: "choice",
           prompt:
-            "On the turn, [Qs 9s 3c 8h], the whale just called $80. He'd have 15 combos of J-T, suited and offsuit. How sure are you that he raised them?",
+            "On the turn, [Qs 9s 3c 8h], the whale called $80. There are 16 combos of J-T, suited and offsuit, and he plays them all. If he'd had one, how sure are you that he'd have raised?",
           options: [
             {
               id: "gone",
@@ -1017,13 +1024,13 @@ export const COUNT_IT: Lesson = {
             },
             {
               id: "all-in",
-              label: "Not at all. Keep all fifteen",
+              label: "Not at all. Keep all sixteen",
               verdict: "fine",
               why: "It's the careful answer. Half would be nearer.",
             },
           ],
           explain:
-            "Weaker read, smaller cut. You don't have to choose between all and none: keep seven or so.",
+            "Weaker read, smaller cut. You don't have to choose between all and none: keep half.",
         },
         {
           id: "river-total",
@@ -1031,13 +1038,13 @@ export const COUNT_IT: Lesson = {
           concepts: ["combo"],
           kind: "number",
           prompt:
-            "So: 17 flushes, 7 straights, and 57 hands you beat. Roughly how many do you beat for each one that beats you?",
+            "Now the [2s] river. J-T of spades is a flush, so it goes in that pile and only that one. So: 17 flushes, 7 other straights, and 57 hands you beat. Roughly how many do you beat for each one that beats you?",
           hint: "57 over 24.",
           answer: 2.4,
           within: 0.4,
           unit: "",
           explain:
-            "57 ÷ 24 is about 2.4. You're ahead 70% of the time against this list, down from nearly 90% against the rec. Same cards on the table.",
+            "57 ÷ 24 is about 2.4. Leave the A-Qs that tie you out of it, and you're ahead 70% of the time, down from about 85% against the rec. Same cards on the table.",
         },
         {
           id: "does-it-matter",

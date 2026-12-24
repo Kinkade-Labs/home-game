@@ -1,4 +1,4 @@
-import type { Spot } from "../../../spot";
+import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
 import { blind, sevenFive, sixFive, sixFiveChecked, sixFiveDry, sixFiveThreeWay } from "./spots";
 
@@ -19,7 +19,15 @@ const sixes = blind("66-king", "6d 6s", {
   flop: { cards: "Ks 7h 2c", acts: "BB check, CO bet 10, BB call" },
   turn: { card: "Jd", acts: "BB check, CO bet 30" },
 });
-const threes = blind("33-set", "3c 3d", facing("9s 7s 3h", 14));
+const threes = vary(blind("33-set", "3c 3d", facing("9s 7s 3h", 14)), {
+  id: "out-of-position.33-set",
+  villains: {
+    CO: {
+      notes:
+        "Bets most flops after raising. Called two raises tonight with a pair bigger than the board, one to $50 and one to $110.",
+    },
+  },
+});
 const eightsAce = blind("t8-ace", "Tc 8c", {
   flop: { cards: "Ah 8d 4s", acts: "BB check, CO check" },
   turn: { card: "2c", acts: "" },
@@ -852,7 +860,7 @@ export const fromTheBlinds: Lesson = {
             },
           ],
           explain:
-            "Overpairs, top pair and spade draws are the customers, it's a wet board, and there's $290 to move. People who like a pair of tens here pay $100 almost as often as they pay $50. So don't be shy with it.",
+            "Overpairs, top pair and spade draws are the customers, it's a wet board, and there's $290 to move. You've seen this one pay $110 with the same sort of pair that paid $50. So don't be shy with it. Against somebody you've watched fold an overpair to a big raise, $50 is the better number, and you still get two proper bets afterwards.",
         },
       ],
     },
@@ -1061,14 +1069,14 @@ export const fromTheBlinds: Lesson = {
             {
               id: "fold",
               act: "fold",
-              verdict: "wrong",
-              why: "Top pair, and there are nines, tens and jacks in that bet too.",
+              verdict: "fine",
+              why: "A bit careful, and it could be right. If this one only bets a queen or better into two people, you win about one time in five and you need 28%.",
             },
             {
               id: "call",
               act: "call",
               verdict: "best",
-              why: "Good enough to go on, not good enough to raise somebody who meant it.",
+              why: "Good enough to go on if some nines, tens and jacks bet like this too. Not good enough to raise somebody who meant it.",
             },
             {
               id: "raise",
@@ -1079,7 +1087,7 @@ export const fromTheBlinds: Lesson = {
             },
           ],
           explain:
-            "With the button gone it's one on one again, but the bet was made when it wasn't. Read it from when it was made.",
+            "With the button gone it's one on one again, but the bet was made when it wasn't. Read it from when it was made. That makes it a thin call, and if they bet the turn as well, you're done.",
         },
       ],
     },
@@ -1215,24 +1223,24 @@ export const fromTheBlinds: Lesson = {
                   act: "bet",
                   size: 0.55,
                   verdict: "fine",
-                  why: "$60, and most of what's left calls. They'd have paid more than that to see it.",
+                  why: "$60, and most of what's left calls. If you've seen this person fold one pair to a big river bet, it's the best one.",
                 },
                 {
                   id: "pot",
                   act: "bet",
                   size: 1,
                   verdict: "best",
-                  why: "Nines and jacks called a raise and never folded. About half of them call $110, and that beats seven in ten calling $60.",
+                  why: "If about half of them call $110, that's $55 a time. Seven in ten calling $60 is only $42.",
                 },
                 {
                   id: "shove",
                   act: "allin",
-                  verdict: "wrong",
-                  why: "More than twice the pot on 8-7-2-K-6. Somebody who can't fold will call it. Most people find a fold with jacks.",
+                  verdict: "fine",
+                  why: "Most people find a fold with jacks here. But at $245 it only takes one call in four or five to match the pot-size bet, so against a stubborn one it's the best of the lot.",
                 },
               ],
               explain:
-                "They won't bet one pair here and they won't bluff, so bet it yourself, and don't be modest. They've already called one scary number in this hand.",
+                "They won't bet one pair here and they won't bluff, so bet it yourself, and don't be modest. The $45 they called was on the flop, with cards to come, so it doesn't tell you what they'll do now. Pick the size from what you've seen them pay on rivers. If you've seen nothing, the pot is a sound guess.",
             },
             shift:
               "You still have to go first. This time you know what they'll do, though: they call and they don't bet.",

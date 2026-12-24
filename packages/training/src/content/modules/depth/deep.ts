@@ -10,7 +10,11 @@ const gutshotFirst: Spot = {
   id: "depth.gutshot-first",
   hero: "BB",
   villains: {
-    BTN: { type: "rec", notes: "Two raises after the flop tonight. Showed two pair both times." },
+    BTN: {
+      type: "rec",
+      notes:
+        "Two raises after the flop tonight, two pair both times. Paid off a $170 river with one of them after the straight came in.",
+    },
   },
   line: {
     pre: "BTN raise 10, BB call",
@@ -65,7 +69,8 @@ const riverBluff: Spot = {
     BB: {
       type: "rec",
       tendencies: ["overfolds-to-big-bets"],
-      notes: "Called $40 on a turn with top pair, then folded it to $200 on the river and showed.",
+      notes:
+        "Calls turns, then folds when the river bet has a hundred in it. Three times tonight, and showed top pair twice.",
     },
   },
   line: {
@@ -122,7 +127,7 @@ export const deep: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Late in the evening, two people have run it up and you're both sitting on $600. You raise [Ks Ts] on the button, the big blind calls, and the flop gives you a {gutshot}: any queen is a straight, and the best one there is. You bet $10. They check-raise to $34.\n\nYou've seen this rec raise twice after the flop. Two pair, both times.",
+          text: "Late in the evening, two people have run it up and you're both sitting on $600. You raise [Ks Ts] on the button, the big blind calls, and the flop gives you a {gutshot}: any queen is a straight, and the best one there is. You bet $10. They check-raise to $34.\n\nYou've seen this rec raise twice after the flop. Two pair, both times. And one of those times a straight came in and they paid the river off anyway, $170.",
         },
         {
           kind: "question",
@@ -137,13 +142,13 @@ export const deep: Lesson = {
                 id: "fold",
                 act: "fold",
                 verdict: "fine",
-                why: "You won't go broke folding a gutshot. You are leaving a little behind, though.",
+                why: "You won't go broke folding a gutshot, and against somebody who hadn't shown you they pay, it's the right play.",
               },
               {
                 id: "call",
                 act: "call",
                 verdict: "best",
-                why: "You're a long way behind and you have the button, the best draw of its kind, and $556 to aim at.",
+                why: "You're a long way behind and you have the button, the best draw of its kind, and $556 to aim at in front of somebody who's paid this off before.",
               },
               {
                 id: "raise",
@@ -177,7 +182,7 @@ export const deep: Lesson = {
         },
         {
           kind: "text",
-          text: "$193 more, on average, every time the queen lands. They have $556. If they really have jack-nine or a set, a queen doesn't scare them much, and $70 on the turn and $170 on the river gets you there with some to spare. You need the spare: sometimes they fold the river, and sometimes the set fills up.\n\nNow the same hand on an ordinary night, $200 each. After the raise they'd have $156 left. You need $193. They could hand you every chip in front of them, on every queen, and you'd still have lost money.\n\nSame cards, same bet, same person. One is a call and one can't be.",
+          text: "$193 more, on average, every time the queen lands. They have $556. Say you get $70 on the turn and $170 on the river, which is what this one paid last time. That's $240, and you want the spare.\n\nIt also matters what they've got. Jack-nine has four cards on the river to fill up and beat you, and two bets still cover it. A set has ten. Take those rivers off, with the $94 you lose on each, and the same two bets come up about $30 short. So you're calling because you think it's two pair *and* you've watched them pay. Without both, fold.\n\nNow the same hand on an ordinary night, $200 each. After the raise they'd have $156 left. You need $193. They could hand you every chip in front of them, on every queen, and you'd still have lost money.\n\nSame cards, same bet, same person. One is a call and one can't be.",
         },
         {
           kind: "callout",
@@ -366,7 +371,7 @@ export const deep: Lesson = {
                       act: "bet",
                       size: 0.75,
                       verdict: "best",
-                      why: "It leaves $135 into $131 on the river. Worse queens pay both.",
+                      why: "It leaves $135 into $131 on the river. This one pays off with any queen.",
                     },
                     {
                       id: "all-in",
@@ -376,7 +381,7 @@ export const deep: Lesson = {
                     },
                   ],
                   explain:
-                    "$40 now, and the last $135 on a quiet river is about the size of the pot. When a rec calls that, you're ahead more than eight times in ten. So at 100 blinds top pair can still play for the lot against this person. It just takes two bets.",
+                    "$40 now, and the last $135 on a quiet river is about the size of the pot. A big bet, and one you've seen this person's queens call. So at 100 blinds top pair can still play for the lot against them. It just takes two bets.",
                 },
                 shift:
                   "Same hands paying you, for the same reasons. It takes two bets instead of one.",
@@ -397,9 +402,9 @@ export const deep: Lesson = {
                   options: [
                     {
                       id: "one-more",
-                      label: "One more normal bet, around $75",
+                      label: "One more bet, somewhere from half the pot to all of it",
                       verdict: "best",
-                      why: "It's what a worse queen has in it. When they call, you win nine times in ten.",
+                      why: "$75 gets more calls, $135 gets fewer, and it comes to about the same. That's what a worse queen has in it.",
                     },
                     {
                       id: "rest",
@@ -415,7 +420,7 @@ export const deep: Lesson = {
                     },
                   ],
                   explain:
-                    "The turn bet is the same $40, for the same people. The end of the hand is what's different. Their queen was good for about $75 on this river when there was $135 behind, and it's good for about $75 now.",
+                    "The turn bet is the same $40, for the same people, and so is the river bet. At $200 you could put in $135 because their queen had about $135 in it. It still does. What's different is the other $300, and no queen is calling that.",
                 },
                 shift:
                   "Nothing changed about what they'll pay. At $200 their limit and their stack were nearly the same number, so you could aim at the stack.",
@@ -533,27 +538,27 @@ export const deep: Lesson = {
             concepts: ["fold-equity", "overbet", "break-even"],
             kind: "act",
             prompt:
-              "They check. $115 in the middle, $543 behind. You've seen this person fold a king to a big river bet and show it.",
+              "They check. $115 in the middle, $543 behind. Three times tonight a river bet over $100 has moved this person, and twice they showed top pair.",
             options: [
               {
                 id: "check",
                 act: "check",
                 verdict: "fine",
-                why: "Seven-high wins nothing at showdown. Against somebody who's never folded a king to you, this is the play.",
+                why: "Seven-high wins nothing at showdown. Against somebody who's never folded a king to you, it's this or the $60.",
               },
               {
                 id: "half",
                 act: "bet",
                 size: 0.5,
-                verdict: "wrong",
-                why: "The kings call $60 the way they called $35. You'd be bluffing the hands that already fold.",
+                verdict: "fine",
+                why: "The kings call $60 the way they called $35. The eights and the missed spades go, that's 38%, and $60 needs 34. A small profit, honestly come by.",
               },
               {
                 id: "big",
                 act: "bet",
                 size: 1.5,
                 verdict: "best",
-                why: "It has to work 60% of the time. The eights and missed draws are 38%, so you need about half the kings too. You've seen one go.",
+                why: "It has to work 60% of the time. The eights and missed draws are 38%, so you need a bit over half the kings too. This person has folded to that number three times out of three.",
               },
               {
                 id: "all-in",
@@ -563,7 +568,7 @@ export const deep: Lesson = {
               },
             ],
             explain:
-              "This is a bluff you can only make with money behind. Start the hand with $120 and there's $63 left for a $115 pot. A king calls that before you've finished putting it in.",
+              "Compare the two bets. $60 folds the 38% and makes about $6 on average. $175 folds the same 38%, and only does better if a bit more than half of the kings go as well, about 56 in a hundred. That's a lot to ask of a king. One fold you happened to see wouldn't be enough to ask it. Three in a night is.\n\nAnd it's a bluff you can only make with money behind. Start the hand with $120 and there's $63 left for a $115 pot. A king calls that before you've finished putting it in.",
           },
         },
       ],
@@ -746,7 +751,7 @@ export const deep: Lesson = {
     "Before you chase, find the money: what's behind has to pay for all the misses.",
     "Ask “if a stack went in, would I be glad?” before asking whether you're ahead.",
     "One pair is worth a certain amount. More behind doesn't make it worth more.",
-    "People who shrug and call the turn do fold top pair to a big river. You need depth to ask them.",
+    "Some people shrug and call the turn, then fold top pair to a big river. You need depth to ask them, and you need to have seen them do it.",
   ],
   drills: [
     {
@@ -1150,7 +1155,8 @@ export const deep: Lesson = {
           think: "predict",
           concepts: ["fold-equity", "effective-stack"],
           kind: "choice",
-          prompt: "It's the person who folded a king to $200 last week. What does your $63 fold?",
+          prompt:
+            "It's the person who's folded top pair to two big river bets. What does your $63 fold?",
           options: [
             {
               id: "busted",
@@ -1162,7 +1168,7 @@ export const deep: Lesson = {
               id: "kings",
               label: "Kings too. They've shown they can fold one",
               verdict: "wrong",
-              why: "To $200. This is $63 with $115 lying there.",
+              why: "To bets with a hundred in them. This is $63 with $115 lying there.",
             },
             {
               id: "nobody",

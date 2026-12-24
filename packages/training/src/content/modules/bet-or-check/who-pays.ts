@@ -157,7 +157,7 @@ export const WHO_PAYS: Lesson = {
               },
             ],
             explain:
-              "The good ending has **somebody else's hand** in it and says what that hand does. The others sound like reasons, but none of them would change if you were holding different cards against different people.",
+              "The good ending has **somebody else's hand** in it and says what that hand does. The others sound like reasons, but none of them would change if you were holding different cards against different people.\n\nOne name gets you started. It doesn't finish the job: there have to be enough hands like it to pay for the better ones that call or raise. We'll count them in a minute.",
           },
         },
       ],
@@ -187,7 +187,7 @@ export const WHO_PAYS: Lesson = {
         },
         {
           kind: "text",
-          text: "That last one is the reason for the whole exercise. It never feels like a gift. It feels like “protecting my hand”, or like $140 because $140 is what comes after $75. And you can't fix it by betting a different amount, since the same hands are still on both ends of it.",
+          text: "That last one is the reason for the whole exercise. It never feels like a gift. It feels like “protecting my hand”, or like $140 because $140 is what comes after $75. Now and then a smaller bet fixes it, by bringing some worse hands back in, so have a look. If the same hands are on both ends at every price, check.",
         },
       ],
     },
@@ -254,7 +254,7 @@ export const WHO_PAYS: Lesson = {
               },
             ],
             explain:
-              "61 {combo|combos} are worse and still here. At most 9 are better. That's a long list of names, so the sentence practically writes itself: **so that jacks and worse kings call.**",
+              "61 {combo|combos} are worse and still here. At most 9 are better. That's a long list of names, so the sentence practically writes itself: **so that jacks and worse kings call.**\n\nThe count matters as much as the names. If it were ten worse and nine better, and a few of the better ones raised you off your hand, the same sentence would be true and the bet would lose money.",
           },
         },
       ],
@@ -407,7 +407,7 @@ export const WHO_PAYS: Lesson = {
           kind: "callout",
           tone: "key",
           title: "An empty gap is an answer",
-          text: "“I can't finish it” doesn't mean think harder, or try another size. It means check. You'll hear yourself say it more than either of the other two.",
+          text: "“I can't finish it” doesn't mean think harder. Try it once at a smaller price. If it's still empty, check. You'll hear yourself say it more than either of the other two.",
         },
       ],
     },
@@ -623,8 +623,8 @@ export const WHO_PAYS: Lesson = {
   ],
   takeaways: [
     "Before the chips move: “so that ___ calls” or “so that ___ folds”.",
-    "The name has to come from their hands, the ones this line left them.",
-    "Worse folds and better calls? That's a gift, at any size.",
+    "The name comes from the hands this line left them, and there have to be enough of it: more worse calls than better ones, raises included.",
+    "Worse folds and better calls? That's a gift. If a smaller bet doesn't bring worse hands back, check.",
     "Can't finish it? Check. That's the answer, not a failure.",
   ],
   drills: [

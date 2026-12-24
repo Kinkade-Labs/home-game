@@ -880,7 +880,7 @@ export const THE_STATION: Lesson = {
             },
             {
               id: "nut-draw",
-              label: "A turn bet with the nut flush draw and two overcards, in position, with a full bet left for the river",
+              label: "A turn bet with the nut flush draw, in position, with a full bet left",
               verdict: "best",
               why: "The river helps about a third of the time, and when it's the flush, this is the person who pays for it.",
             },

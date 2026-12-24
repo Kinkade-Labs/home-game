@@ -625,7 +625,8 @@ export const CHECKPOINT: DrillItem[] = [
           {
             id: "call",
             act: "call",
-            verdict: "wrong", why: "You're setting one hand they chose to show against two hours of folding.",
+            verdict: "wrong",
+            why: "You're setting one hand they chose to show against two hours of folding.",
           },
           {
             id: "raise",

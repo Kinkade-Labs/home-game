@@ -250,7 +250,7 @@ export const afterTheRaise: Lesson = {
                 act: "bet",
                 size: 0.3,
                 verdict: "best",
-                why: "Nearly everybody pays $55, including the flush draws, bless them, drawing at nothing.",
+                why: "Nearly everybody pays $55, including the flush draws, bless them. Only [Qs Ts] has a way back, and that's two cards.",
               },
               {
                 id: "shove",
@@ -260,7 +260,7 @@ export const afterTheRaise: Lesson = {
               },
             ],
             explain:
-              "A flush loses to you now. So does a straight. A-J has the last two jacks in the deck. There's no hurry whatsoever. And people with draws get cautious when the board pairs, because even they can see somebody might be full. So ask for less, and get it from more of them.\n\nWith about one bet behind, it's close whichever way you do it. Twice as deep it isn't: shove $508 there and you've chased off everybody who was drawing dead.",
+              "A flush loses to you now. So does a straight. A-J has the last two jacks in the deck, and [Qs Ts] has two cards for a straight flush. There's no hurry whatsoever. And people with draws get cautious when the board pairs, because even they can see somebody might be full. So ask for less, and get it from more of them.\n\nWith about one bet behind, it's close whichever way you do it. Twice as deep it isn't: shove $508 there and you've chased off everybody who was drawing dead.",
           },
         },
         {
@@ -393,7 +393,7 @@ export const afterTheRaise: Lesson = {
         },
         {
           kind: "text",
-          text: "Same size pot, both hands without a pair. Q-T makes $69 when they call and $187 when they don't. The six-five loses $119 every time it's called.\n\nYou'll hear “eight outs or more, keep firing”. That's a decent rule with two cards to come. With one left, count again: eight outs is about 17%, and a plain flush draw is around 20%. The ones that go happily are the giants, a flush draw **and** an {open-ender}, and the hands that are beating the *other* draws already.",
+          text: "Same size pot, both hands without a pair. Q-T makes $69 when they call and $187 when they don't. The six-five loses $119 every time it's called.\n\nYou'll hear “eight outs or more, keep firing”. That's a decent rule with two cards to come. With one left, count again: eight outs is about 17%, and a plain flush draw is around 20%. The ones that go happily are the giants: a flush draw **and** an {open-ender}.",
         },
         {
           kind: "question",
@@ -409,7 +409,7 @@ export const afterTheRaise: Lesson = {
                 id: "check",
                 act: "check",
                 verdict: "wrong",
-                why: "Free cards are nice. But four times in ten they'd have folded, and you're giving that up for nothing.",
+                why: "Free cards are nice. But about half the draws would have folded, and every one of those has a better high card or a pair coming.",
               },
               {
                 id: "small",
@@ -520,8 +520,8 @@ export const afterTheRaise: Lesson = {
                   {
                     id: "shove",
                     act: "allin",
-                    verdict: "fine",
-                    why: "It needs folds four times in ten and might just about get them. That's a lot of nerve for nothing extra.",
+                    verdict: "wrong",
+                    why: "It needs folds four times in ten. The jacks stay and so do half the draws, so you get about three.",
                   },
                 ],
                 explain:
@@ -545,28 +545,28 @@ export const afterTheRaise: Lesson = {
                     {
                       id: "check",
                       act: "check",
-                      verdict: "fine",
-                      why: "Not a sin. You do let every weaker draw off with a free card.",
+                      verdict: "best",
+                      why: "King-high beats every draw that misses, for free. And there are ten cards that make you a pair or a straight.",
                     },
                     {
                       id: "small",
                       act: "bet",
                       size: 0.4,
                       verdict: "wrong",
-                      why: "Everyone calls, and there's no frightening river bet left.",
+                      why: "Everyone calls, including all the jacks, and there's no frightening river bet left.",
                     },
                     {
                       id: "shove",
                       act: "allin",
-                      verdict: "best",
-                      why: "It wins about four in ten when it's called, and about four in ten don't call.",
+                      verdict: "fine",
+                      why: "It works against somebody you've seen call off a stack with a bare draw. If the weak draws fold, the ones who call are jacks and big spades, and you win about a third.",
                     },
                   ],
                   explain:
-                    "Go back to who's here: mostly draws. Seven-six of spades is **losing** to king-high. So K-Q beats the hands that miss, and has ten cards that help against the ones that didn't need to.",
+                    "Go back to who's here: mostly draws. Seven-six of spades is **losing** to king-high. That sounds like a reason to bet, but look at who folds. The draws you're beating go, and the jacks you aren't beating stay. Check, and you still win when the draws miss.",
                 },
                 shift:
-                  "They have the same hands and there's the same money. Both of yours have one gutshot. What changed is that king-high beats their draws and eight-high doesn't.",
+                  "Same play, different reason. Eight-seven checks because it has nothing. King-queen checks because it has a little something, and a shove folds the hands it beats.",
               },
               {
                 id: "queen-ten",
@@ -579,32 +579,32 @@ export const afterTheRaise: Lesson = {
                   think: "goal",
                   concepts: ["combo-draw", "semi-bluff"],
                   kind: "choice",
-                  prompt: "You're shoving this one as well. For the same reason?",
+                  prompt: "This one you do shove. What has it got that king-queen hasn't?",
                   options: [
                     {
                       id: "same",
-                      label: "Yes: queen-high beats their missed draws",
+                      label: "A better high card against their missed draws",
                       verdict: "wrong",
-                      why: "Some of them. All the ace-high and king-high spade draws are ahead of it.",
+                      why: "It's worse. All the ace-high and king-high spade draws are ahead of it.",
                     },
                     {
                       id: "outs",
-                      label: "No: this one gets there, a third of the time by itself",
+                      label: "Cards: it gets there a third of the time by itself",
                       verdict: "best",
                       why: "Fifteen cards for a straight or a flush, and a queen or ten that's sometimes good.",
                     },
                     {
                       id: "folds",
-                      label: "No: this one's a pure bluff, so it needs the folds",
+                      label: "More folds: they give up more often against it",
                       verdict: "wrong",
-                      why: "Called, it wins about 46%. The folds are a present.",
+                      why: "They can't see your cards. The same hands fold to both.",
                     },
                   ],
                   explain:
-                    "K-Q is mostly ahead of the other draws. Q-T is mostly behind and gets there. The $208 doesn't care which.",
+                    "When they call, Q-T still wins about 45%, whoever it is. And when a better draw like [As 7s] folds, that's a hand that was ahead of you. With K-Q neither of those is true.",
                 },
                 shift:
-                  "The play didn't move. K-Q goes in because of what it beats, and Q-T goes in because of what it can become.",
+                  "The folds are the same. What moved is what happens when they call, and who you're folding out.",
               },
               {
                 id: "deep",
@@ -647,7 +647,7 @@ export const afterTheRaise: Lesson = {
               },
             ],
             lesson:
-              "Before you bet again, ask what you win when they call. K-Q and Q-T had a good answer for different reasons, and eight-seven didn't have one.",
+              "Before you bet again, ask what you win when they call. Q-T had a good answer. K-Q's depends on somebody calling with worse draws, and it wins those by checking anyway. Eight-seven didn't have one.",
           },
         },
       ],
@@ -1009,6 +1009,12 @@ export const afterTheRaise: Lesson = {
             },
             { id: "jt", label: "[Jh Th]", right: true, why: "Two pair." },
             {
+              id: "q8s",
+              label: "[Qs 8s]",
+              right: true,
+              why: "The spades didn't come, and it made a straight anyway: eight to queen.",
+            },
+            {
               id: "qt",
               label: "[Qh Tc]",
               right: false,
@@ -1018,7 +1024,7 @@ export const afterTheRaise: Lesson = {
             { id: "a7s", label: "[As 7s]", right: false, why: "Still a flush draw." },
           ],
           explain:
-            "A few hands got there. Most of the jacks and all of the spades didn't. You're no longer way ahead, but you're still ahead of the crowd.",
+            "More hands got there than it looks: any K-Q, any Q-8, any 8-7, suited in spades or not. Most of the jacks and most of the spade draws didn't. You're no longer way ahead. You're about level with the ones that will put more money in.",
         },
         {
           id: "turn",
@@ -1031,24 +1037,24 @@ export const afterTheRaise: Lesson = {
               id: "check",
               act: "check",
               verdict: "fine",
-              why: "Tempting. But if they bet you aren't folding, and if they check every spade gets a free one.",
+              why: "Reasonable. It gives the spades a free card, and it keeps the pot where it is when a K-Q was waiting.",
             },
             {
               id: "half",
               act: "bet",
               size: 0.55,
               verdict: "fine",
-              why: "That leaves $103 behind a $397 pot. You can't fold for that, so you may as well have bet it.",
+              why: "Worse jacks and draws pay it, and $103 stays behind. If an eight, a seven or a spade comes and they shove, you'd need 17%, and you might not have it.",
             },
             {
               id: "shove",
               act: "allin",
               verdict: "best",
-              why: "Three out of four call it, and kings beat most of them. The K-Qs get you. That's a price, not a reason.",
+              why: "Jacks, nines and draws still call this person's way of playing, and kings beat all of those. The K-Qs get you.",
             },
           ],
           explain:
-            "The ten looks awful, so count it. Kings still win about 60% against the hands that call a shove here, because so many of those are nines, tens and draws. With $300 there's one bet left and it's a good one. Start with $600 and it's different: then half the pot is plenty, and you can still get away from a raise.",
+            "The ten looks awful, so count it. Against the straights, two pairs, jacks and big draws that call, kings win about half the time, and that's enough with $187 already out there. It leans on plain jacks calling. If this one would fold a jack now, check instead. Start with $600 and it's different: then half the pot is plenty, and you can still get away from a raise.",
         },
       ],
     },
@@ -1209,11 +1215,11 @@ export const afterTheRaise: Lesson = {
               id: "spades",
               label: "The spades. There are nine of them",
               verdict: "wrong",
-              why: "They can have all nine. A flush loses to you.",
+              why: "They can have all nine. A flush loses to you. Only [Qs Ts] can do better than a flush, with two cards.",
             },
             {
               id: "nobody",
-              label: "Two jacks. Everyone else is already dead",
+              label: "Hardly anyone: two jacks, or two cards for one hand",
               verdict: "best",
               why: "You'd be protecting your full house from a 4% problem.",
             },

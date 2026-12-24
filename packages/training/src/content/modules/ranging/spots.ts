@@ -111,7 +111,12 @@ export const recThreeBet: Spot = {
   id: "ranging.rec-three-bets",
   hero: "HJ",
   cards: "Ad Qd",
-  villains: { BTN: { type: "rec" } },
+  villains: {
+    BTN: {
+      type: "rec",
+      notes: "Fifth re-raise tonight. The three you saw were tens, A-J suited and kings.",
+    },
+  },
   line: { pre: "HJ raise 10, CO fold, BTN raise 35, SB fold, BB fold" },
 };
 
@@ -136,7 +141,13 @@ export const twoSizes: Spot = {
   stack: 300,
   hero: "BTN",
   cards: "Jh Th",
-  villains: { CO: { type: "rec" } },
+  villains: {
+    CO: {
+      type: "rec",
+      notes:
+        "Four bets you've seen the hand for tonight: $50 into $55 with aces, $60 into $50 with a set. $10 into $45 with sevens, $12 into $50 with a flush draw.",
+    },
+  },
   line: {
     pre: "CO raise 10, BTN call",
     flop: { cards: "Jc 8c 5d", acts: "CO bet 12, BTN call" },

@@ -243,7 +243,9 @@ export const THE_REC: Lesson = {
               {
                 id: "nines",
                 label: "Q-9, J-9, T-9, 9-8",
-                hands: "Q9, J9, T9, 98", in: ["small", "both"], why: "Second pair, twice called. $45 is one more look. For $100 some of them find the fold and some don't, and you don't know the split yet.",
+                hands: "Q9, J9, T9, 98",
+                in: ["small", "both"],
+                why: "Second pair, twice called. $45 is one more look. For $100 some of them find the fold and some don't, and you don't know the split yet.",
               },
               {
                 id: "missed",
@@ -268,7 +270,10 @@ export const THE_REC: Lesson = {
           ],
           note: "Who calls is our guess. Fewer than 6 nines at $100 and the $45 bet earns more. And whatever still beats you costs more at the bigger price, so knock a bit off the bottom row.",
         },
-        { kind: "question", question: { id: "river-size",
+        {
+          kind: "question",
+          question: {
+            id: "river-size",
             think: "choose",
             concepts: ["thin-value", "population-read"],
             kind: "size",
@@ -276,10 +281,26 @@ export const THE_REC: Lesson = {
             from: 0.1,
             to: 1.7,
             bands: [
-              { upTo: 0.28, verdict: "wrong", why: "Everything calls and nothing hurts. Thirty kings just got a refund." },
-              { upTo: 0.45, verdict: "fine", why: "The nines all come along. The kings would have paid more." },
-              { upTo: 1.1, verdict: "best", why: "Real money from the kings, and some of the nines can't help themselves." },
-              { upTo: 1.7, verdict: "fine", why: "The nines are gone and king-five is thinking about it. Great against a rec who pays anything. You don't know yet that this one does." },
+              {
+                upTo: 0.28,
+                verdict: "wrong",
+                why: "Everything calls and nothing hurts. Thirty kings just got a refund.",
+              },
+              {
+                upTo: 0.45,
+                verdict: "fine",
+                why: "The nines all come along. The kings would have paid more.",
+              },
+              {
+                upTo: 1.1,
+                verdict: "best",
+                why: "Real money from the kings, and some of the nines can't help themselves.",
+              },
+              {
+                upTo: 1.7,
+                verdict: "fine",
+                why: "The nines are gone and king-five is thinking about it. Great against a rec who pays anything. You don't know yet that this one does.",
+              },
             ],
             explain:
               "From about $60 to a bit over $100 it comes out much the same against a stranger, because you get fewer calls and more money from each. So pick the middle of that. Once you've seen second pair pay off a river, go higher. If you've seen it fold, come down to $45. The mistake is the check, or the shy $30.",

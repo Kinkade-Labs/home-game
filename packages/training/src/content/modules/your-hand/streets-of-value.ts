@@ -5,11 +5,8 @@ import type { Lesson } from "../../types";
  * The rec's hands that call $14 on T-7-3: AT, KT, QT, JT, T9, T8s, 77, 33, T7s, A7, K7s, 87, 97s,
  * 76s, 99, 88, 66-44, A3s, 98, J9, 86s. Queens, kings, aces and jacks re-raised before the flop.
  * Recs raise sets and two pair early (players.ts), so the third bet is mostly tens looking at tens.
- * The practice rec is looser than this one: he pays some rivers with sevens, too, which would give
- * jack-ten a third bet. The note on him is what makes it two.
- *
- * Turn or river, one bet left: 5,000 deals a cell against the practice rec, 60% of the pot on the
- * turn or half of it on the river, folding to a raise.
+ * A looser rec pays some rivers with sevens, too, which would give jack-ten a third bet. The note
+ * on him is what makes it two.
  */
 
 const onFlop = { street: "flop", acts: 1 } as const;
@@ -371,7 +368,7 @@ export const streetsOfValue: Lesson = {
         },
         {
           kind: "text",
-          text: "What would give jack-ten a third bet? Somebody else calling it. He has about forty-five sevens, eights and nines that paid twice. If fourteen or more of those pay again, you're back in front. You watched this man fold a seven on a river, so no. Against somebody who shows you sevens on the river, yes.",
+          text: "What would give jack-ten a third bet? Somebody else calling it. He has about forty-five sevens, eights and nines that paid twice. Fourteen of those paying again gets you level, and fifteen puts you in front. You watched this man fold a seven on a river, so no. Against somebody who shows you sevens on the river, yes.",
         },
       ],
     },
@@ -496,22 +493,22 @@ export const streetsOfValue: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "We played that choice out on four boards. A two-bet hand, the flop bet's been called, and one bet left. **Now** is a normal turn bet and then a check. **Later** checks the turn and bets half the pot on the river.",
+          text: "Take that choice to four boards. A two-bet hand, the flop bet's been called, one bet left. You can bet the turn and check the river, or check the turn and bet the river. For each one, look at which river cards beat you or shut up the hand that was going to pay.",
         },
         {
           kind: "compare",
-          head: ["You have, on", "Now", "Later"],
+          head: ["You have, on", "River cards you don't want", "Waiting costs"],
           rows: [
-            ["[Kh Th] on [Tc 8c 7d 2h]", "$48", "$37"],
-            ["[Jh Th] on [Tc 7d 3s 2h]", "$51", "$43"],
-            ["[Kd 9d] on [Kc 7s 2h 3s]", "$48", "$43"],
-            ["[Ad 8d] on [As 7d 2c 4h]", "$40", "$38"],
+            ["[Kh Th] on [Tc 8c 7d 2h]", "26 of 46: clubs, J, 9, 6, A, Q", "A lot"],
+            ["[Jh Th] on [Tc 7d 3s 2h]", "12: A, K, Q", "Some"],
+            ["[Kd 9d] on [Kc 7s 2h 3s]", "4 aces, and now and then a spade", "A little"],
+            ["[Ad 8d] on [As 7d 2c 4h]", "Hardly any", "Next to nothing"],
           ],
-          note: "Average won from the turn on, out of the $49 there and what follows, against our practice rec. Trust the order more than the dollars.",
+          note: "Counted on the turn, from the 46 cards you can't see. Any straight or flush that's already there, like 5-3 on the last board, has you beat whichever street you bet.",
         },
         {
           kind: "text",
-          text: "Read it downwards. The first board is full of draws and most of the deck changes something. The last one has no draw on it, and nothing can come that's bigger than an ace. The sleepier the board, the less you lose by waiting.\n\nBut look across, too. Against somebody who calls turns, waiting never came out ahead. A sleepy board doesn't make the later bet better. It makes it **nearly as good**, and then the person can tip it.",
+          text: "Read it downwards. On the first board more than half the deck changes something. On the last one there's hardly a draw he'd have called with, and nothing can come that's bigger than an ace. The sleepier the board, the less you lose by waiting.\n\nBut you do lose. If he'd call you on either street, waiting can only cost you customers. A sleepy board doesn't make the later bet better. It makes it **nearly as good**, and then the person can tip it.",
         },
       ],
     },
@@ -559,17 +556,17 @@ export const streetsOfValue: Lesson = {
                 id: "king-folder",
                 label: "[Kd 9d] on [Kc 7s 2h], then [3s]. Folds to second bets, pays after a check",
                 in: "river",
-                why: "Nothing's coming to scare him, and a check is what loosens his grip.",
+                why: "Not much is coming to scare him, and a check is what loosens his grip.",
               },
               {
                 id: "nine-high",
                 label: "[Th 9h] on [9c 6c 4d], then [2h]. Calls turns",
                 in: "turn",
-                why: "Sixteen cards are bigger than your nine and there's a flush draw. His sixes are only going to like this less.",
+                why: "Any jack, queen, king or ace is bigger than your nine, which is sixteen cards, and there's a flush draw. His sixes are only going to like this less.",
               },
             ],
             explain:
-              "The turn is the normal answer. To wait, you need a reason you could say out loud: nothing can hurt me, **and** I've seen this person pay after a check.",
+              "The turn is the normal answer. To wait, you need a reason you could say out loud: not much can hurt me, **and** I've seen this person pay after a check, or bet when I do.",
           },
         },
       ],
@@ -614,7 +611,7 @@ export const streetsOfValue: Lesson = {
               },
             ],
             explain:
-              "You're ahead of about five in six of what he's got left, and nearer three in four of what calls half the pot. The check earned that. Betting it anyway is the part people forget: they check the turn to keep it small and then check the river out of habit.",
+              "You're ahead of most of what he's got left, and of most of what calls half the pot. The check earned that. Betting it anyway is the part people forget: they check the turn to keep it small and then check the river out of habit.",
           },
         },
         {
@@ -829,7 +826,7 @@ export const streetsOfValue: Lesson = {
   takeaways: [
     "Go through what calls and ask each one: how many bets have you got in you?",
     "The third bet is called by different people from the first.",
-    "Two bets? Flop and turn, unless nothing can hurt you and he pays better after a check.",
+    "Two bets? Flop and turn, unless not much can hurt you and he pays better after a check.",
     "Checking the turn is a plan with a two-bet hand and a leak with a three-bet hand.",
   ],
   drills: [
@@ -1093,7 +1090,7 @@ export const streetsOfValue: Lesson = {
             },
           ],
           explain:
-            "The scary-looking card that didn't change much. Against our practice rec, betting this turn made about $7 more than waiting. You may lose the third bet, since his nines are a little less proud. The second one's still there.",
+            "The scary-looking card that didn't change much. The hands that called $14 can nearly all call again, and you beat nearly all of them. You may lose the third bet, since his nines are a little less proud. The second one's still there.",
         },
       ],
     },
@@ -1239,7 +1236,7 @@ export const streetsOfValue: Lesson = {
           concepts: ["value-target", "overpair"],
           kind: "pick",
           prompt:
-            "Pocket eights again, this time as the biggest pair about. He called $14 and the turn is the [3d]. Who pays a second bet?",
+            "Pocket eights again, this time as the biggest pair about. He called $14 and the turn is the [3d]. Which of these pay a second bet and lose?",
           options: [
             { id: "ace-seven", label: "[Ad 7c]", right: true },
             { id: "sixes", label: "[6h 6c]", right: true },

@@ -19,7 +19,8 @@ export const queenNineCaller = vary(queenNineSpades, {
   villains: {
     HJ: {
       type: "rec",
-      notes: "Called a big river bet with pocket nines last week. Was right, too.",
+      notes:
+        "Called $400 with pocket nines last week, in a re-raised pot, with a jack on the board. Was right, too.",
     },
   },
 });
@@ -174,7 +175,7 @@ export const oftenEnough: Lesson = {
               },
             ],
             explain:
-              "22 fold, 15 call. That's 59% against a bar of 46%, so the bet makes money, with about five hands to spare. That isn't many.",
+              "22 fold, 15 call. That's 59% against a bar of 46%, so the bet makes money, with about five hands to spare. That isn't many.\n\nIt leaves out aces and kings, because he re-raises those. If he sometimes just calls with them, put six more on the right and you're at 51%.",
           },
         },
       ],
@@ -224,7 +225,7 @@ export const oftenEnough: Lesson = {
               },
             ],
             explain:
-              "So the whole bluff comes down to one sentence: **he folds pocket tens here**. You can check a sentence like that. He folded nines an hour ago, and tens on a jack-high board are the same hand with a nicer name.",
+              "So the whole bluff comes down to one sentence: **he folds pocket tens here**. You can check a sentence like that. He folded nines for $400 an hour ago, on a board like this one. Tens are the next pair up, so it's a good guess. It's still a guess, and you haven't seen it.",
           },
         },
         {
@@ -281,7 +282,7 @@ export const oftenEnough: Lesson = {
                 act: "bet",
                 to: 475,
                 verdict: "best",
-                why: "The smallest number that folds the tens. That's all a bluff size is.",
+                why: "Our best guess at the smallest number that folds the tens. That's all a bluff size is.",
               },
               {
                 id: "all",
@@ -309,7 +310,7 @@ export const oftenEnough: Lesson = {
           title: "What's left on the river after two calls",
           rows: [
             {
-              label: "Ace-eight-trey, no draws",
+              label: "Ace-eight-trey, hardly a draw",
               parts: [
                 { label: "Two pair or better", share: 10, tone: "value", does: "Calls" },
                 { label: "Aces", share: 38, tone: "medium", does: "Calls most bets" },
@@ -521,7 +522,7 @@ export const oftenEnough: Lesson = {
                       act: "bet",
                       to: 475,
                       verdict: "wrong",
-                      why: "The sentence was “he folds tens”. You've seen him do the opposite.",
+                      why: "The sentence was “he folds tens”. You've watched him call with worse.",
                     },
                     {
                       id: "all",
@@ -690,13 +691,13 @@ export const oftenEnough: Lesson = {
           concepts: ["range", "dry"],
           kind: "choice",
           prompt:
-            "Ace-eight-trey, no flush draw, no straight draw. He's called $12 and $30. What's his river range made of?",
+            "Ace-eight-trey, no flush draw, nothing but the odd gutshot. He's called $12 and $30. What's his river range made of?",
           options: [
             {
               id: "pairs",
               label: "Aces and eights, with hardly anything that missed",
               verdict: "best",
-              why: "There was nothing to miss. Anyone who called twice has a pair they like.",
+              why: "There was almost nothing to miss. Nearly anyone who called twice has a pair they like, and the one little gutshot, five-four, just got there.",
             },
             {
               id: "floats",
@@ -712,7 +713,7 @@ export const oftenEnough: Lesson = {
             },
           ],
           explain:
-            "No draws on the flop means pairs on the river. It's a rule of thumb you can use in two seconds.",
+            "Hardly any draws on the flop means pairs on the river. It's a rule of thumb you can use in two seconds.",
         },
         {
           id: "act",

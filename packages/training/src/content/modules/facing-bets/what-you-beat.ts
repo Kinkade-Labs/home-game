@@ -161,7 +161,7 @@ export const whatYouBeat: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "The turn's the [3d] and they bet $20. You call. The river's the [2s] and they bet $40. The pot's $121 and you have a pair of eights.\n\nHere's the question for this whole business of facing bets. **Of the hands making this bet, which ones lose to mine?** It has three possible answers.\n\n- **Some of the good ones.** They're betting a worse hand for value. That's an easy call, sometimes a raise.\n- **Only the ones with nothing.** Now your hand is a {bluff-catcher}. It wins when they're bluffing and at no other time.\n- **None of them.** Fold. It doesn't matter how cheap it is.",
+          text: "The turn's the [3d] and they bet $20. It's a closer call than the flop was. You need 25%, and you've got a bit more, because nervous little pairs and the bare [Ac] are still betting at this price. You call. The river's the [2s] and they bet $40. The pot's $121 and you have a pair of eights.\n\nHere's the question for this whole business of facing bets. **Of the hands making this bet, which ones lose to mine?** It has three possible answers.\n\n- **Some of the good ones.** They're betting a worse hand for value. That's an easy call, sometimes a raise.\n- **Only the ones with nothing.** Now your hand is a {bluff-catcher}. It wins when they're bluffing and at no other time.\n- **None of them.** Fold. It doesn't matter how cheap it is.",
         },
         {
           kind: "question",
@@ -396,9 +396,9 @@ export const whatYouBeat: Lesson = {
               },
               {
                 id: "hearts",
-                label: "[Ah Jh 5c 4d 2s]",
+                label: "[Ah Js 6h 8d 2s]",
                 verdict: "wrong",
-                why: "Any heart draw with a jack in it paired. Some of the rest are king-high and will just check. Your list is shorter than it looks.",
+                why: "Any heart draw with a jack, an eight or a deuce in it paired. Some of the rest are king-high and will just check. Your list is shorter than it looks.",
               },
               {
                 id: "clubs",
@@ -557,12 +557,12 @@ export const whatYouBeat: Lesson = {
                     {
                       id: "helps",
                       label: "Helps. They can't have the best flush now",
-                      verdict: "wrong",
-                      why: "True: nine flushes disappear. Keep going, though. What else can't they have?",
+                      verdict: "fine",
+                      why: "Against somebody who'd never fire the bare ace, that's right, and it's enough: 21% becomes 26%, over the price. What else can't they have, though?",
                     },
                     {
                       id: "both",
-                      label: "Takes from both sides, so not much",
+                      label: "Takes from both sides, so it depends who's betting",
                       verdict: "best",
                       why: "Nine flushes go, and so does the bare-ace bluff, which was the most natural one on the board.",
                     },
@@ -574,10 +574,10 @@ export const whatYouBeat: Lesson = {
                     },
                   ],
                   explain:
-                    "Against someone who never fires the bare ace, you go from 21% to about 26%. Against someone who does, you drop from about 31% to 26%. The same card, helping and hurting, depending on who's sitting there.",
+                    "Against someone who never fires the bare ace, you go from 21% to about 26%, and a fold turns into a thin call. Against someone who does, you drop from about 31% to 26%, and an easy call turns into a thin one. The same card, helping and hurting, depending on who's sitting there.",
                 },
                 shift:
-                  "You still only beat nothing. The {blocker} moved the counts by a few points, and you'd need to know the person to know which way.",
+                  "You still only beat nothing. The {blocker} moved the counts by five points. That close to the price, five points matter, and you'd need to know the person to know which way they go.",
               },
               {
                 id: "top-pair",
@@ -1032,7 +1032,7 @@ export const whatYouBeat: Lesson = {
           within: 0,
           unit: "combos",
           explain:
-            "Four kings times four queens: 16, all missed, all losing to a pair of nines. Then there's 8-7 suited, and the 9-8s and Q-9s you don't block.",
+            "Four kings times four queens: 16, all missed, all losing to a pair of nines. Then there are four 8-7 suited. Nine-eight and queen-nine missed too, but you've got two of the nines, so there are only two suited combos of each. That's 24.",
         },
         {
           id: "move",
@@ -1045,14 +1045,14 @@ export const whatYouBeat: Lesson = {
             {
               id: "fold",
               act: "fold",
-              verdict: "fine",
-              why: "If you hadn't seen that hand, fine. You did, though.",
+              verdict: "best",
+              why: "Big pairs, jacks that bet three times and sets are about 72 combos. At 27% you'd need 27 bluffs, and there are only 24 even if they fire every one.",
             },
             {
               id: "call",
               act: "call",
-              verdict: "best",
-              why: "The draws missed clean, there are a lot of them, and you know this one pulls the trigger.",
+              verdict: "fine",
+              why: "The draws did miss clean. It works if this reg checks jacks on rivers *and* fires most of what missed. You've seen one bluff, which is neither.",
             },
             {
               id: "raise",
@@ -1062,7 +1062,7 @@ export const whatYouBeat: Lesson = {
             },
           ],
           explain:
-            "You need 27%. K-Q alone is 16 combos, next to jacks, overpairs and sets. If they bet even two-thirds of their missed hands you're fine. The evidence that they do: you watched one.",
+            "A clean miss gives you a list. You still have to put the other list next to it. If you'd seen this reg check king-jack on a river, half of those 72 leave and you'd call.\n\nAnd your nines get in the way: they take away nine-eight and queen-nine, two of the hands you're hoping for.",
         },
       ],
     },

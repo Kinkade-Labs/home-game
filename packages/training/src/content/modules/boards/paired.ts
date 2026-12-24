@@ -26,7 +26,7 @@ export const queensEights: Spot = {
     BB: {
       type: "rec",
       notes:
-        "An hour ago the board paired, somebody bet big, and they folded a flush draw face up.",
+        "An hour ago the board paired, somebody bet big, and they folded a flush draw face up. Since then they've raised a small bet with three jacks, and just called a big one with three nines.",
     },
   },
   line: {
@@ -100,7 +100,13 @@ const trips: Spot = {
   stack: 300,
   hero: "BB",
   cards: "Ah 7h",
-  villains: { CO: { type: "rec" } },
+  villains: {
+    CO: {
+      type: "rec",
+      notes:
+        "Paid off two river raises tonight, with aces and with top pair. Said “show me” both times.",
+    },
+  },
   line: {
     pre: "CO raise 10, BB call",
     flop: { cards: "7d 7s 4c", acts: "BB check, CO bet 10, BB call" },
@@ -334,7 +340,7 @@ export const paired: Lesson = {
                       "fold",
                       "fold",
                       "best",
-                      "An eight, a full house, or a seven that just made a straight. Tens don't raise here.",
+                      "An eight, a full house, or nine-seven and seven-four, which just made straights. Tens don't raise here.",
                     ),
                     move(
                       "call",
@@ -379,13 +385,13 @@ export const paired: Lesson = {
                     move(
                       "big",
                       "bet",
-                      "wrong",
-                      "Eights call, sure. All the customers with no chance of beating you have left.",
+                      "fine",
+                      "Right against somebody who only ever calls with an eight. This one raises small bets with trips, so you're paying to lose the diamonds.",
                       1.2,
                     ),
                   ],
                   explain:
-                    "Same $15. With queens you were keeping the price down in case they had it. With sixes you're hoping they do.",
+                    "Same $15. With queens you were keeping the price down in case they had it. With sixes you're hoping they do.\n\nIt leans on the note, though. The eights are your best customers, and if all they ever did was call, $50 would be better: $35 more from each of them now, and a normal-sized river to follow. This person raises the small one. That gets the same money in, and the diamonds pay as well.",
                 },
                 shift:
                   "The play didn't move an inch and the reason turned over completely. A raise would have been terrible news a minute ago.",
@@ -709,7 +715,7 @@ export const paired: Lesson = {
           yes("44", "[4d 4h]", "Yes, and it's one of the few that beat you."),
         ],
         explain:
-          "Mostly queens and big pairs. Very little beats ace-seven: fours, queens full, and that's about it.",
+          "Mostly queens and big pairs. Very little beats ace-seven: fours, queens full, queen-seven, and that's about it.",
       },
       {
         id: "trips-river",
@@ -719,17 +725,22 @@ export const paired: Lesson = {
         prompt: "$85 in the middle before their $45. Your move.",
         options: [
           move("fold", "fold", "wrong", "Then what are you waiting for?"),
-          move("call", "call", "fine", "You win nearly always, and ace-queen gets off lightly."),
+          move(
+            "call",
+            "call",
+            "fine",
+            "You win nearly always. With this person, ace-queen gets off lightly.",
+          ),
           move(
             "raise",
             "raise",
             "best",
-            "Ace-queen, kings and aces pay it. Recs don't believe in the seven until they see it.",
+            "Ace-queen, kings and aces pay it. You've watched this one do it twice.",
             0.6,
           ),
         ],
         explain:
-          "“He can't have the seven” is what everyone thinks, and it's usually true. This time it's them thinking it. Against a careful reg it's much closer: they fold the queens to a raise, so you'd just call and let them have bet.",
+          "Beating the bet is easy. The raise has a harder question: who *calls* it? Ace-queen, kings and aces are 18 combos. Fours, queens full and queen-seven are about seven, and those never fold. If most of the 18 pay, raise. If only a third do, you're raising to hear from the full houses.\n\nYou've seen this person pay twice, so raise. Against someone you haven't, or a careful reg, just call. It's as good.",
       },
     ),
     drill(

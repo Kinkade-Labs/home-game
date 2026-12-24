@@ -121,17 +121,21 @@ export const turnCards: Lesson = {
           kind: "choice",
           prompt: "Which turn puts the most of their hands ahead of your queens?",
           options: [
-            wrong("three", "[3h]", "Pocket threes got there. That's three {combo|combos}."),
+            wrong(
+              "three",
+              "[3h]",
+              "Hardly anyone called $12 with a three. It passes nobody on the list you're about to sort.",
+            ),
             fine(
               "club",
               "[5c]",
-              "The obvious one, and it's bad: about 36 combos are ahead of you, mostly flushes.",
+              "The obvious one, and it's bad: 18 {combo|combos} go past you, nearly all flushes.",
             ),
-            fine("nine", "[9d]", "Every nine that called has trips now: 42 combos."),
+            fine("nine", "[9d]", "Every nine that called has trips now: 32 combos."),
             best(
               "king",
               "[Kd]",
-              "King-jack and king-nine made two pair, queen-ten made a straight, and ace-king and king-ten just paired up: 53 combos.",
+              "King-jack and king-nine made two pair, queen-ten made a straight, and king-ten just paired up: 38 combos.",
             ),
           ],
           explain:
@@ -171,7 +175,7 @@ export const turnCards: Lesson = {
             { id: "small", label: "8-8 down to 5-5", hands: "88-55", in: ["look", "pair"] },
           ],
           explain:
-            "Pairs and draws in about equal parts, and not one of them beats queens. Keep this list in your head. Every card from here gets one question: which of these did it help, and which did it leave behind?",
+            "161 combos. A bit more than half have a jack or a nine, most of the rest are drawing, and not one of them beats queens. Keep this list in your head. Every card from here gets one question: which of these did it help, and which did it leave behind?",
         }),
       ],
     },
@@ -183,15 +187,15 @@ export const turnCards: Lesson = {
           kind: "compare",
           head: ["Turn", "It's a", "Beats you now", "What it does"],
           rows: [
-            ["[3h]", "Blank", "1 in 40", "Nothing. Same hands, one card fewer"],
-            ["[5c]", "Draw gets there", "1 in 8", "The flushes are home. Everyone else shrinks"],
-            ["[9d]", "Board pairs", "1 in 6", "Nines fall in love. Draws get nervous"],
-            ["[Kd]", "Overcard", "1 in 5", "Some two pairs, a straight, and quiet jacks"],
+            ["[3h]", "Blank", "None of them", "Nothing. Same hands, one card fewer"],
+            ["[5c]", "Draw gets there", "1 in 9", "The flushes are home. Everyone else shrinks"],
+            ["[9d]", "Board pairs", "1 in 5", "Nines fall in love. Draws get nervous"],
+            ["[Kd]", "Overcard", "1 in 4", "Some two pairs, a straight, and quiet jacks"],
           ],
-          note: "Shares of a loose rec's calling hands. Someone who only calls with good pairs and good draws has fewer kings and fewer nines.",
+          note: "Shares of the list you just sorted, with the new card taken out of it. Someone who only calls with good pairs and good draws has fewer kings and fewer nines.",
         },
         text(
-          "A **{brick|blank}** is a card that changes nothing. Most of the deck is blanks on a still board, and surprisingly little of it is on this one.\n\nA **{scare-card}** is one that makes a pair feel smaller. Whether it *should* depends on the list. Notice you're still ahead of about four hands in five, or better, on all of these. What changes is who's willing to put money in.",
+          "A **{brick|blank}** is a card that changes nothing. Most of the deck is blanks on a still board, and surprisingly little of it is on this one.\n\nA **{scare-card}** is one that makes a pair feel smaller. Whether it *should* depends on the list. Notice you're still ahead of three hands in four, or better, on all of these. What changes is who's willing to put money in.",
         ),
       ],
     },
@@ -215,7 +219,7 @@ export const turnCards: Lesson = {
             no("66", "[6s 6d]", "It had a look for $12. It isn't having another for $35."),
           ],
           explain:
-            "Nearly everything that liked the flop still likes it: 60 combos of jacks, 60-odd of nines, a hundred draws. Their big hands raised already, and the draws missed. On a wet board a blank is *your* card, so bet as if you'd been waiting for it.",
+            "Nearly everything that liked the flop still likes it: 42 combos of jacks, 48 of nines, 47 draws. Their big hands raised already, and the draws missed. On a wet board a blank is *your* card, so bet as if you'd been waiting for it.",
         }),
         trap(
           "The nervous check",
@@ -229,7 +233,7 @@ export const turnCards: Lesson = {
       table: { spot: queensClub },
       blocks: [
         text(
-          "The [5c] completes the flush, and draws call. So a caller has the top of their {range} back: 30 flushes in here, about one hand in nine.\n\nNow change one thing. Say they'd {check-raise|check-raised} the flop, you'd called, and then the club came.",
+          "The [5c] completes the flush, and draws call. So a caller has the top of their {range} back: 15 flushes in here, about one hand in ten.\n\nNow change one thing. Say they'd {check-raise|check-raised} the flop, you'd called, and then the club came.",
         ),
         ask({
           id: "raised-then-club",
@@ -256,7 +260,7 @@ export const turnCards: Lesson = {
             ),
           ],
           explain:
-            "Run it for the hands a rec raises there: three sets of jacks, three of nines, three of deuces and nine jack-nines. Zero flushes. So the same card is *theirs* after a call and *nobody's* after a raise.\n\nIt flips for a player who raises their draws. {reg|Regs} and {maniac|maniacs} do. If you've seen it, give them the flush.",
+            "Run it for the hands a rec raises there: three sets of jacks, three of nines, three of deuces and nine jack-nines. Zero flushes. So the same card is *theirs* after a call and *nobody's* after a raise.\n\nIt flips for a player who raises their draws. {reg|Regs} and {maniac|maniacs} do. If you've seen it, give them the flush after a raise. And after a *call* from that same person, take most of the flushes back out: the hands they'd have now went in the raising pile.",
         }),
       ],
     },
@@ -330,7 +334,7 @@ export const turnCards: Lesson = {
             { id: "small", label: "8-8 down to 5-5", hands: "88-55", in: "stranded" },
           ],
           explain:
-            "Every card does both jobs at once. It lifts part of the range and strands the rest. The lifted hands won't fold and the stranded ones won't pay, so your comfortable three-street hand just became a one-more-bet hand. You're still ahead of about four in five of them.",
+            "Every card does both jobs at once. It lifts part of the range and strands the rest. The lifted hands won't fold and the stranded ones won't pay, so your comfortable three-street hand just became a one-more-bet hand. You're still ahead of about three in four of them.",
         }),
       ],
     },
@@ -345,30 +349,30 @@ export const turnCards: Lesson = {
             {
               label: "[5c]: loud",
               parts: [
-                { label: "Beats you", share: 14, tone: "value", does: "Isn't folding, may raise" },
-                { label: "Jacks", share: 23, tone: "medium", does: "Calls small" },
-                { label: "Nines", share: 23, tone: "medium", does: "Calls small, once" },
+                { label: "Beats you", share: 12, tone: "value", does: "Isn't folding, may raise" },
+                { label: "Jacks", share: 27, tone: "medium", does: "Calls small" },
+                { label: "Nines", share: 31, tone: "medium", does: "Calls small, once" },
                 {
                   label: "Straight draws",
-                  share: 26,
+                  share: 19,
                   tone: "draw",
                   does: "Mostly drawing at second best",
                 },
-                { label: "Small pairs", share: 14, tone: "air", does: "Folds" },
+                { label: "Small pairs", share: 11, tone: "air", does: "Folds" },
               ],
             },
             {
               label: "[Kd]: quiet",
               parts: [
-                { label: "Beats you", share: 20, tone: "value", does: "Isn't folding, may raise" },
-                { label: "Jacks", share: 19, tone: "medium", does: "Calls small, grumbling" },
-                { label: "Nines", share: 20, tone: "medium", does: "Folds to most bets" },
-                { label: "Draws", share: 25, tone: "draw", does: "Still calls" },
+                { label: "Beats you", share: 25, tone: "value", does: "Isn't folding, may raise" },
+                { label: "Jacks", share: 20, tone: "medium", does: "Calls small, grumbling" },
+                { label: "Nines", share: 24, tone: "medium", does: "Folds to most bets" },
+                { label: "Draws", share: 15, tone: "draw", does: "Still calls" },
                 { label: "Small pairs", share: 16, tone: "air", does: "Folds" },
               ],
             },
           ],
-          note: "Counted from a loose rec's flop calls. The shares are close enough to argue about; the shape is the point.",
+          note: "Counted from the same list. You could argue about who's on it; the shape is the point.",
         },
         text(
           "How big each half is was partly up to you, one street ago. You bet $12, so nines, small pairs and {gutshot|gutshots} came along. Bet $30 and you'd be looking at good jacks and the better draws. Then the club is much worse for you (more of what's left has clubs) and the king strands fewer people, since the nines went home on the flop.\n\nBig flop bets keep the hands that don't scare. Small ones keep everybody, including the people the next card will frighten off.",
@@ -440,7 +444,7 @@ export const turnCards: Lesson = {
                     ),
                   ],
                   explain:
-                    "Still ahead of six hands in seven. You're not getting three big bets from them any more, so take a small one.",
+                    "Still ahead of eight hands in nine. You're not getting three big bets from them any more, so take a small one.",
                 },
                 shift:
                   "Your queens are still winning most of the time. The people who'd pay a big bet are now mostly the people beating you.",
@@ -692,12 +696,12 @@ export const turnCards: Lesson = {
           best(
             "filled",
             "Turned their sets into full houses or better",
-            "Fours and sevens were ahead of you already. Now two kings are the only cards that might save you.",
+            "Fours and sevens were ahead of you already. Now fours are full, and only two kings or a third seven on board would save you.",
           ),
           wrong(
             "killed",
             "Made it less likely they have a set of sevens, so I'm in better shape",
-            "One combo fewer of sevens, true. All of the fours are still here and they're full.",
+            "Sevens went from three combos to one, true. All three of the fours are still here, and they're full.",
           ),
           wrong(
             "draws",
@@ -799,6 +803,45 @@ export const turnCards: Lesson = {
         ],
         explain:
           "Knowing they don't have the flush doesn't mean your queens are good. They raised two pair and sets, and you're still losing to those. Take the free card.",
+      },
+    ),
+    drill(
+      "who-has-the-flush",
+      undefined,
+      { level: 2, street: "turn" },
+      {
+        id: "raise-or-call",
+        kind: "sort",
+        think: "read",
+        concepts: ["range"],
+        prompt:
+          "[Qd 9d 4s], you bet, and the turn is the [6d]. Which of these people have a good share of flushes now?",
+        buckets: [
+          { id: "lots", label: "Plenty of flushes" },
+          { id: "few", label: "Not many" },
+        ],
+        items: [
+          { id: "rec-call", label: "A rec who only calls with draws. He called", in: "lots" },
+          {
+            id: "rec-raise",
+            label: "The same rec. He check-raised and you called",
+            in: "few",
+            why: "Sets and two pair raised. His diamonds were in the other pile.",
+          },
+          {
+            id: "maniac-raise",
+            label: "A maniac who raises every draw. He check-raised and you called",
+            in: "lots",
+          },
+          {
+            id: "maniac-call",
+            label: "The same maniac. This time he only called",
+            in: "few",
+            why: "He'd have raised the diamonds. A call from him is pairs.",
+          },
+        ],
+        explain:
+          "It's one card and four different answers. You can't read a flush card without knowing two things: what they did on the flop, and which of their hands do that.",
       },
     ),
     drill(
@@ -933,22 +976,22 @@ export const turnCards: Lesson = {
                   "half",
                   "bet",
                   "best",
-                  "Tens will pay anything. Spade draws have turned shy, and this is a number they'll still call.",
+                  "Spade draws have turned shy, and this is a number they'll still call. So will the eights. Tens would have paid more.",
                   0.5,
                 ),
                 move(
                   "big",
                   "bet",
-                  "fine",
-                  "Good against the tens. The draws you now have beaten go home, and you'd like them to stay and get there.",
+                  "best",
+                  "Just as good. Any ten pays it, and there are 40 combos of those. You lose the shy draws and most of the eights.",
                   1,
                 ),
               ],
               explain:
-                "The clock stopped. A flush can't hurt you any more, so you *want* the spades to keep coming.",
+                "The clock stopped. An ordinary flush can't hurt you any more, so you *want* the spades to keep coming.\n\nThe two sizes come out close. Against 40 tens, 15 spade draws and a pile of eights, $25 gets paid by nearly all of it and $50 by the tens and not much else. If they raise small bets with a ten, go small. If they'd only call, go big: the tens are your best customers, and $50 now makes a river they can lose the rest on. Say you bet $25.",
             },
             shift:
-              "On the flop you were charging the draws because they could win. Now you're feeding them because they can't.",
+              "On the flop you were charging the draws because they could win. Now you're feeding them because they nearly can't.",
           },
           {
             id: "spade-river",
@@ -968,7 +1011,7 @@ export const turnCards: Lesson = {
                   "fold",
                   "fold",
                   "wrong",
-                  "You have a full house. Ten-eight, ten-five, tens and eights beat it, and that's the whole list.",
+                  "You have a full house. Ten-eight, ten-five, ten-deuce, tens and eights beat it, and that's the whole list.",
                 ),
                 move(
                   "call",

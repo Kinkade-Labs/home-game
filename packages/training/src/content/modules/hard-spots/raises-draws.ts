@@ -23,12 +23,13 @@ import {
   trap,
   twist,
   whatIf,
+  whatIfDrill,
   wrong,
   yes,
 } from "./kit";
 
 const RAISER =
-  "Raises flush draws on the flop. You've seen it three times, and you've never seen one just call.";
+  "Raises flops with flush draws, sets and two pair. You've seen three flush draws and none of them just called. When a flush card lands they've twice bet top pair with one big card of the suit.";
 const WAITER =
   "Just calls with flush draws, then bets when they come in. Raises flops with top pair or better.";
 
@@ -67,6 +68,8 @@ const raiserBlack = vary(raiserRaised, {
 });
 
 /** Nothing in your hand, and somebody who can't have the flush. */
+const HALF_FOLD =
+  "When a third suited card lands and the bet's big, they've let go of one pair about half the time.";
 const bluff: Spot = {
   id: "hard-spots.ace-king-heart-lands",
   stack: 300,
@@ -75,8 +78,7 @@ const bluff: Spot = {
   villains: {
     BB: {
       type: "reg",
-      notes:
-        "Raises flush draws on the flop, every time so far. Folded an overpair last night when the flush came in and the bets got big.",
+      notes: `Raises flush draws and sets on the flop, every time so far. ${HALF_FOLD}`,
     },
   },
   line: {
@@ -90,7 +92,7 @@ const bluffWaiter = vary(bluff, {
   villains: {
     BB: {
       type: "rec",
-      notes: "Calls flops with flush draws. Checks the turn when they get there, and waits.",
+      notes: `Calls flops with flush draws, checks the turn when they get there, and waits. ${HALF_FOLD}`,
     },
   },
 });
@@ -99,7 +101,9 @@ const set: Spot = {
   stack: 250,
   hero: "CO",
   cards: "5s 5h",
-  villains: { BB: { type: "rec", notes: WAITER } },
+  villains: {
+    BB: { type: "rec", notes: `${WAITER} Put $200 in with king-queen on a flush board last week.` },
+  },
   line: {
     pre: "CO raise 10, BB call",
     flop: { cards: "Kd 9d 5c", acts: "BB check, CO bet 12, BB raise 40, CO call" },
@@ -129,7 +133,13 @@ const whole: Spot = {
   stack: 300,
   hero: "BTN",
   cards: "Kc Qc",
-  villains: { BB: { type: "maniac", notes: RAISER } },
+  villains: {
+    BB: {
+      type: "maniac",
+      notes:
+        "Raises all their flush draws on flops, and plenty of plain kings. Barrels turns. Slows right down with one pair when a flush card lands.",
+    },
+  },
   line: {
     pre: "BTN raise 10, BB call",
     flop: { cards: "Ks 6s 3h", acts: "BB check, BTN bet 13, BB raise 45, BTN call" },
@@ -137,6 +147,9 @@ const whole: Spot = {
     river: { card: "9s", acts: "BB bet 120" },
   },
 };
+
+const DRAWS =
+  "AhKh, AhQh, AhJh, Ah9h, Ah8h, Ah6h, Ah5h, Ah3h, KhQh, KhJh, Kh9h, QhJh, Qh9h, Jh9h, Jh8h, 9h8h, 8h6h, 6h5h";
 
 export const raisesDraws: Lesson = {
   id: "hard-spots.raises-draws",
@@ -180,18 +193,18 @@ export const raisesDraws: Lesson = {
     ),
     step(
       "two-people",
-      "Two people, four stories",
+      "Name the 18",
       { spot: waiter, at: { street: "turn", acts: 0 } },
       text(
-        "Call them the raiser and the waiter. The raiser puts a flush draw in fast: check, raise, let's go. The waiter calls, hopes, and wakes up when it gets there. You know some of each.\n\nThere are 18 suited heart hands a big blind might turn up with here. Where do they sit when the [4h] lands?",
+        "Here are the suited hearts a big blind plausibly calls $10 with, once your cards and the board are out: ace-king, ace-queen, ace-jack, ace-nine, ace-eight, ace-six, ace-five, ace-three. King-queen, king-jack, king-nine. Then queen-jack, queen-nine, jack-nine, jack-eight, nine-eight, eight-six, six-five. That's **18 combos**.\n\nCall one kind of person the raiser and the other the waiter. The 18 hands are the same. What differs is where they are when the [4h] lands.",
       ),
       compare(
         ["On the flop they…", "The raiser", "The waiter"],
         [
-          ["called", "0 flushes. Pairs", "18 flushes, and pairs"],
-          ["raised", "18 flushes, and sets", "0 flushes. Good tens, sets"],
+          ["called", "Pairs. No draws", "18 draws, and weaker pairs"],
+          ["raised", "18 draws, sets, two pair", "Good tens, sets, two pair"],
         ],
-        "Nobody's this tidy. Read 0 as “not many” and 18 as “plenty”.",
+        "Nobody's this tidy. We'll put some back in a minute.",
       ),
       key(
         "Same card, opposite news",
@@ -201,8 +214,8 @@ export const raisesDraws: Lesson = {
         sort(
           "four-stories",
           { think: "read", on: ["tendency"] },
-          "The flush card lands on the turn. Do they have it often, or hardly at all?",
-          { often: "Often", hardly: "Hardly at all" },
+          "The flush card lands on the turn. In which of these lines are the 18 flushes?",
+          { often: "They're in here", hardly: "Hardly any are" },
           [
             item("raiser-call", "The raiser, who just called the flop", "hardly"),
             item("raiser-raise", "The raiser, who raised the flop", "often"),
@@ -215,7 +228,7 @@ export const raisesDraws: Lesson = {
               "They raised with a made hand. The heart probably annoyed them.",
             ),
           ],
-          "Two of these four want you to slow down. The same scary card on the other two is mostly noise.",
+          "Two of the four want you to slow down. On the other two, the scary card is mostly noise.",
         ),
       ),
     ),
@@ -224,14 +237,32 @@ export const raisesDraws: Lesson = {
       "The waiter bets $35",
       { spot: waiter },
       text(
-        "Now go back to the hand. You called this one a waiter, and they called the flop. Then the heart, then $35.",
+        "The waiter called the flop, so good tens, sets and two pair are mostly gone: they'd have raised. What's left that bets?",
       ),
-      sums(
-        "What's betting",
-        ["Flushes: ace-high, king-high, the rest", "8 + 3 + 7", 18],
-        ["Sets, and ten-seven", "9 + 3", 12],
-        ["Tens with a big heart", "3 + 3 + 3", 9],
-        ["The price you're getting", "35 / (51 + 35 + 35)", 29, "%"],
+      ask(
+        sort(
+          "waiter-lead",
+          { think: "read", on: ["combo", "tendency"] },
+          "Sort what bets $35 here by what it does to your queens.",
+          { beats: "Beats you", loses: "You beat it" },
+          [
+            item("flushes", "The 18 draws, all of them flushes now", "beats", DRAWS),
+            item(
+              "slow",
+              "Sets and ten-seven that only called",
+              "beats",
+              "TT:0.25, 77:0.25, 22:0.25, T7s:0.25",
+              "They usually raise these. Leave one in four.",
+            ),
+            item(
+              "sevens",
+              "A seven with the ace or king of hearts, trying it on",
+              "loses",
+              "Ah7s, Ah7d, Ah7c, Kh7s, Kh7d, Kh7c",
+            ),
+          ],
+          "21 beat you, six don't, and those six still catch a heart now and then. You win 16% of the time and you need 29%.",
+        ),
       ),
       ask(
         act(
@@ -239,12 +270,7 @@ export const raisesDraws: Lesson = {
           { think: "choose", on: ["bluff-catcher", "flush-draw"] },
           "$35 to call, $86 in the middle.",
           [
-            move(
-              "fold",
-              "fold",
-              "best",
-              "You win about 18% against that lot, and there's another street to pay for.",
-            ),
+            move("fold", "fold", "best", "Two thirds of this is a flush you're drawing dead to."),
             move(
               "call",
               "call",
@@ -259,7 +285,7 @@ export const raisesDraws: Lesson = {
               0.7,
             ),
           ],
-          "Thirty hands beat you and nine don't. No heart in your hand, so you can't get lucky either.",
+          "No heart in your hand, either. Two queens would save you against a set. Nothing saves you against a flush.",
         ),
       ),
     ),
@@ -268,7 +294,12 @@ export const raisesDraws: Lesson = {
       "The raiser bets $35",
       { spot: raiser },
       text(
-        "Same cards, same board, same $35. But this is the person who raises their draws on the flop, and on this flop they called.\n\nSo whatever made them bet, it's very rarely a flush. You're looking at a set that's worried, ten-seven, or a ten holding one big heart and trying to win it now.",
+        "Same cards, same board, same $35. This one raises draws, sets and two pair on the flop, and on this flop they called. You've also seen what they do when a scary card lands: they bet top pair if they're holding one big card of the suit. That's ace, king or queen of hearts with a ten. Nine combos.",
+      ),
+      sums(
+        "Nine tens with a big heart, three slow monsters",
+        ["What you need", "35 / (51 + 35 + 35)", 29, "%"],
+        ["What you win", "(9 * 0.705 + 3 * 0.076) / 12", 55, "%"],
       ),
       ask(
         act(
@@ -276,13 +307,13 @@ export const raisesDraws: Lesson = {
           { think: "choose", on: ["bluff-catcher", "flush-draw"] },
           "$35 to call, $86 in the middle.",
           [
-            move("fold", "fold", "fine", "You're not in great shape. It's a small call."),
             move(
-              "call",
-              "call",
-              "best",
-              "Take out the flushes and you've got a third of it, at a price of 29%.",
+              "fold",
+              "fold",
+              "wrong",
+              "You'd be folding the best hand to a card that isn't theirs.",
             ),
+            move("call", "call", "best", "You beat nine of the twelve hands that do this."),
             move(
               "raise",
               "raise",
@@ -291,7 +322,34 @@ export const raisesDraws: Lesson = {
               0.7,
             ),
           ],
-          "It's close, and that's the point. The scariest card in the deck landed and your queens went from a clear fold to a call, because of something they didn't do with $15 out there.",
+          "The scariest card in the deck landed and your queens went from a clear fold to a clear call, because of something they didn't do with $15 out there.",
+        ),
+      ),
+    ),
+    step(
+      "how-sure",
+      "Now be wrong about them a bit",
+      { spot: raiser },
+      text(
+        "Three draws raised isn't every draw raised. So put some of the 18 back into the call and watch what happens to your queens.",
+      ),
+      compare(
+        ["Draws that just called", "You win"],
+        [
+          ["0 of 18", "55%"],
+          ["4 of 18", "41%"],
+          ["8 of 18", "33%"],
+          ["All 18", "22%"],
+        ],
+        "Against nine big-heart tens and three slow monsters, plus those.",
+      ),
+      ask(
+        number(
+          "draws-that-slip",
+          { think: "read", on: ["tendency", "combo"] },
+          "The price is 29%. At ten draws you win 30%. At eleven you win just under 29%. And if you'd also have to call a river bet, you'd like to start nearer 40%. How many of the 18 can you stand in there if you want 40%?",
+          [4, 1, "combos"],
+          "Four gives you 41%, five gives you 39%. So the read can be a little wrong and the call's still fine. If it's half wrong, you're calling $35 and folding the river.",
         ),
       ),
       atTheTable(
@@ -304,7 +362,7 @@ export const raisesDraws: Lesson = {
       "Now they raised the flop",
       { spot: waiterRaised },
       text(
-        "Rewind. This time they made it $50 on the flop and you called. The [4h] again, and they bet $70 into $121.\n\nWith the raiser, this is the bad one. All 18 flushes came this way, along with the sets, and queens win about 3%. But this is the waiter. They raise with top pair or better, and their draws were in the calls.",
+        "Rewind. This time they made it $50 on the flop and you called. The [4h] again, and they bet $70 into $121.\n\nWith the raiser this is the bad one. All 18 flushes came this way with the sets and ten-seven, and queens win 3%. But this is the waiter. They raise with top pair or better, and their draws were in the calls. So it's ace-ten and king-ten, 24 combos, against 12 sets and ten-sevens.",
       ),
       ask(
         act(
@@ -318,10 +376,10 @@ export const raisesDraws: Lesson = {
               "wrong",
               "You'd be folding to a card that helped them about as much as it helped you.",
             ),
-            move("call", "call", "best", "Ace-ten and sets, about half and half. You need 27%."),
+            move("call", "call", "best", "You win 58% against that list, and you need 27%."),
             move("raise", "allin", "wrong", "Ace-ten folds and the sets are delighted."),
           ],
-          "Count ace-ten, the sets and ten-seven and you win about 45% of the time. Most people fold here every time and feel sensible about it.",
+          "Even if they only raise ace-ten, you're at 45%. Most people fold here every time and feel sensible about it.",
         ),
       ),
       trap(
@@ -334,7 +392,7 @@ export const raisesDraws: Lesson = {
       "And a stranger?",
       undefined,
       text(
-        "Start with the waiter. Most people at $1/$2 call with a flush draw and hope, because calling is comfortable and raising with nothing isn't. So a flush card after a flop call is bad news from somebody new.\n\nThe raisers tend to be the ones who also bet a lot in general, and it's them you want to notice early.\n\nWhere good players argue is how fast to believe it. One raised draw might have been a mood. Some want to see two or three. Some switch after the first, because all they're giving up is a small call. For a $35 decision I'd switch after one. Before calling off a stack I'd want to see another.",
+        "Start with the waiter. Most people at $1/$2 call with a flush draw and hope, because calling is comfortable and raising with nothing isn't. So a flush card after a flop call is bad news from somebody new.\n\nThe raisers tend to be the ones who also bet a lot in general, and it's them you want to notice early.\n\nHow many raised draws before you switch? One might have been a mood. You just worked out that the $35 call stands about four of 18 being wrong. One showdown doesn't get you there, so I'd still fold after one. After three I'd call $35. Before calling off a stack I'd want more than that.",
       ),
       ask(
         pick(
@@ -374,7 +432,7 @@ export const raisesDraws: Lesson = {
             "The waiter called the flop and bets $35.",
             [
               move("fold", "fold", "best", "Their draws were in that call."),
-              move("call", "call", "wrong", "30 hands beat you, 9 don't."),
+              move("call", "call", "wrong", "16%, for a price of 29%."),
             ],
             "They waited, and here it is.",
           ),
@@ -390,12 +448,12 @@ export const raisesDraws: Lesson = {
               { think: "choose", on: ["tendency"] },
               "They called the flop, and now $35.",
               [
-                move("fold", "fold", "fine", "A small mistake at most."),
+                move("fold", "fold", "wrong", "Folding to tens with one heart."),
                 move("call", "call", "best", "A flush draw would have raised you."),
               ],
-              "A third of what's left loses to queens. The price is 29%.",
+              "Up to ten of the 18 could have slipped through and it's still the right price.",
             ),
-            "The card, your hand and the bet didn't move. The 18 flushes did: they'd have been in the other line.",
+            "The card, your hand and the bet didn't move. The 18 draws did: they'd have been in the other line.",
           ),
           twist(
             "raiser-raised",
@@ -436,8 +494,7 @@ export const raisesDraws: Lesson = {
                   "raise",
                   "allin",
                   "fine",
-                  "It charges the draws the most, and it gets the sets in too. Call or shove, just don't fold.",
-                  undefined,
+                  "It charges the draws the most, and it gets the sets in too.",
                 ),
               ],
               "You win about 46% of the time from here, and you only need 27%. When it's draws that raise, blanks are your friend.",
@@ -453,98 +510,102 @@ export const raisesDraws: Lesson = {
   takeaways: [
     "Raisers have the flush when they raised. Waiters have it when they called.",
     "With a stranger, assume a waiter: draws call.",
+    "Write down the draws by name. Then ask how many could be in the wrong pile before your play changes.",
     "When a flush is shown, ask what they did with it on the flop.",
-    "If their draws raised and the turn's a blank, you're ahead of a lot of it.",
   ],
   drills: [
-    drill(
+    whatIfDrill(
       "no-pair-no-flush",
-      { spot: bluff },
-      tags(3, "turn", "in", "reg"),
-      sort(
-        "bluff-range",
-        { think: "read", on: ["tendency", "capped"] },
-        "They called the flop on [Js 8s 5d] and the [3s] lands. What's in their hand, knowing how they play draws?",
-        { lots: "Plenty of it", few: "Not much of it" },
-        [
-          item("jacks", "Jacks: king-jack, queen-jack, jack-ten", "lots", "KJ, QJ, JT"),
-          item("eights", "Eights: ace-eight, nine-eight, eight-seven", "lots", "A8s, 98s, 87s"),
-          item(
-            "spades",
-            "Two spades",
-            "few",
-            "AsQs, AsTs, As9s, As7s, KsQs, KsTs, QsTs, Ts9s",
-            "They'd have raised.",
+      { level: 3, players: ["reg"], street: "turn", position: "in", pot: "single" },
+      whatIf(
+        "scare-card-bluff",
+        "Ace-king, no spade, third spade",
+        {
+          table: { spot: bluff },
+          question: act(
+            "bluff-turn",
+            { think: "choose", on: ["bluff", "capped"] },
+            "[Js 8s 5d 3s], $47, they check. They raise draws and sets on flops, and they called. So it's 41 jacks and eights. Half of those fold to a big bet.",
+            [
+              move("check", "check", "fine", "You win about one in nine for free. Worth $5."),
+              move("small", "bet", "wrong", "They call a third of the pot with any pair.", 0.33),
+              move("big", "bet", "best", "About $10. 20 folds in 41 beats the 46% you need.", 0.85),
+            ],
+            "Half of 41 fold, and when you're called an ace or a king still wins one time in nine. It's $5 better than the free card, so don't build a monument to it.",
           ),
-          item(
-            "sets",
-            "Sets",
-            "few",
-            "88, 55",
-            "On a flop like that they'd have raised those too.",
+        },
+        [
+          twist(
+            "same-but-waiter",
+            "player",
+            "Same ace-king, same [3s]. This one folds one pair to a big bet just as often. But they call flops with flush draws, then check when they get there.",
+            { spot: bluffWaiter },
+            act(
+              "bluff-waiter",
+              { think: "choose", on: ["bluff", "tendency"] },
+              "$47, they check.",
+              [
+                move("check", "check", "best", "Worth $4. The bet's worth $2."),
+                move("small", "bet", "wrong", "Pairs call it and flushes raise it.", 0.33),
+                move(
+                  "big",
+                  "bet",
+                  "wrong",
+                  "20 folds in 49 is 42%. You need 46%, and the extra eight hands are flushes.",
+                  0.85,
+                ),
+              ],
+              "Eight flushes: ace-queen, ace-ten, ace-nine, ace-seven, king-queen, king-ten, queen-ten, ten-nine. That's all it takes.",
+            ),
+            "They fold a pair exactly as often as the last one did. Eight more hands that never fold took you from betting to checking.",
           ),
         ],
-        "Pairs, nearly all of it, on a board that says flush.",
-      ),
-      act(
-        "bluff-turn",
-        { think: "choose", on: ["bluff", "capped"] },
-        "$47 in the middle, they check, and you've got ace-king with no spade.",
-        [
-          move("check", "check", "fine", "Two overcards and a free look. Nothing wrong with it."),
-          move("small", "bet", "wrong", "They call a third of the pot with any pair.", 0.33),
-          move(
-            "big",
-            "bet",
-            "best",
-            "They can't have it and you can. They've folded an overpair to this story.",
-            0.85,
-          ),
-        ],
-        "The card doesn't have to be yours. It has to be one they can't have, with a person who's shown they'll fold to it. Expect to follow through on the river.",
-      ),
-    ),
-    drill(
-      "same-but-waiter",
-      { spot: bluffWaiter },
-      tags(2, "turn", "in", "rec"),
-      act(
-        "bluff-waiter",
-        { think: "choose", on: ["bluff", "tendency"] },
-        "Same ace-king, same [3s]. This one calls flops with flush draws and checks when they get there. $47, they check.",
-        [
-          move(
-            "check",
-            "check",
-            "best",
-            "Their check could be a flush lying in wait. Take the free card.",
-          ),
-          move("small", "bet", "wrong", "Pairs call it and flushes raise it.", 0.33),
-          move("big", "bet", "wrong", "You'd be telling a flush that you've got a flush.", 0.85),
-        ],
-        "The same bluff loses its reason. It was never the card. It was the flop raise that didn't come.",
+        "The card doesn't have to be yours. It has to be one they can't have, and then there have to be enough folds left.",
       ),
     ),
     drill(
       "fives-heart",
       { spot: set },
-      tags(2, "turn", "in", "rec"),
+      tags(3, "turn", "in", "rec"),
+      choice(
+        "fives-redraw",
+        { think: "predict", on: ["set", "outs"] },
+        "Bottom set. They raised your flop bet, the [2d] makes a flush possible, and they bet $50. Suppose you're behind. When do you have ten cards that save you?",
+        [
+          best(
+            "flush",
+            "Only when they've made a flush",
+            "Any king, nine or deuce, or the last five.",
+          ),
+          wrong(
+            "both",
+            "Whether it's a flush or a bigger set",
+            "Against nines, one card saves you: the last five. A full house for you is a bigger one for them.",
+          ),
+          wrong("neither", "Never: a set is drawing thin here", "Against a flush it's ten cards."),
+        ],
+        "Ten outs against a flush, one against nines. So being wrong isn't always cheap. It depends which wrong.",
+      ),
       act(
         "fives-move",
         { think: "choose", on: ["set", "tendency"] },
-        "Bottom set. They raised your flop bet, you called, the [2d] makes a flush possible, and they bet $50 into $101. They raise flops with top pair or better, and call with draws.",
+        "They raise flops with top pair or better and call with draws. They've also stacked off with king-queen on a flush board. $151 in the middle.",
         [
-          move("fold", "fold", "wrong", "Their draws would have called."),
-          move("call", "call", "fine", "Fine, and it lets a scary river save them money."),
+          move("fold", "fold", "wrong", "Their draws would have called the flop."),
           move(
-            "raise",
-            "raise",
+            "call",
+            "call",
+            "fine",
+            "Keeps every king in, and lets a fourth diamond save them money.",
+          ),
+          move(
+            "jam",
+            "allin",
             "best",
-            "Kings and king-nine are raising you. Get it in before a fourth diamond.",
-            0.6,
+            "36 good kings and three king-nines, against three sets of nines. And they've shown you a king that calls.",
           ),
         ],
-        "The diamond scares them as much as it scares you, because it isn't theirs. And if you're wrong, ten cards give you a full house.",
+        "The diamond scares them as much as it scares you, because it isn't theirs. Without that hand last week I'd call: if most kings fold to the shove, you've thrown away their next bet.",
       ),
     ),
     drill(
@@ -597,7 +658,7 @@ export const raisesDraws: Lesson = {
       number(
         "flush-share",
         { think: "read", on: ["combo", "flush-draw"] },
-        "Say the waiter called this flop with 94 combos of pairs and straight draws, and 18 flush draws. The [4h] lands. How often do they have a flush, before they do anything?",
+        "Say the waiter called this flop with 94 combos of pairs and straight draws, and the 18 flush draws. The [4h] lands. How often do they have a flush, before they do anything?",
         [16, 3, "%"],
         "18 of 112. Even the waiter usually doesn't have it when the card arrives. It's the $35 that changes things: nearly all the 18 bet and hardly any of the 94 do.",
       ),
@@ -605,29 +666,29 @@ export const raisesDraws: Lesson = {
     drill(
       "new-face",
       undefined,
-      { level: 1 },
+      { level: 2 },
       choice(
         "stranger-default",
         { think: "read", on: ["baseline", "flush-draw"] },
-        "Somebody new called your flop bet. The flush gets there on the turn and they bet two thirds of the pot. No history. Where do you start?",
+        "Somebody new called your flop bet. The flush gets there on the turn and they lead for two thirds of the pot into your overpair. You need 29%. What are you saying if you fold?",
         [
           best(
-            "believe",
-            "They've probably got it",
-            "New people are mostly waiters. Most of the room is.",
+            "enough",
+            "“I beat fewer than three in ten of these”",
+            "That's all a fold needs. Sets, two pair and flushes together do the job.",
+          ),
+          wrong(
+            "usually",
+            "“They've got a flush more often than not”",
+            "You might think so. You don't have to. Plenty of folds are right against 40% flushes.",
           ),
           wrong(
             "raise-would",
-            "A flush draw would have raised, so it's a pair",
-            "For some people. You haven't seen that they're one of them.",
-          ),
-          wrong(
-            "coin",
-            "It's a coin flip until I see a showdown",
-            "You've got the whole room to go on. That's better than a coin.",
+            "“A flush draw would have raised, so it's a pair”",
+            "That's a reason to call, and you haven't seen it from this person.",
           ),
         ],
-        "Fold your one pair, and find out later what they did on the flop with the flushes they show.",
+        "“Often enough to fold” and “usually a flush” are different claims. The first one's cheaper to be right about. And do find out what they did with it on the flop.",
       ),
     ),
     drill(
@@ -637,9 +698,14 @@ export const raisesDraws: Lesson = {
       act(
         "kq-flop",
         { think: "choose", on: ["tendency", "bluff-catcher"], at: { street: "flop", acts: 3 } },
-        "Top pair. The maniac check-raises $13 to $45. They raise all their flush draws.",
+        "Top pair. The maniac check-raises $13 to $45. They raise all their flush draws, and plenty of kings.",
         [
-          move("fold", "fold", "wrong", "There are a lot of spades in that raise."),
+          move(
+            "fold",
+            "fold",
+            "wrong",
+            "There are 19 spade draws in that raise and a lot of worse kings.",
+          ),
           move(
             "call",
             "call",
@@ -662,7 +728,7 @@ export const raisesDraws: Lesson = {
         "The [8d]. They bet $60 into $111.",
         [
           move("fold", "fold", "wrong", "Nothing got there. The draws are still draws."),
-          move("call", "call", "best", "Every spade draw missed this card."),
+          move("call", "call", "best", "You win about three in four against the spade draws now."),
           move(
             "raise",
             "raise",
@@ -678,7 +744,12 @@ export const raisesDraws: Lesson = {
         { think: "choose", on: ["tendency", "bluff-catcher"] },
         "The [9s]. They bet $120 into $231.",
         [
-          move("fold", "fold", "best", "This is the card their line was waiting for."),
+          move(
+            "fold",
+            "fold",
+            "best",
+            "15 flushes, king-nine, sets. The plain kings slow down here.",
+          ),
           move(
             "call",
             "call",
@@ -686,7 +757,7 @@ export const raisesDraws: Lesson = {
             "“They're a maniac” was a reason to call the turn. The draws they were raising just got there.",
           ),
         ],
-        "You called the raise because it was full of spades. When a spade comes, that's the same sentence, and now it says fold.",
+        "You need 25%. If they kept firing every plain king on a third spade you'd have it. This one doesn't, and it's in the note.",
       ),
     ),
     drill(
@@ -696,17 +767,17 @@ export const raisesDraws: Lesson = {
       choice(
         "bet-again-against",
         { think: "predict", on: ["tendency", "value-bet"] },
-        "You've got an overpair. They called the flop, the flush card comes, and they check. Against which person do you bet again without worrying?",
+        "You've got an overpair. They called the flop, the flush card comes, and they check. Both of these people fold about half their pairs to a second bet. Against which do you bet?",
         [
           best(
             "raiser",
             "The one who raises draws on the flop",
-            "The flush isn't there, and they'll pay with worse because they know you're nervous.",
+            "The other half of the pairs pay you, and the flushes aren't there to raise.",
           ),
           wrong(
             "waiter",
             "The one who calls with draws",
-            "Some of that check is a flush waiting for you to bet.",
+            "Some of that check is a flush waiting for you to bet. Bet small if you must, and fold to a raise.",
           ),
           wrong(
             "both",

@@ -11,6 +11,10 @@ const deuceTurn = vary(queenNine, {
     river: { card: "4d", acts: "CO check" },
   },
 });
+const kingRiver = vary(queenNine, {
+  id: "ranging.queen-nine-king",
+  line: { river: { card: "Kd", acts: "CO check" } },
+});
 const nineTurn = vary(queenNine, {
   id: "ranging.queen-nine-nine",
   line: { turn: { card: "9h", acts: "CO check, BTN bet 80, CO call" } },
@@ -506,40 +510,40 @@ export const CARDS_MOVE_IT: Lesson = {
                   "A smaller move, about one hand in twenty, and a *different* group did the moving. The groups you'd been counting as customers are the ones to watch when their card repeats.",
               },
               {
-                id: "river-spade",
+                id: "river-king",
                 changes: "action",
                 next: true,
                 from: "start",
-                say: "Back to the [8h]. He checks, you bet $80, he calls, and the river is the [2s]. He checks.",
-                table: { spot: queenNine },
+                say: "Back to the [8h]. He checks, you bet $80, he calls, and the river is the [Kd]. He checks.",
+                table: { spot: kingRiver },
                 question: {
-                  id: "river-spade",
+                  id: "river-king",
                   think: "read",
-                  concepts: ["range"],
+                  concepts: ["range", "runout"],
                   kind: "choice",
-                  prompt: "How did his list change from the turn to now?",
+                  prompt: "No spade. Which of his hands just went past your A-Q?",
                   options: [
                     {
-                      id: "wide-open",
-                      label: "It opened up: any two spades are a flush now",
+                      id: "none",
+                      label: "None. The draws bricked",
                       verdict: "wrong",
-                      why: "Any two spades that got this far. That's a short list.",
+                      why: "As draws, yes. Look at the other card in some of them.",
                     },
                     {
-                      id: "both",
-                      label: "The call cut it, then the spade promoted five or six hands",
+                      id: "kings",
+                      label: "K-Q, and the missed spades with a king in them",
                       verdict: "best",
-                      why: "Two jobs, in order. The straights mostly raised, then the draws got there.",
+                      why: "K-Q made two pair. A-K, K-J and K-T of spades missed the flush and paired the king.",
                     },
                     {
-                      id: "call-only",
-                      label: "It's what called the turn. The river adds nothing",
+                      id: "all-draws",
+                      label: "All the draws, since the king helps them",
                       verdict: "wrong",
-                      why: "It adds no hands. It does turn five or six of the ones you had into flushes.",
+                      why: "Ace-jack of spades has ace-high. It only helps if there's a king in it.",
                     },
                   ],
                   explain:
-                    "About 40 hands, and five or six of them are now flushes. That's one in seven or eight, and he checked. Later in this module you'll count it properly.",
+                    "Six ways to have K-Q and three king-high spade draws: nine hands out of 38 or so, about one in four. The call on the turn cut the list first, because the straights mostly raised. Then the card promoted some of what was left, and it wasn't the group you'd been watching.",
                 },
                 shift:
                   "You never had to ask “what could he have here?” from scratch. You asked what the last list turned into.",
@@ -998,7 +1002,7 @@ export const CARDS_MOVE_IT: Lesson = {
             },
           ],
           explain:
-            "Two or three flushes, next to queens, tens, nines and A-K: a couple of dozen combos of one pair or less. The card looks terrible and it moved almost nothing.",
+            "Two or three flushes. Now the other pile, and be as strict with it. Nines, tens and A-K called the $30, but a nit lets most of those go for $65. What he keeps is six ways to have queens and a few stubborn tens: eight or ten hands. So it's three or four to one your way. The card looks terrible and it took a sliver.",
         },
         {
           id: "what-pays",
@@ -1021,13 +1025,13 @@ export const CARDS_MOVE_IT: Lesson = {
             },
             {
               id: "pairs",
-              label: "Queens, tens or nines",
+              label: "Queens, or a stubborn pair of tens",
               verdict: "best",
-              why: "They called before the flop, and nothing since was frightening enough to fold.",
+              why: "Good enough to call $65 with, not good enough to raise. His nines and most of his tens gave up on the turn.",
             },
           ],
           explain:
-            "A scary card does its scaring to your eyes. The list decides if it did anything to him.",
+            "A scary card does its scaring to your eyes. The list decides if it did anything to him. And keep both sides of the list honest: if you make a nit fold everything that beats you and call with everything that doesn't, you'll always look ahead.",
         },
       ],
     },

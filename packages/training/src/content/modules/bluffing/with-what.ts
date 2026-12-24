@@ -97,7 +97,7 @@ export const withWhat: Lesson = {
                 id: "sixfive",
                 label: "[6h 5h]",
                 verdict: "best",
-                why: "Beats nothing, and it isn't made of anything he's about to fold.",
+                why: "Beats nothing, and it leaves all his missed spades where they are. It takes a few pocket sixes and fives with it, and that's a small price.",
               },
               {
                 id: "sevenfive",
@@ -294,8 +294,18 @@ export const withWhat: Lesson = {
               },
             ],
             explain:
-              "So you can't stop at “I have a spade”. Look at both columns: folds you're holding, calls you're holding. Queen-ten takes seven folds and eleven calls. Seven-five takes folds and leaves the calls alone.",
+              "So you can't stop at “I have a spade”. Look at both columns: folds you're holding, calls you're holding. Queen-ten takes seven folds and eleven calls, so it beats even six-five, which takes six folds and no calls. Seven-five takes folds and leaves the calls alone.",
           },
+        },
+        {
+          kind: "compare",
+          head: ["You hold", "Folds gone", "Calls gone", "He folds"],
+          rows: [
+            ["[6h 5h]", "6", "0", "47%"],
+            ["[7s 5s]", "16", "0", "43%"],
+            ["[Qs Ts]", "7", "11", "51%"],
+          ],
+          note: "Out of 69 folds and 70 calls before you take anybody's cards out.",
         },
         {
           kind: "text",
@@ -360,7 +370,7 @@ export const withWhat: Lesson = {
                 id: "fivefour",
                 label: "[5c 4c]",
                 verdict: "wrong",
-                why: "He folds a third, you need more than that, and there's no card that helps you when he calls.",
+                why: "He folds a third, you need more than that, and when he calls you have no draw to fall back on.",
               },
               {
                 id: "ak",
@@ -387,7 +397,7 @@ export const withWhat: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You now know how to choose the best bluff on a river. That isn't permission. First somebody has to fold often enough; then you ask which hand.\n\nGo back to king-eight-four. If you bluff every hand that missed, you'll be betting $80 with half your range at a man who folds 47% of the time with the *right* one. The queens-high and the seven-five of spades and the ace-highs all go in the muck, and that's fine. They got to see a river.",
+          text: "You now know how to choose the best bluff on a river. That isn't permission. First somebody has to fold often enough; then you ask which hand.\n\nGo back to king-eight-four. If you bluff every hand that missed, you'll be betting $80 with half your range at a man who folds 47% of the time with the *right* one. The ace-highs, the pairs and the seven-five of spades all check, and that's fine. They got to see a river.",
         },
         {
           kind: "callout",
@@ -433,7 +443,7 @@ export const withWhat: Lesson = {
                     why: "His spades, eights and small pairs are all where you left them.",
                   },
                 ],
-                explain: "Holds none of his folds, beats none of his checks.",
+                explain: "Holds none of his spades, beats none of his checks.",
               },
             },
             twists: [
@@ -897,7 +907,7 @@ export const withWhat: Lesson = {
                   id: "check",
                   act: "check",
                   verdict: "best",
-                  why: "He calls with tens, eights, deuces and hearts. When he does, nothing on the way helps you.",
+                  why: "He calls with tens, eights, deuces and hearts. When he does, you've got no draw. A club or a three would only give you the start of one.",
                 },
                 {
                   id: "half",

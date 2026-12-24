@@ -196,7 +196,7 @@ const whaleRaiseAceKing: StackSetup = {
     { holds: { HJ: "Ah Jh" } },
     {
       holds: { HJ: "7h 7s" },
-      luck: "They flopped a set of sevens with you holding top pair. That one costs what it costs. You had the better hand to start with, the better seat, and the right idea.",
+      luck: "They flopped a set of sevens with you holding top pair. That one costs what it costs. You were ahead of what they raise with, if not of sevens today, and you had the better seat and the right idea.",
     },
   ],
 };
@@ -241,7 +241,7 @@ const whaleNinetyBehind: StackSetup = {
           {
             act: "bet",
             grade: "strong",
-            say: "Pot-sized, or more. A flush draw is about one in three to get there and it's paying as if it were a coin flip.",
+            say: "Pot-sized, or more. A flush draw gets there about one time in three with both cards to come, and it has to pay again on the turn to see the second one.",
           },
           {
             act: "raise",
@@ -335,7 +335,7 @@ const whaleNinetyBehind: StackSetup = {
       {
         ask: "What if it's the nit in the big blind, with the same $90?",
         think:
-          "Still bet, a bit smaller, and still go with it if they shove the flop at this depth. You'll be shown a set sometimes. With $90 there isn't room to find out politely.",
+          "Still bet, a bit smaller, say $15. If they shove, that's $75 more to win $126, so you need 37%. Put them on jacks and up, the sets and a few big club draws, and you've got about half of that. Fold. Being short makes one pair a big hand against people who go broke with less. It doesn't change what a nit goes broke with.",
       },
     ],
   },
@@ -659,7 +659,11 @@ const maniacChecks: StackSetup = {
     hero: "BTN",
     cards: "Qh Jh",
     villains: {
-      CO: { type: "maniac", notes: "Has bet every flop they've raised for the last half hour." },
+      CO: {
+        type: "maniac",
+        notes:
+          "Has bet nearly every flop for half an hour. Checked one, check-raised it, and showed jack-high.",
+      },
     },
     line: {
       pre: "CO raise 10, BTN call",
@@ -697,12 +701,11 @@ const maniacChecks: StackSetup = {
             act: "call",
             facing: "raise",
             grade: "strong",
-            say: "There's the player you know. Top pair is ahead of a lot of what they do this with. Call and let them go on.",
+            say: "There's the player you know. Top pair is ahead of a lot of what they do this with. Call, and take the turn as it comes.",
           },
           {
             act: "fold",
-            grade: "leak",
-            say: "They check, you bet, they raise. This person does that with a gutshot. Top pair has to stay.",
+            say: "To an ordinary raise, no: you've seen them do this with jack-high, and top pair is ahead of plenty of it. If it's a raise for your whole stack, one showdown isn't much to go on.",
           },
           {
             act: "raise",
@@ -764,7 +767,7 @@ const maniacChecks: StackSetup = {
             act: "call",
             facing: "bet",
             grade: "strong",
-            say: "Decide it once and stick with it. Missed straight draws have to bluff here, and this one doesn't miss an appointment.",
+            say: "To a normal bet, yes. Missed straight draws have to bluff here, and this one doesn't miss an appointment. If it's several times the pot after everybody's been quiet, that's a new question: the ten helped some of what they have.",
           },
           {
             act: "call",
@@ -778,8 +781,7 @@ const maniacChecks: StackSetup = {
           {
             act: "fold",
             facing: "bet",
-            grade: "leak",
-            say: "Folding top pair to a maniac's river bet is how they afford all the other ones.",
+            say: "Folding top pair to an ordinary bet from a maniac is how they afford all the other ones. To a huge one into a small pot, you're allowed.",
           },
           { act: "fold", say: "To a river raise, fair enough." },
         ],
@@ -834,7 +836,7 @@ const maniacBottomTwo: StackSetup = {
     streets: {
       flop: {
         they: "They bet nearly everything here. One hand in five has a jack or better, one in ten is a big draw, and more than half is nothing. All of that has some way to catch up with a small two pair.",
-        want: "Money from jacks and diamonds now, while you're four to one in front.",
+        want: "Money from jacks and diamonds now. You're nearly three to one in front of a jack and about two to one in front of a flush draw, and it doesn't get better than that.",
         choices: [
           {
             act: "raise",
@@ -953,7 +955,7 @@ const maniacBottomTwo: StackSetup = {
     { holds: { HJ: "Ad 4d" } },
     {
       holds: { HJ: "Td 8d" },
-      luck: "They had a flush draw, a gutshot, and a nine to fill it. You charged them for both and they paid. Two pair on this board loses about one time in five, and that's what one of the five looks like.",
+      luck: "They had a flush draw, a gutshot, and a nine to fill it. You charged them for both and they paid. Against that exact hand you were only a small favourite: it gets there more than four times in ten. Most of what calls you has a lot less going for it.",
     },
   ],
 };
@@ -1088,7 +1090,7 @@ const threeWayStraight: StackSetup = {
       {
         ask: "What if you have [9s 9h] instead?",
         think:
-          "Now it's you with the overpair, on the worst board for it. Call once, for the price and the straight draw. Bigger overpairs are betting, and everybody else has a piece.",
+          "Now it's you with the overpair, on the worst board for it. $20 to win $51 needs 28%, and against tens and up you've got about 24%, with somebody still to act behind you. So it depends whether this person bets here with ace-king. If they do, one call is fine. If it's always a pair, fold.",
       },
     ],
   },
@@ -1420,7 +1422,7 @@ const fourWaysTopPair: StackSetup = {
           {
             act: "check",
             grade: "leak",
-            say: "Three people get a free card with a deck full of spades to look at. You act last and they've all said no, so this is as safe as a bet gets.",
+            say: "Three people get a free card with a deck full of spades to look at. Checking to the raiser is just what people do, so it doesn't mean they've got nothing. It means nobody's told you they've got something.",
           },
           {
             act: "bet",
@@ -1436,8 +1438,14 @@ const fourWaysTopPair: StackSetup = {
           },
           {
             act: "bet",
+            size: [0.85, 1.4],
             grade: "strong",
             say: "Loud, and right. These aren't people who fold an eight because it's expensive.",
+          },
+          {
+            act: "bet",
+            grade: "fine",
+            say: "They do call too much, so it makes money. But fives and most of the eights finally leave at this price, and those were paying you. What's left is kings, big draws, and the hand you don't want to see.",
           },
           {
             act: "call",
@@ -1532,7 +1540,7 @@ const fourWaysTopPair: StackSetup = {
       {
         ask: "What if you're in the big blind, and first to act on this flop?",
         think:
-          "Still bet, and a bit more carefully: three people haven't said anything yet. Last to act, their checks had already told you nobody was thrilled. That's worth a lot in a crowd.",
+          "Still bet, and a bit more carefully: three people haven't said anything yet. Last to act, you'd heard three checks. That isn't a promise, but nobody's still waiting to speak, and that's worth a lot in a crowd.",
       },
       {
         ask: "What if it's only you and the rec?",
@@ -2124,7 +2132,7 @@ const deepBroadway: StackSetup = {
       {
         ask: "What if the river is the [Ts], pairing the board?",
         think:
-          "Keep betting, about the pot. They've got plenty of kings, aces and tens and very few full houses. What changes is a raise: before, you'd have snapped it off, and now you'd have to think.",
+          "Now slow down. Ace-ten and king-ten were the hands you built the pot for, and both just filled up: about a dozen ways between them, if they called the turn. What's left to pay you is ace-king and a lone ace, looking at a paired board. Bet something they'd call, a third to a half of the pot. If you get raised, it isn't the easy call it was a card ago.",
       },
     ],
   },

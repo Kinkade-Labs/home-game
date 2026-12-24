@@ -207,7 +207,7 @@ export const withAPlan: Lesson = {
               { id: "ace", label: "[Ah]", in: "nothing", why: "Better for them than for you." },
             ],
             explain:
-              "Ten clubs, three other sixes, three other jacks, three other tens: 19 of the 47 cards, or about two in five, give you a straight or a proper draw. The rest leave you with eight-high, and then it's all about what *they* do.",
+              "Ten clubs, three other sixes, three other jacks, three other tens: 19 of the 47 cards, or about two in five, give you a straight or a proper draw. Six more pair your eight or your seven, which is a small pair and not much else. The other 22 leave you with eight-high, and then it's all about what *they* do.",
           },
         },
         {
@@ -1303,7 +1303,7 @@ export const withAPlan: Lesson = {
           prompt:
             "[As Js] on [Ts 6d 2c]. The reg who gives up on turns has bet $12. You're calling. Say the plan as if somebody had asked you to explain it.",
           model:
-            "I'm calling because they fire once and fold the turn a lot. If they check, I bet about $30 whatever comes. If they bet again, I keep going with a spade, an ace, a jack, or a king or queen that gives me a straight draw as well. On a blank, I fold and it cost me $12.",
+            "I'm calling because they fire once and fold the turn a lot. If they check, I bet about $30 whatever comes. If they bet about $30 again, I keep going with a spade, an ace or a jack. A king or a queen only gives me a gutshot, and four outs aren't worth $30 here. On that or a blank, I fold and it cost me $12.",
           points: [
             "You said why this person, and not just why these cards",
             "You had an answer for a check",

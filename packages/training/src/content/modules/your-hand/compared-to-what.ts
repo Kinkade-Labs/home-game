@@ -118,7 +118,13 @@ const sevensNit: Spot = {
   stack: 300,
   hero: "HJ",
   cards: "7s 7c",
-  villains: { CO: { type: "nit" } },
+  villains: {
+    CO: {
+      type: "nit",
+      notes:
+        "Showed ace-king twice tonight. Both times he'd bet the flop, missed, and checked it down.",
+    },
+  },
   line: {
     pre: "HJ raise 10, CO raise 35, HJ call",
     flop: { cards: "Ts 6h 3d", acts: "HJ check, CO bet 30" },
@@ -559,7 +565,7 @@ export const comparedToWhat: Lesson = {
                       id: "fold",
                       act: "fold",
                       verdict: "best",
-                      why: "Queens and jacks lose to the same twelve hands and beat the same one.",
+                      why: "The queens in his range have turned from winners into a tie, and that's the only change. Aces and kings still beat you.",
                     },
                     {
                       id: "call",
@@ -805,13 +811,13 @@ export const comparedToWhat: Lesson = {
               id: "fold",
               act: "fold",
               verdict: "best",
-              why: "You win something like one time in six against his raises, and there are two more bets coming.",
+              why: "Against nine sets you win about one time in eleven, and there are two more bets coming.",
             },
             {
               id: "call",
               act: "call",
               verdict: "wrong",
-              why: "The price is 30%. You win about half that often, and the turn will cost more than this did.",
+              why: "The price is 30%. You win less than a third that often, and the turn will cost more than this did.",
             },
             {
               id: "shove",
@@ -1006,7 +1012,7 @@ export const comparedToWhat: Lesson = {
             },
           ],
           explain:
-            "The hands you were beating are the ones that stop. What's left is aces, ace-king and a set or two. Your king-queen went from beating seven in ten to about one in four, and the five of diamonds had nothing to do with it.",
+            "The hands you were beating are the ones that stop. What's left is aces, ace-king and a set or two. Your king-queen went from beating seven in ten to beating none of it, and the five of diamonds had nothing to do with it.",
         },
         {
           id: "turn-move",
@@ -1019,13 +1025,13 @@ export const comparedToWhat: Lesson = {
               id: "fold",
               act: "fold",
               verdict: "best",
-              why: "You need 29% for this bet alone, you're about there at best, and the river costs the rest of your stack.",
+              why: "You need 29%. Against aces, ace-king and sets you've got about 7%, and there's another bet coming.",
             },
             {
               id: "call",
               act: "call",
-              verdict: "fine",
-              why: "The one bet isn't a disaster. It's what comes after it: you can't call the river either, so what did the $45 buy?",
+              verdict: "wrong",
+              why: "It feels like $45 to see one more card. You beat none of the hands he bets again, and at best five cards help you.",
             },
             {
               id: "shove",
@@ -1080,7 +1086,7 @@ export const comparedToWhat: Lesson = {
             },
           ],
           explain:
-            "He bets, and you beat about a quarter of what he has. He checks, and it's about four-fifths. One tap on the felt is worth more than your kicker.",
+            "He bets, and you beat next to nothing he has. He checks, and it's about four-fifths. One tap on the felt is worth more than your kicker.",
         },
       ],
     },
@@ -1111,14 +1117,14 @@ export const comparedToWhat: Lesson = {
               {
                 id: "fold",
                 act: "fold",
-                verdict: "best",
-                why: "You beat ace-king and nothing else, and you'll be guessing on two more streets.",
+                verdict: "wrong",
+                why: "You beat sixteen of his thirty-four hands, and you've seen him give those up after one bet. $30 to win $103 is a good price for that.",
               },
               {
                 id: "call",
                 act: "call",
-                verdict: "fine",
-                why: "The price is 23% and you win about 40% if it stops here. It comes out level if he gives up ace-king on the turn and you fold when he doesn't.",
+                verdict: "best",
+                why: "You need 23%. He gives up ace-king after this bet, and you'll win about a third of the time just from that.",
               },
               {
                 id: "raise",
@@ -1129,7 +1135,7 @@ export const comparedToWhat: Lesson = {
               },
             ],
             explain:
-              "Close. Sixteen hands behind you, eighteen ahead. Call once and fold to the next bet, and against our practice nit you win about a dollar a go. Call him down with it and you lose close to thirty. So if you call, know that it's for one bet.",
+              "Sixteen hands behind you, eighteen ahead, and the sixteen stop betting. Say you lose every pot against the big pairs, and an ace or a king beats you about three times in ten against the rest. You still win about a third of the time, for a price of 23%. That's about $13 better than folding.\n\nIt's a call for one bet. When he bets the turn it's the eighteen, and you're done. If he were the kind who checks ace-king on the flop, or fires it again, you'd fold here.",
           },
         },
         twists: [
@@ -1170,7 +1176,7 @@ export const comparedToWhat: Lesson = {
                 "None at all. The board can tell you that you have an overpair. Only his range can tell you what it's worth.",
             },
             shift:
-              "It looks like a completely different hand and the count didn't move by one. If sevens are a close fold, so are jacks.",
+              "It looks like a completely different hand and the count didn't move by one. If sevens are a one-bet call, so are jacks.",
           },
           {
             id: "maniac",
@@ -1206,7 +1212,7 @@ export const comparedToWhat: Lesson = {
                 },
               ],
               explain:
-                "He has a pile of high cards and he'll bet them again. That's the catch: calling now and folding the turn is the worst thing you can do here, because folding the turn is exactly what his next bet is for. In our practice games, call-then-fold lost about $11 a time and calling him down won about $17. It's a call if you mean it.",
+                "He has a pile of high cards and he'll bet them again. That's the catch: calling now and folding the turn is the worst thing you can do here, because folding the turn is exactly what his next bet is for. The nit's second bet told you to leave. This one's tells you it's his turn. It's a call if you mean it.",
             },
             shift:
               "Sevens still aren't strong enough to raise: that stayed. What moved is how much of his range is just high cards, and that you now need the nerve for three streets.",

@@ -206,14 +206,14 @@ export const blindOnBlind: Lesson = {
           kind: "compare",
           head: ["Big blind", "Folds to $7", "What you do"],
           rows: [
-            ["Nit", "83%", "Raise nearly everything"],
-            ["Reg", "65%", "Raise the better half"],
-            ["Rec", "55%", "Raise the better half"],
-            ["Station", "39%", "Raise good hands, limp some, fold junk"],
-            ["Whale", "19%", "Raise good hands, and make it $10"],
-            ["Maniac", "32%", "Fewer raises. They come back over the top"],
+            ["Nit", "Four in five", "Raise nearly everything"],
+            ["Reg", "About two in three", "Raise the better half"],
+            ["Rec", "A bit over half", "Raise the better half"],
+            ["Station", "Two in five, at most", "Raise good hands, limp some, fold junk"],
+            ["Whale", "One in five", "Raise good hands, and make it $10"],
+            ["Maniac", "One in three", "Fewer raises. They come back over the top"],
           ],
-          note: "Roughly how each kind answers. Three rounds of watching yours will beat this table.",
+          note: "A guess at how each kind answers, for when you've got nothing better. Three rounds of watching yours beats it.",
         },
         {
           kind: "question",
@@ -394,7 +394,7 @@ export const blindOnBlind: Lesson = {
                       act: "raise",
                       to: 7,
                       verdict: "best",
-                      why: "83% of the time that's the end of it.",
+                      why: "Five raises, five folds. Usually that's the end of it.",
                     },
                     {
                       id: "big",
@@ -426,8 +426,8 @@ export const blindOnBlind: Lesson = {
                     {
                       id: "fold",
                       act: "fold",
-                      verdict: "wrong",
-                      why: "You need 67% and they fold 83%. The six and the trey aren't involved.",
+                      verdict: "fine",
+                      why: "It costs you a dollar, and if you'd only seen them fold once or twice it'd be the sensible play.",
                     },
                     {
                       id: "limp",
@@ -440,7 +440,7 @@ export const blindOnBlind: Lesson = {
                       act: "raise",
                       to: 7,
                       verdict: "best",
-                      why: "Say it like you've got kings.",
+                      why: "It needs to work two times in three, and they've folded five out of five. The six and the trey aren't involved.",
                     },
                   ],
                   explain:
@@ -610,7 +610,7 @@ export const blindOnBlind: Lesson = {
               id: "steal",
               label: "To win the blinds right now",
               verdict: "wrong",
-              why: "They fold about four times in ten, and never when you'd like.",
+              why: "From somebody who hasn't folded one since the summer? They're going to call.",
             },
             {
               id: "value",

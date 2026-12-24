@@ -619,7 +619,7 @@ export const checkpoint: DrillItem[] = [
           },
         ],
         explain:
-          "The flop call was good. It bought a look at whether they'd stop. They didn't. You win about 22% now and need 28%, with a river bet still to come. If you'd seen them fire twice with kings, it's a call.",
+          "The flop call was good. It bought a look at whether they'd stop. They didn't. Against ace-king, ace-queen and better you win one time in 25. Throw in the big club draws and half their pairs of kings, and you're still under one in five. You need 28%, with a river bet to come. If you'd seen them fire *twice* with kings and queens, add all of those, and then it's a call.",
       },
     ],
   },

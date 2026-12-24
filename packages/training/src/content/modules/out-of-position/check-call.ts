@@ -352,7 +352,7 @@ export const checkCall: Lesson = {
               },
             ],
             explain:
-              "By our count A-J is good about one time in four, and you need a little more than that. In our bots' hands it's worse. That's thin either way, and what tips it is that most people bet their misses on the river even less often than you'd guess. You've seen two big bets from this person and they were top pair and a set.",
+              "Look at the last strip. Two thirds of it beats you. Of the jacks, some are the same A-J, and those only give you half. So you're good a bit under three times in ten, and you need 28%. It's right on the line, and what's holding it up is worse jacks betting a third time. Plenty of people check those, and check their misses too. You've seen two big bets from this person and they were top pair and a set.",
           },
         },
         {
@@ -402,7 +402,7 @@ export const checkCall: Lesson = {
               },
             ],
             explain:
-              "With somebody still to act, a call lets them in cheaply or lets them raise, and you don't get to pick which. So raise your good hands, fold the weak ones, and keep the plain call for hands that don't mind company, like a flush draw. Here the risk is small, because the cutoff **checked** this wet flop when they could have bet. Always check who's still to speak before you put the money in.",
+              "With somebody still to act, a call lets them in cheaply or lets them raise, and you don't get to pick which. So raise your good hands, fold the weak ones, and keep the plain call for hands that don't mind company, like a flush draw. \n\nHere the risk is small, because the cutoff **checked** this wet flop when they could have bet. Always check who's still to speak before you put the money in. And if the cutoff does come back over your raise, that's a set or two pair that was waiting. Fold.",
           },
         },
       ],
@@ -464,7 +464,7 @@ export const checkCall: Lesson = {
                     },
                   ],
                   explain:
-                    "Every kind of draw they were betting on the flop just got there. A-J went from the best jack to a hand with a pair in it.",
+                    "Nearly every draw they were betting on the flop just got there. Queen-ten and ten-eight are still waiting for a straight, but each of them has picked up a pair. A-J went from the best jack to a hand with a pair in it.",
                 },
                 shift:
                   "The person and the price are the same. The card turned the bottom of their range into the top.",
@@ -984,7 +984,7 @@ export const checkCall: Lesson = {
               id: "call",
               act: "call",
               verdict: "fine",
-              why: "If this nit calls you with every A-J and bets it twice, the count's close. That's two ifs.",
+              why: "If this nit calls you with offsuit A-J too, and bets it twice, there's enough of it to call. That's two ifs.",
             },
             {
               id: "raise",
@@ -995,7 +995,7 @@ export const checkCall: Lesson = {
             },
           ],
           explain:
-            "Three ways each to have jacks, eights and fours: nine. A-J is only three if they stick to the suited ones, twelve if they don't. You need to win about three in ten **and** you still have to go first on the river. Queens are lovely. This is a boring fold.",
+            "Three ways each to have jacks, eights and fours: nine. A-J is only three if they stick to the suited ones, twelve if they don't. You need to win about three in ten, which takes at least five of them, **and** you still have to go first on the river. Queens are lovely. This is a boring fold.",
         },
         {
           id: "river-plan",
@@ -1136,12 +1136,12 @@ export const checkCall: Lesson = {
           concepts: ["bluff-catcher", "out-of-position"],
           kind: "say",
           prompt:
-            "Before you call the $18 with tens, say the whole plan: what you're calling to beat, what you do if they check the turn, and what you do if they don't.",
+            "Before you call the $18 with tens, say the whole plan: what you're calling to beat, what you do when the turn lands and you're first, and what you do about each answer.",
           model:
-            "I'm beating sevens, threes, ace-high and air, and they bet all of that here. If they check the turn I'll check an overcard, or bet small on a blank to get a call from a seven. If they bet the turn, I fold, because this one doesn't bet twice without a queen.",
+            "I'm beating sevens, threes, ace-high and air, and they bet all of that here. I check the turn, whatever it is. If they bet it, I fold, because this one doesn't bet twice without a queen. If they check behind, I'm probably good, so on a quiet river I bet small to get a call from a seven. On an ace or a king I check again.",
           points: [
             "You named worse hands that are betting now",
-            "You had something to do when they check",
+            "You went first on the turn, and you had a plan for the river if they checked behind",
             "You knew in advance whether you're calling a second bet",
             "The reason was about this person, not about tens",
           ],

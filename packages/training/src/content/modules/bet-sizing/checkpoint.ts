@@ -9,7 +9,10 @@ const fivesRiver: Spot = {
   hero: "BTN",
   cards: "5s 5d",
   villains: {
-    BB: { type: "rec", notes: "Paid $85 on a river with king-nine. Folded king-queen to $170." },
+    BB: {
+      type: "rec",
+      notes: "Paid $85 on a river with king-nine. Folded king-queen to $170 and king-jack to $160.",
+    },
   },
   line: {
     pre: "BTN raise 10, BB call",
@@ -77,7 +80,8 @@ const clubDraw: Spot = {
   villains: {
     CO: {
       type: "rec",
-      notes: "Calls flops and turns with top pair. Folded one to a $230 river tonight.",
+      notes:
+        "Calls flops and turns with top pair. Has folded it to a pot-sized river bet all three times we've seen.",
     },
   },
   line: {
@@ -107,7 +111,13 @@ const whaleRiver: Spot = {
   stack: 400,
   hero: "BTN",
   cards: "Ad Jd",
-  villains: { BB: { type: "whale", notes: "Called $150 with ace-three on an ace-high board." } },
+  villains: {
+    BB: {
+      type: "whale",
+      notes:
+        "Called $150 with ace-three on an ace-high board, and $140 with second pair on another.",
+    },
+  },
   line: {
     pre: "BTN raise 12, BB call",
     flop: { cards: "Ah Js 6c", acts: "BB check, BTN bet 20, BB call" },
@@ -139,7 +149,8 @@ const aceQueenSplit: Spot = {
     CO: {
       type: "rec",
       tendencies: ["slowplays"],
-      notes: "Calls with draws all the way. Checks a flush and waits for you.",
+      notes:
+        "Calls re-raises with suited cards and pairs. Calls with draws all the way. Checks a flush and waits for you.",
     },
   },
   line: {
@@ -178,7 +189,7 @@ export const checkpoint: DrillItem[] = [
             {
               upTo: 1.05,
               verdict: "best",
-              why: "$70 to $120. A king's price, near the top of it.",
+              why: "$75 to $120. A king's price, near the top of it.",
             },
             {
               upTo: 1.3,
@@ -245,7 +256,12 @@ export const checkpoint: DrillItem[] = [
             concepts: ["fold-equity", "overbet"],
             prompt: "Queen-high.",
             options: [
-              { id: "check", act: "check", verdict: "fine", why: "Free, and it loses." },
+              {
+                id: "check",
+                act: "check",
+                verdict: "fine",
+                why: "Free. Queen-high only beats a busted draw, so you're mostly giving up.",
+              },
               {
                 id: "under",
                 act: "bet",
@@ -262,7 +278,7 @@ export const checkpoint: DrillItem[] = [
               },
             ],
             explain:
-              "You need it to work 60% of the time. Tens, nines and missed draws go, and kings, on the evidence, mostly go too. Without that evidence, checking is better.",
+              "You need it to work a bit over 60% of the time, counting the odd busted club draw you'd beat by checking. Try it with numbers. Say 40 kings got here, and 45 tens, nines and misses that all fold: you need about ten of the kings to go. If only 25 of the others got here, it's about sixteen.\n\nYou've seen two better kings than most of those fold at this price. That's enough for ten or sixteen out of forty. Without it, check.",
           },
           shift: "Same king, same two numbers. This time you want the far side.",
         },
@@ -324,7 +340,7 @@ export const checkpoint: DrillItem[] = [
                 id: "shove",
                 act: "allin",
                 verdict: "fine",
-                why: "It's tempting to round up. You're nearer the $170 they folded than the $85 they paid.",
+                why: "It's tempting to round up. You're nearer the $160 they folded than the $85 they paid.",
               },
               {
                 id: "small",
@@ -335,7 +351,7 @@ export const checkpoint: DrillItem[] = [
               },
             ],
             explain:
-              "The last $50 feels as if it ought to go in. If you think their line is about their whole stack and not about dollars, shove. On what you've seen, it's dollars.",
+              "The last $50 feels as if it ought to go in. The shove is better if at least two in three of the kings that pay $95 would pay $143 as well. On what you've seen, a yes at $85 and a no at $160, that's a lot to ask.",
           },
           shift: "Nothing you used to choose the size was about the stack, so the size stayed.",
         },
@@ -364,7 +380,7 @@ export const checkpoint: DrillItem[] = [
             why: "Nines and eights stay. Diamonds get a bargain on their last street.",
           },
           { upTo: 0.85, verdict: "fine", why: "Good. The kings and diamonds had more in them." },
-          { upTo: 1.45, verdict: "best", why: "$50 to $90. K-Q, K-J and every diamond." },
+          { upTo: 1.45, verdict: "best", why: "$55 to $90. K-Q, K-J and every diamond." },
           {
             upTo: 3,
             verdict: "fine",
@@ -458,12 +474,12 @@ export const checkpoint: DrillItem[] = [
             id: "big",
             act: "bet",
             size: 1.2,
-            verdict: "wrong",
-            why: "Loses the hearts and sevens. Keeps the eights.",
+            verdict: "best",
+            why: "Loses the hearts and sevens, and gets $40 more from every worse queen. As good as the small one, as long as those queens stay.",
           },
         ],
         explain:
-          "Worse queens would pay the big one, so it isn't mad. But more than half of what you beat is listening, and most of what beats you isn't.",
+          "These come out level. $20 gets 26 extra calls from hearts, sevens and small pairs. $60 gets $40 more out of the 16 worse queens. Over all of it they're a couple of dollars a hand apart.\n\nWhat tips it is on their side. If a queen or two in four gives up at $60, or they'd play more eights than these, go small. If their queens never fold, go big.",
       },
     ],
   },
@@ -485,7 +501,7 @@ export const checkpoint: DrillItem[] = [
           {
             upTo: 0.55,
             verdict: "best",
-            why: "$10 to $25. Tens and nines have called this twice before.",
+            why: "$11 to $25. Tens and nines have called this twice before.",
           },
           { upTo: 0.85, verdict: "fine", why: "Getting towards the price that folded tens." },
           {
@@ -552,7 +568,7 @@ export const checkpoint: DrillItem[] = [
           },
         ],
         explain:
-          "They don't fold top pair on the turn and they have folded it on the river. So get a call now that still leaves a bet they hate. If a club or an ace comes, change plans and get paid.",
+          "They don't fold top pair on the turn and they have folded it on the river. So get a call now that still leaves a bet they hate. If a club or an ace comes, change plans and get paid.\n\nIf you miss, $280 into $243 has to work a bit more than half the time. Three folds out of three is why you'd fire it. Against someone you haven't seen fold, take the free card and stop there.",
       },
     ],
   },
@@ -580,7 +596,7 @@ export const checkpoint: DrillItem[] = [
             verdict: "fine",
             why: "About what they've paid before. Try them a bit higher.",
           },
-          { upTo: 1.35, verdict: "best", why: "$150 to $250. Any ace, any jack that feels lucky." },
+          { upTo: 1.35, verdict: "best", why: "$155 to $250. Any ace, any jack that feels lucky." },
           { upTo: 1.6, verdict: "best", why: "Nearly all of it. With this person, why not?" },
         ],
         explain:
@@ -605,7 +621,7 @@ export const checkpoint: DrillItem[] = [
             id: "ace-ten",
             label: "[Ac Tc]",
             right: true,
-            why: "Against a careful caller it'd be too much for one pair. This one paid it with ace-three.",
+            why: "Against a careful caller it'd be too much for one pair. This one pays it with bad aces and with jacks.",
           },
           {
             id: "king-queen",
@@ -621,7 +637,7 @@ export const checkpoint: DrillItem[] = [
           },
         ],
         explain:
-          "Big hands and decent aces, no bluffs, no gap. A big bet only needs a hole in the middle when the caller gets fussier as it grows.",
+          "Big hands and decent aces, no bluffs, no gap. A big bet only needs a hole in the middle when the caller gets fussier as it grows.\n\nThe ace-ten is the close one, and it's the jacks that make it. If only aces paid $150, 40 of them are worse and 40 have you beat.",
       },
     ],
   },
@@ -722,7 +738,7 @@ export const checkpoint: DrillItem[] = [
             act: "bet",
             size: 0.25,
             verdict: "fine",
-            why: "$70, for K-Q and Q-J. They'd pay. You then have to fold to a shove without sulking.",
+            why: "$70, for K-Q and Q-J. Right if there are enough of them. You then have to fold to a shove without sulking.",
           },
           {
             id: "shove",
@@ -732,7 +748,7 @@ export const checkpoint: DrillItem[] = [
           },
         ],
         explain:
-          "Against someone who bets their flushes, bet again for the worse queens. This one's check doesn't tell you they haven't got it, so the simple play is good: check and turn it over.",
+          "Count the customers. If they only call re-raises with suited cards, K-Q and Q-J are four hands, and there are eight or ten flushes. Four against eight: check.\n\nIf they'd also call a re-raise with K-Q and Q-J offsuit, it's sixteen against the same eight or ten, and $70 is the better play. So what decides this river is something you learned before the flop.",
       },
     ],
   },

@@ -52,7 +52,7 @@ export const quickCall: Spot = {
     BB: {
       type: "rec",
       notes:
-        "Usually takes three or four seconds. Called the turn before you'd let go of your chips.",
+        "Usually takes three or four seconds. Took ten before raising two pair earlier. Called this turn before you'd let go of your chips.",
     },
   },
   line: {
@@ -228,7 +228,7 @@ export const TELLS: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "How long somebody takes is probably the best of the lot, because it's about a decision and you know what the decision was.\n\nYou bet $20 on the turn, right after the third spade. They normally take a few seconds. This time they called before your chips had stopped moving. Think about what they *didn't* need to think about.",
+          text: "How long somebody takes is probably the best of the lot, because it's about a decision and you know what the decision was.\n\nYou bet $20 on the turn, right after the third spade. They normally take a few seconds, and the one time you saw them raise, with two pair, they took ten. This time they called before your chips had stopped moving. Think about what they *didn't* need to think about.",
         },
         {
           kind: "question",
@@ -247,7 +247,7 @@ export const TELLS: Lesson = {
                 id: "flush",
                 label: "A flush: [Ks 7s]",
                 in: "less",
-                why: "They'd have stopped to wonder about raising. Even a second.",
+                why: "Last time they had something worth raising, it took them a while.",
               },
               {
                 id: "set",
@@ -265,7 +265,7 @@ export const TELLS: Lesson = {
               { id: "eight-spade", label: "An eight with a spade: [As 8d]", in: "same" },
             ],
             explain:
-              "They never considered raising, so it isn't the top. They never considered folding, so it isn't the bottom. It's something in the middle whose answer was always “call”.",
+              "It looks as if raising never came up, so probably not the top. Folding didn't either, so probably not the bottom. What's left is something in the middle whose answer was always “call”.\n\nProbably, twice. Some people decide a street early to just call with a flush, and that call is quick too.",
           },
         },
         {
@@ -643,7 +643,8 @@ export const TELLS: Lesson = {
             },
             {
               id: "chips",
-              label: "Reaches for calling chips before you've finished betting",
+              label:
+                "Reaches for calling chips before you've finished betting. They haven't done that all night",
               in: "signal",
               why: "It leans weak: they'd like you to think again. Lean, don't jump.",
             },
@@ -798,8 +799,8 @@ export const TELLS: Lesson = {
             {
               id: "check",
               act: "check",
-              verdict: "wrong",
-              why: "You talked yourself into a flush. They'd probably have paused with one.",
+              verdict: "fine",
+              why: "One fast call doesn't rule a flush out, and you don't block one. If you think the eights have had enough, this is right.",
             },
             {
               id: "half",
@@ -810,7 +811,8 @@ export const TELLS: Lesson = {
             },
             { id: "shove", act: "allin", verdict: "wrong", why: "It leans. It doesn't promise." },
           ],
-          explain: "The bet's right without the tell. With it, you can stop staring at the spades.",
+          explain:
+            "The bet's a thin one without the tell. With it, you can worry a little less about the spades. If this person had ever called quickly with a flush, you'd check.",
         },
       ],
     },

@@ -18,7 +18,7 @@ const sixFive: Spot = {
   line: {
     pre: "BTN raise 10, BB call",
     flop: { cards: "Jh 8c 3h", acts: "BB check, BTN bet 13, BB call" },
-    turn: { card: "2s", acts: "BB check, BTN bet 33, BB call" },
+    turn: { card: "2s", acts: "BB check, BTN bet 35, BB call" },
     river: { card: "Kc", acts: "BB check" },
   },
 };
@@ -33,7 +33,7 @@ const aceJackAir: Spot = {
   },
   line: {
     pre: "BTN raise 10, BB call",
-    flop: { cards: "Kd 7h 3c", acts: "BB check, BTN bet 10, BB call" },
+    flop: { cards: "Kd 7h 3c", acts: "BB check, BTN bet 11, BB call" },
     turn: { card: "7s", acts: "BB check" },
   },
 };
@@ -183,14 +183,14 @@ export const stealingOne: Lesson = {
                 id: "check",
                 act: "check",
                 verdict: "fine",
-                why: "Free look at fifteen outs. You give up the ace-highs that would have gone, and when you miss, the river's a harder sell.",
+                why: "Free look at fifteen outs, and it's the better play against somebody who won't fold anything here. When you miss, though, the river's a harder sell.",
               },
               {
                 id: "bet",
                 act: "bet",
                 size: 0.85,
                 verdict: "best",
-                why: "Ace-highs and small pairs start folding. The rest call into a pot you'll win a third of the time by drawing out.",
+                why: "The hands that called the flop out of habit start folding. The rest call into a pot you'll win a third of the time by drawing out.",
               },
               {
                 id: "shove",
@@ -237,13 +237,43 @@ export const stealingOne: Lesson = {
         },
         {
           kind: "text",
-          text: "So the times they call, you roughly get your $40 back just from the cards you'll hit. Not to the dollar: once in a while you'll make a small flush and lose to a bigger one, and when you hit you'll often win another bet.\n\nWhich means every fold is close to free money. With six-high and no draw, the same $40 would need to work about half the time.",
+          text: "So the times they call, you roughly get your $40 back just from the cards you'll hit. Not to the dollar: once in a while you'll make a small flush and lose to a bigger one, and when you hit you'll often win another bet.\n\nIt's tempting to stop there and say every fold is free money.",
         },
         {
           kind: "callout",
           tone: "key",
           title: "Help first, then hope",
           text: "Bet the hands that can still get there. If they fold, good. If they call, you're buying a ticket, not begging.",
+        },
+      ],
+    },
+    {
+      id: "or-take-the-card",
+      title: "But the card was free",
+      table: stop(eightSeven, "turn", 1),
+      blocks: [
+        {
+          kind: "text",
+          text: "Checking is worth something too. The same fifteen cards come, and they don't cost $40. So the bet has to do better than that, not better than nothing.",
+        },
+        {
+          kind: "math",
+          title: "Bet, or take the card?",
+          lines: [
+            { say: "Check: a third of the $47", sum: "47 * 15 / 46", is: 15, unit: "$" },
+            { say: "Bet and get called: about", sum: "41 - 40", is: 1, unit: "$" },
+            { say: "Bet and they fold", sum: "47", is: 47, unit: "$" },
+            {
+              say: "Folds the bet needs to beat the check",
+              sum: "(15 - 1) / (47 - 1)",
+              is: 30,
+              unit: "%",
+            },
+          ],
+        },
+        {
+          kind: "text",
+          text: "Three folds in ten, where a hand with no outs needed nearly five. This person calls turns with any pair and any straight draw, so three in ten is about what you'll get, and the bet and the check are close. What tips it is the river: the bigger pot when you hit, and the missed {gutshot|gutshots} they brought along when you don't.",
         },
       ],
     },
@@ -323,8 +353,8 @@ export const stealingOne: Lesson = {
               {
                 id: "check",
                 act: "check",
-                verdict: "wrong",
-                why: "You win about one time in thirty with eight-high. The pot belongs to whoever asks for it.",
+                verdict: "fine",
+                why: "It costs nothing, and if you doubt they'd call the turn with a gutshot, there's a lot less to fold. Eight-high wins about one time in thirty, though.",
               },
               {
                 id: "third",
@@ -348,7 +378,7 @@ export const stealingOne: Lesson = {
               },
             ],
             explain:
-              "$95 into $127 needs to work 43% of the time. The draws, sixes and small pairs are 106 of the 225 hands, 47% by themselves. Add a third of the nines and you're at 56%.",
+              "$95 into $127 needs to work 43% of the time. The draws, sixes and small pairs are 106 of the 225 hands, 47% by themselves. Add a third of the nines and you're at 56%.\n\nLook at what that leans on. More than half of those 106 are missed gutshots that paid $40 on the turn, and most people don't. You've seen this one do it. Against somebody who calls the flop loosely and then tightens up, you'd be under 40% and you'd check.",
           },
         },
         {
@@ -365,7 +395,7 @@ export const stealingOne: Lesson = {
           kind: "callout",
           tone: "trap",
           title: "Holding their folds",
-          text: "You've got an eight and a seven, so they have fewer T-8s and 8-7s to fold. It's a small thing: a few hands out of two hundred. Think about it when it's close. It isn't close here.",
+          text: "You've got an eight and a seven, so they have fewer T-8s and 8-7s to fold. It's a small thing: a few hands out of two hundred. It matters less than whether you're right about who called the turn.",
         },
       ],
     },
@@ -433,8 +463,8 @@ export const stealingOne: Lesson = {
                   {
                     id: "check",
                     act: "check",
-                    verdict: "wrong",
-                    why: "Nearly half their hands were ready to leave.",
+                    verdict: "fine",
+                    why: "You keep your $95. Nearly half their hands were ready to leave, though.",
                   },
                   {
                     id: "most",
@@ -559,7 +589,7 @@ export const stealingOne: Lesson = {
                       act: "bet",
                       size: 0.33,
                       verdict: "fine",
-                      why: "Only the busted draws fold, about 31% against a price of 24%. If you've counted a few too many draws, that's a losing bet.",
+                      why: "If every busted draw on that list is really there, that's 31% against a price of 24%, and it beats checking by a few dollars. You've only seen this one call with pairs, though.",
                     },
                     {
                       id: "most",
@@ -573,7 +603,7 @@ export const stealingOne: Lesson = {
                     "The flop and turn bets were fine. They had help. The river bet never had any, and this time the person has told you they don't fold pairs. Giving up here is the same skill as firing was in the first one.",
                 },
                 shift:
-                  "The cards, the pot and what they hold: all the same. One sentence changed, “they fold small pairs”, and it was the sentence holding the bluff up.",
+                  "The cards and the pot are the same. What went is everything you'd seen the other person do: pay the turn with gutshots, and fold small pairs. Those two sentences were holding the bluff up.",
               },
             ],
             lesson:
@@ -672,7 +702,7 @@ export const stealingOne: Lesson = {
           concepts: ["bluff", "break-even", "scare-card"],
           kind: "act",
           prompt:
-            "They call $33. The river's the [Kc]. Nothing. They check. $113 in the middle, $244 behind.",
+            "They call $35. The river's the [Kc]. Nothing. They check. $117 in the middle, $242 behind.",
           options: [
             {
               id: "check",
@@ -758,7 +788,7 @@ export const stealingOne: Lesson = {
             concepts: ["barrel", "showdown-value"],
             kind: "act",
             prompt:
-              "They call $10. The turn's the [7s]. They check. $41 in the middle, $280 behind.",
+              "They call $11. The turn's the [7s]. They check. $43 in the middle, $279 behind.",
             options: [
               {
                 id: "check",
@@ -797,7 +827,7 @@ export const stealingOne: Lesson = {
               think: "choose",
               concepts: ["semi-bluff", "gutshot", "scare-card"],
               kind: "act",
-              prompt: "Still $41 in the middle.",
+              prompt: "Still $43 in the middle.",
               options: [
                 {
                   id: "check",
@@ -812,7 +842,7 @@ export const stealingOne: Lesson = {
                   verdict: "best",
                   why: "Sevens and small pairs now have two bigger cards to look at, and any ten makes you the best straight.",
                 },
-                { id: "shove", act: "allin", verdict: "wrong", why: "It's still a pot of $41." },
+                { id: "shove", act: "allin", verdict: "wrong", why: "It's still a pot of $43." },
               ],
               explain:
                 "Two things turned up at once: hands that can fold (a seven, fives, eights) and a way to win when they don't (four tens). You need at least one of those to fire again. Both is better.",

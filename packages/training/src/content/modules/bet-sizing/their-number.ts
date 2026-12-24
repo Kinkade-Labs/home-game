@@ -49,7 +49,11 @@ const acesQuiet: Spot = {
   cards: "Ah Ac",
   stack: 300,
   villains: {
-    BTN: { type: "nit", notes: "Paid $40 on a river with an overpair tonight. Folded one to $90 last week, unhappily." },
+    BTN: {
+      type: "nit",
+      notes:
+        "Paid $40 on a river with an overpair tonight. Folded one to $90 last week, unhappily.",
+    },
   },
   line: {
     pre: "HJ raise 12, BTN call",
@@ -147,7 +151,7 @@ export const theirNumber: Lesson = {
                 verdict: "wrong",
                 why: "It calls, and you've left fifty dollars in their stack.",
               },
-              { upTo: 0.65, verdict: "fine", why: "Called. There was a bit more in it." },
+              { upTo: 0.63, verdict: "fine", why: "Called. There was a bit more in it." },
               {
                 upTo: 0.87,
                 verdict: "best",
@@ -383,7 +387,7 @@ export const theirNumber: Lesson = {
             to: 1.6,
             bands: [
               { upTo: 0.55, verdict: "wrong", why: "Kings paid $110 an hour ago. You were there." },
-              { upTo: 0.72, verdict: "fine", why: "Safe. Slightly too safe." },
+              { upTo: 0.68, verdict: "fine", why: "Safe. Slightly too safe." },
               {
                 upTo: 0.95,
                 verdict: "best",
@@ -686,7 +690,7 @@ export const theirNumber: Lesson = {
           to: 2,
           bands: [
             { upTo: 0.5, verdict: "wrong", why: "They called $75 with this hand tonight." },
-            { upTo: 0.75, verdict: "fine", why: "Paid, a little light." },
+            { upTo: 0.73, verdict: "fine", why: "Paid, a little light." },
             { upTo: 1.05, verdict: "best", why: "$70 to $95. In reach of what you've seen." },
             { upTo: 1.3, verdict: "fine", why: "Closing in on the $130 they let go." },
             { upTo: 2, verdict: "wrong", why: "That's the bet they folded top pair to." },

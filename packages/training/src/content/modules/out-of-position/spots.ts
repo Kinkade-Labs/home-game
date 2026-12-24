@@ -1,7 +1,8 @@
 /**
  * The hands this module keeps coming back to. Most of it is one flop at our stakes, $1/$2 with $300:
  * you raised, one person called behind you, and it's jack-nine-deuce with two spades. Each lesson
- * deals you something new on it. How often people bet, call and fold is what our own bots do here.
+ * deals you something new on it. How often people bet, call and fold started from what our own bots do here, and the notes say what
+ * you'd have to have seen.
  */
 import { type Spot, type SpotLine, vary } from "../../../spot";
 
@@ -61,6 +62,12 @@ export const kingQueenManiac = vary(kingQueen, {
 /** You bet, they called, and the turn is an ace. */
 export const kingQueenAce = vary(kingQueen, {
   id: "out-of-position.kq-ace",
+  villains: {
+    BTN: {
+      notes:
+        "Called $40 on a turn last week with third pair. Twice they've called a flop, been checked to on the turn, and bet second pair.",
+    },
+  },
   line: {
     flop: { cards: "Kh 8c 3d", acts: "HJ bet 18, BTN call" },
     turn: { card: "As", acts: "HJ check, BTN bet 30" },
@@ -75,7 +82,11 @@ export function threeWay(id: string, cards: string, acts: string): Spot {
     hero: "HJ",
     cards,
     villains: {
-      CO: { type: "rec", notes: "Calls a lot. Bets when they've hit something." },
+      CO: {
+        type: "rec",
+        notes:
+          "Bets top pair as soon as it's checked to them. Got raised twice doing it tonight, and called both times.",
+      },
       BTN: { type: "rec", notes: "Came along with everything so far, and paid off twice." },
     },
     line: { pre: "HJ raise 12, CO call, BTN call", flop: { cards: "Ts 8s 4d", acts } },

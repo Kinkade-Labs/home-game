@@ -71,9 +71,9 @@ export const tilt: Lesson = {
               {
                 id: "caught",
                 label:
-                  "“That was a good spot to bluff. I've been caught once already, so I checked.”",
+                  "“Good spot to bluff, against somebody who missed the last one. But I'd been caught once, so I checked.”",
                 in: "mood",
-                why: "The quiet kind. If the spot was good, the last one has nothing to do with it.",
+                why: "The quiet kind. If they'd watched you get caught it'd be a reason, because they'd call. They didn't.",
               },
               {
                 id: "personal",
@@ -278,7 +278,7 @@ export const tilt: Lesson = {
                 id: "after-the-loss",
                 changes: "player",
                 from: "start",
-                say: "Same person, an hour later. Two hands ago they lost $400 with aces. They've called every bet since.",
+                say: "Same person, an hour later. They lost $400 with aces, and they've called every bet since. One was $90 on a river, with third pair.",
                 table: { spot: queenJackSteaming },
                 question: {
                   id: "qj-after",
@@ -308,7 +308,7 @@ export const tilt: Lesson = {
                     },
                   ],
                   explain:
-                    "They're not reading your story. They want some of that $400 back and this looks like a chance. People who are stuck tend to call too much, so give them nothing to catch.",
+                    "They're not reading your story. They want some of that $400 back and this looks like a chance. Losing a big pot doesn't always do this to people. You know it's done it to this one, because you saw what they called $90 with.",
                 },
                 shift:
                   "Their cards are about the same. What they do with the middle ones has flipped, and the middle ones were your whole bluff.",
@@ -344,7 +344,7 @@ export const tilt: Lesson = {
                       act: "bet",
                       size: 0.85,
                       verdict: "best",
-                      why: "Eights, sixes, nines, ace-high with a grudge. Bet more than you planned to.",
+                      why: "$100, which is about what they've already paid with third pair tonight. Eights, sixes and nines all call it.",
                     },
                   ],
                   explain:
@@ -355,7 +355,7 @@ export const tilt: Lesson = {
               },
             ],
             lesson:
-              "Someone steaming plays like somebody else. For the next half hour, value-bet them and don't bluff them. Then check again, because it wears off.",
+              "Someone steaming plays like somebody else. Find out how: this one calls, so value-bet them and don't bluff them. Then check again, because it wears off.",
           },
         },
       ],
@@ -372,7 +372,7 @@ export const tilt: Lesson = {
             concepts: ["table-image"],
             kind: "choice",
             prompt:
-              "An hour ago you got caught with nine-high for $150 and people laughed. Now there's a good spot to bluff a rec who was outside on the phone for that one. What do you do about your image?",
+              "An hour ago you got caught with nine-high for $150 and people laughed. Now there's a good spot to bluff a rec who was outside on the phone for that one, and hasn't heard. What do you do about your image?",
             options: [
               {
                 id: "wait",
@@ -394,7 +394,7 @@ export const tilt: Lesson = {
               },
             ],
             explain:
-              "Your {table-image|image} matters with whoever's keeping track: a reg, or the person you did it to. And we're friends, so somebody will bring it up at breakfast, for years. Being teased about it and being called down because of it are different things. Watch who's started calling you, and only change against them.",
+              "Your {table-image|image} matters with whoever saw it and is keeping track: a reg, or the person you did it to. They will remember. We're friends, so somebody will bring it up at breakfast, for years. But being teased about it and being called down because of it are different things. Watch who's started calling you lighter, and change against *them*: stop bluffing, bet your good hands. Everyone else gets the same game as before.",
           },
         },
         {
@@ -410,7 +410,7 @@ export const tilt: Lesson = {
     "If you can't say what they have, you've stopped playing. Stand up.",
     "One bored call can cost you a whole night's good work.",
     "Make the rule before you sit down.",
-    "Somebody who's just lost a big one: bet your good hands bigger and don't bluff.",
+    "Somebody just lost a big one: watch what they do with chips. If they're calling everything, bet your good hands bigger and don't bluff.",
   ],
   drills: [
     {
@@ -516,7 +516,7 @@ export const tilt: Lesson = {
                 id: "call",
                 act: "call",
                 verdict: "best",
-                why: "They're raising anything, so they've got anything. A pair of eights is well ahead of that.",
+                why: "They're raising anything, so they've got anything. A pair of eights is well ahead of that, for one bet.",
               },
               {
                 id: "raise",
@@ -527,7 +527,7 @@ export const tilt: Lesson = {
               },
             ],
             explain:
-              "There are two ways to steam. Some people call everything. This one's betting everything. Either way their hands got worse, so yours got better. Look at which one it is before you adjust.",
+              "There are two ways to steam. Some people call everything. This one's raising everything. Either way their hands got worse, so yours got better.\n\nWhat you've seen is six raises *before* the flop. You haven't seen whether they keep firing after it. So call this one, and look at a second bet as a new piece of news.",
           },
         },
         twists: [
@@ -568,7 +568,7 @@ export const tilt: Lesson = {
                 "One bet from a nit after raising includes hands that missed. Two bets hardly do. So you call today and fold tomorrow.",
             },
             shift:
-              "You still called, for a different reason and with a shorter plan. Against the steamer you're staying for three bets. Here it's one.",
+              "You still called, for a different reason and with a shorter plan. Here a second bet ends it. Against the steamer you'd call again on a quiet turn, and then think properly about the river.",
           },
         ],
         lesson:
@@ -594,7 +594,7 @@ export const tilt: Lesson = {
           concepts: ["tilt", "value-target"],
           kind: "pick",
           prompt:
-            "They lost $400 two hands ago and have called everything since. You bet $100 with king-ten. Which of these pays, tonight?",
+            "They lost $400 half an hour ago and have called everything since, $90 with third pair included. You bet $100 with king-ten. Which of these pays, tonight?",
           options: [
             { id: "a8", label: "[Ad 8d]", right: true },
             { id: "nines", label: "[9c 9d]", right: true },
@@ -626,23 +626,23 @@ export const tilt: Lesson = {
               id: "auto",
               label: "Snap-call. They're on tilt",
               verdict: "wrong",
-              why: "They're also holding two cards, and some of them are two pair. You may end up calling. Do the thinking first.",
+              why: "They're also holding two cards, and when it's a raise those are mostly two pair and sets.",
             },
             {
               id: "fold",
-              label: "Fold. A river raise is always the nuts",
-              verdict: "wrong",
-              why: "From the person they were at nine o'clock, nearly. This one's harder to be sure about.",
+              label: "Fold. All I've seen them do is call",
+              verdict: "best",
+              why: "The mood has changed what they call with. Nothing says it's changed what they raise with.",
             },
             {
               id: "price",
-              label: "Think again. The price is good",
-              verdict: "best",
-              why: "Someone steaming can do this with less. $143 more to win $458 needs about 24%. A raise still leans strong, and this is one of the times it leans less.",
+              label: "Call. It's $143 to win $458, that's too good a price",
+              verdict: "fine",
+              why: "It needs about 24%, so not a disaster. But that's one worse hand for every three better ones, and you can't name the worse ones.",
             },
           ],
           explain:
-            "“They're on tilt” is a read like any other. How do you know, and what do they do when it happens? You've watched them **call** a lot. You haven't watched them raise. So it's a real decision, and it's close.",
+            "“They're on tilt” is a read like any other. How do you know, and what do they do when it happens? You've watched them **call** a lot. That's why the $100 was a good bet, and it's no help at all with this one. Say 25 hands beat you here: you'd need eight worse ones to be shoving. If they'd shoved a river with one pair since the aces, you'd have a reason to look for them. Until then, fold.",
         },
       ],
     },

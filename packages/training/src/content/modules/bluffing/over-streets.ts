@@ -7,8 +7,8 @@ import { LAST_TO_ACT, queenNineDiamonds } from "./spots";
  * call both turn sizes / TT, 99, 88, 77, 55, 44, A6, 76s, 86s, 65s (54) and AQ, AT (28) call $40
  * and fold to $90. A9, A8, A7 fold to either, so they're left out of the comparison.
  *
- * The averages ($39 for one shot; $56, $40 and $7 for two bets) play that range over every river
- * card: you give up on aces, queens and jacks, a ten is your straight, on the rest you bet $120 and the
+ * The averages ($39 for one shot; $57, $40 and $4 for two bets) play that range over every river
+ * card: you give up on queens and jacks, a ten is your straight, on the rest you bet $120 and the
  * small pairs call one time in ten; the jacks fold three times in four, half the time, or never.
  */
 export const queenNineBlank = vary(queenNineDiamonds, {
@@ -41,13 +41,38 @@ export const eightSevenThree: Spot = {
   hero: "BTN",
   cards: "8h 7h",
   villains: {
-    BB: { type: "rec", notes: "Peels flops with ace-high. Lets small pairs go on rivers." },
+    BB: {
+      type: "rec",
+      notes:
+        "Peels flops and turns with small pairs and draws. Three times tonight he's folded a pair to a big river bet, second pair once.",
+    },
   },
   line: {
     pre: "BTN raise 10, BB call",
     flop: { cards: "Kc 5h 4s", acts: "BB check, BTN bet 12, BB call" },
     turn: { card: "9s", acts: "BB check, BTN bet 25, BB call" },
     river: { card: "Qd", acts: "BB check" },
+  },
+};
+
+/** The other kind of folder: turns yes, rivers no. And you have outs. */
+export const jackTenTurnFolder: Spot = {
+  id: "bluffing.jt-turn-folder",
+  stack: 300,
+  hero: "BTN",
+  cards: "Jh Th",
+  villains: {
+    BB: {
+      type: "rec",
+      notes:
+        "Folded to a pot-size turn bet twice tonight, once with second pair. Called both river bets you've seen him face, one of them with third pair.",
+    },
+  },
+  line: {
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "9d 4c 2s", acts: "BB check, BTN bet 12, BB call" },
+    turn: { card: "Qh", acts: "BB check, BTN bet 45, BB call" },
+    river: { card: "3c", acts: "BB check" },
   },
 };
 
@@ -235,22 +260,22 @@ export const overStreets: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "We ran it over all the river cards, leaving out the ace-highs that fold either way. You stop on an ace, a queen or a jack, a ten is your straight, and on the rest you bet $120.",
+          text: "We ran it over all the river cards, leaving out the ace-highs that fold either way. You stop on a queen or a jack, a ten is your straight, and on the rest you bet $120.",
         },
         {
           kind: "compare",
           head: ["Plan", "Worth, on average"],
           rows: [
             ["One shot, $90", "$39"],
-            ["Two bets, he folds 3 jacks in 4", "$56"],
+            ["Two bets, he folds 3 jacks in 4", "$57"],
             ["Two bets, he folds half his jacks", "$40"],
-            ["Two bets, he pays with all of them", "$7"],
+            ["Two bets, he pays with all of them", "$4"],
           ],
           note: "Our estimate of one man's habits, not a law. The order is what matters.",
         },
         {
           kind: "text",
-          text: "“Small, small, big” isn't cleverer than one shot. It costs more, and it only beats the one shot against somebody who really does let go at the end. If you've no idea, they're about level, and the one shot has less money at risk.\n\nWith Fred, you do have an idea. He's folded two rivers tonight and one of them was a jack.",
+          text: "“Small, small, big” isn't cleverer than one shot. It costs more, and it only beats the one shot against somebody who really does let go at the end. If you've no idea, they're about level, and the one shot has less money at risk.\n\nWith Fred, you do have an idea. He's folded four rivers out of five tonight and one of them was a jack.",
         },
         {
           kind: "question",
@@ -290,7 +315,7 @@ export const overStreets: Lesson = {
               },
             ],
             explain:
-              "The $90 is a fine bluff. The $40 is better against this one person, because of one hand he showed you.",
+              "The $90 is a fine bluff. The $40 is better against this one person, because of what you've watched him do on rivers.",
           },
         },
       ],
@@ -323,8 +348,8 @@ export const overStreets: Lesson = {
               {
                 id: "ace",
                 label: "[As]",
-                in: "slow",
-                why: "Ace-queen, ace-ten and ace-six all just got there. His jacks hate it, so it isn't hopeless, but the count drops from about 80% to about 50.",
+                in: ["fire", "slow"],
+                why: "Ace-queen, ace-ten, ace-six and ace-jack all just got there, and his other jacks hate it. The folds drop from about 80% to about 50. You need 40, so it's still a bet, with much less room.",
               },
               {
                 id: "jack",
@@ -346,7 +371,7 @@ export const overStreets: Lesson = {
               },
             ],
             explain:
-              "Say it on the turn: “$40 now, $120 on most rivers, not on a jack, careful on an ace.” That's the whole plan, and the river takes two seconds.",
+              "Say it on the turn: “$40 now, $120 on most rivers, not on a jack. On an ace, only if I'm sure about his jacks.” That's the whole plan, and the river takes two seconds.",
           },
         },
       ],
@@ -357,21 +382,25 @@ export const overStreets: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Turn the question round. Suppose nobody folds now **whatever** you bet. Queen-eight-trey with two hearts, a blank turn, and a woman who has never in her life thrown away a queen or a flush draw with a card to come.\n\nThen a small bet isn't keeping anyone in. They're in. The size isn't choosing who stays; it's choosing how much is in the middle when the hearts miss.",
+          text: "Turn the question round. Suppose nobody folds now **whatever** you bet. Queen-eight-trey with two hearts, a blank turn, and a woman who has never in her life thrown away a queen or a flush draw with a card to come.\n\nThen a small bet isn't keeping anyone in. They're in. The size is choosing how much is in the middle when you bluff the river.\n\nBe careful with that. Every extra dollar she calls on the turn wins you one more dollar if a pot-size river bluff works, and costs you three if it doesn't. So betting big first needs a river fold three times in four. Her hearts fold when they miss. Her queens don't, so against her you'd check, or bet small.",
         },
         {
           kind: "compare",
           head: ["On the turn", "Bet now", "Why"],
           rows: [
             ["Some of your river folders would leave", "Small", "You need them later"],
-            ["Nobody leaves at any price", "Big", "They all pay, and the river fold is worth more"],
+            [
+              "Nobody leaves, and most of them let go at the end",
+              "Big",
+              "They all pay, and the river fold is worth more",
+            ],
             [
               "The folders would leave, and he pays rivers",
               "Big, once",
               "Now's the only time they fold",
             ],
           ],
-          note: "The middle row is rarer than people think. Most people do let go of third pair for a big turn bet.",
+          note: "The middle row is rare. Most people who won't fold a turn won't fold a river either.",
         },
         {
           kind: "question",
@@ -474,7 +503,7 @@ export const overStreets: Lesson = {
             },
             {
               think: "choose",
-              text: "$40. Then $120, unless it's a jack, and I'll think twice about an ace. If he raises, I'm gone.",
+              text: "$40. Then $120, unless it's a jack. On an ace I'll count again. If he raises, I'm gone.",
             },
           ],
         },
@@ -715,7 +744,7 @@ export const overStreets: Lesson = {
               id: "ace",
               label: "A-Q, A-T and A-6, the ones your small bet kept",
               verdict: "best",
-              why: "About thirty combos that were your easiest folds a minute ago.",
+              why: "Thirty combos that were your easiest folds a minute ago.",
             },
             {
               id: "jacks",
@@ -743,15 +772,15 @@ export const overStreets: Lesson = {
             {
               id: "check",
               act: "check",
-              verdict: "best",
-              why: "Your surest folders turned into top pair. You said you'd slow down on this card, and the reason's still good.",
+              verdict: "fine",
+              why: "Some of your surest folders turned into top pair. If you don't believe he lets go of a jack here, this is right.",
             },
             {
               id: "two-thirds",
               act: "bet",
               size: 0.66,
-              verdict: "fine",
-              why: "Not crazy. His jacks and sixes hate the ace, so it still gets through about half the time. It's thin now, where it was easy before.",
+              verdict: "best",
+              why: "Small pairs and sixes are 42 combos of 134. If half of his plain jacks go too, that's 58, or 43%. You need 40, and Fred folds jacks better than that.",
             },
             {
               id: "all-in",
@@ -761,7 +790,7 @@ export const overStreets: Lesson = {
             },
           ],
           explain:
-            "Close, and that's the honest answer. If you do bet, it's for the jacks. What you can't do is bet because aces are “your” card.",
+            "It's thin where it was easy before. At half the jacks you make about $10; at three in four you make about $30. The bet is for the jacks. What you can't do is bet because aces are “your” card.",
         },
       ],
       tags: { level: 3, players: ["rec"], street: "river", depth: "deep", ...LAST_TO_ACT },
@@ -965,7 +994,7 @@ export const overStreets: Lesson = {
                 },
               ],
               explain:
-                "Name the river folder: ace-five, ace-trey, pocket sixes. Does $25 keep them? Yes. Good.",
+                "Name the river folder: ace-five, seven-five, pocket sixes. Does $25 keep them? Yes. Good.",
             },
             shift:
               "Nothing improved for you or for him. You're keeping his weak hands company for one more street.",
@@ -995,14 +1024,14 @@ export const overStreets: Lesson = {
                   act: "bet",
                   size: 0.25,
                   verdict: "fine",
-                  why: "Cheap, and ace-high does go. Fives and nines call $25 without looking.",
+                  why: "Cheap, and the missed draws do go. Fives and nines call $25 without looking.",
                 },
                 {
                   id: "three-quarters",
                   act: "bet",
                   size: 0.75,
                   verdict: "best",
-                  why: "It needs 42%. Ace-high, fives, fours and pocket sixes get you to about 60%, and this is the street he folds on.",
+                  why: "It needs 42%. Fives, fours, small pairs and missed draws are about half of what called twice. A nine is third pair now, and he's folded better than that tonight.",
                 },
                 {
                   id: "all-in",
@@ -1023,6 +1052,127 @@ export const overStreets: Lesson = {
       },
       questions: [],
       tags: { level: 2, players: ["rec"], street: "flop", depth: "deep", ...LAST_TO_ACT },
+    },
+    {
+      id: "big-turn-then-stop",
+      table: { spot: jackTenTurnFolder },
+      questions: [
+        {
+          id: "who-goes",
+          think: "predict",
+          concepts: ["fold-equity", "tendency"],
+          kind: "sort",
+          at: { street: "turn", acts: 1 },
+          prompt:
+            "He called $12 on nine-four-deuce. The turn's the [Qh] and he checks. You're thinking about $45, the whole pot. Read his note. Who stays?",
+          buckets: [
+            { id: "folds", label: "Folds" },
+            { id: "stays", label: "Stays" },
+          ],
+          items: [
+            {
+              id: "queens",
+              label: "Queens: A-Q down to Q-9 suited",
+              hands: "AQ, KQ, QJs, QTs, Q9s",
+              in: "stays",
+            },
+            {
+              id: "nines",
+              label: "Nines: A-9, K-9, T-9, 9-8",
+              hands: "A9, K9s, T9s, 98",
+              in: ["folds", "stays"],
+              why: "Second pair now, and that's what he folded last time. Count on some of them, not all.",
+            },
+            {
+              id: "pairs",
+              label: "Pocket pairs, tens down to fives",
+              hands: "TT, 88, 77, 66, 55",
+              in: "folds",
+            },
+          ],
+          explain:
+            "32 queens stay, 27 small pairs go, and 29 nines are the ones you're asking. If half of them go, that's 41 folds out of 88, a bit under half. We've left out ace-high, because plenty of people fold that on the flop.",
+        },
+        {
+          id: "the-straight",
+          think: "predict",
+          concepts: ["out", "semi-bluff"],
+          kind: "number",
+          at: { street: "turn", acts: 1 },
+          prompt:
+            "A pot-size bet with nothing needs half his hands to fold, and you're just short. But you have [Jh Th]. If he calls, how often does the river make your straight?",
+          hint: "Kings and eights, out of 46 cards.",
+          answer: 17,
+          within: 2,
+          unit: "%",
+          explain:
+            "Eight cards out of 46. And he's a man who pays rivers, so those eight are worth a lot more than the pot. That's what covers the times he calls.",
+        },
+        {
+          id: "turn",
+          think: "choose",
+          concepts: ["semi-bluff", "fold-equity"],
+          kind: "act",
+          at: { street: "turn", acts: 1 },
+          prompt: "$45 in the middle.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "fine",
+              why: "Eight free cards. You give up all the small pairs that were about to leave.",
+            },
+            {
+              id: "small",
+              act: "bet",
+              size: 0.33,
+              verdict: "wrong",
+              why: "It keeps the nines and eights in for a river where he doesn't fold them.",
+            },
+            {
+              id: "big",
+              act: "bet",
+              size: 1,
+              verdict: "best",
+              why: "This is the street he folds on, and you've got eight cards when he doesn't.",
+            },
+          ],
+          explain:
+            "With Fred you kept everybody in and bet the end. This man's the other way round, so it all goes in the turn bet.",
+        },
+        {
+          id: "river",
+          think: "choose",
+          concepts: ["bluff", "tendency"],
+          kind: "act",
+          prompt: "He calls. The river's the [3c]: no straight. He checks. $135 in the middle.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "best",
+              why: "What's left paid $45, and he pays rivers. The bluff was the last street.",
+            },
+            {
+              id: "half",
+              act: "bet",
+              size: 0.5,
+              verdict: "wrong",
+              why: "It needs one fold in three from a queen or a stubborn nine. He called with third pair earlier.",
+            },
+            {
+              id: "pot",
+              act: "bet",
+              size: 1,
+              verdict: "wrong",
+              why: "You'd be risking three times the turn bet, on the street he doesn't fold.",
+            },
+          ],
+          explain:
+            "Big turn, then stop. Stopping is part of the plan. If a king or an eight had come you'd be betting, and he'd be paying.",
+        },
+      ],
+      tags: { level: 2, players: ["rec"], street: "river", depth: "deep", ...LAST_TO_ACT },
     },
     {
       id: "wrong-size-turn",
@@ -1072,7 +1222,7 @@ export const overStreets: Lesson = {
           prompt:
             "Say the whole plan for this hand on the turn, stop signs included, before you put a chip in.",
           model:
-            "$40 now. Ace-nine goes, and sixes, small pairs, ace-queen and jacks come along. On most rivers I bet $120, because he folds all of those except some jacks. Not on a jack, careful on an ace. If a ten comes I've got a straight. If he raises, I'm done.",
+            "$40 now. Ace-nine goes, and sixes, small pairs, ace-queen and jacks come along. On most rivers I bet $120, because he folds all of those except some jacks. Not on a jack, and I count again on an ace. If a ten comes I've got a straight. If he raises, I'm done.",
           points: [
             "You named the hands you want to fold on the river",
             "The turn size keeps them in",

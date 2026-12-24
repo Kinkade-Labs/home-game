@@ -80,7 +80,8 @@ const flushReg: Spot = {
   villains: {
     BTN: {
       type: "reg",
-      notes: "Bets top pair on the river and has turned over a bluff there. Twice this month.",
+      notes:
+        "Bets top pair on rivers: three times this month, once with a flush card just out. Has turned over a bluff there too.",
     },
   },
   line: {
@@ -187,7 +188,7 @@ export const CHECKPOINT: DrillItem[] = [
             id: "limp",
             act: "call",
             verdict: "wrong",
-            why: "Four people behind you, any of whom can raise, and you're first when they don't.",
+            why: "Five people behind you, any of whom can raise, and you're first when they don't.",
           },
           {
             id: "raise",
@@ -620,7 +621,7 @@ export const CHECKPOINT: DrillItem[] = [
             id: "call",
             act: "call",
             verdict: "fine",
-            why: "Six outs and a fair price. You'd be first on the turn, still with ace-high, three times in four.",
+            why: "Six outs and a fair price. You'd be first on the turn, still with ace-high, nearly nine times in ten.",
           },
           {
             id: "raise",
@@ -666,18 +667,18 @@ export const CHECKPOINT: DrillItem[] = [
             id: "small",
             act: "bet",
             size: 0.33,
-            verdict: "fine",
-            why: "$60. Kings pay, and spades pay too, which is lovely, since a flush loses. You'll have to get the rest on the river, on whatever card comes.",
+            verdict: "best",
+            why: "$60 now and $148 on the river is the same $208 from a king. And the spades pay the first $60, which is lovely, since a flush loses.",
           },
           {
             id: "shove",
             act: "allin",
-            verdict: "best",
-            why: "Somebody who never folds a king, on king-high, holding a king most of the time. Ask for all of it.",
+            verdict: "fine",
+            why: "A king pays it. So it isn't a mistake against this one. But the draws go, and they were about to pay you for nothing.",
           },
         ],
         explain:
-          "With a hand that can't be caught, the usual move is to bet small and keep the draws around. That's for someone who might leave. On this flop the person who called your raise has a king about seven times in ten, and you've got a note about what they do with kings. What you know about the person comes first.",
+          "Only two kings in the deck can catch you, so there's no hurry. And the note says it twice: a king isn't going anywhere, whichever way you split the money, and a draw leaves when it gets expensive. So don't make it expensive yet. Shove today if you've seen this person pay turns and then get away from a king on an ugly river.",
       },
     ],
   },
@@ -720,7 +721,7 @@ export const CHECKPOINT: DrillItem[] = [
             act: "bet",
             size: 1.8,
             verdict: "wrong",
-            why: "Only a ten calls $38. You had it beaten by everyone who'd have paid $12.",
+            why: "Only a ten calls $40. The small pairs you beat would have paid $12, and they've gone.",
           },
         ],
         explain:
@@ -751,7 +752,7 @@ export const CHECKPOINT: DrillItem[] = [
         options: [
           {
             id: "kt",
-            label: "[Ks Tc]",
+            label: "[Ks Td]",
             right: true,
             why: "Two pair since the flop, betting like it.",
           },

@@ -12,7 +12,13 @@ const queens: Spot = {
   stack: 300,
   hero: "CO",
   cards: "Qh Qs",
-  villains: { BB: { type: "rec" } },
+  villains: {
+    BB: {
+      type: "rec",
+      notes:
+        "Raises when he makes a straight early. Has bet two missed draws on rivers tonight, both for about half the pot.",
+    },
+  },
   line: {
     pre: "CO raise 10, BB call",
     flop: { cards: "9c 8d 4s", acts: "BB check, CO bet 14, BB call" },
@@ -185,6 +191,7 @@ export const oneCard: Lesson = {
           buckets: [
             { id: "straight", label: "Made a straight" },
             { id: "paid", label: "Still just a pair or two" },
+            { id: "missed", label: "Missed" },
           ],
           items: [
             { id: "t9", label: "T-9 and T-8", hands: "T9, T8", in: "straight" },
@@ -193,9 +200,16 @@ export const oneCard: Lesson = {
             { id: "nines", label: "A-9, K-9, Q-9, J-9", hands: "A9, K9, Q9, J9", in: "paid" },
             { id: "eights", label: "A-8, K-8, J-8", hands: "A8, K8, J8", in: "paid" },
             { id: "two-pair", label: "9-8 and 8-7", hands: "98, 87", in: "paid" },
+            {
+              id: "queen-jack",
+              label: "Q-J",
+              hands: "QJ",
+              in: "missed",
+              why: "It needed the ten itself. The six does nothing for it.",
+            },
           ],
           explain:
-            "Tens especially. Half the reasons to call on nine-eight-four, and then again when the seven came, had a ten in them. Allow for how often they'd have taken each hand this far and a ten or a five is there about 36% of the time.\n\nIt's the busted-draw idea backwards. On a quiet river, the people who were chasing have nothing. On this one, they've all arrived.",
+            "Tens especially. Half the reasons to call on nine-eight-four, and then again when the seven came, had a ten in them. Count these and a ten or a five is there about 4 times in 10. (Jack-ten and six-five made their straight on the seven. This person usually raises those, so there are only a few about.)\n\nIt's the busted-draw idea backwards. On a quiet river, the people who were chasing have nothing. On this one, nearly all of them have arrived.",
         }),
       ],
     },
@@ -205,7 +219,7 @@ export const oneCard: Lesson = {
       table: { spot: queens },
       blocks: [
         text(
-          "36% was before they'd done anything. Then someone who checked and called for two streets put out $55, half the pot.",
+          "That 4 in 10 was before they'd done anything. Then someone who checked and called for two streets put out $55, half the pot.",
         ),
         ask({
           id: "queens-facing",
@@ -218,7 +232,7 @@ export const oneCard: Lesson = {
               "fold",
               "fold",
               "best",
-              "You need 25% and you've got about 12. One pair beats a bluff here and nothing else.",
+              "You need 25% and you've got about 11. One pair beats a bluff here and nothing else.",
             ),
             move(
               "call",
@@ -229,11 +243,11 @@ export const oneCard: Lesson = {
             move("shove", "allin", "wrong", "You can't fold out a straight. They can see it too."),
           ],
           explain:
-            "Go through what bets. The straights do. The nines, eights and two pairs are as unhappy about the six as you are, so they check. The missed hands could bluff, and a few do, but there's hardly anything left that missed.\n\nYou'd call against someone who bets every ugly card because it's ugly. You'd want to have seen that, not to be guessing it.",
+            "Go through what bets. The straights do. The nines, eights and two pairs are as unhappy about the six as you are, so they check. The missed hands could bluff, and this person does it, but only queen-jack is left that missed. That's eight combos against fifty-odd straights.\n\nYou'd call against someone who bets every ugly card because it's ugly. You'd want to have seen that, not to be guessing it.",
         }),
         trap(
           "The set feels different",
-          "Put nine-nine in your hand and it's the same fold. You have about 15% now, up from 12. Three of a kind beats all the hands that are checking.",
+          "Put nine-nine in your hand and it's the same fold. You have about 20% now, up from 11. Three of a kind beats all the hands that are checking.",
         ),
       ],
     },
@@ -265,7 +279,7 @@ export const oneCard: Lesson = {
             best(
               "tenth",
               "About 1 time in 10",
-              "Straights call. A few two pairs can't help themselves. That's the list.",
+              "Straights call. A few two pairs can't help themselves, and they beat you too. Now and then a nine does it.",
             ),
           ],
           explain:
@@ -296,13 +310,13 @@ export const oneCard: Lesson = {
               "fold",
               "fold",
               "best",
-              "Every ten beats you, and tens are most of what's betting. You're good about 15% of the time.",
+              "Every ten beats you, and tens are most of what's betting. You're a hair short of the 25% you need.",
             ),
             move(
               "call",
               "call",
               "fine",
-              "Folding a straight hurts, and against someone who bets a five here as happily as a ten, it's close.",
+              "It's right on the line. Against someone who bets every five here as happily as a ten, it's a call.",
             ),
             move(
               "raise",
@@ -319,15 +333,15 @@ export const oneCard: Lesson = {
           kind: "compare",
           head: ["You have", "Your straight", "Against this $55 bet"],
           rows: [
-            ["Queens", "None", "Win 12%"],
-            ["A five", "Nine-high", "15%. Splits with fives"],
-            ["One ten", "Ten-high", "58%. Splits with tens"],
-            ["Jack-ten", "Jack-high, the {nuts}", "99%"],
+            ["Queens", "None", "Win 11%"],
+            ["A five", "Nine-high", "24%. Splits with fives"],
+            ["One ten", "Ten-high", "66%. Splits with tens"],
+            ["Jack-ten", "Jack-high, the {nuts}", "98%"],
           ],
-          note: "Splits count as half. You need 25% to call.",
+          note: "Say every ten bets, half the fives, a few slow jack-tens and all the queen-jacks. Splits count as half. You need 25% to call.",
         },
         text(
-          "Look at the ten. It's the second-best hand possible, and it wins only a bit over half, because so many of the others are the same hand. You call. You don't get rich.",
+          "Look at the ten. It's the second-best hand possible, and it wins only two in three, because so many of the others are the same hand. You call. You don't get rich.",
         ),
       ],
     },
@@ -445,14 +459,18 @@ export const oneCard: Lesson = {
                   best(
                     "ten",
                     "A ten, usually",
-                    "Three quarters of the time it's a straight, and mostly that end of it.",
+                    "It's a straight far more often than not, and mostly that end of it.",
                   ),
                   wrong(
                     "nine",
                     "A nine or two pair",
                     "Those didn't like the six any more than you did.",
                   ),
-                  wrong("missed", "A missed draw", "Which one? The straight draws all got there."),
+                  wrong(
+                    "missed",
+                    "A missed draw",
+                    "Queen-jack, and that's the only one. The other straight draws all got there.",
+                  ),
                 ],
                 explain: "Fold. You've done this one.",
               },
@@ -475,21 +493,21 @@ export const oneCard: Lesson = {
                       "fold",
                       "fold",
                       "wrong",
-                      "Queen-ten, ace-ten and queen-jack all missed, and some of them don't want to give up.",
+                      "Queen-ten, ace-ten and queen-jack all missed, and you've seen what he does with those.",
                     ),
                     move(
                       "call",
                       "call",
                       "best",
-                      "You need 25% and you've got a bit over half. The tens are bluffs now.",
+                      "You need 25%. If even a third of the misses bet, you've got about 40. The tens are bluffs now.",
                     ),
                     move("raise", "allin", "wrong", "Bluffs fold, and jack-ten and sets don't."),
                   ],
                   explain:
-                    "The very same hands are in there. Queen-ten bet both rivers. On one it had a straight and on the other it had a dream.",
+                    "The very same hands are in there. Queen-ten bet both rivers. On one it had a straight and on the other it had a dream.\n\nThis one needs the note, though. Having a miss isn't betting it. If this were someone who gives up when the draw doesn't come, the bet is sets, two pair and a slow jack-ten, and you fold. You need about one bluff for every three real hands, and you've watched him do it twice.",
                 },
                 shift:
-                  "You went from 12% to a bit over 50% on one card, and it wasn't your card. It decided whether their tens were value or air.",
+                  "You went from 11% to a comfortable call on one card, and it wasn't your card. It decided whether their tens were value or air.",
               },
               {
                 id: "one-ten",
@@ -543,7 +561,7 @@ export const oneCard: Lesson = {
                       "small",
                       "bet",
                       "fine",
-                      "$25 comes out about the same as checking: a few two pairs look you up and every straight does. No reason to bother.",
+                      "$25 comes out about the same as checking: a few nines look you up, and so do the two pairs and every straight. No reason to bother.",
                       0.25,
                     ),
                     move("half", "bet", "wrong", "Straights call. Nines don't.", 0.5),
@@ -922,7 +940,7 @@ export const oneCard: Lesson = {
         prompt:
           "Queens on nine-eight-four-seven, called twice. The river's coming. Say which cards put four in a row out there, and what you'll do when one lands.",
         model:
-          "A six or a ten. On a six, any ten or five has it, and on a ten, any jack or six. They called with a lot of those. If one comes and they bet, I fold my queens. If they check, I check. On anything quiet I can bet again, or call if they stab, because then those hands missed.",
+          "A six or a ten. On a six, any ten or five has it, and on a ten, any jack or six. They called with a lot of those. If one comes and they bet, I fold my queens. If they check, I check. On anything quiet I can bet again, or call if they stab, because then most of those hands missed and this one bets his misses.",
         points: [
           "You named both cards",
           "You said which cards in their hand would make it",
@@ -930,7 +948,7 @@ export const oneCard: Lesson = {
           "You said what a quiet river means for the same hands",
         ],
         explain:
-          "Also a jack puts four out there with a gap: jack, nine, eight, seven, and then every ten has it. If you got that one too, you're ahead of most of the table.",
+          "A jack puts four out there with a gap, and then every ten has it. So does a five, and then it's every six. If you got those too, you're ahead of most of the table.",
       },
     ),
     drill(

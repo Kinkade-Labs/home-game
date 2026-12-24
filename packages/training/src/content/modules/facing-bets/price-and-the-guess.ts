@@ -26,7 +26,8 @@ const jackTenReg: Spot = {
   villains: {
     BTN: {
       type: "reg",
-      notes: "Three-street bluffer. You've seen two of them, both missed draws.",
+      notes:
+        "Three times tonight you saw how a missed draw ended. Twice they bet all three streets with it. Once they checked the river.",
     },
   },
   line: {
@@ -230,7 +231,7 @@ export const priceAndTheGuess: Lesson = {
             within: 1,
             unit: "combos",
             explain:
-              "10 against 18 is 10 ÷ 28, about 36%. There are 16 ace-kings in the deck for them. So you need them to shove roughly **six in ten** of their ace-kings.",
+              "10 against 18 is 10 ÷ 28, about 36%. There are 16 ace-kings in the deck for them. So ten is level and eleven makes money: they have to shove roughly **two in three** of their ace-kings.",
           },
         },
         {
@@ -369,7 +370,7 @@ export const priceAndTheGuess: Lesson = {
                 id: "ak",
                 label: "Whether this person shoves ace-king after missing twice",
                 verdict: "best",
-                why: "Turn that one round and the answer turns with it. None of the others can do that.",
+                why: "Turn that one round and the answer turns with it.",
               },
               {
                 id: "diamonds",
@@ -379,7 +380,7 @@ export const priceAndTheGuess: Lesson = {
               },
             ],
             explain:
-              "The cards are face up, and the price is a sum. That nearly always leaves one sentence about a person holding up the decision. Find it, and the hand isn't close any more. It's a yes or a no you happen not to know yet.",
+              "The cards are face up, and the price is a sum. Queens can matter at the edge: eight ace-kings is a call against 12 and a fold against 18. But first you need the eight. That nearly always leaves one sentence about a person holding up the decision. Find it, and the hand isn't close any more. It's a yes or a no you happen not to know yet.",
           },
         },
       ],
@@ -396,11 +397,11 @@ export const priceAndTheGuess: Lesson = {
             { think: "goal", text: "I win this when they have ace-king, and at no other time." },
             {
               think: "predict",
-              text: "If I call I need six in ten of those ace-kings to be shoving.",
+              text: "If I call I need ten or eleven of those ace-kings to be shoving. Or, the same thing from the other end: more than one in three of these shoves has to be ace-king.",
             },
             {
               think: "choose",
-              text: "“This person shoves ace-king when it misses, more often than not.” I've paid to see that twice. Call.",
+              text: "“More than one in three of this person's shoves here is ace-king.” I've paid to see three of them, and two were. Call.",
             },
           ],
         },
@@ -428,7 +429,7 @@ export const priceAndTheGuess: Lesson = {
               },
             ],
             explain:
-              "Without those three hands it's a fold. Sixteen ace-kings *exist* for anybody who re-raises, and that's a fact about the deck.\n\nSay it as a claim about them and you can also find out you were wrong. If the next one checks ace-king on the river, your sentence just got weaker, and you'll know to pay less for it. “I felt like they were bluffing” never gets any better.",
+              "Without those three hands it's a fold. Sixteen ace-kings *exist* for anybody who re-raises, and that's a fact about the deck.\n\nNotice what your three hands measured. They tell you how many *shoves* were ace-king, and that's the 36% question. They don't tell you how many ace-kings gave up along the way, because nobody shows you those.\n\nSay it as a claim about them and you can also find out you were wrong. If the next one checks ace-king on the river, your sentence just got weaker, and you'll know to pay less for it. “I felt like they were bluffing” never gets any better.",
           },
         },
       ],
@@ -511,7 +512,7 @@ export const priceAndTheGuess: Lesson = {
                     id: "call",
                     act: "call",
                     verdict: "best",
-                    why: "You need ten of the sixteen, and the evidence says they fire it.",
+                    why: "More than one shove in three has to be ace-king, and it's been two out of three.",
                   },
                 ],
                 explain: "18 against you, up to 16 on your side, and a sentence you've checked.",
@@ -568,7 +569,7 @@ export const priceAndTheGuess: Lesson = {
                   within: 1,
                   unit: "combos",
                   explain:
-                    "3 ÷ 21 is 14%. So the sentence only has to be true about one time in five: “this nit sometimes takes a cheap swing with ace-king”. That's a much easier claim to believe than the last one. You can fold to $700 and call $120 on the same night, against the same person, without contradicting yourself.",
+                    "3 ÷ 21 is 14%, just short, and 4 makes money. So the sentence only has to be true about one time in four: “this nit sometimes takes a cheap swing with ace-king”. That's a much easier claim to believe than the last one. You can fold to $700 and call $120 on the same night, against the same person, without contradicting yourself. And if you don't believe even the small one, fold again.",
                 },
                 shift:
                   "The columns are the same as they were for $700. The price moved the bar from ten ace-kings to three, and that's all it did.",
@@ -747,35 +748,44 @@ export const priceAndTheGuess: Lesson = {
           items: [
             { id: "jacks", label: "A-J, K-J, Q-J", hands: "AJ, KJ, QJ", in: "theirs" },
             { id: "overs", label: "Q-Q or better", hands: "QQ+", in: "theirs" },
-            { id: "sets", label: "J-J, 9-9, 4-4", hands: "JJ, 99, 44", in: "theirs" },
+            { id: "sets", label: "J-J, 9-9, 4-4, and J-9", hands: "JJ, 99, 44, J9", in: "theirs" },
+            {
+              id: "wheel",
+              label: "[6s 5s]",
+              hands: "6s5s",
+              in: "theirs",
+              why: "Two, three, four, five, six. The river gave it a straight.",
+            },
             { id: "straighty", label: "Q-T, K-T, 8-7 suited", hands: "QT, KT, 87s", in: "yours" },
             {
               id: "spades",
-              label: "Spades: A-K, A-Q, A-8, A-7, K-Q, 7-6, 6-5",
-              hands: "AsKs, AsQs, AsTs, As8s, As7s, As6s, KsQs, 7s6s, 6s5s",
+              label: "Spades: A-K, A-Q, A-T, A-8, A-7, A-6, K-Q, 7-6",
+              hands: "AsKs, AsQs, AsTs, As8s, As7s, As6s, KsQs, 7s6s",
               in: "yours",
             },
           ],
-          explain: "49 beat you and 37 missed. You need about 15 of those 37 to be betting.",
+          explain:
+            "56 beat you and 36 missed. You need about 17 of those 36 to be betting, so nearly half.",
         },
         {
           id: "move",
           think: "choose",
           concepts: ["read", "bluff-catcher"],
           kind: "act",
-          prompt: "You've seen this person bluff three streets twice. $45 to call.",
+          prompt:
+            "You've seen three of this person's missed draws reach a river, and two of them bet again. $45 to call.",
           options: [
             {
               id: "fold",
               act: "fold",
-              verdict: "wrong",
-              why: "You'd be saying they fire fewer than four in ten of what missed. You've watched them do it, twice.",
+              verdict: "fine",
+              why: "You'd be saying they fire fewer than half of what missed. Three hands isn't much, and king-ten and eight-seven only had a gutshot, so some of those stopped on the turn.",
             },
             {
               id: "call",
               act: "call",
               verdict: "best",
-              why: "The bar's low, the column's full, and the sentence is one you've checked.",
+              why: "The bar's low, and two out of three is what you've seen. You need about half.",
             },
             {
               id: "raise",
@@ -785,7 +795,7 @@ export const priceAndTheGuess: Lesson = {
             },
           ],
           explain:
-            "Sentence: “this reg bets at least four in ten of the draws that miss”. If they were the kind who's brave for two streets and then remembers rent, the same count would be a fold.",
+            "Sentence: “this reg bets about half of the draws that miss”. If they were the kind who's brave for two streets and then remembers rent, the same count would be a fold.",
         },
       ],
     },
@@ -1186,7 +1196,7 @@ export const priceAndTheGuess: Lesson = {
           prompt:
             "Jack-ten again, $45 into $105, and you're calling. Say the one sentence your call depends on. It has to be something you could turn out to be wrong about.",
           model:
-            "“This reg bets at least four in ten of the draws they miss on this river.” If I see them check queen-ten back on a few boards like this, I'll have been wrong, and next time I fold.",
+            "“This reg bets about half of the draws they miss on this river.” If I see them check queen-ten back on a few boards like this, I'll have been wrong, and next time I fold.",
           points: [
             "It was about them and not about your hand",
             "It named hands, or a type of hand",

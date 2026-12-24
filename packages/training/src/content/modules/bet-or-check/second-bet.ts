@@ -152,8 +152,8 @@ export const SECOND_BET: Lesson = {
                 id: "half",
                 act: "bet",
                 size: 0.5,
-                verdict: "fine",
-                why: "Sixes, sevens and draws call, so it makes money. It's as good as checking, give or take a few dollars. Just know that it's your last one.",
+                verdict: "best",
+                why: "Sixes, sevens and draws call, so it makes money, about as much as checking. Just know that it's your last one.",
               },
               {
                 id: "big",
@@ -164,7 +164,7 @@ export const SECOND_BET: Lesson = {
               },
             ],
             explain:
-              "You beat a little more than half of what's calling. That's worth one more bet and it isn't worth two. So the real question isn't “bet or check?” It's **which street gets the last one?**",
+              "You beat a little more than half of what's calling. That's worth one more bet and it isn't worth two. So the real question isn't “bet or check?” It's **which street gets the last one?** Against this person the two are close to level. In a minute you'll meet people who tip it.",
           },
         },
       ],
@@ -273,21 +273,21 @@ export const SECOND_BET: Lesson = {
               },
             ],
             explain:
-              "We dealt both hands out against our own station, every river, playing each one as well as we could from there.",
+              "Here's a rough way to see the difference. Take every hand in the sort you just did and have all of them call $100.",
           },
         },
         {
           kind: "compare",
-          head: ["On this turn", "Check", "Bet $100"],
+          head: ["Your hand", "Wins by the river", "Each $100 they call earns"],
           rows: [
-            ["[Tc 8c] makes about", "$74", "$78"],
-            ["[Ac Qh] makes about", "$122", "$147"],
+            ["[Tc 8c]", "54%", "$8"],
+            ["[Ac Qh]", "88%", "$77"],
           ],
-          note: "Dollars you end up with from here on average, out of the $102 in the middle and whatever goes in later. It's a bot, so trust the gap and not the pennies.",
+          note: "$100 out, and your share of the $200 that goes in. If only the better half of their hands called, both numbers would be smaller.",
         },
         {
           kind: "text",
-          text: "With ten-eight it hardly matters. With ace-queen the check costs you about $25 a go, and you'd never notice, because you still won the pot.",
+          text: "With ten-eight it hardly matters. With ace-queen you can bet the river too, so a turn check throws away one whole bet, and you'd never notice, because you still won the pot.",
         },
         {
           kind: "callout",
@@ -518,7 +518,7 @@ export const SECOND_BET: Lesson = {
                       id: "check",
                       act: "check",
                       verdict: "wrong",
-                      why: "About $25 less than betting, for the pleasure of looking sneaky.",
+                      why: "One whole bet less, for the pleasure of looking sneaky.",
                     },
                     {
                       id: "bet",
@@ -590,26 +590,26 @@ export const SECOND_BET: Lesson = {
                     {
                       id: "check",
                       act: "check",
-                      verdict: "fine",
-                      why: "They'll often bet the river for you, with hands that would never have called. It isn't lazy. It does mean you only get paid once.",
+                      verdict: "best",
+                      why: "They bet the river whenever the turn is checked, with hands that would fold to you now. Check, then call.",
                     },
                     {
                       id: "half",
                       act: "bet",
                       size: 0.5,
-                      verdict: "best",
-                      why: "Sixes, fives, ace-high, any old gutshot. You're ahead of about eight in ten of what calls.",
+                      verdict: "fine",
+                      why: "It gets called by plenty you beat. You've seen what this person does when you check, though, and that's worth more. Better if you'd also watched them call two bets with junk.",
                     },
                   ],
                   explain:
-                    "You may get raised by eight-high and have to decide whether you believe in tens. Decide now: call one raise, don't make one.",
+                    "The one thing you've watched them do is bet rivers after a check. So the last bet goes there, and they're the one who puts it in. You call it. Decide that now, because it won't feel comfortable when the $90 arrives.",
                 },
                 shift:
-                  "Same tens, same board, and the hand went from one bet to two. The number of bets isn't printed on your cards. It depends on how bad the calls are.",
+                  "Same tens, same board, one bet either way. With the station it hardly mattered which street got it. This person's habit decides it.",
               },
             ],
             lesson:
-              "How many bets your hand has depends on who's paying. Where to put them depends on what the card did.",
+              "How many bets your hand has depends on who's paying. Where to put them depends on what the card did, and on who bets if you don't.",
           },
         },
       ],
@@ -806,7 +806,7 @@ export const SECOND_BET: Lesson = {
             { id: "k64", label: "[Kc 6d 2s]", in: "later" },
           ],
           explain:
-            "Can the next card take away the hand that's paying? If yes, collect now. If the board's asleep, a turn check costs you next to nothing and makes a seven feel brave by the river.",
+            "Can the next card take away the hand that's paying? If yes, collect now. If the board's asleep, a turn check costs you little.\n\nIt doesn't earn anything by itself, though. For the river to be the better street, the check has to change something: they bet at you because you looked weak, or they call a hand they'd have folded. If this person does neither, flop and turn is fine on the quiet ones too.",
         },
       ],
     },
@@ -837,12 +837,19 @@ export const SECOND_BET: Lesson = {
                 id: "small",
                 act: "bet",
                 size: 0.4,
-                verdict: "fine",
+                verdict: "best",
                 why: "Pocket pairs and a few worse kings call. So do every seven and every better king. It's about as good as checking.",
+              },
+              {
+                id: "big",
+                act: "bet",
+                size: 1.2,
+                verdict: "wrong",
+                why: "The pocket pairs leave. Sevens and better kings stay, and there's your whole audience.",
               },
             ],
             explain:
-              "Close, and that's the point: with this hand on this board you lose nothing by waiting. With king-queen you would, because king-queen has three bets in it against somebody who calls.",
+              "Level, and that's the point: with this hand on this board you lose nothing by waiting. With king-queen you would, because king-queen has three bets in it against somebody who calls.",
           },
         },
         twists: [

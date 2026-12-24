@@ -13,7 +13,13 @@ const sevensSet: Spot = {
   id: "facing-bets.sevens-set-lead",
   hero: "BTN",
   cards: "7c 7h",
-  villains: { BB: { type: "rec", notes: "Checked to the raiser on every flop so far." } },
+  villains: {
+    BB: {
+      type: "rec",
+      notes:
+        "Checked to the raiser on every flop so far. Led one river tonight, big, and it had just made their straight.",
+    },
+  },
   line: {
     pre: "BTN raise 10, BB call",
     flop: { cards: "Ts 9d 7s", acts: "BB check, BTN bet 15, BB call" },
@@ -390,15 +396,15 @@ export const leads: Lesson = {
               {
                 id: "check",
                 act: "check",
-                verdict: "wrong",
-                why: "King-queen, jacks and ace-nine would all have paid something.",
+                verdict: "fine",
+                why: "It's a thin bet. If you don't think jacks and tens pay with three spades out, the sets even it up and this is right.",
               },
               {
                 id: "third",
                 act: "bet",
                 size: 0.3,
                 verdict: "best",
-                why: "A price that one pair can still say yes to with three spades out.",
+                why: "A price that one pair can still say yes to. Twelve worse queens, and about half of the jacks, tens and nines, against nine sets and a few straights and flushes that kept quiet.",
               },
               {
                 id: "pot",
@@ -409,7 +415,7 @@ export const leads: Lesson = {
               },
             ],
             explain:
-              "And if you had [Kd Td] here, with nothing? Same read, other size, and one more thing to know: can this person fold a pair? That one's in the drills.",
+              "And if you had [Kd Td] here, with nothing? The check takes out the hands that would have snapped you off. It doesn't make anybody fold. That one's in the drills.",
           },
         },
       ],
@@ -515,8 +521,8 @@ export const leads: Lesson = {
                     {
                       id: "check",
                       act: "check",
-                      verdict: "wrong",
-                      why: "You've just learned they probably haven't got it. Use it.",
+                      verdict: "fine",
+                      why: "Safe. You've just learned they probably haven't got it, though, and king-queen would pay.",
                     },
                     {
                       id: "third",
@@ -1005,7 +1011,13 @@ export const leads: Lesson = {
           items: [
             { id: "nines", label: "A-9, T-9 suited", hands: "A9s, T9s", in: "folds" },
             { id: "pairs", label: "J-J, T-T, 7-7", hands: "JJ, TT, 77", in: "folds" },
-            { id: "high", label: "A-K, A-J that never got there", hands: "AK, AJ", in: "folds" },
+            {
+              id: "high",
+              label: "A-J suited, not spades: a gutshot that missed",
+              hands: "AhJh, AdJd, AcJc",
+              in: "folds",
+              why: "There's hardly any ace-high. Who calls $50 and then $80 with nothing but an ace?",
+            },
             {
               id: "queens",
               label: "A-Q, K-Q, Q-J suited",
@@ -1016,7 +1028,7 @@ export const leads: Lesson = {
             { id: "sets", label: "9-9, 8-8, 3-3", hands: "99, 88, 33", in: "calls" },
           ],
           explain:
-            "48 go and 33 stay, and $300 has to work about 42% of the time. But look where the 48 come from: 28 are ace-highs that called you twice. If this person doesn't get here with those, it's 20 against 33, and you'd need some queens to fold as well.",
+            "23 go and 33 stay. That's 41%, and $300 has to work about 42% of the time. It's tempting to add all their ace-kings to the folds. Ask whether those would still be here: they'd have had to call $50 and $80 with ace-high.",
         },
         {
           id: "move",
@@ -1028,8 +1040,8 @@ export const leads: Lesson = {
             {
               id: "check",
               act: "check",
-              verdict: "fine",
-              why: "You'll lose, but it's free. If this person never folds a pair, it's the best play.",
+              verdict: "best",
+              why: "You'll lose, but it's free. The count comes up a little short, and that's with every pair under the queen folding.",
             },
             {
               id: "small",
@@ -1048,12 +1060,12 @@ export const leads: Lesson = {
               id: "big",
               act: "bet",
               size: 0.75,
-              verdict: "best",
-              why: "No flush, most likely, and somebody you've seen fold a pair to this. You've bet all the way like you could have it.",
+              verdict: "fine",
+              why: "No flush, most likely, and you've seen them fold jacks to this. If a few of the queens go too, it makes money. You haven't seen that part.",
             },
           ],
           explain:
-            "Two reads make this, and you need both. The missing lead took out the hands that would have snapped you off. The folded jacks say the pairs can go. With only the first one, check and lose quietly.",
+            "Two reads point towards a bluff. The missing lead took out the hands that would have snapped you off, and the folded jacks say the small pairs can go. What's missing is the queens. See this person let go of king-queen on a river like this and the bluff is on. Until then, check and lose quietly.",
         },
       ],
     },

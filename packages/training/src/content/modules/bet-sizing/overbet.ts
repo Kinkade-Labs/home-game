@@ -229,7 +229,7 @@ export const overbets: Lesson = {
               { id: "nines", label: "A-9 and T-9 suited", hands: "A9s, T9s", in: "folds" },
               {
                 id: "missed",
-                label: "K-J, K-T suited: missed gutshots",
+                label: "K-J, K-T suited: missed {gutshot|gutshots}",
                 hands: "KhJh, KcJc, KhTh, KcTc",
                 in: "folds",
               },
@@ -345,7 +345,7 @@ export const overbets: Lesson = {
                 why: "Tens fold. Queens don't, and it's mostly queens.",
               },
               {
-                upTo: 1.25,
+                upTo: 1.24,
                 verdict: "fine",
                 why: "Near the line. It might do it, and if it does it did it cheaply.",
               },
@@ -1005,7 +1005,7 @@ export const overbets: Lesson = {
             {
               upTo: 0.7,
               verdict: "best",
-              why: "$5 to $15. A nine, a six or a stubborn king might pay it.",
+              why: "$4 to $15. A nine, a six or a stubborn king might pay it.",
             },
             {
               upTo: 1.2,

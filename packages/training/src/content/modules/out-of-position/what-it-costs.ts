@@ -88,7 +88,11 @@ const queensLast: Spot = vary(queensThreeWay, {
   hero: "BTN",
   villains: {
     BTN: undefined,
-    HJ: { type: "rec", notes: "Calls a lot. Bets when they've hit something." },
+    HJ: {
+      type: "rec",
+      notes:
+        "Bets top pair as soon as it's checked to them. Got raised twice doing it tonight, and called both times.",
+    },
     CO: { type: "rec", notes: "Came along with everything so far, and paid off twice." },
   },
   line: { flop: { cards: "Ts 8s 4d", acts: "HJ check, CO check" } },
@@ -338,7 +342,7 @@ export const whatItCosts: Lesson = {
         },
         {
           kind: "text",
-          text: "So checking is a good habit from the front, and a station is where the habit stops: they'd love to call you and it won't occur to them to bet. Notice what the last column says, too. Check, **then raise**. If you check and only ever call, you've let them set the price with the hand you wanted to charge for.",
+          text: "So checking is a good habit from the front, and a station is where the habit stops: they'd love to call you and it won't occur to them to bet. Notice what the last column says, too. Check, **then raise**. If you check and only ever call, you've let them set the price with the hand you wanted to charge for. (That's a rule for the small bets. A big one from a careful person is a different conversation, and it gets its own lesson.)",
         },
         {
           kind: "callout",
@@ -488,13 +492,13 @@ export const whatItCosts: Lesson = {
                 id: "call",
                 label: "Call, and expect to be done if a real bet comes on the river",
                 verdict: "best",
-                why: "K-Q still beats eights, K-J and the occasional bet with nothing. That covers $30. It doesn't cover $30 and then $90.",
+                why: "K-Q still beats eights and K-J, and you've seen this person bet those. That covers $30. It doesn't cover $30 and then $90.",
               },
               {
                 id: "fold",
                 label: "Fold. The ace beat me and they've bet it",
-                verdict: "wrong",
-                why: "Right against someone tight. This one bets eights and a worse king here too, far more than one time in four.",
+                verdict: "fine",
+                why: "Right against most people you haven't watched, because it takes an ace to bet this card. This one has bet second pair here twice.",
               },
               {
                 id: "raise",
@@ -504,7 +508,7 @@ export const whatItCosts: Lesson = {
               },
             ],
             explain:
-              "The plan was “one normal bet”, made when you were calm. $30 into $63 is a normal bet, and against what bets it you win about four times in ten. If it had been $60, that's down to one in four, you'd need one in three, and the same plan says fold.",
+              "The plan was “one normal bet”, made when you were calm. $30 into $63 is a normal bet. If they only bet aces and two pair, you win about one time in twenty. Put in a quarter of their K-J and their eights and you're right on the price. Half of them and you win one time in three. That's what the two turns you saw are worth. If it had been $60, you'd need one in three with a river still to come, and the same plan says fold.",
           },
         },
       ],
@@ -554,14 +558,14 @@ export const whatItCosts: Lesson = {
                 id: "check",
                 act: "check",
                 verdict: "best",
-                why: "As long as you're going to raise when one of them bets. You'll have heard from both before you put a chip in.",
+                why: "As long as you're going to raise. The cutoff bets a ten for you, and you've seen a ten call the raise.",
               },
               {
                 id: "bet",
                 act: "bet",
                 size: 0.65,
                 verdict: "fine",
-                why: "A perfectly good bet: tens, eights and spades call. It's the better play if these two never bet for themselves.",
+                why: "A perfectly good bet: tens, eights and spades call. It's the better play if you haven't seen either of them bet for themselves, because more than half the time nobody does.",
               },
               {
                 id: "pot",
@@ -572,7 +576,7 @@ export const whatItCosts: Lesson = {
               },
             ],
             explain:
-              "This is closer than either side will admit at the table. In our bots' hands a $25 bet makes about $49, and check-and-raise makes about $58. Check and just **call**, though, and it's $36. So the check is only better if you mean it. With two stations behind you it turns round: bet makes about $64 and the check $53.",
+              "This is closer than either side will admit at the table, and what tips it is the cutoff's note. If you check and nobody bets, two people get a free card, and that costs you. So you need tens that bet **and** pay the raise. Without that, bet your $25 and be happy. Check and then just **call** is the worst of the three. With two stations behind you it isn't close: bet.",
           },
         },
         {
@@ -649,8 +653,8 @@ export const whatItCosts: Lesson = {
               {
                 id: "queens",
                 label: "[Qh Qc]",
-                in: "raise",
-                why: "Ahead of both of them together more than half the time, and tens don't fold to one raise.",
+                in: ["raise", "call"],
+                why: "Ahead of both of them together about half the time. Raise because this cutoff calls raises with a ten. If only better hands would pay, call and look at the turn. If somebody comes back over the top, let it go.",
               },
               {
                 id: "ace-ten",
@@ -863,7 +867,7 @@ export const whatItCosts: Lesson = {
                       act: "bet",
                       size: 0.75,
                       verdict: "best",
-                      why: "$20 now leaves $28 for a pot of $67. Any turn, the rest goes in.",
+                      why: "$20 now leaves $28 for a pot of $67. On most turns the rest goes in.",
                     },
                     {
                       id: "shove",
@@ -873,7 +877,7 @@ export const whatItCosts: Lesson = {
                     },
                   ],
                   explain:
-                    "Two bets and it's done. An ace on the turn doesn't need a plan now either: with $28 left and $67 out there, you're in.",
+                    "Two bets and it's done. An ace on the turn is easy now too. Check it. If they put you in, it's $28 to win $95 and you've got the price. Don't push it in yourself, because it's mostly aces that call.",
                 },
                 shift:
                   "Still a bet, for a different reason. At $300 you bet because they pay twice. Here you bet to finish the hand before the seat can charge you for it.",
@@ -1229,7 +1233,7 @@ export const whatItCosts: Lesson = {
             },
           ],
           explain:
-            "It's a call from either seat. What the seat changes is why: on the button you're paying for two cards, here you're paying for one and for what they'll give you if it's a heart.",
+            "It's a call from either seat. What the seat changes is the turn. On the button, if they check, you can check too and see the river for nothing. From here that's up to them. If they bet the turn you pay again from either chair, and this person usually does.",
         },
       ],
     },
@@ -1490,17 +1494,18 @@ export const whatItCosts: Lesson = {
                 id: "check",
                 act: "check",
                 verdict: "best",
-                why: "Four times in ten one of them bets, and then you raise.",
+                why: "The cutoff bets a ten, and then you raise and get called.",
               },
               {
                 id: "bet",
                 act: "bet",
                 size: 0.65,
                 verdict: "fine",
-                why: "Good too. It's a few dollars behind on average, and simpler.",
+                why: "Good too, and simpler. If you hadn't seen the cutoff do it, this would be the play.",
               },
             ],
-            explain: "Close, and it leans to the check because you're going to raise.",
+            explain:
+              "Close, and it leans to the check because you're going to raise and you've seen the cutoff pay.",
           },
         },
         twists: [
@@ -1541,7 +1546,7 @@ export const whatItCosts: Lesson = {
             id: "last",
             changes: "position",
             from: "start",
-            say: "The two recs again. Now you're on the button, and they've both checked to you.",
+            say: "The two recs again, but you've got the button. The hijack raised this time, the cutoff called, and you came along with your queens. They've both checked to you.",
             table: { spot: queensLast },
             question: {
               id: "last",

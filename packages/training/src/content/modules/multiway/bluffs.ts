@@ -1147,7 +1147,7 @@ export const BLUFFS: Lesson = {
           prompt:
             "Talk yourself into this bluff properly: who might have it, what folds, who worries you, and what you do if you're called.",
           model:
-            "Two kings are out. The hijack was last to act on the flop and didn't bet, so he mostly hasn't got one. The big blind checked the flop to me like everybody does, then checked again. He could be sitting on it, but not often. Most of what's left has no pair on this board, and there are only two of them to get through. Neither's a station. I bet $12 and I need it to work a bit over one time in four. If anybody calls, I check the river and I've lost $22 on the hand.",
+            "Two kings are out. The hijack was last to act on the flop and didn't bet, so he mostly hasn't got one. The big blind checked the flop to me like everybody does, then checked again. He could be sitting on it, but not often.\n\nMost of what's left has no pair on this board, and there are only two of them to get through. Neither's a station. I bet $12 and I need it to work a bit over one time in four. If anybody calls, I check the river and I've lost $22 on the hand.",
           points: [
             "You said why a king is unlikely, for each of them",
             "You named the hands that fold",

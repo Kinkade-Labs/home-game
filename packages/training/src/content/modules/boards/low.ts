@@ -232,12 +232,12 @@ export const low: Lesson = {
             wrong(
               "jack",
               "A jack",
-              "Jack-nine made two pair. Queen-jack mostly folded the flop. About 1 hand in 11.",
+              "Jack-nine made two pair and ace-jack made a pair. Queen-jack mostly folded the flop. About 1 hand in 7.",
             ),
             wrong(
               "king",
               "A king",
-              "It looks the part. But king-queen and king-jack folded to $12, so there aren't many kings left. About 1 in 11.",
+              "It looks the part. But king-queen and king-jack folded to $12. King-nine is left, and ace-king if they didn't re-raise it. About 1 in 7.",
             ),
             best(
               "ace",
@@ -251,7 +251,7 @@ export const low: Lesson = {
             ),
           ],
           explain:
-            "On a nine-high board a loose player folds most hands with no pair, and makes an exception for ace-high. So after the call, about 4 hands in 10 have an ace in them and about 1 in 10 has a king.\n\nFour overcard ranks, and three of them are mostly noise.",
+            "On a nine-high board a loose player folds most hands with no pair, and makes an exception for ace-high. So after the call, about 4 hands in 10 have an ace in them and about 1 in 7 has a king. If they'd have re-raised ace-king before the flop, it's more like 1 in 15.\n\nFour overcard ranks, and three of them are mostly noise.",
         }),
       ],
     },
@@ -341,7 +341,7 @@ export const low: Lesson = {
                     move("half", "bet", "wrong", "You'd be building it for ace-five.", 0.67),
                   ],
                   explain:
-                    "One rank higher than the king and it changed four times as many hands. Take the {free-card}, hope for a cheap showdown, and fold to anything big.",
+                    "One rank higher than the king and it changed about three times as many hands. Take the {free-card}, hope for a cheap showdown, and fold to anything big.",
                 },
                 shift:
                   "To your tens, a king and an ace are the same card: both are bigger. To the hands that called, they aren't close.",
@@ -369,19 +369,19 @@ export const low: Lesson = {
                       "small",
                       "bet",
                       "wrong",
-                      "$15 needs 25% folds. On this card you get about 15.",
+                      "$15 needs 25% folds. A nine might go. The aces won't, and there are more of those.",
                       0.33,
                     ),
                     move(
                       "big",
                       "bet",
                       "wrong",
-                      "$30 needs 40% and gets about 25. You'd do better on the king.",
+                      "$30 needs 40%, and about 4 in 10 of their hands just made a pair of aces. You'd do better on the king.",
                       0.67,
                     ),
                   ],
                   explain:
-                    "“It's the card I'm supposed to have” is about you. It's also the card *they* called with. On the king this rec folds about 4 times in 10 to $30, which just about pays for itself.",
+                    "“It's the card I'm supposed to have” is about you. It's also the card *they* called with. On the king the small pairs and most of the ace-highs can let go, and $30 is somewhere near paying for itself.",
                 },
                 shift:
                   "The ace was bad for your tens because so many of them have it. It's a bad bluff for exactly the same reason.",
@@ -421,7 +421,7 @@ export const low: Lesson = {
                     ),
                   ],
                   explain:
-                    "A tight player folds ace-high on the flop, so their aces are gone and the pairs are left. $25 needs to work a bit more than 1 time in 3, and here it works about twice that.",
+                    "A tight player folds ace-high on the flop, so their aces are gone and the pairs are left. $25 needs to work a bit more than 1 time in 3, and nearly everything they've got left is a pair that hates this card.",
                 },
                 shift:
                   "The card did nothing new. A different person called the flop, with different hands, so the same ace scares instead of helping.",
@@ -453,25 +453,26 @@ export const low: Lesson = {
         think: "predict",
         concepts: ["equity-denial", "out"],
         kind: "sort",
-        prompt: "You have [8s 8c] on [6d 4h 2s]. How much do you gain if each of these folds?",
+        prompt:
+          "You have [8s 8c] on [6d 4h 2s]. If nobody bet again, how much of the pot would each of these win by the river?",
         buckets: [
-          { id: "lots", label: "Something: it had live cards" },
-          { id: "little", label: "Next to nothing" },
+          { id: "lots", label: "A fifth or more" },
+          { id: "little", label: "A tenth, if that" },
         ],
         items: [
-          { id: "kq", label: "[Kc Qd]", in: "lots", why: "Six outs, twice." },
+          { id: "kq", label: "[Kc Qd]", in: "lots", why: "Six outs, twice. About 1 time in 4." },
           { id: "jt", label: "[Jh Tc]", in: "lots" },
           { id: "a9", label: "[Ad 9d]", in: "lots" },
-          { id: "77", label: "[7c 7d]", in: "little", why: "Two outs. You'd rather it called." },
+          { id: "77", label: "[7c 7d]", in: "little", why: "Two outs, twice." },
           {
             id: "a6",
             label: "[Ac 6c]",
-            in: "little",
-            why: "Five outs, but it's a paying customer.",
+            in: "lots",
+            why: "Five outs, twice. It looks beaten and it still wins about 1 time in 5.",
           },
         ],
         explain:
-          "Two overcards are worth folding out. A smaller pair is worth keeping. A small bet manages both on a flop like this, which is why it's so useful.",
+          "That's what a fold takes away from them. Whether you *want* the fold is a second question. King-queen owns a quarter of the pot and won't pay you, so you're glad to see it go. Ace-six owns nearly as much, but it calls while it's behind, so you'd sooner have its $12. A small bet manages both on a flop like this, which is why it's so useful.",
       },
     ),
     drill("eights-and-a-station", { spot: eights }, tags(1, "flop", "in", "station"), {

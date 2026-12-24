@@ -116,8 +116,7 @@ export const bigBets: Lesson = {
             kind: "sort",
             think: "predict",
             concepts: ["elastic", "inelastic"],
-            prompt:
-              "$35 or $75. They'd have raised sets and two pair on the flop.",
+            prompt: "$35 or $75. They'd have raised sets and two pair on the flop.",
             buckets: [
               { id: "both", label: "Calls both" },
               { id: "changes", label: "Calls $35, folds to $75" },
@@ -203,7 +202,7 @@ export const bigBets: Lesson = {
                 verdict: "fine",
                 why: "It makes money. The small pairs have left and the queens are getting it half price.",
               },
-              { upTo: 1.2, verdict: "fine", why: "Better. They've got more in them." },
+              { upTo: 1.15, verdict: "fine", why: "Better. They've got more in them." },
               {
                 upTo: 1.7,
                 verdict: "best",
@@ -602,7 +601,7 @@ export const bigBets: Lesson = {
               verdict: "wrong",
               why: "They paid $80 with that hand on a river. In a smaller pot.",
             },
-            { upTo: 0.55, verdict: "fine", why: "Sure thing. A little under." },
+            { upTo: 0.54, verdict: "fine", why: "Sure thing. A little under." },
             {
               upTo: 0.85,
               verdict: "best",
@@ -932,7 +931,7 @@ export const bigBets: Lesson = {
             to: 2.5,
             bands: [
               { upTo: 0.6, verdict: "wrong", why: "Jacks and spades would pay twice this." },
-              { upTo: 0.95, verdict: "fine", why: "Good bet. They'd go a bit further." },
+              { upTo: 0.92, verdict: "fine", why: "Good bet. They'd go a bit further." },
               {
                 upTo: 1.6,
                 verdict: "best",

@@ -313,8 +313,8 @@ export const theyStab: Lesson = {
               {
                 id: "kq",
                 label: "[Kd Qd]",
-                in: "raise",
-                why: "A ten makes a straight, a king or queen is often good. Enough help, given how much folds.",
+                in: ["raise", "call"],
+                why: "A ten makes a straight, a king or queen is often good. Raise if ace-high and little pairs fold to it. Calling is about as good.",
               },
               {
                 id: "sevens",
@@ -369,7 +369,7 @@ export const theyStab: Lesson = {
         },
         {
           kind: "text",
-          text: "Now, how often does this button fold to $80 after betting $10? The ace-high and most of the little pairs go, the draws and jacks don't. In our bots' hands it's about half.\n\nSo Q-T is an easy raise, and K-Q is a decent one: called, it about breaks even, so the folds are profit. Calling with K-Q does roughly as well, and it's no mistake if you'd rather. The bare {gutshot} needs every one of those folds just to get its money back. With [5h 4h] you'd be doing charity work.",
+          text: "Now, how often does this button fold to $80 after betting $10? The ace-high and most of the little pairs go, the draws and jacks don't. If you've watched them let those hands go, about half is a fair guess.\n\nSo Q-T is an easy raise. K-Q is a decent one, as long as weak draws like [7s 6s] pay the $80, because those are what it's beating. If only jacks and the big draws pay, K-Q wins about a third when it's called and you're better off calling. Against somebody you don't know, calling does roughly as well anyway. The bare {gutshot} needs every one of those folds just to get its money back. With [5h 4h] you'd be doing charity work.",
         },
         {
           kind: "callout",
@@ -443,8 +443,8 @@ export const theyStab: Lesson = {
               {
                 id: "sevens",
                 label: "[7h 7c]",
-                in: "fold",
-                why: "The showdown it wants isn't for sale at this size.",
+                in: ["fold", "call"],
+                why: "The showdown it wants isn't usually for sale at this size. Call only if you've seen this one bet once and quit.",
               },
               {
                 id: "aq",
@@ -693,8 +693,8 @@ export const theyStab: Lesson = {
                     {
                       id: "call",
                       act: "call",
-                      verdict: "fine",
-                      why: "About as good, in the long run. You just don't win it when you miss.",
+                      verdict: "best",
+                      why: "About as good, in the long run. You see a card for $10 with ten that help you.",
                     },
                     {
                       id: "raise",
@@ -705,7 +705,7 @@ export const theyStab: Lesson = {
                     },
                   ],
                   explain:
-                    "They fold about half the time, and when they don't, K-Q roughly gets its money back. That's a raise with a hand that couldn't make one a minute ago.",
+                    "If they fold about half the time, and weak draws are in what calls, the raise makes a little. So does the call. Pick the raise when you've seen this person drop small pairs to one. It's a raise you couldn't even think about a minute ago.",
                 },
                 shift:
                   "Your cards got no better. Their hands got worse, and that's what a bluff with outs is made of.",
@@ -977,7 +977,7 @@ export const theyStab: Lesson = {
               id: "fold",
               act: "fold",
               verdict: "wrong",
-              why: "Nine hearts, an ace that's sometimes good, and $278 behind.",
+              why: "Nine hearts, an ace that's sometimes good, and $266 behind after you call.",
             },
             {
               id: "call",
@@ -1036,7 +1036,7 @@ export const theyStab: Lesson = {
               id: "fold",
               act: "fold",
               verdict: "wrong",
-              why: "At five to one, with four nines for the straight and maybe a pair? Come along.",
+              why: "At four to one, with four nines for the straight and maybe a pair? Come along.",
             },
             {
               id: "call",

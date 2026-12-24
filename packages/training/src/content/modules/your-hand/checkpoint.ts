@@ -39,6 +39,12 @@ const aceQueen = vary(nines, {
 const tenNine = vary(nines, {
   id: "your-hand.cp-ten-nine",
   cards: "Ts 9s",
+  villains: {
+    BB: {
+      notes:
+        "Calls with a pair or a draw. When a draw misses he bets half the pot at you: three times tonight.",
+    },
+  },
   line: {
     flop: { cards: flop, acts: "BB check, BTN bet 14, BB call" },
     turn: { card: blank, acts: "BB check, BTN check" },
@@ -83,7 +89,13 @@ const aceQueenShort: Spot = {
   stack: 80,
   hero: "BTN",
   cards: "As Qc",
-  villains: { BB: rec },
+  villains: {
+    BB: {
+      type: "rec",
+      notes:
+        "Calls with a pair or a draw. Short tonight, he's shoved two flops: a flush draw, and king-queen.",
+    },
+  },
   line: {
     pre: "BTN raise 10, BB call",
     flop: { cards: flop, acts: "BB check, BTN bet 16, BB allin" },
@@ -241,7 +253,7 @@ export const checkpoint: DrillItem[] = [
           },
         ],
         explain:
-          "Close: a second bet made about $3 more against our practice rec, and a third gave it straight back. What matters is that you knew it wasn't a three-bet hand before you got to the river.",
+          "Close. You're ahead of most of what calls a second bet, and behind most of what calls a third. What matters is that you knew it wasn't a three-bet hand before you got to the river.",
       },
       {
         id: "river",
@@ -260,7 +272,7 @@ export const checkpoint: DrillItem[] = [
             id: "call",
             act: "call",
             verdict: "best",
-            why: "You need 25% and you're good more than half the time against this one.",
+            why: "You need 25%. He bets his misses, and there are a lot of misses on this board.",
           },
           {
             id: "raise",
@@ -271,7 +283,7 @@ export const checkpoint: DrillItem[] = [
           },
         ],
         explain:
-          "Half the pot, after you looked like you'd given up. That's a busted draw's favorite bet. If he'd made it $75, you'd have a different hand.",
+          "You looked like you'd given up, and he's shown you three times what he does then with a missed draw. If you'd never seen him do it, this gets close, and folding is fine: queens bet $25 as well. If he'd made it $75, you'd have a different hand.",
       },
     ],
   },
@@ -560,7 +572,7 @@ export const checkpoint: DrillItem[] = [
             id: "fold",
             act: "fold",
             verdict: "best",
-            why: "Nines, sixes, fours. You need 28% and you've got about 6.",
+            why: "Nines, sixes, fours. You need 28%, and against those you've got nothing at all.",
           },
           {
             id: "call",
@@ -597,17 +609,17 @@ export const checkpoint: DrillItem[] = [
             id: "fold",
             act: "fold",
             verdict: "wrong",
-            why: "You need 34% and have about 50. With $290 behind this raise would worry you. With $54 left it can't.",
+            why: "You need 34%, and you've seen him do this with king-queen and with a draw. With $290 behind this raise would worry you more.",
           },
           {
             id: "call",
             act: "call",
             verdict: "best",
-            why: "Hearts, worse queens, jack-ten, and now and then a set. At this depth it's a stacks hand.",
+            why: "Hearts, worse queens, and now and then a set. At this depth, against him, it's a stacks hand.",
           },
         ],
         explain:
-          "He doesn't need much to put in $70. That's what turned the kicker you'd fold at $300 into one you can't fold at $80.",
+          "The price got better, and that alone isn't enough. Against sets and two pair you'd have next to nothing and you'd fold for $54 as well. What makes this a call is what you've seen him shove. Eight king-queens on top of the sets already gets you over the price.",
       },
     ],
   },
@@ -672,7 +684,7 @@ export const checkpoint: DrillItem[] = [
             act: "bet",
             size: 0.67,
             verdict: "best",
-            why: "He calls this more than half the time and you're ahead in about two of every three calls.",
+            why: "He pays with every nine, six and four, and together those outnumber the better queens.",
           },
           {
             id: "tiny",

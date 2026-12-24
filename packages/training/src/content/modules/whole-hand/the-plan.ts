@@ -436,7 +436,7 @@ export const thePlan: Lesson = {
                     },
                   ],
                   explain:
-                    "The plan for three bets is dead: they've changed the price and shown real strength. But “I'd stop for a raise” meant stop and look. Look, and the hands you were scared of mostly aren't there. You're not folding for $80 more into $242, and you've got $220 behind, so call or get it in.\n\nOn a flop like J-8-7, where two pair and sets are easy to have, the same raise from the same person is a very different conversation.",
+                    "The plan for three bets is dead: they've changed the price and shown real strength. But “I'd stop for a raise” meant stop and look. Look, and there are only eight or so hands that have you crushed.\n\nIt's $80 more for a pot of $322, so you need 25%. Against Q-Q, the two monsters and a couple of spade draws you'd have about 23, and that's a fold. Worse *jacks* are what save it, and you've seen this person raise one. Put K-J and Q-J suited in and you're close to 40. Call.\n\nOn a flop like J-8-7, where two pair and sets are easy to have, the same raise from the same person is a very different conversation.",
                 },
                 shift:
                   "The number of bets and who they were for both went. What carried over was the range you'd already built, minus the hands that would have just called.",
@@ -470,7 +470,7 @@ export const thePlan: Lesson = {
             },
             {
               think: "choose",
-              text: "Call, or all in if you think they'd do this with plenty of spades. Not fold.",
+              text: "Call, because of that king-jack. Going all in puts $220 more at risk and needs about 37% when it's called, so save it for somebody who'd call with the jack. If you'd never seen them raise a hand worse than yours, fold.",
             },
           ],
         },
@@ -859,7 +859,7 @@ export const thePlan: Lesson = {
                   id: "fold",
                   act: "fold",
                   verdict: "best",
-                  why: "They raise so rarely that it's news every time. This one's two pair or a set, and you've got about one chance in thirteen.",
+                  why: "They raise so rarely that it's news every time. This one's two pair or a set, and you've got two queens to hit, one chance in twenty.",
                 },
                 {
                   id: "call",
@@ -972,7 +972,7 @@ export const thePlan: Lesson = {
             },
           ],
           explain:
-            "The king-nine you might worry about is there once in a while too. None of it helps.",
+            "The king-nine you might worry about is there once in a while too. And look at your outs: a king gives you three of them and gives a set a full house. Three of a kind is no use when the board pairs for both of you.",
         },
         {
           id: "nit-act",
@@ -985,7 +985,7 @@ export const thePlan: Lesson = {
               id: "fold",
               act: "fold",
               verdict: "best",
-              why: "Against sets you win about one time in fifty. The $65 was a fine investment that didn't work.",
+              why: "Against a set you're drawing dead. Even a king fills them up. The $65 was a fine investment that didn't work.",
             },
             {
               id: "call",

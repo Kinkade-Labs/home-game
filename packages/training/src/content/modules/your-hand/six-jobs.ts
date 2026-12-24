@@ -67,7 +67,13 @@ const foursDeep: Spot = {
   stack: 800,
   hero: "BTN",
   cards: "4s 4c",
-  villains: { UTG: { type: "nit", notes: "Hasn't put in a second raise after the flop all day." } },
+  villains: {
+    UTG: {
+      type: "nit",
+      notes:
+        "From up front he's shown pairs down to nines, and ace-king. Hasn't put in a second raise after the flop all day.",
+    },
+  },
   line: {
     pre: "UTG raise 10, BTN call",
     flop: { cards: "Ks Jh 4d", acts: "UTG bet 15, BTN raise 50, UTG raise 150" },
@@ -417,13 +423,13 @@ export const sixJobs: Lesson = {
                 id: "stacks",
                 label: "Stacks: get the $70 in",
                 verdict: "best",
-                why: "Any ten, any big draw and some eights will play for $70. You're not folding to any of them.",
+                why: "Any ten, any big draw and some eights will call their way to $70. That's what you're planning for.",
               },
               {
                 id: "thick",
                 label: "Thick value: three bets, and slow down if he raises",
-                verdict: "wrong",
-                why: "There aren't three bets here. There are two small ones, and folding to a raise with this price would be a gift.",
+                verdict: "fine",
+                why: "Nearly the same plan at this depth: $14, then $20, then $36 is three bets and all of it. The word that's changed is “all”.",
               },
               {
                 id: "showdown",
@@ -433,7 +439,7 @@ export const sixJobs: Lesson = {
               },
             ],
             explain:
-              "For $290 he needs a very good hand, so his raise is scary. For $70 he needs a ten. Less behind means more of his worse hands go all the way, and that's what promotes you.",
+              "For $290 he needs a very good hand to go all the way. For $70 he needs a ten and a shrug. That's mostly you betting and him calling, $14 now and the rest over the next street or two.\n\nIf he shoves over your $14 it's a separate question, because now it matters what he **raises**. You need 35%. Sets, two pair and the biggest draws leave you with 15%. Add every king-ten and it's 43%. So has he ever raised with just a ten? If you've seen it, call. If he only raises sets, fold, even for $56.",
           },
         },
         {
@@ -977,9 +983,9 @@ export const sixJobs: Lesson = {
             },
             {
               id: "careful",
-              label: "Only good if he'd do this with aces",
+              label: "Only good if he often does this with aces and ace-king",
               verdict: "best",
-              why: "You need 31%. Six bigger sets and three pairs of aces gets you to 33. So he'd have to be raising aces here at least half the time.",
+              why: "You need 31% just for this $100. Six bigger sets leave you with 4%. Add half his aces and you're at 33, and that's before the $640 behind.",
             },
             {
               id: "thick",
@@ -989,7 +995,7 @@ export const sixJobs: Lesson = {
             },
           ],
           explain:
-            "He hasn't put in a second raise after the flop all day, so nothing you've seen says aces. Folding bottom set to him is fine, and so is feeling ill about it. With $150 to start you'd have been all in a raise ago without a worry. Three fours didn't shrink. The stack grew, and only his very best hands came along for it.",
+            "The $100 isn't the end of it, either. Call, and there's $323 in the middle with $640 behind. When he shoves the next card you need 40%, and half his aces isn't enough any more. You'd want all of them, or some ace-king as well.\n\nHe hasn't put in a second raise after the flop all day, so nothing you've seen says aces. Folding bottom set to him is fine, and so is feeling ill about it. With $150 to start you'd have been all in a raise ago without a worry. Three fours didn't shrink. The stack grew, and only his very best hands came along for it.",
         },
       ],
     },

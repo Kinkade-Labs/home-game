@@ -27,6 +27,7 @@ import {
 import { checkStack } from "../../src/stack/check";
 import { SUIT_SWAPS } from "../../src/stack/deal";
 import { estimate } from "../../src/stack/estimate";
+import { coachOn } from "../../src/stack/grade";
 import { POOL, setupById } from "../../src/stack/pool";
 import { mixed } from "../../src/stack/rotation";
 
@@ -69,6 +70,11 @@ describe("the pool", () => {
     expect(said({ runout: "Qd 8s 4c 5h Jc" })).toContain("has to start Qd 8s 3c");
     expect(said({ tests: ["not-a-thing"] })).toContain("isn't in the glossary");
     expect(said({ spot: { ...good.spot, blinds: [2, 5] } })).toContain("write it at $1/$2");
+    // Straddles are fine, in the order the dealer takes them.
+    const pre = (line: string) => ({
+      spot: { ...good.spot, line: { ...good.spot.line, pre: line } },
+    });
+    expect(said(pre("CO straddle, HJ raise 10, BB call"))).toContain("only UTG can straddle here");
     const { turn: _, ...streets } = good.coach.streets;
     expect(said({ coach: { ...good.coach, streets } })).toContain("no note for the turn");
     expect(said({ coach: { ...good.coach, about: "Your red cards" } })).toContain("name the suit");
@@ -181,6 +187,45 @@ describe("playing", () => {
     expect(play({ type: "draw", discard: [] } as unknown as Action)).toThrow(StackMoveError);
   });
 
+  test("a straddled pot is the dealer's own, at any stack", () => {
+    const first = (id: string, stack: number) => {
+      const s = setup(id);
+      const deal = dealSetup(s, stack, 0, written);
+      const run = runDeal({ deal, actions: [], dice: "x" });
+      return { deal, run, hand: run.played.view.hand };
+    };
+    // One, from under the gun, limped round: the last word before the flop, for nothing.
+    const own = first("straddle-free-look", 200);
+    expect(own.run.played.history[0]?.lines.slice(0, 2)).toEqual([
+      "You straddle to $4",
+      "HJ calls",
+    ]);
+    expect(own.run.played).toMatchObject({ pot: 15, toCall: 0 });
+    // It goes up with the blinds, and a raise has to be twice it.
+    const big = first("straddle-free-look", 1000);
+    expect(big.deal.times).toBe(5);
+    expect(big.run.played.pot).toBe(75);
+    expect(big.hand?.options).toMatchObject({ canCheck: true, minTo: 4_000 });
+    // Two of them, and the button's own when it's three-handed.
+    expect(first("straddle-double-fives", 200).hand?.straddles.map((x) => x.amount)).toEqual([
+      400, 800,
+    ]);
+    const three = first("straddle-last-word", 200);
+    expect(three.run.played).toMatchObject({ toAct: "BTN", toCall: 8, pot: 17 });
+    // Checking the option sees the flop, and the straddler goes first on it.
+    const flop = runDeal({ deal: own.deal, actions: [{ type: "check" }], dice: "x" });
+    expect(flop.played).toMatchObject({ street: "flop", pot: 15, heroToAct: true });
+    expect(flop.decisions[0]).toMatchObject({ toCall: 0, raises: 0, pot: 1_500 });
+    // The grading replays the same thing.
+    const fold: Action[] = [{ type: "fold" }];
+    const tens = first("straddle-thirty-deep", 120).deal;
+    const coach = coachFor(setup("straddle-thirty-deep"), tens);
+    expect(gradeHand({ deal: tens, actions: fold, dice: "x" }, coach, 60)[0]).toMatchObject({
+      street: "pre",
+      grade: "leak",
+    });
+  }, 60_000);
+
   test("nobody's cards are in it until they're shown", () => {
     for (const s of POOL)
       for (let seed = 1; seed <= 3; seed++) {
@@ -243,6 +288,38 @@ describe("grading", () => {
     expect(
       gradeHand({ deal: short, actions: all, dice: "x" }, coachFor(tens, short), 80)[0],
     ).toMatchObject({ grade: "strong", by: "coach" });
+  }, 60_000);
+
+  test("next to nothing isn't a bet, and all of it isn't a small one", () => {
+    const flop = (to: number) => {
+      const s = setup("king-you-could-have");
+      const deal = dealSetup(s, 250, 0, written);
+      return gradeHand({ deal, actions: [{ type: "bet", to }], dice: "x" }, coachFor(s, deal), 60);
+    };
+    // $47 in the middle, and a card worth betting at.
+    expect(flop(200)[0]?.grade).toBe("fine");
+    expect(flop(3_100)[0]).toMatchObject({ grade: "strong", by: "coach" });
+    // The last $67 into a pot of $369 is a small share of it, and there's no more to bet.
+    const s = setup("whale-raise-ace-king");
+    const deal = dealSetup(s, 250, 0, written);
+    const line: Action[] = [
+      { type: "raise", to: 6_000 },
+      { type: "bet", to: 12_300 },
+      { type: "bet", to: 6_700 },
+    ];
+    const dice = Array.from({ length: 40 }, (_, i) => `d${i}`).find((d) => {
+      try {
+        return runDeal({ deal, actions: line, dice: d }).decisions.length === 3;
+      } catch {
+        return false;
+      }
+    }) as string;
+    const shove = runDeal({ deal, actions: line, dice }).decisions[2];
+    if (!shove) throw new Error("They never got there.");
+    const coach = coachFor(s, deal);
+    const word = coachOn(coach, shove, shove.action);
+    expect(6_700 / shove.pot).toBeLessThan(0.45);
+    expect(word?.grade).toBe("strong");
   }, 60_000);
 
   test("the estimate finds the plays everybody agrees on", () => {

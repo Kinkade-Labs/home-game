@@ -223,7 +223,7 @@ export const threeBetCaller: Lesson = {
         },
         {
           kind: "text",
-          text: "$116 of the $242 behind, when a ten comes. If one of the tens is a club, less. That isn't free money from the first seat, and with only the tens it'd be thin. What tips it is the turns where they check, because then the pot's for sale.",
+          text: "$116 of the $242 behind, when a ten comes. And one of those tens is a club. If that one just gives them a flush, you've really got three, and each has to win back about $194. That isn't free money from the first seat, and with only the tens it'd be thin. What tips it is the turns where they check, because then the pot's for sale.",
         },
       ],
     },

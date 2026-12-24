@@ -259,7 +259,7 @@ export const oneSuitAndStraights: Lesson = {
               "check",
               "check",
               "wrong",
-              "A fourth club comes 1 time in 6, and then your seven-high flush only beats bluffs.",
+              "A fourth club comes 1 time in 6, and then most of what would pay you has you beat.",
             ),
             move("small", "bet", "best", "Kings, nines and every lone club call this.", 0.4),
             move(
@@ -271,7 +271,7 @@ export const oneSuitAndStraights: Lesson = {
             ),
           ],
           explain:
-            "You're ahead of nearly everything and you won't enjoy waiting. A small bet keeps the drawing hands in at a bad price for them. If they raise big, remember what raises: flushes, and yours isn't one of the good ones.",
+            "You're ahead of nearly everything and you won't enjoy waiting. A small bet keeps the drawing hands in, and $8 is a bad price for **one** card: a lone ace of clubs gets there 1 turn in 6 and is paying for 1 in 5.\n\nGive it both cards for that $8 and it wins 29% of the time, which makes it a good price. So the small bet comes with a second half: a blank turn, and you bet again. If they raise big, remember what raises: flushes, and yours isn't one of the good ones.",
         }),
       ],
       table: { spot: smallFlush },
@@ -282,7 +282,7 @@ export const oneSuitAndStraights: Lesson = {
       table: { spot: middling, at: FLOP },
       blocks: [
         text(
-          "Eight-seven-six is the same story with straights. Already there: ten-nine, nine-five and five-four. One card short: every nine, ten and five in their hand, and that's a lot of hands. Nearly half of what a loose player calls with has a draw here.\n\nThe new bit is *whose* it is. You raised from the first seat, so you've got ten-nine suited and that's all: 4 straights in your whole range. They have 24. From the button you'd have about as many as they do.",
+          "Eight-seven-six is the same story with straights. Already there: ten-nine, nine-five and five-four. One card short: every nine, ten and five in their hand, and that's a lot of hands. Nearly half of what a loose player calls with has a draw here.\n\nThe new bit is *whose* it is. You raised from the first seat, so you've got ten-nine suited and that's all: 4 straights in your whole range. They have 24 before you look down, and 16 now, because you're holding two of the tens. From the button you'd have about as many as they do.",
         ),
         {
           kind: "range",
@@ -358,22 +358,22 @@ export const oneSuitAndStraights: Lesson = {
                     move(
                       "fold",
                       "fold",
-                      "fine",
-                      "Not a crime against somebody this honest. You're giving up a real chance, though.",
+                      "best",
+                      "Reasonable. $30 only buys one card, and there's another bet coming from somebody this honest.",
                     ),
                     move(
                       "call",
                       "call",
                       "best",
-                      "Seven or more diamonds make you the best flush, and you win about 37% against flushes, sets and two pair. You need 30%.",
+                      "Seven or more diamonds make you the best flush, and you win about 37% if you get to see both cards. You need 30%.",
                     ),
                     move("shove", "allin", "wrong", "You're still behind everything that calls."),
                   ],
                   explain:
-                    "The diamond gives you outs to the nuts. It also takes away the hand they'd most naturally be bluffing with, since you're holding it. So call for your *outs*. Don't call because “now they can't have it”.",
+                    "The diamond gives you outs to the nuts. It also takes away the hand they'd most naturally be bluffing with, since you're holding it. If you call, call for your *outs*. Don't call because “now they can't have it”.\n\nWhether to call is close, because the 37% takes two cards and $30 buys one. The diamond comes on the turn about 1 time in 6. If they bet again when it doesn't, you're out. So you need about $80 more from them, on average, when it does, or a turn they check. There's $250 behind and people do pay with a smaller flush. If you don't think this one would, fold.",
                 },
                 shift:
-                  "Their range got a touch stronger, because their bluffs lost a card. Your hand got a lot stronger, because it can still win. Two effects from one card, pulling opposite ways, and the outs win.",
+                  "Their range got a touch stronger, because their bluffs lost a card. Your hand got a lot stronger, because it can still win. Two effects from one card, pulling opposite ways, and the outs are the bigger one.",
               },
               {
                 id: "just-called",
@@ -540,7 +540,7 @@ export const oneSuitAndStraights: Lesson = {
           move("raise", "raise", "wrong", "Flushes don't fold. Neither would you.", 1),
         ],
         explain:
-          "Call to hit, not because you think you're ahead. If the river doesn't pair the board and they bet again, let it go.",
+          "Call to hit, not because you think you're ahead. If you never are, you need about $21 more from them on average when the board pairs, and a flush pays that easily. If the river doesn't pair the board and they bet again, let it go.",
       },
     ),
     drill(
@@ -574,7 +574,7 @@ export const oneSuitAndStraights: Lesson = {
             "fold",
             "fold",
             "best",
-            "Behind what raises, and the nine you're hoping for helps anybody with a ten or a five. You need 30%.",
+            "Behind what raises, and the nine you're hoping for splits with another ten and loses to jack-ten. You need 30%.",
           ),
           move(
             "call",
@@ -691,7 +691,7 @@ export const oneSuitAndStraights: Lesson = {
                 "fine",
                 "Safe enough. But lone hearts and kings would call you *now*, and a brick turn makes half of them quit.",
               ),
-              move("small", "bet", "best", "Kings, sevens, one heart. Everybody's welcome.", 0.45),
+              move("small", "bet", "best", "Kings, sevens, one heart. Everybody's welcome.", 0.48),
               move("big", "bet", "wrong", "You're scaring off people who can't beat you.", 1.5),
             ],
             explain:

@@ -8,7 +8,11 @@ export const jackTenMissed: Spot = {
   hero: "BTN",
   cards: "Jh Th",
   villains: {
-    BB: { type: "rec", notes: "Bets when he likes his hand. Hasn't bet at this one." },
+    BB: {
+      type: "rec",
+      notes:
+        "Bets when he likes his hand. Hasn't bet at this one. Called a flop earlier with ace-seven high, twice the size of this bet.",
+    },
   },
   line: {
     pre: "BTN raise 10, BB call",
@@ -29,13 +33,13 @@ export const tenEightMissed: Spot = {
     BB: {
       type: "rec",
       notes:
-        "Sees most flops and calls most turns. Twice tonight a big river bet came and he folded, showing a pair both times.",
+        "Sees most flops and calls most turns, with pairs and draws alike. Twice tonight he called two bets and then folded to a river bet the size of the pot. He showed top pair one time and second pair the other.",
     },
   },
   line: {
     pre: "BTN raise 25, BB call",
     flop: { cards: "9c 7c 2s", acts: "BB check, BTN bet 25, BB call" },
-    turn: { card: "4d", acts: "BB check, BTN bet 150, BB call" },
+    turn: { card: "4d", acts: "BB check, BTN bet 75, BB call" },
     river: { card: "3h", acts: "BB check" },
   },
 };
@@ -49,7 +53,8 @@ export const queenNineSpades: Spot = {
   villains: {
     HJ: {
       type: "rec",
-      notes: "Laid down pocket nines to a big river bet an hour ago, and grumbled about it.",
+      notes:
+        "Re-raises kings and aces before the flop. An hour ago, in another re-raised pot, he called two bets with pocket nines on a low board, then folded them face up to $400 when a jack came on the river.",
     },
   },
   line: {
@@ -65,7 +70,13 @@ export const sixFive: Spot = {
   stack: 300,
   hero: "CO",
   cards: "6h 5h",
-  villains: { BB: { type: "rec" } },
+  villains: {
+    BB: {
+      type: "rec",
+      notes:
+        "Earlier he called $12 and $30 with pocket sixes on a king-high board, then folded them to a big river bet.",
+    },
+  },
   line: {
     pre: "CO raise 10, BB call",
     flop: { cards: "Ks 8s 4d", acts: "BB check, CO bet 12, BB call" },
@@ -104,7 +115,7 @@ export const queenNineDiamonds: Spot = {
     BB: {
       type: "rec",
       notes:
-        "Fishy Fred. Calls a flop and a turn with any piece. Folded two rivers tonight, and one time he showed a jack.",
+        "Fishy Fred. Calls a flop and a turn with any piece. Folded four rivers out of five tonight to bets around two-thirds of the pot, and showed a jack the last time.",
     },
   },
   line: {
@@ -144,7 +155,7 @@ export const aceJack: Spot = {
     SB: {
       type: "rec",
       stack: 625,
-      notes: "Thought about the turn raise for a while. Checked the river in a second.",
+      notes: "Thought about the turn for a while. Checked the river in a second.",
     },
   },
   line: {
@@ -161,24 +172,26 @@ export const aceJack: Spot = {
 /** Tags most hands here share: heads-up, one raise before the flop, you act last. */
 export const LAST_TO_ACT = { position: "in", pot: "single", multiway: false } as const;
 
-/** Ace-eight, middle pair, against somebody betting one pair: the time a pair should bluff. */
+/**
+ * Ace-eight, middle pair, against somebody betting one pair: the time a pair should bluff. It's
+ * `think.a8-middle-pair` card for card and dollar for dollar, with a different note on him.
+ */
 export const aceEight: Spot = {
   id: "bluffing.a8-middle-pair",
-  blinds: [2, 5],
-  stack: 1300,
+  stack: 300,
   hero: "BB",
   cards: "Ac 8c",
   villains: {
     HJ: {
       type: "rec",
       notes:
-        "Bets about $50 on rivers with one pair, and checks them when he's missed. Tonight he's been raised big after that four times and folded every one, showing tens, queens, jacks and queens again.",
+        "Bets big hands on every street, checks his misses, bets about half the pot on a river with one pair. This month two people raised that bet to about $75 and he called. Four made it about $200, and he folded every time: tens, queens, jacks, queens.",
     },
   },
   line: {
-    pre: "HJ raise 20, BB call",
-    flop: { cards: "9c 8s 6h", acts: "BB check, HJ bet 20, BB call" },
+    pre: "HJ raise 10, BB call",
+    flop: { cards: "9c 8s 6h", acts: "BB check, HJ bet 10, BB call" },
     turn: { card: "Kc", acts: "BB check, HJ check" },
-    river: { card: "2d", acts: "BB check, HJ bet 50" },
+    river: { card: "2d", acts: "BB check, HJ bet 25" },
   },
 };

@@ -2,9 +2,9 @@ import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
 
 /*
- * Fast against slow was played out 8,000 deals a cell against the app's own practice players:
- * "fast" bets the pot on each street and gets it in if raised; "slow" checks the flop, then bets.
- * Dollars won from the flop on, the $21 included.
+ * Fast against slow was played out against the app's own practice players: "fast" bets the pot on
+ * each street and gets it in if raised; "slow" checks the flop, then bets. Only the direction is
+ * quoted, since the players get retuned.
  */
 
 const eightsWet: Spot = {
@@ -269,7 +269,7 @@ export const gettingItIn: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Now the flop is [Ad 8h 2c]. No flush draw, no straight draw, and whoever's ahead tonight will still be ahead on the river. First question: a clean yes. The deck can't hurt you.",
+          text: "Now the flop is [Ad 8h 2c]. No flush draw, and the only straight draws are 5-4, 5-3 and 4-3, each waiting on one card. Whoever's ahead now will nearly always be ahead on the river. First question: yes, near enough.",
         },
         {
           kind: "question",
@@ -315,7 +315,7 @@ export const gettingItIn: Lesson = {
     },
     {
       id: "played-out",
-      title: "What it's worth, in dollars",
+      title: "Which one makes more",
       table: { spot: eightsDry },
       blocks: [
         {
@@ -324,20 +324,20 @@ export const gettingItIn: Lesson = {
         },
         {
           kind: "compare",
-          head: ["Three eights on", "Against", "Fast", "Slow"],
+          head: ["Three eights on", "Against", "Makes more"],
           rows: [
-            ["[9d 8h 3h]", "Rec", "$64", "$38"],
-            ["[9d 8h 3h]", "Station", "$72", "$42"],
-            ["[9d 8h 3h]", "Maniac", "$54", "$40"],
-            ["[Ad 8h 2c]", "Rec", "$91", "$57"],
-            ["[Ad 8h 2c]", "Station", "$90", "$58"],
-            ["[Ad 8h 2c]", "Maniac", "$39", "$40"],
+            ["[9d 8h 3h]", "Rec", "Fast, by a lot"],
+            ["[9d 8h 3h]", "Station", "Fast, by a lot"],
+            ["[9d 8h 3h]", "Maniac", "Fast"],
+            ["[Ad 8h 2c]", "Rec", "Fast, by a lot"],
+            ["[Ad 8h 2c]", "Station", "Fast, by a lot"],
+            ["[Ad 8h 2c]", "Maniac", "Level"],
           ],
-          note: "Average won from the flop on, with the $21. Bots, not people, so trust the direction more than the dollar.",
+          note: "Bots, not people, so it's the direction that counts.",
         },
         {
           kind: "text",
-          text: "The slowplay wins one row out of six: the sleepy board with the maniac, where both answers were yes. It wins it by a dollar. Every other row loses fourteen to thirty-four.\n\nThat's a poor bet to be making on a hunch. Wait when it's wrong and you've paid thirty dollars. Bet when waiting was right and it's cost you about one. So if you can't answer both questions, put the chips in.",
+          text: "The slowplay draws level in one row out of six: the sleepy board with the maniac, where both answers were yes. Everywhere else it loses, and mostly not by pennies. You can see why from the last lesson: skip a street and it's the biggest bet, the one on the end, that never gets big.\n\nThat makes it a poor thing to do on a hunch. Wait when it's wrong and it costs you a lot. Bet when waiting was right and it costs you next to nothing. So if you can't answer both questions, put the chips in.",
         },
         {
           kind: "callout",
@@ -471,7 +471,7 @@ export const gettingItIn: Lesson = {
                   think: "choose",
                   concepts: ["slowplay", "static"],
                   kind: "act",
-                  prompt: "He checks. No draws anywhere.",
+                  prompt: "He checks. Hardly a draw anywhere.",
                   options: [
                     {
                       id: "check",
@@ -491,7 +491,7 @@ export const gettingItIn: Lesson = {
                     "“It's dry, I can afford to slowplay” is half an argument. You can afford to. What are you getting for it?",
                 },
                 shift:
-                  "Same play, and one of the two reasons is gone. The deck can't hurt you any more. The only thing making you bet is that **he won't**.",
+                  "Same play, and one of the two reasons is gone. The deck can hardly hurt you any more. The only thing making you bet is that **he won't**.",
               },
               {
                 id: "dry-maniac",
@@ -557,18 +557,18 @@ export const gettingItIn: Lesson = {
                     "He'd happily bet it for you. But 29 of the next 47 cards help one of his draws, and he plays draws like made hands anyway. Bet, and let him lose his temper now.",
                 },
                 shift:
-                  "The person says wait, the board says go. When the two disagree with a hand this big, take the money that's on offer. It was worth about $14 more, where the last one was nearly a tie.",
+                  "The person says wait, the board says go. When the two disagree with a hand this big, take the money that's on offer. The last one was nearly a tie. This one isn't.",
               },
             ],
             lesson:
-              "Bet, bet, check, bet. The only check came when the deck was harmless **and** he was itching to bet. That's one half of the slowplay question, what a card can do to you. Two later lessons take the rest: whether this person really will bet for you, and whether the money still fits if you skip a street.",
+              "Bet, bet, check, bet. The only check came when the deck was close to harmless **and** he was itching to bet. That's one half of the slowplay question, what a card can do to you. Two later lessons take the rest: whether this person really will bet for you, and whether the money still fits if you skip a street.",
           },
         },
       ],
     },
   ],
   takeaways: [
-    "Wait only if the next card can't hurt you and somebody else will bet.",
+    "Wait only if hardly any card can hurt you and somebody else will bet.",
     "“A bad card might come” needs a name: who stops paying?",
     "Bet so that the river shove is about the size of the pot.",
     "Don't trap a station. He's in there already.",
@@ -734,7 +734,7 @@ export const gettingItIn: Lesson = {
             },
           ],
           explain:
-            "Against our practice station, betting the pot all the way with this hand made $83 a time and checking the flop made $46.",
+            "He'll pay as many streets as you ask him for. Check this one and you've asked for two, starting from $21.",
         },
       ],
     },
@@ -799,7 +799,7 @@ export const gettingItIn: Lesson = {
               act: "bet",
               size: 1,
               verdict: "fine",
-              why: "Four times in five it ends right here, for $21. The fifth time, with the king or a four, he pays a lot. It averaged about $5 less than checking.",
+              why: "Four times in five it ends right here, for $21. The fifth time, with the king or a four, he pays a lot. It isn't far behind checking.",
             },
             {
               id: "third",
@@ -855,7 +855,7 @@ export const gettingItIn: Lesson = {
             },
           ],
           explain:
-            "The one hand a rec could pay you with is a hand nobody can have. Against a station you'd bet anyway and hope for a four. Checking to a reg who picks up loose pots is a little better than a small bet, a dollar or two. The big bet is the only real mistake.",
+            "The one hand a rec could pay you with is a hand nobody can have. Against a station you'd bet anyway and hope for a four. Checking to a reg who picks up loose pots is a little better than a small bet. The big bet is the only real mistake.",
         },
       ],
     },
@@ -1030,7 +1030,7 @@ export const gettingItIn: Lesson = {
             },
           ],
           explain:
-            "The deck can't hurt you now, and he still isn't going to bet it for you. So nothing changes but your heart rate. Against somebody who'd fire at a check, this turn is where you'd finally let him.",
+            "Not quite nothing can go wrong. If he's got ace-nine, three aces, three treys and the last nine all give him a better hand than yours: 7 cards in 44. That's about one time in six, and when it happens you'll lose the lot. It's one more small reason to charge him now, and no reason to be scared.\n\nAgainst somebody who'd fire at a check, this turn is where you could finally let him.",
         },
       ],
     },

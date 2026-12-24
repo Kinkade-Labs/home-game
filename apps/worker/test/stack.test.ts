@@ -7,7 +7,7 @@ import type {
   StackReview,
   StackRunView,
 } from "@home-game/protocol";
-import { addDays, dayOf, HANDS, START } from "@home-game/training/stack";
+import { addDays, dailySetups, dayOf, FIRST_DAY, HANDS, START } from "@home-game/training/stack";
 import { POOL } from "@home-game/training/stack/pool";
 import { testApp } from "./support";
 
@@ -282,4 +282,25 @@ test("a day keeps its hands even if the pool behind it changes", async () => {
   );
   expect((await t.run("marcus", date)).data.now).toMatchObject({ hand: 0, moves: 0 });
   expect((await t.act("marcus", date, { hand: 0, moves: 0 }, { type: "call" })).status).toBe(200);
+});
+
+test("a straddled hand is dealt, played and reviewed like any other", async () => {
+  // The first day with one in it, whatever order the pool is in by now.
+  const day = Array.from({ length: 40 }, (_, d) => addDays(FIRST_DAY, d)).find((d) =>
+    dailySetups(d, POOL).some((h) => h.id.startsWith("straddle-")),
+  ) as string;
+  const nth = dailySetups(day, POOL).findIndex((h) => h.id.startsWith("straddle-"));
+  setSystemTime(new Date(`${day}T17:00:00Z`));
+  const t = await group();
+  await t.start("nate");
+  await t.play("nate", day, careful, nth);
+  const at = (await t.run("nate", day)).data.now as StackHandNow;
+  const [, big = 0] = at.played.spot.blinds ?? [];
+  const posted = at.played.view.hand?.straddles ?? [];
+  expect(posted[0]?.amount).toBe(2 * big * 100);
+  expect(at.played.history[0]?.lines[0]).toMatch(/straddles? to \$/);
+  await t.play("nate", day);
+  const review = (await t.review("nate", day)).data;
+  expect(review.hands[nth]?.deal.spot.line.pre).toContain("straddle");
+  expect(review.done).toHaveLength(HANDS);
 });

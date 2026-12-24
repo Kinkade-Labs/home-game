@@ -25,7 +25,13 @@ export const foursTwoBarrels: Spot = {
   stack: 300,
   hero: "BTN",
   cards: "5d 4d",
-  villains: { BB: { type: "rec" } },
+  villains: {
+    BB: {
+      type: "rec",
+      notes:
+        "Twice tonight he called two bets with second pair, an overcard came on the river, and he folded to a pot-size bet. Calls turns with open-enders and flush draws, not with gutshots.",
+    },
+  },
   line: {
     pre: "BTN raise 10, BB call",
     flop: { cards: "Ks 9d 4c", acts: "BB check, BTN bet 12, BB call" },
@@ -53,7 +59,7 @@ export const aceEightStation = vary(aceEight, {
 });
 export const aceEightBigBet = vary(aceEight, {
   id: "bluffing.a8-big-bet",
-  line: { river: { card: "2d", acts: "BB check, HJ bet 160" } },
+  line: { river: { card: "2d", acts: "BB check, HJ bet 80" } },
 });
 
 export const aceQueenKing: Spot = {
@@ -104,7 +110,7 @@ export const tooGood: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You've got aces and jacks. Five ways to the flop, three on the turn, and when the king came the small blind made the smallest raise allowed, $60 to $125. You called. The river's the [8s], and he checks before the card's stopped moving.\n\nHe looks weak. You've got the [As]. There are three spades. $430 in the middle and he has $450 left.",
+          text: "You've got aces and jacks. Five ways to the flop, three on the turn, and when the king came the small blind made just about the smallest raise allowed, $60 to $125. You called. The river's the [8s], and he checks before the card's stopped moving.\n\nHe looks weak. You've got the [As]. There are three spades. $430 in the middle and he has $450 left.",
         },
         {
           kind: "question",
@@ -369,7 +375,7 @@ export const tooGood: Lesson = {
         },
         {
           kind: "text",
-          text: "You can check it at the table. Picture him turning over a hand you beat: ten-eight, ace-six, a pair of treys. Would he have paid $47 to get here with that? If not, those hands are gone. You're not holding a pair any more, you're holding five-high with a story.\n\nSo it's allowed to bluff. Nines are a third of what he's got, he doesn't love that queen, and all of them beat you.",
+          text: "You can check it at the table. Picture him turning over a hand you beat: ten-eight, ace-six, a pair of treys. Would he have paid $47 to get here with that? If not, those hands are gone. You're not holding a pair any more, you're holding five-high with a story.\n\nSo it's allowed to bluff. Nines are a third of what he's got, all of them beat you, and you've seen him put second pair down twice when an overcard came.",
         },
       ],
     },
@@ -435,14 +441,14 @@ export const tooGood: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You know this one from the first module, where it was a fold. Ace-eight in the big blind, at $2/$5 this time. He bet the flop, checked the king, and now it's $50 into $82. What's new is something you've watched him do. Tap his seat.",
+          text: "You know this one from the first module, where it was a fold. Ace-eight in the big blind. He bet the flop, checked the king, and now it's $25 into $41. Same cards, same money. What's new is something you've watched him do. Tap his seat.",
         },
         {
           kind: "thinking",
           lines: [
             {
               think: "read",
-              text: "He bets a big hand on that turn, and he checks a miss on the river. So this $50 is a pair wanting a little money: tens, jacks, queens, ace-nine.",
+              text: "He bets a big hand on that turn, and he checks a miss on the river. So this $25 is a pair wanting a little money: tens, jacks, queens, ace-nine.",
             },
             {
               think: "goal",
@@ -450,16 +456,16 @@ export const tooGood: Lesson = {
             },
             {
               think: "predict",
-              text: "Jacks shrug and call $150. A really big raise is different: he's faced four of those tonight with a pair like this and let every one go.",
+              text: "He's called $75 twice with a pair like this. A really big raise is different: he's faced four of those and let every one go.",
             },
           ],
         },
         {
           kind: "math",
-          title: "Raising to $420",
+          title: "Raising to $210",
           lines: [
-            { say: "What you win: the pot and his bet", sum: "82 + 50", is: 132, unit: "$" },
-            { say: "How often it has to work", sum: "420 / (420 + 132)", is: 76, unit: "%" },
+            { say: "What you win: the pot and his bet", sum: "41 + 25", is: 66, unit: "$" },
+            { say: "How often it has to work", sum: "210 / (210 + 66)", is: 76, unit: "%" },
           ],
         },
         {
@@ -470,13 +476,13 @@ export const tooGood: Lesson = {
             concepts: ["fold-equity", "capped"],
             kind: "act",
             prompt:
-              "He's folded a big pair to a big raise four times out of four tonight. $50 to call.",
+              "He's folded a big pair to a $200 raise four times out of four, and called the two smaller ones. $25 to call.",
             options: [
               {
                 id: "fold",
                 act: "fold",
                 verdict: "fine",
-                why: "Costs nothing. Three in four is a lot to ask, and if you'd only seen him fold once or twice this would be right.",
+                why: "Costs nothing. Better than three in four is a lot to ask, and four hands isn't many. If you'd only seen him fold twice this would be the best play.",
               },
               {
                 id: "call",
@@ -487,20 +493,20 @@ export const tooGood: Lesson = {
               {
                 id: "small",
                 act: "raise",
-                to: 150,
+                to: 75,
                 verdict: "wrong",
-                why: "Jacks call $150. That's their number, or under it.",
+                why: "You've seen what happens to $75. Twice.",
               },
               {
                 id: "big",
                 act: "raise",
-                to: 420,
+                to: 210,
                 verdict: "best",
-                why: "No top to his range, all middle, and a man who's shown you four times what he does with the middle.",
+                why: "Hardly any top to his range, all middle, and a man who's shown you four times what he does with the middle at this price.",
               },
             ],
             explain:
-              "Now the lists are different. A check or a call beats almost nothing; a raise folds tens, jacks and queens, all better than you. That's what it looks like when a pair should bluff. It's rare, and it hangs on those four folds. One wouldn't do.",
+              "Now the lists are different. A check or a call beats almost nothing; a raise folds tens, jacks and queens, all better than you. That's what it looks like when a pair should bluff. It's rare, and it hangs on those four folds: same bet from him, same size of raise. One wouldn't do, and neither would two. At three folds in four you lose a little.",
           },
         },
       ],
@@ -685,12 +691,12 @@ export const tooGood: Lesson = {
                       id: "shove",
                       act: "bet",
                       to: 450,
-                      verdict: "fine",
-                      why: "It has to work half the time. A nervous nit lays down ace-king here, with a straight and three spades about. Then it's a good bluff. You'd want to have seen it.",
+                      verdict: "wrong",
+                      why: "It has to work half the time. Say he lays down every ace-king. That's 6 hands out of about 14, and the sets and the queen-tens are looking you up.",
                     },
                   ],
                   explain:
-                    "Do the lists again. A nit doesn't min-raise king-jack or ace-four, so there's nothing left that you beat: it's ace-king, sets and the odd queen-ten. That makes a bluff allowed, for the same reason it was with nines. Then it all hangs on whether he folds top two or a set for one more bet, and “nits fold” is about their bad hands.",
+                    "Do the lists again. A nit doesn't min-raise king-jack or ace-four, so there's nothing left that you beat: it's ace-king, sets and the odd queen-ten. That makes a bluff allowed, for the same reason it was with nines. Then it needs him to fold top two *and* a set for one more bet, and “nits fold” is about their bad hands.",
                 },
                 shift:
                   "The hands you beat vanished, so the first list stopped being a reason to check. The second one, who leaves, is a guess you've got no evidence for.",
@@ -771,7 +777,7 @@ export const tooGood: Lesson = {
               id: "check",
               act: "check",
               verdict: "fine",
-              why: "You win about one in ten. It's not much, and it's not a mistake against somebody who pays rivers.",
+              why: "Checking wins about one in twenty here. If you don't think all the nines go, it's right: six of them calling is enough to spoil the bluff.",
             },
             {
               id: "half",
@@ -785,11 +791,11 @@ export const tooGood: Lesson = {
               act: "bet",
               size: 1,
               verdict: "best",
-              why: "It needs half. Nines, pocket pairs and the odds and ends get you a bit past it.",
+              why: "Half would do with nothing in your hand. The fours win a few by checking, so call it 52%. You counted 52 folds in 89, which is 58.",
             },
           ],
           explain:
-            "Close, and a read would settle it. The part to remember is that “I've got a pair” isn't a reason to check any more.",
+            "It rests on two things you've seen: he puts second pair down, and he doesn't chase gutshots for $35. Against somebody who'd call the turn with any jack-ten, there are a dozen more straights here and you check. The part to remember is that “I've got a pair” isn't a reason to check any more.",
         },
       ],
       tags: { level: 3, players: ["rec"], street: "river", depth: "deep", ...LAST_TO_ACT },
@@ -925,13 +931,13 @@ export const tooGood: Lesson = {
             think: "choose",
             concepts: ["pot-odds", "showdown-value"],
             kind: "act",
-            prompt: "Nine-eight-six. You have second pair with an ace, and he bets $20 into $42.",
+            prompt: "Nine-eight-six. You have second pair with an ace, and he bets $10 into $21.",
             options: [
               {
                 id: "fold",
                 act: "fold",
                 verdict: "wrong",
-                why: "Second pair, top kicker, for $20. No.",
+                why: "Second pair, top kicker, for $10. No.",
               },
               {
                 id: "call",
@@ -942,7 +948,7 @@ export const tooGood: Lesson = {
               {
                 id: "raise",
                 act: "raise",
-                to: 90,
+                to: 45,
                 verdict: "wrong",
                 why: "Two lists. The ace-kings you beat fold, and nines and tens stay.",
               },
@@ -957,7 +963,7 @@ export const tooGood: Lesson = {
             changes: "action",
             next: true,
             from: "last",
-            say: "You call. The turn's the [Kc]: check, check. The river's the [2d], you check, and he bets $50 into $82.",
+            say: "You call. The turn's the [Kc]: check, check. The river's the [2d], you check, and he bets $25 into $41.",
             table: { spot: aceEight },
             question: {
               id: "river",
@@ -970,13 +976,13 @@ export const tooGood: Lesson = {
                   id: "middle",
                   label: "One pair, nines to queens, wanting a bit of money",
                   verdict: "best",
-                  why: "He'd have bet a king or a set on that turn. And he's shown you what $50 is.",
+                  why: "He'd have bet a king or a set on that turn. And you know what his half-pot river bets have been.",
                 },
                 {
                   id: "polar",
                   label: "A monster or nothing",
                   verdict: "wrong",
-                  why: "Monsters bet the turn, and $50 isn't how he bets nothing.",
+                  why: "His monsters bet the turn, and his misses check.",
                 },
                 {
                   id: "king",
@@ -995,14 +1001,14 @@ export const tooGood: Lesson = {
             id: "bigger",
             changes: "size",
             from: "last",
-            say: "Same man, same cards. But on the river he makes it $160 instead of $50.",
+            say: "Same man, same cards. But on the river he makes it $80 instead of $25.",
             table: { spot: aceEightBigBet },
             question: {
               id: "bigger",
               think: "choose",
               concepts: ["polar"],
               kind: "act",
-              prompt: "$160 into $82. He's never done this with one pair.",
+              prompt: "$80 into $41. He's never done this with one pair.",
               options: [
                 {
                   id: "fold",
@@ -1022,7 +1028,7 @@ export const tooGood: Lesson = {
                 "The size took the middle out of his range, and the middle was the whole reason to raise.",
             },
             shift:
-              "He's no more likely to be strong as a person. But this bet is made by different hands from the $50 one.",
+              "He's no more likely to be strong as a person. But this bet is made by different hands from the $25 one.",
           },
         ],
         lesson:
@@ -1049,7 +1055,7 @@ export const tooGood: Lesson = {
           concepts: ["station", "fold-equity"],
           kind: "act",
           prompt:
-            "Ace-eight on nine-eight-six, king, deuce. The station bet the flop, checked the turn and has just put out $50.",
+            "Ace-eight on nine-eight-six, king, deuce. The station bet the flop, checked the turn and has just put out $25.",
           options: [
             {
               id: "fold",
@@ -1066,7 +1072,7 @@ export const tooGood: Lesson = {
             {
               id: "raise",
               act: "raise",
-              to: 420,
+              to: 210,
               verdict: "wrong",
               why: "They'd call with ace-nine and thank you.",
             },

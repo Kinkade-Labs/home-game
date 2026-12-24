@@ -408,8 +408,7 @@ export const MIDDLE_PAIR: Lesson = {
                   },
                   {
                     id: "shown-miss",
-                    label:
-                      "The last five times it was checked to them on a river, they bet two misses",
+                    label: "They've bluffed two of the last five checked rivers",
                     verdict: "best",
                     why: "You need them to bet about one miss in five. Two in five covers it twice.",
                   },

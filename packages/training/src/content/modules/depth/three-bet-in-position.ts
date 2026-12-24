@@ -52,7 +52,13 @@ const aceFiveStation = vary(aceFive, {
 });
 const aceFiveNit = vary(aceFive, {
   id: "depth.a5-on-k83-nit",
-  villains: { CO: { type: "nit" } },
+  villains: {
+    CO: {
+      type: "nit",
+      notes:
+        "Called two re-raises tonight. Both times paid one small bet on a king-high flop and folded the turn.",
+    },
+  },
 });
 const aceQueenRaised: Spot = {
   ...eights,
@@ -314,7 +320,7 @@ export const threeBetInPosition: Lesson = {
           kind: "callout",
           tone: "trap",
           title: "Protecting it",
-          text: "Before betting to protect a hand, name what folds. If the answer is “hands I was beating anyway”, you aren't protecting your pair. You're clearing the room for the people who have it beaten.",
+          text: "Before betting to protect a hand, name what folds, and ask how often it was going to beat you. A pair of sevens has two outs. Ace-high has six, which is about one river in eight: getting it to fold is worth roughly $16 of this $123. That's real money, and it's what the $85 is buying. The draws with more outs than that call you anyway, and so do the hands that already have you beaten.",
         },
       ],
     },
@@ -486,7 +492,7 @@ export const threeBetInPosition: Lesson = {
                     },
                   ],
                   explain:
-                    "Close, and it depends on how sticky this rec is. $60 only has to work about a third of the time with no help at all, and you've got help: a 17% shot at the best hand on the river.",
+                    "Close, and it depends on how sticky this rec is. $60 only has to work about a third of the time with no help at all, and you've got help: a king or an eight comes on the river 17% of the time. That's making the straight, which isn't quite winning with it. Two of those eight cards are clubs.",
                 },
                 shift:
                   "You were trying to reach a showdown. Jack-high can't win one, so the free card's worth a bit less and the bet's worth a bit more.",
@@ -704,7 +710,7 @@ export const threeBetInPosition: Lesson = {
     "Re-raised pot at $200 to $300: better hands, and two bets instead of three.",
     "Flop: big hands bet two thirds and get paid. Middling hands bet small or check. Air checks, unless you'll bet the turn too at somebody who folds there.",
     "Turn: big with overpairs, check the middling pairs, keep going only with help.",
-    "Name what folds before you “protect” anything.",
+    "Before you “protect” anything, name what folds and how often it was going to catch you.",
   ],
   drills: [
     {
@@ -805,7 +811,7 @@ export const threeBetInPosition: Lesson = {
               id: "two",
               label: "$25 now and $60 on most turns",
               verdict: "best",
-              why: "The pairs pay $25 to look and fold to the second one. That's 24 combos.",
+              why: "You've watched it twice: the pairs pay $25 to look and fold to the second one. That's 24 combos.",
             },
             {
               id: "check",
@@ -821,7 +827,7 @@ export const threeBetInPosition: Lesson = {
             },
           ],
           explain:
-            "A small bluff that stops is the worst of the three. If you start, know that the second bet is the bluff and the first one is what makes it believable. Dealt out against the arena's nit, two bets make about $29, checking makes $6, and one bet loses a few dollars.",
+            "A small bluff that stops is the worst of the three. If you start, know that the second bet is the bluff and the first one is what makes it believable. Dealt out against the arena's nit, who does what you've seen this one do, two bets make about $29, checking makes $6, and one bet loses a few dollars. Without that history, checking is the one that can't go wrong.",
         },
       ],
     },

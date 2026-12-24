@@ -24,9 +24,15 @@ import { aqQuiet, aqTwoHearts, aqWet, eightsLow, nutFlush, REC_CALLS } from "./s
 /** The run: the same bet and call on boards one card apart. */
 const aceSeven = vary(aqWet, {
   id: "boards.call-on-a72",
+  villains: {
+    BB: {
+      notes:
+        "Two sets shown tonight. Raised the flop with one on nine-high, just called with the other on ace-high.",
+    },
+  },
   line: { flop: { cards: "As 7h 2c", acts: "BB check, BTN bet 20, BB call" } },
 });
-const threeSeven = vary(aqWet, {
+const threeSeven = vary(aceSeven, {
   id: "boards.call-on-372",
   line: { flop: { cards: "3s 7h 2c", acts: "BB check, BTN bet 20, BB call" } },
 });
@@ -317,7 +323,7 @@ export const wetAndMoving: Lesson = {
               "Bet now. A {free-card} costs you a lot",
             ],
           ],
-          note: "“Most people” is doing work here. A trapper calls on both, and one hand you've watched beats this table.",
+          note: "“Most people” is doing work here. The board is one reason to raise. Habit is a bigger one: some raise every set, some raise none. One hand you've watched beats this table.",
         },
         trap(
           "“Dry board, they can't have much”",
@@ -445,7 +451,7 @@ export const wetAndMoving: Lesson = {
                   ),
                 ],
                 explain:
-                  "A still board. The big hands had no reason to say anything, so the call told you little about them. Some recs would have raised anyway. Not enough of them to cross those hands off.",
+                  "A still board. The big hands had no reason to say anything, so the call told you little about them. You've even seen this one sit on a set under an ace. Plenty of people would raise anyway, and until you've watched somebody do it one way or the other, you can't cross those hands off.",
               },
             },
             twists: [
@@ -465,7 +471,7 @@ export const wetAndMoving: Lesson = {
                     best(
                       "gone",
                       tellsYou.gone,
-                      "More than half the deck is an {overcard}, and a big one can shut down the action. Most people raise and get it over with.",
+                      "You've seen this one raise a set on a low board. Most turns bring a bigger card, and that shuts down the eights and sixes who'd have paid.",
                     ),
                     wrong(
                       "still",
@@ -479,7 +485,7 @@ export const wetAndMoving: Lesson = {
                     ),
                   ],
                   explain:
-                    "It's nearly as dry as the last one. It moves, so the call leaves mostly sevens, middling pairs and two big cards having a look.",
+                    "It's nearly as dry as the last one. But a big card on the turn quietens every pair that was going to pay, so people with a set here feel they should get on with it.\n\nThat's a feeling and not a law. An overcard hardly ever *beats* a set, and now and then it gives somebody a hand to pay you with. So lean this way with a stranger, and lean on it properly with someone you've seen do it.",
                 },
                 shift:
                   "Draws: hardly any on either board. What moved is the hurry, and it took the top off their {range}.",
@@ -523,7 +529,7 @@ export const wetAndMoving: Lesson = {
                 id: "bigger-bet",
                 changes: "size",
                 from: "start",
-                say: "Back to the ace, back to a rec you know nothing about. This time you bet $60 and they call.",
+                say: "Back to the ace, and back to the first rec. This time you bet $60 and they call.",
                 table: { spot: aceSevenBig, at: CALLED },
                 question: {
                   id: "a72-big",
@@ -770,8 +776,8 @@ export const wetAndMoving: Lesson = {
       options: [
         fine(
           "small",
-          "Good for small flushes, not for the big one",
-          "That's the shape of it, and it's half the story: say what it means for the ace-high one.",
+          "Hard to say: some people raise every flush they get",
+          "True, and once you've watched them that beats any rule. For somebody you haven't watched, there's a better starting guess.",
         ),
         best(
           "ace-waits",
@@ -790,7 +796,7 @@ export const wetAndMoving: Lesson = {
         ),
       ],
       explain:
-        "Hurry depends on the hand. A small flush is ahead and nervous, so it raises. The best flush is ahead and comfortable, so it doesn't. When a monotone board goes quiet, the range has lost its middle and kept its very top.",
+        "As a starting guess, hurry depends on the hand. A small flush is ahead and nervous, so it's likelier to raise. The best flush is ahead and comfortable, so it's likelier to wait. When a monotone board goes quiet, the range has lost its middle and kept its very top.",
     }),
     drill(
       "one-heart-more",
@@ -856,7 +862,7 @@ export const wetAndMoving: Lesson = {
                 "bet",
                 "best",
                 "Jacks, nines-with-a-kicker, straight draws and spades all call, and two pair raises.",
-                0.6,
+                0.58,
               ),
               move(
                 "shove",

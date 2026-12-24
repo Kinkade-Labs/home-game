@@ -161,7 +161,8 @@ const queensAce: Spot = {
     CO: {
       type: "maniac",
       tendencies: ["barrels-too-much"],
-      notes: "Fired three times into an ace earlier with king-jack, no pair.",
+      notes:
+        "Two pots tonight they bet all three streets into an ace: king-jack once, nine-eight once. No pair either time.",
     },
   },
   line: {
@@ -181,7 +182,7 @@ const aceNine: Spot = {
   },
   line: {
     pre: "BTN raise 10, BB call",
-    flop: { cards: "9h 5s 3d", acts: "BB check, BTN bet 16, BB call" },
+    flop: { cards: "9h 5s 3d", acts: "BB check, BTN bet 17, BB call" },
     turn: { card: "Kd", acts: "BB check, BTN bet 30, BB call" },
     river: { card: "5d", acts: "BB check" },
   },
@@ -519,14 +520,14 @@ export const checkpoint: DrillItem[] = [
           {
             id: "fold",
             act: "fold",
-            verdict: "fine",
-            why: "Flush cards alone come 20% of the time and the price is 30%. It's close enough that you're not giving much away.",
+            verdict: "best",
+            why: "Flush cards alone come 20% of the time and the price is 30%. If this reg shuts down when the third heart lands, folding is simply right.",
           },
           {
             id: "call",
             act: "call",
             verdict: "best",
-            why: "Hearts, some aces, and a good chunk of $185 when a heart comes. That covers the gap.",
+            why: "Hearts, some aces, and $185 behind. If they'd pay a normal bet with a king when a heart comes, that covers the gap.",
           },
           {
             id: "shove",
@@ -536,7 +537,7 @@ export const checkpoint: DrillItem[] = [
           },
         ],
         explain:
-          "On the pot by itself, nine outs falls short. You need the money that comes later, and against somebody with a king, there is some.\n\nOn the flop you had two cards to come. Now the same nine outs are worth about half as much.",
+          "Full marks either way, because it rests on something you don't know yet. Do the sum: you miss 37 times for every nine hearts, at $40 a go. After the $93 that's already there, each heart has to win you about **$71 more**. If every ace is good as well, it's only $20 more.\n\nSo the question isn't whether there's $185 behind. It's whether *this* person pays $71 with a king when the obvious draw gets there. Say you call.",
       },
       {
         id: "at-river",
@@ -691,7 +692,7 @@ export const checkpoint: DrillItem[] = [
             id: "shove",
             act: "allin",
             verdict: "best",
-            why: "Two-thirds of the pot, against ace-king and aces, with $172 of theirs already in. This is the hand you waited for.",
+            why: "Two-thirds of the pot, against ace-king and aces that have already said yes twice. This is the hand you waited for.",
           },
         ],
         explain:
@@ -833,7 +834,7 @@ export const checkpoint: DrillItem[] = [
             id: "fold",
             act: "fold",
             verdict: "wrong",
-            why: "Eight outs at 20%. They're nearly giving it to you.",
+            why: "You need 20%, and a nine or a four comes on the next card 17% of the time. They're nearly giving it to you.",
           },
           {
             id: "call",
@@ -850,7 +851,7 @@ export const checkpoint: DrillItem[] = [
           },
         ],
         explain:
-          "A small bet from someone who bets most flops. The price is enough by itself, and there may be a second way to win.",
+          "A small bet from someone who bets most flops. The price is *almost* enough by itself: each time you hit you need about $6 more than what's in the middle. That's not hard to find, and there's a second way to win, because this one often quits on the turn.",
       },
       {
         id: "76-river",
@@ -976,7 +977,7 @@ export const checkpoint: DrillItem[] = [
             id: "fold",
             act: "fold",
             verdict: "wrong",
-            why: "You checked so you could get here. Now you're here, and it costs $35.",
+            why: "It's $35 for a pot of $177. You only have to be good one time in five, and they've shown you an ace-high stab at just this kind of pot.",
           },
           {
             id: "call",
@@ -993,7 +994,7 @@ export const checkpoint: DrillItem[] = [
           },
         ],
         explain:
-          "A king is a big part of it. So is ace-queen that thinks you've given up. At a third of the pot you can be wrong four times in five.\n\nIf you'd planned to fold to this, the check was the mistake.",
+          "A king is a big part of it. So is ace-queen that thinks you've given up. At a third of the pot you can be wrong four times in five.\n\nYour check on the turn doesn't oblige you to call. It matters because of what it told *them*: that nobody wants this pot. That's when ace-high bets.",
       },
     ],
   },
@@ -1163,14 +1164,14 @@ export const checkpoint: DrillItem[] = [
           {
             id: "fold",
             act: "fold",
-            verdict: "wrong",
-            why: "This is when it feels real, and it's what they rely on. Nearly half the time you're in front.",
+            verdict: "fine",
+            why: "Not terrible, because the real price is more than the $100. But this is when it feels real, and it's what they rely on.",
           },
           {
             id: "call",
             act: "call",
             verdict: "best",
-            why: "You need 26%. And decide now that you're calling the last $110 as well.",
+            why: "If the last $110 goes in too, you're paying $210 for a pot of $601, so you need 35%. You're in front nearly half the time.",
           },
           {
             id: "shove",
@@ -1180,7 +1181,7 @@ export const checkpoint: DrillItem[] = [
           },
         ],
         explain:
-          "They've done this with king-jack and you've seen it. Call this one knowing what the river will cost.",
+          "Price both bets before you call the first one. $100 on its own needs 26%, and that's the wrong sum if there's another one coming.\n\nThen there are two ways it goes. Sometimes a bluff gives up, and you've won it for the $100. Sometimes they shove, and you do the river's own sum when it gets here. What makes the call is that you've watched them fire all three with nothing, twice.",
       },
       {
         id: "qa-river",
@@ -1194,7 +1195,7 @@ export const checkpoint: DrillItem[] = [
             id: "fold",
             act: "fold",
             verdict: "wrong",
-            why: "You need 18%. Folding here means the turn call was for nothing.",
+            why: "You need 18%. Fewer than one shove in five has to be nothing, and you've seen two.",
           },
           {
             id: "call",
@@ -1204,7 +1205,7 @@ export const checkpoint: DrillItem[] = [
           },
         ],
         explain:
-          "About one time in three they've got nothing, and you need less than one in five. When an ace turns over, that's one of the times you'd already paid for.",
+          "About one time in three they've got nothing, and you need less than one in five. When an ace turns over, that's one of the other two.\n\nNotice what isn't in the sum: the $190 you've put in already. If the price had been bad, you'd fold and it'd still be gone.",
       },
     ],
   },
@@ -1253,7 +1254,7 @@ export const checkpoint: DrillItem[] = [
         think: "choose",
         concepts: ["scare-card", "value-target"],
         kind: "act",
-        prompt: "They call $16. The turn's the [Kd], and they check. $53 in the middle.",
+        prompt: "They call $17. The turn's the [Kd], and they check. $55 in the middle.",
         options: [
           {
             id: "check",
@@ -1284,7 +1285,7 @@ export const checkpoint: DrillItem[] = [
         think: "choose",
         concepts: ["thin-value", "showdown-value"],
         kind: "act",
-        prompt: "They call $30. The river's the [5d]. They check. $113 in the middle, $144 behind.",
+        prompt: "They call $30. The river's the [5d]. They check. $115 in the middle, $143 behind.",
         options: [
           {
             id: "check",
@@ -1457,7 +1458,7 @@ export const checkpoint: DrillItem[] = [
               id: "call",
               act: "call",
               verdict: "wrong",
-              why: "You need 30% now, and there's more to come on the turn. You're looking at about 15%.",
+              why: "You need 30% now, and there's more to come on the turn. Against a set you're looking at one chance in fifty.",
             },
             {
               id: "shove",

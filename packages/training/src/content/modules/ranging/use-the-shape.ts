@@ -38,7 +38,8 @@ const kingNineFolder = vary(kingNine, {
     BB: {
       type: "reg",
       tendencies: ["overfolds-to-big-bets"],
-      notes: "Has folded one pair to a big river bet twice tonight.",
+      notes:
+        "Twice tonight, folded top pair face up to a pot-size third bet on a river that changed nothing. K-T, then K-J.",
     },
   },
 });
@@ -68,7 +69,11 @@ const walkedOff: Spot = {
   hero: "BB",
   cards: "Qd Js",
   villains: {
-    CO: { type: "reg", notes: "Bets most flops. Seen firing a river with a draw that missed." },
+    CO: {
+      type: "reg",
+      notes:
+        "Bets most flops, takes the free card on the turn, then bets big if it missed. Showed jack-ten and king-ten doing it tonight.",
+    },
   },
   line: {
     pre: "CO raise 8, BB call",
@@ -269,7 +274,7 @@ export const USE_THE_SHAPE: Lesson = {
             within: 1,
             unit: "combos",
             explain:
-              "20 × 2 ÷ 3 is 13. Now go and look for them. J-9, J-8 and Q-9 suited all missed, and that's twelve combos if he fires every single one. So you're calling a man who never gives up on a miss, or you're folding. Notice that your ten didn't come into it.",
+              "20 × 2 ÷ 3 is 13, and a fourteenth before you're making money. Now go and look for them. J-9, J-8 and Q-9 suited all missed, and that's twelve combos if he fires every single one. So even against a man who never gives up on a miss you're a little short, and king-ten folds. Notice that your ten didn't come into it.",
           },
         },
       ],
@@ -287,7 +292,7 @@ export const USE_THE_SHAPE: Lesson = {
             concepts: ["polar", "bluff-catcher"],
             kind: "choice",
             prompt:
-              "Say you've watched this reg fire three missed draws tonight, so you're not folding much. Which of these should *raise* his $80?",
+              "Say you've watched this reg fire three missed draws tonight, and he'll do it with worse draws than you'd think. So you're calling with some of your pairs. Which of these should *raise* his $80?",
             options: [
               {
                 id: "ace-ten",
@@ -314,7 +319,7 @@ export const USE_THE_SHAPE: Lesson = {
         },
         {
           kind: "text",
-          text: "If you're going to call with some of them and not others, forget which is prettiest. Pick the one that isn't holding his misses. [As 7s] wins 41% here. [Jh Th] wins 33%, because your jack is a card he'd need for J-9 and J-8. There's a whole lesson on that at the end of the module.",
+          text: "If you're going to call with some of them and not others, forget which is prettiest. Pick the one that takes away his real hands and leaves his misses alone. If he fires all twelve, [As 7s] wins 41% here and [Kh Th] wins 38. The price is 40, so that's a call and a fold. [Jh Th] wins 33%, because your jack is a card he'd need for J-9 and J-8. There's a whole lesson on that at the end of the module.",
         },
         {
           kind: "callout",
@@ -471,7 +476,7 @@ export const USE_THE_SHAPE: Lesson = {
                 id: "folder",
                 changes: "player",
                 from: "start",
-                say: "Same cards. Now it's a reg, and you've watched him fold one pair to a big river bet twice tonight.",
+                say: "Same cards. Now it's a reg, and twice tonight he's called two streets with top pair and then folded it to a pot-size river bet, face up.",
                 table: { spot: kingNineFolder },
                 question: {
                   id: "folder",
@@ -498,7 +503,7 @@ export const USE_THE_SHAPE: Lesson = {
                       act: "bet",
                       size: 0.76,
                       verdict: "wrong",
-                      why: "The eights fold, and K-Q, K-J and sets don't. You've paid to lose the customers.",
+                      why: "The eights fold, and so do the small kings you were beating. K-Q and sets don't. You've paid to lose the customers.",
                     },
                   ],
                   explain:
@@ -522,8 +527,8 @@ export const USE_THE_SHAPE: Lesson = {
                     {
                       id: "check",
                       act: "check",
-                      verdict: "wrong",
-                      why: "You'll win about never. And you've got someone across from you who folds one pair.",
+                      verdict: "fine",
+                      why: "You'll win about never, but it costs nothing. Against somebody you hadn't seen fold top pair, this would be the play.",
                     },
                     {
                       id: "forty",
@@ -537,11 +542,11 @@ export const USE_THE_SHAPE: Lesson = {
                       act: "bet",
                       size: 1,
                       verdict: "best",
-                      why: "It has to work half the time. He's called twice with one pair, and one pair is what you've seen him fold.",
+                      why: "It has to work half the time. He's called twice with one pair, and twice you've watched him fold a good one to exactly this.",
                     },
                   ],
                   explain:
-                    "Here's the other end. The hands you'd bet big against him are your sets and this, with king-nine checking in between.",
+                    "Count it. If he keeps K-Q and his sets and lets K-J, K-T, eights and the pairs in between go, that's about 50 folds against 20 calls. If he kept all his kings, the folds would be about 28 in 70, or 40%, and you'd be throwing $120 away. So the top pairs are the whole bluff, and those two hands he showed are the reason to make it.\n\nThis is the other end. The hands you'd bet big against him are your sets and this, with king-nine checking in between.",
                 },
                 shift:
                   "The man's the same and your hand got much worse, so you bet more. That's what two ends feels like from the inside.",
@@ -570,7 +575,7 @@ export const USE_THE_SHAPE: Lesson = {
                       act: "bet",
                       size: 1,
                       verdict: "wrong",
-                      why: "He'd need to fold half the time. He folds about one time in three.",
+                      why: "He'd need to fold half the time. Say he lets go of a third of his hands. That's nowhere near.",
                     },
                     {
                       id: "ninety",
@@ -1091,19 +1096,19 @@ export const USE_THE_SHAPE: Lesson = {
           concepts: ["polar", "bluff-catcher"],
           kind: "act",
           prompt:
-            "River [3s]. You check and now he bets $50 into $37. You've seen him fire a river with a missed draw.",
+            "River [3s]. You check and now he bets $50 into $37. You've seen him do this twice tonight, and both were draws that missed.",
           options: [
             {
               id: "fold",
               act: "fold",
               verdict: "wrong",
-              why: "You need 36%. The size says “monster or miss”, and the monsters bet the turn.",
+              why: "You need 36%. Most of the monsters bet the turn, and you've seen what this reg does with his misses.",
             },
             {
               id: "call",
               act: "call",
               verdict: "best",
-              why: "J-T, K-J, K-T and hearts all missed. The hands they're pretending to be mostly aren't here.",
+              why: "J-T, K-J, K-T and most of the hearts missed. That's over fifty hands, and he only needs to be firing six or seven of them.",
             },
             {
               id: "raise",
@@ -1113,7 +1118,7 @@ export const USE_THE_SHAPE: Lesson = {
             },
           ],
           explain:
-            "A big bet means two ends. This one has lost most of its good end a street ago, so it's nearly all misses. If he were a nit you'd fold: nits don't bring the misses.",
+            "A big bet means two ends, so count both. The good end mostly left on the turn, but the three put a little back: A-5 and 6-5 of hearts made straights, and 3-3 made a set. That's five hands, and say five better queens who checked the turn. Ten real hands means you need about six misses.\n\nHe has plenty to choose from and you've watched him choose them. If you'd only seen him bet turns, folding would be fine here. If he were a nit you'd fold without counting.",
         },
       ],
     },

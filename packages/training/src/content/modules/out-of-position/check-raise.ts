@@ -370,7 +370,7 @@ export const checkRaise: Lesson = {
                 id: "discount",
                 label: "It lets a jack and a flush draw see the turn at a discount",
                 verdict: "best",
-                why: "They were calling $100. You charged them $45 and kept most of your stack out of the pot.",
+                why: "This person calls $100 with both of those. At $45 the draw gets in cheaply, and the rest of your money has to wait for cards that may stop them paying.",
               },
               {
                 id: "folds",
@@ -386,7 +386,7 @@ export const checkRaise: Lesson = {
               },
             ],
             explain:
-              "Against a big bet a middling raise is the worst of the three answers. It hardly folds anybody and it doesn't get the stacks in. If your hand's good enough to raise here, it's good enough for $100. If $100 frightens you, call.",
+              "Against somebody who bets $20 with a jack and calls a raise with it, a middling raise is a discount you didn't need to give. It isn't a disaster: there's still room for two good bets. But if your hand's good enough to raise here, it's usually good enough for $100, and if $100 frightens you, call. The time to go smaller is when you've seen this person fold a jack to a big number.",
           },
         },
       ],
@@ -1051,7 +1051,8 @@ export const checkRaise: Lesson = {
           answer: 10,
           within: 2,
           unit: "%",
-          explain: "0.5 × 0.2 is 0.1. One in ten. So if you raise here, it can't be for the folds.",
+          explain:
+            "0.5 × 0.2 is 0.1. One in ten. So a raise here can't be for the folds. And both calling is 0.5 × 0.8, or 40%. That leaves half the time when you get exactly one of them.",
         },
         {
           id: "flop",
@@ -1069,19 +1070,19 @@ export const checkRaise: Lesson = {
             {
               id: "call",
               act: "call",
-              verdict: "fine",
-              why: "The price is wonderful, and two people will be there to pay when the spade comes. Nothing wrong with it.",
+              verdict: "best",
+              why: "You need 21%, nobody can raise behind you, and two people will be there to pay when the spade comes.",
             },
             {
               id: "raise",
               act: "raise",
               size: 1.1,
-              verdict: "best",
-              why: "You win about 45% of these against two people. Whatever goes in, nearly half of it's yours and you're putting in a third.",
+              verdict: "fine",
+              why: "It works if both of them come along with any ten and any draw. If only the good ones do, you've built a big pot with king-high.",
             },
           ],
           explain:
-            "You just worked out that nobody's folding. Raise anyway. A flush draw with two overcards is the favourite here, king-high and all, so you **want** both of them in. A smaller draw, [5s 4s] say, would just call: its flush can lose, and its pairs never win.",
+            "Against everything these two bet and call with, you win about 45%, and it's tempting to raise for that alone. But that's before they've heard the raise. Make it $245 and half the time you get one caller, with the better end of their hands, and you win about 40% of a pot you've paid half of. There's also $535 behind for one of them to shove at you.\n\nFor $40 you keep both of them in, worse draws included. The raise needs two people you've seen call a big one with almost anything, and a plan for the turn if a blank comes.",
         },
       ],
     },

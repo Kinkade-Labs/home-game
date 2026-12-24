@@ -64,14 +64,14 @@ export const lookingBack: Lesson = {
               {
                 id: "fold",
                 act: "fold",
-                verdict: "wrong",
-                why: "It looks strong, and you only need 15%. Four cards give you a full house, and they'll have a worse two pair sometimes.",
+                verdict: "fine",
+                why: "If this is only ever a straight, ace-king or a set, you've got 8% and it's right. It turns on whether this person raises a worse two pair.",
               },
               {
                 id: "call",
                 act: "call",
                 verdict: "best",
-                why: "A small price for two pair with a way to improve. You don't have to like it.",
+                why: "You need 15%. King-jack just made two pair and ace-four's had it since the flop. If they raise some of those, you're there. You don't have to like it.",
               },
               {
                 id: "shove",
@@ -81,7 +81,7 @@ export const lookingBack: Lesson = {
               },
             ],
             explain:
-              "First raise in two hours, on the card that makes queen-ten a straight. That's a big hand a lot of the time. The price still says see a river.",
+              "First raise in two hours, on the card that makes queen-ten a straight. That's a big hand a lot of the time.\n\nThe price on its own doesn't settle it. Against queen-ten, ace-king and fours you win one time in twelve. Put in half the king-jacks and ace-fours and it's more like one in five, against a price of about one in seven. So it's a call that rests on them having those, and it's worth remembering you made it.",
           },
         },
       ],
@@ -157,7 +157,12 @@ export const lookingBack: Lesson = {
                 label: "“First raise all night. This is mostly a big hand.”",
                 in: "holds",
               },
-              { id: "price", label: "“$65 for a shot at $365. I can call.”", in: "holds" },
+              {
+                id: "price",
+                label: "“$65 to win $365. I need 15%, and king-jack and ace-four could do this.”",
+                in: "holds",
+                why: "Those two hands are the reason. “It's cheap” on its own wouldn't have held.",
+              },
               {
                 id: "check",
                 label: "“They checked the river, so they can't have a straight.”",
@@ -186,17 +191,17 @@ export const lookingBack: Lesson = {
               unit: "",
             },
             {
-              say: "Worse: 6 each of king-jack, ace-eight and ace-four",
-              sum: "6 + 6 + 6",
-              is: 18,
+              say: "Worse: 6 each of king-jack and ace-four",
+              sum: "6 + 6",
+              is: 12,
               unit: "",
             },
-            { say: "If they all call, you're good", sum: "18 / (18 + 25)", is: 42, unit: "%" },
+            { say: "If they all call, you're good", sum: "12 / (12 + 25)", is: 32, unit: "%" },
           ],
         },
         {
           kind: "text",
-          text: "A bet you want called has to be ahead more than half the time it's called. This one isn't, and that's before you let some of the worse hands fold. You could have worked that out at the table without ever seeing the queen-ten. Check, and see it for free.",
+          text: "What about ace-eight, which made two pair on the river? It would have had to raise the *turn* with one pair, for the first time all night. Leave it out.\n\nA bet you want called has to be ahead more than half the time it's called. This one isn't, and that's before you let some of the worse hands fold. You could have worked that out at the table without ever seeing the queen-ten. Check, and see it for free.",
         },
       ],
     },
@@ -280,7 +285,7 @@ export const lookingBack: Lesson = {
                 id: "fine",
                 label: "The shove was right. They had a worse two pair",
                 verdict: "wrong",
-                why: "One of the eighteen turned up. There were twenty-five of the others.",
+                why: "One of the twelve turned up. There were twenty-five of the others.",
               },
               {
                 id: "skip",
@@ -308,7 +313,7 @@ export const lookingBack: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Nobody wants homework at 1 a.m. So: two hands a night, and make one of them a hand you won. For each, one line with three bits in it. What I thought they had. What I was trying to do. What I'd like to know.",
+          text: "Nobody wants homework at 1 a.m. So: two hands a night, and make one of them a hand you won. For each, one line with three bits in it. What I thought they had. What I was trying to do. And a **prediction** about them.\n\nThe prediction only works if it could turn out wrong. “They're tricky” can't, so it'll never teach you anything. “When a flush card lands, they check their big hands” can. Next time it happens, you'll find out whether you know this person or you've just been telling yourself a story.",
         },
         {
           kind: "question",
@@ -319,15 +324,15 @@ export const lookingBack: Lesson = {
             kind: "say",
             prompt: "Do it for this hand, as if you'd just got in the car.",
             model:
-              "Thought: worse two pair and aces, because they checked. Trying to: get $450 more from those. Want to know: will they check a big hand when a flush comes? (Yes, saw it: Q-T.) Weak step: “they'd have bet it”.",
+              "Thought: worse two pair and aces, because they checked. Trying to: get $450 more from those. Weak step: “they'd have bet it”. Prediction: when a flush card lands, they check a big hand and wait. If I see them bet a straight into three spades, I'm wrong.",
             points: [
               "What you thought they had, before the cards were shown",
               "What the shove was for",
               "The first weak step",
-              "Something about them worth watching for",
+              "A prediction about them, and what you'd see if it's wrong",
             ],
             explain:
-              "That's thirty words, and in a month they'll be worth more than the memory of how it felt.",
+              "It's one hand, so the prediction's a guess for now. That's fine. In a month you'll have seen it hold up twice or fall over once, and either one's worth more than the memory of how it felt.",
           },
         },
       ],
@@ -337,7 +342,7 @@ export const lookingBack: Lesson = {
     "Put their cards back in the deck. You didn't have them when you decided.",
     "Look for the first weak step, not the one that cost the most.",
     "A step, a guess about them, or nothing. Try “nothing” last.",
-    "Two hands a night, and one of them should be a win.",
+    "Two hands a night, and one of them should be a win. End each with a prediction that could turn out wrong.",
   ],
   drills: [
     {
@@ -587,6 +592,48 @@ export const lookingBack: Lesson = {
           ],
           explain:
             "The hands worth most to look at are the ones where you'd be happy to do it again and shouldn't be.",
+        },
+      ],
+    },
+    {
+      id: "could-be-wrong",
+      tags: { level: 2 },
+      questions: [
+        {
+          id: "which-prediction",
+          think: "predict",
+          concepts: ["read"],
+          kind: "choice",
+          prompt:
+            "A friend bet the flop and turn, checked the river, and showed a missed flush draw. Which of these goes in the notebook?",
+          options: [
+            {
+              id: "weak",
+              label: "“Plays draws badly”",
+              verdict: "wrong",
+              why: "What would you see next Friday that proved it wrong? If you can't say, it isn't a read, it's an opinion.",
+            },
+            {
+              id: "test",
+              label: "“Gives up on the river when draws miss. So a big river bet is a hand”",
+              verdict: "best",
+              why: "One hand's worth of evidence, and it tells you what to look for. The first missed draw they fire on the river, you cross it out.",
+            },
+            {
+              id: "never",
+              label: "“Never bluffs. Fold to everything”",
+              verdict: "wrong",
+              why: "They'd just bluffed two streets. You saw a check on the river and wrote down a personality.",
+            },
+            {
+              id: "both",
+              label: "“Sometimes bets draws, sometimes doesn't”",
+              verdict: "wrong",
+              why: "Can't be wrong, so it can't help.",
+            },
+          ],
+          explain:
+            "A good note says what they'll do in a spot you'll see again. Then the next one tells you whether to believe it.",
         },
       ],
     },

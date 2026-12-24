@@ -29,8 +29,14 @@ const comboDraw: StackSetup = {
         choices: [
           {
             act: "raise",
+            size: [0, 1.6],
             grade: "strong",
             say: "Ace-king has the better hand right now and will often fold it. If they call with a big pair, you still win more than half the time by the end. That's what a semi-bluff is supposed to look like.",
+          },
+          {
+            act: "raise",
+            grade: "fine",
+            say: "You're even money at worst, so it's no disaster. But ace-king was folding to $50. All the extra does is pick out the hands that aren't.",
           },
           {
             act: "call",
@@ -189,7 +195,7 @@ const monotoneAces: StackSetup = {
       {
         ask: "What if you have [Ah As]?",
         think:
-          "Now you call, and it isn't hard. The ace of hearts means nobody has the best flush, their big one-heart hands are cut down, and any fourth heart gives you the winner. Against the same sort of shove you go from about one in five to well over the price.",
+          "Now I'd call, but count it first. A fourth heart usually wins it for you. Usually: [Kh Qh] makes a straight flush when the nine comes. If they only do this with flushes and sets, you're under 30% and you needed 35%, so even this is a fold. Put a few two pairs in there and you're over it. Add some hands with one big heart and you're well over. The question used to be whether you could win. Now it's how often they shove without the flush.",
       },
       {
         ask: "What if you'd both started with $120?",
@@ -285,10 +291,14 @@ const nitRaisesABet: StackSetup = {
         ],
       },
       river: {
-        they: "A set. If the nit has stopped betting, maybe a nervous ace-king, and even that beats a pair of kings with a seven.",
+        they: "A set. If the nit has stopped betting, maybe a nervous ace-king, and your two pair does beat that.",
         want: "To get to the end without paying for it.",
         choices: [
-          { act: "check", grade: "strong", say: "Good. See what it was." },
+          {
+            act: "check",
+            grade: "strong",
+            say: "Good. If it was ace-king you win, and if it was a set you've stopped paying it.",
+          },
           { act: "bet", grade: "leak", say: "Everything worse than you left two streets ago." },
           {
             act: "call",
@@ -304,7 +314,7 @@ const nitRaisesABet: StackSetup = {
       {
         ask: "What if you have [4h 4c]?",
         think:
-          "Then it's Christmas, nearly. The rec has a king, the nit has a hand, and you want both. Raise, get it in, and if the nit has nines, that's a cooler and there's nothing to learn from it.",
+          "Take your own two fours out of the count first. If the nit raises nothing but sets, that leaves nines, and you're drawing to one card: a set, and it's a fold. Now let them do it with ace-king one time in three, only that, and you're the favourite and it all goes in. That's how much one hand matters on a list this short. I'd want to have seen this nit raise something that isn't a set.",
       },
       {
         ask: "What if it's only the rec's $20, and the nit folded?",
@@ -343,7 +353,7 @@ const recCheckRaiseQueens: StackSetup = {
     streets: {
       flop: {
         they: "Straights first: jack-ten offsuit and suited, ten-six, six-five. Then two pair, which this flop hands out for free, and sets. A pair with a straight draw now and then. The draws mostly just call.",
-        want: "To lose $25. $45 to win $96 needs about one in three, and against what raises here queens have about one in four, with more bills to come.",
+        want: "To lose $25. $45 to win $96 needs about one in three, and against what raises here queens win about one time in five, with more bills to come.",
         choices: [
           {
             act: "fold",
@@ -543,7 +553,7 @@ const regCheckRaiseKings: StackSetup = {
       {
         ask: "What if the rec makes this raise?",
         think:
-          "Then it leans the other way. Recs call with their draws and raise when they've already got it: tens and sevens, sevens, fours. Call once at this price if you like, and fold to a big turn bet. Same board, and the raise means something else.",
+          "Then fold. Recs mostly call with their draws and raise when they've already got it: tens and sevens, sevens, fours. Kings win less than one time in five against those, and the price asks for 28%, before the turn bet that's coming. If you've seen this rec raise a flush draw or a good ten, that's a different list, and you call. Same board, and the raise means something else.",
       },
       {
         ask: "What if the flop is [Tc 7s 4d], all different suits?",
@@ -581,11 +591,11 @@ const shoveAndCall: StackSetup = {
   coach: {
     about:
       "A short stack has shoved $40, the whale has called because it was there, and you have nothing but nine hearts and an ace. It feels like you're chasing. Do the sum and you're the one with the bargain.",
-    plan: "Get your $40 in, and raising to put the whale's money in too is just as good. If you call and a heart comes, bet the whale for everything they'll put in. If it doesn't, check and don't pay a big bet.",
+    plan: "Get your $40 in. Raising to put the whale's money in too is about as good, no better. If you call and a heart comes, bet the whale for everything they'll put in. If it doesn't, check and don't pay a big bet.",
     streets: {
       flop: {
         they: "The short stack has a king, more often than not. The whale has a seven, a four, a gutshot, a king, or company. You're in rough shape for now against both, and it doesn't matter as much as you'd think.",
-        want: "$40 to win $110 needs 27%. You make the best flush about 35% of the time by the river, and an ace is often good on top of that.",
+        want: "$40 to win $110 needs 27%. You make the best flush about 35% of the time if you see both cards, and an ace is often good on top of that.",
         choices: [
           {
             act: "call",
@@ -595,7 +605,7 @@ const shoveAndCall: StackSetup = {
           {
             act: "raise",
             grade: "strong",
-            say: "It looks wild, but against the pile of rubbish a whale calls with, this draw is actually a small favourite. More money in is fine with you. If they fold, that's fine too.",
+            say: "It looks wild and it's about even with calling. If the whale calls with a pair or a draw, you're close to a coin flip for the extra money. If they fold, their $40 stays in and you've only the short stack to beat. Just don't expect a whale to fold much.",
           },
           {
             act: "fold",
@@ -1059,7 +1069,7 @@ const whaleLeads: StackSetup = {
       {
         ask: "What if the nit bets $20 into you?",
         think:
-          "A nit who bets into the raiser has checked twice in their head that they've got it: a set, two pair, ace-queen on a wild night. Call once, fold to the next one, and don't raise for anybody's sake.",
+          "Fold. A nit who bets into the raiser has checked twice in their head that they've got it: a set, two pair, ace-queen on a wild night. King-queen wins about one time in six against that, and $20 to win $45 needs nearly one in three. If you've seen them do it with a smaller queen, call once.",
       },
       {
         ask: "What if you have [Ac Jc]?",

@@ -9,10 +9,9 @@ import {
   drill,
   fine,
   item,
+  key,
   move,
-  no,
   number,
-  pick,
   sort,
   step,
   steps,
@@ -22,8 +21,8 @@ import {
   trap,
   twist,
   whatIf,
+  whatIfDrill,
   wrong,
-  yes,
 } from "./kit";
 
 /** Seven-six makes a straight on the turn, everybody checks, and you're first on the river. */
@@ -36,7 +35,7 @@ const straight: Spot = {
     CO: {
       type: "rec",
       notes:
-        "Pays rivers with one pair. Checks behind with one pair, and checks behind when they've missed. The three rivers they bet were trips or better.",
+        "Pays about $30 on a river with any pair, and won't pay much more. Checks one pair behind. The three rivers they bet were two pair or better.",
     },
   },
   line: {
@@ -46,43 +45,31 @@ const straight: Spot = {
     river: { card: "2c", acts: "" },
   },
 };
-const straightStabber = vary(straight, {
-  id: "hard-spots.seven-six-stabber",
+const straightFolder = vary(straight, {
+  id: "hard-spots.seven-six-bets-then-folds",
   villains: {
     CO: {
       type: "reg",
       notes:
-        "Checked to on two rivers tonight. Bet both: ace-queen that missed, then king-queen, and called a raise with the king-queen.",
+        "Checked to on the river three times tonight, bet king-queen or king-jack each time. Got raised twice, folded twice. Checks when they've missed.",
     },
   },
 });
-const straightKing = vary(straight, {
-  id: "hard-spots.seven-six-king-river",
-  line: { river: { card: "Kd", acts: "" } },
+const straightPayer = vary(straight, {
+  id: "hard-spots.seven-six-bets-then-pays",
+  villains: {
+    CO: {
+      type: "reg",
+      notes:
+        "Bets good kings on rivers when checked to, and checks when they've missed. Raised to about $100, called two times out of three. Raised all in, folded both times.",
+    },
+  },
+});
+const straightPayerBets = vary(straightPayer, {
+  id: "hard-spots.seven-six-bets-then-pays-raise",
+  line: { river: { card: "2c", acts: "BB check, CO bet 30" } },
 });
 const kingJack = vary(straight, { id: "hard-spots.king-jack-first-on-river", cards: "Kh Jh" });
-
-/** Top pair into two callers, and one of them wakes up. */
-const aceTen: Spot = {
-  id: "hard-spots.ace-ten-two-callers",
-  stack: 250,
-  hero: "BTN",
-  cards: "Ad Tc",
-  villains: {
-    UTG: {
-      type: "station",
-      notes:
-        "Has raised twice after the flop tonight: a set, and a straight. Called with everything else.",
-    },
-    BB: { type: "rec", notes: "Calls two streets with a pair or a draw." },
-  },
-  line: {
-    pre: "UTG call, BTN raise 12, BB call, UTG call",
-    flop: { cards: "Th 8s 4s", acts: "BB check, UTG check, BTN bet 20, BB call, UTG call" },
-    turn: { card: "2d", acts: "BB check, UTG check, BTN bet 50, BB fold, UTG raise 150" },
-  },
-};
-const aceTenBet = { spot: aceTen, at: { street: "turn", acts: 2 } } as const;
 
 const trips: Spot = {
   id: "hard-spots.nine-eight-trips-first",
@@ -91,7 +78,8 @@ const trips: Spot = {
   villains: {
     CO: {
       type: "rec",
-      notes: "When the river pairs their king or ace they bet it, and they don't fold it after.",
+      notes:
+        "When the river pairs their king or ace they bet it, about $30. Called a check-raise with it once and folded it once.",
     },
   },
   line: {
@@ -99,32 +87,6 @@ const trips: Spot = {
     flop: { cards: "9s 5c 2h", acts: "BB check, CO bet 12, BB call" },
     turn: { card: "9h", acts: "BB check, CO check" },
     river: { card: "Kd", acts: "" },
-  },
-};
-const flushStation: Spot = {
-  id: "hard-spots.jack-nine-flush-first",
-  hero: "BB",
-  cards: "Jh 9h",
-  villains: {
-    BTN: { type: "station", notes: "Calls every street. Hasn't bet a river tonight." },
-  },
-  line: {
-    pre: "BTN raise 10, BB call",
-    flop: { cards: "Qh 7h 3c", acts: "BB check, BTN bet 10, BB call" },
-    turn: { card: "3s", acts: "BB check, BTN check" },
-    river: { card: "4h", acts: "" },
-  },
-};
-const lastWithIt: Spot = {
-  id: "hard-spots.sixes-last-on-river",
-  hero: "BTN",
-  cards: "6h 6d",
-  villains: { BB: { type: "maniac", notes: "Bets most rivers. Raises when somebody looks weak." } },
-  line: {
-    pre: "BTN raise 10, BB call",
-    flop: { cards: "Jd 6s 2c", acts: "BB check, BTN bet 12, BB call" },
-    turn: { card: "Qc", acts: "BB check, BTN bet 30, BB call" },
-    river: { card: "4h", acts: "BB check" },
   },
 };
 const queenTen: Spot = {
@@ -135,7 +97,8 @@ const queenTen: Spot = {
   villains: {
     CO: {
       type: "maniac",
-      notes: "Checked a turn behind twice tonight, then bet both rivers with nothing.",
+      notes:
+        "Checked a turn behind three times tonight and missed. Bet two of those three rivers, about $40.",
     },
   },
   line: {
@@ -145,6 +108,10 @@ const queenTen: Spot = {
     river: { card: "6s", acts: "" },
   },
 };
+const queenTenBet = vary(queenTen, {
+  id: "hard-spots.queen-ten-stabbed",
+  line: { river: { card: "6s", acts: "BB check, CO bet 40" } },
+});
 const fives: Spot = {
   id: "hard-spots.fives-whole-hand",
   stack: 250,
@@ -154,7 +121,7 @@ const fives: Spot = {
     HJ: {
       type: "rec",
       notes:
-        "Bets a good pair twice, then checks the river and hopes. Calls when it's bet at them.",
+        "Bets a good pair twice, then checks the river and hopes. Called $130 with king-jack on a flush board tonight.",
     },
   },
   line: {
@@ -164,13 +131,27 @@ const fives: Spot = {
     river: { card: "Ts", acts: "" },
   },
 };
+const fivesFolder = vary(fives, {
+  id: "hard-spots.fives-against-a-folder",
+  villains: {
+    HJ: {
+      type: "rec",
+      notes:
+        "Folded ace-king and king-queen tonight when the flush came in. Doesn't bluff rivers: they bet the hand that got there.",
+    },
+  },
+});
+const fivesJammed = vary(fivesFolder, {
+  id: "hard-spots.fives-folder-jams",
+  line: { river: { card: "Ts", acts: "BB check, HJ allin" } },
+});
 
 export const threeLists: Lesson = {
   id: "hard-spots.three-lists",
-  title: "Who makes the next bet?",
-  asks: "I've got it, and I'm first on the river. Do I bet, or do I let them?",
+  title: "Will a king pay me twice?",
+  asks: "I've got the nuts and I'm first. They'd bet a king if I check. Is that enough to check?",
   summary:
-    "Hands that pay, hands that bet, and hands that do both. Count all three before you act.",
+    "A check-raise needs two things from them: a bet, and then a call. Count how many calls it takes.",
   teaches: ["inducing"],
   steps: [
     step(
@@ -178,7 +159,7 @@ export const threeLists: Lesson = {
       "You've got it. Now what?",
       { spot: straight },
       text(
-        "You called $10 in the big blind with [7s 6s] and $12 on the flop. The [9h] made you a straight, you checked, and the cutoff checked behind. The river's a deuce. Nothing beats you.\n\n$45 in the middle, and you're first. Leading feels greedy. Checking feels clever. Neither of those is a reason.",
+        "You called $10 in the big blind with [7s 6s] and $12 on the flop. The [9h] made you a straight, you checked, and the cutoff checked behind. The river's a deuce and nothing beats you.\n\nYou know the first half of this from {inducing}: a bet collects from hands that call, a check collects from hands that bet. This lesson is about the hands that do both, and whether they do the second bit.",
       ),
       ask(
         act(
@@ -190,72 +171,78 @@ export const threeLists: Lesson = {
               "check",
               "check",
               "wrong",
-              "It needs them to bet, and you've never seen them bet a river without trips. They'll turn over king-queen, say nice hand, and you'll have won $45.",
+              "Only two pair bets for you here, and they've got four combos of it.",
             ),
+            move("bet", "bet", "best", "About $30 is the number they pay with any pair.", 0.66),
             move(
-              "bet",
-              "bet",
-              "best",
-              "This person pays and doesn't bet. So the bet has to be yours.",
-              0.66,
-            ),
-            move(
-              "huge",
+              "big",
               "bet",
               "wrong",
-              "Somebody might look you up for $90, but one pair is what's paying here, and it was paying $30.",
+              "Tens and jacks leave at this price, and so do the kings. You'd be asking four combos of two pair.",
               2,
             ),
+            move(
+              "jam",
+              "allin",
+              "wrong",
+              "$278 into $45. Two pair calls. Everybody else goes home.",
+            ),
           ],
-          "The question isn't whether you're strong enough to check-raise. It's who puts in the next bet. With this person, it's you or nobody.",
+          "With this person the money has to come from your bet, and they've told you the size of it.",
         ),
       ),
     ),
     step(
       "lists",
-      "Three lists, not one",
+      "Not one list. Four",
       { spot: straight },
       text(
-        "Most of us ask one thing about the hands we beat: **would it call if I bet?** There's a second question with a different answer: **would it bet if I check?**\n\nThen the good one: **would it do both?** That last group bets, gets raised, and calls the raise too.",
+        "Forget this particular person for a minute. Here's what a cutoff could still have on [Kc 8s 5d 9h 2c] after betting the flop and checking the turn. Sets and ace-king would have bet that turn, so they're out, and three other seven-sixes just split with you.\n\nSome hands will pay a bet. Some will make one. The group in the middle makes a bet and then has to decide about yours.",
       ),
       ask(
         sort(
           "sort-lists",
           { think: "predict", on: ["inducing", "value-target"] },
-          "Forget this particular person for a moment. What does an average player do with each of these on [Kc 8s 5d 9h 2c]?",
-          { pays: "Pays if you bet", bets: "Bets if you check", both: "Bets, then calls a raise" },
+          "Put each group where an ordinary player would put it.",
+          {
+            pays: "Pays a lead, won't bet",
+            maybe: "Bets, then has to think",
+            both: "Bets, calls a raise",
+            bets: "Only ever bluffs",
+          },
           [
             item(
               "pairs",
               "Tens, jacks and queens",
               "pays",
               "TT-QQ",
-              "They want to see your cards and they don't want to pay much for it.",
+              "They'd like to see your cards and they don't want to pay much for it.",
             ),
-            item("small", "Ace-nine, ace-eight, nine-eight", "pays", "A9s, A8s, 98s"),
+            item("nines", "Ace-nine, ace-eight", "pays", "A9s, A8s"),
+            item("weak-kings", "King-ten", "pays", "KT", "Happy to call. Happier to turn it over."),
             item(
-              "weak-kings",
-              "King-ten, king-nine",
-              ["pays", "both"],
-              "KT, K9s",
-              "Some bet it for a little. Most would like the hand to be over.",
+              "good-kings",
+              "King-queen and king-jack",
+              "maybe",
+              "KQ, KJ",
+              "They bet it to be called by worse. Your raise tells them it wasn't.",
+            ),
+            item(
+              "two-pair",
+              "Nine-eight, king-nine",
+              "both",
+              "98s, K9s",
+              "Two pair. It isn't folding to one raise.",
             ),
             item(
               "misses",
               "Ace-jack, ace-ten, queen-jack and friends",
               "bets",
               "AJ, AT, QJs, QTs, JTs",
-              "They fold to a bet. The only money they ever put in is a bluff.",
-            ),
-            item(
-              "good-kings",
-              "King-queen and king-jack",
-              "both",
-              "KQ, KJ",
-              "Checked the turn, happy to bet the river, and not going anywhere for one raise.",
+              "They fold to a lead. The only money they ever put in is a bluff.",
             ),
           ],
-          "About 40 combos only pay, 44 only bet, and 24 do both. Your bet collects from the first and third lists. Your check collects from the second and third. The third list decides close ones, because it can pay you twice.",
+          "36 combos pay a bet and don't make one, 24 good kings bet and then think, 4 are two pair, 44 missed. The 24 kings are what this lesson's about, because “bets a king” and “bets a king and calls a raise” are different people.",
         ),
       ),
     ),
@@ -264,122 +251,123 @@ export const threeLists: Lesson = {
       "Put dollars on it",
       { spot: straight },
       text(
-        "Say you'd lead $30. If you check and they bet $30, you'd raise to $100. You win the $45 whatever happens, so count only what's extra.",
+        "Say a lead is $30. If you check and they bet $30, you raise to $100. You win the $45 whatever happens, so count only what's extra, and add it up over all 108 hands.",
       ),
       compare(
         ["Their hand", "You lead $30", "You check, then raise"],
         [
-          ["Only pays (40)", "$30", "$0"],
-          ["Only bets (44)", "$0", "$30, if they bet it"],
-          ["Does both (24)", "$30", "$100, if they bet it"],
+          ["Pays, won't bet (36)", "$30", "$0"],
+          ["Good kings (24)", "$30", "$30, and $70 more if they call"],
+          ["Two pair (4)", "$30", "$100"],
+          ["Missed (44)", "$0", "$30, if they bluff"],
         ],
       ),
       sums(
-        "Per hand they could have",
-        ["Lead, and everything that pays does", "(40 + 24) * 30 / 108", 18, "$"],
-        ["Check to somebody who bets the lot", "(44 * 30 + 24 * 100) / 108", 34, "$"],
-        ["Check to somebody who only bets the good kings", "24 * 100 / 108", 22, "$"],
-        ["The person in this seat bets neither", "0 * 100 / 108", 0, "$"],
+        "Every king bets, and nobody bluffs",
+        ["Lead $30", "(36 + 24 + 4) * 30", 1920, "$"],
+        ["Check, and all 24 kings fold to the raise", "24 * 30 + 4 * 100", 1120, "$"],
+        ["Check, and all 24 kings call the raise", "24 * 100 + 4 * 100", 2800, "$"],
       ),
       text(
-        "Look at the third line. No bluffs in it at all, and checking still wins. People talk about checking to catch bluffs. Often you're really checking to raise a decent hand that was going to bet itself.",
+        "Same person at the point where they bet. $800 worse than leading in one line and $880 better in the other. What they do about your raise is the whole question.",
+      ),
+      ask(
+        number(
+          "how-many-kings",
+          { think: "predict", on: ["inducing", "combo"] },
+          "Every king bets, no misses bluff. A check that gets no calls from the kings makes $1,120. Leading makes $1,920. Each king that calls the raise adds $70. How many of the 24 have to call before checking is better?",
+          [12, 1, "combos"],
+          "$800 ÷ $70 is 11.4, so 12 of the 24. Half. Seeing somebody bet king-queen on a river gets you a third of the way. You also want to have seen them call.",
+        ),
+      ),
+    ),
+    step(
+      "misses-help",
+      "Bluffs lower the bar",
+      { spot: straight },
+      text(
+        "If they also bet their misses, each one is worth $30 you'd never have got by leading. Then you can stand more kings folding.",
+      ),
+      compare(
+        ["Misses that bluff, of 44", "Kings that must call, of 24"],
+        [
+          ["None", "12"],
+          ["11", "7"],
+          ["22", "2, to draw level"],
+          ["27 or more", "None"],
+        ],
+        "Every king bets $30. You raise to $100.",
       ),
       ask(
         choice(
           "what-you-need",
-          { think: "predict", on: ["inducing", "read"] },
-          "You're thinking of checking this straight to a stranger. What would you most like to have seen them do?",
+          { think: "read", on: ["inducing", "read"] },
+          "You're thinking of checking this straight to a stranger. You're allowed to have watched one hand of theirs. Which do you want?",
           [
             best(
+              "bet-call",
+              "They bet king-jack on a river, got raised, and called",
+              "One hand that shows you both halves.",
+            ),
+            fine(
               "bet-top-pair",
-              "Check a turn, then bet top pair on the river",
-              "That's the list that pays $100. If you know that, you can stop worrying about whether they bluff.",
+              "They bet king-jack on a river and nobody raised",
+              "Half of it. You still don't know what the raise gets.",
             ),
             fine(
               "bluff",
-              "Show a river bluff an hour ago",
-              "Good to know. It gets you $30 from hands that then fold.",
+              "They bluffed a river with ace-high",
+              "Useful: they'd need to do it with most of their misses, though, if the kings fold.",
             ),
             wrong(
-              "loose",
-              "Play two hands in three",
-              "That says a lot of hands arrive. It doesn't say any of them bet.",
+              "called",
+              "They called a $60 river bet with third pair",
+              "That's somebody to lead into.",
             ),
           ],
-          "“Loose” is about how many hands they start with. Betting when checked to is a separate habit, and plenty of loose people haven't got it.",
+          "You'll nearly never get the perfect note. Work out which half is missing and how many combos you're guessing about.",
         ),
+      ),
+      key(
+        "Two questions, not one",
+        "Will they bet it? Will they call when I raise it? A check with a monster needs a yes to both, or a lot of bluffs.",
       ),
     ),
     step(
-      "bet-and-fold",
-      "One read, two plays",
-      aceTenBet,
+      "raise-size",
+      "They bet. How much now?",
+      { spot: straightPayerBets },
       text(
-        "The lists also tell you when a bet is safe to make with a hand that isn't the best one. You raised a limp with [Ad Tc], two people called, and two people called $20 on [Th 8s 4s]. The turn's the [2d] and they check.\n\nWorse tens pay. Eights pay. Every flush draw and {gutshot} pays. And your notes say the station raises with a set or a straight and calls with the rest.",
+        "This one does both. You checked, they bet $30, and here's your note: raised to about $100 they've called two times out of three, and all in they've folded both times.",
       ),
       ask(
         act(
-          "bet-turn",
-          { think: "choose", on: ["value-bet", "inducing"] },
-          "$97 in the middle, two people in, both have checked.",
+          "raise-how-much",
+          { think: "choose", on: ["check-raise", "value-target"] },
+          "$30 to call, $75 in the middle, $278 behind.",
           [
+            move("call", "call", "wrong", "You waited for the bet and then forgot to raise it."),
             move(
-              "check",
-              "check",
+              "small",
+              "raise",
               "wrong",
-              "Nobody here bets for you. A check gives two people a free spade.",
+              "Every king calls, for $30 more each. Two thirds of them at $70 is better.",
+              0.29,
             ),
-            move(
-              "bet",
-              "bet",
-              "best",
-              "The paying list is long, and you'll know straight away if you're beaten.",
-              0.5,
-            ),
+            move("raise", "raise", "best", "The price that king has said yes to.", 0.67),
             move(
               "jam",
               "allin",
-              "wrong",
-              "Now the eights and the gutshots leave, and the hands you're scared of don't.",
+              "fine",
+              "Two pair calls it. If even two of the 24 kings do as well, this is the best button on the screen.",
             ),
           ],
-          "Two facts about them, and you need both. They call with worse, so there's money in it. They don't raise without the goods, so the bet can't get you into trouble.",
-        ),
-      ),
-    ),
-    step(
-      "then-it-happens",
-      "And then they raise",
-      { spot: aceTen },
-      text(
-        "You bet $50, the big blind folds, and the station makes it $150. You liked your hand ten seconds ago.",
-      ),
-      ask(
-        act(
-          "fold-turn",
-          { think: "choose", on: ["value-bet", "bluff-catcher"] },
-          "$100 to call. There's $297 out there.",
-          [
-            move("fold", "fold", "best", "You bet because they only raise with it. They raised."),
-            move(
-              "call",
-              "call",
-              "wrong",
-              "You need to win one time in four. Against sets and ten-eight you win about one in thirty-seven.",
-            ),
-            move(
-              "jam",
-              "allin",
-              "wrong",
-              "The one group that raises is the one group that never folds.",
-            ),
-          ],
-          "It isn't a tough fold. You made the bet on the strength of this sentence: they raise with a set or a straight. If you call now, you're saying the sentence was true when it suited you.",
+          "Raising to $100 gets $70 from 16 kings and 4 two pairs: $1,400. All in gets $248 from the two pairs: $992. Two kings in 24 closes that gap. You've seen two folds to a shove, so I'd make it $100, and I'd keep watching.",
         ),
       ),
       trap(
-        "Two different stories",
-        "“They never bluff, so I can bet thin” and then “but it could be a draw, so I call.” Pick one. If you really think they raise draws, that's fine, but then the bet was riskier than you thought.",
+        "“They bet, so the check worked”",
+        "The check worked if they call. If they bet $30 and fold, you've made $30 from that king, and you'd have had it by leading. Meanwhile the tens and jacks paid you nothing.",
       ),
     ),
     steps(
@@ -391,27 +379,50 @@ export const threeLists: Lesson = {
           question: act(
             "start",
             { think: "choose", on: ["inducing"] },
-            "First to act on the river, $45 in the middle.",
+            "The one who pays with any pair and only bets two pair. $45 in the middle.",
             [
-              move(
-                "check",
-                "check",
-                "wrong",
-                "Three lists, and with this person two of them are empty.",
-              ),
-              move("bet", "bet", "best", "Collect from everything that pays.", 0.66),
+              move("check", "check", "wrong", "Four combos bet. That's all."),
+              move("bet", "bet", "best", "64 combos pay $30.", 0.66),
             ],
-            "The paying list is the only one with anything on it.",
+            "$1,920 across the range by leading, $400 by checking.",
           ),
         },
         [
           twist(
-            "stabber",
+            "bets-and-folds",
             "player",
-            "Same cards, same board. This one has been checked to on two rivers and bet both, once with ace-queen that missed and once with king-queen. They called a raise with the king-queen.",
-            { spot: straightStabber },
+            "Now it's a reg. Checked to on three rivers tonight, bet a good king every time. Raised twice, folded twice. Checks the misses.",
+            { spot: straightFolder },
             act(
-              "stabber-move",
+              "folder-move",
+              { think: "choose", on: ["inducing", "check-raise"] },
+              "$45, you're first.",
+              [
+                move(
+                  "check",
+                  "check",
+                  "wrong",
+                  "You'll get your $30 from the kings. The pairs were going to pay it too, and now they don't.",
+                ),
+                move(
+                  "bet",
+                  "bet",
+                  "best",
+                  "The kings pay you once either way. Collect from everyone.",
+                  0.66,
+                ),
+              ],
+              "$1,120 against $1,920. You know they'll bet and leading's still right.",
+            ),
+            "Their betting habit changed completely and your play didn't. The second half was missing.",
+          ),
+          twist(
+            "bets-and-pays",
+            "player",
+            "Another reg. Same habit of betting good kings. This one has called a raise two times out of three.",
+            { spot: straightPayer },
+            act(
+              "payer-move",
               { think: "choose", on: ["inducing", "check-raise"] },
               "$45, you're first.",
               [
@@ -419,52 +430,24 @@ export const threeLists: Lesson = {
                   "check",
                   "check",
                   "best",
-                  "You've seen both of the lists you want. Check, then raise.",
+                  "16 of 24 kings paying twice clears the 12 you need.",
                 ),
                 move(
                   "bet",
                   "bet",
                   "fine",
-                  "You'll get paid by the pairs. You've let the misses off, and the good kings pay once when they'd have paid twice.",
+                  "Loses a little to checking. If two out of three was luck, it's right.",
                   0.66,
                 ),
               ],
-              "Both habits are on the record, from the same person. That's as good as it gets.",
+              "$720 for the bets, $1,120 when 16 of them call, $400 from two pair. $2,240 against $1,920, or about $3 a hand. It isn't a fortune. It's the right side of a line you can count.",
             ),
-            "What they could have is nearly the same. Who bets it changed, and that moved you from leading to waiting.",
-          ),
-          twist(
-            "king-river",
-            "board",
-            "Back to the quiet one who only bets trips or better. But the river's the [Kd].",
-            { spot: straightKing },
-            act(
-              "king-move",
-              { think: "choose", on: ["inducing", "check-raise"] },
-              "[Kc 8s 5d 9h Kd]. $45, you're first.",
-              [
-                move(
-                  "check",
-                  "check",
-                  "best",
-                  "Every king they had just became a hand they bet, and one they won't fold.",
-                ),
-                move(
-                  "bet",
-                  "bet",
-                  "fine",
-                  "Fine, and the pocket pairs may still pay. It gives up the raise on 24 combos of trips.",
-                  0.66,
-                ),
-              ],
-              "King-queen, king-jack and king-ten were hands this person checked. Now they're trips, and trips are the one thing they do bet. 24 combos at $100 beats 50 combos at $30. A few full houses have turned up too, so if your raise gets raised, stop there.",
-            ),
-            "The person didn't change at all. The card moved their kings from the first list to the third, so the same habit now says check.",
+            "The hands are the same and so is the first bet. Four extra calls moved you from leading to waiting.",
           ),
           twist(
             "king-jack",
             "cards",
-            "Back to the deuce and the quiet one. You've got [Kh Jh] instead of the straight.",
+            "Back to the quiet one who pays with any pair. You've got [Kh Jh] instead of the straight.",
             { spot: kingJack },
             act(
               "king-jack-move",
@@ -475,114 +458,93 @@ export const threeLists: Lesson = {
                   "check",
                   "check",
                   "wrong",
-                  "You'd win the pots you're winning and nothing more. They don't bet worse.",
+                  "They won't bet worse. You'd win the $45 and stop there.",
                 ),
-                move(
-                  "bet",
-                  "bet",
-                  "best",
-                  "Same lead. Tens, jacks, queens and worse kings pay. If they raise, throw it away.",
-                  0.5,
-                ),
+                move("bet", "bet", "best", "29 worse hands pay $30, 12 better ones do.", 0.66),
                 move(
                   "big",
                   "bet",
                   "wrong",
-                  "Pocket tens aren't paying $70. Now it's mostly king-queen looking at you.",
-                  1.5,
+                  "Pocket tens aren't paying $90. King-queen will look at it.",
+                  2,
                 ),
               ],
-              "Around 30 worse combos pay and ten better ones do. You didn't need the nuts to lead. You needed a list that pays and doesn't bet.",
+              "Tens, jacks, queens, king-ten, ace-nine and ace-eight are 29 combos. King-queen and two pair are 12, and six other king-jacks split it. If they raise, throw it away: their rivers are two pair or better.",
             ),
-            "The bet stayed. What changed is the answer to a raise: with the straight you're delighted, with king-jack you're done.",
+            "Same $30, and now a raise ends the hand instead of making your night.",
           ),
         ],
-        "Your hand never told you whether to check. Their habits did, and once, the river card did.",
+        "“They bet when I check” is where the count starts. It ends with how many of those bets call.",
       ),
     ),
   ],
   takeaways: [
-    "Three lists: pays if I bet, bets if I check, does both.",
-    "The best reason to check a big hand is a decent hand that bets and then calls a raise.",
-    "People who call but never raise light let you bet thin, and tell you when to fold.",
-    "A new card can move a hand from one list to another.",
+    "A check-raise needs a bet and then a call. Have you seen both?",
+    "Lead $30 or check and raise to $100: on this board, half the good kings had to pay twice.",
+    "Every miss they bluff lowers that number.",
+    "When they've bet, raise to a price you've seen that hand pay.",
   ],
   drills: [
     drill(
       "trips-king",
       { spot: trips },
-      tags(2, "river", "out", "rec"),
+      tags(3, "river", "out", "rec"),
       sort(
         "trips-lists",
         { think: "predict", on: ["inducing"] },
-        "You turned trips and it checked through. Where does each group go on the [Kd]?",
-        { pays: "Pays, won't bet", bets: "Bets, won't pay", both: "Does both" },
+        "You turned trips and it checked through. What does each group do now the [Kd] is out there?",
+        {
+          pays: "Pays a lead, won't bet",
+          bets: "Bets $30, may call a raise",
+          beat: "Has you beaten",
+        },
         [
           item(
             "kings",
-            "Ace-king, king-queen, king-jack",
-            "both",
-            "AK, KQ, KJ",
-            "It's a brand-new top pair, and they've been waiting all hand for one.",
+            "Ace-king down to king-ten",
+            "bets",
+            "AK, KQ, KJ, KT",
+            "Brand-new top pair.",
           ),
           item(
             "pockets",
             "Tens, jacks, queens",
             "pays",
             "TT-QQ",
-            "The king took the fun out of it. They'll call something small.",
+            "The king took the fun out of it.",
           ),
           item(
-            "misses",
-            "Ace-queen, queen-jack, jack-ten",
-            "bets",
-            "AQ, QJs, JTs",
-            "If anybody bluffs, it's these.",
+            "boats",
+            "Fives and deuces",
+            "beat",
+            "55, 22",
+            "A full house. Most of these bet the turn, so say three of the six are left.",
           ),
         ],
-        "36 combos made a king on this river and only 18 are stuck in the middle. When a card builds the third list for you, let it work.",
+        "48 kings, 18 pocket pairs, and a few full houses you'd rather not raise.",
+      ),
+      number(
+        "trips-kings-needed",
+        { think: "predict", on: ["inducing", "combo"] },
+        "Lead $30: 66 hands pay and three full houses raise you, for $1,890. Check: 48 kings bet $30, and you lose your $100 raise to the three full houses. That's $1,140 before any king calls. At $70 a call, how many of the 48 do you need?",
+        [11, 1, "combos"],
+        "$750 ÷ $70 is 10.7. Eleven of 48, fewer than one in four. You needed half of them with the straight.",
       ),
       act(
         "trips-move",
         { think: "choose", on: ["check-raise", "inducing"] },
-        "$45 in the middle, you're first.",
+        "$45 in the middle, you're first. They've been raised with this hand twice: one call, one fold.",
         [
+          move("check", "check", "best", "One in two is well past one in four."),
           move(
-            "check",
-            "check",
-            "best",
-            "They bet their new kings and don't fold them. Check, then raise.",
-          ),
-          move("bet", "bet", "fine", "Kings pay this too. You give up the second payment.", 0.66),
-        ],
-        "The note is about exactly this card. Use it.",
-      ),
-    ),
-    drill(
-      "flush-station",
-      { spot: flushStation },
-      tags(1, "river", "out", "station"),
-      act(
-        "flush-move",
-        { think: "choose", on: ["value-bet", "inducing"] },
-        "The [4h] gets you there. $41 in the middle.",
-        [
-          move(
-            "check",
-            "check",
-            "wrong",
-            "They haven't bet a river all night. Yours won't be the first.",
-          ),
-          move(
-            "small",
             "bet",
-            "wrong",
-            "They call with a pair of sevens. Ask for more than this.",
-            0.33,
+            "bet",
+            "fine",
+            "Good money. The check makes about $13 a hand more on that note.",
+            0.66,
           ),
-          move("bet", "bet", "best", "One full list and two empty ones. Bet, and bet properly.", 1),
         ],
-        "A calling station has a huge first list and nothing on the other two. You'll never need to be clever with them.",
+        "The river card put 48 combos on the betting list. When that list is long and the paying list is short, a few calls are enough. If they raise you back, it's a full house.",
       ),
     ),
     drill(
@@ -594,102 +556,82 @@ export const threeLists: Lesson = {
         { think: "predict", on: ["inducing", "combo"] },
         "You have the nuts, first to act. Lead $30 and 40 combos call. Check, and none of those bet, but they've got 50 combos of missed draws that might bet $40 and then fold to your raise. How many of the 50 have to bet before checking is as good?",
         [30, 2, "combos"],
-        "40 calls of $30 is $1,200, and that's 30 bluffs of $40. So 30 of the 50: six missed draws in ten. Most people at our table don't bluff that often. Without some third-list hands in there, lead.",
+        "40 calls of $30 is $1,200, and that's 30 bluffs of $40. So 30 of the 50: six missed draws in ten. Most people at our table don't bluff that often. Without hands that bet and then call, lead.",
       ),
     ),
     drill(
-      "which-evidence",
+      "two-raises",
       undefined,
-      { level: 2 },
-      pick(
-        "checks-worth",
-        { think: "read", on: ["read", "inducing"] },
-        "You want to check a monster and raise. Which of these makes you more confident?",
-        [
-          yes("top-pair", "They bet top pair on a river after checking the turn"),
-          yes("called-raise", "They bet, got check-raised, and called with two pair"),
-          no(
-            "limps",
-            "They limp nearly every hand",
-            "That's about getting into pots. It says nothing about betting.",
-          ),
-          no(
-            "calls",
-            "They called three streets with a pair of eights",
-            "Great customer, for your own bets. That's the first list.",
-          ),
-          yes("ace-high", "Everybody checked to them and they bet ace-high"),
-        ],
-        "Three of them are about betting. The other two are about calling and turning up, and people mix those up all night.",
-      ),
-    ),
-    drill(
-      "last-to-act",
-      { spot: lastWithIt },
-      tags(1, "river", "in", "maniac"),
-      act(
-        "last-move",
-        { think: "choose", on: ["value-bet", "inducing"] },
-        "A maniac checks to you on the river. $105 in the middle and you've got a set.",
-        [
-          move(
-            "check",
-            "check",
-            "wrong",
-            "You're last. Check and the hand's over: there's nobody left to bluff at you.",
-          ),
-          move("bet", "bet", "best", "They can still call, and this one can still raise.", 0.75),
-        ],
-        "“Let the maniac bet” only works while they've got a turn left. In the last seat on the river, a check is just a check.",
+      { level: 3 },
+      number(
+        "shove-calls",
+        { think: "predict", on: ["check-raise", "value-target"] },
+        "You checked the nuts and they bet $40. A raise to $120 gets called half the time. All in is $240. How often does the shove have to be called to earn the same extra money?",
+        [20, 2, "%"],
+        "Half of the $80 extra is $40. The shove asks for $200 extra, and $40 ÷ $200 is 20%. People who fold the shove “every time” usually mean four times in five.",
       ),
     ),
     drill(
       "top-pair-maniac",
       { spot: queenTen },
-      tags(2, "river", "out", "maniac"),
+      tags(3, "river", "out", "maniac"),
+      choice(
+        "queen-ten-count",
+        { think: "predict", on: ["inducing", "bluff-catcher"] },
+        "If you lead $25, 34 worse hands call: eights, nines, tens, jacks and queen-nine. About 8 better queens would have checked that turn, and they call too. If you check, 45 missed hands can bet $40. Roughly how many of the 45 have to bet for the check to win?",
+        [
+          best(
+            "twenty-five",
+            "About 25",
+            "$650 from leading, $320 lost to the better queens, at $40 each.",
+          ),
+          wrong("ten", "About 10", "That's $400, and the better queens take $320 of it back."),
+          wrong("all", "All of them", "You'd need that if a lead made $1,800. It makes $650."),
+        ],
+        "Leading: 34 × $25 less 8 × $25 is $650. Checking has to cover that and the $320 you pay the better queens, so $970 ÷ $40 is a shade over 24.",
+      ),
       act(
         "queen-ten-move",
         { think: "choose", on: ["inducing", "bluff-catcher"] },
-        "They checked the turn behind. $51 in the middle, you're first with top pair.",
+        "They've bet two of the three rivers they missed on. $51 in the middle, you're first.",
         [
-          move(
-            "check",
-            "check",
-            "best",
-            "Missed hearts and jack-ten fold to your bet and make their own. Check, then call.",
-          ),
+          move("check", "check", "best", "Two thirds of 45 is 30. You needed 25."),
           move(
             "bet",
             "bet",
             "fine",
-            "Eights and worse queens pay. You lose the hands this person is best at bluffing with.",
+            "Eights and worse queens pay. It's a few dollars behind.",
             0.5,
           ),
         ],
-        "A top pair with a modest kicker can't check-raise, but it can check and call. Count what bets. They've bet both rivers after this exact line, so the second list is the full one.",
+        "Close, and the note settles it. With somebody who stabs half the time you'd lead.",
       ),
-      choice(
-        "queen-ten-plan",
-        { think: "predict", on: ["check-raise", "bluff-catcher"] },
-        "You check and they bet $40. Why not raise?",
+    ),
+    drill(
+      "queen-ten-raise",
+      { spot: queenTenBet },
+      tags(2, "river", "out", "maniac"),
+      act(
+        "queen-ten-after",
+        { think: "choose", on: ["check-raise", "bluff-catcher"] },
+        "You checked and they bet $40.",
         [
-          best(
-            "folds-worse",
-            "Worse hands fold and better ones don't",
-            "The bluffs have already put in all the money they've got to give.",
+          move("fold", "fold", "wrong", "This is what you checked for."),
+          move(
+            "call",
+            "call",
+            "best",
+            "You beat every miss, and they've paid all they're going to.",
           ),
-          wrong(
-            "scared",
-            "They might have a set, and a raise would be reckless",
-            "They might. It isn't the reason. The raise is bad even when you're ahead.",
-          ),
-          wrong(
-            "price",
-            "The price on a call is too good to pass up",
-            "It's a good price. That's a reason to call over folding. It isn't a reason against raising.",
+          move(
+            "raise",
+            "raise",
+            "wrong",
+            "The straight could raise because kings call it. Who calls this one? Better queens.",
+            0.7,
           ),
         ],
-        "Your straight could raise because of king-queen, which calls. Ask who's on the third list for queen-ten. Queen-nine, perhaps, and that's about it.",
+        "Same check as the straight, different second half. You wanted the bet. You don't want a second one.",
       ),
     ),
     drill(
@@ -699,25 +641,25 @@ export const threeLists: Lesson = {
       choice(
         "raise-got-folds",
         { think: "goal", on: ["check-raise", "inducing"] },
-        "You checked a full house on the river, they bet $40, you raised to $130 and they folded ace-high. “Should've just bet,” says the person next to you. Should you?",
+        "You checked a full house on the river, they bet $40, you raised to $130 and they folded king-queen, top pair, face up. They'd have called $30 from you. How did the check do?",
         [
           best(
-            "forty",
-            "No. Ace-high wasn't going to call",
-            "It was on the second list, and it gave you $40. That's the only way to collect from that one.",
+            "level",
+            "About level: $40 against $30, from that hand",
+            "The check cost you elsewhere, from the pairs that only call.",
           ),
           wrong(
-            "yes",
-            "Yes. You wanted a call and you got a fold",
-            "From a different hand, maybe. This one folds to any bet you make.",
+            "great",
+            "It won: they put money in and folded a good hand",
+            "You had a full house. You wanted that good hand to stay.",
           ),
           wrong(
-            "call",
-            "No, but I should have only called their $40",
-            "Same $40 from ace-high. The raise is for the times it's a decent pair.",
+            "bad",
+            "It failed: you should have led",
+            "Not from this one. It gave you $10 more.",
           ),
         ],
-        "A check-raise that gets a fold still won a bet. Judge it against what your own bet would have won from that hand, which is nothing.",
+        "Write down the fold. One more like it and this person goes in the “bets, then folds” file, and next time you lead.",
       ),
     ),
     drill(
@@ -725,31 +667,9 @@ export const threeLists: Lesson = {
       { spot: fives },
       tags(3, "river", "out", "rec"),
       act(
-        "fives-flop",
-        { think: "choose", on: ["check-raise"], at: { street: "flop", acts: 2 } },
-        "Bottom set on a wet flop. They bet $15 into $21.",
-        [
-          move(
-            "call",
-            "call",
-            "fine",
-            "It keeps everything in. It also gives spades and queen-jack a cheap card.",
-          ),
-          move(
-            "raise",
-            "raise",
-            "best",
-            "They've already bet, so the hands you want are awake. Kings and draws pay now.",
-            0.68,
-          ),
-          move("fold", "fold", "wrong", "You flopped a set."),
-        ],
-        "They started the pot. Good kings and spade draws are on the list that bets and calls a raise.",
-      ),
-      act(
         "fives-turn",
         { think: "choose", on: ["value-bet"], at: { street: "turn", acts: 0 } },
-        "They called $50. The [2h] changes nothing. $121 in the middle, $190 behind.",
+        "You check-raised bottom set to $50 and they called. The [2h] changes nothing. $121 in the middle, $190 behind.",
         [
           move(
             "check",
@@ -757,35 +677,107 @@ export const threeLists: Lesson = {
             "wrong",
             "They've met a raise. Next time they'd like to see a free card.",
           ),
-          move(
-            "bet",
-            "bet",
-            "best",
-            "After a raise most people stop betting and carry on calling. It's your turn to do it.",
-            0.5,
-          ),
+          move("bet", "bet", "best", "Your raise ended their betting. They'll still call.", 0.5),
         ],
-        "The same king was on the third list a street ago. Your raise moved it to the first one: it pays, and it won't bet any more.",
+        "A flop ago that king was a hand that bets and calls. Your raise turned it into a hand that only calls.",
+      ),
+      number(
+        "fives-river-count",
+        { think: "predict", on: ["value-target", "combo"] },
+        "The [Ts] brings the flush. $241 in the middle, $130 behind. Twelve flushes and three sets of nines beat you and they all call. They've got 47 hands with a king in them, and you beat all of them. How many have to pay your $130 for the shove to beat checking and giving up?",
+        [16, 1, "combos"],
+        "Fifteen better hands cost you $130 each, so the sixteenth worse one puts you ahead. One king in three.",
       ),
       act(
         "fives-river",
         { think: "choose", on: ["inducing", "value-bet"] },
-        "The [Ts] puts a third spade out there. $241 in the middle, $130 behind.",
+        "They paid $130 with king-jack on a flush board tonight.",
         [
           move(
             "check",
             "check",
             "wrong",
-            "Kings check behind and you've saved them $130. If they've got the flush, you were calling anyway.",
+            "They check good pairs behind. You save $130 against 15 hands and lose it from more than 16.",
           ),
           move(
-            "jam",
-            "allin",
-            "best",
-            "They check good pairs on rivers and call when it's bet at them. That's your instruction.",
+            "small",
+            "bet",
+            "fine",
+            "More kings pay $60, for less than half the money each.",
+            0.25,
+          ),
+          move("jam", "allin", "best", "You need one king in three, and you've seen the call."),
+        ],
+        "You aren't stuck with calling if you check, by the way. Checking and folding is a real plan. It just earns nothing, and this beats it.",
+      ),
+    ),
+    whatIfDrill(
+      "fives-river-run",
+      { level: 3, players: ["rec"], street: "river", position: "out", pot: "single" },
+      whatIf(
+        "fives-run",
+        "Bottom set, third spade",
+        {
+          table: { spot: fives },
+          question: act(
+            "fives-start",
+            { think: "choose", on: ["value-target"] },
+            "$241 in the middle, $130 behind. You need 16 of their 47 worse hands to pay.",
+            [
+              move("check", "check", "wrong", "They won't bet a king for you."),
+              move("jam", "allin", "best", "This one has shown you the call."),
+            ],
+            "One in three, from somebody who paid with king-jack.",
+          ),
+        },
+        [
+          twist(
+            "folds-kings",
+            "player",
+            "Same cards. This one folded ace-king and king-queen tonight when a flush came in, and doesn't bluff rivers.",
+            { spot: fivesFolder },
+            act(
+              "folder-river",
+              { think: "choose", on: ["value-target", "showdown-value"] },
+              "$241 in the middle, you're first.",
+              [
+                move("check", "check", "best", "You won't find 16 kings here."),
+                move("jam", "allin", "wrong", "The 15 that beat you call and the kings don't."),
+              ],
+              "You still win the $241 whenever it checks through.",
+            ),
+            "Your set beats exactly the same hands. What changed is how many of them pay.",
+          ),
+          twist(
+            "they-jam",
+            "action",
+            "You check and they shove the last $130.",
+            { spot: fivesJammed },
+            act(
+              "folder-jams",
+              { think: "choose", on: ["bluff-catcher", "pot-odds"] },
+              "$130 to call, $371 in the middle.",
+              [
+                move(
+                  "fold",
+                  "fold",
+                  "best",
+                  "It needs one bluff in every four, and you've never seen one.",
+                ),
+                move(
+                  "call",
+                  "call",
+                  "wrong",
+                  "26% sounds like nothing. The kings check here, so there's nothing in this bet you beat.",
+                ),
+              ],
+              "$130 ÷ $501 is 26%. Against 15 real hands you'd want at least six that you beat. Folding a set hurts less than paying to be shown a flush.",
+            ),
+            "The check wasn't a promise to call. You learned something and you're allowed to use it.",
+            { from: "last" },
           ),
         ],
-        "You might lose to a flush. You'd lose to it by checking, too, because at this price you'd never fold a set. So the only thing the check changes is what kings pay you.",
+        "Shove when the worse hands pay. Check when they don't, and let a real bet be a real bet.",
       ),
     ),
   ],

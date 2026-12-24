@@ -227,7 +227,7 @@ export const COMBOS: Lesson = {
               },
             ],
             explain:
-              "Your first thought was right, and now it has a size: about 16, to 3, to a few.\n\nDon't throw the few away, though. You owe $65 into $365, so you only need 15%, and top two gets there 9% of the time even against a straight. Put just **two** of his six king-jacks in the pile and you win 17% of the time overall. Put in one and it's 13%, a fold by a hair. So the call hangs on him raising two pair here some of the time, and that's the thing to watch him for. You'll play this hand out when you get to facing raises, with ace-king put back in to make it harder.",
+              "Your first thought was right, and now it has a size: about 16, to 3, to a few.\n\nDon't throw the few away, though. You owe $65 into $365, so you only need 15%, and top two gets there 9% of the time even against a straight. Put just **two** of his six king-jacks in the pile and you win 17% of the time overall.\n\nPut in one and it's 13%, a fold by a hair. So the call hangs on him raising two pair here some of the time, and that's the thing to watch him for. You'll play this hand out when you get to facing raises, with ace-king put back in to make it harder.",
           },
         },
         {

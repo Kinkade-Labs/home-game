@@ -66,7 +66,13 @@ const kingHighRiver: Spot = {
   id: "bet-or-check.cp-kj-nobody-bets",
   hero: "BTN",
   cards: "Kh Js",
-  villains: { BB: { type: "rec" } },
+  villains: {
+    BB: {
+      type: "rec",
+      notes:
+        "Bets a pair by the turn. Has thrown away ace-high to a single river bet three times tonight, face up.",
+    },
+  },
   line: {
     pre: "BTN raise 10, BB call",
     flop: { cards: "9c 6c 2d", acts: "BB check, BTN check" },
@@ -439,14 +445,14 @@ export const CHECKPOINT: DrillItem[] = [
             id: "check",
             act: "check",
             verdict: "fine",
-            why: "King-high wins about three times in ten. You can do better.",
+            why: "King-high wins about three times in ten, so this is worth about $6. You can do a bit better.",
           },
           {
             id: "bet",
             act: "bet",
             size: 0.65,
             verdict: "best",
-            why: "Ace-seven, ace-ten and king-queen all beat you and all fold. They've passed three times.",
+            why: "Ace-seven, ace-ten and king-queen all beat you, and you've seen this person fold them.",
           },
           {
             id: "big",
@@ -457,7 +463,7 @@ export const CHECKPOINT: DrillItem[] = [
           },
         ],
         explain:
-          "Better hands fold and nothing worse needed to call. Against someone who shows up at the river with ace-high and a calling chip, you'd check.",
+          "Checking isn't worth nothing: king-high wins about three times in ten, so call it $6. That means $14 has to work nearly six times in ten to be the better play, not the four in ten that break even against zero.\n\nHere it does. They'd have bet a pair, so most of what's left is big cards, and you've watched the best of those fold. Take the note away and it's a check.",
       },
     ],
   },
@@ -484,7 +490,7 @@ export const CHECKPOINT: DrillItem[] = [
             act: "bet",
             size: 0.5,
             verdict: "wrong",
-            why: "“Stations call with worse.” They do. Go and find the worse: fours, threes, and that's about the end of it.",
+            why: "“Stations call with worse.” They do. Go and find the worse: fours, threes, and fives without your ace. It's the shorter list.",
           },
           {
             id: "big",
@@ -495,7 +501,7 @@ export const CHECKPOINT: DrillItem[] = [
           },
         ],
         explain:
-          "“Bet thinner against a station” is right, and there's still a floor. When they call here you win about three times in ten. It takes a pair with some pairs underneath it.",
+          "“Bet thinner against a station” is right, and there's still a floor. Your ace does play, so you beat the other fives: 16 suited ones, if they've played them all. Add 12 combos of fours and threes. On the other side there are 24 pocket pairs from sixes to eights and tens, more nines than that, and the odd king that never bet. It takes a pair with more pairs underneath it.",
       },
     ],
   },

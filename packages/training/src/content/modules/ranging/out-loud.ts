@@ -854,7 +854,7 @@ export const OUT_LOUD: Lesson = {
                   id: "trap",
                   label: "“Strong. He's paid $42 to get here”",
                   verdict: "wrong",
-                  why: "He'd pay $42 to get to the parking lot.",
+                  why: "Eight-seven would have paid both of those bets, and so would sixes. Two calls from him don't need a strong hand.",
                 },
               ],
               explain:
@@ -888,7 +888,12 @@ export const OUT_LOUD: Lesson = {
             { id: "neither", label: "Neither's" },
           ],
           items: [
-            { id: "aq", label: "A-Q suited", in: "nit" },
+            {
+              id: "aq",
+              label: "A-Q suited",
+              in: ["nit", "whale"],
+              why: "Either of them. It's a good part of the nit's short list, and two hands out of a hundred for the whale.",
+            },
             {
               id: "a3",
               label: "A-3 offsuit",

@@ -144,7 +144,7 @@ export const straddles: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Not cards. You bought the last word, once. In our app, when the host has them on, the straddle goes out left of the big blind, and that seat now acts *last* before the flop. The next person can double it, and the next: $4, $8, $16.\n\nYou know what that does to the stacks. $200 is 100 blinds, then 50, then 25. Here's what it does to the seats.",
+          text: "Not cards. You bought the last word, once. In our app, when the host has them on, the straddle goes out from the seat left of the big blind, and that seat now acts *last* before the flop. The next person can double it, and the next: $4, $8, $16.\n\nYou know what that does to the stacks. $200 is 100 blinds, then 50, then 25. Here's what it does to the seats.",
         },
         {
           kind: "question",
@@ -176,7 +176,7 @@ export const straddles: Lesson = {
               },
             ],
             explain:
-              "One round of the best seat, then three rounds of one of the worst. That's the deal. Some casinos let the button straddle, which really is worth having: last before the flop and last after it. Ours doesn't, so don't take the button's word for it.",
+              "One round of the best seat, then three rounds of one of the worst. That's the deal. A straddle on the *button* really is worth having: last before the flop and last after it. You can't choose that in our app, because it goes round from the big blind's left. But when there are few enough of you it gets there. Three-handed, the first $4 is the button's. Four-handed the button can make it $8, and five-handed, $16.",
           },
         },
       ],
@@ -371,7 +371,7 @@ export const straddles: Lesson = {
             ["Good player", "Five just as good", "Lost about 80 cents"],
             ["Good player", "A soft, loose table", "Made about 90 cents"],
           ],
-          note: "Against the same hand without the straddle. No rake, $200 each.",
+          note: "Against the same hand without the straddle. No rake, $200 each. It's one good player and one soft table, so the 90 cents isn't a promise about yours.",
         },
         {
           kind: "question",
@@ -403,7 +403,7 @@ export const straddles: Lesson = {
               },
             ],
             explain:
-              "Posting blind is a bad bet by itself. Making the stakes bigger is a good one if the table plays worse than you, and a bad one if it doesn't. That leads to an awkward question about which of those you are, which you should answer at home, alone.",
+              "Posting blind is a bad bet by itself, and the $4 is gone every single time. For it to pay, the extra mistakes people make in the bigger pot have to be worth more than that to you, from a bad seat, at half the depth. Being up most weeks doesn't tell you they are. So when it'd be only you, the answer's usually no.\n\nWhat would change it is something you've watched: the loose ones calling *more* raises when there's $4 out, and you getting paid for it.",
           },
         },
         {
@@ -573,7 +573,7 @@ export const straddles: Lesson = {
     "Once it's posted, the $4 belongs to the pot. Fold your junk to a real raise.",
     "Straddling buys the last word before the flop, and one of the first ones after it.",
     "Over a straddle: fewer steals, bigger raises, hands that make one good pair.",
-    "If you're the best player in a loose game it's a decent investment. Otherwise it's a round of drinks.",
+    "On your own, it's a round of drinks. It's worth it when everybody's doing it, or when you've seen this table play worse for more money.",
   ],
   drills: [
     {
@@ -887,8 +887,16 @@ export const straddles: Lesson = {
           items: [
             {
               id: "loose",
-              label: "Loose table, you're up most weeks, everyone has $400",
+              label:
+                "Two others straddle too, and the loose ones have been calling every raise when it's out",
               in: "good",
+              why: "You're not paying for it alone, and you've seen what it does to them.",
+            },
+            {
+              id: "up",
+              label: "You're up most weeks and nobody else straddles",
+              in: "gift",
+              why: "You're up most weeks at the normal game, with a hand you got to look at first.",
             },
             {
               id: "regs",
@@ -911,7 +919,7 @@ export const straddles: Lesson = {
             },
           ],
           explain:
-            "It costs a little by itself. It pays when it makes a game you're already winning bigger, and when it makes other people looser for more money.",
+            "It costs a little by itself. It pays when everyone's paying it, or when it makes other people looser for more money and you've watched that happen.",
         },
       ],
     },
@@ -943,7 +951,7 @@ export const straddles: Lesson = {
           think: "read",
           concepts: ["straddle", "position"],
           kind: "pick",
-          prompt: "What does the straddler get for their $4?",
+          prompt: "Six-handed. What does the straddler get for their $4?",
           options: [
             { id: "last", label: "The last decision before the flop", right: true },
             { id: "price", label: "A better price if somebody raises", right: true },
@@ -951,7 +959,7 @@ export const straddles: Lesson = {
               id: "position",
               label: "Position after the flop",
               right: false,
-              why: "The button still has that. The straddler's third in line at best.",
+              why: "The button still has that. With six of you the first straddle is under the gun, so only the blinds act before them.",
             },
             {
               id: "strength",
@@ -967,7 +975,7 @@ export const straddles: Lesson = {
             },
           ],
           explain:
-            "Two small, real things. When it's somebody else's straddle, remember the fourth option: they paid before they looked.",
+            "Two small, real things. When it's somebody else's straddle, remember they paid before they looked: they can have any two cards.",
         },
       ],
     },

@@ -3,9 +3,8 @@ import type { Lesson } from "../../types";
 import { eightsOnKing } from "./spots";
 
 /*
- * Who bets the river, and how much, comes from the app's practice players (src/bots, rangeAfter):
- * against the rec's $20, ace-seven beats 52% of what he holds; against his $55, 33%; against the
- * station's $20, 16%.
+ * The river count: J-T is 12 combos and A-2 is 6, against 16 of Q-T plus the busted spades. Six
+ * misses in every 24 bets is the 25% the $20 asks for.
  */
 
 const onTurn = { street: "turn", acts: 1 } as const;
@@ -19,7 +18,7 @@ const aceSeven: Spot = {
     BB: {
       type: "rec",
       notes:
-        "Last week he bet a missed flush draw on the river, for about half the pot, and laughed.",
+        "Bets missed draws on the river for about half the pot. Six of those bets have been shown this month: four misses, two real hands.",
     },
   },
   line: {
@@ -278,14 +277,14 @@ export const showdown: Lesson = {
           kind: "compare",
           head: ["He bets…", "Second pair beats"],
           rows: [
-            ["the flop", "38% of what he has"],
-            ["the flop and the turn", "6%"],
+            ["the flop", "About four in ten of what he has"],
+            ["the flop and the turn", "Hardly any of it"],
           ],
-          note: "A rec who raised from the cutoff, on a quiet turn. Measured on the app's practice player.",
+          note: "A rec who raised from the cutoff and bets most flops, on a quiet turn.",
         },
         {
           kind: "text",
-          text: "Look at that drop. One bet after raising is a habit. Two bets is a hand. So calling the first and folding to the second isn't weak or wishy-washy: you paid $12 for the 38%, and you got off when it turned into 6%.",
+          text: "Look at that drop. One bet after raising is a habit. Two bets is a hand. So calling the first and folding to the second isn't weak or wishy-washy: you paid $12 for the four in ten, and you got off when it went away.",
         },
         {
           kind: "callout",
@@ -340,7 +339,7 @@ export const showdown: Lesson = {
               },
             ],
             explain:
-              "Half the pot is what hope costs. Missed draws bet it, middling jacks bet it, trip deuces bet it. Our practice rec makes this bet with a hand you beat about half the time.",
+              "Half the pot is what hope costs. Missed draws bet it, middling jacks bet it, trip deuces bet it.\n\nWhat you can't see is how many of each. Say all twelve jack-tens and all six ace-deuces bet. There are 16 queen-tens, plus a few spades, and if only four of those bet you'd be good 18% of the time. Six gets you to 25%. This man's shown you four misses out of six, so he's well past that.",
           },
         },
         {
@@ -364,24 +363,24 @@ export const showdown: Lesson = {
                 id: "fold",
                 act: "fold",
                 verdict: "wrong",
-                why: "One time in four is all you need, and he's got a pile of missed draws.",
+                why: "One time in four is all you need, and he's shown you what he does with missed draws.",
               },
               {
                 id: "call",
                 act: "call",
                 verdict: "best",
-                why: "You'll lose this about half the time and still make money on it.",
+                why: "You'll lose plenty of these and still make money on it. One in four is the bar.",
               },
               {
                 id: "raise",
                 act: "raise",
                 size: 0.8,
                 verdict: "wrong",
-                why: "The missed draws fold and the deuces don't. You've turned a hand that wins half the time into one that never gets a good call.",
+                why: "The missed draws fold and the deuces don't. You've turned a hand that catches bluffs into one that never gets a good call.",
               },
             ],
             explain:
-              "Ace-high here is a {bluff-catcher}: it beats his bluffs and loses to anything he'd bet for value. Whether it's pretty doesn't come into it. You're calling because of how often this bet, from this man, after that turn, is a miss.",
+              "Ace-high here is a {bluff-catcher}: it beats his bluffs and loses to anything he'd bet for value. Whether it's pretty doesn't come into it. You're calling because of how often this bet, from this man, after that turn, is a miss.\n\nFrom a stranger it's close, and folding is fine. From someone who only bets rivers when he likes his hand, fold.",
           },
         },
       ],
@@ -393,7 +392,7 @@ export const showdown: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Same cards, same river. He bets $55 instead.\n\nThat isn't what hope costs. Recs find big bets when they've got big hands, and here it's a deuce, a slow-played set, a full house. The practice rec's $55 is a hand you beat about a third of the time, and at that price you'd need 36%. In real life, from most people, it's less than a third.",
+          text: "Same cards, same river. He bets $55 instead.\n\nThat isn't what hope costs. Recs find big bets when they've got big hands, and here it's a deuce, a slow-played set, a full house. At that price you'd need to be good 36% of the time, and most people don't fire $55 with a miss nearly that often. Nor has he: his misses were all about half the pot.",
         },
         {
           kind: "question",
@@ -403,7 +402,7 @@ export const showdown: Lesson = {
             concepts: ["bluff-catcher", "scare-card"],
             kind: "sort",
             prompt:
-              "You hold a hand that only wants a cheap showdown, against an ordinary rec. Where do you call, and where do you let go?",
+              "You hold a hand that only wants a cheap showdown, against a rec you've seen bet missed draws on rivers. Where do you call, and where do you let go?",
             buckets: [
               { id: "call", label: "Call" },
               { id: "fold", label: "Fold" },
@@ -439,7 +438,7 @@ export const showdown: Lesson = {
               { id: "raise", label: "You bet, he {check-raise|check-raises}", in: "fold" },
             ],
             explain:
-              "Three warnings: the pot's been growing, the bet's big, or the card just finished the draw you were hoping he had. With none of them, call. With one of them, usually fold. With two, go and get a coffee.",
+              "Three warnings: the pot's been growing, the bet's big, or the card just finished the draw you were hoping he had. With none of them, and a man who bets his misses, call. With one of them, usually fold. With two, go and get a coffee.",
           },
         },
         {
@@ -455,7 +454,7 @@ export const showdown: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Ace-high can do this job. Jacks sometimes can't.\n\nRemember the nit who re-raised early and bet twice: an overpair there beat one hand in nineteen. And here's ace-seven with no pair at all, beating four in ten of what he called the flop with and half of what he bets on the river. The job isn't about what you've got. It's whether enough of what **he's** got loses to it.",
+          text: "Ace-high can do this job. Jacks sometimes can't.\n\nRemember the nit who re-raised early and bet twice: an overpair there beat one hand in nineteen. And here's ace-seven with no pair at all, beating a good share of what he called the flop with, and enough of what this man bets on the river. The job isn't about what you've got. It's whether enough of what **he's** got loses to it.",
         },
         {
           kind: "compare",
@@ -497,7 +496,7 @@ export const showdown: Lesson = {
                     id: "call",
                     act: "call",
                     verdict: "best",
-                    why: "You need 25%. He's got nothing about half the time.",
+                    why: "You need 25%, and four of the six he's shown were misses.",
                   },
                 ],
                 explain: "A hopeful size, after a turn that invited it. Call.",
@@ -559,7 +558,7 @@ export const showdown: Lesson = {
                       id: "call",
                       act: "call",
                       verdict: "best",
-                      why: "Beats what missed, loses to what didn't. Exactly the hand you had before.",
+                      why: "Beats what missed, loses to what didn't. A shade better than the hand you had before.",
                     },
                     {
                       id: "raise",
@@ -570,7 +569,7 @@ export const showdown: Lesson = {
                     },
                   ],
                   explain:
-                    "Pocket fives and ace-seven are the same hand on this river. Both beat queen-ten, both lose to jack-ten and ace-deuce. A pair looks like more. It catches the same bluffs.",
+                    "Pocket fives and ace-seven are nearly the same hand on this river. Both beat queen-ten, both lose to jack-ten and ace-deuce. A pair looks like a lot more, and all it adds is a few busted spades: [As Ts] and [Ks 4s] beat ace-seven and lose to fives.",
                 },
                 shift:
                   "It went from no pair to a pair and the call didn't budge. When your hand's only job is to beat bluffs, it either does or it doesn't.",
@@ -592,7 +591,7 @@ export const showdown: Lesson = {
                       id: "fold",
                       act: "fold",
                       verdict: "best",
-                      why: "He calls with draws. He doesn't bet them. You beat about one in six of these.",
+                      why: "He calls with draws. He doesn't bet them. The last time he bet a river he had a full house.",
                     },
                     {
                       id: "call",
@@ -619,7 +618,7 @@ export const showdown: Lesson = {
     "Most hands want to see the cards turned over for a fair price. Let them.",
     "If the bet folds what you beat and gets called by what beats you, check.",
     "From the front: call one bet, believe the second.",
-    "On the river, ask who makes this bet at this size. Half pot after a checked turn, look. More than the pot, let it go.",
+    "On the river, ask who makes this bet at this size. Half the pot after a checked turn, from someone who bets his misses: look. More than the pot: let it go.",
   ],
   drills: [
     {
@@ -769,13 +768,13 @@ export const showdown: Lesson = {
               id: "fold",
               act: "fold",
               verdict: "best",
-              why: "You've seen one second bet from him and it was top pair. You beat about one in sixteen of these.",
+              why: "You've seen one second bet from him and it was top pair. You beat hardly any of these.",
             },
             {
               id: "call",
               act: "call",
               verdict: "wrong",
-              why: "You need 29%. The 38% you had on the flop left when he reached for chips again.",
+              why: "You need 29%. The hands you were beating on the flop left when he reached for chips again.",
             },
             {
               id: "raise",
