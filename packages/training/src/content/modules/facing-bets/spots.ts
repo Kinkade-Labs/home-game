@@ -9,7 +9,7 @@ export const nines: Spot = {
   villains: {
     BTN: {
       type: "rec",
-      notes: "Bets most flops. Showed ace-high after a $8 bet, and a set after a $25 one.",
+      notes: "Bets most flops. Bets bigger when they like their hand.",
     },
   },
   line: { pre: "BTN raise 10, BB call", flop: { cards: "Kc 9s 4h", acts: "BB check, BTN bet 10" } },
@@ -24,7 +24,7 @@ export const ninesNit = vary(nines, {
   villains: {
     BTN: {
       type: "nit",
-      notes: "Three hands played in an hour. Missed one of the flops and checked it.",
+      notes: "Three hands played in an hour.",
     },
   },
 });
@@ -44,8 +44,7 @@ export const eightSeven: Spot = {
     CO: {
       type: "reg",
       tendencies: ["gives-up-turns"],
-      notes:
-        "Bets nearly every flop after raising. Three times tonight they checked the turn and folded.",
+      notes: "Bets nearly every flop after raising, then gives up on a lot of turns.",
     },
   },
   line: {
@@ -123,7 +122,7 @@ export const aceQueen: Spot = {
       type: "maniac",
       stack: 390,
       notes:
-        "Shoved four rivers tonight and got called every time: a flush, ten-high, two pair, eight-high. Raises big draws and big hands straight away.",
+        "Shoves rivers, good hands and bad ones alike. Raises big draws and big hands straight away.",
     },
   },
   line: {
@@ -173,7 +172,7 @@ export const jacks: Spot = {
     MP: {
       type: "reg",
       notes:
-        "Re-raises an early opener with queens or better and ace-king. You've paid to see three river shoves in pots like this: aces, ace-king, ace-king.",
+        "Re-raises an early opener with queens or better and ace-king. You haven't seen them shove a river.",
     },
   },
   line: {
@@ -183,6 +182,15 @@ export const jacks: Spot = {
     river: { card: "2s", acts: "UTG check, MP bet 700" },
   },
 };
+export const jacksSeen = vary(jacks, {
+  id: "facing-bets.jacks-shove-seen",
+  villains: {
+    MP: {
+      notes:
+        "You've played with them for a year. When this shove gets called, it's ace-king about as often as it's a big pair.",
+    },
+  },
+});
 export const jacksNit = vary(jacks, {
   id: "facing-bets.jacks-shove-nit",
   villains: {
@@ -211,7 +219,7 @@ export const flopRaise: Spot = {
     BB: {
       type: "rec",
       notes:
-        "Plays a lot of hands and mostly calls. Raised one flop tonight, with two pair. Lost with a set an hour ago and is still talking about it.",
+        "Plays a lot of hands and mostly calls. Lost with a set an hour ago and is still talking about it.",
     },
   },
   line: {
@@ -230,7 +238,7 @@ export const flopRaiseNit = vary(flopRaise, {
 export const flopRaiseManiac = vary(flopRaise, {
   id: "facing-bets.ace-queen-flop-raise-maniac",
   villains: {
-    BB: { type: "maniac", notes: "Third raise of a flop bet in half an hour. One was a gutshot." },
+    BB: { type: "maniac", notes: "Raises flops like it's a hobby." },
   },
 });
 /** The same hand at our game, from somebody who started with $100. */
@@ -340,7 +348,7 @@ export const tenEight: Spot = {
       type: "rec",
       tendencies: ["overfolds-to-big-bets"],
       notes:
-        "Bet $160 into about $200 on a river with a set. Bet small on two other rivers with one pair, got raised to more than $300 both times, and folded both face up: ace-king on a king-high board, then queens.",
+        "Bets big hands big and one pair small. Folded a good pair to a big raise earlier, and didn't enjoy it.",
     },
   },
   line: {

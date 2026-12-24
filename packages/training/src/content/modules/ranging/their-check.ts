@@ -7,8 +7,7 @@ const regChecks = vary(leadCheck, {
   villains: {
     BB: {
       type: "reg",
-      notes:
-        "When he's bet twice he bets again with any good jack or king: four times tonight. Checked two rivers after betting twice, and both were missed draws.",
+      notes: "Bets three streets with a good top pair and doesn't need a better reason.",
     },
   },
 });
@@ -79,7 +78,7 @@ const heartTurn: Spot = {
   stack: 300,
   hero: "BTN",
   cards: "Qs Jh",
-  villains: { HJ: { type: "rec", notes: "Bets every flush she makes. She's made three tonight." } },
+  villains: { HJ: { type: "rec", notes: "Has never slow-played a flush in her life." } },
   line: {
     pre: "HJ raise 10, BTN call",
     flop: { cards: "Qh 8h 5c", acts: "HJ bet 15, BTN call" },
@@ -501,7 +500,7 @@ export const THEIR_CHECK: Lesson = {
                 id: "reg",
                 changes: "player",
                 from: "start",
-                say: "Same line, same cards. This time it's a reg. Four times tonight he's bet all three streets with an ordinary top pair, and both times he stopped on the river he'd missed.",
+                say: "Same line, same cards. This time it's a reg, the kind who bets all three streets with an ordinary top pair.",
                 table: { spot: regChecks },
                 question: {
                   id: "reg",
@@ -514,7 +513,7 @@ export const THEIR_CHECK: Lesson = {
                       id: "calls",
                       label: "He calls, the same as she did",
                       verdict: "wrong",
-                      why: "With what? You've watched the jacks that would call go on betting.",
+                      why: "With what? The jacks that would call went on betting.",
                     },
                     {
                       id: "trap",
@@ -530,7 +529,7 @@ export const THEIR_CHECK: Lesson = {
                     },
                   ],
                   explain:
-                    "About 28 hands check, and 17 of them are nothing. That's six in ten, and $70 into $95 needs a bit over four. It's a decent idea against him, and it hangs on those jacks: let him check just a third of his good ones and it stops working. One thin bet you once saw wouldn't be enough to go on.\n\nLook at the price, too. You're only folding out hands that missed, and they'd fold to $30. That needs one time in four.",
+                    "About 28 hands check, and 17 of them are nothing. That's six in ten, and $70 into $95 needs a bit over four. It's a decent idea against him, and it hangs on those jacks: let him check just a third of his good ones and it stops working. So against a reg you don't know, it's a guess.\n\nLook at the price, too. You're only folding out hands that missed, and they'd fold to $30. That needs one time in four.",
                 },
                 shift:
                   "Not a card moved. What moved was one fact: does this person bet a medium jack on the river? It empties the check or it fills it.",
@@ -901,7 +900,7 @@ export const THEIR_CHECK: Lesson = {
           concepts: ["flush-draw", "line"],
           kind: "choice",
           prompt:
-            "She raised, bet $15 on [Qh 8h 5c], and the turn is the [3h]. She checks. She's bet every flush she's made tonight. What's gone?",
+            "She raised, bet $15 on [Qh 8h 5c], and the turn is the [3h]. She checks. She isn't someone who sits on a flush. What's gone?",
           options: [
             {
               id: "queens",

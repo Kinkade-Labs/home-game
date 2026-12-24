@@ -62,7 +62,8 @@ const quitsTurns: Spot = {
     HJ: {
       type: "reg",
       tendencies: ["gives-up-turns"],
-      notes: "Bets every flop. Checked the turn five times, and folded to a bet four of those.",
+      notes:
+        "Bets every flop after raising. Usually gives up on the turn if somebody's still there.",
     },
   },
   line: {
@@ -680,7 +681,7 @@ export const HOW_FAR: Lesson = {
           concepts: ["node", "read"],
           kind: "choice",
           prompt:
-            "They bet the flop, you called with two overcards, and they check the turn. Your note: “Checks turns, then folds. Four out of five.” Where would the money come from if you bet?",
+            "They bet the flop, you called with two overcards, and they check the turn. Your note: “Checks turns, then folds.” Where would the money come from if you bet?",
           options: [
             {
               id: "folds",
@@ -722,7 +723,7 @@ export const HOW_FAR: Lesson = {
               act: "bet",
               size: 0.6,
               verdict: "best",
-              why: "It needs to work about 39% of the time. It's been working four in five.",
+              why: "It needs to work about 39% of the time, and this one gives up a lot more turns than that.",
             },
             {
               id: "shove",

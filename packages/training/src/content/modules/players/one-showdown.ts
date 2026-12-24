@@ -573,7 +573,7 @@ export const ONE_SHOWDOWN: Lesson = {
                     },
                   ],
                   explain:
-                    "A second bet is stronger than one, so go through the raise again and ask who keeps firing. Ace-jack does. Queen-jack probably stops. The call rests on the straight draws, so if you've seen this person raise a draw and then check it, fold. A third big one on a quiet river and you're thinking about ace-jack for real.",
+                    "A second bet is stronger than one, so go through the raise again and ask who keeps firing. Ace-jack does. Queen-jack probably stops. That leaves the draws, and the call rests on them. If this is somebody who raises a draw and then checks the next card, the draws aren't in this bet, and it's a fold.",
                 },
                 shift:
                   "Their range got better on one more bet, as everyone's does. There are still fewer sets than usual.",

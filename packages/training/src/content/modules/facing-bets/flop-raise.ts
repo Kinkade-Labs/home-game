@@ -85,7 +85,7 @@ const jacksLow: Spot = {
 };
 const jacksLowNit = vary(jacksLow, {
   id: "facing-bets.jacks-low-flop-raise-nit",
-  villains: { BB: { type: "nit", notes: "Has raised one flop tonight, with a set." } },
+  villains: { BB: { type: "nit", notes: "Hardly ever raises after the flop." } },
 });
 const jacksLowTrapper = vary(jacksLow, {
   id: "facing-bets.jacks-low-flop-raise-trapper",
@@ -144,7 +144,7 @@ export const flopRaiseLesson: Lesson = {
               },
             ],
             explain:
-              "Call it worry, with a very good hand attached. The one flop they raised tonight was two pair. People like this *do* raise big hands on wet boards, and the more the board scares them the bigger they make it.",
+              "Call it worry, with a very good hand attached. People like this *do* raise big hands on wet boards, and the more the board scares them the bigger they make it.",
           },
         },
       ],
@@ -277,7 +277,7 @@ export const flopRaiseLesson: Lesson = {
               },
             ],
             explain:
-              "Top pair, top kicker is a great hand against what they *call* with. They didn't call. If all eight king-queens and a few more spade draws raised like this, you'd have 40% and be glad to stay. This person has shown you two pair. A smaller raise, a wilder person or a shorter stack changes it as well, and you'll meet all three.",
+              "Top pair, top kicker is a great hand against what they *call* with. They didn't call. If all eight king-queens and a few more spade draws raised like this, you'd have 40% and be glad to stay. Nothing about this one says they do. A smaller raise, a wilder person or a shorter stack changes it as well, and you'll meet all three.",
           },
         },
       ],
@@ -629,7 +629,7 @@ export const flopRaiseLesson: Lesson = {
                 id: "maniac",
                 changes: "player",
                 from: "start",
-                say: "$110, and it's a **maniac**. That's their third flop raise in half an hour, and one was a gutshot.",
+                say: "$110, and it's a **maniac**. They raise flops like it's a hobby.",
                 table: { spot: flopRaiseManiac },
                 question: {
                   id: "maniac",
@@ -1080,7 +1080,7 @@ export const flopRaiseLesson: Lesson = {
             id: "nit",
             changes: "player",
             from: "start",
-            say: "A nit does it. They've raised one flop tonight, with a set.",
+            say: "A nit does it. This one hardly ever raises after the flop.",
             table: { spot: jacksLowNit },
             question: {
               id: "nit",

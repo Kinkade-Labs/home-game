@@ -27,7 +27,7 @@ const kingsPath: Spot = {
   hero: "BTN",
   cards: "Ks Kc",
   villains: {
-    BB: { type: "rec", notes: "Loose. Raises sets and two pair on the flop. Pays with top pair." },
+    BB: { type: "rec" },
   },
   line: {
     pre: "BTN raise 10, BB call",
@@ -123,7 +123,7 @@ export const twoTargets: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Ask each group what makes it fold. A pair of nines on this board? It's sick of it already. You've seen this person pay $250 and $260 with hands like that and let jacks go for $500, so call it $275. A small pair pays about half that.\n\nA straight's different. They've made their hand, and it's a *straight*. It'll pay $450 and tell you about it.",
+          text: "Ask each group what makes it fold. A pair of nines on this board? It's sick of it already. You've seen this person pay $260 with tens on a river like this and let jacks go for $500, so call it $275. A small pair pays about half that.\n\nA straight's different. They've made their hand, and it's a *straight*. It'll pay $450 and tell you about it.",
         },
         {
           kind: "question",
@@ -231,7 +231,7 @@ export const twoTargets: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "$275 wins if the pairs pay it. You've seen eights and tens do it, so it's a fair bet that nines and jacks do too. It isn't a promise. So before you put it in, see what happens when you're wrong.",
+          text: "$275 wins if the pairs pay it. You've seen tens do it once, so it's a fair bet that nines and jacks do too. It isn't a promise. So before you put it in, see what happens when you're wrong.",
         },
         {
           kind: "question",
@@ -308,7 +308,7 @@ export const twoTargets: Lesson = {
               },
             ],
             explain:
-              "It's the biggest group, they pay a decent price, and you beat all of them. Let the straights have their discount. Without the two hands on the note, $120 or so is the bet.\n\nThat's the hard part, emotionally. You'll bet $275, a three will snap-call, and you'll think “I could've had more”. From that one, yes.",
+              "It's the biggest group, they pay a decent price, and you beat all of them. Let the straights have their discount. If you'd never seen them pay off an ugly river, $120 or so would be the bet.\n\nThat's the hard part, emotionally. You'll bet $275, a three will snap-call, and you'll think “I could've had more”. From that one, yes.",
           },
         },
         {
@@ -430,7 +430,7 @@ export const twoTargets: Lesson = {
                 id: "middle",
                 label: "Mostly pairs and draws, with few big hands",
                 verdict: "best",
-                why: "On a board like that their sets and two pairs raised. You were told so.",
+                why: "On a board like that their sets and two pairs mostly raised.",
               },
               {
                 id: "split",
@@ -442,7 +442,7 @@ export const twoTargets: Lesson = {
                 id: "everything",
                 label: "Anything: a call doesn't say much",
                 verdict: "wrong",
-                why: "From a station it wouldn't. This person raises the good ones, so a call takes them out.",
+                why: "From a station it wouldn't. Most recs raise the good ones here, so a call takes most of them out.",
               },
             ],
             explain:
@@ -571,6 +571,58 @@ export const twoTargets: Lesson = {
       ],
     },
     {
+      id: "big-or-small",
+      title: "So when is it big?",
+      blocks: [
+        {
+          kind: "text",
+          text: "That's a lot of words for one bet: wet, elastic, capped, linear, polar. You won't be thinking any of them with your hand on your chips. But each one answers a plain question, and the questions come in order.\n\n**{wet|Wet} or {dry}: who's in a hurry?** On a wet board draws pay today and not on the river, and big hands raise. On a dry one it's pairs and nothing, and nobody's in a rush.\n\n**{elastic|Elastic} or {inelastic}: is anybody looking at the price?** If the hands you're betting at would do the same thing for $40 and for $110, the size won't choose who calls. It only decides what they pay, or what you risk. If they'd change their mind, the size chooses.",
+        },
+        {
+          kind: "text",
+          text: "**{linear|Linear} or {polar}: which of my hands belong at this price?** If worse hands still pay it, bet everything good, from the top down. If only their best hands pay, bet your great ones, add some nothing if they can fold, and let the decent ones check or go small.",
+        },
+        {
+          kind: "compare",
+          head: ["You want", "And they", "So bet"],
+          rows: [
+            ["A call", "Aren't looking: queens and draws on a wet turn, a station anywhere", "Big"],
+            [
+              "A call",
+              "Are looking: small pairs, a nit, one pair on a river",
+              "Just under their number",
+            ],
+            ["A fold", "Have already missed: a dry flop, two big cards", "Small, once"],
+            ["A fold", "Can let one pair go, and have no monsters", "Big, past their number"],
+            ["A fold", "Never fold", "Nothing. Check"],
+          ],
+          note: "Your own hand only fills in the first column.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "when-big",
+            kind: "say",
+            think: "choose",
+            concepts: ["elastic", "inelastic", "polar", "linear"],
+            prompt:
+              "Somebody asks you on the drive home: “When do you bet big, and when do you bet small?” You've got until the next light.",
+            model:
+              "I look at who I'm betting at. If I want a call and they don't care about the price, I bet big: top pair and draws on a wet turn, or a station any time. If they do care, I find what they'll pay and stay under it. If I want a fold and they've already missed, I bet small, because they're leaving anyway. If they've got a pair they could let go, I go past the price that folds it. And if they don't fold, I don't bluff.",
+            points: [
+              "You started from what they'll do, not from how good your hand is",
+              "Big for value: they pay either way, and you named a hand that does",
+              "Small for a reason: to keep a weaker hand in, or because the folds are already there",
+              "Big as a bluff: they can fold, and small wouldn't do it",
+              "You had somebody you wouldn't bluff at any size",
+            ],
+            explain:
+              "Most people answer with their own cards: “big when I've got it”. That's how the other half of the table can tell.",
+          },
+        },
+      ],
+    },
+    {
       id: "what-if",
       title: "Change one thing",
       blocks: [
@@ -695,7 +747,8 @@ export const twoTargets: Lesson = {
                   explain:
                     "The bet that was wrong with the eight-high flush is right with nothing. There, folding the pairs was the problem. Here it's the point. 60% folds against the 51% you need isn't a landslide, so if they're stickier than you think, check.",
                 },
-                shift: "Same groups, same prices. You just stopped wanting them to pay.",
+                shift:
+                  "The groups and their prices are where you left them. You just stopped wanting them to pay.",
               },
               {
                 id: "nit",

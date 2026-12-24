@@ -73,7 +73,7 @@ export const tensLow: Spot = {
     BB: {
       type: "rec",
       notes:
-        "With money behind, he check-raises two pair and sets and calls with pairs. Down to his last $70 he's put it in with any eight, twice.",
+        "Just calls with one pair. His raises are two pair or better, until he's short, and then he stops being careful.",
     },
   },
   line: {
@@ -885,7 +885,7 @@ export const BETS_LEFT: Lesson = {
             concepts: ["spr", "overpair"],
             kind: "act",
             prompt:
-              "You bet $15 on [8s 5c 2h] and he makes it $50. Tap his seat: you've seen him do this before.",
+              "You bet $15 on [8s 5c 2h] and he makes it $50. With money behind, one pair is a hand he only calls with.",
             options: [
               {
                 id: "fold",
@@ -967,7 +967,7 @@ export const BETS_LEFT: Lesson = {
                   id: "fold",
                   act: "fold",
                   verdict: "wrong",
-                  why: "$45 for a $141 pot is about a third. You've seen what he does this with when he's short.",
+                  why: "$45 for a $141 pot is about a third. Someone down to his last $60 does this with any eight.",
                 },
                 {
                   id: "shove",
@@ -977,7 +977,7 @@ export const BETS_LEFT: Lesson = {
                 },
               ],
               explain:
-                "You need 32%. Against sets and eight-five alone you'd have 12 and it would still be a fold, short or not. But he's put his last $70 in with any eight, and with those in the pile you're at about 60. If you'd never seen him do that, you'd be guessing.",
+                "You need 32%. Against sets and eight-five alone you'd have 12 and it would still be a fold, short or not. But hardly anybody waits for two pair with $60 left. Put any eight in the pile and you're at about 60. He'd have to be a very patient short stack to make this a fold.",
             },
             shift:
               "The same raise from the same man means something different when it's his whole stack. The price got better too, but the price alone wouldn't have done it.",

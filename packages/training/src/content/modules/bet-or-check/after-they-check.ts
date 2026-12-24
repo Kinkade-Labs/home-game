@@ -8,7 +8,7 @@ const nineEight: Spot = {
   hero: "BB",
   cards: "9s 8s",
   villains: {
-    BTN: { type: "rec", notes: "Bet the flop with top pair both times they've had it tonight." },
+    BTN: { type: "rec" },
   },
   line: {
     pre: "BTN raise 10, BB call",
@@ -129,7 +129,7 @@ const nitPassed: Spot = {
   hero: "BTN",
   cards: "Ah 5h",
   villains: {
-    CO: { type: "nit", notes: "Bets the flop when they have it. Has never been seen to bluff." },
+    CO: { type: "nit" },
   },
   line: {
     pre: "CO raise 10, BTN call",
@@ -239,7 +239,7 @@ export const AFTER_THEY_CHECK: Lesson = {
               { id: "pairs", label: "8-8 down to 5-5", hands: "88-55", in: "here" },
             ],
             explain:
-              "Nearly everything left is ace-high, a gutshot or a small pair, and nines beat all three. Notice that it's a fact about **this person**. They bet top pair both times they had it. Against somebody who checks it, that first pile walks right back in.",
+              "Nearly everything left is ace-high, a gutshot or a small pair, and nines beat all three. Notice that it's a fact about how **people like this** play. Most recs bet a good king the moment they get one. Against somebody who checks it, that first pile walks right back in.",
           },
         },
       ],
@@ -310,7 +310,7 @@ export const AFTER_THEY_CHECK: Lesson = {
                 id: "check",
                 act: "check",
                 verdict: "wrong",
-                why: "Jack-high loses to everything they checked with. You'd be giving up the easiest money in the lesson.",
+                why: "Jack-high loses to everything they checked with. You'd be giving up the easiest money you'll see tonight.",
               },
               {
                 id: "bet",
@@ -553,7 +553,7 @@ export const AFTER_THEY_CHECK: Lesson = {
                     "Two things happened at once. Aces that were high cards became pairs. And an ace-high board is quiet, so people check their good hands on it.",
                 },
                 shift:
-                  "Same pair, same person, same check. The check means less on this board, and the hands you wanted a call from turned into hands that beat you.",
+                  "Your pair didn't change. The check means less on this board, and the hands you wanted a call from turned into hands that beat you.",
               },
               {
                 id: "trapper",
@@ -591,7 +591,7 @@ export const AFTER_THEY_CHECK: Lesson = {
                     "Most of their hands are still ace-high and small pairs, because most hands always are. So a small bet's still all right. What goes is the confidence: no second bet, and no argument if they raise.",
                 },
                 shift:
-                  "The board and your hand are the same. The first pile, the hands that would have bet, came back into play, so everything you do gets smaller.",
+                  "The first pile, the hands that would have bet, walked back in. Nine-eight still beats most of the rest, so you can still bet. Everything about it just gets smaller.",
               },
               {
                 id: "air",
@@ -1072,10 +1072,10 @@ export const AFTER_THEY_CHECK: Lesson = {
           prompt:
             "Talk it through: what did the skipped bet remove, what's left, and why does that make second pair a bet?",
           model:
-            "This person bets top pair, so a good king's mostly gone, and so are the sets. What's left is ace-high, straight draws like queen-jack, and small pairs. Nine-eight beats all of that, and on the turn they'll still pay $12 to see one more card. If it had been an ace-high flop, or somebody who traps, I'd check.",
+            "A rec bets top pair, so a good king's mostly gone, and so are the sets. What's left is ace-high, straight draws like queen-jack, and small pairs. Nine-eight beats all of that, and on the turn they'll still pay $12 to see one more card. If it had been an ace-high flop, or somebody who traps, I'd check.",
           points: [
             "You named the hands that would have bet",
-            "You based that on something this person did",
+            "You said why this person would have bet them",
             "You named what's left, and that it calls",
             "You said what would make the check mean less",
           ],

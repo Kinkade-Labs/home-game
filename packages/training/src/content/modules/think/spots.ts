@@ -9,7 +9,7 @@ export const topPair: Spot = {
   villains: {
     BB: {
       type: "rec",
-      notes: "In six of the last ten hands, nearly always by calling. Raised one flop: a set.",
+      notes: "In most hands, nearly always by calling. You can't remember them raising a flop.",
     },
   },
   line: {
@@ -46,8 +46,7 @@ export const aceTen: Spot = {
   villains: {
     BB: {
       type: "rec",
-      notes:
-        "Calls a raise with most things that look like a hand. Paid off a $60 river and an $80 one tonight, both with second pair.",
+      notes: "Calls a raise with most things that look like a hand. Hates letting a pair go.",
     },
   },
   line: {
@@ -72,7 +71,7 @@ export const aceTenStation = vary(aceTen, {
   },
 });
 
-/** Tens on queen-high: the turn bet with no job, against someone seen folding second pair. */
+/** Tens on queen-high: the turn bet with no job, against someone who lets second pair go. */
 export const tens: Spot = {
   id: "think.tens-turn",
   hero: "BTN",
@@ -80,7 +79,7 @@ export const tens: Spot = {
   villains: {
     BB: {
       type: "reg",
-      notes: "Twice tonight: called a flop with middle pair, folded it to the second bet.",
+      notes: "Will call one bet with middle pair. Rarely calls two.",
     },
   },
   line: {
@@ -98,13 +97,13 @@ export const tensRec = vary(tens, {
 export const aceQueen = vary(tens, { id: "think.aq-turn", cards: "As Qd" });
 export const nineSeven = vary(tens, { id: "think.97-turn", cards: "9s 7s" });
 
-/** The same hand from the turn check on. Same reg, with what you've seen of their rivers. */
+/** The same hand from the turn check on. Same reg, and how they are about quiet pots. */
 export const tensAgain = vary(tens, {
   id: "think.tens-turn-again",
   villains: {
     BB: {
       notes:
-        "Folds middle pair to a second bet. Took a $20 stab at three checked rivers tonight: jack-high, a queen, nine-high. Their one big river bet was a straight.",
+        "Folds middle pair to a second bet. Can't leave a quiet pot alone: takes a smallish stab, hand or no hand.",
     },
   },
 });
@@ -149,7 +148,7 @@ const facing = (type: PlayerType, notes: string): Spot =>
 export const aceKingNit = facing("nit", "Has bet two rivers since Tuesday.");
 export const aceKingReg = facing(
   "reg",
-  "Likes to check, call twice and then bet the river. Four shown this month: K-T, two pair, K-J, and K-T again.",
+  "Doesn't wait for two pair to bet a river. Happy to be paid by a worse king or an eight.",
 );
 export const aceKingRec = facing(
   "rec",
@@ -165,7 +164,7 @@ export const aceKingWhale = facing(
 );
 export const aceKingManiac = facing(
   "maniac",
-  "Three river bets shown tonight: nothing, a pair of fours, a straight.",
+  "Bets rivers with nothing, with fours and with straights, and looks the same doing it.",
 );
 export const aceKingRecSmall = vary(aceKingRec, {
   id: "think.ak-river-rec-small",
@@ -186,7 +185,7 @@ export const aceEight: Spot = {
     HJ: {
       type: "rec",
       notes:
-        "Bets big hands on every street. Missed four times at showdown tonight, and had checked every one of those rivers. Two $10 river bets: fives, then sixes.",
+        "Bets big hands on every street. Gives up when they miss. The less they like it, the less they bet.",
     },
   },
   line: {
@@ -201,8 +200,7 @@ export const aceEightReg = vary(aceEight, {
   villains: {
     HJ: {
       type: "reg",
-      notes:
-        "Bets nearly every river that gets checked to them. Three shown tonight: ace-high, tens, queen-high.",
+      notes: "Has a go at most pots that get checked to them.",
     },
   },
 });

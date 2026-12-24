@@ -27,7 +27,7 @@ const queensNine = vary(queens, { id: "boards.qq-j92-nine", line: turn("9d") });
 const queensKing = vary(queens, { id: "boards.qq-j92-king", line: turn("Kd") });
 const queensRaised = vary(queens, {
   id: "boards.qq-j92-raised",
-  villains: { BB: { notes: "The one flop you've seen them raise tonight, they had a set." } },
+  villains: { BB: { type: "rec", notes: undefined } },
   line: {
     flop: { cards: "Jc 9c 2s", acts: "BB check, BTN bet 12, BB raise 45, BTN call" },
     turn: { card: "5c", acts: "BB check" },
@@ -121,11 +121,7 @@ export const turnCards: Lesson = {
           kind: "choice",
           prompt: "Which turn puts the most of their hands ahead of your queens?",
           options: [
-            wrong(
-              "three",
-              "[3h]",
-              "Hardly anyone called $12 with a three. It passes nobody on the list you're about to sort.",
-            ),
+            wrong("three", "[3h]", "Hardly anyone called $12 with a three, so it passes nobody."),
             fine(
               "club",
               "[5c]",
@@ -518,7 +514,7 @@ export const turnCards: Lesson = {
                     ),
                   ],
                   explain:
-                    "A hand that was good for three bets has one left in it. Take it now, while the draws still have a card to come, and plan on turning your queens over cheaply.\n\nAgainst somebody who never folds a pair you'd make it bigger. That's a different person from the one in the note.",
+                    "A hand that was good for three bets has one left in it. Take it now, while the draws still have a card to come, and plan on turning your queens over cheaply.",
                 },
                 shift:
                   "The same $15 as the other two, and this time it's the last one. Nobody at the table made a sound and you lost a street.",
@@ -897,7 +893,7 @@ export const turnCards: Lesson = {
           ),
         ],
         explain:
-          "It works because of who's sitting there. Against the rec from the queens hand, a pair of jacks calls you and you've bought a gutshot at full price.",
+          "It works because of who's sitting there. Against somebody who doesn't believe in aces, a pair of jacks calls you and you've bought a gutshot at full price.",
       },
     ),
     drill(
@@ -988,7 +984,7 @@ export const turnCards: Lesson = {
                 ),
               ],
               explain:
-                "The clock stopped. An ordinary flush can't hurt you any more, so you *want* the spades to keep coming.\n\nThe two sizes come out close. Against 40 tens, 15 spade draws and a pile of eights, $25 gets paid by nearly all of it and $50 by the tens and not much else. If they raise small bets with a ten, go small. If they'd only call, go big: the tens are your best customers, and $50 now makes a river they can lose the rest on. Say you bet $25.",
+                "The clock stopped. An ordinary flush can't hurt you any more, so you *want* the spades to keep coming.\n\nThe two sizes come out close, and it turns on the tens. If they'd raise a small bet with one, go small and let them do the work. If they'd only call, $50 gets more in now and leaves a river they can lose the rest on. Say you bet $25.",
             },
             shift:
               "On the flop you were charging the draws because they could win. Now you're feeding them because they nearly can't.",

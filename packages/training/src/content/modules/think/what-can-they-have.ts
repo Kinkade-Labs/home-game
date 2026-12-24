@@ -72,7 +72,9 @@ const heartRiver: Spot = {
   hero: "CO",
   cards: "Ad Kd",
   stack: 300,
-  villains: { BB: { type: "station", notes: "Calls and calls. Bet once tonight, with a flush." } },
+  villains: {
+    BB: { type: "station", notes: "Calls and calls. Bets when it's a monster and not otherwise." },
+  },
   line: {
     pre: "CO raise 10, BB call",
     flop: { cards: "Kh 8h 4s", acts: "BB check, CO bet 15, BB call" },
@@ -494,7 +496,7 @@ export const WHAT_CAN_THEY_HAVE: Lesson = {
                 act: "bet",
                 size: 0.33,
                 verdict: "fine",
-                why: "Nearly all the eights call it, which is nice. The tens were good for more, and you've seen this one pay more with an eight.",
+                why: "Nearly all the eights call it, which is nice. The tens were good for more.",
               },
               {
                 id: "two-thirds",
@@ -511,7 +513,7 @@ export const WHAT_CAN_THEY_HAVE: Lesson = {
               },
             ],
             explain:
-              "Ask each group. Tens call. Some of the eights call. Missed draws fold to any bet. Straights and sets raise, and then you let it go.\n\nHow many eights is enough? There are 69 of them. If they'd all pay $35, you need about 25 to pay $70 before it's the better bet. That's a bit over one in three, and this person has paid $60 and $80 with second pair tonight. With no idea what they pay, $35 and $70 are equally good guesses.\n\nTop pair was never the reason. Most of the list is worse than you and a good part of it pays, and that's a reason you could give out loud.",
+              "Ask each group. Tens call. Some of the eights call. Missed draws fold to any bet. Straights and sets raise, and then you let it go.\n\nHow many eights is enough? There are 69 of them. If they'd all pay $35, about 25 have to pay $70 before it's the better bet. That's a bit over one in three, and somebody who hates letting a pair go gets you there. If you'd watched them fold second pair to a real bet, $35 would be the number. If you'd never seen them before, either's a good guess.\n\nTop pair was never the reason. Most of the list is worse than you and a good part of it pays, and that's a reason you could give out loud.",
           },
         },
       ],
@@ -537,7 +539,7 @@ export const WHAT_CAN_THEY_HAVE: Lesson = {
         },
         {
           kind: "text",
-          text: "Somebody who calls with everything has told you nothing by calling. That isn't a problem. Their list stays long and weak, and you play against a long, weak list.\n\nYou're not aiming for the exact hand. Three or four groups, and which one's biggest. A solver keeps track of 1,326 combos; you've got a drink to look after.",
+          text: "Somebody who calls with everything has told you nothing by calling. That isn't a problem. Their list stays long and weak, and you play against a long, weak list.\n\nYou're not aiming for the exact hand. Three or four groups, and which one's biggest. A solver keeps track of 1,326 combos. Nobody's asking you to.",
         },
       ],
     },
@@ -925,7 +927,7 @@ export const WHAT_CAN_THEY_HAVE: Lesson = {
             { id: "sets", label: "9-9, 5-5 and Q-9", hands: "99, 55, Q9", in: "beats" },
           ],
           explain:
-            "The biggest group is nines, by a distance. Around 120 worse pairs, 30 draws, a dozen that beat you. Three groups and an order: that's the whole job.",
+            "The biggest group is nines, by a distance. Around 120 worse pairs, 30 draws, a dozen that beat you. Three groups, and you know which is biggest.",
         },
         {
           id: "biggest",
@@ -1211,7 +1213,8 @@ export const WHAT_CAN_THEY_HAVE: Lesson = {
           think: "choose",
           concepts: ["value-bet", "station"],
           kind: "act",
-          prompt: "$121 in the middle, $240 behind. The one time they bet tonight, it was a flush.",
+          prompt:
+            "$121 in the middle, $240 behind. When this one has a monster, they usually bet it.",
           options: [
             {
               id: "check",
@@ -1234,7 +1237,7 @@ export const WHAT_CAN_THEY_HAVE: Lesson = {
             },
           ],
           explain:
-            "The scary card arrived, and the count still favours you about three to one. They'd usually bet a flush themselves, too. So bet, and fold to a raise without drama.",
+            "The scary card arrived, and the count still favours you about three to one. A flush would mostly have bet for itself, too. So bet, and if they raise, let it go.",
         },
       ],
     },

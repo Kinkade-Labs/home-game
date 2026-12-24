@@ -5,7 +5,7 @@ import { IN, IN_100, OUT_100, tenEight } from "./spots";
 const nitRiver = vary(tenEight, {
   id: "bet-or-check.ten-eight-river-nit",
   villains: {
-    BB: { type: "nit", notes: "Folded a queen to a river bet earlier. Didn't look sorry." },
+    BB: { type: "nit" },
   },
 });
 const flushRiver = vary(tenEight, {
@@ -46,7 +46,7 @@ const aceJackBad: Spot = {
   line: {
     pre: "BTN raise 10, BB call",
     flop: { cards: "Jh 8h 4c", acts: "BB check, BTN bet 14, BB call" },
-    turn: { card: "2s", acts: "BB check, BTN bet 34, BB call" },
+    turn: { card: "2s", acts: "BB check, BTN bet 35, BB call" },
     river: { card: "Qh", acts: "BB check" },
   },
 };
@@ -63,7 +63,7 @@ const kingQueen: Spot = {
   line: {
     pre: "BTN raise 10, BB call",
     flop: { cards: "Kd 9c 4h", acts: "BB check, BTN bet 14, BB call" },
-    turn: { card: "2s", acts: "BB check, BTN bet 34, BB call" },
+    turn: { card: "2s", acts: "BB check, BTN bet 35, BB call" },
     river: { card: "6h", acts: "BB check" },
   },
 };
@@ -105,8 +105,6 @@ const kingTenLead: Spot = {
   villains: {
     BTN: {
       type: "rec",
-      notes:
-        "Calls rivers with second pair. Two river raises so far: a set, and two pair. Checks behind when unsure.",
     },
   },
   line: {
@@ -161,11 +159,11 @@ export const LAST_BET: Lesson = {
                 act: "bet",
                 size: 1.5,
                 verdict: "best",
-                why: "They paid $160 with fours tonight. Sevens on this board look like a good hand to them, and every draw missed.",
+                why: "They've paid this much with fours. Sevens on this board look like a good hand to them, and every draw missed.",
               },
             ],
             explain:
-              "$155 with second pair. It looks reckless until you ask who calls it: sevens, nines, sixes, the odd five. Against this station you're ahead about three times in five when they call, and you've seen them pay $160 with fours.\n\nThe other half of it is the queens. Twice tonight a river made them a hand and they led it. If you hadn't seen that, there'd be twice as many queens in their check, and $50 would be the better bet.",
+              "$155 with second pair. It looks reckless until you ask who calls it: sevens, nines, sixes, the odd five. Against this station you're ahead about three times in five when they call, and you've seen them pay $160 with fours.\n\nThe other half of it is the queens. When a river makes this person a hand, they lead it, so their check has thrown most of the queens out. Against a station who'd check a queen here, there'd be twice as many of them waiting for you, and $50 would be plenty.",
           },
         },
       ],
@@ -628,7 +626,7 @@ export const LAST_BET: Lesson = {
           think: "choose",
           concepts: ["value-bet"],
           kind: "act",
-          prompt: "$117 out there, $142 behind.",
+          prompt: "$119 out there, $141 behind.",
           options: [
             {
               id: "check",
@@ -743,7 +741,7 @@ export const LAST_BET: Lesson = {
             concepts: ["thin-value"],
             kind: "act",
             prompt:
-              "[Jh 8h 4c], [2s], and the river's the [3d]. They've called twice and check. $117.",
+              "[Jh 8h 4c], [2s], and the river's the [3d]. They've called twice and check. $119.",
             options: [
               {
                 id: "check",
@@ -854,7 +852,7 @@ export const LAST_BET: Lesson = {
           concepts: ["check-raise", "population-read"],
           kind: "choice",
           prompt:
-            "You bet $40 on the river with king-queen, and the rec who's called twice moves all in for $142. What is it?",
+            "You bet $40 on the river with king-queen, and the rec who's called twice moves all in for $141. What is it?",
           options: [
             {
               id: "strong",
@@ -883,7 +881,7 @@ export const LAST_BET: Lesson = {
           think: "choose",
           concepts: ["bluff-catcher"],
           kind: "act",
-          prompt: "$102 to call. The pot's $299.",
+          prompt: "$101 to call. The pot's $300.",
           options: [
             {
               id: "fold",
@@ -952,7 +950,7 @@ export const LAST_BET: Lesson = {
               id: "fold",
               act: "fold",
               verdict: "best",
-              why: "You've seen two river raises from them, and two pair was the weaker one.",
+              why: "A rec who raises a river has two pair at the very least, and feels sorry for you.",
             },
             {
               id: "call",
@@ -1190,7 +1188,7 @@ export const LAST_BET: Lesson = {
           prompt:
             "You're about to bet $155 with second pair. Say the two checks out loud, and what you'll do if they raise.",
           model:
-            "Is there a worse hand? Yes: sevens, nines, any six. They lead most of their queens on a river like this. Does this person call with it? They paid $160 with fours an hour ago, so yes. Enough of them? About 50 against 30-odd that beat me. If they raise, they've got a queen or better and I fold.",
+            "Is there a worse hand? Yes: sevens, nines, any six. They lead most of their queens on a river like this. Does this person call with it? They've paid $160 with fours, so yes. Enough of them? About 50 against 30-odd that beat me. If they raise, they've got a queen or better and I fold.",
           points: [
             "Two or more worse hands by name",
             "Something this person has done, for why they'd call",

@@ -30,7 +30,6 @@ const kingHigh: Spot = {
   villains: {
     CO: {
       type: "rec",
-      notes: "Quiet. One flop raise tonight: king-ten on king-high, “to see where I was”.",
     },
   },
   line: {
@@ -45,7 +44,7 @@ const stealNit: Spot = {
   id: "bet-or-check.jt-nit-blind",
   hero: "BTN",
   cards: "Jd Td",
-  villains: { BB: { type: "nit", notes: "Folded to a flop bet the last three times." } },
+  villains: { BB: { type: "nit" } },
   line: { pre: "BTN raise 10, BB call", flop: { cards: "Kc 8h 3s", acts: "BB check" } },
 };
 
@@ -771,7 +770,8 @@ export const BET_EVERYTHING: Lesson = {
             think: "choose",
             concepts: ["check-raise"],
             kind: "act",
-            prompt: "You bet $25 on [Kh 7c 2d] with queen-jack. The quiet rec makes it $80.",
+            prompt:
+              "You bet $25 on [Kh 7c 2d] with queen-jack. The rec makes it $80. You haven't seen them raise a flop before.",
             options: [
               {
                 id: "fold",
@@ -813,7 +813,7 @@ export const BET_EVERYTHING: Lesson = {
                   id: "fold",
                   act: "fold",
                   verdict: "fine",
-                  why: "Right against somebody who only raises sets. This one raised king-ten an hour ago, and three worse kings are enough to make the call good.",
+                  why: "Right against somebody who only raises sets. Three worse kings are enough to make the call good, though, and you don't know enough about this person to rule them out.",
                 },
                 {
                   id: "call",
@@ -829,7 +829,7 @@ export const BET_EVERYTHING: Lesson = {
                 },
               ],
               explain:
-                "It comes down to a couple of kings. You need to be good 24% of the time. Six sets and nothing else would make this a clear fold. Add two worse kings and you're at 22%. Add three and you're at 29%. There are 24 combos of king-queen, king-jack and king-ten, and this person has shown you one of them doing exactly this.\n\nAgainst a quiet player who'd never raised a king, folding is right. And here, if they bet $100 or more on the turn, let it go: one worried pair usually raises once.",
+                "It comes down to a handful of kings. If they only do this with the six sets, it's a clear fold. If three worse kings are in there as well, calling is fine, and there are 24 combos of king-queen, king-jack and king-ten to find three from. Most tables have somebody who raises one of those “to see where I'm at”.\n\nSo you pay to see the turn once. If they bet $100 or more there, let it go: one worried pair usually raises once.",
             },
             shift:
               "Their raise means exactly what it did a second ago. What changed is that you're now ahead of some of it.",

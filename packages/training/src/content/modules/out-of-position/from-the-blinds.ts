@@ -23,8 +23,7 @@ const threes = vary(blind("33-set", "3c 3d", facing("9s 7s 3h", 14)), {
   id: "out-of-position.33-set",
   villains: {
     CO: {
-      notes:
-        "Bets most flops after raising. Called two raises tonight with a pair bigger than the board, one to $50 and one to $110.",
+      notes: "Bets most flops after raising. Doesn't put a big pair down in a hurry.",
     },
   },
 });
@@ -273,7 +272,7 @@ export const fromTheBlinds: Lesson = {
               },
             ],
             explain:
-              "Do the sum. $45 to win $33 has to work 58% of the time if you can never win when they call. Our rec folds a bit over half, so it nearly pays for itself with nothing. And you do win when they call, about a third of the time. In our bots' hands the raise makes about twice what the call does.",
+              "Do the sum. $45 to win $33 has to work 58% of the time if you can never win when they call. This rec folds something like half, so it nearly pays for itself with nothing. And you do win when they call, about a third of the time. Put the two together and the raise makes about twice what the call does.",
           },
         },
         {
@@ -860,7 +859,7 @@ export const fromTheBlinds: Lesson = {
             },
           ],
           explain:
-            "Overpairs, top pair and spade draws are the customers, it's a wet board, and there's $290 to move. You've seen this one pay $110 with the same sort of pair that paid $50. So don't be shy with it. Against somebody you've watched fold an overpair to a big raise, $50 is the better number, and you still get two proper bets afterwards.",
+            "Overpairs, top pair and spade draws are the customers, it's a wet board, and there's $290 to move. Somebody who doesn't put big pairs down in a hurry pays $110 about as often as $50, so don't be shy with it. Against somebody you've watched fold an overpair to a big raise, $50 is the better number, and you still get two proper bets afterwards.",
         },
       ],
     },

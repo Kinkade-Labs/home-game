@@ -51,7 +51,6 @@ const missedBehind: Spot = {
     BTN: {
       type: "rec",
       tendencies: ["stabs-when-checked-to"],
-      notes: "Has bet every pair of tens or better they've had tonight, at the first chance.",
     },
   },
   line: {
@@ -79,8 +78,6 @@ const queensThrough: Spot = {
     BTN: {
       type: "rec",
       tendencies: ["stabs-when-checked-to"],
-      notes:
-        "Bet $45 into $50 with ace-jack and showed it. Bet $12 into $45 with sevens and showed those too.",
     },
   },
   line: {
@@ -101,7 +98,6 @@ const sixesStab = (id: string, cards: string, bet: number): Spot => ({
     BTN: {
       type: "rec",
       tendencies: ["stabs-when-checked-to"],
-      notes: "Bet $25 with king-ten and showed it. Bet $6 with fours and showed those too.",
     },
   },
   line: {
@@ -143,7 +139,7 @@ export const CHECK_EVERYTHING: Lesson = {
                 id: "check",
                 act: "check",
                 verdict: "best",
-                why: "Four checks, four bets. They'll put the first chips in, and with hands that wouldn't have called you.",
+                why: "They can't help it. They'll put the first chips in, and with hands that wouldn't have called you.",
               },
               {
                 id: "bet",
@@ -154,7 +150,7 @@ export const CHECK_EVERYTHING: Lesson = {
               },
             ],
             explain:
-              "Betting kings here is a perfectly good bet. Checking is a little better against **this** person, because the money still goes in and they start it, with more hands.\n\nIt does cost something. Four out of four isn't always. When they do check behind, a spade or a ten comes for free, and you'll wish you'd bet.\n\nNow the bigger claim. In this seat, on this board, against them, you'd check a set as well. And a draw. And nothing.",
+              "Betting kings here is a perfectly good bet. Checking is a little better against **this** person, because the money still goes in and they start it, with more hands.\n\nIt does cost something. Nobody bets **every** time. When they do check behind, a spade or a ten comes for free, and you'll wish you'd bet.\n\nNow the bigger claim. In this seat, on this board, against them, you'd check a set as well. And a draw. And nothing.",
           },
         },
       ],
@@ -408,7 +404,7 @@ export const CHECK_EVERYTHING: Lesson = {
           rows: [
             ["{station|Station}", "Hardly ever", "Mostly"],
             ["{rec|Rec}, no read", "Sometimes", "Mostly"],
-            ["This rec", "Every time so far", "Mostly"],
+            ["This rec", "Nearly always", "Mostly"],
             ["{reg|Reg}", "More often than not", "Mostly"],
             ["{maniac|Maniac}", "Nearly always", "About half"],
           ],
@@ -536,9 +532,14 @@ export const CHECK_EVERYTHING: Lesson = {
                 think: "choose",
                 concepts: ["out-of-position"],
                 kind: "act",
-                prompt: "[Js 9s 2c]. They've bet all four times they were checked to.",
+                prompt: "[Js 9s 2c]. The rec who bets at every check is behind you.",
                 options: [
-                  { id: "check", act: "check", verdict: "best", why: "Make it five." },
+                  {
+                    id: "check",
+                    act: "check",
+                    verdict: "best",
+                    why: "Leave them the job. They do it for nothing.",
+                  },
                   {
                     id: "bet",
                     act: "bet",
@@ -615,7 +616,7 @@ export const CHECK_EVERYTHING: Lesson = {
                     "Check, but this is about **your kings** and not about your range. On this board you'd bet ace-king yourself, since a quiet ace-high flop gets fewer pokes and nobody's rushing to protect anything.",
                 },
                 shift:
-                  "Same check, new reason. On the jack-high board you checked everything because they'd bet. Here you'd bet your best aces, and kings check because they've turned into a hand that wants a cheap showdown.",
+                  "You check again, and not for the reason you did before. On the jack-high board you checked everything because they'd bet. Here you'd bet your best aces, and kings check because they've turned into a hand that wants a cheap showdown.",
               },
               {
                 id: "short",
@@ -788,7 +789,7 @@ export const CHECK_EVERYTHING: Lesson = {
               id: "trap",
               label: "They're waiting to spring something",
               verdict: "wrong",
-              why: "On that flop, this person? They've bet a pair of fives tonight.",
+              why: "On that flop, this person? They'd have bet a pair of fives.",
             },
             {
               id: "nothing",
@@ -853,7 +854,7 @@ export const CHECK_EVERYTHING: Lesson = {
             },
           ],
           explain:
-            "Read the note, not the label. Some recs can't help betting a wet flop when you check. This one's told you twice that they can.",
+            "Some recs can't help betting a wet flop when you check. This one's told you twice that they can. What you've seen beats what they're called.",
         },
       ],
     },
@@ -1068,13 +1069,13 @@ export const CHECK_EVERYTHING: Lesson = {
                 id: "likes",
                 label: "Mostly jacks and better, with some big draws",
                 verdict: "best",
-                why: "Ace-jack got $45. Sevens got $12. This is an ace-jack kind of number.",
+                why: "Nearly the whole pot, on a board that scares people. That's a hand they want to protect.",
               },
               {
                 id: "poke",
                 label: "Mostly eights, sevens and thin air",
                 verdict: "wrong",
-                why: "Those come in at $15. That's the other bet.",
+                why: "Those come in at $15, politely. That's the other bet.",
               },
               {
                 id: "monster",
@@ -1118,7 +1119,7 @@ export const CHECK_EVERYTHING: Lesson = {
                   id: "nothing",
                   label: "Nothing, they could still have it all",
                   verdict: "wrong",
-                  why: "They could have a trap. You've watched them, though, and they bet what they like.",
+                  why: "They could have a trap. But this is somebody who bets, on a board with two spades. A set doesn't go shy here.",
                 },
               ],
               explain:
@@ -1163,8 +1164,7 @@ export const CHECK_EVERYTHING: Lesson = {
               explain:
                 "“Check everything” was for the flop, where they bet. By the river they've given up on that, and a check would be handing back everything you learned.",
             },
-            shift:
-              "Same seat, same person. They stopped betting, and that's the one thing the checks were for.",
+            shift: "They stopped betting, and that's the one thing the checks were for.",
           },
         ],
         lesson: "Check while they're betting. Bet when they've stopped.",
@@ -1183,7 +1183,7 @@ export const CHECK_EVERYTHING: Lesson = {
           prompt:
             "Argue the other side: give the best case for just **betting** kings here. Then say what you'd need to see tonight to agree.",
           model:
-            "They call too much, so jacks, nines and spades all pay $30 right now, and half the deck is bad for me. If I check and they check behind, I've given a free card to every draw. I'd switch as soon as I saw them check behind with a real hand, or if the player behind me was one who waits. Until then they've bet four out of four.",
+            "They call too much, so jacks, nines and spades all pay $30 right now, and half the deck is bad for me. If I check and they check behind, I've given a free card to every draw. I'd switch as soon as I saw them check behind with a real hand, or if the player behind me was one who waits. Until then they bet whenever I don't.",
           points: [
             "You named hands that call a bet",
             "You mentioned what a free card costs on this board",
@@ -1221,7 +1221,7 @@ export const CHECK_EVERYTHING: Lesson = {
                 id: "call",
                 act: "call",
                 verdict: "best",
-                why: "$8 is their fours number. Pay it and see a card.",
+                why: "$8 into $23 is a hope. Pay it and see a card.",
               },
             ],
             explain:
@@ -1240,13 +1240,13 @@ export const CHECK_EVERYTHING: Lesson = {
               think: "choose",
               concepts: ["bet-sizing-tell"],
               kind: "act",
-              prompt: "$22 into $23. You've seen what that looked like when they turned it over.",
+              prompt: "$22 into $23.",
               options: [
                 {
                   id: "fold",
                   act: "fold",
                   verdict: "best",
-                  why: "This is the king-ten bet. Sixes were never in love with this board anyway.",
+                  why: "That's what a ten bets when it's worried about hearts. Sixes were never in love with this board anyway.",
                 },
                 {
                   id: "call",
@@ -1259,7 +1259,7 @@ export const CHECK_EVERYTHING: Lesson = {
                 "Fourteen dollars more, and a comfortable call turns into a fold. Your hand didn't get worse. The size told you which half of their hands you're facing.",
             },
             shift:
-              "Your cards, the board and the person all stayed put. The number changed what they're likely to have, and that was enough.",
+              "Fourteen dollars changed what they're likely to have, and nothing else needed to.",
           },
           {
             id: "aces",

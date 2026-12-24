@@ -94,8 +94,7 @@ const youCheckBack: Spot = {
   villains: {
     BB: {
       type: "reg",
-      notes:
-        "Overbets the turn when somebody checks back a flop. Four shown tonight: two flush draws, an open-ender and a set.",
+      notes: "Likes to overbet the turn when somebody checks back a flop.",
     },
   },
   line: {
@@ -227,7 +226,7 @@ export const CAPPED: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Three things make people play big hands fast, and all three were true just now. The board was **dangerous**. She was **first to act**, so if she'd waited you might have checked behind and seen a free card. And she's **someone who raises** when she's nervous.\n\nTake those away and the sentence stops working. On a {dry} board there's no hurry. Someone on the button can wait, because they'll always get another say. And some people love a {slowplay} more than they love money.",
+          text: "Three things make people play big hands fast, and all three were true just now. The board was **dangerous**. She was **first to act**, so if she'd waited you might have checked behind and seen a {free-card}. And she's **someone who raises** when she's nervous.\n\nTake those away and the sentence stops working. On a {dry} board there's no hurry. Someone on the button can wait, because they'll always get another say. And some people love a {slowplay} more than they love money.",
         },
         {
           kind: "question",
@@ -1063,13 +1062,13 @@ export const CAPPED: Lesson = {
               id: "fold",
               act: "fold",
               verdict: "fine",
-              why: "Right against anybody you haven't seen do this. The $30 needs 37%, and against sets, two pair and a few big draws you'd have about 25.",
+              why: "Right against anybody you don't know. The $30 needs 37%, and against sets, two pair and a few big draws you'd have about 25.",
             },
             {
               id: "call",
               act: "call",
               verdict: "best",
-              why: "Three of the four he's shown were draws. If he brings all his Q-J and most of his hearts, you're over 40%.",
+              why: "He does this a lot, and nobody's dealt sets that often. If he brings all his Q-J and most of his hearts, you're over 40%.",
             },
             {
               id: "raise",
@@ -1080,7 +1079,7 @@ export const CAPPED: Lesson = {
             },
           ],
           explain:
-            "Having the best hand he thinks you can have isn't a reason to call by itself. What he bets like this is, and you've seen it. If this were a nit, or somebody new, you'd fold with a clear conscience.\n\nKnow what happens next, too. A heart, or any seven, eight, jack or queen, gets one of his draws there: if he bets big again you're finished. On a blank his draws have missed, and you call an ordinary bet.",
+            "Having the best hand he thinks you can have isn't a reason to call by itself. What he bets like this is. For a man who makes a habit of it, there have to be draws in there. It's still close, and against a nit, or somebody new, you'd fold with a clear conscience.\n\nKnow what happens next, too. A heart, or any seven, eight, jack or queen, gets one of his draws there: if he bets big again you're finished. On a blank his draws have missed, and you call an ordinary bet.",
         },
       ],
     },

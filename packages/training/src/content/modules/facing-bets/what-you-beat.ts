@@ -22,7 +22,7 @@ const whaleKings: Spot = {
   villains: {
     BB: {
       type: "whale",
-      notes: "Bets when it occurs to them. Showed K-6 and T-9 after betting rivers tonight.",
+      notes: "Bets when it occurs to them, with any pair they've grown fond of.",
     },
   },
   line: {
@@ -94,7 +94,7 @@ const smallLead: Spot = {
   hero: "BTN",
   cards: "Ah Jd",
   villains: {
-    BB: { type: "rec", notes: "Bet $25 on an earlier river with king-ten on a king, and said so." },
+    BB: { type: "rec", notes: "Bets small when it's one pair, bigger when it's more." },
   },
   line: {
     pre: "BTN raise 10, BB call",
@@ -420,7 +420,7 @@ export const whatYouBeat: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Don't turn every river bet into detective work. You have [Ks Qd] on [Kc 9d 4s 7h 2c]. The whale called twice and now bets $60 into $121. They've turned over king-six and ten-nine after betting rivers tonight.",
+          text: "Don't turn every river bet into detective work. You have [Ks Qd] on [Kc 9d 4s 7h 2c]. The whale called twice and now bets $60 into $121. This is somebody who'll bet any pair they've grown fond of.",
         },
         {
           kind: "question",

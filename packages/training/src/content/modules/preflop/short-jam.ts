@@ -15,8 +15,7 @@ const aceJack: Spot = {
     SB: {
       type: "rec",
       stack: 45,
-      notes:
-        "Short since ten o'clock. Has shoved four times: eights, A-9 suited, sevens, A-T offsuit.",
+      notes: "Short since ten o'clock. Getting restless, not reckless.",
     },
   },
   line: { pre: "HJ raise 10, CO fold, BTN fold, SB allin, BB fold" },
@@ -143,7 +142,7 @@ export const SHORT_JAM: Lesson = {
               },
             ],
             explain:
-              "Against the sort of hands he's been shoving, your share is about 42% and you need 38. So you lose this pot more often than you win it, and calling is still right. Those two things bother people when they're put side by side, so let's take them one at a time.",
+              "Against what an ordinary rec shoves when he's down to his last $45, your share is about 42% and you need 38. So you lose this pot more often than you win it, and calling is still right. Those two things bother people when they're put side by side, so let's take them one at a time.",
           },
         },
       ],
@@ -195,7 +194,7 @@ export const SHORT_JAM: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "So where did 42 come from? From writing down what he does this with. He's shown you sevens and A-T offsuit, so the list runs down at least that far. Stop it at eights and ace-jack and you'd be at 38, dead level with the price. Different people get short in different ways, and those last few hands are what you're watching for.",
+          text: "So where did 42 come from? From a guess at what he does this with: sevens and up, ace-ten, the better suited aces. That's about right for a rec who's been short for a while and is getting restless. Stop the list at eights and ace-jack instead and you'd be at 38, dead level with the price.\n\nSo against somebody you don't know, it's a call by a whisker. Different people get short in different ways, and the hands they turn over tell you which way this one went.",
         },
         {
           kind: "range",
@@ -399,13 +398,13 @@ export const SHORT_JAM: Lesson = {
                 think: "choose",
                 concepts: ["pot-odds"],
                 kind: "act",
-                prompt: "The rec who's shoved eights, sevens, A-9 suited and A-T. $35 to you.",
+                prompt: "An ordinary rec who's been short all evening. $35 to you.",
                 options: [
                   {
                     id: "fold",
                     act: "fold",
                     verdict: "wrong",
-                    why: "42% for a price of 38. If all you'd seen was eights and ace-jack, it'd be 38 for 38 and nobody could argue.",
+                    why: "42% for a price of 38. If you think he'd have waited for eights or ace-jack, it's 38 for 38 and nobody could argue.",
                   },
                   {
                     id: "call",
@@ -658,8 +657,7 @@ export const SHORT_JAM: Lesson = {
             think: "choose",
             concepts: ["pot-odds", "range"],
             kind: "act",
-            prompt:
-              "The rec who's shoved eights, sevens, A-9 suited and A-T. $35 to win $57, so you need 38%.",
+            prompt: "An ordinary rec, short all evening. $35 to win $57, so you need 38%.",
             options: [
               {
                 id: "fold",
@@ -1010,7 +1008,7 @@ export const SHORT_JAM: Lesson = {
           prompt:
             "You called a $45 shove with A-J, he showed A-K, and you lost. Your neighbor says, “How do you call that? You were way behind.” Answer them.",
           model:
-            "I was, that time. He'd already shoved sevens and A-T, so he had plenty I'm fine against. It was $35 to win $57, so I only needed 38% of the pot, and against everything he does it with I get about 42. If it'd been a nit I'd have folded.",
+            "I was, that time. But he's been short and fidgety for an hour, so there's plenty in there I'm fine against: sevens, A-T, A-9 suited. It was $35 to win $57, so I only needed 38% of the pot, and against everything he does it with I get about 42. If it'd been a nit I'd have folded.",
           points: [
             "You said the price, or roughly what you needed",
             "You talked about all his hands and not the one he showed",

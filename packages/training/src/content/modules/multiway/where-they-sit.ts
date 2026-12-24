@@ -1084,7 +1084,7 @@ export const WHERE_THEY_SIT: Lesson = {
               id: "let-it-go",
               label: "Fold. My money's coming from somebody else tonight",
               verdict: "best",
-              why: "First to act, against the best player, with queen-eight. That's a hobby.",
+              why: "First to act, against the best player, with queen-eight. There are cheaper ways to make a point.",
             },
             {
               id: "see-one",

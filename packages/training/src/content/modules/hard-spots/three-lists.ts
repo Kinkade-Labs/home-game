@@ -35,7 +35,7 @@ const straight: Spot = {
     CO: {
       type: "rec",
       notes:
-        "Pays about $30 on a river with any pair, and won't pay much more. Checks one pair behind. The three rivers they bet were two pair or better.",
+        "Pays about $30 on a river with any pair, and not much more. Never bets one pair: checks it and hopes.",
     },
   },
   line: {
@@ -51,7 +51,7 @@ const straightFolder = vary(straight, {
     CO: {
       type: "reg",
       notes:
-        "Checked to on the river three times tonight, bet king-queen or king-jack each time. Got raised twice, folded twice. Checks when they've missed.",
+        "Bets king-queen or king-jack on the river whenever you check. Raise, and it's in the muck. Checks a miss.",
     },
   },
 });
@@ -61,7 +61,7 @@ const straightPayer = vary(straight, {
     CO: {
       type: "reg",
       notes:
-        "Bets good kings on rivers when checked to, and checks when they've missed. Raised to about $100, called two times out of three. Raised all in, folded both times.",
+        "Bets a good king on the river when you check, and checks a miss. Hates folding that king to an ordinary raise. Playing for a stack is different.",
     },
   },
 });
@@ -79,7 +79,7 @@ const trips: Spot = {
     CO: {
       type: "rec",
       notes:
-        "When the river pairs their king or ace they bet it, about $30. Called a check-raise with it once and folded it once.",
+        "When the river pairs their king or ace they bet it, about $30. You've never seen what they do about a raise.",
     },
   },
   line: {
@@ -98,7 +98,7 @@ const queenTen: Spot = {
     CO: {
       type: "maniac",
       notes:
-        "Checked a turn behind three times tonight and missed. Bet two of those three rivers, about $40.",
+        "When it's checked to them twice they can't leave it alone: about $40, more often than not, with whatever missed.",
     },
   },
   line: {
@@ -137,7 +137,7 @@ const fivesFolder = vary(fives, {
     HJ: {
       type: "rec",
       notes:
-        "Folded ace-king and king-queen tonight when the flush came in. Doesn't bluff rivers: they bet the hand that got there.",
+        "Lets a good king go when the flush comes in. Doesn't bluff rivers: they bet the hand that got there.",
     },
   },
 });
@@ -251,7 +251,7 @@ export const threeLists: Lesson = {
       "Put dollars on it",
       { spot: straight },
       text(
-        "Say a lead is $30. If you check and they bet $30, you raise to $100. You win the $45 whatever happens, so count only what's extra, and add it up over all 108 hands.",
+        "A bet collects one small payment from a lot of people. A check and a raise collects a big one from a few. So how few is too few?\n\nSay a lead is $30. If you check and they bet $30, you raise to $100. You win the $45 whatever happens, so count only what's extra, and add it up over all 108 hands.",
       ),
       compare(
         ["Their hand", "You lead $30", "You check, then raise"],
@@ -277,7 +277,7 @@ export const threeLists: Lesson = {
           { think: "predict", on: ["inducing", "combo"] },
           "Every king bets, no misses bluff. A check that gets no calls from the kings makes $1,120. Leading makes $1,920. Each king that calls the raise adds $70. How many of the 24 have to call before checking is better?",
           [12, 1, "combos"],
-          "$800 ÷ $70 is 11.4, so 12 of the 24. Half. Seeing somebody bet king-queen on a river gives you the first half of the note. The other half is what they did when it got raised.",
+          "$800 ÷ $70 is 11.4, so 12 of the 24. Half. Seeing somebody bet king-queen on a river gives you half of what you need. The other half is what they do when it gets raised.",
         ),
       ),
     ),
@@ -325,7 +325,7 @@ export const threeLists: Lesson = {
               "That's somebody to lead into.",
             ),
           ],
-          "You'll nearly never get the perfect note. Work out which half is missing and how many combos you're guessing about.",
+          "You'll hardly ever know both halves. Work out which one is missing and how many combos you're guessing about.",
         ),
       ),
       key(
@@ -338,7 +338,7 @@ export const threeLists: Lesson = {
       "They bet. How much now?",
       { spot: straightPayerBets },
       text(
-        "This one does both. You checked, they bet $30, and here's your note: raised to about $100 they've called two times out of three, and all in they've folded both times.",
+        "This one does both. They bet a good king when you check, and they don't like letting it go. For their whole stack, they find a way. Say two kings in three pay a raise to $100 and none of them pays a shove.",
       ),
       ask(
         act(
@@ -354,7 +354,7 @@ export const threeLists: Lesson = {
               "Every king calls, for $30 more each. Two thirds of them at $70 is better.",
               0.29,
             ),
-            move("raise", "raise", "best", "The price that king has said yes to.", 0.67),
+            move("raise", "raise", "best", "A price that king usually says yes to.", 0.67),
             move(
               "jam",
               "allin",
@@ -362,7 +362,7 @@ export const threeLists: Lesson = {
               "Two pair calls it. If even two of the 24 kings do as well, this is the best button on the screen.",
             ),
           ],
-          "Raising to $100 gets $70 from 16 kings and 4 two pairs: $1,400. All in gets $248 from the two pairs: $992. Two kings in 24 closes that gap. You've seen two folds to a shove, so I'd make it $100, and I'd keep watching.",
+          "Raising to $100 gets $70 from 16 kings and 4 two pairs: $1,400. All in gets $248 from the two pairs: $992. Two kings in 24 closes that gap, so it's closer than it feels. If you think this one gets stubborn when it's for everything, shove. I'd make it $100, because it doesn't need me to be right about that.",
         ),
       ),
       trap(
@@ -391,7 +391,7 @@ export const threeLists: Lesson = {
           twist(
             "bets-and-folds",
             "player",
-            "Now it's a reg. Checked to on three rivers tonight, bet a good king every time. Raised twice, folded twice. Checks the misses.",
+            "Now it's a reg who bets a good king whenever you check, and drops it as soon as you raise. Checks the misses.",
             { spot: straightFolder },
             act(
               "folder-move",
@@ -419,7 +419,7 @@ export const threeLists: Lesson = {
           twist(
             "bets-and-pays",
             "player",
-            "Another reg. Same habit of betting good kings. This one has called a raise two times out of three.",
+            "Another reg, with the same habit of betting good kings. This one can't stand folding them. Say two in three call your raise.",
             { spot: straightPayer },
             act(
               "payer-move",
@@ -436,7 +436,7 @@ export const threeLists: Lesson = {
                   "bet",
                   "bet",
                   "fine",
-                  "Loses a little to checking. If two out of three was luck, it's right.",
+                  "Loses a little to checking. If it's really one king in three that calls, it's right.",
                   0.66,
                 ),
               ],
@@ -482,7 +482,7 @@ export const threeLists: Lesson = {
     "A check-raise needs a bet and then a call. Have you seen both?",
     "Lead $30 or check and raise to $100: on this board, half the good kings had to pay twice.",
     "Every miss they bluff lowers that number.",
-    "When they've bet, raise to a price you've seen that hand pay.",
+    "When they've bet, raise to a price that hand would pay.",
   ],
   drills: [
     drill(
@@ -533,18 +533,23 @@ export const threeLists: Lesson = {
       act(
         "trips-move",
         { think: "choose", on: ["check-raise", "inducing"] },
-        "$45 in the middle, you're first. They've been raised with this hand twice: one call, one fold.",
+        "$45 in the middle, you're first. You don't know what they do when somebody raises them here.",
         [
-          move("check", "check", "best", "One in two is well past one in four."),
+          move(
+            "check",
+            "check",
+            "best",
+            "You need one king in four to call. Plenty of people can't fold a top pair they've had for ten seconds.",
+          ),
           move(
             "bet",
             "bet",
             "fine",
-            "Good money. The check makes about $13 a hand more on that note.",
+            "Good money, and right against somebody who folds nearly every king to a raise.",
             0.66,
           ),
         ],
-        "The river card put 48 combos on the betting list. When that list is long and the paying list is short, a few calls are enough. If they raise you back, it's a full house.",
+        "The river card put 48 combos on the betting list. When that list is long and the paying list is short, a few calls are enough, so you can check without a file on them. If they raise you back, it's a full house.",
       ),
     ),
     drill(
@@ -593,9 +598,14 @@ export const threeLists: Lesson = {
       act(
         "queen-ten-move",
         { think: "choose", on: ["inducing", "bluff-catcher"] },
-        "They've bet two of the three rivers they missed on. $51 in the middle, you're first.",
+        "More often than not, this one has a go at it. $51 in the middle, you're first.",
         [
-          move("check", "check", "best", "Two thirds of 45 is 30. You needed 25."),
+          move(
+            "check",
+            "check",
+            "best",
+            "If they go for it six times in ten that's 27, and you needed 25.",
+          ),
           move(
             "bet",
             "bet",
@@ -604,7 +614,7 @@ export const threeLists: Lesson = {
             0.5,
           ),
         ],
-        "Close, and the note settles it. With somebody who stabs half the time you'd lead.",
+        "It's close, and it's close because of the better queens. A maniac just gets you over the line. With somebody who has a go half the time you'd lead.",
       ),
     ),
     drill(
@@ -708,7 +718,7 @@ export const threeLists: Lesson = {
           ),
           move("jam", "allin", "best", "You need one king in three, and you've seen the call."),
         ],
-        "You aren't stuck with calling if you check, by the way. Checking and folding is a real plan. It just earns nothing, and this beats it.",
+        "Checking and folding is a real plan too. It just earns nothing, and this beats it.",
       ),
     ),
     whatIfDrill(
@@ -734,7 +744,7 @@ export const threeLists: Lesson = {
           twist(
             "folds-kings",
             "player",
-            "Same cards. This one folded ace-king and king-queen tonight when a flush came in, and doesn't bluff rivers.",
+            "Same cards. This one hates a flush card: good kings go in the muck when it comes. And they don't bluff rivers.",
             { spot: fivesFolder },
             act(
               "folder-river",

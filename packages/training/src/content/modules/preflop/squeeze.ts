@@ -13,7 +13,7 @@ const aceQueenSqueeze: Spot = {
   cards: "As Qd",
   villains: {
     HJ: { type: "rec" },
-    BTN: { type: "rec", notes: "Re-raised aces and queens tonight, for a lot, without waiting." },
+    BTN: { type: "rec", notes: "Raises his big hands. No patience for trapping." },
   },
   line: { pre: "HJ raise 10, BTN call" },
 };
@@ -21,7 +21,7 @@ const sixFiveSqueeze = vary(aceQueenSqueeze, { id: "preflop.six-five-squeeze", c
 const trapperBehind = vary(aceQueenSqueeze, {
   id: "preflop.ace-queen-squeeze-trapper",
   villains: {
-    BTN: { type: "nit", notes: "Just called a raise with aces twice tonight." },
+    BTN: { type: "nit", notes: "Just called a raise with aces earlier on." },
   },
 });
 const aceQueenHeadsUp = vary(aceQueenSqueeze, {
@@ -149,7 +149,7 @@ export const SQUEEZE: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "The raiser could have anything he raises. The caller has told you more. He looked at a raise, had the option to re-raise, and didn't.\n\nThis one's re-raised aces and queens tonight without stopping for breath. So what's left in a call?",
+          text: "The raiser could have anything he raises. The caller has told you more. He looked at a raise, had the option to re-raise, and didn't.\n\nThis one doesn't have the patience to trap: when he has a big pair, he raises it. So what's left in a call?",
         },
         {
           kind: "range",
@@ -162,7 +162,7 @@ export const SQUEEZE: Lesson = {
         },
         {
           kind: "text",
-          text: "A range with its top missing is called {capped}. His best hands are around jacks and A-Q. That's the money you're attacking: the $10 he put in with a hand he doesn't want to play for $60.\n\nIt depends on the person, though. The cap is there because *he* raises his big hands, and you've seen him do it.",
+          text: "A range with its top missing is called {capped}. His best hands are around jacks and A-Q. That's the money you're attacking: the $10 he put in with a hand he doesn't want to play for $60.\n\nIt depends on the person, though. The cap is there because *he* raises his big hands. Somebody who likes to slow-play wouldn't have one.",
         },
       ],
     },
@@ -363,7 +363,7 @@ export const SQUEEZE: Lesson = {
                 id: "trapper",
                 changes: "player",
                 from: "start",
-                say: "Ace-queen again. The button is now a **nit**, and he's just called a raise with aces twice tonight.",
+                say: "Ace-queen again. The button is now a **nit**. Earlier he just called a raise, and at the end he turned over aces.",
                 table: { spot: trapperBehind },
                 question: {
                   id: "trapper",
@@ -376,13 +376,13 @@ export const SQUEEZE: Lesson = {
                       id: "big-pairs",
                       label: "Aces, kings and queens. He'd have re-raised",
                       verdict: "wrong",
-                      why: "Most people would. This one had two chances tonight and called both times.",
+                      why: "Most people would. You've seen this one choose not to.",
                     },
                     {
                       id: "little",
                       label: "Not much at the top. Aces and kings are still in there",
                       verdict: "best",
-                      why: "He's shown you, twice, that this is how he plays them.",
+                      why: "He's shown you it's something he does.",
                     },
                     {
                       id: "ace-king",
@@ -658,7 +658,7 @@ export const SQUEEZE: Lesson = {
               in: "open",
               why: "Then his big pairs have to be somewhere, and this is where.",
             },
-            { id: "trapper", label: "The nit who called with aces twice", in: "open" },
+            { id: "trapper", label: "The nit who just called with aces earlier", in: "open" },
             {
               id: "maniac",
               label: "A maniac who re-raises anything he likes",

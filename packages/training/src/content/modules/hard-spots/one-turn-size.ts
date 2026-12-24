@@ -24,7 +24,7 @@ import {
 } from "./kit";
 
 const NOTES =
-  "Calls a small turn bet with any pair. Twice tonight they folded a middle pair to a big one and showed it. Pays a river with a queen up to about $130, and folds middle pairs to $50.";
+  "Calls a small turn bet with any pair, and lets a middle pair go to a big one. A queen pays the river too. A middle pair doesn't.";
 
 /** Six-high with eight outs, and a pot-size turn bet that got called. */
 const sixFive: Spot = {
@@ -46,7 +46,7 @@ const sixFiveDeepFolder = vary(sixFiveDeep, {
   villains: {
     BB: {
       notes:
-        "Has faced five river bets of $250 or more with top pair or an overpair. Folded all five and showed them. Pays $130 without a murmur.",
+        "Pays a normal river with top pair, no fuss. Folds it to a really big one, and always has.",
     },
   },
 });
@@ -83,7 +83,7 @@ const nines: Spot = {
     CO: {
       type: "reg",
       notes:
-        "Has bet the whole pot on four turns tonight. Two top pairs, an overpair, and ace-king once.",
+        "Bets the whole pot on a turn when they like their hand. Ace-king gets in there now and then.",
     },
   },
   line: {
@@ -97,7 +97,7 @@ const ninesSmall = vary(nines, {
   villains: {
     CO: {
       notes:
-        "Has bet about $20 on four turns tonight. King-queen, ace-king, nine-eight and top pair. Checked three of those four rivers.",
+        "Bets about $20 on turns with all sorts: king-queen, ace-king, the odd top pair. Mostly checks the river after it.",
     },
   },
   line: { turn: { card: "2h", acts: "BB check, CO bet 20" } },
@@ -148,7 +148,7 @@ export const oneTurnSize: Lesson = {
       "Pick who comes with you",
       { spot: sixFive, at: TURN },
       text(
-        "You have [6d 5d] on [Qd 7s 4c]. A rec called $12, the [2h] is nothing, and you've got eight cards for a straight. $45 in the middle, $178 behind. Read the note on them. It has a turn price in it and two river prices.",
+        "You have [6d 5d] on [Qd 7s 4c]. A rec called $12, the [2h] is nothing, and you've got eight cards for a straight. $45 in the middle, $178 behind. The thing to know about them: a small turn bet keeps any pair, and a big one doesn't.",
       ),
       ask(
         sort(
@@ -175,11 +175,11 @@ export const oneTurnSize: Lesson = {
               "Ace-seven, eight-seven, seven-six and friends",
               "gone",
               "A7, 87s, 76s, 97s, T7s, K7s",
-              "Same. This is exactly what they've folded tonight.",
+              "Same. A pair of sevens isn't staying for $45.",
             ),
             item("monsters", "Sets, and queen-seven", "stays", "77, 44, 22, Q7s"),
           ],
-          "50 of the 103 combos leave. The 53 that stay are queens and better, and on this person's own record a queen pays a normal river. So that's who a river bluff is talking to now.",
+          "50 of the 103 combos leave. The 53 that stay are queens and better, and this person's queens pay the river as well. So that's who a river bluff is talking to now.",
         ),
       ),
     ),
@@ -188,7 +188,7 @@ export const oneTurnSize: Lesson = {
       "Six-high, every way",
       { spot: sixFive, at: TURN },
       text(
-        "So what should six-five do? We ran every river against all 103 hands. When the straight comes you bet $133 in every line and queens or better pay it. When you miss, you do what the line says.",
+        "So what should six-five do? Go through every river against all 103 hands. When the straight comes you bet $133 in every line and queens or better pay it. When you miss, you do what the line says.",
       ),
       compare(
         ["Your plan", "Worth, from here"],
@@ -242,7 +242,7 @@ export const oneTurnSize: Lesson = {
               "small",
               "bet",
               "best",
-              "The hands you beat are the ones who care about the price. Give them one they've said yes to.",
+              "The hands you beat are the ones who care about the price. Give them one they say yes to.",
               0.45,
             ),
             move("big", "bet", "wrong", "Two hands you beat call this, and 35 you don't.", 1),
@@ -350,14 +350,14 @@ export const oneTurnSize: Lesson = {
           twist(
             "deep",
             "depth",
-            "Back to the $45 turn bet. You both started with $500, not $200. All you know about big rivers is that they pay up to about $130.",
+            "Back to the $45 turn bet. You both started with $500, not $200. You know a queen pays a normal river from them. You've never seen anybody ask for more.",
             { spot: sixFiveDeep },
             act(
               "deep-river",
               { think: "choose", on: ["overbet", "bluff"] },
               "$135 in the middle, $433 behind. They check.",
               [
-                move("check", "check", "best", "You've never seen this person asked for more."),
+                move("check", "check", "best", "You know they pay. You don't know where it stops."),
                 move("pot", "bet", "wrong", "$135 is still a price a queen pays.", 1),
                 move(
                   "double",
@@ -374,7 +374,7 @@ export const oneTurnSize: Lesson = {
           twist(
             "queen-folder",
             "player",
-            "Still $500 deep, but you know this one better. Five river bets of $250 or more against their top pairs and overpairs: five folds, all shown.",
+            "Still $500 deep, but this is somebody you've known for years. A normal river gets paid. Put a huge number out there and top pair goes in the muck, face up, with a speech.",
             { spot: sixFiveDeepFolder },
             act(
               "deep-folder",
@@ -387,12 +387,12 @@ export const oneTurnSize: Lesson = {
                   "fine",
                   "Loses nothing. You're leaving a good bluff behind.",
                 ),
-                move("pot", "bet", "wrong", "They pay $130. That's in the note too.", 1),
+                move("pot", "bet", "wrong", "That's a normal river, and they pay those.", 1),
                 move(
                   "double",
                   "bet",
                   "best",
-                  "It needs 35 of the 42 queens to show a profit. Five in five is as good as notes get.",
+                  "It needs 35 of the 42 queens to go. That's a lot to ask, and this is the person to ask.",
                   2,
                 ),
                 move(
@@ -402,9 +402,9 @@ export const oneTurnSize: Lesson = {
                   "It folds the same queens as $270 does, and loses $163 more to the nine that call.",
                 ),
               ],
-              "If every queen goes you make about $64 a hand. At 35 queens it's $8, and at 34 it's nothing. You need five in six, so one stubborn queen in the note would have me checking.",
+              "If every queen goes you make about $64 a hand. At 35 queens it's $8, and at 34 it's nothing. So “folds big bets a lot” isn't enough here. You need five in six. If you can remember them calling one of these with a queen, check.",
             ),
-            "Same cards, same stacks, same 51 hands. A record of folds at that price is what turned the big turn bet from the end of a bluff into the start of one.",
+            "Same cards, same stacks, same 51 hands. Knowing they fold at that price is what turned the big turn bet from the end of a bluff into the start of one.",
             { from: "last" },
           ),
         ],
@@ -509,7 +509,7 @@ export const oneTurnSize: Lesson = {
             "True as well, funnily enough. But it doesn't get this hand paid.",
           ),
         ],
-        "Two notes from one leak. The people who won't pay your medium pair for $45 are the same people who'll fold to your nothing for $45.",
+        "Two complaints, one leak. The people who won't pay your medium pair for $45 are the same people who'll fold to your nothing for $45.",
       ),
     ),
     drill(
@@ -566,13 +566,13 @@ export const oneTurnSize: Lesson = {
       act(
         "nines-big-turn",
         { think: "choose", on: ["bluff-catcher", "elastic"] },
-        "Four of these pot-size turn bets tonight, and one of them was ace-king. $45 to call, $90 in the middle.",
+        "When this reg bets the whole pot on a turn it's mostly real, with ace-king now and then. $45 to call, $90 in the middle.",
         [
           move(
             "fold",
             "fold",
             "best",
-            "One miss in four. You need more than one in three, and there's a river.",
+            "“Now and then” isn't one in three, and there's a river to come.",
           ),
           move(
             "call",
@@ -608,7 +608,7 @@ export const oneTurnSize: Lesson = {
           twist(
             "small-bettor",
             "player",
-            "Another reg, who bets about $20 on turns. Four seen: king-queen, ace-king, nine-eight and one top pair. Mostly checks the river.",
+            "Another reg, who bets about $20 on a lot of turns with a lot of nothing, then mostly checks the river.",
             {
               spot: vary(nines, {
                 id: "hard-spots.nines-other-reg-big",
@@ -623,7 +623,7 @@ export const oneTurnSize: Lesson = {
                 move("fold", "fold", "best", "You know about their $20 bets. This isn't one."),
                 move("call", "call", "wrong", "“They bet turns light” was about a different size."),
               ],
-              "Four notes, all of them about $20. A change of size is information too, and it usually isn't good news.",
+              "Everything you know about this person is about $20. A change of size is information too, and it usually isn't good news.",
             ),
             "The person got looser and the answer stayed the same. The read doesn't cover this bet.",
           ),
@@ -642,13 +642,13 @@ export const oneTurnSize: Lesson = {
                   "call",
                   "call",
                   "best",
-                  "24% needed, three misses in four seen, and a quiet river.",
+                  "24% needed, a lot of these are misses, and the river's usually quiet.",
                 ),
                 move("raise", "raise", "wrong", "It folds the misses you were beating.", 0.8),
               ],
               "Cheaper, and full of hands you beat. Medium pairs like yours are why the small bet gets paid when they do have it.",
             ),
-            "Same nines. The size told you which hands were betting, and the notes told you what the size means.",
+            "Same nines. The size told you which hands were betting, and knowing the person told you what the size means.",
             { from: "last" },
           ),
         ],

@@ -32,7 +32,7 @@ const comboDraw: Spot = {
   villains: {
     CO: {
       type: "reg",
-      notes: "Has bet a third of the pot on every flop they've raised, eleven for eleven.",
+      notes: "Bets a third of the pot on every flop they've raised.",
     },
   },
   line: { pre: "CO raise 10, BB call", flop: { cards: "8h 6h 3c", acts: "BB check, CO bet 7" } },
@@ -70,7 +70,7 @@ const wetFlop: Spot = {
   villains: {
     HJ: {
       type: "rec",
-      notes: "Checks when they miss. Tonight that's been five times out of eight.",
+      notes: "Checks when they miss.",
     },
   },
   line: { pre: "HJ raise 10, BB call", flop: { cards: "Th 8h 5s", acts: "BB check, HJ bet 15" } },
@@ -94,7 +94,7 @@ const tens: Spot = {
 };
 const tensNit = vary(tens, {
   id: "facing-bets.tens-ace-flop-nit",
-  villains: { HJ: { type: "nit", notes: "Checked four flops tonight and folded all four." } },
+  villains: { HJ: { type: "nit", notes: "Checks when they miss, and doesn't come back." } },
 });
 const tensBig = vary(tens, {
   id: "facing-bets.tens-ace-flop-big",
@@ -115,7 +115,7 @@ export const theFlop: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "$1/$2, $300 each. The button makes it $10, you call from the big blind with [9d 8d], and the flop is [Kc 9s 4h]. You check. They bet $10 into $21.\n\nYou're about to look at your nine and wonder if it's good. Give it ten seconds. You've watched this person all night, so start with the bet.",
+          text: "$1/$2, $300 each. The button makes it $10, you call from the big blind with [9d 8d], and the flop is [Kc 9s 4h]. You check. They bet $10 into $21.\n\nYou're about to look at your nine and wonder if it's good. Give it ten seconds, and start with the bet.",
         },
         {
           kind: "question",
@@ -125,7 +125,7 @@ export const theFlop: Lesson = {
             concepts: ["c-bet", "range"],
             kind: "choice",
             prompt:
-              "They bet most flops. Tonight they've turned over ace-high after an $8 bet and a set after a $25 one. So what does **$10** look like?",
+              "They bet most flops, and like a lot of recs they go bigger when they like their hand. So what does **$10** look like?",
             options: [
               {
                 id: "king",
@@ -143,7 +143,7 @@ export const theFlop: Lesson = {
                 id: "nothing",
                 label: "Ace-high or worse. With a king they'd have made it $25",
                 verdict: "wrong",
-                why: "The $25 was a set. A plain king is happy to bet $10 too, so don't throw the kings out.",
+                why: "Some of the kings would. A king with an ordinary kicker is happy to bet $10 too, so don't throw them out.",
               },
             ],
             explain:
@@ -442,7 +442,7 @@ export const theFlop: Lesson = {
     },
     {
       id: "what-if",
-      title: "Change one thing",
+      title: "Your nine, or their bet?",
       blocks: [
         {
           kind: "what-if",
@@ -499,7 +499,7 @@ export const theFlop: Lesson = {
                       id: "fold",
                       act: "fold",
                       verdict: "best",
-                      why: "The big one was a set last time. Kings and better make up most of this.",
+                      why: "With most recs the big one means they like it. Kings and better make up most of this.",
                     },
                     {
                       id: "call",
@@ -516,7 +516,7 @@ export const theFlop: Lesson = {
                     },
                   ],
                   explain:
-                    "Take the kings, sets and aces plus a few queen-jacks: about 26% for you. The price went up to 35%. If they bet $25 with everything, you'd be back near 50% and calling. This one doesn't.",
+                    "Take the kings, sets and aces plus a few queen-jacks: about 26% for you. The price went up to 35%. Somebody who bets $25 with everything would put you back near 50% and calling. Most recs don't, and you'd want to have seen this one do it.",
                 },
                 shift:
                   "Your hand and the board didn't move. Two numbers did, in opposite directions: what you need went from 24% to 35%, and what you have went from 48% to 26%.",
@@ -594,7 +594,7 @@ export const theFlop: Lesson = {
                     },
                   ],
                   explain:
-                    "This one checked the flop they missed, so ace-queen mostly isn't in here. Against kings, sets and the bigger pairs you have about 16%, and the price is 24%. If they bet all their ace-queens too, it would be close.",
+                    "Nits who miss mostly check, so there isn't much ace-queen in here. Against kings, sets and the bigger pairs you have about 16%, and the price is 24%. If they bet all their ace-queens too, it would be close.",
                 },
                 shift:
                   "The $10 is identical and so is your nine. All that moved is who put it there, and that took 48% down to 16%.",
@@ -875,7 +875,7 @@ export const theFlop: Lesson = {
           think: "choose",
           concepts: ["semi-bluff", "fold-equity", "c-bet"],
           kind: "act",
-          prompt: "$7 into $21, from someone who's bet that on eleven flops out of eleven.",
+          prompt: "$7 into $21, from someone who bets that on every flop.",
           options: [
             {
               id: "fold",
@@ -1050,7 +1050,7 @@ export const theFlop: Lesson = {
             },
           ],
           explain:
-            "Against queens, overpairs, sets and a stray draw you're at about 12%, and you need 31%. If this person bet $40 with sevens as well, it would be close. You've seen that they don't.",
+            "Against queens, overpairs, sets and a stray draw you're at about 12%, and you need 31%. If this person bet $40 with sevens as well, it would be close. This one saves the big number for hands they like.",
         },
       ],
     },
@@ -1236,7 +1236,7 @@ export const theFlop: Lesson = {
                 },
               ],
               explain:
-                "They told you how to read this by checking the other four times. When somebody's checks mean “I missed”, their bets mean “I didn't”.",
+                "They've been telling you how to read this all night, by checking the others. When somebody's checks mean “I missed”, their bets mean “I didn't”.",
             },
             shift:
               "Nothing on the table moved. The reg's bet comes with every hand; the nit's comes with a pair of aces.",

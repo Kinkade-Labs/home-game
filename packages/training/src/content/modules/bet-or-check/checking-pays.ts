@@ -9,8 +9,7 @@ const kingJackRaised: Spot = {
   villains: {
     BB: {
       type: "maniac",
-      notes:
-        "Raises small bets when they think you're weak: four times tonight. Showed nine-high and bottom pair.",
+      notes: "Loves to raise a small bet. Showed nine-high the last time.",
     },
   },
   line: {
@@ -28,7 +27,7 @@ const topSet: Spot = {
     CO: {
       type: "maniac",
       tendencies: ["stabs-when-checked-to"],
-      notes: "When you check behind, they bet the next street. You've seen it three times tonight.",
+      notes: "Can't leave a checked pot alone.",
     },
   },
   line: {

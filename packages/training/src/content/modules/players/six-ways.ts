@@ -7,15 +7,12 @@ import type { Lesson } from "../../types";
  * without the two ace-high hearts), whale 38%, maniac 56%. The price is 28%.
  */
 const NOTES = {
-  nit: "Five hands in two hours. The last raise you saw after a flop was a set.",
-  rec: "Limps, calls, has a story about aces. Raised one turn tonight and showed two pair. Paid $80 on a river with second pair.",
-  station:
-    "Called you down with fives: $20, $45, then $90. Hasn't bet or raised a hand since you sat down.",
-  reg: "Raises most hands they play. Raised one turn tonight and showed a missed flush draw.",
-  whale:
-    "In three hands out of four. Raised two turns tonight and showed both: queen-four, and jack-nine with nothing.",
-  maniac:
-    "Has raised six turns tonight. Two got called: jack-ten and nine-six, no pair either time.",
+  nit: "Five hands in two hours.",
+  rec: "Limps, calls, has a story about aces.",
+  station: "Calls everything. Hasn't bet or raised a hand since you sat down.",
+  reg: "Raises most hands they play. You haven't seen what they do on turns.",
+  whale: "In three hands out of four, and raises when it looks like fun.",
+  maniac: "Raising all night, any street, with anything.",
 };
 
 export const turnRaise: Spot = {
@@ -63,8 +60,7 @@ const riverLead = vary(raiseRec, {
   villains: {
     BB: {
       type: "rec",
-      notes:
-        "Limps, calls, has a story about aces. Bet two rivers tonight, both about half the pot: a queen with a bad kicker, and jacks.",
+      notes: "Limps, calls, has a story about aces.",
     },
   },
   line: {
@@ -81,8 +77,7 @@ const leadReg = vary(riverLead, {
   villains: {
     BB: {
       type: "reg",
-      notes:
-        "Raises most hands they play. Earlier they bet a small river into someone with top pair, bad kicker, and said they were setting the price.",
+      notes: "Raises most hands they play.",
     },
   },
 });
@@ -272,7 +267,7 @@ export const SIX_WAYS: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Six chairs. For each one there's a list: what we think *this* person raises here with. The lists are ours, written from what's in the notes. If you've got a better one, use it, and see if the answer moves.",
+          text: "Six chairs. For each one there's a list: what we think *this* person raises here with. The lists are for the ordinary version of each. You'll meet a nit who raises queens and a reg who never raises a draw, so read them as a starting point, and ask which line would have to change before you'd play it differently.",
         },
         {
           kind: "what-if",
@@ -354,7 +349,7 @@ export const SIX_WAYS: Lesson = {
                 id: "rec",
                 changes: "player",
                 from: "last",
-                say: "Chair three: the {rec}. Raised one turn tonight and it was two pair.\n\nThe list: every set, suited Q-8, Q-4 and Q-2, and two big draws, [Jh Th] and [Ah 5h].",
+                say: "Chair three: the {rec}. Mostly calls, until they've got a good hand and a board that frightens them.\n\nThe list: every set, suited Q-8, Q-4 and Q-2, and two big draws, [Jh Th] and [Ah 5h].",
                 table: { spot: raiseRec },
                 question: {
                   id: "rec",
@@ -391,7 +386,7 @@ export const SIX_WAYS: Lesson = {
                 id: "reg",
                 changes: "player",
                 from: "last",
-                say: "Chair four: the {reg}. Raised one turn tonight and showed a missed flush draw.\n\nThe list: 8-8, 4-4, suited Q-8, and seven heart draws: [Ah Jh], [Ah Th], [Ah 5h], [Ah 3h], [Jh Th], [7h 6h], [6h 5h].",
+                say: "Chair four: the {reg}. Raises good hands and good draws, or at least some of them do.\n\nThe list: 8-8, 4-4, suited Q-8, and seven heart draws: [Ah Jh], [Ah Th], [Ah 5h], [Ah 3h], [Jh Th], [7h 6h], [6h 5h].",
                 table: { spot: raiseReg },
                 question: {
                   id: "reg",
@@ -404,7 +399,7 @@ export const SIX_WAYS: Lesson = {
                       id: "fold",
                       act: "fold",
                       verdict: "fine",
-                      why: "Close. You've seen one draw, not seven. Take the two big ace-high hearts off the list and you're at 27%, with a river bet still to come.",
+                      why: "Close, and seven draws is generous for some regs. Take the two big ace-high hearts off the list and you're at 27%, with a river bet still to come.",
                     },
                     {
                       id: "call",
@@ -420,16 +415,16 @@ export const SIX_WAYS: Lesson = {
                     },
                   ],
                   explain:
-                    "The sentence: “this one raises good hands *and* good draws.” Without that one shown hand you'd be guessing at the draws, and a fold would be just as good.",
+                    "The sentence: “this one raises good hands *and* good draws.” That's the word to test. If this is the kind who only raises the good hands, you win 2% and it's a quick fold. You haven't seen which kind you've got, so you're paying $75 partly to find out.",
                 },
                 shift:
-                  "The big hands are fewer than the rec's. What's new is what gets mixed in with them, and you saw them do it once.",
+                  "The big hands are fewer than the rec's. What's new is what gets mixed in with them.",
               },
               {
                 id: "whale",
                 changes: "player",
                 from: "last",
-                say: "Chair five: the {whale}. Two turn raises tonight: queen-four, and jack-nine with nothing.\n\nThe list: every set, every Q-8, Q-4 and Q-2, half of their Q-J and Q-10, and ten assorted heart draws.",
+                say: "Chair five: the {whale}. In three hands out of four, and raises when it looks like fun.\n\nThe list: every set, every Q-8, Q-4 and Q-2, half of their Q-J and Q-10, and ten assorted heart draws.",
                 table: { spot: raiseWhale },
                 question: {
                   id: "whale",
@@ -442,7 +437,7 @@ export const SIX_WAYS: Lesson = {
                       id: "fold",
                       act: "fold",
                       verdict: "fine",
-                      why: "Two pair or better is 27 of the 45. If the only raise you'd seen was the queen-four, this would be right.",
+                      why: "Two pair or better is 27 of the 45. Against a whale who only raises when they've made something, this is right.",
                     },
                     {
                       id: "call",
@@ -467,7 +462,7 @@ export const SIX_WAYS: Lesson = {
                 id: "maniac",
                 changes: "player",
                 from: "last",
-                say: "Chair six: the {maniac}. Six turn raises tonight. The two that got called were jack-ten and nine-six.\n\nThe list: every set, any Q-8, suited Q-4 and Q-2, every pair of hearts they'd play, and about two dozen straight draws and nothings.",
+                say: "Chair six: the {maniac}. Raising all night, any street, with anything.\n\nThe list: every set, any Q-8, suited Q-4 and Q-2, every pair of hearts they'd play, and about two dozen straight draws and nothings.",
                 table: { spot: raiseManiac },
                 question: {
                   id: "maniac",
@@ -649,15 +644,15 @@ export const SIX_WAYS: Lesson = {
                       id: "half",
                       act: "bet",
                       size: 0.5,
-                      verdict: "fine",
-                      why: "Every eight joins in, and against plenty of recs that's the better bet. This one paid $80 with second pair.",
+                      verdict: "best",
+                      why: "Every eight joins in, along with the worse queens. If second pair gives up at $90, this is the better bet.",
                     },
                     {
                       id: "most",
                       act: "bet",
                       size: 0.75,
                       verdict: "best",
-                      why: "Worse queens pay, and so do a good share of the eights. You saw one of those go in earlier.",
+                      why: "Worse queens pay, and some of the eights can't help themselves. Fewer calls than at $60, more money each time.",
                     },
                     {
                       id: "over",
@@ -668,7 +663,7 @@ export const SIX_WAYS: Lesson = {
                     },
                   ],
                   explain:
-                    "“This one paid $80 with second pair.” Without that hand it's between $60 and $90, and what decides it is how many eights you think stay for the extra $30.",
+                    "“This one hates folding a queen, and hasn't made up its mind about an eight.” Between $60 and $90 there's not much in it. What decides it is how many eights stay for the extra $30, and one showdown would tell you.",
                 },
                 shift:
                   "Same line, same board, and the calls went from better queens to worse ones.",
@@ -750,14 +745,14 @@ export const SIX_WAYS: Lesson = {
                       act: "bet",
                       size: 0.75,
                       verdict: "fine",
-                      why: "Paid by queens and eights. From what you've seen, they'd have paid more.",
+                      why: "Paid by queens and eights. They'd have paid more.",
                     },
                     {
                       id: "over",
                       act: "bet",
                       size: 1.25,
                       verdict: "best",
-                      why: "They paid $20, $45 and $90 with fives. Bet as if the number doesn't matter to them, because it hasn't yet.",
+                      why: "A pair is a pair to them, at $50 or at $150. Bet as if the number doesn't matter, because it doesn't.",
                     },
                   ],
                   explain:
@@ -891,12 +886,12 @@ export const SIX_WAYS: Lesson = {
                 id: "call",
                 act: "call",
                 verdict: "best",
-                why: "You need 25%. Both rivers they've bet like this were one pair, and you beat both.",
+                why: "You need 25%. A middling bet from a rec is usually a hand they like and don't love, and you beat most of those.",
               },
               { id: "raise", act: "allin", verdict: "wrong", why: "Nothing worse calls that." },
             ],
             explain:
-              "“This one bets half the pot with one pair.” Queen-jack, queen-ten and jacks are more hands than six-five, two pair and ace-queen put together, and you only need one in four.",
+              "“This one bets big with big hands and medium with medium ones.” Queen-jack, queen-ten and jacks are more hands than six-five, two pair and ace-queen put together, and you only need one in four.",
           },
         },
         twists: [
@@ -936,7 +931,7 @@ export const SIX_WAYS: Lesson = {
             id: "reg",
             changes: "player",
             from: "start",
-            say: "And the {reg}, who's been setting prices tonight.",
+            say: "And the {reg}.",
             table: { spot: leadReg },
             question: {
               id: "lead-reg",
@@ -955,7 +950,7 @@ export const SIX_WAYS: Lesson = {
                   id: "call",
                   act: "call",
                   verdict: "best",
-                  why: "Mostly worse queens, setting their own price.",
+                  why: "Plenty of worse queens in there, setting their own price.",
                 },
                 {
                   id: "raise",
@@ -965,10 +960,10 @@ export const SIX_WAYS: Lesson = {
                 },
               ],
               explain:
-                "“This one bets top pair small to stop you betting it big.” Without that earlier hand, you'd call anyway for this price and feel less clever about it.",
+                "“This one bets top pair small to stop you betting it big.” Plenty of regs do, and at this price you don't have to be sure. You only need one in four.",
             },
             shift:
-              "Two calls and a fold. The better player's bet means less here, because they've told you they have more than one reason to make it.",
+              "Two calls and a fold. The better player's bet means less here, because a better player has more than one reason to make it.",
           },
         ],
         lesson:
@@ -1210,7 +1205,7 @@ export const SIX_WAYS: Lesson = {
           prompt:
             "The whale raises to $110. Say the sentence, say your play, and say which other chair would've made you do something else and why.",
           model:
-            "This one raises every bad two pair, and also hearts and nothing when it's fun. They've shown me one of each. King-queen wins a bit over a third, I need 28%, so I call and I'm not thrilled. In the nit's chair I'd fold: that one raises sets.",
+            "This one raises every bad two pair, and also hearts and nothing when it's fun. King-queen wins a bit over a third, I need 28%, so I call and I'm not thrilled. In the nit's chair I'd fold: that one raises sets.",
           points: [
             "A sentence about raising, not about being loose",
             "It names hands, good ones and bad ones",

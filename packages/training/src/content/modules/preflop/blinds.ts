@@ -98,8 +98,7 @@ const aceQueenEarly: Spot = {
   villains: {
     BB: {
       type: "rec",
-      notes:
-        "Calls his blind a lot. Showed tens and ace-queen tonight, both after just calling a raise.",
+      notes: "Calls his big blind with nearly anything. You can't remember him re-raising.",
     },
   },
   line: { pre: "UTG raise 10, HJ fold, CO fold, BTN fold, SB fold, BB raise 38" },
@@ -890,7 +889,7 @@ export const BLINDS: Lesson = {
               id: "raise",
               label: "The same: made it $38",
               verdict: "wrong",
-              why: "Tens are nearly the same hand, and you saw him just call with those.",
+              why: "Then he'd be doing it with tens and ace-queen as well, and you'd have seen it by now.",
             },
             {
               id: "fold",
@@ -902,11 +901,11 @@ export const BLINDS: Lesson = {
               id: "call",
               label: "Called, and seen a flop",
               verdict: "best",
-              why: "It ends the betting and costs $8. That's what he did with tens.",
+              why: "It ends the betting and costs $8. It's what he does with nearly everything.",
             },
           ],
           explain:
-            "So it's better than jacks. That's queens, kings, aces and ace-king. You know because of the hands he turned over. If all you had was “he hasn't re-raised yet”, it might only mean he hasn't been dealt one: he'd go an hour without queens or better and ace-king about half the time.",
+            "So it's better than jacks. That's queens, kings, aces and ace-king.\n\n Be careful which clue you're leaning on. That he hasn't re-raised tonight proves little: anybody goes an hour without queens or better and ace-king about half the time. What tells you is how easy the call was, and that he passed it up.",
         },
         {
           id: "move",

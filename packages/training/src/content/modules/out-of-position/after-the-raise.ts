@@ -67,7 +67,7 @@ const jackTenStop: Spot = {
   hero: "HJ",
   cards: "Jc Tc",
   villains: {
-    BTN: { type: "rec", notes: "Bets big when they like it. You've seen it three times now." },
+    BTN: { type: "rec", notes: "Bets big when they like it." },
   },
   line: {
     pre: "HJ raise 12, BTN call",

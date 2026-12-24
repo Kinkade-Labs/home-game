@@ -51,8 +51,7 @@ export const tenNineRiverFolder: Spot = {
     BB: {
       type: "rec",
       tendencies: ["overfolds-to-big-bets"],
-      notes:
-        "In most pots. Four times tonight he called a flop and a turn, and he folded the river all four times. One was top pair.",
+      notes: "In most pots. Calls flops and turns, then folds nearly every river.",
     },
   },
   line: {
@@ -98,7 +97,7 @@ export const whoFolds: Lesson = {
                 id: "everything",
                 label: "Call everything, like your neighbour says",
                 verdict: "wrong",
-                why: "He folded two rivers tonight and showed a pair each time. People remember the calls.",
+                why: "Not on the river, he doesn't. People remember the calls.",
               },
               {
                 id: "tight",
@@ -108,9 +107,9 @@ export const whoFolds: Lesson = {
               },
               {
                 id: "nothing",
-                label: "Nothing you can use, it's only two hands",
+                label: "Nothing you can use: it's one line about a stranger",
                 verdict: "wrong",
-                why: "Two is thin. But it's the same line, the same street and the same size you're about to ask him about, and it beats a label.",
+                why: "It's a lean and not a promise, true. But it's about the street and the size you're about to ask him about, and that beats a label.",
               },
             ],
             explain:
@@ -222,7 +221,7 @@ export const whoFolds: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "The 37 that missed fold to anything. By themselves they're 26%. The 27 sevens are the next to go: they called $75 hoping, and it hasn't improved. That gets you to 64 of 144.\n\nThen the nines. All 66 of them, and they're the hand. He's shown you twice that he lets a pair go when the number's big, and one of those was top pair. You don't need every nine. If only one in four goes, that's 80 of 144, and still more than half.",
+          text: "The 37 that missed fold to anything. By themselves they're 26%. The 27 sevens are the next to go: they called $75 hoping, and it hasn't improved. That gets you to 64 of 144.\n\nThen the nines. All 66 of them, and they're the hand. He leans towards letting one pair go when the number's big, and you don't need every nine. If only one in four goes, that's 80 of 144, and still more than half.",
         },
         {
           kind: "math",
@@ -266,7 +265,7 @@ export const whoFolds: Lesson = {
                 act: "bet",
                 size: 1,
                 verdict: "best",
-                why: "Two-fifty is the kind of number he's folded a pair to. It needs half his hands and gets more than that.",
+                why: "Two-fifty is the kind of number that makes one pair feel small. It needs half his hands and ought to get more than that.",
               },
               {
                 id: "all-in",
@@ -386,7 +385,7 @@ export const whoFolds: Lesson = {
     },
     {
       id: "change-one-thing",
-      title: "Change one thing",
+      title: "Another man, another river",
       blocks: [
         {
           kind: "what-if",
@@ -801,7 +800,7 @@ export const whoFolds: Lesson = {
                   id: "not-much",
                   label: "Not often, and the bet's still good",
                   verdict: "best",
-                  why: "It's an instalment, and it's only good because of those four river folds. There's $30 more of his to win when the fifth one comes.",
+                  why: "It's an instalment, and it's only good because rivers are where he quits. There'll be $30 more of his in there when he does.",
                 },
                 {
                   id: "often",
@@ -813,7 +812,7 @@ export const whoFolds: Lesson = {
                   id: "so-check",
                   label: "Not often, so I should check",
                   verdict: "fine",
-                  why: "Check, then bet $45 at the river, and you risk far less. If he folds rivers three times in four or less, this is the better plan.",
+                  why: "Check, then bet $45 at the river, and you risk far less. If he folds rivers three times in four or less, this is the better plan, so the less sure you are of him, the better it looks.",
                 },
               ],
               explain:
@@ -858,7 +857,7 @@ export const whoFolds: Lesson = {
                 },
               ],
               explain:
-                "He's folded this exact spot four times out of four. The king helps, since his queens and eights both feel smaller, but the habit is why you're here.",
+                "This is where he gives up. The king helps, since his queens and eights both feel smaller, but the habit is why you're here.",
             },
             shift:
               "The hand still has nothing in it. He's reached the street where he lets go, so now the size goes up.",

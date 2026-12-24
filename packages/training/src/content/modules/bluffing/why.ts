@@ -206,7 +206,7 @@ export const why: Lesson = {
                 label: "Ace-high: A-T, A-9, A-7",
                 hands: "AT, A9, A7",
                 in: "folds",
-                why: "You've seen him call a flop with ace-seven high. It was worth one look, and this is the third.",
+                why: "He paid $10 for one more card with these, the way most people do. That was worth one look, and this is the third.",
               },
               {
                 id: "missed",
@@ -258,7 +258,7 @@ export const why: Lesson = {
             ["Half of them", "49%", "Bet, just"],
             ["None", "42%", "Check"],
           ],
-          note: "The ace-highs are the biggest group on the list, and plenty of people fold them on the flop. That's why the ace-seven you saw matters.",
+          note: "The ace-highs are the biggest group on the list, and some people fold them on the flop. That's the thing to notice about him before this comes up again.",
         },
         {
           kind: "callout",

@@ -24,8 +24,7 @@ const nutsQuiet = vary(floppedNuts, {
     CO: {
       type: "rec",
       tendencies: ["raises-only-the-nuts"],
-      notes:
-        "On wet boards tonight: just called $20 with two pair, then just called $25 with a set.",
+      notes: "Just called a $20 bet with a set, on a board as wet as this one.",
     },
   },
 });
@@ -99,7 +98,7 @@ const jacksFlop: Spot = {
   hero: "BTN",
   cards: "Jc Jh",
   villains: {
-    HJ: { type: "rec", notes: "Check-raises sets on wet boards, every one we've seen." },
+    HJ: { type: "rec" },
   },
   line: {
     pre: "HJ raise 10, BTN raise 35, HJ call",
@@ -161,7 +160,7 @@ export const smallBets: Lesson = {
               },
             ],
             explain:
-              "These two are about level. $75 collects more tonight from the queens and draws. $25 collects something from hands that would fold to $75, and it gets a set to put in $85 of its own idea.\n\nThat last part rests on what you've seen: they raise the small bets and only call the big ones. Without that, bet $75. Most people never even look at the $25, so let's see what it does.",
+              "These two are about level. $75 collects more tonight from the queens and draws. $25 collects something from hands that would fold to $75, and it gets a set to put in $85 of its own idea.\n\nThat last part rests on a guess about people: they raise a small bet with a big hand and only call a large one. Most recs do that on a board like this. If this one turned out not to, you'd want the $75. Most people never even look at the $25, though, so let's see what it does.",
           },
         },
       ],
@@ -235,7 +234,8 @@ export const smallBets: Lesson = {
             kind: "pick",
             think: "read",
             concepts: ["capped", "range"],
-            prompt: "This person raises two pair and sets straight away. Which are still in there?",
+            prompt:
+              "Say this one's like most recs, and raises two pair and sets straight away on a board like that. Which are still in there?",
             options: [
               { id: "kq", label: "[Kh Qh]", right: true },
               { id: "ak-spades", label: "[As Ks]", right: true },
@@ -336,7 +336,7 @@ export const smallBets: Lesson = {
             within: 2,
             unit: "%",
             explain:
-              "7 ÷ 28. One time in four.\n\nNow look at what this person calls raises with: anything pretty. About half of those hands have no pair on this flop, and hardly any have a draw: 5-4 and its cousins have a gutshot, and that's about it. King-ten, queen-nine, nine-eight have nothing. If only half of the nothing lets go for $7, you've already got your quarter.",
+              "7 ÷ 28. One time in four.\n\nNow look at what this person calls raises with: anything pretty. More than half of those hands have no pair on this flop, and hardly any have a draw: 5-4 and its cousins have a gutshot, and that's about it. King-ten, queen-nine, nine-eight have nothing. If only half of the nothing lets go for $7, you've already got your quarter.",
           },
         },
         {
@@ -359,7 +359,7 @@ export const smallBets: Lesson = {
                 act: "bet",
                 size: 0.33,
                 verdict: "best",
-                why: "It has to work a quarter of the time, and about half of what they hold has nothing.",
+                why: "It has to work a quarter of the time, and more than half of what they hold has nothing.",
               },
               {
                 id: "big",
@@ -570,13 +570,13 @@ export const smallBets: Lesson = {
                     "Neither reason for small survives. Their weak hands don't need a low price to stay, and their strong ones don't raise whatever you bet. So the small size buys nothing and you'd be paying for it.",
                 },
                 shift:
-                  "Your hand and the board are the same. Both things the small bet was buying have gone out of stock.",
+                  "Both things the small bet was buying have gone out of stock, and it didn't take a card to do it. It took a different person.",
               },
               {
                 id: "quiet",
                 changes: "player",
                 from: "start",
-                say: "A rec again, but one who just calls with sets. You've seen it twice tonight, and both times the bet was small.",
+                say: "A rec again, but this one you've watched. Somebody bet small into them on a board like this earlier, and they just called with a set.",
                 table: { spot: nutsQuiet },
                 question: {
                   id: "quiet",
@@ -650,7 +650,7 @@ export const smallBets: Lesson = {
                     "Here you're not hoping for a raise. You'd like it to be rare and honest, and against someone who raises only the big ones it's both. When they just call you're up against queens, draws and small pairs, and you can check the turn and think about a cheap showdown.",
                 },
                 shift:
-                  "Same bet, same $25. With the nuts the raise was the prize. With middle pair it's the alarm, and a cheap one.",
+                  "Another $25. With the nuts the raise was the prize. With middle pair it's the alarm, and a cheap one.",
               },
             ],
             lesson:
@@ -733,8 +733,7 @@ export const smallBets: Lesson = {
             kind: "act",
             think: "choose",
             concepts: ["capped", "pot-odds"],
-            prompt:
-              "You bet $25 with [Ad 9h]. They make it $85. This rec raises small bets with two pair and sets on boards like this.",
+            prompt: "You bet $25 with [Ad 9h]. They make it $85.",
             options: [
               {
                 id: "fold",
@@ -756,7 +755,7 @@ export const smallBets: Lesson = {
               },
             ],
             explain:
-              "Against sets and straights your pair of nines is nearly dead. It would be a call against someone who raises draws here, a maniac or a few of the regs.",
+              "A rec's raise on this board is two pair, a set or a straight, and against those your pair of nines is nearly dead. It would be a call against someone who raises draws here, a maniac or a few of the regs.",
           },
         },
         twists: [
@@ -882,8 +881,7 @@ export const smallBets: Lesson = {
           kind: "sort",
           think: "read",
           concepts: ["capped", "range"],
-          prompt:
-            "Say you bet $25 and they just call. They've check-raised every set we've seen. What's left?",
+          prompt: "Say you bet $25 and they just call. What's left?",
           buckets: [
             { id: "here", label: "Still likely" },
             { id: "gone", label: "Mostly gone" },
@@ -900,7 +898,7 @@ export const smallBets: Lesson = {
             },
           ],
           explain:
-            "About 30 hands that you're ahead of, against nine that would have told you by now. On a blank turn you can bet $65 or so and feel fine.",
+            "About 30 hands that you're ahead of, against nine that would mostly have told you by now, on a board with that much to be afraid of. On a blank turn you can bet $65 or so and feel fine.",
         },
       ],
     },

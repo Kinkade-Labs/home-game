@@ -254,7 +254,7 @@ export const PICK_THE_HAND: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "[Js Ts] has nothing, and an ace-high flop looks like the wrong place to try something. Look at it from the big blind, though. About half the hands they called you with have no pair here: king-jack, queen-jack, king-nine, queen-eight. Hardly any have a draw to hang on to. Five-four, five-three and four-three are one card from a straight, and that's the list.",
+          text: "[Js Ts] has nothing, and an ace-high flop looks like the wrong place to try something. Look at it from the big blind, though. A bit more than half the hands they called you with have no pair here: king-jack, queen-jack, king-nine, queen-eight. Hardly any have a draw to hang on to. Five-four, five-three and four-three are one card from a straight, and that's the list.",
         },
         {
           kind: "math",
@@ -262,9 +262,9 @@ export const PICK_THE_HAND: Lesson = {
           lines: [
             { say: "Bet $14 to win $42: needs folds", sum: "14 / (42 + 14)", is: 25, unit: "%" },
             {
-              say: "Half their hands missed. If two in three of those let go, that's",
-              sum: "0.5 * 0.67",
-              is: 34,
+              say: "56 in 100 of their hands missed. If seven in ten of those let go, that's",
+              sum: "0.56 * 0.7",
+              is: 39,
               unit: "%",
             },
             { say: "Bet $30 instead: needs folds", sum: "30 / (42 + 30)", is: 42, unit: "%" },
@@ -557,7 +557,7 @@ export const PICK_THE_HAND: Lesson = {
                       act: "bet",
                       size: 0.33,
                       verdict: "best",
-                      why: "About half their hands have nothing, and you only need one fold in four. Once.",
+                      why: "More than half their hands have nothing, and you only need one fold in four. Once.",
                     },
                     {
                       id: "big",

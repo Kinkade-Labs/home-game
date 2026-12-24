@@ -1,6 +1,6 @@
 import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
-import { jacks, jacksKing, jacksNit, jacksRed, jacksSmall } from "./spots";
+import { jacks, jacksKing, jacksNit, jacksRed, jacksSeen, jacksSmall } from "./spots";
 
 const tensRec: Spot = {
   id: "facing-bets.ace-ten-rec-river",
@@ -9,7 +9,7 @@ const tensRec: Spot = {
   villains: {
     HJ: {
       type: "rec",
-      notes: "Bets when they've got it. Checked two missed ace-kings on rivers earlier.",
+      notes: "Bets when they've got it.",
     },
   },
   line: {
@@ -26,8 +26,7 @@ const jackTenReg: Spot = {
   villains: {
     BTN: {
       type: "reg",
-      notes:
-        "Three times tonight you saw how a missed draw ended. Twice they bet all three streets with it. Once they checked the river.",
+      notes: "Bets draws on flops and turns. You haven't seen what happens when one misses.",
     },
   },
   line: {
@@ -77,7 +76,7 @@ const aceJackTwo: Spot = {
   id: "facing-bets.ace-jack-two-people",
   hero: "BTN",
   cards: "Ac Jd",
-  villains: { CO: { type: "maniac", notes: "Three bets in a row, then ten-high. Twice." } },
+  villains: { CO: { type: "maniac", notes: "Bets all three streets with whatever they've got." } },
   line: {
     pre: "CO raise 10, BTN call",
     flop: { cards: "Jh 8h 4s", acts: "CO bet 15, BTN call" },
@@ -88,7 +87,7 @@ const aceJackTwo: Spot = {
 const aceJackTwoNit = vary(aceJackTwo, {
   id: "facing-bets.ace-jack-two-people-nit",
   villains: {
-    CO: { type: "nit", notes: "Checks one pair on the river. You've seen it three times." },
+    CO: { type: "nit", notes: "Checks one pair on the river." },
   },
 });
 const cheapLook: Spot = {
@@ -123,7 +122,7 @@ export const priceAndTheGuess: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "$2/$5, nine-handed. You open jacks, a {reg} makes it $70, you call. The flop's [7d 6d 4h]. You've called $50 and then $150, because this one fires ace-king twice on boards like this. The river pairs the deuce. They push $700 into $547.\n\nStart with two columns: what beats you, and what doesn't. The answer can wait.",
+          text: "$2/$5, nine-handed. You open jacks, a {reg} makes it $70, you call. The flop's [7d 6d 4h]. You've called $50 and then $150, because plenty of regs fire ace-king twice on a board like this. The river pairs the deuce. They push $700 into $547.\n\nStart with two columns: what beats you, and what doesn't. The answer can wait.",
         },
         {
           kind: "question",
@@ -401,7 +400,7 @@ export const priceAndTheGuess: Lesson = {
             },
             {
               think: "choose",
-              text: "“More than one in three of this person's shoves here is ace-king.” I've paid to see three of them, and two were. Call.",
+              text: "“More than one in three of this person's shoves here is ace-king.” Do I believe it? I've never seen one, and most people have given up on ace-king by now. Fold.",
             },
           ],
         },
@@ -412,24 +411,23 @@ export const priceAndTheGuess: Lesson = {
             think: "choose",
             concepts: ["reg", "bluff-catcher"],
             kind: "act",
-            prompt:
-              "Three river shoves in pots like this, and you paid to see each one: aces, ace-king, ace-king. $700 to call.",
+            prompt: "You've never seen this reg shove a river. $700 to call.",
             options: [
               {
                 id: "fold",
                 act: "fold",
-                verdict: "fine",
-                why: "Three hands isn't proof, and $700 is a lot to pay for a fourth. But you'd have to believe the two ace-kings were the odd ones out.",
+                verdict: "best",
+                why: "You need two ace-kings in three to still be going, and nothing you know about this person says so.",
               },
               {
                 id: "call",
                 act: "call",
-                verdict: "best",
-                why: "The bar is about one in three. Two of the three you've seen were the hand you need.",
+                verdict: "fine",
+                why: "Some regs really do shove this much ace-king. You'd be paying $700 to find out whether you've met one.",
               },
             ],
             explain:
-              "Without those three hands it's a fold. Sixteen ace-kings *exist* for anybody who re-raises, and that's a fact about the deck.\n\nNotice what your three hands measured. They tell you how many *shoves* were ace-king, and that's the 36% question. They don't tell you how many ace-kings gave up along the way, because nobody shows you those.\n\nSay it as a claim about them and you can also find out you were wrong. If the next one checks ace-king on the river, your sentence just got weaker, and you'll know to pay less for it. “I felt like they were bluffing” never gets any better.",
+              "Sixteen ace-kings *exist* for anybody who re-raises. That's a fact about the deck. How many get shoved is a fact about a person, and when you don't have it you borrow the room's. The room mostly checks ace-king here.\n\nSo now you know what to watch for. Each time this shove gets called, see what it was. If it's ace-king more than a third of the time, the $700 is a call. And if they check ace-king down instead, that counts the other way. “I felt like they were bluffing” never gets any better. This sentence does.",
           },
         },
       ],
@@ -500,30 +498,63 @@ export const priceAndTheGuess: Lesson = {
                 think: "choose",
                 concepts: ["reg", "bluff-catcher"],
                 kind: "act",
-                prompt: "The reg shoves $700. You've seen them do it with ace-king twice.",
+                prompt: "The reg shoves $700. You've never seen them on a river.",
                 options: [
                   {
                     id: "fold",
                     act: "fold",
-                    verdict: "fine",
-                    why: "It's a small sample for a big bet. Reasonable people pass.",
+                    verdict: "best",
+                    why: "Eighteen hands beat you, and you'd be guessing about the other sixteen.",
                   },
                   {
                     id: "call",
                     act: "call",
-                    verdict: "best",
-                    why: "More than one shove in three has to be ace-king, and it's been two out of three.",
+                    verdict: "fine",
+                    why: "Right against somebody who shoves two ace-kings in three. You don't know that you've got one.",
                   },
                 ],
-                explain: "18 against you, up to 16 on your side, and a sentence you've checked.",
+                explain:
+                  "18 against you, up to 16 on your side, and a sentence nobody's checked yet.",
               },
             },
             twists: [
               {
-                id: "nit",
+                id: "seen",
                 changes: "player",
                 from: "start",
-                say: "Same line, same $700. The seat belongs to a **nit**, whose only other re-raise tonight was kings.",
+                say: "Same reg, a year later. You've seen this shove called often enough to know that it's ace-king about as often as it's a big pair.",
+                table: { spot: jacksSeen },
+                question: {
+                  id: "seen",
+                  think: "choose",
+                  concepts: ["reg", "bluff-catcher"],
+                  kind: "act",
+                  prompt: "$700 to call, with the same jacks.",
+                  options: [
+                    {
+                      id: "fold",
+                      act: "fold",
+                      verdict: "wrong",
+                      why: "You'd be good about half the time, and you need 36%. This is what the year of watching was for.",
+                    },
+                    {
+                      id: "call",
+                      act: "call",
+                      verdict: "best",
+                      why: "More than one shove in three has to be ace-king. From this one it's nearer one in two.",
+                    },
+                  ],
+                  explain:
+                    "Your jacks still lose about half the time, for $700, and it's still a clear call. The sentence went from a guess to something you've seen.",
+                },
+                shift:
+                  "The cards, the price and both columns are where they were. All you've added is what this person does with the second one.",
+              },
+              {
+                id: "nit",
+                changes: "player",
+                from: "last",
+                say: "Same line, same $700. The seat belongs to a **nit** now.",
                 table: { spot: jacksNit },
                 question: {
                   id: "nit",
@@ -546,7 +577,7 @@ export const priceAndTheGuess: Lesson = {
                     },
                   ],
                   explain:
-                    "They re-raise the same 34 hands as the reg. Then ace-king gives up, and what's left is the 18. Against this person you'd have been better off letting go when the second bet came, for the same reason.",
+                    "They re-raise about the same 34 hands as the reg. Then ace-king gives up, and what's left is the 18. Against this person you'd have been better off letting go when the second bet came, for the same reason.",
                 },
                 shift:
                   "The price is 36% both times, and so is the count before the flop. One sentence went from true to false and took sixteen hands off your side with it.",
@@ -578,7 +609,7 @@ export const priceAndTheGuess: Lesson = {
                 id: "red-jacks",
                 changes: "cards",
                 from: "start",
-                say: "$700 again, from the reg. Your jacks are [Jd Jh], so you've got a diamond.",
+                say: "$700 again, from the reg you'd never seen on a river. Your jacks are [Jd Jh], so you've got a diamond.",
                 table: { spot: jacksRed },
                 question: {
                   id: "red-jacks",
@@ -614,7 +645,7 @@ export const priceAndTheGuess: Lesson = {
               },
             ],
             lesson:
-              "Swapping the person emptied a column. The size moved the bar from ten hands to three. The diamond did nothing at all, and it's the one people would have talked about in the car.",
+              "A year of watching filled a column and a nit emptied it. The size moved the bar from ten hands to three. The diamond did nothing at all, and it's the one people would have talked about in the car.",
           },
         },
       ],
@@ -679,7 +710,7 @@ export const priceAndTheGuess: Lesson = {
               label: "A-K, A-Q",
               hands: "AK, AQ",
               in: "doesnt",
-              why: "You've seen them check two of these on rivers.",
+              why: "It bet the flop, maybe the turn. A rec who's still got nothing mostly checks here.",
             },
           ],
           explain:
@@ -772,20 +803,19 @@ export const priceAndTheGuess: Lesson = {
           think: "choose",
           concepts: ["read", "bluff-catcher"],
           kind: "act",
-          prompt:
-            "You've seen three of this person's missed draws reach a river, and two of them bet again. $45 to call.",
+          prompt: "You haven't seen what this reg does when a draw misses. $45 to call.",
           options: [
             {
               id: "fold",
               act: "fold",
               verdict: "fine",
-              why: "You'd be saying they fire fewer than half of what missed. Three hands isn't much, and king-ten and eight-seven only had a gutshot, so some of those stopped on the turn.",
+              why: "You'd be saying they fire fewer than half of what missed. Plenty of regs do. King-ten and eight-seven only had a gutshot, too, so some of those stopped on the turn.",
             },
             {
               id: "call",
               act: "call",
               verdict: "best",
-              why: "The bar's low, and two out of three is what you've seen. You need about half.",
+              why: "The bar's low, and $45 is the size a reg can bring himself to bet with nothing. You need about half of what missed.",
             },
             {
               id: "raise",
@@ -795,7 +825,7 @@ export const priceAndTheGuess: Lesson = {
             },
           ],
           explain:
-            "Sentence: “this reg bets about half of the draws that miss”. If they were the kind who's brave for two streets and then remembers rent, the same count would be a fold.",
+            "Sentence: “this reg bets about half of the draws that miss”. You're guessing, it's close, and at $45 you can afford to be wrong and get told. For $140, or against the kind who's brave for two streets and then remembers rent, the same count is a fold.",
         },
       ],
     },
@@ -1108,8 +1138,7 @@ export const priceAndTheGuess: Lesson = {
             think: "choose",
             concepts: ["maniac", "bluff-catcher"],
             kind: "act",
-            prompt:
-              "[Jh 8h 4s 2d 2c]. They've bet $15, $35 and $80 into $123. You've seen three bets and ten-high from them twice.",
+            prompt: "[Jh 8h 4s 2d 2c]. They've bet $15, $35 and now $80 into $123.",
             options: [
               {
                 id: "fold",
@@ -1130,7 +1159,8 @@ export const priceAndTheGuess: Lesson = {
                 why: "A raise is the only thing that stops them bluffing.",
               },
             ],
-            explain: "Sentence: “they bet the river when they miss”. True, twice, with witnesses.",
+            explain:
+              "Sentence: “they bet the river when they miss”. About this person, it's as safe as these sentences get.",
           },
         },
         twists: [

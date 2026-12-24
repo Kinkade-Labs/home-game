@@ -250,7 +250,7 @@ export const LATER_MONEY: Lesson = {
         },
         {
           kind: "text",
-          text: "If they all won you'd bring in $158 and be ahead. That one bad hand took it down to $125, and you needed $144. Put another way, his $70 was only worth about $37 to you. That's {reverse-implied-odds|reverse implied odds}: money you lose **by** hitting.\n\nPut $590 behind instead. He might pay $120 now, but the bad one costs $590 and your call. Nine times $208, less $625, over ten: $125 again. The stacks got four times deeper and your flush got no better.\n\nWith the ace of hearts none of that applies, and with nobody left to bet it doesn't either. It's why the best draw is worth paying up for when you're deep.",
+          text: "If they all won you'd bring in $158 and be ahead. That one bad hand took it down to $125, and you needed $144. Put another way, his $70 was only worth about $37 to you. That's {reverse-implied-odds|reverse implied odds}: money you lose **by** hitting.\n\nPut $590 behind instead. He might pay $120 now, but the bad one costs you all $590. Work it through and the average flush is worth $125 again. The stacks got four times deeper and your flush got no better.\n\nWith the ace of hearts none of that applies, and with nobody left to bet it doesn't either. It's why the best draw is worth paying up for when you're deep.",
         },
       ],
     },
@@ -377,7 +377,7 @@ export const LATER_MONEY: Lesson = {
                 concepts: ["implied-odds", "reverse-implied-odds"],
                 kind: "act",
                 prompt:
-                  "$35 to you. You need $55 or so when you hit. He's called one river with a king tonight and folded one.",
+                  "$35 to you. You need $55 or so when you hit. When a flush comes in, he's about a coin flip to pay it.",
                 options: [
                   {
                     id: "fold",
@@ -984,7 +984,7 @@ export const LATER_MONEY: Lesson = {
             },
           ],
           explain:
-            "He needs a real hand and a reason not to be scared. A tight player is a great customer on a quiet board and a terrible one on a loud board. The same man, twice.",
+            "He needs a real hand and a reason not to be scared. A tight player is a great customer on a quiet board and a terrible one on a loud board.",
         },
       ],
     },

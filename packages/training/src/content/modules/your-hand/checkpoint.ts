@@ -41,8 +41,7 @@ const tenNine = vary(nines, {
   cards: "Ts 9s",
   villains: {
     BB: {
-      notes:
-        "Calls with a pair or a draw. When a draw misses he bets half the pot at you: three times tonight.",
+      notes: "Calls with a pair or a draw. Raises when he's delighted.",
     },
   },
   line: {
@@ -92,8 +91,7 @@ const aceQueenShort: Spot = {
   villains: {
     BB: {
       type: "rec",
-      notes:
-        "Calls with a pair or a draw. Short tonight, he's shoved two flops: a flush draw, and king-queen.",
+      notes: "Calls with a pair or a draw. Down to his last $80.",
     },
   },
   line: {
@@ -265,14 +263,14 @@ export const checkpoint: DrillItem[] = [
           {
             id: "fold",
             act: "fold",
-            verdict: "wrong",
-            why: "Every heart missed. So did jack-ten and king-jack.",
+            verdict: "fine",
+            why: "All right if you think he'd only bet a queen. But every heart missed, and so did jack-ten and king-jack.",
           },
           {
             id: "call",
             act: "call",
             verdict: "best",
-            why: "You need 25%. He bets his misses, and there are a lot of misses on this board.",
+            why: "You need 25%, and there are a lot of misses on this board.",
           },
           {
             id: "raise",
@@ -283,7 +281,7 @@ export const checkpoint: DrillItem[] = [
           },
         ],
         explain:
-          "You looked like you'd given up, and he's shown you three times what he does then with a missed draw. If you'd never seen him do it, this gets close, and folding is fine: queens bet $25 as well. If he'd made it $75, you'd have a different hand.",
+          "You looked like you'd given up, and that's when a missed draw has a go. Queens bet $25 as well, so it's close, and you only need to be right one time in four. If you'd watched him check his misses down all night, you'd fold. If he'd made it $75, you'd have a different hand.",
       },
     ],
   },
@@ -608,8 +606,8 @@ export const checkpoint: DrillItem[] = [
           {
             id: "fold",
             act: "fold",
-            verdict: "wrong",
-            why: "You need 34%, and you've seen him do this with king-queen and with a draw. With $290 behind this raise would worry you more.",
+            verdict: "fine",
+            why: "Right if he only does this with sets and two pair. For his last $54, most recs aren't that fussy.",
           },
           {
             id: "call",
@@ -619,7 +617,7 @@ export const checkpoint: DrillItem[] = [
           },
         ],
         explain:
-          "The price got better, and that alone isn't enough. Against sets and two pair you'd have next to nothing and you'd fold for $54 as well. What makes this a call is what you've seen him shove. Eight king-queens on top of the sets already gets you over the price.",
+          "The price got better, and that alone isn't enough. Against sets and two pair alone you'd have next to nothing, and you'd fold for $54 as well. What makes it a call is that short stacks get impatient: eight king-queens on top of the sets already gets you over the price, before you count a single heart draw. With $290 behind, a raise from this man would be a different message.",
       },
     ],
   },

@@ -14,7 +14,7 @@ const kingHigh: Spot = {
   hero: "BTN",
   cards: "Kh Qs",
   villains: {
-    BB: { type: "reg", notes: "Checked top pair on two rivers tonight and called with it." },
+    BB: { type: "reg", notes: "Doesn't bet top pair on a river. Checks it, and calls with it." },
   },
   line: {
     pre: "BTN raise 10, BB call",
@@ -778,19 +778,19 @@ export const SHAPES: Lesson = {
             concepts: ["polar", "bluff-catcher"],
             kind: "choice",
             prompt:
-              "This reg has checked top pair on two rivers tonight and called with it. Now he bets $65 into $45 on [Kd 9c 4s 2h 7d]. What's your K-Q ahead of?",
+              "This reg doesn't bet top pair on rivers: he checks it and calls. Now he bets $65 into $45 on [Kd 9c 4s 2h 7d]. What's your K-Q ahead of?",
             options: [
               {
                 id: "kings",
                 label: "K-J, K-T and the missed hands",
                 verdict: "wrong",
-                why: "Most players, at a smaller size, yes. He's shown you where his kings go.",
+                why: "Most players, at a smaller size, yes. This one's kings are in the check.",
               },
               {
                 id: "air",
                 label: "His missed hands and that's all",
                 verdict: "best",
-                why: "K-J and K-T check with him. You've watched it twice.",
+                why: "K-J and K-T check with him.",
               },
               {
                 id: "nothing",
@@ -800,7 +800,7 @@ export const SHAPES: Lesson = {
               },
             ],
             explain:
-              "You know what his middle does, because you've seen it: it checks and calls. So this bet has a hole in it exactly where you'd like some customers.",
+              "You know what his middle does: it checks and calls. So this bet has a hole in it exactly where you'd like some customers.",
           },
         },
         twists: [

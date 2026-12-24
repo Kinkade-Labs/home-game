@@ -59,8 +59,7 @@ const aceKingRaisedManiac = vary(aceKingRaised, {
   villains: {
     BTN: {
       type: "maniac",
-      notes:
-        "Calls flops with any two big cards: showed Q-J and Q-T that had nothing. Raised two turns tonight with just a straight draw.",
+      notes: "Calls flops with any two big cards. Raises turns with just a draw.",
     },
   },
 });
@@ -842,7 +841,7 @@ export const COUNT_IT: Lesson = {
             id: "maniac",
             changes: "player",
             from: "start",
-            say: "Same raise, same board. It's the maniac. He's paid flops with two big cards and no pair, and raised two turns with a draw.",
+            say: "Same raise, same board. It's the maniac, who'll pay a flop with any two big cards and raise a turn with a draw.",
             table: { spot: aceKingRaisedManiac },
             question: {
               id: "maniac",
@@ -868,7 +867,7 @@ export const COUNT_IT: Lesson = {
                   label: "Q-T, the straight draw",
                   hands: "QT",
                   in: "in",
-                  why: "It had nothing at all on the flop, and he's shown you he pays anyway. Then it's a draw on the turn, and he's shown you what he does with those.",
+                  why: "It had nothing at all on the flop, and he pays anyway. On the turn it's a draw, and he raises those.",
                 },
                 {
                   id: "junk",
@@ -1044,7 +1043,7 @@ export const COUNT_IT: Lesson = {
           within: 0.4,
           unit: "",
           explain:
-            "57 ÷ 24 is about 2.4. Leave the A-Qs that tie you out of it, and you're ahead 70% of the time, down from about 85% against the rec. Same cards on the table.",
+            "57 ÷ 24 is about 2.4. Leave the A-Qs that tie you out of it, and you're ahead 70% of the time, down from about 85% against the rec.",
         },
         {
           id: "does-it-matter",

@@ -47,7 +47,7 @@ const queensStation: Spot = {
   hero: "HJ",
   cards: "Qh Qc",
   villains: {
-    BTN: { type: "station", notes: "Calls twice with any pair. Hasn't bet at anybody tonight." },
+    BTN: { type: "station", notes: "Calls with any pair. Hasn't bet at anybody tonight." },
   },
   line: { pre: "HJ raise 10, BTN call", flop: { cards: "Ts 6c 2d", acts: "" } },
 };
@@ -90,10 +90,9 @@ const queensLast: Spot = vary(queensThreeWay, {
     BTN: undefined,
     HJ: {
       type: "rec",
-      notes:
-        "Bets top pair as soon as it's checked to them. Got raised twice doing it tonight, and called both times.",
+      notes: "Bets top pair as soon as it's checked to them. Hates folding one.",
     },
-    CO: { type: "rec", notes: "Came along with everything so far, and paid off twice." },
+    CO: { type: "rec", notes: "Comes along with most things." },
   },
   line: { flop: { cards: "Ts 8s 4d", acts: "HJ check, CO check" } },
 });
@@ -327,7 +326,7 @@ export const whatItCosts: Lesson = {
         },
         {
           kind: "text",
-          text: "It works or it doesn't depending on who's over there. We ran these kings through our bots a couple of thousand times: bet $18, or check and raise whenever they bet.",
+          text: "It works or it doesn't depending on who's over there. Here's roughly what these kings make if you bet $18, and if you check and raise whenever they bet.",
         },
         {
           kind: "compare",
@@ -338,7 +337,7 @@ export const whatItCosts: Lesson = {
             ["This button", "6 in 10", "$35", "$51"],
             ["A maniac", "3 in 4", "$33", "$50"],
           ],
-          note: "What kings make on average from here, in our bots' hands. Good to a few dollars, so read the direction and not the cents.",
+          note: "Rough averages for the rest of the hand, against the ordinary version of each person. Good to a few dollars, so read the direction and not the cents.",
         },
         {
           kind: "text",
@@ -365,13 +364,13 @@ export const whatItCosts: Lesson = {
             concepts: ["value-target", "out-of-position"],
             kind: "act",
             prompt:
-              "Back to K-Q on [Kh 8c 3d]. The button is a {rec} who called $40 on a turn last week with third pair.",
+              "Back to K-Q on [Kh 8c 3d]. The button is a {rec} who likes to call and doesn't do much betting.",
             options: [
               {
                 id: "check",
                 act: "check",
                 verdict: "fine",
-                why: "It isn't terrible, and it's right against somebody who can't resist betting. You haven't seen that from this one. You've seen them call.",
+                why: "It isn't terrible, and it's right against somebody who can't resist betting. This one can. It's folding they struggle with.",
               },
               {
                 id: "small",
@@ -492,13 +491,13 @@ export const whatItCosts: Lesson = {
                 id: "call",
                 label: "Call, and expect to be done if a real bet comes on the river",
                 verdict: "best",
-                why: "K-Q still beats eights and K-J, and you've seen this person bet those. That covers $30. It doesn't cover $30 and then $90.",
+                why: "K-Q still beats eights and K-J, and this person bets those once you've checked. That covers $30. It doesn't cover $30 and then $90.",
               },
               {
                 id: "fold",
                 label: "Fold. The ace beat me and they've bet it",
                 verdict: "fine",
-                why: "Right against most people you haven't watched, because it takes an ace to bet this card. This one has bet second pair here twice.",
+                why: "Right against most people you haven't watched, because it takes an ace to bet this card. This one bets any pair once you've checked.",
               },
               {
                 id: "raise",
@@ -508,7 +507,7 @@ export const whatItCosts: Lesson = {
               },
             ],
             explain:
-              "The plan was “one normal bet”, made when you were calm. $30 into $63 is a normal bet. If they only bet aces and two pair, you win about one time in twenty. Put in a quarter of their K-J and their eights and you're right on the price. Half of them and you win one time in three. That's what the two turns you saw are worth. If it had been $60, you'd need one in three with a river still to come, and the same plan says fold.",
+              "The plan was “one normal bet”, made when you were calm. $30 into $63 is a normal bet. If they only bet aces and two pair, you win about one time in twenty. Put in a quarter of their K-J and their eights and you're right on the price. Half of them and you win one time in three. Somebody who'll bet any pair gets you there. If it had been $60, you'd need one in three with a river still to come, and the same plan says fold.",
           },
         },
       ],
@@ -532,7 +531,7 @@ export const whatItCosts: Lesson = {
             ["What a small bet means", "Nervous, often", "It had to get past two people"],
             ["What a call means", "Something", "Something good enough for two"],
           ],
-          note: "Percentages against the hands two ordinary recs call $12 with. The bets are how often our bots do it.",
+          note: "Percentages against the hands two ordinary recs call $12 with. How often they bet is a rough guess.",
         },
         {
           kind: "text",
@@ -558,7 +557,7 @@ export const whatItCosts: Lesson = {
                 id: "check",
                 act: "check",
                 verdict: "best",
-                why: "As long as you're going to raise. The cutoff bets a ten for you, and you've seen a ten call the raise.",
+                why: "As long as you're going to raise. The cutoff bets a ten for you, and hates folding it to the raise.",
               },
               {
                 id: "bet",
@@ -1505,7 +1504,7 @@ export const whatItCosts: Lesson = {
               },
             ],
             explain:
-              "Close, and it leans to the check because you're going to raise and you've seen the cutoff pay.",
+              "Close, and it leans to the check because you're going to raise and the cutoff doesn't like letting a ten go.",
           },
         },
         twists: [

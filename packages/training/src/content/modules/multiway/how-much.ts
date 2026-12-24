@@ -49,7 +49,7 @@ const eightsDown = vary(eightsFive, {
       cards: "9c 8h 3c",
       acts: "SB check, BB check, HJ check, CO check, BTN bet 35, SB fold, BB fold, HJ call, CO call",
     },
-    turn: { card: "2h", acts: "HJ check, CO check, BTN bet 90, HJ fold, CO call" },
+    turn: { card: "2h", acts: "HJ check, CO check, BTN bet 95, HJ fold, CO call" },
     river: { card: "Ks", acts: "CO check" },
   },
 });
@@ -124,7 +124,7 @@ export const HOW_MUCH: Lesson = {
               {
                 upTo: 0.8,
                 verdict: "best",
-                why: "$20-odd to $60. Nines, tens, clubs and straight draws say yes all the way through that. Which end depends on the people, and that's where we're going.",
+                why: "$20 to $65. Nines, tens, clubs and straight draws say yes all the way through that. Which end depends on the people, and that's where we're going.",
               },
               {
                 upTo: 1.2,
@@ -134,11 +134,11 @@ export const HOW_MUCH: Lesson = {
               {
                 upTo: 2,
                 verdict: "wrong",
-                why: "$120 is a different conversation. You keep the hands that could beat you and lose the ones that can't.",
+                why: "Past $100 it's a different conversation. You keep the hands that could beat you and lose the ones that can't.",
               },
             ],
             explain:
-              "That's a wide target, and it's wide on purpose. Everything from $25 to $60 makes good money here. What you want is a reason to lean one way, so let's find one.",
+              "That's a wide target. Everything from $25 to $65 makes good money here. What you want is a reason to lean one way, so let's find one.",
           },
         },
       ],
@@ -359,7 +359,7 @@ export const HOW_MUCH: Lesson = {
               {
                 upTo: 1.2,
                 verdict: "best",
-                why: "$40 to $95. They call this with pairs, draws and both. When one of them raises, slow down: there's a straight out there already.",
+                why: "$45 to $95. They call this with pairs, draws and both. When one of them raises, slow down: there's a straight out there already.",
               },
               {
                 upTo: 2.5,
@@ -368,7 +368,7 @@ export const HOW_MUCH: Lesson = {
               },
             ],
             explain:
-              "Something like $60 or $70. You're betting more *and* worrying more, because queen-jack and seven-six have you beat today.\n\nSay it's $60, two people call, and a tight player moves in for $284. Do the sum before you do anything noble. It's $224 more for a pot that'll be $768, so you need 29%. Against nothing but straights you've got about 35%, because the board can still pair. Call. If they'd also do this with pocket tens and nines, you're down to 27, and it's a fold. So what matters is whether you've ever seen them raise a set.",
+              "Something like $60 or $70. You're betting more *and* worrying more, because queen-jack and seven-six have you beat today. Worrying isn't folding, though. Even when somebody turns up with the straight, the board pairs for you about one time in three.",
           },
         },
         {
@@ -427,7 +427,7 @@ export const HOW_MUCH: Lesson = {
               {
                 upTo: 0.95,
                 verdict: "best",
-                why: "$70 to $130. King-ten, queen-ten and spades call, and you've charged them properly for it.",
+                why: "$70 to $135. King-ten, queen-ten and spades call, and you've charged them properly for it.",
               },
               {
                 upTo: 2,
@@ -1088,7 +1088,7 @@ export const HOW_MUCH: Lesson = {
           concepts: ["value-bet", "station"],
           kind: "act",
           prompt:
-            "You made it $90. The limper folded, the station called. The river's the [Ks]: clubs missed, straights missed. She checks. $365 in the middle, $159 behind.",
+            "Say you made it $95. The limper folded, the station called. The river's the [Ks]: clubs missed, straights missed. She checks. $375 in the middle, $154 behind.",
           options: [
             {
               id: "check",
@@ -1111,7 +1111,7 @@ export const HOW_MUCH: Lesson = {
             },
           ],
           explain:
-            "It's not a crowd any more, it's one person who calls. $35, $90, $159. No bet was odd for the pot it went into, and everything went in with a set against one pair.",
+            "The crowd's down to one person who calls. $35, then $95, then $154: no bet looked odd next to the pot it went into, and your whole stack got in with a set against one pair.",
         },
       ],
     },
@@ -1136,11 +1136,11 @@ export const HOW_MUCH: Lesson = {
           prompt:
             "Your eights, your four opponents. Talk yourself to a number out loud, as if somebody'd asked you why not $20 more.",
           model:
-            "I want nines, eights and clubs in, and I'd like two of them. Forty dollars gets a yes from all of those. At sixty I start to lose jack-nine and pocket sixes, unless these are people who don't look. The hijack folded to a big bet earlier, so I'll stay at forty. If it had come ten-nine-eight I'd make it sixty and not care.",
+            "I want nines, eights and clubs in, and I'd like two of them. Forty dollars gets a yes from all of those. At sixty I start to lose jack-nine and pocket sixes, unless these are people who don't look, and I haven't watched them long enough to know. So I'll stay at forty. If it had come ten-nine-eight I'd make it sixty and not care.",
           points: [
             "You named the hands you want to call",
             "You said which of them drop out if you go higher",
-            "You used something you've seen one of these people do",
+            "You used something you've seen one of them do, or owned up that you haven't seen it yet",
             "You said what would change the number",
           ],
           explain:

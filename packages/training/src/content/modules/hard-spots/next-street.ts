@@ -28,9 +28,9 @@ import {
 } from "./kit";
 
 const TWO_AND_OUT =
-  "Three times tonight: bet the flop, bet the turn, checked the river, turned over king-high or queen-high.";
+  "Bets the flop and turn with two big cards that missed, then gives up and shows you. Did it again tonight.";
 const THREE_BARRELS =
-  "Three times tonight: bet the flop, bet the turn, bet the river, got called, turned over king-high or queen-high.";
+  "Bets all three streets with big cards that missed. Gets called, turns over king-high, laughs, does it again.";
 
 /** Second pair facing the second bet, from somebody you've seen quit on the river. */
 const nineEight: Spot = {
@@ -121,7 +121,7 @@ const turnFolder: Spot = {
   villains: {
     BB: {
       type: "rec",
-      notes: "Called the flop and folded the turn three times tonight. Showed second pair twice.",
+      notes: "Calls flops with any pair. Folds second pair on the turn, and shows it.",
     },
   },
   line: {
@@ -162,7 +162,7 @@ export const nextStreet: Lesson = {
       "Second pair, second bet",
       { spot: nineEight },
       text(
-        "You call $12 with [9h 8h] on [Tc 9s 4d]. The [2h] is nothing and the cutoff bets $30. From most people that second bet is a hand, and you'd fold.\n\nThree times tonight you've watched this person bet a flop, bet a turn, check the river and turn over a missed king or queen.",
+        "You call $12 with [9h 8h] on [Tc 9s 4d]. The [2h] is nothing and the cutoff bets $30. From most people that second bet is a hand, and you'd fold.\n\nThis isn't most people. An hour ago you watched them bet a flop, bet a turn, check the river and turn over a missed king-queen with a shrug, and it wasn't the first time.",
       ),
       ask(
         act(
@@ -174,7 +174,7 @@ export const nextStreet: Lesson = {
               "fold",
               "fold",
               "wrong",
-              "Right against nearly everybody else. You've got a note.",
+              "Right against nearly everybody else. You know something about this one.",
             ),
             move(
               "call",
@@ -215,7 +215,7 @@ export const nextStreet: Lesson = {
       "The half that pays",
       { spot: nineEight },
       text(
-        "We ran every river card for two people who bet the same turn. One gives up on the river when they've missed. The other fires $70 with everything they had on the turn.",
+        "Go through every river card against two people who bet the same turn. One gives up on the river when they've missed. The other fires $70 with everything they had on the turn.",
       ),
       compare(
         ["On the river you…", "They quit", "They never stop"],
@@ -266,12 +266,7 @@ export const nextStreet: Lesson = {
           { think: "choose", on: ["showdown", "bluff-catcher"] },
           "$70 to call, $175 in the middle.",
           [
-            move(
-              "fold",
-              "fold",
-              "best",
-              "Their nothing stopped here three times out of three. This is the other pile.",
-            ),
+            move("fold", "fold", "best", "Their nothing stops before this. It's the other pile."),
             move(
               "call",
               "call",
@@ -279,11 +274,11 @@ export const nextStreet: Lesson = {
               "You called the turn because they bluff turns. You haven't seen a river.",
             ),
           ],
-          "Call the turn, fold the river, and don't feel silly. It was one read, and it said both things.",
+          "Call the turn, fold the river, and don't feel silly. One habit told you to do both.",
         ),
       ),
       text(
-        "How wrong can the read be? If only some of those 48 misses really fire the turn, the call shrinks. At 24 it makes $4. At 18 it breaks even. So one kind of missed hand, 16 combos, isn't enough. You want at least two of king-queen, king-jack and queen-jack in there, and three showdowns say you've got them.",
+        "How wrong can the read be? If only some of those 48 misses really fire the turn, the call shrinks. At 24 it makes $4. At 18 it breaks even. So one kind of missed hand, 16 combos, isn't enough. You want at least two of king-queen, king-jack and queen-jack in there. People who do this with one of them usually do it with the others. That's the guess your $30 is resting on.",
       ),
     ),
     step(
@@ -365,7 +360,7 @@ export const nextStreet: Lesson = {
           question: act(
             "start",
             { think: "choose", on: ["showdown"] },
-            "Two bets and out, three times tonight. $30 to call.",
+            "Two bets and out, that's the habit. $30 to call.",
             [
               move("fold", "fold", "wrong", "Worth nothing. The call's worth about $13."),
               move("call", "call", "best", "38% against a 29% price, and the river's honest."),
@@ -404,7 +399,7 @@ export const nextStreet: Lesson = {
           twist(
             "never-stops",
             "player",
-            "The deuce again, but it's somebody else. Three times tonight you watched this one bet all three streets, get called, and turn over a missed king or queen.",
+            "The deuce again, but it's somebody else. This one bets all three streets with big cards that missed, gets called, and laughs about it.",
             { spot: threeBarrels },
             act(
               "run-three",
@@ -436,7 +431,7 @@ export const nextStreet: Lesson = {
             act(
               "run-three-queen",
               { think: "choose", on: ["runout", "bluff-catcher"] },
-              "$70 to call, $175 in the middle. You've seen them bluff this street three times.",
+              "$70 to call, $175 in the middle. You know they bluff this street.",
               [
                 move(
                   "fold",
@@ -582,7 +577,7 @@ export const nextStreet: Lesson = {
       act(
         "jack-ten-raise",
         { think: "choose", on: ["check-raise", "inducing"] },
-        "You turned two pair and they bet $30 into $45. You've seen them fire twice with nothing and check the river, three times.",
+        "You turned two pair and they bet $30 into $45. It's the one who fires twice with nothing and then gives up.",
         [
           move("fold", "fold", "wrong", "Top two pair."),
           move(
@@ -609,7 +604,7 @@ export const nextStreet: Lesson = {
       choice(
         "caller-quits",
         { think: "predict", on: ["showdown", "line"] },
-        "Turn it round. You've three times seen this person call a flop and fold the turn, showing second pair twice. You have king-jack on [Kh 9d 4s]. What does that do to your plan?",
+        "Turn it round. This person calls flops with any pair, then folds second pair on the turn. You have king-jack on [Kh 9d 4s]. What does that do to your plan?",
         [
           best(
             "bigger-flop",
@@ -643,13 +638,13 @@ export const nextStreet: Lesson = {
             "check",
             "check",
             "wrong",
-            "You bought a ticket for this street. They've folded second pair on it twice.",
+            "You bought a ticket for this street. It's the one where they fold second pair.",
           ),
           move(
             "small",
             "bet",
             "fine",
-            "Might be enough. You've seen folds, not to what price.",
+            "Might be enough. You know they fold here, not for how little.",
             0.4,
           ),
           move("bet", "bet", "best", "This is the bet they let go of a pair to.", 0.7),
@@ -668,7 +663,7 @@ export const nextStreet: Lesson = {
           question: act(
             "third-pair-start",
             { think: "choose", on: ["showdown"] },
-            "[9c 8c] on [Ks Qd 9h 3s]. Two bets and out, three times tonight. $30 to call, $75 in the middle.",
+            "[9c 8c] on [Ks Qd 9h 3s]. It's the one who bets twice and gives up. $30 to call, $75 in the middle.",
             [
               move(
                 "fold",

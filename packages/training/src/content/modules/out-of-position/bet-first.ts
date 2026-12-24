@@ -7,8 +7,7 @@ const flushReg = vary(flushRiver, {
   villains: {
     BTN: {
       type: "reg",
-      notes:
-        "Four rivers tonight. Bet top pair on three of them, once with a flush card just out, and fired a missed draw on the other.",
+      notes: "Bets top pair on rivers, scary card or not. Has fired a miss there too.",
     },
   },
 });
@@ -61,7 +60,7 @@ const aceNineRiver: Spot = {
   stack: 400,
   hero: "HJ",
   cards: "Ah 9h",
-  villains: { BTN: { type: "rec", notes: "Three rivers with one pair. Checked all three." } },
+  villains: { BTN: { type: "rec", notes: "Checks one pair on the river." } },
   line: {
     pre: "HJ raise 12, BTN call",
     flop: { cards: "Kh 8h 3c", acts: "HJ check, BTN bet 18, HJ call" },
@@ -116,7 +115,7 @@ const straightRiver: Spot = {
   villains: {
     BTN: {
       type: "rec",
-      notes: "Pays off a half-pot river bet with one pair. Folded to a pot-sized one.",
+      notes: "Pays a middling river bet with one pair. Doesn't pay a big one.",
     },
   },
   line: {
@@ -722,7 +721,7 @@ export const betFirst: Lesson = {
               id: "check",
               act: "check",
               verdict: "wrong",
-              why: "Three rivers with one pair, three checks. Why would tonight's fourth be different?",
+              why: "One pair doesn't bet this river from that chair. You'd be showing down the nuts for what's already in there.",
             },
             {
               id: "lead",
@@ -739,7 +738,7 @@ export const betFirst: Lesson = {
             },
           ],
           explain:
-            "You've seen what this person does with one pair on the end. They check it, and they've been paying to see showdowns. Sell them one.",
+            "They check one pair on the end because they'd like to see a showdown. So sell them one.",
         },
       ],
     },
@@ -981,7 +980,7 @@ export const betFirst: Lesson = {
               id: "little",
               label: "Not very. This person bets a king",
               verdict: "best",
-              why: "You've seen it, and they had the chance.",
+              why: "They had the chance, and the flop went check, check.",
             },
             {
               id: "slow",
@@ -1053,16 +1052,16 @@ export const betFirst: Lesson = {
             {
               upTo: 0.7,
               verdict: "best",
-              why: "You've seen them pay half the pot with one pair. This is half the pot.",
+              why: "Around half the pot, and one pair pays that from this chair.",
             },
             {
               upTo: 1.6,
               verdict: "wrong",
-              why: "They folded one pair to a pot-sized bet. You were there.",
+              why: "This is the size that makes one pair stop and think. You'd rather it didn't.",
             },
           ],
           explain:
-            "It's the best hand possible and it still gets a one-pair price. The size comes from what you've watched them call.",
+            "It's the best hand possible and it still gets a one-pair price. The size comes from what they'll call.",
         },
       ],
     },

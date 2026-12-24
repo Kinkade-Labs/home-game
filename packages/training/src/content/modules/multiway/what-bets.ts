@@ -337,7 +337,7 @@ export const WHAT_BETS: Lesson = {
                 id: "check",
                 act: "check",
                 verdict: "fine",
-                why: "Half the good players I know would. You're hoping to get to a showdown for one small bet.",
+                why: "Plenty of good players would. You're hoping to get to a showdown for one small bet.",
               },
               {
                 id: "thirty",
@@ -999,9 +999,9 @@ export const WHAT_BETS: Lesson = {
             {
               id: "half",
               act: "bet",
-              size: 0.5,
+              size: 0.47,
               verdict: "best",
-              why: "$40. Ace-nine calls, a jack calls once, and king-queen and queen-ten chase.",
+              why: "$35. Ace-nine calls, a jack calls once, and king-queen and queen-ten chase.",
             },
             {
               id: "pot",

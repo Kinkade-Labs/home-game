@@ -64,8 +64,7 @@ const smallBetRaised: Spot = {
   villains: {
     BB: {
       type: "reg",
-      notes:
-        "You've seen them raise a small river bet three times this month. Two got called: a missed flush draw, and jack-ten that missed. Nobody called the third.",
+      notes: "Goes after small river bets. You've caught them doing it with a missed draw.",
     },
   },
   line: {
@@ -521,7 +520,7 @@ export const lateRaiseLesson: Lesson = {
             concepts: ["block-bet", "read"],
             kind: "act",
             prompt:
-              "[Ac Kd] on [Kc 9h 4h 4d 2s]. This reg makes it $75. Twice this month somebody called them in a spot like this, and both times they had nothing.",
+              "[Ac Kd] on [Kc 9h 4h 4d 2s]. This reg makes it $75. They go after small river bets, and you've caught them at it before.",
             options: [
               {
                 id: "fold",
@@ -533,7 +532,7 @@ export const lateRaiseLesson: Lesson = {
                 id: "call",
                 act: "call",
                 verdict: "best",
-                why: "The hearts missed, your small bet looked weak, and this is a person who's been caught doing it twice.",
+                why: "The hearts missed, your small bet looked weak, and this is a person who does it.",
               },
               {
                 id: "raise",
@@ -543,7 +542,7 @@ export const lateRaiseLesson: Lesson = {
               },
             ],
             explain:
-              "You need 22%. Fours, full houses and king-nine come to about 23 combos, so you want six or seven bluffs. The hands that could have called $12 and $25 and missed are about sixteen heart draws and the odd jack-ten. They'd have to raise one in three of those. For nearly anyone else you'd say no. Don't count every queen-jack that ever saw a flop: most of those didn't pay $25 for a gutshot.",
+              "You need 22%. Fours, full houses and king-nine come to about 23 combos, so you want six or seven bluffs. The hands that could have called $12 and $25 and missed are about sixteen heart draws and the odd jack-ten. They'd have to raise one in three of those. For nearly anyone else you'd say no.",
           },
         },
       ],

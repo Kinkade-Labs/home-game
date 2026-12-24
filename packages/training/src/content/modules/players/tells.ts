@@ -36,8 +36,7 @@ const clearNervous = vary(closeCall, {
   villains: {
     BB: {
       type: "nit",
-      notes:
-        "Won't look at you. Swallows. In three hours they haven't bet a river without two pair or better.",
+      notes: "Won't look at you. Swallows. Doesn't bet many rivers.",
     },
   },
 });
@@ -52,7 +51,7 @@ export const quickCall: Spot = {
     BB: {
       type: "rec",
       notes:
-        "Usually takes three or four seconds. Took ten before raising two pair earlier. Called this turn before you'd let go of your chips.",
+        "Usually takes a few seconds over anything. Called this turn before you'd let go of your chips.",
     },
   },
   line: {
@@ -228,7 +227,7 @@ export const TELLS: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "How long somebody takes is probably the best of the lot, because it's about a decision and you know what the decision was.\n\nYou bet $20 on the turn, right after the third spade. They normally take a few seconds, and the one time you saw them raise, with two pair, they took ten. This time they called before your chips had stopped moving. Think about what they *didn't* need to think about.",
+          text: "How long somebody takes is probably the best of the lot, because it's about a decision and you know what the decision was.\n\nYou bet $20 on the turn, right after the third spade. They normally take a few seconds over anything. This time they called before your chips had stopped moving. Think about what they *didn't* need to think about.",
         },
         {
           kind: "question",
@@ -247,7 +246,7 @@ export const TELLS: Lesson = {
                 id: "flush",
                 label: "A flush: [Ks 7s]",
                 in: "less",
-                why: "Last time they had something worth raising, it took them a while.",
+                why: "Raise now, or let you keep betting? That's a real question, and most people take a moment over it.",
               },
               {
                 id: "set",
@@ -552,7 +551,7 @@ export const TELLS: Lesson = {
                 id: "nit",
                 changes: "player",
                 from: "start",
-                say: "Someone else. A {nit} who can't meet your eye. They haven't bet a river tonight without two pair or better.",
+                say: "Someone else. A {nit} who can't meet your eye.",
                 table: { spot: clearNervous },
                 question: {
                   id: "nit",
@@ -565,7 +564,7 @@ export const TELLS: Lesson = {
                       id: "fold",
                       act: "fold",
                       verdict: "best",
-                      why: "Three hours of river bets say one thing. A swallow says maybe.",
+                      why: "You know what nits bet rivers with. A swallow says maybe.",
                     },
                     {
                       id: "call",

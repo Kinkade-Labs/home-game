@@ -13,9 +13,7 @@ const nineEight: Spot = {
   id: "your-hand.nine-eight-hearts",
   hero: "BTN",
   cards: "9h 8h",
-  villains: {
-    HJ: { type: "rec", notes: "Raised, then checked. With a good king he usually just bets." },
-  },
+  villains: { HJ: { type: "rec" } },
   line: {
     pre: "HJ raise 10, BTN call",
     flop: { cards: "Kh 7h 2c", acts: "HJ check, BTN bet 15, HJ call" },
@@ -34,7 +32,7 @@ const nineEightStation = vary(nineEight, {
 const nineEightNit = vary(nineEight, {
   id: "your-hand.nine-eight-hearts-nit",
   villains: {
-    HJ: { type: "nit", notes: "Calls once with tens or jacks. You've seen him let them go twice." },
+    HJ: { type: "nit" },
   },
 });
 const nineEightManiac = vary(nineEight, {
@@ -63,7 +61,7 @@ const jackTenCombo: Spot = {
 const jackTenNit = vary(jackTenCombo, {
   id: "your-hand.jack-ten-combo-nit",
   villains: {
-    HJ: { type: "nit", notes: "Bets most flops he raised. Folds when somebody raises him back." },
+    HJ: { type: "nit" },
   },
 });
 
@@ -866,7 +864,7 @@ export const draws: Lesson = {
           think: "choose",
           concepts: ["combo-draw", "semi-bluff", "nit"],
           kind: "act",
-          prompt: "The same fifteen outs, the same $15 bet. The man who folds to raises made it.",
+          prompt: "The same fifteen outs, the same $15 bet. This time a nit made it.",
           options: [
             {
               id: "fold",
@@ -889,7 +887,7 @@ export const draws: Lesson = {
             },
           ],
           explain:
-            "Against the rec who pays people off you raised too, and could live with a call. This man usually folds, and that's the better ending: he won't pay the flush, but he'll sell you the pot today.",
+            "Against the rec who pays people off you raised too, and could live with a call. A nit usually folds, and that's the better ending: he won't pay the flush, but he'll sell you the pot today.",
         },
       ],
     },
@@ -1032,7 +1030,7 @@ export const draws: Lesson = {
               act: "bet",
               size: 0.65,
               verdict: "best",
-              why: "He calls once with tens and jacks, and he's shown you what he does the second time.",
+              why: "He called once with tens and jacks. Most nits don't do that twice.",
             },
             {
               id: "tiny",

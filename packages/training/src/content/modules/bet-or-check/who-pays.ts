@@ -532,7 +532,7 @@ export const WHO_PAYS: Lesson = {
                     "Of everything in the call pile, only queen-ten is worse than ace-high. So “worse calls” is one hand, and “better folds” needs a rec to let go of a pair they just called with. Neither ending holds up.",
                 },
                 shift:
-                  "The button's hands are exactly the same. But the names that were paying king-queen are the names beating ace-queen, so the sentence fell apart.",
+                  "Nothing happened on the button's side. The names that were paying king-queen are the names beating ace-queen, so the sentence fell apart.",
               },
               {
                 id: "threes",

@@ -11,7 +11,7 @@ const fivesRiver: Spot = {
   villains: {
     BB: {
       type: "rec",
-      notes: "Paid $85 on a river with king-nine. Folded king-queen to $170 and king-jack to $160.",
+      notes: "Paid $85 on a river with king-nine. Folded king-queen to $170.",
     },
   },
   line: {
@@ -35,7 +35,7 @@ const aceKingTurn: Spot = {
   hero: "HJ",
   cards: "As Ks",
   villains: {
-    BB: { type: "rec", notes: "Showed down a busted flush twice, both after calling big turns." },
+    BB: { type: "rec" },
   },
   line: {
     pre: "HJ raise 10, BB call",
@@ -63,7 +63,7 @@ const jacksNit: Spot = {
   hero: "CO",
   cards: "Js Jh",
   villains: {
-    BTN: { type: "nit", notes: "Folded tens to one big turn bet. Called two small ones." },
+    BTN: { type: "nit" },
   },
   line: {
     pre: "CO raise 10, BTN call",
@@ -80,8 +80,7 @@ const clubDraw: Spot = {
   villains: {
     CO: {
       type: "rec",
-      notes:
-        "Calls flops and turns with top pair. Has folded it to a pot-sized river bet all three times we've seen.",
+      notes: "Calls flops and turns with top pair. Folded it to a pot-sized river bet earlier.",
     },
   },
   line: {
@@ -114,8 +113,7 @@ const whaleRiver: Spot = {
   villains: {
     BB: {
       type: "whale",
-      notes:
-        "Called $150 with ace-three on an ace-high board, and $140 with second pair on another.",
+      notes: "Called $150 on a river with ace-three, on an ace-high board.",
     },
   },
   line: {
@@ -278,9 +276,10 @@ export const checkpoint: DrillItem[] = [
               },
             ],
             explain:
-              "You need it to work a bit over 60% of the time, counting the odd busted club draw you'd beat by checking. Try it with numbers. Say 40 kings got here, and 45 tens, nines and misses that all fold: you need about ten of the kings to go. If only 25 of the others got here, it's about sixteen.\n\nYou've seen two better kings than most of those fold at this price. That's enough for ten or sixteen out of forty. Without it, check.",
+              "You need it to work a bit over 60% of the time, counting the odd busted club draw you'd beat by checking. Try it with numbers. Say 40 kings got here, and 45 tens, nines and misses that all fold: you need about ten of the kings to go. If only 25 of the others got here, it's about sixteen.\n\nYou've seen king-queen fold at this price, and most of these kings are worse than that. It's one hand, and it's enough to have a go. If you'd never seen it, you'd check.",
           },
-          shift: "Same king, same two numbers. This time you want the far side.",
+          shift:
+            "You're looking at a king's two numbers again. This time you want the far side of them.",
         },
         {
           id: "station",
@@ -340,7 +339,7 @@ export const checkpoint: DrillItem[] = [
                 id: "shove",
                 act: "allin",
                 verdict: "fine",
-                why: "It's tempting to round up. You're nearer the $160 they folded than the $85 they paid.",
+                why: "It's tempting to round up. You're nearer the $170 they folded than the $85 they paid.",
               },
               {
                 id: "small",
@@ -351,7 +350,7 @@ export const checkpoint: DrillItem[] = [
               },
             ],
             explain:
-              "The last $50 feels as if it ought to go in. The shove is better if at least two in three of the kings that pay $95 would pay $143 as well. On what you've seen, a yes at $85 and a no at $160, that's a lot to ask.",
+              "The last $50 feels as if it ought to go in. The shove is better if at least two in three of the kings that pay $95 would pay $143 as well. On what you've seen, a yes at $85 and a no at $170, that's a lot to ask.",
           },
           shift: "Nothing you used to choose the size was about the stack, so the size stayed.",
         },
@@ -501,9 +500,13 @@ export const checkpoint: DrillItem[] = [
           {
             upTo: 0.55,
             verdict: "best",
-            why: "$11 to $25. Tens and nines have called this twice before.",
+            why: "$11 to $25. Tens and nines can live with that, even here.",
           },
-          { upTo: 0.85, verdict: "fine", why: "Getting towards the price that folded tens." },
+          {
+            upTo: 0.85,
+            verdict: "fine",
+            why: "Getting towards the price where a nit starts looking at the exits.",
+          },
           {
             upTo: 1.8,
             verdict: "wrong",
@@ -511,7 +514,7 @@ export const checkpoint: DrillItem[] = [
           },
         ],
         explain:
-          "One group to aim at, tens, nines, sevens and sixes, and you've seen its number from both sides. They've got no draws to charge, so there's no hurry.",
+          "One group to aim at, tens, nines, sevens and sixes, and a nit's pairs only stand a small bill. They've got no draws to charge, so there's no hurry.",
       },
     ],
   },
@@ -568,7 +571,7 @@ export const checkpoint: DrillItem[] = [
           },
         ],
         explain:
-          "They don't fold top pair on the turn and they have folded it on the river. So get a call now that still leaves a bet they hate. If a club or an ace comes, change plans and get paid.\n\nIf you miss, $280 into $243 has to work a bit more than half the time. Three folds out of three is why you'd fire it. Against someone you haven't seen fold, take the free card and stop there.",
+          "They don't fold top pair on the turn and they have folded it on the river. So get a call now that still leaves a bet they hate. If a club or an ace comes, change plans and get paid.\n\nIf you miss, $280 into $243 has to work a bit more than half the time. You've seen them let top pair go for that, which is why you'd fire it. Against someone you haven't seen fold, take the free card and stop there.",
       },
     ],
   },
@@ -708,7 +711,7 @@ export const checkpoint: DrillItem[] = [
             id: "weak",
             label: "Nothing much, or they'd have bet",
             verdict: "wrong",
-            why: "Read their note again. They check a flush and wait.",
+            why: "Some people would have. This one checks a flush and waits.",
           },
           {
             id: "flush",
@@ -809,7 +812,7 @@ export const checkpoint: DrillItem[] = [
           "Your size came from the biggest group",
           "Bonus: you said which of your own hands wouldn't bet this much",
         ],
-        explain: "If you can do this out loud in twenty seconds, you're done with this module.",
+        explain: "If you can do that out loud while the dealer's waiting for you, you've got it.",
       },
     ],
   },

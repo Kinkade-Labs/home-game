@@ -161,8 +161,7 @@ const queensAce: Spot = {
     CO: {
       type: "maniac",
       tendencies: ["barrels-too-much"],
-      notes:
-        "Two pots tonight they bet all three streets into an ace: king-jack once, nine-eight once. No pair either time.",
+      notes: "Bets all three streets into an ace with no pair, no draw and no shame.",
     },
   },
   line: {
@@ -1181,7 +1180,7 @@ export const checkpoint: DrillItem[] = [
           },
         ],
         explain:
-          "Price both bets before you call the first one. $100 on its own needs 26%, and that's the wrong sum if there's another one coming.\n\nThen there are two ways it goes. Sometimes a bluff gives up, and you've won it for the $100. Sometimes they shove, and you do the river's own sum when it gets here. What makes the call is that you've watched them fire all three with nothing, twice.",
+          "Price both bets before you call the first one. $100 on its own needs 26%, and that's the wrong sum if there's another one coming.\n\nThen there are two ways it goes. Sometimes a bluff gives up, and you've won it for the $100. Sometimes they shove, and you do the river's own sum when it gets here. What makes the call is that this is somebody who fires all three with nothing.",
       },
       {
         id: "qa-river",
@@ -1195,7 +1194,7 @@ export const checkpoint: DrillItem[] = [
             id: "fold",
             act: "fold",
             verdict: "wrong",
-            why: "You need 18%. Fewer than one shove in five has to be nothing, and you've seen two.",
+            why: "You need 18%. Fewer than one shove in five has to be nothing, and this person does better than that before dinner.",
           },
           {
             id: "call",

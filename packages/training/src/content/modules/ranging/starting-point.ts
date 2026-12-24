@@ -1226,7 +1226,7 @@ export const STARTING_POINT: Lesson = {
           concepts: ["range", "capped"],
           kind: "say",
           prompt:
-            "Both have called and the flop has just landed. Ignore it. Out loud: what did each of them arrive with, and what didn't they?",
+            "Both have called and the flop's about to come. Out loud: what is each of them bringing to it, and what isn't there?",
           model:
             "The nit has a pocket pair up to jacks, or A-Q, A-J suited, K-Q suited. No queens-plus, no A-K, no rubbish. The big blind has nearly a third of the deck: any pair, any suited ace, lots of connected cards. She can still have aces, because I've seen her just call with them.",
           points: [

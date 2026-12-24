@@ -57,7 +57,7 @@ const tensRaised: Spot = {
   stack: 300,
   hero: "CO",
   cards: "Th Tc",
-  villains: { BB: { type: "nit", notes: "No raise after the flop in three hours." } },
+  villains: { BB: { type: "nit" } },
   line: {
     pre: "CO raise 10, BB call",
     flop: { cards: "8h 5c 2s", acts: "BB check, CO bet 14, BB raise 50" },
@@ -121,8 +121,6 @@ const sevensNit: Spot = {
   villains: {
     CO: {
       type: "nit",
-      notes:
-        "Showed ace-king twice tonight. Both times he'd bet the flop, missed, and checked it down.",
     },
   },
   line: {
@@ -180,7 +178,7 @@ export const comparedToWhat: Lesson = {
                 id: "few",
                 label: "Hardly any of them",
                 verdict: "best",
-                why: "One in nineteen, by the count on the next two screens.",
+                why: "About one in nineteen. It's worth counting.",
               },
             ],
             explain:
@@ -301,7 +299,7 @@ export const comparedToWhat: Lesson = {
               },
             ],
             explain:
-              "It has to be about ace-king in general. If he fires half of them you're around the price, and if he fires them all it's an easy call. A nit who's re-raised twice in four hours hasn't shown you that, so you let the jacks go. You'll meet these jacks again in a later module, with a shove on the river, and the same question decides that one.",
+              "It has to be about ace-king in general. If he fires half of them you're around the price, and if he fires them all it's an easy call. A nit who's re-raised twice in four hours hasn't shown you that, so you let the jacks go.",
           },
         },
       ],
@@ -1118,7 +1116,7 @@ export const comparedToWhat: Lesson = {
                 id: "fold",
                 act: "fold",
                 verdict: "wrong",
-                why: "You beat sixteen of his thirty-four hands, and you've seen him give those up after one bet. $30 to win $103 is a good price for that.",
+                why: "You beat sixteen of his thirty-four hands, and ace-king usually gives up after one bet. $30 to win $103 is a good price for that.",
               },
               {
                 id: "call",
@@ -1135,7 +1133,7 @@ export const comparedToWhat: Lesson = {
               },
             ],
             explain:
-              "Sixteen hands behind you, eighteen ahead, and the sixteen stop betting. Say you lose every pot against the big pairs, and an ace or a king beats you about three times in ten against the rest. You still win about a third of the time, for a price of 23%. That's about $13 better than folding.\n\nIt's a call for one bet. When he bets the turn it's the eighteen, and you're done. If he were the kind who checks ace-king on the flop, or fires it again, you'd fold here.",
+              "Sixteen hands behind you, eighteen ahead, and the sixteen stop betting. Give him every pot when he has the big pair, and let ace-king catch up three times in ten. You still win about a third of the time, for a price of 23%.\n\nIt's a call for one bet. When he bets the turn it's the eighteen, and you're done. All of that leans on ace-king firing once and stopping, which is what most nits do. If he were the kind who checks it on the flop, or fires it again, you'd fold here.",
           },
         },
         twists: [

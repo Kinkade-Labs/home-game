@@ -24,7 +24,7 @@ const aceJackHearts: Spot = {
   villains: {
     HJ: {
       type: "reg",
-      notes: "Has bet every flop they raised. Checked most of the turns, and folded two of them.",
+      notes: "Bets every flop after raising. Slows down on turns.",
     },
   },
   line: {
@@ -40,7 +40,7 @@ const aceNine: Spot = {
   villains: {
     HJ: {
       type: "rec",
-      notes: "Bet two turns tonight and showed both: ace-queen on a queen, and two pair.",
+      notes: "Bets a good hand and checks the rest, mostly.",
     },
   },
   line: {
@@ -97,7 +97,12 @@ const kingJackManiac: Spot = {
   id: "facing-bets.check-king-jack-maniac",
   hero: "BB",
   cards: "Kc Jc",
-  villains: { BTN: { type: "maniac", notes: "You've seen five rivers from them. Two were real." } },
+  villains: {
+    BTN: {
+      type: "maniac",
+      notes: "Bets every street. The rivers have been nonsense at least as often as not.",
+    },
+  },
   line: {
     pre: "BTN raise 10, BB call",
     flop: { cards: "Kd 7c 5s", acts: "BB check, BTN bet 15, BB call" },
@@ -244,7 +249,7 @@ export const checkpoint: DrillItem[] = [
             id: "call",
             act: "call",
             verdict: "best",
-            why: "Ace-high is ahead of a lot of what bets every flop. You've got the button, a heart out there, and you've seen what they do on turns.",
+            why: "Ace-high is ahead of a lot of what bets every flop. You've got the button, a heart out there, and somebody who slows down on turns.",
           },
           {
             id: "raise",
@@ -355,7 +360,7 @@ export const checkpoint: DrillItem[] = [
             id: "fold",
             act: "fold",
             verdict: "best",
-            why: "You called to beat hands that bet once. The two times you've seen this one bet twice, it was real.",
+            why: "You called to beat hands that bet once. From an ordinary rec, a second one this size is a queen or better most of the time.",
           },
           {
             id: "call",
@@ -581,8 +586,7 @@ export const checkpoint: DrillItem[] = [
         think: "choose",
         concepts: ["maniac", "bluff-catcher"],
         kind: "act",
-        prompt:
-          "$15, $40, and now $100 into $131. You've seen five of their rivers, and two were real.",
+        prompt: "$15, $40, and now $100 into $131.",
         options: [
           {
             id: "fold",
@@ -594,13 +598,13 @@ export const checkpoint: DrillItem[] = [
             id: "call",
             act: "call",
             verdict: "best",
-            why: "You need 30%, and the evidence says something like 60.",
+            why: "You need 30%, and this person's river bets are nonsense a lot more often than that.",
           },
           {
             id: "shove",
             act: "allin",
             verdict: "wrong",
-            why: "It only gets called by the two that were real.",
+            why: "It only gets called by the real ones.",
           },
         ],
         explain:

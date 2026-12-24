@@ -53,7 +53,7 @@ export const fiveFourDiamonds: Spot = {
     BB: {
       type: "rec",
       notes:
-        "Raises straights and two pair on wet flops, and flushes as soon as he makes them. Folded a good top pair to a big river bet when three hearts were out.",
+        "Plays his big hands fast on wet boards. One pair gets nervous when a flush card comes.",
     },
   },
   line: {
@@ -95,7 +95,7 @@ export const theCap: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Jack-nine-deuce, two clubs. You bet $12 with [7d 6d], he called. He raises two pair and sets on boards like this, you've seen it, so he hasn't got one. The turn's the five of hearts: nothing.\n\nThis is what people call {capped}. And everyone's been told what you do to a capped range.",
+          text: "Jack-nine-deuce, two clubs. You bet $12 with [7d 6d], he called. Like most people here, he raises two pair and sets on a board with this many draws, so he hasn't got one. The turn's the five of hearts: nothing.\n\nThis is what people call {capped}. And everyone's been told what you do to a capped range.",
         },
         {
           kind: "question",
@@ -344,7 +344,7 @@ export const theCap: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Most people who make a flush here raise it. They've been waiting for it, and a fourth club would spoil it. Tap this man and you'll see he's one of them. So give him something to raise.",
+          text: "Most people who make a flush here raise it. They've been waiting for it, and a fourth club would spoil it. This man plays his big hands fast, so he's probably one of them. Give him something to raise.",
         },
         {
           kind: "question",
@@ -429,7 +429,7 @@ export const theCap: Lesson = {
                 label: "Jacks",
                 hands: "AJ, KJ, QJ, JT, J8s",
                 in: ["folds", "calls"],
-                why: "Three clubs, a big bet, and he lets one pair go when a flush comes in. More fold than call.",
+                why: "Three clubs, a big bet and one pair. More fold than call.",
               },
               { id: "sets", label: "5-5", hands: "55", in: "calls" },
               {
@@ -531,7 +531,7 @@ export const theCap: Lesson = {
     },
     {
       id: "change-it",
-      title: "Change one thing",
+      title: "Is he still capped?",
       blocks: [
         {
           kind: "what-if",
@@ -1017,7 +1017,7 @@ export const theCap: Lesson = {
                   act: "bet",
                   size: 1.1,
                   verdict: "best",
-                  why: "There's a king and three diamonds out there. You've seen him let a better pair than a ten go on a board like this.",
+                  why: "There's a king and three diamonds out there, and a ten has to look past both of them for $90.",
                 },
               ],
               explain:
@@ -1162,7 +1162,7 @@ export const theCap: Lesson = {
           prompt:
             "You're about to bet $125 with seven-high. Say why, without stopping at “he's capped”.",
           model:
-            "He raises sets on the flop and flushes on the turn, and he did neither. What's left is nines, missed straights and some jacks. The first two fold to anything and he's folded a jack before when the flush came. I need 60% and I've got a bit more than that before a single jack folds.",
+            "He raises sets on the flop and flushes on the turn, and he did neither. What's left is nines, missed straights and some jacks. The first two fold to anything, and a jack isn't enjoying three clubs. I need 60% and I've got a bit more than that before a single jack folds.",
           points: [
             "You said what's missing and which action removed it",
             "You said what's left and which part goes",

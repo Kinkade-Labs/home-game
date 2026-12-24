@@ -46,7 +46,7 @@ export const aceTen: Spot = {
   hero: "BTN",
   cards: "As Ts",
   villains: {
-    UTG: { type: "nit", notes: "Raised ace-king and kings from up front tonight. Nothing else." },
+    UTG: { type: "nit", notes: "Raises from the first seat with about five hands." },
   },
   line: {
     pre: "UTG raise 10, BTN call",
@@ -142,7 +142,7 @@ export const OUTS: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You can see six cards, so 46 are missing, and each one is a shade over 2%. That's the whole secret behind the old {rule-of-2-and-4}: twice your outs. Add one at the end and it's nearly perfect.",
+          text: "You can see six cards, so 46 are missing, and each one is a shade over 2%. Hence the old {rule-of-2-and-4}: for one card, twice your outs. Add one at the end and it's nearly perfect.",
         },
         {
           kind: "math",
@@ -547,7 +547,7 @@ export const OUTS: Lesson = {
             },
           ],
           explain:
-            "30 ÷ 101 is 29.7%. A few of those clubs lose to a bigger flush, and the straights make up for it on the river. A call without any drama.",
+            "30 ÷ 101 is 29.7%. A few of those clubs lose to a bigger flush, and the straights make up for it on the river. Call, and don't agonise.",
         },
       ],
     },
@@ -680,7 +680,7 @@ export const OUTS: Lesson = {
               id: "three",
               label: "As three outs: top pair beats a pair of kings",
               verdict: "wrong",
-              why: "It beats king-queen. Look at what he's raised from this seat tonight.",
+              why: "It beats king-queen. A nit in the first seat folds king-queen, or limps it on a wild night.",
             },
             {
               id: "half",
@@ -690,7 +690,7 @@ export const OUTS: Lesson = {
             },
           ],
           explain:
-            "Nine spades, all of them the best flush. The aces look like outs and they're the opposite: against ace-king, pairing your ace is how you lose a big pot. Same card, different person, different count.",
+            "Nine spades, all of them the best flush. The aces look like outs and they're the opposite: against ace-king, pairing your ace is how you lose a big pot.",
         },
         {
           id: "count",
@@ -812,7 +812,7 @@ export const OUTS: Lesson = {
           within: 0,
           unit: "outs",
           explain:
-            "An ace pairs both of you and his queens stay in front, so that's the jacks and three kings: seven. Give him two spades instead and the [Js] and [Ks] go as well, because they make his flush. Nothing about your hand changed. An out is only an out against something.",
+            "An ace pairs both of you and his queens stay in front, so that's the jacks and three kings: seven. Give him two spades instead and the [Js] and [Ks] go as well, because they make his flush. Your hand is what it was a minute ago. His isn't.",
         },
       ],
     },

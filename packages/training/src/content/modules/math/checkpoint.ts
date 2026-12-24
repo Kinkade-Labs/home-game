@@ -53,8 +53,7 @@ export const queenRiver: Spot = {
   villains: {
     HJ: {
       type: "rec",
-      notes:
-        "Bets flops and turns with his draws. He's bet two big rivers tonight and had it both times.",
+      notes: "Bets flops and turns with his draws. You haven't seen him bet a river yet.",
     },
   },
   line: {
@@ -80,8 +79,7 @@ export const eightSevenRiver: Spot = {
   villains: {
     BB: {
       type: "rec",
-      notes:
-        "Called $15 on a river with third pair. Folded the same kind of hand to $60, to $50, and to $75 tonight.",
+      notes: "Pays small river bets with any old pair. Gets stingy when they're big.",
     },
   },
   line: {
@@ -100,7 +98,7 @@ export const coldShove: Spot = {
     CO: { type: "rec" },
     BB: {
       type: "nit",
-      notes: "Showed aces, then kings, the only two times he's put a lot in tonight.",
+      notes: "Hasn't re-raised anybody tonight.",
     },
   },
   line: { pre: "CO raise 10, BTN raise 35, SB fold, BB allin, CO fold" },
@@ -343,13 +341,13 @@ export const CHECKPOINT: DrillItem[] = [
             id: "fold",
             act: "fold",
             verdict: "best",
-            why: "If he gives up on half the misses it's 6 out of 25: 24%, and you need 33. Two big rivers, two real hands.",
+            why: "If he gives up on half the misses it's 6 out of 25: 24%, and you need 33. Most recs give up on more than half.",
           },
           {
             id: "call",
             act: "call",
             verdict: "fine",
-            why: "If he fires all of them it's right, and there are players who do: a reg with some nerve, any maniac. Nothing tonight says he's one.",
+            why: "If he fires all of them it's right, and there are players who do: a reg with some nerve, any maniac. You'd be guessing that he's one.",
           },
           {
             id: "shove",
@@ -359,7 +357,7 @@ export const CHECKPOINT: DrillItem[] = [
           },
         ],
         explain:
-          "The arithmetic fits on a napkin: 39% if he bluffs them all, 24% if he bluffs half, and you need 33%. So the whole decision is one question about him, and the only two rivers you've seen say fold.",
+          "The arithmetic fits on a napkin: 39% if he bluffs them all, 24% if he bluffs half, and you need 33%. So it comes down to how often he bets his misses, and you don't know.\n\nWhen you don't know, use what most people like him do. Most recs bet a draw twice and then lose their nerve. If he turns over jack-nine here one day, remember it.",
       },
     ],
   },
@@ -435,14 +433,14 @@ export const CHECKPOINT: DrillItem[] = [
             id: "check",
             act: "check",
             verdict: "wrong",
-            why: "Eight-high wins nothing. It gives up on a pot that he's shown you how to win.",
+            why: "Eight-high wins nothing. It gives up on a pot that's there to be won.",
           },
           {
             id: "third",
             act: "bet",
             size: 0.33,
             verdict: "fine",
-            why: "His missed draws and ace-highs go, and that's enough to show a small profit. The tens and little pairs call, because that's the $15 he calls with third pair.",
+            why: "His missed draws and ace-highs go, and that's enough to show a small profit. The tens and little pairs call, because $17 is his kind of price.",
           },
           {
             id: "pot",
@@ -453,7 +451,7 @@ export const CHECKPOINT: DrillItem[] = [
           },
         ],
         explain:
-          "Split him three ways. Jacks and the odd four call, and that's about a quarter of it. Missed straights and ace-highs fold to anything. Tens and down are the ones listening to your number, and he's told you theirs: $15 yes, $60 no.",
+          "Split him three ways. Jacks and the odd four call, and that's about a quarter of it. Missed straights and ace-highs fold to anything. Tens and down are the ones listening to your number, and a full-pot bet is one they don't like.",
       },
     ],
   },
@@ -480,13 +478,13 @@ export const CHECKPOINT: DrillItem[] = [
             id: "forty",
             label: "About two in five",
             verdict: "fine",
-            why: "That's right if he does this with queens and ace-king as well. He's shown aces, then kings.",
+            why: "That's right if he does this with queens and ace-king as well. Some nits do. Over a raise and a re-raise, many don't.",
           },
           {
             id: "half",
             label: "About half",
             verdict: "wrong",
-            why: "Only against queens and down, and he's never shown you one of those in a spot like this.",
+            why: "Only against queens and down, and a nit doesn't shove those over two people who've already raised.",
           },
         ],
         explain:
@@ -503,7 +501,7 @@ export const CHECKPOINT: DrillItem[] = [
             id: "fold",
             act: "fold",
             verdict: "best",
-            why: "You need 40%. You've got about 18 against the hands he's shown.",
+            why: "You need 40%, and you've got about 18 against aces and kings.",
           },
           {
             id: "call",
@@ -558,7 +556,7 @@ export const CHECKPOINT: DrillItem[] = [
           },
         ],
         explain:
-          "55 over 51 is one bet. Against someone who hasn't folded a pair, with top pair, top kicker, make it. No plan needed, there's nothing left to plan.",
+          "55 over 51 is one bet. Against someone who hasn't folded a pair, with top pair, top kicker, make it.",
       },
     ],
   },

@@ -72,7 +72,7 @@ export const regChecksRiver: Spot = {
     CO: {
       type: "reg",
       notes:
-        "Bet a river with second pair for value an hour ago, and got paid. Checked another one and folded to a bet.",
+        "Bets thin on rivers: second pair, for value, an hour ago. When they check one, they usually let it go.",
     },
   },
   line: {
@@ -102,7 +102,7 @@ export const offScript: Spot = {
     BTN: {
       type: "reg",
       tendencies: ["stabs-when-checked-to"],
-      notes: "When the raiser checks a flop to them, they've bet it four times out of five.",
+      notes: "Hardly ever lets a flop go by when the raiser has checked it to them.",
     },
   },
   line: {
@@ -142,7 +142,7 @@ const regGaveUp: Spot = {
   villains: {
     CO: {
       type: "reg",
-      notes: "Bets top pair on every street. You've watched them do it three times.",
+      notes: "Bets top pair on every street.",
     },
   },
   line: {
@@ -295,7 +295,7 @@ export const THE_REG: Lesson = {
               },
             ],
             explain:
-              "Everyone has the same 41 good hands. The thin bettor adds 23 you beat, and the bluffer has up to 51.\n\nWith king-jack (and the odd chop) you win about 6% against somebody who adds neither, 37% against the thin one, and over half against somebody who fires all of that air. If they only fire half of it, still about 40%. You need 30%.\n\nThose are the full lists. A thin bettor who stops with half of their queens, jacks and tens puts you right back at the price, so what you've seen them bet, and on what board, matters more than the word “thin”.",
+              "Everyone has the same 41 good hands. The thin bettor adds 23 you beat, and the bluffer has up to 51.\n\nWith king-jack (and the odd chop) you win about 6% against somebody who adds neither, 37% against the thin one, and over half against somebody who fires all of that air. If they only fire half of it, still about 40%. You need 30%.\n\nReal people bet some of these and check the rest. A thin bettor who only goes with half of their queens, jacks and tens puts you right back at the price. So “bets thin” is a start, and “bet tens on a king-high board” is a lot better.",
           },
         },
         {
@@ -332,7 +332,7 @@ export const THE_REG: Lesson = {
                 id: "check",
                 act: "check",
                 verdict: "fine",
-                why: "It costs nothing, and you've only got two hands to go on. But nine-high never wins, and this looks like somebody who's finished.",
+                why: "It costs nothing, and you could be wrong about them. But nine-high never wins, and this looks like somebody who's finished.",
               },
               {
                 id: "small",
@@ -350,7 +350,7 @@ export const THE_REG: Lesson = {
               },
             ],
             explain:
-              "They planned to bet good hands and they didn't bet. The king's one of yours as far as they can tell: you called two streets and king-queen looks just like that. And you've seen this one check a river and then fold it.\n\nThat's three separate things to know about somebody: whether they bet thin, whether they fire their misses, and whether they let go once they've checked. Seeing one doesn't prove the others.",
+              "They planned to bet good hands and they didn't bet. The king's one of yours as far as they can tell: you called two streets and king-queen looks just like that. And once they've checked, this one lets go.\n\nBetting thin, firing the misses and folding after a check are three different habits. Plenty of people have one of them and not the others, so don't read all three off a single hand.",
           },
         },
         {
@@ -388,7 +388,7 @@ export const THE_REG: Lesson = {
                 id: "check",
                 act: "check",
                 verdict: "best",
-                why: "They bet four times in five when the raiser checks. Let their ten-nine and ace-five put money in.",
+                why: "A checked flop is something this one can't leave alone. Let their ten-nine and ace-five put money in.",
               },
               {
                 id: "huge",
@@ -545,7 +545,7 @@ export const THE_REG: Lesson = {
                     },
                   ],
                   explain:
-                    "About 37% if every queens, jacks and tens bets three times, and you need 30%. That's 15 combos, and you need about 8 of them to show up. Without tens on a king-high board in your notes I'd fold. They aren't bluffing you. You're just ahead of a good part of what they think is value.",
+                    "You win about 37% if they bet queens, jacks and tens like this every time, and you need 30%, so about half the time will do. The tens on a king-high board are what make it a call. If all you knew was “bets a lot of rivers”, I'd fold. They aren't bluffing you, either. You're just ahead of a good part of what they think is value.",
                 },
                 shift:
                   "The strong hands are the same 41. They've added worse ones to the bottom, and king-jack sits above the new line.",

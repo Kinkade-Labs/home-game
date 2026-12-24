@@ -44,7 +44,7 @@ const queensFortyPercent: Spot = {
     CO: {
       type: "rec",
       notes:
-        "Got re-raised three times tonight and shoved each time: tens, jacks, ace-king. “I hate flops.”",
+        "When he likes his hand and somebody re-raises, he usually just shoves. “I hate flops.”",
     },
   },
   line: { pre: "CO raise 12, BTN raise 40, SB fold, BB fold, CO raise 120" },
@@ -254,7 +254,7 @@ export const IT_IS_ACES: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You re-raise queens to $40. The original raiser thinks about it and makes it **$120**. Not all in, though he's shoved every other time this happened: tens, jacks, ace-king.",
+          text: "You re-raise queens to $40. The original raiser thinks about it and makes it **$120**. Not all in, though this is a man who'd shove tens, jacks or ace-king to get out of seeing a flop. He says so himself.",
         },
         {
           kind: "question",
@@ -285,7 +285,7 @@ export const IT_IS_ACES: Lesson = {
               },
             ],
             explain:
-              "Fear shoves and greed leaves change. You've seen what he does with tens, jacks and ace-king, and this isn't it. What's left is mostly aces and kings.\n\nThat matters for your queens. You need 33% to call the $80. Against aces and kings you've got 18, so it's a fold, one of the few times you'll say so. If you'd never seen where his ace-king goes, you'd have to leave it in, you'd be at 40%, and you'd be calling.",
+              "Fear shoves and greed leaves change. He shoves the hands that worry him, and this isn't that. What's left is mostly aces and kings.\n\nThat matters for your queens. You need 33% to call the $80. Against aces and kings you've got 18, so it's a fold, one of the few times you'll say so. Against somebody you didn't know, you'd have to leave ace-king in. Then you'd be at 40%, and you'd be calling.",
           },
         },
         {

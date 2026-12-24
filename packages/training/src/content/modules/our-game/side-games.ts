@@ -345,7 +345,7 @@ export const sideGames: Lesson = {
             concepts: ["combo", "range", "bluff-to-value"],
             kind: "sort",
             prompt:
-              "The nit raised, you called with [Kd Jd], and they've bet the flop, the turn, and now $70 into $115. Two of their last three-street stories ended in seven-deuce. Where do these go?",
+              "The nit raised, you called with [Kd Jd], and they've bet the flop, the turn, and now $70 into $115. Twice tonight a story like this has ended in seven-deuce and a little bow. Where do these go?",
             buckets: [
               { id: "beats", label: "Beats your king" },
               { id: "loses", label: "You beat it" },
@@ -377,7 +377,7 @@ export const sideGames: Lesson = {
         },
         {
           kind: "text",
-          text: "So you need about twelve of the sixteen: they have to raise it before the flop *and* fire all three streets with it three times in four. Folding is reasonable. Two hands you saw say they *can*, and you didn't see the ones they threw away.\n\nHow many could there be? Anybody's dealt seven-deuce about once in 83 hands. In an evening of 150 or so that's one or two, and this nit has shown you two. That doesn't leave much room for ones they quietly folded. It's why I'd call, by a hand or so, and why with one showing I wouldn't.",
+          text: "So you need about twelve of the sixteen: they have to raise it before the flop *and* fire all three streets with it three times in four. That's a lot to ask of a nit, and folding is reasonable.\n\nI'd call, by a hand or so. You only get dealt seven-deuce about once in 83 hands, so somebody who's turned it over twice in one evening can't have been quietly folding many.",
         },
       ],
     },

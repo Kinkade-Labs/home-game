@@ -21,7 +21,7 @@ const missedHearts: Spot = {
   hero: "BTN",
   cards: "As Qd",
   villains: {
-    BB: { type: "reg", notes: "Bets big on rivers when his draw misses. You've seen two." },
+    BB: { type: "reg", notes: "Will bet big on a river when his draw misses." },
   },
   line: {
     pre: "BTN raise 10, BB call",
@@ -669,7 +669,7 @@ export const YOUR_TWO_CARDS: Lesson = {
             concepts: ["bluff-catcher", "unblock"],
             kind: "choice",
             prompt:
-              "The reg bets $50 into $45, and you've seen him do this twice with a busted draw. You hold [As Qd]. What do your cards do to his bluffs?",
+              "The reg bets $50 into $45, and he's the sort who does this with a busted draw. You hold [As Qd]. What do your cards do to his bluffs?",
             options: [
               {
                 id: "leave",

@@ -29,7 +29,7 @@ export const foursTwoBarrels: Spot = {
     BB: {
       type: "rec",
       notes:
-        "Twice tonight he called two bets with second pair, an overcard came on the river, and he folded to a pot-size bet. Calls turns with open-enders and flush draws, not with gutshots.",
+        "Calls two bets with second pair, then gives it up when a bigger card lands. Doesn't pay for gutshots.",
     },
   },
   line: {
@@ -56,6 +56,15 @@ export const eightsCheckedTurn: Spot = {
 export const aceEightStation = vary(aceEight, {
   id: "bluffing.a8-station",
   villains: { HJ: { type: "station" } },
+});
+export const aceEightKnown = vary(aceEight, {
+  id: "bluffing.a8-known",
+  villains: {
+    HJ: {
+      notes:
+        "Every Friday for years. Bets one pair small on the river, gets raised big, folds, and tells everyone about it.",
+    },
+  },
 });
 export const aceEightBigBet = vary(aceEight, {
   id: "bluffing.a8-big-bet",
@@ -375,7 +384,7 @@ export const tooGood: Lesson = {
         },
         {
           kind: "text",
-          text: "You can check it at the table. Picture him turning over a hand you beat: ten-eight, ace-six, a pair of treys. Would he have paid $47 to get here with that? If not, those hands are gone. You're not holding a pair any more, you're holding five-high with a story.\n\nSo it's allowed to bluff. Nines are a third of what he's got, all of them beat you, and you've seen him put second pair down twice when an overcard came.",
+          text: "You can check it at the table. Picture him turning over a hand you beat: ten-eight, ace-six, a pair of treys. Would he have paid $47 to get here with that? If not, those hands are gone. You're not holding a pair any more, you're holding five-high with a story.\n\nSo it's allowed to bluff. Nines are a third of what he's got, all of them beat you, and a queen landing on top is what makes a man like this put one down.",
         },
       ],
     },
@@ -441,7 +450,7 @@ export const tooGood: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You know this one from the first module, where it was a fold. Ace-eight in the big blind. He bet the flop, checked the king, and now it's $25 into $41. Same cards, same money. What's new is something you've watched him do. Tap his seat.",
+          text: "You know this one from the first module, where it was a fold. Ace-eight in the big blind. He bet the flop, checked the king, and now it's $25 into $41. Back then the choice was call or fold. There's a third button.",
         },
         {
           kind: "thinking",
@@ -456,7 +465,7 @@ export const tooGood: Lesson = {
             },
             {
               think: "predict",
-              text: "He's called $75 twice with a pair like this. A really big raise is different: he's faced four of those and let every one go.",
+              text: "$75 is a price a pair of queens pays, grumbling. $210 is a different conversation. Whether he has it, I don't know yet.",
             },
           ],
         },
@@ -469,44 +478,100 @@ export const tooGood: Lesson = {
           ],
         },
         {
-          kind: "question",
-          question: {
-            id: "a8-act",
-            think: "choose",
-            concepts: ["fold-equity", "capped"],
-            kind: "act",
-            prompt:
-              "He's folded a big pair to a $200 raise four times out of four, and called the two smaller ones. $25 to call.",
-            options: [
-              {
-                id: "fold",
-                act: "fold",
-                verdict: "fine",
-                why: "Costs nothing. Better than three in four is a lot to ask, and four hands isn't many. If you'd only seen him fold twice this would be the best play.",
+          kind: "what-if",
+          whatIf: {
+            id: "a8-river",
+            title: "The third button",
+            start: {
+              table: { spot: aceEight },
+              question: {
+                id: "a8-act",
+                think: "choose",
+                concepts: ["fold-equity", "capped"],
+                kind: "act",
+                prompt: "You haven't seen him face a big raise with one pair. $25 to call.",
+                options: [
+                  {
+                    id: "fold",
+                    act: "fold",
+                    verdict: "best",
+                    why: "It costs nothing. The raise needs better than three folds in four, and you'd be guessing at all of them.",
+                  },
+                  {
+                    id: "call",
+                    act: "call",
+                    verdict: "wrong",
+                    why: "He bets one pair here and you've got a smaller one.",
+                  },
+                  {
+                    id: "small",
+                    act: "raise",
+                    to: 75,
+                    verdict: "wrong",
+                    why: "Queens and jacks look at $75, sigh, and put it in.",
+                  },
+                  {
+                    id: "big",
+                    act: "raise",
+                    to: 210,
+                    verdict: "fine",
+                    why: "The right idea at the right size. Hardly any top to his range, all middle. Some recs drop queens here and some can't, and you don't know which you've got.",
+                  },
+                ],
+                explain:
+                  "The lists are finally different. A call beats almost nothing, and a raise is aimed at tens, jacks and queens, all better than you. That's what it looks like when a pair **could** bluff. But three in four is a lot to ask of somebody you haven't watched, so with an ordinary rec it's a fold and not a big mistake either way.",
               },
+            },
+            twists: [
               {
-                id: "call",
-                act: "call",
-                verdict: "wrong",
-                why: "He bets one pair here and you've got a smaller one.",
-              },
-              {
-                id: "small",
-                act: "raise",
-                to: 75,
-                verdict: "wrong",
-                why: "You've seen what happens to $75. Twice.",
-              },
-              {
-                id: "big",
-                act: "raise",
-                to: 210,
-                verdict: "best",
-                why: "Hardly any top to his range, all middle, and a man who's shown you four times what he does with the middle at this price.",
+                id: "known",
+                changes: "player",
+                say: "Same bet, but you've played with him every Friday for years. He bets one pair small on the end, somebody raises big, he folds, and you hear about it in the car park.",
+                from: "start",
+                table: { spot: aceEightKnown },
+                question: {
+                  id: "a8-known",
+                  think: "choose",
+                  concepts: ["fold-equity", "capped"],
+                  kind: "act",
+                  prompt: "$25 to call. You've got ace-eight and a long memory.",
+                  options: [
+                    {
+                      id: "fold",
+                      act: "fold",
+                      verdict: "fine",
+                      why: "Nobody will blame you. You're leaving a pot to a man you know lets it go.",
+                    },
+                    {
+                      id: "call",
+                      act: "call",
+                      verdict: "wrong",
+                      why: "Knowing him doesn't make your eight bigger than his jacks.",
+                    },
+                    {
+                      id: "small",
+                      act: "raise",
+                      to: 75,
+                      verdict: "wrong",
+                      why: "It's the *big* raise he hates. This one he pays, and then complains about that instead.",
+                    },
+                    {
+                      id: "big",
+                      act: "raise",
+                      to: 210,
+                      verdict: "best",
+                      why: "All middle, and a man who's shown you for years what he does with the middle at this price.",
+                    },
+                  ],
+                  explain:
+                    "Now a pair should bluff. It's rare, and it hangs on that one habit: this kind of bet from him, a big raise back, and a fold. Seeing it once would only tell you he **can** do it, and at three folds in four you break even.",
+                },
+                shift:
+                  "His range didn't change, and neither did your eight or the price. You went from hoping the middle folds to knowing it does.",
               },
             ],
-            explain:
-              "Now the lists are different. A check or a call beats almost nothing; a raise folds tens, jacks and queens, all better than you. That's what it looks like when a pair should bluff. It's rare, and it hangs on those four folds: same bet from him, same size of raise. One wouldn't do, and neither would two. At three folds in four you lose a little.",
+            lesson:
+              "The shape of his bet says who a raise is aimed at. The person says whether it lands. You need both before you turn a pair into a bluff.",
           },
         },
       ],
@@ -556,7 +621,7 @@ export const tooGood: Lesson = {
     },
     {
       id: "what-if",
-      title: "Change one thing",
+      title: "Same river, both lists again",
       blocks: [
         {
           kind: "what-if",
@@ -795,7 +860,7 @@ export const tooGood: Lesson = {
             },
           ],
           explain:
-            "It rests on two things you've seen: he puts second pair down, and he doesn't chase gutshots for $35. Against somebody who'd call the turn with any jack-ten, there are a dozen more straights here and you check. The part to remember is that “I've got a pair” isn't a reason to check any more.",
+            "It rests on two habits: he gives up second pair when an overcard lands, and he doesn't chase gutshots for $35. You can be wrong about either. Against somebody who'd call the turn with any jack-ten, there are a dozen more straights here and you check. The part to remember is that “I've got a pair” isn't a reason to check any more.",
         },
       ],
       tags: { level: 3, players: ["rec"], street: "river", depth: "deep", ...LAST_TO_ACT },
@@ -976,7 +1041,7 @@ export const tooGood: Lesson = {
                   id: "middle",
                   label: "One pair, nines to queens, wanting a bit of money",
                   verdict: "best",
-                  why: "He'd have bet a king or a set on that turn. And you know what his half-pot river bets have been.",
+                  why: "He'd have bet a king or a set on that turn. And about half the pot is what a pair costs from him.",
                 },
                 {
                   id: "polar",
@@ -1008,7 +1073,7 @@ export const tooGood: Lesson = {
               think: "choose",
               concepts: ["polar"],
               kind: "act",
-              prompt: "$80 into $41. He's never done this with one pair.",
+              prompt: "$80 into $41. With one pair he bets small.",
               options: [
                 {
                   id: "fold",

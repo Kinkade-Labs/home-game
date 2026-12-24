@@ -26,7 +26,7 @@ import {
 } from "./kit";
 
 const NOT_ACE_JACK =
-  "Bets rivers small with one good pair, and now and then with a missed draw. Facing shoves of $240 or more, folded king-jack, queens and queen-jack. Called twice with ace-jack. Paid off $110 with any of them.";
+  "Bets rivers small with one good pair, and now and then with a miss. Pays an ordinary raise. For a whole stack they fold one pair, unless it's ace-jack.";
 
 /** Second pair against a third small bet. */
 const nineEight: Spot = {
@@ -80,8 +80,7 @@ const thinRaiser = vary(raised, {
   villains: {
     BB: {
       type: "reg",
-      notes:
-        "Raises small river bets with plain top pair. Done it three times tonight, and twice folded it to a shove.",
+      notes: "Raises small river bets with plain top pair. Usually lets it go if somebody shoves.",
     },
   },
 });
@@ -142,7 +141,7 @@ const aces: Spot = {
     CO: {
       type: "rec",
       notes:
-        "Bets a jack for a little on rivers, and sometimes two pair. Checks misses. You've raised them off a jack twice, and been called by one twice.",
+        "Bets a jack for a little on rivers, and sometimes two pair. Checks misses. Raise, and it's a coin flip whether the jack goes.",
     },
   },
   line: {
@@ -172,7 +171,7 @@ export const raiseBar: Lesson = {
         sort(
           "what-bets",
           { think: "read", on: ["thin-value", "combo"] },
-          "Read the note. What makes this $35 bet, and do you beat it?",
+          "What makes this $35 bet, and do you beat it?",
           { lose: "Beats you", win: "You beat it" },
           [
             item(
@@ -206,7 +205,7 @@ export const raiseBar: Lesson = {
       "Count the third door",
       { spot: nineEight },
       text(
-        "Say you shove $248. There's $142 to win. Folding is worth zero and calling's worth $2.50, so the shove has to beat $2.50.",
+        "There are three doors here and you only get to use one. So a raise isn't competing with folding. It's competing with whichever of the other two is better.\n\nSay you shove $248. There's $142 to win. Folding is worth zero and calling's worth $2.50, so the shove has to beat $2.50.",
       ),
       sums(
         "Shove $248 into $142",
@@ -226,19 +225,25 @@ export const raiseBar: Lesson = {
         act(
           "door",
           { think: "choose", on: ["fold-equity", "bluff"] },
-          "Go back to the note. Ace-jack calls. The other good pairs have folded, once each.",
+          "Go back to what you know about them. Ace-jack calls a shove. The other good pairs mostly don't.",
           [
             move(
               "fold",
               "fold",
               "fine",
-              "Costs you $2.50. If you don't trust a few showdowns, do this or call.",
+              "Costs you $2.50. If you aren't sure about them, do this or call.",
             ),
             move("call", "call", "fine", "Worth about $2.50. No harm in it."),
-            move("small", "raise", "wrong", "They've paid $110 with exactly this hand.", 0.6),
+            move(
+              "small",
+              "raise",
+              "wrong",
+              "They pay an ordinary raise with exactly this hand.",
+              0.6,
+            ),
             move("jam", "allin", "best", "Take out ace-jack and 36 pairs go. You need 29."),
           ],
-          "At 36 folds the shove makes about $47. If they only let go of half the pairs, it loses $23. Five showdowns is a small pile to rest $248 on, which is why the other two doors are fine. With no showdowns at all, the shove's the worst thing here.",
+          "If all 36 go, the shove makes about $47. If only half the good pairs do, it loses $23. So it rests on how well you know this person, and that's why the other two doors are fine. Against a stranger the shove's the worst thing here. Most people at our table pay with top pair.",
         ),
       ),
     ),
@@ -350,7 +355,7 @@ export const raiseBar: Lesson = {
               move("call", "call", "fine", "Wins $2.50."),
               move("jam", "allin", "best", "36 pairs go. You need 29."),
             ],
-            "About $47, on this record.",
+            "About $47, if you've got them right.",
           ),
         },
         [
@@ -383,22 +388,17 @@ export const raiseBar: Lesson = {
               "$35 to call, $142 in the middle.",
               [
                 move("fold", "fold", "fine", "Close to a call, as before."),
-                move(
-                  "call",
-                  "call",
-                  "best",
-                  "$2.50. The only door left that's worth anything you've seen.",
-                ),
+                move("call", "call", "best", "$2.50. The only door left that's worth anything."),
                 move(
                   "jam",
                   "allin",
                   "wrong",
-                  "Only 21 of the 48 pairs have to go. But it's $113 more, and they've paid $110 with this hand.",
+                  "Only 21 of the 48 pairs have to go. But it's only $113 more, and they pay that with this hand.",
                 ),
               ],
-              "The sum got friendlier and the evidence went away. A smaller shove needs fewer folds and gets fewer still.",
+              "The sum got friendlier and the person got braver. A smaller shove needs fewer folds and gets fewer still.",
             ),
-            "The bar dropped from 29 pairs to 21, which looks like good news. The folds you saw were at $240 and up.",
+            "The bar dropped from 29 pairs to 21, which looks like good news. But they fold for a big stack, and this isn't one.",
           ),
           twist(
             "big-bet",
@@ -477,15 +477,15 @@ export const raiseBar: Lesson = {
         { think: "predict", on: ["showdown-value", "fold-equity"] },
         "King-jack again. If all eight ace-jacks folded to the shove, it would make $99 and the call $68. Each ace-jack that calls instead of folding costs the shove about $7. How many have to call before calling is better?",
         [5, 1, "combos"],
-        "$31 ÷ $7 is 4.4, so the fifth one does it. Someone who folds ace-jack half the time makes this shove a hair better than the call. Someone you've seen call with it twice doesn't.",
+        "$31 ÷ $7 is 4.4, so the fifth one does it. Someone who folds ace-jack half the time makes this shove a hair better than the call. Someone who always calls with it doesn't.",
       ),
       act(
         "why-not-jam",
         { think: "choose", on: ["showdown-value", "fold-equity"] },
-        "A friend leans in. “Shove, they'll fold ace-jack.” You've watched two of them call.",
+        "A friend leans in. “Shove, they'll fold ace-jack.” You've watched them call with it.",
         [
           move("fold", "fold", "wrong", "You're beating most of this."),
-          move("call", "call", "best", "On what you've seen, that's $68 against $43."),
+          move("call", "call", "best", "Against this person, that's $68 against $43."),
           move("jam", "allin", "wrong", "It's a fine idea about a different person."),
         ],
         "Your friend's logic is right and their facts are wrong. Argue about the facts.",
@@ -601,14 +601,19 @@ export const raiseBar: Lesson = {
           twist(
             "thin-raiser-reg",
             "player",
-            "Same cards. This one raises small river bets with plain top pair. You've seen it three times tonight, and twice they folded it to a shove.",
+            "Same cards. This one raises small river bets with plain top pair, and usually lets it go if you come over the top.",
             { spot: thinRaiser },
             act(
               "thin-raiser-move",
               { think: "choose", on: ["fold-equity", "bluff"] },
               "$60 to call, $155 in the middle, $253 behind. Say they raise 36 plain kings and 18 hands that never fold.",
               [
-                move("fold", "fold", "best", "Two thirds of 36 is 24. You'd need 34."),
+                move(
+                  "fold",
+                  "fold",
+                  "best",
+                  "Say two in three of the 36 go. That's 24, and you'd need 34.",
+                ),
                 move(
                   "call",
                   "call",
@@ -704,7 +709,7 @@ export const raiseBar: Lesson = {
       act(
         "ace-five-river",
         { think: "choose", on: ["fold-equity", "thin-value"] },
-        "You've raised this person off a jack twice and been called by one twice.",
+        "Raise this person here and a jack folds about half the time.",
         [
           move("fold", "fold", "best", "Half of 24 is 12. You need 22."),
           move(
@@ -722,7 +727,7 @@ export const raiseBar: Lesson = {
           ),
           move("tiny", "raise", "wrong", "A jack calls that and shrugs.", 0.35),
         ],
-        "Small pot, small bet, and it's still a fold. Seeing a jack fold twice is worth knowing. Two calls next to it are worth just as much.",
+        "Small pot, small bet, and it's still a fold. A small bet always looks as if it could be pushed around. Half the jacks agree with you, and you needed nearly all of them.",
       ),
     ),
     drill(

@@ -319,7 +319,7 @@ export const stealingOne: Lesson = {
                 label: "A nine, or T-T",
                 hands: "A9, Q9, J9, T9, 98, TT",
                 in: "some",
-                why: "They've folded small pairs on the river tonight. A nine is the edge of it.",
+                why: "They let small pairs go on the river. A nine is the edge of it.",
               },
               { id: "kings", label: "A king", hands: "KQ, KJ, KT", in: "calls" },
               {
@@ -348,7 +348,7 @@ export const stealingOne: Lesson = {
             concepts: ["break-even", "bluff", "barrel"],
             kind: "act",
             prompt:
-              "$127 in the middle, $237 behind. This is the person who's folded a small pair on the river twice tonight. What do you do, and why?",
+              "$127 in the middle, $237 behind. This person pays turns with all sorts, then lets the small stuff go on the river. What do you do, and why?",
             options: [
               {
                 id: "check",
@@ -378,7 +378,7 @@ export const stealingOne: Lesson = {
               },
             ],
             explain:
-              "$95 into $127 needs to work 43% of the time. The draws, sixes and small pairs are 106 of the 225 hands, 47% by themselves. Add a third of the nines and you're at 56%.\n\nLook at what that leans on. More than half of those 106 are missed gutshots that paid $40 on the turn, and most people don't. You've seen this one do it. Against somebody who calls the flop loosely and then tightens up, you'd be under 40% and you'd check.",
+              "$95 into $127 needs to work 43% of the time. The draws, sixes and small pairs are 106 of the 225 hands, 47% by themselves. Add a third of the nines and you're at 56%.\n\nLook at what that leans on. More than half of those 106 are missed gutshots that paid $40 on the turn, and most people don't. This one does. Against somebody who calls the flop loosely and then tightens up, you'd be under 40% and you'd check.",
           },
         },
         {
@@ -603,7 +603,7 @@ export const stealingOne: Lesson = {
                     "The flop and turn bets were fine. They had help. The river bet never had any, and this time the person has told you they don't fold pairs. Giving up here is the same skill as firing was in the first one.",
                 },
                 shift:
-                  "The cards and the pot are the same. What went is everything you'd seen the other person do: pay the turn with gutshots, and fold small pairs. Those two sentences were holding the bluff up.",
+                  "The cards and the pot are the same. What went is everything you knew about the other person: they pay the turn with gutshots, and they fold small pairs. Those two sentences were holding the bluff up.",
               },
             ],
             lesson:

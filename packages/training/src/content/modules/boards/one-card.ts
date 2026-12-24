@@ -12,13 +12,7 @@ const queens: Spot = {
   stack: 300,
   hero: "CO",
   cards: "Qh Qs",
-  villains: {
-    BB: {
-      type: "rec",
-      notes:
-        "Raises when he makes a straight early. Has bet two missed draws on rivers tonight, both for about half the pot.",
-    },
-  },
+  villains: { BB: { type: "rec" } },
   line: {
     pre: "CO raise 10, BB call",
     flop: { cards: "9c 8d 4s", acts: "BB check, CO bet 14, BB call" },
@@ -29,6 +23,12 @@ const queens: Spot = {
 const queensDeuce = vary(queens, {
   id: "boards.qq-one-card-deuce",
   line: { river: { card: "2d", acts: "BB bet 55" } },
+});
+const queensDeuceGivesUp = vary(queensDeuce, {
+  id: "boards.qq-one-card-gives-up",
+  villains: {
+    BB: { notes: "Showed two busted straight draws tonight. Checked the river with both." },
+  },
 });
 const queensChecked = vary(queens, {
   id: "boards.qq-one-card-checked",
@@ -209,7 +209,7 @@ export const oneCard: Lesson = {
             },
           ],
           explain:
-            "Tens especially. Half the reasons to call on nine-eight-four, and then again when the seven came, had a ten in them. Count these and a ten or a five is there about 4 times in 10. (Jack-ten and six-five made their straight on the seven. This person usually raises those, so there are only a few about.)\n\nIt's the busted-draw idea backwards. On a quiet river, the people who were chasing have nothing. On this one, nearly all of them have arrived.",
+            "Tens especially. Half the reasons to call on nine-eight-four, and then again when the seven came, had a ten in them. Count these and a ten or a five is there about 4 times in 10. (Jack-ten and six-five made their straight on the seven. Most people raise those there and then, so only a few are left.)\n\nIt's the busted-draw idea backwards. On a quiet river, the people who were chasing have nothing. On this one, nearly all of them have arrived.",
         }),
       ],
     },
@@ -243,7 +243,7 @@ export const oneCard: Lesson = {
             move("shove", "allin", "wrong", "You can't fold out a straight. They can see it too."),
           ],
           explain:
-            "Go through what bets. The straights do. The nines, eights and two pairs are as unhappy about the six as you are, so they check. The missed hands could bluff, and this person does it, but only queen-jack is left that missed. That's eight combos against fifty-odd straights.\n\nYou'd call against someone who bets every ugly card because it's ugly. You'd want to have seen that, not to be guessing it.",
+            "Go through what bets. The straights do. The nines, eights and two pairs are as unhappy about the six as you are, so they check. The missed hands could bluff, but only queen-jack is left that missed. That's eight combos against fifty-odd straights.\n\nYou'd call against someone who bets every ugly card because it's ugly. You'd want to have seen that, not to be guessing it.",
         }),
         trap(
           "The set feels different",
@@ -492,22 +492,55 @@ export const oneCard: Lesson = {
                     move(
                       "fold",
                       "fold",
-                      "wrong",
-                      "Queen-ten, ace-ten and queen-jack all missed, and you've seen what he does with those.",
+                      "fine",
+                      "Right if this is somebody who gives up when the draw doesn't come. You don't know that yet.",
                     ),
                     move(
                       "call",
                       "call",
                       "best",
-                      "You need 25%. If even a third of the misses bet, you've got about 40. The tens are bluffs now.",
+                      "You need 25%. Queen-ten, ace-ten and queen-jack all missed. If one in four of those bets, you're there, and if one in two does it's easy.",
                     ),
                     move("raise", "allin", "wrong", "Bluffs fold, and jack-ten and sets don't."),
                   ],
                   explain:
-                    "The very same hands are in there. Queen-ten bet both rivers. On one it had a straight and on the other it had a dream.\n\nThis one needs the note, though. Having a miss isn't betting it. If this were someone who gives up when the draw doesn't come, the bet is sets, two pair and a slow jack-ten, and you fold. You need about one bluff for every three real hands, and you've watched him do it twice.",
+                    "The very same hands are in there. Queen-ten bet both rivers. On one it had a straight and on the other it had a dream.\n\nIt's still a guess, because having a miss isn't the same as betting it. You need about one bluff for every three real hands. There are 32 missed hands in there and about 22 good ones that would bet, so with a stranger I'd pay to find out.",
                 },
                 shift:
-                  "You went from 11% to a comfortable call on one card, and it wasn't your card. It decided whether their tens were value or air.",
+                  "You went from 11% to a call on one card, and it wasn't your card. It decided whether their tens were value or air.",
+              },
+              {
+                id: "gives-up",
+                changes: "player",
+                from: "last",
+                say: "Same deuce, same $55. But you've played with this one all night, and they've turned over two busted straight draws. Both times they checked the river.",
+                table: { spot: queensDeuceGivesUp },
+                question: {
+                  id: "gives-up",
+                  think: "choose",
+                  concepts: ["bluff-catcher", "read"],
+                  kind: "act",
+                  prompt: "$55 to win $164.",
+                  options: [
+                    move(
+                      "fold",
+                      "fold",
+                      "best",
+                      "The misses check. So what's betting is sets, two pair and the odd slow jack-ten.",
+                    ),
+                    move(
+                      "call",
+                      "call",
+                      "wrong",
+                      "The board says there are plenty of missed draws. This person has shown you what they do with them.",
+                    ),
+                    move("raise", "allin", "wrong", "It folds the bluffs, if there are any."),
+                  ],
+                  explain:
+                    "Two showdowns isn't a lot, and it's enough here, because it was close before you had them. The board tells you what missed. Only the person can tell you what gets bet.",
+                },
+                shift:
+                  "They have all the hands they had a minute ago. What moved is how many of the missed ones bet, and that was your only reason to call.",
               },
               {
                 id: "one-ten",
@@ -925,7 +958,7 @@ export const oneCard: Lesson = {
           ),
         ],
         explain:
-          "It's cheap, so you'll be tempted. You'd need about 1 in 5. Heads-up, against a bigger bet, you had about 1 in 8, and this is stronger than that.",
+          "It's cheap, so you'll be tempted. You'd need about 1 in 5. Heads-up, against a bigger bet, you had about 1 in 9, and this is stronger than that.",
       },
     ),
     drill(
@@ -940,7 +973,7 @@ export const oneCard: Lesson = {
         prompt:
           "Queens on nine-eight-four-seven, called twice. The river's coming. Say which cards put four in a row out there, and what you'll do when one lands.",
         model:
-          "A six or a ten. On a six, any ten or five has it, and on a ten, any jack or six. They called with a lot of those. If one comes and they bet, I fold my queens. If they check, I check. On anything quiet I can bet again, or call if they stab, because then most of those hands missed and this one bets his misses.",
+          "A six or a ten. On a six, any ten or five has it, and on a ten, any jack or six. They called with a lot of those. If one comes and they bet, I fold my queens. If they check, I check. On anything quiet I can bet again, or call if they stab, because then most of those hands missed, and somebody has to be bluffing sometimes.",
         points: [
           "You named both cards",
           "You said which cards in their hand would make it",

@@ -16,7 +16,7 @@ const aceFiveReg: Spot = {
   villains: {
     CO: {
       type: "reg",
-      notes: "Opens a lot of cutoffs. Folded five of the last six times somebody re-raised him.",
+      notes: "Opens a lot of cutoffs. Lets most of them go when somebody re-raises.",
     },
     SB: { type: "rec", notes: "Hasn't re-raised tonight." },
     BB: {
@@ -501,7 +501,7 @@ export const THREE_BET_SHAPE: Lesson = {
                     "The hand's worth the same in a showdown. The part of its value that came from him folding is gone, because he doesn't.",
                 },
                 shift:
-                  "The cards, the seat and the $10 are the same. The bluff was worth making because the reg let go five times in six, and this man hasn't let go once.",
+                  "The cards, the seat and the $10 are the same. The bluff was worth making because the reg lets go. This man came to see the flop.",
               },
               {
                 id: "aq-rec",

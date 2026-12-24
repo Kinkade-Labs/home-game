@@ -44,7 +44,7 @@ export const eightSevenThree: Spot = {
     BB: {
       type: "rec",
       notes:
-        "Peels flops and turns with small pairs and draws. Three times tonight he's folded a pair to a big river bet, second pair once.",
+        "Peels flops and turns with small pairs and draws, and lets most of them go on the end.",
     },
   },
   line: {
@@ -65,7 +65,7 @@ export const jackTenTurnFolder: Spot = {
     BB: {
       type: "rec",
       notes:
-        "Folded to a pot-size turn bet twice tonight, once with second pair. Called both river bets you've seen him face, one of them with third pair.",
+        "Calls small turn bets and hates big ones. Once he's got as far as the river, he pays.",
     },
   },
   line: {
@@ -260,7 +260,7 @@ export const overStreets: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "We ran it over all the river cards, leaving out the ace-highs that fold either way. You stop on a queen or a jack, a ten is your straight, and on the rest you bet $120.",
+          text: "Now play it out over every river card, leaving out the ace-highs that fold either way. You stop on a queen or a jack, a ten is your straight, and on the rest you bet $120.",
         },
         {
           kind: "compare",
@@ -271,11 +271,11 @@ export const overStreets: Lesson = {
             ["Two bets, he folds half his jacks", "$40"],
             ["Two bets, he pays with all of them", "$4"],
           ],
-          note: "Our estimate of one man's habits, not a law. The order is what matters.",
+          note: "Rough numbers. The order is what matters.",
         },
         {
           kind: "text",
-          text: "“Small, small, big” isn't cleverer than one shot. It costs more, and it only beats the one shot against somebody who really does let go at the end. If you've no idea, they're about level, and the one shot has less money at risk.\n\nWith Fred, you do have an idea. He's folded four rivers out of five tonight and one of them was a jack.",
+          text: "“Small, small, big” isn't cleverer than one shot. It costs more, and it only beats the one shot against somebody who really does let go at the end. If you've no idea, they're about level, and the one shot has less money at risk.\n\nWith Fred you have half an idea: he likes calling, and he stops liking it on the river. That doesn't prove he folds a jack. It makes “more than half of them” a decent bet, and more than half is all you need.",
         },
         {
           kind: "question",
@@ -315,7 +315,7 @@ export const overStreets: Lesson = {
               },
             ],
             explain:
-              "The $90 is a fine bluff. The $40 is better against this one person, because of what you've watched him do on rivers.",
+              "The $90 is a fine bluff, and against somebody you'd never met I'd call it level. The $40 is for people who come along cheerfully and then let go at the end. If you've got Fred wrong and he pays off with jacks, the $40 is the more expensive mistake.",
           },
         },
       ],
@@ -495,7 +495,7 @@ export const overStreets: Lesson = {
             },
             {
               think: "goal",
-              text: "I can't win a showdown. I need a jack to fold in the end, and I've seen him fold one on a river.",
+              text: "I can't win a showdown. I need some jacks to fold in the end, and rivers are where he folds.",
             },
             {
               think: "predict",
@@ -511,7 +511,7 @@ export const overStreets: Lesson = {
     },
     {
       id: "what-if",
-      title: "Change one thing",
+      title: "Take one piece away",
       blocks: [
         {
           kind: "what-if",
@@ -714,7 +714,7 @@ export const overStreets: Lesson = {
               act: "bet",
               size: 0.66,
               verdict: "best",
-              why: "$120, as planned. Small pairs and ace-queen go, and Fred's shown you what he does with a jack.",
+              why: "$120, as planned. Small pairs and ace-queen go, and some of the jacks lose heart.",
             },
             {
               id: "all-in",
@@ -780,7 +780,7 @@ export const overStreets: Lesson = {
               act: "bet",
               size: 0.66,
               verdict: "best",
-              why: "Small pairs and sixes are 42 combos of 134. If half of his plain jacks go too, that's 58, or 43%. You need 40, and Fred folds jacks better than that.",
+              why: "Small pairs and sixes are 42 combos of 134. If half of his plain jacks go too, that's 58, or 43%. You need 40, and Fred ought to manage half.",
             },
             {
               id: "all-in",
@@ -790,7 +790,7 @@ export const overStreets: Lesson = {
             },
           ],
           explain:
-            "It's thin where it was easy before. At half the jacks you make about $10; at three in four you make about $30. The bet is for the jacks. What you can't do is bet because aces are “your” card.",
+            "It's thin where it was easy before, and it all rests on the jacks now. What you can't do is bet because aces are “your” card. You invited them.",
         },
       ],
       tags: { level: 3, players: ["rec"], street: "river", depth: "deep", ...LAST_TO_ACT },
@@ -1031,7 +1031,7 @@ export const overStreets: Lesson = {
                   act: "bet",
                   size: 0.75,
                   verdict: "best",
-                  why: "It needs 42%. Fives, fours, small pairs and missed draws are about half of what called twice. A nine is third pair now, and he's folded better than that tonight.",
+                  why: "It needs 42%. Fives, fours, small pairs and missed draws are about half of what called twice. A nine is third pair now, and some of those go as well.",
                 },
                 {
                   id: "all-in",
@@ -1081,7 +1081,7 @@ export const overStreets: Lesson = {
               label: "Nines: A-9, K-9, T-9, 9-8",
               hands: "A9, K9s, T9s, 98",
               in: ["folds", "stays"],
-              why: "Second pair now, and that's what he folded last time. Count on some of them, not all.",
+              why: "Second pair now, and a big turn bet is the thing he doesn't like. Count on some of them, not all.",
             },
             {
               id: "pairs",
@@ -1158,7 +1158,7 @@ export const overStreets: Lesson = {
               act: "bet",
               size: 0.5,
               verdict: "wrong",
-              why: "It needs one fold in three from a queen or a stubborn nine. He called with third pair earlier.",
+              why: "It needs one fold in three from a queen or a stubborn nine, and he's come too far to stop now.",
             },
             {
               id: "pot",

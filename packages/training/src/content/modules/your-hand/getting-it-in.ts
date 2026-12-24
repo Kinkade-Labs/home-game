@@ -320,24 +320,37 @@ export const gettingItIn: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "We dealt this out thousands of times for each line, against the same practice players you'll meet in the arena. **Fast** means betting the pot each street. **Slow** means checking the flop, then betting.",
+          text: "You don't usually see what a slowplay cost you, because you win the pot anyway. So put the two side by side. **Fast** is betting the pot on every street. **Slow** is checking the flop and betting the pot after that. He calls everything both times.",
+        },
+        {
+          kind: "math",
+          title: "What he's put in by the end",
+          lines: [
+            {
+              say: "Fast: $20, then $60, then the last $210",
+              sum: "20 + 60 + 210",
+              is: 290,
+              unit: "$",
+            },
+            { say: "Slow: nothing, then $20, then $60", sum: "0 + 20 + 60", is: 80, unit: "$" },
+          ],
         },
         {
           kind: "compare",
-          head: ["Three eights on", "Against", "Makes more"],
+          head: ["Against a…", "[9d 8h 3h]", "[Ad 8h 2c]"],
           rows: [
-            ["[9d 8h 3h]", "Rec", "Fast, by a lot"],
-            ["[9d 8h 3h]", "Station", "Fast, by a lot"],
-            ["[9d 8h 3h]", "Maniac", "Fast"],
-            ["[Ad 8h 2c]", "Rec", "Fast, by a lot"],
-            ["[Ad 8h 2c]", "Station", "Fast, by a lot"],
-            ["[Ad 8h 2c]", "Maniac", "Level"],
+            [
+              "Rec",
+              "Bet. Bad cards coming, and he won't bet it for you",
+              "Bet. He won't bet it for you",
+            ],
+            ["Station", "Bet. The same two reasons", "Bet. He'll call all night and never start"],
+            ["Maniac", "Bet. He would, but the cards won't wait", "Close. Both answers are yes"],
           ],
-          note: "Bots, not people, so it's the direction that counts.",
         },
         {
           kind: "text",
-          text: "The slowplay draws level in one row out of six: the sleepy board with the maniac, where both answers were yes. Everywhere else it loses, and mostly not by pennies. You can see why from the last lesson: skip a street and it's the biggest bet, the one on the end, that never gets big.\n\nThat makes it a poor thing to do on a hunch. Wait when it's wrong and it costs you a lot. Bet when waiting was right and it costs you next to nothing. So if you can't answer both questions, put the chips in.",
+          text: "You skipped the smallest bet and lost the biggest one. Every bet is built on the pot the last one left, so a missed street comes off the end, where the money is. To make that up, somebody has to put in chips you'd never have got by asking.\n\nThat makes waiting a poor thing to do on a hunch. Wait when it's wrong and it can cost you $200. Bet when waiting was right and you've lost a few bluffs. So if you can't answer both questions, put the chips in.",
         },
         {
           kind: "callout",
@@ -561,7 +574,7 @@ export const gettingItIn: Lesson = {
               },
             ],
             lesson:
-              "Bet, bet, check, bet. The only check came when the deck was close to harmless **and** he was itching to bet. That's one half of the slowplay question, what a card can do to you. Two later lessons take the rest: whether this person really will bet for you, and whether the money still fits if you skip a street.",
+              "Bet, bet, check, bet. The only check came when the deck was close to harmless **and** he was itching to bet. One yes wasn't enough either time.",
           },
         },
       ],

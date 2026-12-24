@@ -152,8 +152,7 @@ export const leaveRoom: Lesson = {
             kind: "act",
             think: "choose",
             concepts: ["semi-bluff", "fold-equity", "spr"],
-            prompt:
-              "$367 in the middle, $620 behind. This rec calls a raise with a jack, and has folded to a really big bet afterwards three times out of three.",
+            prompt: "$367 in the middle, $620 behind. This rec calls a raise with a jack.",
             options: [
               {
                 id: "check",
@@ -195,7 +194,7 @@ export const leaveRoom: Lesson = {
         },
         {
           kind: "text",
-          text: "Forty-one dollars, on average, when it goes wrong, against $367 when it goes right. One fold in ten and you're better off than if you'd given up.\n\nGiving up isn't the other choice, though. Checking is. If they always checked behind, you'd see the river free and win about a third of the time, and then the shove needs nearly four folds in ten to beat that. If they bet half the time you check, it needs about one in four.\n\nSo the outs make it cheap, and the folds make it good. This person has given you three out of three. Against one you'd never seen fold a jack, check.",
+          text: "Forty-one dollars, on average, when it goes wrong, against $367 when it goes right. One fold in ten and you're better off than if you'd given up.\n\nGiving up isn't the other choice, though. Checking is. If they always checked behind, you'd see the river free and win about a third of the time, and then the shove needs nearly four folds in ten to beat that. If they bet half the time you check, it needs about one in four.\n\nSo the outs make it cheap, and the folds make it good. You've seen this person call a raise and then fold to the shove, which is exactly the thing you need. If you'd never seen them let a pair go, you'd check.",
         },
       ],
     },
@@ -290,7 +289,7 @@ export const leaveRoom: Lesson = {
               },
             ],
             explain:
-              "Small now, huge later. The turn bet isn't trying to fold a jack. It wants the jack's $185, and then $1,035 on the river to ask for it back.\n\nThe chips fitting is one question. Whether to fire them is another. $1,035 into $737 has to work 58% of the time, and more than that once you count the $185. This person has folded to that kind of bet every time you've seen. If all you knew was the stack sizes, you'd check.",
+              "Small now, huge later. The turn bet isn't trying to fold a jack. It wants the jack's $185, and then $1,035 on the river to ask for it back.\n\nThe chips fitting is one question. Whether to fire them is another. $1,035 into $737 has to work 58% of the time, and more than that once you count the $185. You've seen this person fold a pair to that kind of bet. If all you knew was the stack sizes, you'd check.",
           },
         },
         {
@@ -307,7 +306,7 @@ export const leaveRoom: Lesson = {
         },
         {
           kind: "text",
-          text: "Call, call, fold is the most profitable thing a person can do against a bluff. You collect two streets of their money and then the pot. It only works if they *can* fold at the end, so save this for people you've seen do it more than once.\n\nAnd pick your stop cards now. A jack on the river gives their jacks three of a kind, and those don't fold. An ace helps ace-jack. A queen gives you a pair that might win by checking. On those, keep the $1,035.",
+          text: "Call, call, fold is the most profitable thing a person can do against a bluff. You collect two streets of their money and then the pot. It only works if they *can* fold at the end, so save this for people you've seen do it.\n\nAnd pick your stop cards now. A jack on the river gives their jacks three of a kind, and those don't fold. An ace helps ace-jack. A queen gives you a pair that might win by checking. On those, keep the $1,035.",
         },
       ],
     },
@@ -502,7 +501,7 @@ export const leaveRoom: Lesson = {
                     "At $200: $767 in the middle, $1,020 left. At $300: $967 and $920. That's where it stops being frightening.",
                 },
                 shift:
-                  "Their jack, your draw, the card: the same. There are two bets in the stack now, and the second one has teeth, so the first can be small.",
+                  "There are two bets in the stack now, and the second one has teeth, so the first can be small. Nobody's hand had to change for that.",
               },
               {
                 id: "nines",
@@ -541,7 +540,7 @@ export const leaveRoom: Lesson = {
                     "The medium bet that was hopeless with the draw is what you want here. “They'll call it, and then they'll call the next one” is a complaint with queen-ten and a plan with nines.",
                 },
                 shift:
-                  "Same stacks, same person, same arithmetic. You want the opposite thing from it.",
+                  "The arithmetic comes out exactly as it did with the draw. You're just hoping for the opposite answer from them.",
               },
             ],
             lesson:
@@ -679,7 +678,7 @@ export const leaveRoom: Lesson = {
                 },
               ],
               explain:
-                "61 + 70 + 70 = $201, and 270 − 70 = $200. That's the whole trick. It's also a good price for a jack and for spades, so nothing's being forced.",
+                "61 + 70 + 70 = $201, and 270 − 70 = $200. You start from the river you want and work back to the bet that leaves it. It's also a good price for a jack and for spades, so nothing's being forced.",
             },
             shift:
               "The hand and the plan are the same. You've got two bets left to do it in, so each is a bit bigger.",
@@ -961,7 +960,7 @@ export const leaveRoom: Lesson = {
           concepts: ["spr", "barrel"],
           prompt: "Queen-ten of spades, $1,220 behind. Say your plan for this street and the next.",
           model:
-            "I bet about $185. If they call, there's roughly $740 in the middle and a bit over $1,000 behind. If I hit, I bet something a jack can call. If I miss and nothing awful came, I bet all of it, since I've watched them fold one pair to that. If it's a jack or an ace, I check and give up. If they raise the turn, I look at the price and probably let it go.",
+            "I bet about $185. If they call, there's roughly $740 in the middle and a bit over $1,000 behind. If I hit, I bet something a jack can call. If I miss and nothing awful came, I bet all of it, since I've seen them fold one pair to that. If it's a jack or an ace, I check and give up. If they raise the turn, I look at the price and probably let it go.",
           points: [
             "You gave a turn size and the river numbers it makes",
             "You had a different river bet for hitting and for missing",

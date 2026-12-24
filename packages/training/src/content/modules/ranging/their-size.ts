@@ -20,7 +20,7 @@ const oneSize = vary(twoSizes, {
   villains: {
     CO: {
       type: "reg",
-      notes: "Bets small on every street, win or lose. Six showdowns' worth.",
+      notes: "Bets small on every street, whatever he's got.",
     },
   },
 });
@@ -236,7 +236,7 @@ export const THEIR_SIZE: Lesson = {
               },
             ],
             explain:
-              "Big when he's greedy or scared: he wants to be paid, or he wants you gone. Small when he's hoping. He's shown you two of each tonight. Plenty of recs do the same, and it means you can hear quite a lot in a number.",
+              "Big when he's greedy or scared: he wants to be paid, or he wants you gone. Small when he's hoping. Plenty of recs do this without knowing they do, and it means you can hear quite a lot in a number.",
           },
         },
       ],
@@ -358,7 +358,7 @@ export const THEIR_SIZE: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "**Into a crowd.** A $15 stab at one person has to get past one person. Into three, it has to get past all of them, and somebody always has a pair. People with nothing can do that sum. So a small bet into a field is more often a real hand than the same bet heads-up.\n\n**On a paired board.** A big hand bets big when it's afraid. On [9s 9h Kc 4d] a full house has nothing to be afraid of. The reason to bet big has gone, so the biggest hand in the deck can turn up holding a $5 chip and an innocent face.",
+          text: "**Into a crowd.** A $15 stab at one person has to get past one person. Into three, it has to get past all of them, and somebody always has a pair. People with nothing can do that sum. So a small bet into a field is more often a real hand than the same bet heads-up.\n\n**On a {paired-board}.** A big hand bets big when it's afraid. On [9s 9h Kc 4d] a full house has nothing to be afraid of. The reason to bet big has gone, so the biggest hand in the deck can turn up holding a $5 chip and an innocent face.",
         },
         {
           kind: "callout",
@@ -535,7 +535,7 @@ export const THEIR_SIZE: Lesson = {
                     },
                   ],
                   explain:
-                    "Folding top pair for one more bet feels silly. One flush draw shown at this size wouldn't change it, either. Give him all nine of his club draws and you're at 20% for a price of 33. And he's shown you what he does with those: he bets them small.",
+                    "Folding top pair for one more bet feels silly. One flush draw shown at this size wouldn't change it, either. Give him all nine of his club draws and you're at 20% for a price of 33. Besides, he bets those small.",
                 },
                 shift:
                   "The board, the man and your cards stayed put. The number swapped one pile of hands for the other, and your hand is only as good as the pile in front of it.",
@@ -608,7 +608,7 @@ export const THEIR_SIZE: Lesson = {
                       id: "strong",
                       label: "That he's strong: regs don't bet small into draws for nothing",
                       verdict: "wrong",
-                      why: "He does it with everything. You've seen six showdowns.",
+                      why: "He does it with everything, so it can't mean anything.",
                     },
                   ],
                   explain:

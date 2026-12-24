@@ -16,8 +16,7 @@ const sevensSet: Spot = {
   villains: {
     BB: {
       type: "rec",
-      notes:
-        "Checked to the raiser on every flop so far. Led one river tonight, big, and it had just made their straight.",
+      notes: "Has checked to the raiser on every flop so far.",
     },
   },
   line: {
@@ -82,8 +81,7 @@ const habitLeader: Spot = {
   villains: {
     BB: {
       type: "whale",
-      notes:
-        "Has bet out on seven of the last eight flops. Showed bottom pair, a gutshot and king-high.",
+      notes: "Bets out on nearly every flop, with nearly anything.",
     },
   },
   line: { pre: "BTN raise 10, BB call", flop: { cards: "9s 5h 3c", acts: "BB bet 15" } },
@@ -777,7 +775,7 @@ export const leads: Lesson = {
               id: "trap",
               label: "Nothing. They could be trapping",
               verdict: "wrong",
-              why: "Someone could. This person's river straights are usually in a hurry to bet, in case you check.",
+              why: "Someone could. Most people who've just made a straight are in a hurry to bet it, in case you check.",
             },
             {
               id: "fewer",
@@ -1088,9 +1086,14 @@ export const leads: Lesson = {
           concepts: ["whale", "donk-bet"],
           kind: "act",
           prompt:
-            "Seven of the last eight flops they've bet out, and shown bottom pair, a gutshot and king-high. $15 into $21, and you have [Ad 9d] on [9s 5h 3c].",
+            "They bet out on nearly every flop, with nearly anything. It's $15 into $21, and you have [Ad 9d] on [9s 5h 3c].",
           options: [
-            { id: "fold", act: "fold", verdict: "wrong", why: "To the eighth one?" },
+            {
+              id: "fold",
+              act: "fold",
+              verdict: "wrong",
+              why: "To somebody who does this every hand?",
+            },
             {
               id: "call",
               act: "call",

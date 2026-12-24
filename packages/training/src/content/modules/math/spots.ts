@@ -28,7 +28,7 @@ export const hearts: Spot = {
   villains: {
     HJ: {
       type: "rec",
-      notes: "Bets his kings. Has called a river bet with one, and has folded one, tonight.",
+      notes: "Bets his kings. Pays off some flushes and folds to others.",
     },
   },
   line: {
@@ -90,7 +90,7 @@ export const missed: Spot = {
     HJ: {
       type: "rec",
       notes:
-        "Bets his best kings himself. Peels a flop with any pair, never with just ace-high. Folded eights and then fives to big river bets tonight, and showed them so everyone knew.",
+        "Bets his best kings himself. Calls one bet with any pair, then starts looking for a reason to fold.",
     },
   },
   line: {

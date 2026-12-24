@@ -122,7 +122,7 @@ export const WHAT_IS_IT_FOR: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You raise tens on the button and a {reg} calls in the big blind. You bet $12 on [Qs 8c 6h] and get called. The turn is the [3d]. They check.\n\nYou've been watching this one. Twice tonight they've called a flop with middle pair, and both times they folded it when the second bet came.\n\nYou've got a good pair, there's a queen out there, and part of you would like this to be over.",
+          text: "You raise tens on the button and a {reg} calls in the big blind. You bet $12 on [Qs 8c 6h] and get called. The turn is the [3d]. They check.\n\nYou've played with this one before, and they're like a lot of regs: they'll call a flop with middle pair, then let it go when a second real bet arrives.\n\nYou've got a good pair, there's a queen out there, and part of you would like this to be over.",
         },
         {
           kind: "question",
@@ -176,7 +176,7 @@ export const WHAT_IS_IT_FOR: Lesson = {
             think: "predict",
             concepts: ["value-bet", "bluff"],
             kind: "sort",
-            prompt: "You bet $40 at the person you've been watching. Where does each group go?",
+            prompt: "Say you bet $40. Where does each group go?",
             buckets: [
               { id: "calls-ahead", label: "Calls, beating you" },
               { id: "calls-behind", label: "Calls, behind you" },
@@ -200,7 +200,7 @@ export const WHAT_IS_IT_FOR: Lesson = {
                 label: "Eights: A-8, 9-8, suited K-8, J-8, 8-7",
                 hands: "A8, 98, K8s, J8s, 87s",
                 in: "folds",
-                why: "Middle pair and a second bet. You've watched them fold this twice tonight.",
+                why: "Middle pair and a second, bigger bet. A few hang on. Most of the time this person doesn't.",
               },
               { id: "sixes", label: "Suited sixes", hands: "A6s, 76s, 65s", in: "folds" },
               { id: "pairs", label: "9-9 and 7-7", hands: "99, 77", in: "folds" },
@@ -250,7 +250,7 @@ export const WHAT_IS_IT_FOR: Lesson = {
         },
         {
           kind: "text",
-          text: "So the bet works: nine-eight folds, and that's worth about $5 to you. It isn't nothing. Now look at what you paid for it. You've got $40 in against every queen that calls, and nine-eight might have called something small on the river.\n\nCount it over the whole list. 78 folds at $5 or so each comes to about $400. 50 better hands calling $40 comes to about $2,000, less the few you catch. What you're worried about is a queen, and no amount of protecting makes a queen fold.",
+          text: "So the bet does something: nine-eight folds, and that's worth about $5 to you. Now look at what you paid for it. For every three hands that fold there are about two that call and beat you, and each of those has $40 of yours. Five dollars, three times. Forty, twice.\n\nWhat you're really worried about is a queen, and no amount of protecting makes a queen fold.",
         },
         {
           kind: "question",
@@ -282,7 +282,7 @@ export const WHAT_IS_IT_FOR: Lesson = {
               },
             ],
             explain:
-              "K-J against eights on that board gets there about one time in four by the river. K-J, Q-T, A-9 and the rest of them make up most of what's out there, so each fold is worth a quarter of the pot, and hardly anything that calls is ahead of you.\n\nNine-eight against your tens is a ninth of the pot, and the hands that call are the ones that beat you. Same idea both times: their chance times the pot, set against what the bet costs when a better hand pays it.\n\nIf the honest reason is “I didn't want to face a river bet”, that's nerves. It happens to everybody. Just don't call it protection.",
+              "K-J against eights on that board gets there about one time in four by the river, and hands like K-J, Q-T and A-9 are most of what's out there. So each fold is worth about a quarter of the pot, and hardly anything that calls is ahead of you.\n\nNine-eight against your tens gets there one time in nine, and what calls is what beats you. Same idea, opposite answer.\n\nIf the honest reason is “I didn't want to face a river bet”, that's nerves. It happens to everybody. Just don't call it protection.",
           },
         },
       ],
@@ -401,7 +401,7 @@ export const WHAT_IS_IT_FOR: Lesson = {
                     id: "eights",
                     label: "Eights",
                     verdict: "wrong",
-                    why: "They called $12. You've watched what this person does with them next.",
+                    why: "They called $12. A second bet, more than three times the size, is where this person lets them go.",
                   },
                   {
                     id: "queens",
@@ -761,8 +761,7 @@ export const WHAT_IS_IT_FOR: Lesson = {
               why: "Nines, eights, spades and J-T, all in for about the pot.",
             },
           ],
-          explain:
-            "You started out wanting J-T gone and finished wanting it to call. Same cards, better question.",
+          explain: "You started out wanting J-T gone and finished wanting it to call.",
         },
       ],
     },

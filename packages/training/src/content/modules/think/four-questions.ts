@@ -91,7 +91,7 @@ export const FOUR_QUESTIONS: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "$1/$2, two hundred each. You make it $10 on the button with [Ks Js], the big blind calls, and the flop gives you top pair. They check, you bet $14, and they make it **$45**.\n\nThey've been in more than half the hands tonight, nearly always by calling. This is the second flop they've raised. The first time, they turned over a {set}.\n\nEverybody's looking at you.",
+          text: "$1/$2, two hundred each. You make it $10 on the button with [Ks Js], the big blind calls, and the flop gives you top pair. They check, you bet $14, and they make it **$45**.\n\nThey're in most hands, nearly always by calling. You honestly can't remember the last time they raised a flop.\n\nEverybody's looking at you.",
         },
         {
           kind: "question",
@@ -122,7 +122,7 @@ export const FOUR_QUESTIONS: Lesson = {
               },
             ],
             explain:
-              "Plenty of people fold here and couldn't tell you why. “It felt bad.” Others fold because an eight or a worse jack would only have called.\n\nIt's the same fold tonight. But “it felt bad” is no help on the next hand, when the cards and the person are different. The other reason is something you can use again, so let's take it apart.",
+              "Plenty of people fold here and couldn't tell you why. “It felt bad.” Somebody else folds because this person would only have *called* with an eight or a worse jack, so that isn't what's raising.\n\nSame fold, tonight. But “it felt bad” is no help on the next hand, when the cards and the person are different. The second reason is one you can use again, so let's take it apart.",
           },
         },
       ],
@@ -165,7 +165,7 @@ export const FOUR_QUESTIONS: Lesson = {
               },
             ],
             explain:
-              "Alex runs down the list again. Eights call $14; they don't make it $45. Ten-nine calls, mostly. What does raise, from someone who calls this much, is jack-eight, pocket eights, pocket threes and now and then ace-jack.\n\nAll of those beat king-jack. Alex knows it in time to fold. Sam finds out for another $100 or so.",
+              "Alex runs down the list again. Eights call $14; they don't make it $45. Ten-nine calls, mostly. What does raise, from someone who calls this much, is jack-eight, a {set} of eights or threes, and now and then ace-jack.\n\nAll of those beat king-jack. Alex knows it in time to fold. Sam finds out for another $100 or so.",
           },
         },
       ],
@@ -268,7 +268,7 @@ export const FOUR_QUESTIONS: Lesson = {
             ["Bet $14", "The 141, and the 20", "You're usually ahead"],
             ["Bet $190", "The 20, and a brave jack or two", "You're usually behind"],
           ],
-          note: "They had the same cards all three times. **Your bet picks which of them you play against.** That's what the third question is for.",
+          note: "They had the same cards all three times. **Your bet picks which of them you play against.**",
         },
       ],
     },
@@ -327,7 +327,7 @@ export const FOUR_QUESTIONS: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "There's a kind of thought that sounds clever and doesn't help much. “Is this board better for my range or theirs?” “Am I balanced here?”\n\nTry a test on it: put a different person in the seat. If the answer's the same against your quietest friend and against your wildest, it can't be the reason you play them differently. And you should be playing them very differently.",
+          text: "Here's a quick test for any reason you catch yourself giving. Put a different person in the seat. Does it still sound just as good?\n\n“I've got top pair” sounds the same against your quietest friend and your wildest. So do the clever ones: “this is a good board for me”, “I should have some bluffs here”. They aren't wrong. They just can't tell you why you'd play those two friends differently, and you should be playing them very differently.",
         },
         {
           kind: "question",
@@ -360,7 +360,7 @@ export const FOUR_QUESTIONS: Lesson = {
               },
             ],
             explain:
-              "The useful ones have a “they” in them.\n\nA solver doesn't ask who's in the seat. It assumes somebody who punishes every mistake, and plays so there's nothing to punish. That's {gto|GTO}, and it's a decent fallback against a stranger who clearly knows what they're doing. At our table you've had years to watch these people. Use it.",
+              "The useful ones have a “they” in them.\n\nA solver, the software people study with, doesn't ask who's in the seat. It assumes somebody who punishes every mistake, and plays so there's nothing to punish. That's {gto|GTO}, and it's a decent fallback against a stranger who clearly knows what they're doing. At our table you've had years to watch these people. Use it.",
           },
         },
       ],
@@ -382,7 +382,7 @@ export const FOUR_QUESTIONS: Lesson = {
                 concepts: ["range"],
                 kind: "choice",
                 prompt:
-                  "Your king-jack again, and the same {rec}: calls all night, one raise, one set. What's the biggest group behind this $45?",
+                  "Your king-jack again, and the same {rec}, who calls with nearly everything and hardly ever raises. What's the biggest group behind this $45?",
                 options: [
                   {
                     id: "strong",
@@ -921,7 +921,8 @@ export const FOUR_QUESTIONS: Lesson = {
                 why: "What folds is what you were beating. That's $21, and you could have had a lot more.",
               },
             ],
-            explain: "Queens, sevens and middle pairs. Keep that list; you'll need it twice more.",
+            explain:
+              "Queens, sevens and middle pairs. Hang on to that list for the next two streets.",
           },
         },
         twists: [

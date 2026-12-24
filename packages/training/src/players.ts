@@ -367,19 +367,19 @@ export const TENDENCIES: Record<Tendency, TendencyGuide> = {
   "underbluffs-rivers": {
     id: "underbluffs-rivers",
     name: "Doesn't bluff rivers",
-    seen: "Bets flops and turns with draws, then checks when they miss. The rivers they bet and showed were all good hands.",
+    seen: "Bets flops and turns with draws, then checks when they miss. When they do bet the river, it's been a good hand.",
     so: "Fold your bluff-catchers when they bet the river. Call earlier streets a little more freely, because the last bill often never comes.",
   },
   "overfolds-to-big-bets": {
     id: "overfolds-to-big-bets",
     name: "Folds to big bets",
-    seen: "Called small bets all night and folded to a pot-sized one three times. The last fold was top pair, face up.",
+    seen: "Calls small bets all night, then lets a decent pair go when the number gets big.",
     so: "Bluff big and bet value small. Keep the big bluffs for boards where one pair is the best they usually have.",
   },
   "calls-any-size": {
     id: "calls-any-size",
     name: "Calls any size",
-    seen: "Called $20 and called $90 on the same kind of river with the same kind of hand.",
+    seen: "Calls $20 and calls $90 on the same kind of river, with the same kind of hand and the same face.",
     so: "Make the value bet bigger. The size is free money. Don't bluff.",
   },
   "stabs-when-checked-to": {
@@ -391,19 +391,19 @@ export const TENDENCIES: Record<Tendency, TendencyGuide> = {
   slowplays: {
     id: "slowplays",
     name: "Slowplays big hands",
-    seen: "Checked a set twice, or only called with it, and then sprang to life on the river.",
+    seen: "Checks big hands, or only calls with them, then springs to life on the river.",
     so: "Their checks and calls can hide a monster, so don't fire big at quiet lines. Their early bets are weaker for the same reason.",
   },
   "raises-only-the-nuts": {
     id: "raises-only-the-nuts",
     name: "Raises only the nuts",
-    seen: "Just called with two pair and with a set. The one raise you saw was a full house.",
+    seen: "Just calls with two pair, and with a set. When they do raise, it's better than that.",
     so: "Fold nearly everything to a raise. Their calls are stronger than most people's, so slow down on the river after they've called twice.",
   },
   "barrels-too-much": {
     id: "barrels-too-much",
     name: "Can't stop betting",
-    seen: "Bet the flop, bet the turn, bet the river, got called, turned over jack-high. Then did it again an hour later.",
+    seen: "Bets the flop, bets the turn, bets the river, gets called, turns over jack-high. Carries on.",
     so: "Call down with decent pairs, and don't raise. A raise is the only thing that stops them.",
   },
   "gives-up-turns": {

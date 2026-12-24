@@ -27,8 +27,6 @@ export const aceQueenWet: Spot = {
   villains: {
     BB: {
       type: "rec",
-      notes:
-        "Raises the flop with two pair, sets and straights: three times tonight. Called $140 on a turn last week with a bare flush draw.",
     },
   },
   line: {
@@ -77,7 +75,7 @@ export const nutFlush: Spot = {
     BB: {
       type: "rec",
       notes:
-        "Paid $80 on a river last week with a jack. Twice since then has let one pair go to $140 or so, once a queen, face up.",
+        "Paid $80 on a river last week with a jack. Let a queen go to $140 since then, face up.",
     },
   },
   line: {
@@ -119,8 +117,6 @@ export const floppedNuts: Spot = {
   villains: {
     CO: {
       type: "rec",
-      notes:
-        "On wet boards tonight: raised a $20 bet with a set and a $25 one with two pair. Just called $70 with another set.",
     },
   },
   line: {
@@ -172,8 +168,6 @@ export const setBlankTurn: Spot = {
   villains: {
     BB: {
       type: "rec",
-      notes:
-        "Raises sets and two pair early. Paid $70 on a turn tonight with queen-nine, and $80 on another with a bare flush draw.",
     },
   },
   line: {
@@ -210,8 +204,7 @@ export const missedKingTen: Spot = {
   villains: {
     CO: {
       type: "rec",
-      notes:
-        "Bets the river the moment a flush gets there for them. Has faced two big river bets tonight with top pair and folded both, once to $550.",
+      notes: "Bets a flush the moment it gets there. Folded top pair to $550 on a river last week.",
     },
   },
   line: {
@@ -290,7 +283,7 @@ export const comboDrawTurn: Spot = {
     BTN: {
       type: "rec",
       notes:
-        "Bets when checked to. Tonight they've called three flop raises with one pair, then folded it every time to a bet of the pot or more: once on the turn, twice on the river.",
+        "Bets when checked to. Called a flop raise with one pair earlier, then folded it to a shove.",
     },
   },
   line: {
@@ -333,7 +326,7 @@ export const eightSevenHearts: Spot = {
     CO: {
       type: "rec",
       notes:
-        "Loose: calls a re-raise with any pair and most suited aces. Raises sets on the flop. Paid $260 with tens and $250 with eights on ugly rivers last month, and folded jacks to $500.",
+        "Loose. Calls a re-raise with any pair and most suited aces. Paid $260 with tens on an ugly river, and folded jacks to $500 on another.",
     },
   },
   line: {

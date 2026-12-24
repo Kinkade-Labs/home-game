@@ -17,7 +17,7 @@ const eightsTwice: Spot = {
     CO: {
       type: "reg",
       notes:
-        "Bet twice and checked the river five times tonight. Showed A-K, A-J, A-K, K-T, and one queen.",
+        "Fires the flop and the turn with plenty. Usually checks the river without a real hand.",
     },
   },
   line: {
@@ -29,7 +29,7 @@ const eightsTwice: Spot = {
 const eightsMeansIt = vary(eightsTwice, {
   id: "facing-bets.eights-second-bet-nit",
   villains: {
-    CO: { type: "nit", notes: "Has bet the turn twice tonight. Showed aces and a set." },
+    CO: { type: "nit", notes: "Quiet all evening. Doesn't bet twice for fun." },
   },
 });
 
@@ -61,7 +61,7 @@ const aceJack: Spot = {
     HJ: {
       type: "reg",
       tendencies: ["gives-up-turns"],
-      notes: "Folded the turn the last three times somebody called their flop bet.",
+      notes: "Bets the flop, then lets the turn go if somebody's still there.",
     },
   },
   line: { pre: "HJ raise 10, BTN call", flop: { cards: "Ts 6d 2c", acts: "HJ bet 12" } },
@@ -72,7 +72,7 @@ const aceJackBarreler = vary(aceJack, {
     HJ: {
       type: "reg",
       tendencies: ["barrels-too-much"],
-      notes: "Bet all three streets four times in the last two hours.",
+      notes: "Keeps betting. Flop, turn, river, whatever comes.",
     },
   },
 });
@@ -106,7 +106,7 @@ const checkedToYou: Spot = {
   hero: "BTN",
   cards: "Ad Td",
   villains: {
-    HJ: { type: "reg", notes: "Bets good hands on the spot. Hasn't trapped anyone tonight." },
+    HJ: { type: "reg", notes: "Bets good hands on the spot." },
   },
   line: {
     pre: "HJ raise 10, BTN call",
@@ -139,7 +139,7 @@ export const withAPlan: Lesson = {
             concepts: ["float", "gutshot"],
             kind: "choice",
             prompt:
-              "This reg bets nearly every flop after raising. Three times tonight they've checked the turn and folded. If you call, what's the likeliest *good* thing to happen next?",
+              "This reg bets nearly every flop after raising, and gives up on a lot of turns. If you call, what's the likeliest *good* thing to happen next?",
             options: [
               {
                 id: "six",
@@ -445,13 +445,13 @@ export const withAPlan: Lesson = {
             concepts: ["read", "pot-odds", "showdown-value"],
             kind: "act",
             prompt:
-              "Five times tonight this reg bet the flop and turn, then checked the river. They showed A-K, A-J, A-K, K-T, and one queen.",
+              "This reg fires twice with plenty of missed big cards, then usually checks the river. It's $30 more.",
             options: [
               {
                 id: "fold",
                 act: "fold",
                 verdict: "wrong",
-                why: "You've seen five of these. Four were hands you beat.",
+                why: "There are too many ace-kings in this second bet to let it go at this price.",
               },
               {
                 id: "call",
@@ -468,7 +468,7 @@ export const withAPlan: Lesson = {
               },
             ],
             explain:
-              "Put the queens, big pairs and sets on one side and their A-K, A-J and suited kings on the other: you win about a third of the time, and the price is 28%. And there usually isn't a river bet, so this call is the whole bill.",
+              "Put the queens, big pairs and sets on one side and their A-K, A-J and suited kings on the other: you win about a third of the time, and the price is 28%. And there usually isn't a river bet, so this call is the whole bill. If you'd never seen them play, it would be a fold: most people's second bet has a lot less ace-king in it.",
           },
         },
       ],
@@ -794,8 +794,7 @@ export const withAPlan: Lesson = {
             think: "choose",
             concepts: ["float", "read"],
             kind: "act",
-            prompt:
-              "They bet $12 into $23. The last three times somebody called their flop bet, they folded the turn.",
+            prompt: "They bet $12 into $23. They're somebody who bets flops and lets turns go.",
             options: [
               {
                 id: "fold",
@@ -826,7 +825,7 @@ export const withAPlan: Lesson = {
             id: "barreler",
             changes: "player",
             from: "start",
-            say: "Different reg. This one bet all three streets four times in the last two hours.",
+            say: "Different reg. This one keeps betting: flop, turn, river, whatever comes.",
             table: { spot: aceJackBarreler },
             question: {
               id: "barreler",
@@ -845,7 +844,7 @@ export const withAPlan: Lesson = {
                   id: "call",
                   act: "call",
                   verdict: "wrong",
-                  why: "What's the plan for $30 on a four? If there isn't one, this is a donation with extra steps.",
+                  why: "What's the plan for $30 on a four? If there isn't one, you've bought a $12 look at a four.",
                 },
                 {
                   id: "raise",
@@ -950,7 +949,7 @@ export const withAPlan: Lesson = {
               id: "king",
               label: "A king, setting a trap",
               verdict: "wrong",
-              why: "“Hasn't trapped anyone tonight.” It could be the first time. It usually isn't.",
+              why: "It could be. People who bet their good hands straight away do trap now and then. You can't play every check as if this is the one.",
             },
             {
               id: "missed",
@@ -1096,8 +1095,7 @@ export const withAPlan: Lesson = {
           think: "choose",
           concepts: ["nit", "barrel"],
           kind: "act",
-          prompt:
-            "Say you called. The turn's the [2h] and they bet $30 into $47. Twice tonight they've bet a turn, and showed aces and a set.",
+          prompt: "Say you called. The turn's the [2h] and they bet $30 into $47.",
           options: [
             {
               id: "call",

@@ -37,8 +37,7 @@ export const jackTen: Spot = {
   villains: {
     CO: {
       type: "rec",
-      notes:
-        "His small bets have been all sorts. The two big river bets he's shown were a set and a straight.",
+      notes: "Bets small with all sorts. Bets big when he's got it.",
     },
   },
   line: {
@@ -148,7 +147,7 @@ export const PRICE: Lesson = {
         {
           kind: "callout",
           tone: "key",
-          title: "The whole trick",
+          title: "Add two",
           text: "How many of his bets were already in there? Add two. You need to win one time in that many.",
         },
       ],
@@ -389,7 +388,7 @@ export const PRICE: Lesson = {
                   },
                 ],
                 explain:
-                  "28% needed. Seeing both cards you're over it, seeing one you're under it, and on the button you'll sometimes get the second one free. Call.",
+                  "28% needed. If you saw both cards you'd be over it, and if you only see one you're under it. On the button you'll sometimes get the second one free, so call.",
               },
             },
             twists: [
@@ -752,7 +751,7 @@ export const PRICE: Lesson = {
               id: "fold",
               act: "fold",
               verdict: "best",
-              why: "The two rivers he's bet big and shown were a set and a straight. For a call you'd need one bluff for every two of those.",
+              why: "From most recs, and from this one, the full pot on a river is a hand. For a call you'd need one bluff for every two of those.",
             },
             {
               id: "call",

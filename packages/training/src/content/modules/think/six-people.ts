@@ -34,7 +34,7 @@ const callDown: Spot = {
   villains: {
     BTN: {
       type: "maniac",
-      notes: "Shown down three rivers tonight. Two of them were nothing at all.",
+      notes: "Bets all three streets far more often than anybody's dealt a hand for.",
     },
   },
   line: {
@@ -271,7 +271,7 @@ export const SIX_PEOPLE: Lesson = {
                 id: "reg",
                 changes: "player",
                 from: "start",
-                say: "Now it's the reg. They like to call twice and then bet the river themselves. You've seen four of those this month: K-T, two pair, K-J, and K-T again.",
+                say: "Now it's the reg. This one doesn't wait for two pair. If they think something worse will pay, they'll bet a king themselves.",
                 table: { spot: aceKingReg },
                 question: {
                   id: "reg-seventy",
@@ -284,7 +284,7 @@ export const SIX_PEOPLE: Lesson = {
                       id: "fold",
                       act: "fold",
                       verdict: "wrong",
-                      why: "They're good, so it must be real? You've seen four of these, and ace-king beats three.",
+                      why: "They're good, so it must be real? It is real. A lot of the time it's a real king-ten.",
                     },
                     {
                       id: "call",
@@ -301,7 +301,7 @@ export const SIX_PEOPLE: Lesson = {
                     },
                   ],
                   explain:
-                    "People get this one backwards. The reg's the strongest player of the six, so the bet looks the scariest.\n\nBut this one bets king-ten here on purpose, hoping a worse king or an eight pays, and you've watched it happen. Don't count on many bluffs: nobody was drawing to much on this board. They'll have two pair or a set some of the time as well, and the kings pay for it. If all you'd seen was one K-T bet after somebody checked, you'd be guessing. Betting into the person who's been betting is a different thing to do.",
+                    "People get this one backwards. The reg's the strongest player of the six, so the bet looks the scariest.\n\nBut this one bets king-ten here on purpose, hoping a worse king or an eight pays. If they do that with even a third of their worse kings, you've got your 29%. Don't count on many bluffs: nobody was drawing to much on this board.\n\nThere are regs who'd only ever call with king-ten. Against one of those you're back to the nit, and you fold. If you're not sure which you've got, it's close.",
                 },
                 shift:
                   "You folded to the loosest player at the table and you're calling the best one. How well they play didn't come into it. You were asking which hands they bet.",
@@ -310,7 +310,7 @@ export const SIX_PEOPLE: Lesson = {
                 id: "maniac",
                 changes: "player",
                 from: "start",
-                say: "Now it's the maniac. Three river bets shown tonight: nothing, fours, and a straight.",
+                say: "Now it's the maniac, who's bet rivers tonight with nothing, with fours and with a straight, and looked the same each time.",
                 table: { spot: aceKingManiac },
                 question: {
                   id: "maniac-seventy",
@@ -323,7 +323,7 @@ export const SIX_PEOPLE: Lesson = {
                       id: "fold",
                       act: "fold",
                       verdict: "wrong",
-                      why: "You need to be good 29% of the time, and two of the last three were nothing much.",
+                      why: "You need to be good 29% of the time. With this person that isn't a high bar.",
                     },
                     {
                       id: "call",
@@ -970,7 +970,7 @@ export const SIX_PEOPLE: Lesson = {
               id: "fold",
               act: "fold",
               verdict: "wrong",
-              why: "It always feels real on the third one. Two of the last three weren't.",
+              why: "It always feels real on the third one. With this person it often isn't.",
             },
             {
               id: "call",
@@ -986,7 +986,7 @@ export const SIX_PEOPLE: Lesson = {
             },
           ],
           explain:
-            "Put a nit in that seat with the same three bets and it's a fold, for the same price, with the same hand. Both plays come from the same four questions.",
+            "Put a nit in that seat with the same three bets and it's a fold, for the same price, with the same hand.",
         },
       ],
     },

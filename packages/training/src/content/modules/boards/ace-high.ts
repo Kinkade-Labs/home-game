@@ -185,9 +185,9 @@ export const aceHigh: Lesson = {
           kind: "compare",
           head: ["Of 100 of their hands", "Fold to $14", "Fold to $40"],
           rows: [
-            ["65 have nothing", "Most of them", "Most, and a few more"],
+            ["62 have nothing", "Most of them", "Most, and a few more"],
             ["17 have a seven or a pocket pair", "Hardly any", "Hardly any"],
-            ["18 have an ace or better", "None", "None"],
+            ["21 have an ace or better", "None", "None"],
           ],
           note: "A loose rec who called from the big blind, when you hold [Ac Qh]. A more careful player folds more of the small pairs.",
         },
@@ -223,7 +223,7 @@ export const aceHigh: Lesson = {
             ),
           ],
           explain:
-            "They call $40 with hands you beat about 84% of the time. Do the sums with no more betting after this street, and checking is worth about $37 to you, betting $14 about $41, and betting $40 about $45.",
+            "You're ahead of about 84 in every 100 hands that call $40, and hardly any more of them leave for $40 than for $14. If there were no more betting after this street, checking would be worth about $37 to you, $14 about $41, and $40 about $45. The bigger bet wins because the same people pay it.",
         }),
       ],
     },
@@ -252,7 +252,7 @@ export const aceHigh: Lesson = {
               "small",
               "bet",
               "best",
-              "$14 to win $42. They only have to fold 1 time in 4, and they fold nearly half.",
+              "$14 to win $42. They only have to fold 1 time in 4, and they fold more like 4 in 10.",
               0.33,
             ),
             move("big", "bet", "wrong", "It folds the same hands $14 folds, for $40.", 0.95),
@@ -266,17 +266,17 @@ export const aceHigh: Lesson = {
           lines: [
             { say: "How often it has to work", sum: "14 / (42 + 14)", is: 25, unit: "%" },
             {
-              say: "65 in 100 have nothing. If seven in ten of those go, they fold",
-              sum: "0.65 * 0.7",
-              is: 45.5,
+              say: "56 in 100 have nothing. If seven in ten of those go, they fold",
+              sum: "0.56 * 0.7",
+              is: 39,
               unit: "%",
             },
             { say: "How often $40 would have to work", sum: "40 / (42 + 40)", is: 49, unit: "%" },
-            { say: "If eight in ten go for that, they fold", sum: "0.65 * 0.8", is: 52, unit: "%" },
+            { say: "If eight in ten go for that, they fold", sum: "0.56 * 0.8", is: 45, unit: "%" },
           ],
         },
         text(
-          "This works on a dry ace better than nearly anywhere. On jack-nine-deuce with two hearts, plenty of what missed has a draw and stays. Here, if they missed, they mostly missed altogether: five-four, five-trey and four-trey are the only draws, four cards each.\n\nIt does need someone who gives up when they miss. A person who calls once with any two big cards, or likes to {check-raise} a small bet, spoils it.",
+          "It's 56 now and not 62 because you're holding a jack and a ten, and those were two of the cards they miss with.\n\nThis works on a dry ace better than nearly anywhere. On jack-nine-deuce with two hearts, plenty of what missed has a draw and stays. Here, if they missed, they mostly missed altogether: five-four, five-trey and four-trey are the only draws, four cards each.\n\nIt does need someone who gives up when they miss. A person who calls once with any two big cards, or likes to {check-raise} a small bet, spoils it.",
         ),
       ],
     },
@@ -303,7 +303,7 @@ export const aceHigh: Lesson = {
             best(
               "bottom",
               "Took off the bottom: most of the hands that missed",
-              "Two in five have an ace or better now, and more than a third have a smaller pair they've already called with once.",
+              "Close to half have an ace or better now, and another quarter have a smaller pair they've already called with once.",
             ),
             wrong(
               "nothing",
@@ -331,7 +331,7 @@ export const aceHigh: Lesson = {
             ),
           ],
           explain:
-            "The first bet and the second are different bets. One was aimed at people with nothing, the other at people with a pair.\n\nIt would change with a turn that frightens a pair, or a person you've seen call flops and give up on turns. A nine isn't that card, and you haven't seen that.",
+            "The first bet and the second are different bets. One was aimed at people with nothing, the other at people with a pair.\n\nIt would change with a turn that frightens a pair, or a person you've seen call flops and give up on turns. A nine isn't that card.",
         }),
         trap(
           "“They have to believe I've got the ace”",
@@ -820,7 +820,7 @@ export const aceHigh: Lesson = {
         prompt: "$161 in the middle, $220 behind.",
         options: [
           move("check", "check", "wrong", "Third time's when they pay the most."),
-          move("third", "bet", "fine", "Called. Then you'll wonder about the other $80.", 0.33),
+          move("third", "bet", "fine", "Called. Then you'll wonder about the other $75.", 0.33),
           move(
             "big",
             "bet",
@@ -867,7 +867,7 @@ export const aceHigh: Lesson = {
           ),
         ],
         explain:
-          "In the pot with one raise in it, a rec folded nearly half the time. Here it's closer to 1 in 4, because the junk never called your re-raise. The cheap shot still just about pays, since the pot's so big next to it. If you're called, you're done.",
+          "In the pot with one raise in it, a rec folded about 4 times in 10. Here it's closer to 1 in 4, because the junk never called your re-raise. The cheap shot still just about pays, since the pot's so big next to it. If you're called, you're done.",
       },
     ),
     drill(
@@ -1019,7 +1019,7 @@ export const aceHigh: Lesson = {
         prompt:
           "You bet $7 with this, got called, and the turn's a nine. The friend behind you whispers: “Keep going, the ace is your card.” Answer them.",
         model:
-          "The first one was for king-high and queen-high, and it worked nearly half the time. This person didn't fold, so now they've got a pair or an ace, and a nine doesn't scare either. A second bet needs about four folds in ten, and people with a pair don't give me that. I'll check and hope for an eight.",
+          "The first one was for king-high and queen-high, and it works about four times in ten. This person didn't fold, so now they've got a pair or an ace, and a nine doesn't scare either. A second bet needs about four folds in ten, and people with a pair don't give me that. I'll check and hope for an eight.",
         points: [
           "You said who the first bet was aimed at",
           "You said who's left, and that they're different people",
@@ -1107,7 +1107,7 @@ export const aceHigh: Lesson = {
                 move("raise", "allin", "wrong", "Only hands that beat you will be interested."),
               ],
               explain:
-                "It's close even with that note. You need 30%, and against ace-king down to ace-nine, the small suited aces, and the sets and two pairs, you've got about 32. The bets on a still board don't tell you much, so what you know about the person has to.\n\nPlanning to fold the river doesn't make a bad turn call good. If you don't think their small aces bet twice, fold now.",
+                "It's close, even against somebody who bets every ace twice. You need 30%, and against ace-king down to ace-nine, the small suited aces, and the sets and two pairs, you've got about 32. The bets on a still board don't tell you much, so what you know about the person has to.\n\nPlanning to fold the river doesn't make a bad turn call good. If you don't think their small aces bet twice, fold now.",
             },
             shift:
               "The card did nothing. Their second bet did, and it cut out most of the bluffs and the small aces.",

@@ -20,7 +20,7 @@ export const queenNineCaller = vary(queenNineSpades, {
     HJ: {
       type: "rec",
       notes:
-        "Called $400 with pocket nines last week, in a re-raised pot, with a jack on the board. Was right, too.",
+        "Called a big river bet with pocket nines last week, with a jack on the board. Was right, too.",
     },
   },
 });
@@ -143,7 +143,8 @@ export const oftenEnough: Lesson = {
             think: "predict",
             concepts: ["fold-equity", "combo"],
             kind: "sort",
-            prompt: "He's folded pocket nines to a big river bet before. You bet $475. Sort them.",
+            prompt:
+              "You haven't seen him here, so go by what most people do. You bet $475. Sort them.",
             buckets: [
               { id: "folds", label: "Folds" },
               { id: "calls", label: "Calls" },
@@ -225,14 +226,14 @@ export const oftenEnough: Lesson = {
               },
             ],
             explain:
-              "So the whole bluff comes down to one sentence: **he folds pocket tens here**. You can check a sentence like that. He folded nines for $400 an hour ago, on a board like this one. Tens are the next pair up, so it's a good guess. It's still a guess, and you haven't seen it.",
+              "So the whole bluff comes down to one sentence: **he folds pocket tens here**. That's a sentence you can argue about. Most people at these stakes will call two bets with tens and hate a third one that's most of their stack, especially when a jack has just landed on top. So it's more likely than not. But you haven't seen him do it, and a man who hangs on to tens makes this a bad bet.",
           },
         },
         {
           kind: "callout",
           tone: "key",
           title: "Find the sentence",
-          text: "A close bluff rests on one group. Say it as something you'd bet on: “he folds tens to $475”. If you've no idea, that's your answer for tonight, and next time you'll be watching for it.",
+          text: "A close bluff rests on one group. Say it as something you'd bet on: “he folds tens to $475”. If you think it's true more often than not, fire. If you'd only be hoping, check, and watch for it the next time he's in one of these.",
         },
       ],
     },
@@ -253,7 +254,7 @@ export const oftenEnough: Lesson = {
             ["$475", "46%", "…and nines and tens", "59%"],
             ["$720", "56%", "…nobody new", "59%"],
           ],
-          note: "Our guesses about one person, with the counts behind them. $320 is under his number for nines and tens. $720 is over it and gets nothing extra.",
+          note: "Our guesses about the usual rec, with the counts behind them. $320 is a price nines and tens will pay. $720 folds the same hands as $475.",
         },
         {
           kind: "question",
@@ -541,7 +542,7 @@ export const oftenEnough: Lesson = {
                 id: "smaller",
                 changes: "player",
                 from: "last",
-                say: "Same table, but it's your first opponent again: the one who laid down nines.",
+                say: "Same table, but it's your first opponent again: the one you've never seen in a pot like this.",
                 table: { spot: queenNineSpades },
                 question: {
                   id: "back-again",
@@ -577,7 +578,7 @@ export const oftenEnough: Lesson = {
                     "You can't know the exact spot. You're looking for a band, and when you're unsure go slightly over it: a bluff that's $40 too big still works, and one that's $40 too small gets called.",
                 },
                 shift:
-                  "The read came back, so the bet came back. Which read you have matters more here than which two cards.",
+                  "Without the nines he called with, you're back to what most people do, and the bet's back too. One hand you'd watched was worth more than your two cards.",
               },
             ],
             lesson:
@@ -1146,7 +1147,7 @@ export const oftenEnough: Lesson = {
                 },
               ],
               explain:
-                "It's tempting: everything missed, so there must be a pile of nothing to pick off. But somebody who plays every hand and calls with every pair gets here with a lot more pairs. Busted draws are about 20% of what they've got and ace-high's another 8%. If the ace-highs look you up, $40 loses about $7 a time. If they fold, it makes about $6, and checking nine-high down is worth about that anyway.",
+                "It's tempting: everything missed, so there must be a pile of nothing to pick off. But somebody who plays every hand and calls with every pair gets here with a lot more pairs. Busted draws are about 20% of what they've got and ace-high's another 8%. A $40 bet needs 25%, so it hangs on whether this person can fold ace-high, and even when they can you've made about $6.",
             },
             shift:
               "The busted draws are as dead as they were. What changed is how many pairs are sitting next to them, and that none of those pairs are leaving.",

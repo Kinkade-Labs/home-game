@@ -36,8 +36,7 @@ const kingQueenNitLimper = vary(kingQueenLimper, {
   villains: {
     UTG: {
       type: "nit",
-      notes:
-        "Has limped twice tonight. Both times he re-raised the raiser, and showed aces and kings.",
+      notes: "Limps about once a night. Has done it with aces.",
     },
   },
 });
@@ -614,7 +613,7 @@ export const LIMPERS: Lesson = {
                 id: "nit",
                 changes: "player",
                 from: "start",
-                say: "K-Q again. This time the limper is a {nit}. He's limped twice tonight, got raised twice, and re-raised twice. He showed aces and kings.",
+                say: "K-Q again. This time the limper is a {nit}. He limps about once a night, and it has been a pair of aces before now.",
                 table: { spot: kingQueenNitLimper },
                 question: {
                   id: "nit",
@@ -644,7 +643,7 @@ export const LIMPERS: Lesson = {
                     },
                   ],
                   explain:
-                    "Against the first limper you were 56%. Give this one his pairs, his good aces, his big suited cards and the aces and kings he's shown you, and you're about 44%. You'd be paying to make that a big pot. A-Q or tens? Those still raise.",
+                    "Against the first limper you were 56%. Give this one his pairs, his good aces, his big suited cards and the odd pair of aces or kings, and you're about 44%. You'd be paying to make that a big pot. A-Q or tens? Those still raise.",
                 },
                 shift:
                   "Same cards, same limp, same seat. The pile of worse kings and queens was the reason to raise, and this player doesn't play them.",

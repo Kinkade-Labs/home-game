@@ -10,7 +10,7 @@ export const acesNit: Spot = {
   villains: {
     BB: {
       type: "nit",
-      notes: "Four hands played in two hours. The one raise you've seen after a flop was a set.",
+      notes: "Four hands played in two hours. Hasn't raised after a flop until now.",
     },
     SB: { type: "rec" },
   },
@@ -47,8 +47,7 @@ export const nitBarrel: Spot = {
   villains: {
     BB: {
       type: "nit",
-      notes:
-        "Earlier they folded king-queen face up when an ace came on the turn. The bet was $30.",
+      notes: "Folds more than anyone here. You haven't seen what they do with second pair.",
     },
   },
   line: {
@@ -86,7 +85,7 @@ const nitStopsBetting: Spot = {
   villains: {
     UTG: {
       type: "nit",
-      notes: "Bets the flop after raising, most times. Has checked the turn twice and folded both.",
+      notes: "Usually bets the flop after raising. Goes quiet on the turn without a real hand.",
     },
   },
   line: {
@@ -107,7 +106,10 @@ const nitTriple: Spot = {
   hero: "BTN",
   cards: "Kc Qc",
   villains: {
-    HJ: { type: "nit", notes: "You've seen them show down three hands. Kings, a set, ace-king." },
+    HJ: {
+      type: "nit",
+      notes: "Tight all evening. You haven't seen them bluff, or be asked to prove it.",
+    },
   },
   line: {
     pre: "HJ raise 12, CO fold, BTN call, SB fold, BB fold",
@@ -127,7 +129,7 @@ const topPairNit: Spot = {
   hero: "BTN",
   cards: "Ac Qc",
   villains: {
-    BB: { type: "nit", notes: "Folded queen-ten face up on a queen-high turn an hour ago." },
+    BB: { type: "nit", notes: "Counts their chips before every call." },
   },
   line: {
     pre: "BTN raise 10, BB call",
@@ -223,7 +225,7 @@ export const THE_NIT: Lesson = {
               },
             ],
             explain:
-              "It feels like being pushed around. They're just telling you. If you'd seen this person raise a turn with a jack or a draw, even once, the ten combos would have company and you'd have to think. You've seen one raise, and it was a set.",
+              "It feels like being pushed around. They're just telling you. If you'd seen this person raise a turn with a jack or a draw, even once, the ten combos would have company and you'd have to think. You haven't, so what most nits do is what you go on.",
           },
         },
       ],
@@ -263,7 +265,7 @@ export const THE_NIT: Lesson = {
               { id: "sets", label: "7-7 and 2-2", hands: "77, 22", in: "stays" },
             ],
             explain:
-              "The pairs under the queen go: 21 combos. Ace-queen and the sets stay: 15. The 21 queens are the swing, and the one you've seen swung towards the door. Sixes and smaller aren't here, because this person let them go on the flop.",
+              "The pairs under the queen go: 21 combos. Ace-queen and the sets stay: 15. The 21 queens are the swing, and with this person you don't know which way they go. Sixes and smaller aren't here, because this person let them go on the flop.",
           },
         },
         {
@@ -279,7 +281,7 @@ export const THE_NIT: Lesson = {
                 id: "check",
                 act: "check",
                 verdict: "fine",
-                why: "You see a river for free and win when a jack comes. That's four cards. If they'd never shown you a queen folding, this would be as good.",
+                why: "You see a river for free and win when a jack comes. That's four cards. Against a nit who hangs on to every queen, this is better than betting.",
               },
               {
                 id: "small",
@@ -293,7 +295,7 @@ export const THE_NIT: Lesson = {
                 act: "bet",
                 size: 0.75,
                 verdict: "best",
-                why: "One pair hates this card and this price. It has to work 44% of the time. Jacks down to eights are 37% by themselves, so you need a few of the queens, and you've seen one go for less.",
+                why: "One pair hates this card and this price. It has to work 44% of the time. Jacks down to eights are 37% by themselves, so you need about one queen in five to give up, and most nits do better than that.",
               },
             ],
             explain:
@@ -811,7 +813,7 @@ export const THE_NIT: Lesson = {
             },
           ],
           explain:
-            "They've checked this turn twice tonight and folded both times. If they call, slow down: the story's over and so is the bluff.",
+            "A nit who likes their hand bets it again, so the check is worth more than the flop bet was. If they call anyway, you're done. They've told you, a street late, that they had one of the good ones.",
         },
       ],
     },
@@ -915,7 +917,7 @@ export const THE_NIT: Lesson = {
               id: "fold",
               act: "fold",
               verdict: "best",
-              why: "Three showdowns tonight and none of them was worse than ace-king.",
+              why: "Three bets from a nit starts at about ace-king. You've got king-queen.",
             },
             {
               id: "call",
@@ -930,7 +932,8 @@ export const THE_NIT: Lesson = {
               why: "You aren't representing a set. Even if you were, they'd have to believe they were beaten, and they don't come here to do that.",
             },
           ],
-          explain: "Top pair, second kicker. Against half the table it's an easy call.",
+          explain:
+            "Top pair, second kicker. Against half the table it's an easy call. You haven't seen this one bluff, which isn't proof that they don't, so once in a while you'll fold the best hand here. Against a nit that's a small bill.",
         },
       ],
     },
@@ -1009,7 +1012,7 @@ export const THE_NIT: Lesson = {
             { upTo: 1.5, verdict: "wrong", why: "You've folded king-queen and kept the sets." },
           ],
           explain:
-            "They put down queen-ten on a turn an hour ago. So the worse queens are fewer than you'd like, and the ones that got here need a gentle price. Checking isn't a crime either.",
+            "A nit lets the weakest queens go on the turn, so there are fewer of them left than you'd like, and the ones that got here need a gentle price. Checking isn't a crime either.",
         },
       ],
     },

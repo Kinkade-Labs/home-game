@@ -16,7 +16,7 @@ export const THINK: Module = {
   title: "Think It Through",
   promise: "Turn “I had a feeling” into four questions you can answer in ten seconds.",
   intro:
-    "You already know more poker than you use. Most bad calls don't come from not knowing the answer. They come from skipping the question.\n\nThere are four questions, and they're the same four in every hand. Here they are, along with the six people you'll be asking them about.",
+    "You already know more poker than you use. Think of the last call you wished you had back. You could probably have talked yourself out of it, if you'd got round to asking.\n\nThere are four things to ask, and they're the same four in every hand. Here they are, along with the six people you'll be asking them about.",
   needs: [],
   lessons: [
     FOUR_QUESTIONS,

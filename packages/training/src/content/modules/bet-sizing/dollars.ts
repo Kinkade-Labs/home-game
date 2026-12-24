@@ -61,7 +61,7 @@ const kingsThreeFigures: Spot = {
     BB: {
       type: "rec",
       notes:
-        "Called $85 with top pair earlier, fast. Had top pair again in a pot the same size, took a full minute over $110, and folded it face up.",
+        "Called $85 with top pair, fast. Folded top pair to $110 after a full minute, in a pot about this size.",
     },
   },
   line: {

@@ -75,8 +75,7 @@ const eightFour: Spot = {
   villains: {
     BB: {
       type: "nit",
-      notes:
-        "Four small-blind raises tonight, four folds. Shown down one hand since dinner: kings.",
+      notes: "Hasn't defended a blind since dinner.",
     },
   },
   line: { pre: "UTG fold, HJ fold, CO fold, BTN fold" },
@@ -138,11 +137,11 @@ export const checkpoint: DrillItem[] = [
             act: "raise",
             to: 7,
             verdict: "best",
-            why: "It needs folds two times in three. So far this person's four for four.",
+            why: "It needs folds two times in three. This person hasn't defended a blind since dinner.",
           },
         ],
         explain:
-          "One opponent, and one you've watched let it go each time. If they call, you're finished with it. With a rec there, or a tight player you hadn't seen fold to this, throw it away.",
+          "One opponent, and one who lets it go every time. If they call, you're finished with it. With a rec there, throw it away.",
       },
     ],
   },

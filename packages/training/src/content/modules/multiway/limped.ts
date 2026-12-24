@@ -11,11 +11,7 @@ export const jackEightLimped: Spot = {
   hero: "BB",
   cards: "Jh 8h",
   villains: {
-    UTG: {
-      type: "station",
-      notes:
-        "Just called with two pair an hour ago, and again with a big flush draw. The one raise she's shown was a set.",
-    },
+    UTG: { type: "station" },
     HJ: { type: "rec" },
     CO: { type: "rec" },
     SB: { type: "rec" },
@@ -28,7 +24,7 @@ export const jackEightLimped: Spot = {
 
 const aceJackLimped = vary(jackEightLimped, { id: "multiway.aj-limped", cards: "Ah Jc" });
 const stationRaises = vary(jackEightLimped, {
-  id: "multiway.j8-station-raises",
+  id: "multiway.j8-raises-any-two-pair",
   line: {
     flop: {
       cards: "Js 8d 3d",
@@ -36,13 +32,12 @@ const stationRaises = vary(jackEightLimped, {
     },
   },
 });
-const looseRaiser = vary(stationRaises, {
-  id: "multiway.j8-raises-any-two-pair",
+const stationWatched = vary(stationRaises, {
+  id: "multiway.j8-station-raises",
   villains: {
     UTG: {
-      type: "station",
       notes:
-        "Limps anything suited. Raised two flops tonight and showed eight-four and jack-five, two pair both times.",
+        "Just called with two pair an hour ago, and again with a big flush draw. The one raise she's shown was a set.",
     },
   },
 });
@@ -503,13 +498,13 @@ export const LIMPED: Lesson = {
             },
             twists: [
               {
-                id: "station-raises",
+                id: "raises-any-two",
                 changes: "action",
                 from: "start",
-                say: "You bet $10. The station under the gun makes it $45, and everyone else gets out.",
+                say: "You bet $10. The station under the gun makes it $45, and everyone else gets out. You haven't seen what she raises flops with.",
                 table: { spot: stationRaises },
                 question: {
-                  id: "station-raises",
+                  id: "raises-any-two",
                   think: "choose",
                   concepts: ["station", "pot-odds"],
                   kind: "act",
@@ -518,52 +513,14 @@ export const LIMPED: Lesson = {
                     {
                       id: "fold",
                       act: "fold",
-                      verdict: "best",
-                      why: "You've watched her call with two pair and with a big draw. This one she's raising. That's threes or eights, and maybe the other jack-eights.",
-                    },
-                    {
-                      id: "call",
-                      act: "call",
                       verdict: "fine",
-                      why: "You saw her play two pair slowly once, and once isn't always. Even so, you still have to decide about the turn, first to act.",
-                    },
-                    {
-                      id: "shove",
-                      act: "allin",
-                      verdict: "wrong",
-                      why: "$188 to win $65, called by the hands that beat you and the ones that split it.",
-                    },
-                  ],
-                  explain:
-                    "She calls with one pair and draws, so take those out. What's left is three combos of threes, one of eights, and at the very most four of jack-eight, same as yours. Give her all of those and you've got 32% of the pot. You need 35, with a turn and a river still to pay for. It feels awful to fold top two, and without that history you shouldn't.",
-                },
-                shift:
-                  "Your hand's still top two. You went from betting for value to asking what you beat, and the answer's nothing. That's about who raised. It isn't about your cards.",
-              },
-              {
-                id: "raises-any-two",
-                changes: "player",
-                from: "last",
-                say: "Same $45, different station. This one limps anything suited, and you've seen her raise two flops with eight-four and jack-five.",
-                table: { spot: looseRaiser },
-                question: {
-                  id: "raises-any-two",
-                  think: "choose",
-                  concepts: ["station", "pot-odds"],
-                  kind: "act",
-                  prompt: "Still $35 more, $65 in the middle.",
-                  options: [
-                    {
-                      id: "fold",
-                      act: "fold",
-                      verdict: "wrong",
-                      why: "Now she can have jack-three and eight-three, and you beat both.",
+                      why: "Right against somebody who only raises sets and the very best two pairs. You don't know that about her yet.",
                     },
                     {
                       id: "call",
                       act: "call",
                       verdict: "best",
-                      why: "About 48% against that list, and you need 35. See a turn and let her keep betting the worse ones.",
+                      why: "She can have jack-three and eight-three as well as the hands that beat you. That's about 48% for you, and you need 35.",
                     },
                     {
                       id: "shove",
@@ -573,10 +530,48 @@ export const LIMPED: Lesson = {
                     },
                   ],
                   explain:
-                    "It only takes three more combos: [Jc 3c], [8c 3c] and [8s 3s]. Eight hands you couldn't beat become eleven, and you've gone from a third of the pot to about half.",
+                    "A station's raise on the flop is usually two pair at the least, so go through them. Three combos of threes and one of eights beat you. Four more are jack-eight, same as yours. Then there are the suited rags people limp: [Jc 3c], [8c 3c] and [8s 3s]. You win about half of the pot against all eleven. It isn't a snap call, because you're first to act on the next two streets, and it leans on those last three hands being in there.",
                 },
                 shift:
-                  "The label on her is the same word. What she's *shown* raising is what moved, and three silly hands were enough to turn it round.",
+                  "Your hand's still top two. You went from betting for value to asking what you beat, and here the answer's three hands and four ties.",
+              },
+              {
+                id: "station-raises",
+                changes: "player",
+                from: "last",
+                say: "Same $45, but now you've been watching her. An hour ago she just called with two pair, then did it again with a big flush draw. The one raise she's shown was a set.",
+                table: { spot: stationWatched },
+                question: {
+                  id: "station-raises",
+                  think: "choose",
+                  concepts: ["station", "pot-odds"],
+                  kind: "act",
+                  prompt: "Still $35 more, $65 in the middle.",
+                  options: [
+                    {
+                      id: "fold",
+                      act: "fold",
+                      verdict: "best",
+                      why: "Jack-three goes in her calling pile. This one she's raising. That's threes or eights, and maybe the other jack-eights.",
+                    },
+                    {
+                      id: "call",
+                      act: "call",
+                      verdict: "fine",
+                      why: "You've seen her play two pair slowly once, and once isn't a rule. Even so, you'd still be guessing on the turn, first to act.",
+                    },
+                    {
+                      id: "shove",
+                      act: "allin",
+                      verdict: "wrong",
+                      why: "$188 to win $65, called by the hands that beat you and the ones that split it.",
+                    },
+                  ],
+                  explain:
+                    "The silly two pairs go, because you've seen what she does with two pair. What's left either beats you or splits with you, and against that you've got 32% of the pot. You need 35, with a turn and a river still to pay for. It feels awful to fold top two. An hour ago, before you'd watched her, you'd have been right not to.",
+                },
+                shift:
+                  "The label on her is the same, and so is the $45. An evening of watching took three hands out of her raise, and three hands was the gap between a call and a fold.",
               },
               {
                 id: "ace-jack",

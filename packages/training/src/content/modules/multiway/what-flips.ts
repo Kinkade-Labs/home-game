@@ -690,7 +690,7 @@ export const WHAT_FLIPS: Lesson = {
                     },
                   ],
                   explain:
-                    "Heads-up against a small bet you'd call once with two {overcard|overcards} and a couple of backdoors. Here you're in the middle, and the bettor has more than usual. With both recs still in you're down to about 18%, a shade under the price before anyone raises.",
+                    "Heads-up against a small bet you'd call once with two {overcard|overcards} and a couple of backdoors. Here you're in the middle, the bettor has more than usual, and the price you're getting assumes nobody behind you does anything rude.",
                 },
                 shift:
                   "You didn't put money in at the start and you still don't. The reason changed, though. Then it was “too many people to fold out”. Now it's “he told me he's got something, and two people haven't spoken”.",

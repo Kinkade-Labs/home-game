@@ -10,8 +10,7 @@ import { type Spot, type SpotLine, vary } from "../../../spot";
 const BUTTON = {
   type: "rec",
   tendencies: ["stabs-when-checked-to"],
-  notes:
-    "Bets most flops you check. The two big bets you saw turned over were top pair and a set. The small ones were a pair of fours and a draw.",
+  notes: "Bets most flops you check. Bigger with the good ones, smaller with the rest.",
 } as const;
 
 const PRE = "CO raise 12, BTN call";
@@ -38,7 +37,7 @@ export const kingQueen: Spot = {
   stack: 300,
   hero: "HJ",
   cards: "Kd Qs",
-  villains: { BTN: { type: "rec", notes: "Called $40 on a turn last week with third pair." } },
+  villains: { BTN: { type: "rec", notes: "Likes to call. Doesn't do much betting." } },
   line: { pre: "HJ raise 12, BTN call", flop: { cards: "Kh 8c 3d", acts: "" } },
 };
 
@@ -46,7 +45,7 @@ export const kingQueen: Spot = {
 export const kingQueenLast = vary(kingQueen, {
   id: "out-of-position.kq-last",
   hero: "BTN",
-  villains: { HJ: { type: "rec", notes: "Called $40 on a turn last week with third pair." } },
+  villains: { HJ: { type: "rec", notes: "Likes to call. Doesn't do much betting." } },
   line: { flop: { cards: "Kh 8c 3d", acts: "HJ check" } },
 });
 
@@ -64,8 +63,7 @@ export const kingQueenAce = vary(kingQueen, {
   id: "out-of-position.kq-ace",
   villains: {
     BTN: {
-      notes:
-        "Called $40 on a turn last week with third pair. Twice they've called a flop, been checked to on the turn, and bet second pair.",
+      notes: "Likes to call. Will bet any pair once you've checked to them.",
     },
   },
   line: {
@@ -84,10 +82,9 @@ export function threeWay(id: string, cards: string, acts: string): Spot {
     villains: {
       CO: {
         type: "rec",
-        notes:
-          "Bets top pair as soon as it's checked to them. Got raised twice doing it tonight, and called both times.",
+        notes: "Bets top pair as soon as it's checked to them. Hates folding one.",
       },
-      BTN: { type: "rec", notes: "Came along with everything so far, and paid off twice." },
+      BTN: { type: "rec", notes: "Comes along with most things." },
     },
     line: { pre: "HJ raise 12, CO call, BTN call", flop: { cards: "Ts 8s 4d", acts } },
   };
@@ -116,7 +113,7 @@ export const sevensReg = vary(sevensSmall, {
     BTN: {
       type: "reg",
       notes:
-        "Four flops checked to them, four bets of a bit under half pot. Showed a set and king-high.",
+        "Bets a bit under half the pot at every flop you check. Good hand or nothing, same bet.",
     },
   },
 });
@@ -146,7 +143,7 @@ export const ninesManiac = vary(nines, {
   villains: {
     BTN: {
       type: "maniac",
-      notes: "Bets three streets with anything. Folded the one time somebody raised them.",
+      notes: "Bets three streets with anything, and gives up if somebody raises.",
     },
   },
 });

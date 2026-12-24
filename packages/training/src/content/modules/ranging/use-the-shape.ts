@@ -38,8 +38,7 @@ const kingNineFolder = vary(kingNine, {
     BB: {
       type: "reg",
       tendencies: ["overfolds-to-big-bets"],
-      notes:
-        "Twice tonight, folded top pair face up to a pot-size third bet on a river that changed nothing. K-T, then K-J.",
+      notes: "Calls two streets with top pair, then folds it face up when the river bet gets big.",
     },
   },
 });
@@ -54,14 +53,15 @@ const tensPolar: Spot = {
   villains: {
     SB: {
       type: "reg",
-      notes: "Three re-raises tonight that you got to see: A-A, 7-6 suited, A-4 suited.",
+      notes:
+        "Re-raises big pairs and small suited cards. Just calls with the good hands in between.",
     },
   },
   line: { pre: "BTN raise 10, SB raise 40, BB fold" },
 };
 const tensLinear = vary(tensPolar, {
   id: "ranging.tens-top-only",
-  villains: { SB: { type: "rec", notes: "Two re-raises tonight. Queens, and ace-king." } },
+  villains: { SB: { type: "rec", notes: "Hardly ever re-raises." } },
 });
 
 const walkedOff: Spot = {
@@ -71,8 +71,7 @@ const walkedOff: Spot = {
   villains: {
     CO: {
       type: "reg",
-      notes:
-        "Bets most flops, takes the free card on the turn, then bets big if it missed. Showed jack-ten and king-ten doing it tonight.",
+      notes: "Bets most flops, takes the free card on the turn, then bets big if it missed.",
     },
   },
   line: {
@@ -292,7 +291,7 @@ export const USE_THE_SHAPE: Lesson = {
             concepts: ["polar", "bluff-catcher"],
             kind: "choice",
             prompt:
-              "Say you've watched this reg fire three missed draws tonight, and he'll do it with worse draws than you'd think. So you're calling with some of your pairs. Which of these should *raise* his $80?",
+              "Say this reg fires every draw he misses, and a few hands that were never much of a draw. So you're calling with some of your pairs. Which of these should *raise* his $80?",
             options: [
               {
                 id: "ace-ten",
@@ -476,7 +475,7 @@ export const USE_THE_SHAPE: Lesson = {
                 id: "folder",
                 changes: "player",
                 from: "start",
-                say: "Same cards. Now it's a reg, and twice tonight he's called two streets with top pair and then folded it to a pot-size river bet, face up.",
+                say: "Same cards. Now it's a reg who'll call two streets with top pair and then fold it to a big river bet. He's proud of it: he does it face up.",
                 table: { spot: kingNineFolder },
                 question: {
                   id: "folder",
@@ -542,11 +541,11 @@ export const USE_THE_SHAPE: Lesson = {
                       act: "bet",
                       size: 1,
                       verdict: "best",
-                      why: "It has to work half the time. He's called twice with one pair, and twice you've watched him fold a good one to exactly this.",
+                      why: "It has to work half the time. He's called twice with one pair, and he folds good ones to exactly this.",
                     },
                   ],
                   explain:
-                    "Count it. If he keeps K-Q and his sets and lets K-J, K-T, eights and the pairs in between go, that's about 50 folds against 20 calls. If he kept all his kings, the folds would be about 28 in 70, or 40%, and you'd be throwing $120 away. So the top pairs are the whole bluff, and those two hands he showed are the reason to make it.\n\nThis is the other end. The hands you'd bet big against him are your sets and this, with king-nine checking in between.",
+                    "Count it. If he keeps K-Q and his sets and lets K-J, K-T, eights and the pairs in between go, that's about 50 folds against 20 calls. If he kept all his kings, the folds would be about 28 in 70, or 40%, and you'd be throwing $120 away. So the bluff only works because he folds top pair. Plenty of regs don't, so make sure you've seen this one do it before you try.\n\nThis is the other end. The hands you'd bet big against him are your sets and this, with king-nine checking in between.",
                 },
                 shift:
                   "The man's the same and your hand got much worse, so you bet more. That's what two ends feels like from the inside.",
@@ -722,13 +721,13 @@ export const USE_THE_SHAPE: Lesson = {
             concepts: ["polar", "3-bet"],
             kind: "act",
             prompt:
-              "The small blind makes it $40. You've seen three of his re-raises tonight: aces, 7-6 suited and A-4 suited. You have the button and tens.",
+              "The small blind makes it $40. He re-raises big pairs and little suited things, and just calls with what's in between. You have the button and tens.",
             options: [
               {
                 id: "fold",
                 act: "fold",
                 verdict: "wrong",
-                why: "Two of the three hands you've seen are well behind tens.",
+                why: "About half of what he does this with is well behind tens.",
               },
               {
                 id: "call",
@@ -753,7 +752,7 @@ export const USE_THE_SHAPE: Lesson = {
             id: "top-only",
             changes: "player",
             from: "start",
-            say: "Same $40. This time the small blind's a rec, and tonight's two re-raises were queens and ace-king.",
+            say: "Same $40. This time the small blind's a rec who hardly ever re-raises.",
             table: { spot: tensLinear },
             question: {
               id: "top-only",
@@ -1096,13 +1095,13 @@ export const USE_THE_SHAPE: Lesson = {
           concepts: ["polar", "bluff-catcher"],
           kind: "act",
           prompt:
-            "River [3s]. You check and now he bets $50 into $37. You've seen him do this twice tonight, and both were draws that missed.",
+            "River [3s]. You check and now he bets $50 into $37. Taking the free card and then firing when it misses is a habit of his.",
           options: [
             {
               id: "fold",
               act: "fold",
               verdict: "wrong",
-              why: "You need 36%. Most of the monsters bet the turn, and you've seen what this reg does with his misses.",
+              why: "You need 36%. Most of the monsters bet the turn, and this reg doesn't give up on his misses.",
             },
             {
               id: "call",
@@ -1118,7 +1117,7 @@ export const USE_THE_SHAPE: Lesson = {
             },
           ],
           explain:
-            "A big bet means two ends, so count both. The good end mostly left on the turn, but the three put a little back: A-5 and 6-5 of hearts made straights, and 3-3 made a set. That's five hands, and say five better queens who checked the turn. Ten real hands means you need about six misses.\n\nHe has plenty to choose from and you've watched him choose them. If you'd only seen him bet turns, folding would be fine here. If he were a nit you'd fold without counting.",
+            "A big bet means two ends, so count both. The good end mostly left on the turn, but the three put a little back: A-5 and 6-5 of hearts made straights, and 3-3 made a set. That's five hands, and say five better queens who checked the turn. Ten real hands means you need about six misses.\n\nHe has plenty to choose from, and he likes choosing them. If you didn't know that about him, folding would be fine here. If he were a nit you'd fold without counting.",
         },
       ],
     },

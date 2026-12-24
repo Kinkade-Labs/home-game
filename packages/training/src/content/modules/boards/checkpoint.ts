@@ -27,11 +27,6 @@ const lowSeven = vary(base, {
 const spadesThree = vary(base, {
   id: "boards.check-kk-spades",
   cards: "Kh Kd",
-  villains: {
-    BB: {
-      notes: "Led two turns tonight. One was top pair with a flush draw, the other was a flush.",
-    },
-  },
   line: {
     flop: { cards: "9s 6s 2s", acts: "BB check, BTN bet 10, BB call" },
     turn: { card: "Qc", acts: "BB bet 30" },
@@ -59,7 +54,7 @@ const dryAceCall: Spot = {
   id: "boards.check-aj-a94",
   hero: "BB",
   cards: "Ac Js",
-  villains: { HJ: { type: "nit", notes: "Has shown two rivers tonight. Aces full and a set." } },
+  villains: { HJ: { type: "nit" } },
   line: {
     pre: "HJ raise 10, BB call",
     flop: { cards: "Ah 9c 4d", acts: "BB check, HJ bet 12, BB call" },
@@ -147,7 +142,7 @@ export const checkpoint: DrillItem[] = [
           "One hand each. There's no point worrying about cards that help one hand each.",
         ),
       ],
-      explain: "A short list with one name on it. Compare that with the next few flops.",
+      explain: "A short list with one name on it. Most flops don't let you off that lightly.",
     },
     {
       id: "play",
@@ -293,18 +288,18 @@ export const checkpoint: DrillItem[] = [
           "fold",
           "fold",
           "fine",
-          "Nothing wrong with it. Against somebody who only leads when they've got it, it's the best play.",
+          "Nothing wrong with it. Against somebody who only ever leads a flush, it's the best play.",
         ),
         move(
           "call",
           "call",
           "best",
-          "You've seen them lead top pair with a spade. Enough queens with a spade in there and $30 to win $71 is all right, once.",
+          "The best flush would sooner let you do the betting. A queen that just arrived, with a spade next to it, likes the look of itself.",
         ),
         move("raise", "raise", "wrong", "Every hand you beat folds and every flush stays.", 1),
       ],
       explain:
-        "It's close, and it comes down to one kind of hand. Say five ace-high flushes and three queen-nines, which both have you beaten. Add three queens with a lone spade and you win 25% of the time. Add six and it's 35%. You need 30.\n\nThe queen helped somebody with a queen, and this person has led that before. Call this one and fold to a big river bet or a fourth spade.",
+        "It's close, and it comes down to one kind of hand. Say five ace-high flushes and three queen-nines, which both have you beaten. Add three queens with a lone spade and you win 25% of the time. Add six and it's 35%. You need 30.\n\nYou've never seen this one lead, so go by the card. The queen is what changed, and it helped somebody with a queen, not somebody with a flush. Call this one, and fold to a big river bet or a fourth spade.",
     },
   ),
   drill(
@@ -462,7 +457,7 @@ export const checkpoint: DrillItem[] = [
         ),
         move("shove", "allin", "wrong", "They might fold ace-king. They've never folded ace-king."),
       ],
-      explain: "The easiest fold in the set, and it's top pair on a board where nothing happened.",
+      explain: "An easy fold, and it's top pair on a board where nothing happened.",
     },
   ),
   {

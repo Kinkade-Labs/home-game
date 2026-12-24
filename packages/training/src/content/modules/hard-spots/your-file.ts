@@ -49,15 +49,15 @@ const withNote = (id: string, notes: string) =>
   vary(queenJack, { id: `hard-spots.${id}`, villains: { BB: { notes } } });
 const starts = withNote(
   "queen-jack-they-start",
-  "When you've checked a turn behind, they've bet the river four times out of six, $40, with king-high and a missed gutshot when you looked. When other people check behind, it's about one time in five.",
+  "Check a turn behind and they'll usually bet the river at you, about $40, with nothing much. They hardly ever do it to anyone else.",
 );
 const letsGo = withNote(
   "queen-jack-they-let-go",
-  "Folds one pair to your $35 turn bets, whichever pair it is. Twice it was king-queen, face up. “You've always got it.”",
+  "Folds one pair to your turn bets, whichever pair it is. Tonight it was king-queen, face up. “You've always got it.”",
 );
 const letsWeakGo = withNote(
   "queen-jack-they-let-weak-go",
-  "Folds small pairs and weak queens to your $35 turn bets. Has had king-queen three times against you and called all three.",
+  "Folds small pairs and weak queens to your turn bets. Doesn't fold king-queen.",
 );
 const phone = withNote(
   "queen-jack-on-the-phone",
@@ -123,7 +123,7 @@ const keepsGoing: Spot = {
     CO: {
       type: "reg",
       notes:
-        "Bets flops and turns at you with ace-high: seen three times tonight, and not once against anybody else. You called two of those turns, and both times they gave up on the river.",
+        "Bets flops and turns at you with ace-high, and doesn't do it to anybody else. Call twice, and they give up on the river.",
     },
   },
   line: {
@@ -238,7 +238,7 @@ export const yourFile: Lesson = {
       "They start",
       { spot: starts },
       text(
-        "Same queen-jack. When you check a turn behind, this person bets $40 on the river two times in three. When other people do it, it's one in five. That comparison is what makes it about **you**.\n\nWhat would they bluff with? Of the hands that called $12 on [Qs 8d 3c], 33 have no pair: ace-king, and the {gutshot|gutshots} like jack-ten, ten-nine and king-ten. The rest are 52 pairs you beat and 17 hands that beat you.",
+        "Same queen-jack. When you check a turn behind, this person bets the river at you. When other people check, they mostly don't. That comparison is what makes it about **you**. Say it's $40 two times in three against you, and one in five against everyone else.\n\nWhat would they bluff with? Of the hands that called $12 on [Qs 8d 3c], 33 have no pair: ace-king, and the {gutshot|gutshots} like jack-ten, ten-nine and king-ten. The rest are 52 pairs you beat and 17 hands that beat you.",
       ),
       compare(
         ["Your plan", "Worth, from here"],
@@ -277,7 +277,7 @@ export const yourFile: Lesson = {
       "They let go",
       { spot: letsGo },
       text(
-        "Different file, same cards. This person folds any one pair to your turn bets, and twice it was **king-queen**, face up.\n\nMost people say: then queen-jack should check, since nobody worse will pay. Go through who folds, and compare each one with just checking it down.",
+        "Different file, same cards. This person folds any one pair to your turn bets, and tonight it was **king-queen**, face up.\n\nMost people say: then queen-jack should check, since nobody worse will pay. Go through who folds, and compare each one with just checking it down.",
       ),
       ask(
         sort(
@@ -326,7 +326,7 @@ export const yourFile: Lesson = {
         act(
           "lets-go-value",
           { think: "choose", on: ["thin-value", "table-image"] },
-          "$45, queen-jack, and this one has folded king-queen to you twice.",
+          "$45, queen-jack, and this one folds king-queen to you.",
           [
             move("check", "check", "fine", "Three dollars less. Nothing wrong with it."),
             move("bet", "bet", "best", "Queens you were losing to are leaving.", 0.75),
@@ -402,7 +402,7 @@ export const yourFile: Lesson = {
           twist(
             "starts",
             "player",
-            "When you check a turn behind, they bet the river two times in three. Against other people it's one in five.",
+            "Check a turn behind and they'll usually bet the river at you. They hardly ever do it to anyone else.",
             { spot: starts },
             act(
               "run-starts",
@@ -419,7 +419,7 @@ export const yourFile: Lesson = {
           twist(
             "lets-go",
             "player",
-            "Different file. They fold small pairs and weak queens to your turn bets. With king-queen they've called you three times out of three.",
+            "Different file. They fold small pairs and weak queens to your turn bets. King-queen stays.",
             { spot: letsWeakGo },
             act(
               "run-lets-go",
@@ -567,7 +567,7 @@ export const yourFile: Lesson = {
       sort(
         "eights-notes",
         { think: "read", on: ["table-image"], at: { street: "turn", acts: 1 } },
-        "Eights on [Ts 5d 3h 2s]. They bet $35 into $49. Three questions about their bluffing. What does the note say to each?",
+        "Eights on [Ts 5d 3h 2s]. They bet $35 into $49. Three questions about their bluffing. What do you know about each?",
         { yes: "Yes, against you", no: "No" },
         [
           item("start", "Do they start a bluff on the flop?", "yes"),
@@ -577,7 +577,7 @@ export const yourFile: Lesson = {
             "Do they carry on to the river after you call twice?",
             "no",
             undefined,
-            "Two chances, two checks.",
+            "They check, and look at you as if you've cheated.",
           ),
         ],
         "“Carry on” has two halves. They fire the second bet, and they've stopped before the third.",

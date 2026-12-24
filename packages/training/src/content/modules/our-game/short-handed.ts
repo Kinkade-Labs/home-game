@@ -104,8 +104,7 @@ const kingTen: Spot = {
   villains: {
     BTN: {
       type: "reg",
-      notes:
-        "Raises most buttons now. Bet three rivers tonight after two calls: a set, then nine-high, then a missed ace-jack.",
+      notes: "Raises most buttons now, and likes a third bet. You've seen it be nothing.",
     },
   },
   line: {
@@ -117,7 +116,9 @@ const kingTen: Spot = {
 };
 const kingTenNit = vary(kingTen, {
   id: "our-game.kt-four-handed-calls-nit",
-  villains: { BTN: { type: "nit", notes: "Two hours in. Three rivers bet, three big hands." } },
+  villains: {
+    BTN: { type: "nit", notes: "When they bet a river, people fold and nobody asks why." },
+  },
 });
 const headsUpJackSeven: Spot = {
   id: "our-game.j7-heads-up",
@@ -974,13 +975,13 @@ export const shortHanded: Lesson = {
               id: "fold",
               act: "fold",
               verdict: "fine",
-              why: "Reasonable. Three rivers is a short record, and this one costs $70.",
+              why: "Reasonable, and against most people it's right. This one costs $70.",
             },
             {
               id: "call",
               act: "call",
               verdict: "best",
-              why: "You need 31%, and two of the three rivers they've bet were misses. You'll lose more of these than you win, and still come out ahead.",
+              why: "You need 31%, against somebody who enjoys a third bet. You'll lose more of these than you win, and still come out a little ahead.",
             },
             {
               id: "raise",
@@ -990,7 +991,7 @@ export const shortHanded: Lesson = {
             },
           ],
           explain:
-            "Count it. Big pairs, sets and queen-ten are about 25 combos. Add ace-queen and king-queen and it's around 45. To call $70 you need close to one miss for every two of those, so somewhere from 12 to 20.\n\nAre they there? King-jack and ace-jack alone are 28 combos, and there are spades and nine-eights behind them. So it works if this reg fires about half of what missed, and two shown out of three says they might. With only the one nine-high to go on, I'd fold. From a rec, fold: that range hasn't got the misses in it.",
+            "Count it. Big pairs, sets and queen-ten are about 25 combos. Add ace-queen and king-queen and it's around 45. To call $70 you need close to one miss for every two of those, so somewhere from 12 to 20.\n\nAre they there? King-jack and ace-jack alone are 28 combos, and there are spades and nine-eights behind them. So the call works if this reg fires about half of what missed. This one likes to. Plenty of regs are brave for two streets and then remember what $70 is, and against those I'd fold. From a rec, fold and don't think about it: that range hasn't got the misses in it.",
         },
       ],
     },
@@ -1008,23 +1009,23 @@ export const shortHanded: Lesson = {
             think: "choose",
             concepts: ["bluff-catcher"],
             kind: "act",
-            prompt:
-              "King-ten, four-handed, $70 on the river from the reg who's shown two misses out of three.",
+            prompt: "King-ten, four-handed, $70 on the river from the reg who likes a third bet.",
             options: [
               {
                 id: "fold",
                 act: "fold",
                 verdict: "fine",
-                why: "It's close, and three rivers isn't many to go on.",
+                why: "It's close, and you might have caught them with it this time.",
               },
               {
                 id: "call",
                 act: "call",
                 verdict: "best",
-                why: "31% needed, and so far they bluff more than that.",
+                why: "31% needed, and enough of what missed gets bet here.",
               },
             ],
-            explain: "A wide start, three bets, and evidence. All three matter.",
+            explain:
+              "A wide start, and somebody who doesn't slow down when it misses. You need both.",
           },
         },
         twists: [

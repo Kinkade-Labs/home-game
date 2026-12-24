@@ -34,12 +34,12 @@ const nut: Spot = {
     HJ: {
       type: "reg",
       notes:
-        "Bets this river with a flush or with nothing, and checks one pair. A small flush pays a raise to $120. He's folded one to a shove.",
+        "Bets a river like this with a flush or with nothing, and checks one pair. A small flush pays an ordinary raise. It doesn't pay a shove.",
     },
     BTN: {
       type: "station",
       notes:
-        "Pays one normal bet with any pair. Twice tonight she's folded top pair when it was raised before it got to her.",
+        "Pays one normal bet with any pair. If it's been raised before it gets to her, even top pair goes.",
     },
   },
   line: {
@@ -61,8 +61,7 @@ const nutPaidInFront = vary(nut, {
   villains: {
     HJ: {
       type: "rec",
-      notes:
-        "Bets a good queen on any river. Raised to $120 with one tonight, called twice and folded once.",
+      notes: "Bets a good queen on any river, and hates folding it to a raise.",
     },
   },
 });
@@ -85,7 +84,7 @@ const aceTen: Spot = {
     CO: {
       type: "rec",
       notes:
-        "Comes along for one small bet with two big cards. Folded king-ten and jack-ten on ten-high boards tonight when it was two bets. Called two bets cold twice: a set, and pocket jacks.",
+        "Comes along for one small bet with two big cards. When it's two bets, even top pair goes.",
     },
   },
   line: {
@@ -198,12 +197,7 @@ export const coldSeat: Lesson = {
               "The small flushes pay. That's one hand in four of what he's betting, and she's gone.",
               0.51,
             ),
-            move(
-              "jam",
-              "allin",
-              "wrong",
-              "He's folded a small flush to one of these, and she's gone.",
-            ),
+            move("jam", "allin", "wrong", "A small flush folds to this, and she's gone."),
           ],
           "You can't lose this hand, so there's only one question: whose money? We'll count both seats.",
         ),
@@ -316,7 +310,7 @@ export const coldSeat: Lesson = {
       "And if they come in anyway?",
       { spot: aceTen },
       text(
-        "You make it $35. The rec thinks for a second and calls. The whale folds. You check the [2h], and the rec bets $60 into $109.\n\nThey fold king-ten and jack-ten to two bets. You've seen both. The two times they stayed it was a set and pocket jacks.",
+        "You make it $35. The rec thinks for a second and calls. The whale folds. You check the [2h], and the rec bets $60 into $109.\n\nThis is somebody who folds top pair when it's two bets. It was two bets, and here they are.",
       ),
       ask(
         number(
@@ -324,7 +318,7 @@ export const coldSeat: Lesson = {
           { think: "read", on: ["cold-call", "combo"] },
           "Say it's the seven sets and the 12 combos of jacks and queens. You win about 7% against those and 93% against worse tens. You need 26%. How many of the 26 worse tens would have to be in there?",
           [6, 1, "combos"],
-          "Five gets you to 25%. Six gets you to 28%. Six out of 26 isn't many, so if you'd never seen them fold a ten, you'd call. You have.",
+          "Five gets you to 25%. Six gets you to 28%. Six out of 26 isn't many, so against somebody you didn't know, you'd call. This one lets a ten go when it's two bets, and that's the whole difference.",
         ),
       ),
       ask(
@@ -400,7 +394,7 @@ export const coldSeat: Lesson = {
           twist(
             "front-pays",
             "player",
-            "She's back. The person in front is a rec who bets a good queen on any river, and has paid a raise to $120 with one two times out of three.",
+            "She's back. The person in front is a rec who bets a good queen on any river and hates letting it go. Say they pay your raise two times in three.",
             { spot: nutPaidInFront },
             act(
               "payer-move",
@@ -554,7 +548,7 @@ export const coldSeat: Lesson = {
             "Two people like their hands and one of them has told you so twice over: they raised with you still behind.",
           ),
           move("call", "call", "wrong", "$65 now, and the first bettor can still raise again."),
-          move("raise", "raise", "wrong", "Who with a worse king is putting in $180?", 0.6),
+          move("raise", "raise", "wrong", "Who with a worse king is putting in $175?", 0.6),
         ],
         "This is what your own raises look like from the other chair. King-queen would have called $20 happily.",
       ),

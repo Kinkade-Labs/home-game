@@ -80,8 +80,7 @@ const queenJack: Spot = {
   villains: {
     BTN: {
       type: "reg",
-      notes:
-        "Bets two streets with all sorts. Every third bet they've shown has been the real thing.",
+      notes: "Bets two streets with all sorts. Turns careful on the river.",
     },
   },
   line: {
@@ -131,7 +130,7 @@ export const ONE_STREET_AHEAD: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Our tens again, against the same {reg}, and you've decided to check. You also know something about their rivers. When a hand gets checked around they like to take a stab. Three tonight, about $20 each: jack-high, a queen, nine-high. The only big river bet they've shown was a straight.\n\nBefore your knuckles reach the felt, look at where that check is going. A blank comes, and they bet $22.",
+          text: "Our tens again, against the same {reg}, and you've decided to check. One more thing about them: they can't leave a quiet pot alone. When nobody seems to want it, they'll take a smallish stab, hand or no hand.\n\nBefore your knuckles reach the felt, look at where that check is going. A blank comes, and they bet $22.",
         },
         {
           kind: "question",
@@ -253,7 +252,7 @@ export const ONE_STREET_AHEAD: Lesson = {
                 id: "fold",
                 act: "fold",
                 verdict: "wrong",
-                why: "You only need one in four. This person's been seen doing exactly this, and two times in three it was nothing.",
+                why: "You only need one in four, and this is just the kind of pot they like to have a go at.",
               },
               {
                 id: "call",
@@ -270,7 +269,7 @@ export const ONE_STREET_AHEAD: Lesson = {
               },
             ],
             explain:
-              "Somewhere between a third and a half of the misses have to bet. That's a lot to ask of most people, and against somebody you'd never seen stab, folding is fine. This one stabs at everything. You'll still lose this call about as often as you win it, and it'll still make you money. That takes some getting used to.",
+              "Somewhere between a third and a half of the misses have to bet. That's a lot to ask of most people, and against somebody you'd never met, folding is fine. This one can't help themselves. You'll still lose this call at least as often as you win it, and it'll still make you money. That takes some getting used to.",
           },
         },
       ],
@@ -546,13 +545,13 @@ export const ONE_STREET_AHEAD: Lesson = {
                       id: "fold",
                       act: "fold",
                       verdict: "best",
-                      why: "The stabs you've seen were $20. The big one you've seen was a straight. This is the big one.",
+                      why: "A stab is meant to be cheap. $60 into $45 looks more like somebody who'd enjoy being called.",
                     },
                     {
                       id: "call",
                       act: "call",
-                      verdict: "wrong",
-                      why: "Now you'd need to win 36%, against the size they've only shown you with a real hand.",
+                      verdict: "fine",
+                      why: "Good regs do bluff big, so it isn't silly. You'd need to win 36% now, though, and two of the tens their missed draws want are in your hand.",
                     },
                     {
                       id: "raise",
@@ -562,10 +561,10 @@ export const ONE_STREET_AHEAD: Lesson = {
                     },
                   ],
                   explain:
-                    "It costs more to look, and there's probably less to see. With a reg you'd never watched, this would be close: good ones do bluff big. But you planned for “a normal bet”, and this isn't one.",
+                    "It costs more to look, and there's probably less to see. The point of a stab is to win a pot nobody wants without risking much, so most people do it on the cheap.\n\nYou haven't seen this one's big bets, so call it close. The time you'd pay is when you've watched them fire a big one with nothing. The plan was for “a normal bet”, and this isn't one.",
                 },
                 shift:
-                  "Same player, same card. The size changed the price, and going by the hands you've watched it changed the list as well.",
+                  "Same player, same card. The size changed the price, and it probably changed who's betting as well.",
               },
               {
                 id: "nine",
@@ -995,7 +994,7 @@ export const ONE_STREET_AHEAD: Lesson = {
             },
           ],
           explain:
-            "The deuce did nothing for K-J, A-8 or tens. They've been to six rivers and won two, so four times out of six somebody got paid. Be somebody.",
+            "The deuce did nothing for K-J, A-8 or tens. They've been to six rivers and won two of them. Somebody got paid the other four times, and tonight it can be you.",
         },
       ],
     },
@@ -1161,7 +1160,7 @@ export const ONE_STREET_AHEAD: Lesson = {
               think: "choose",
               concepts: ["reg", "range"],
               kind: "act",
-              prompt: "The third bets they've shown have all been real. $75 to call.",
+              prompt: "$75 to call, $156 in the middle.",
               options: [
                 {
                   id: "fold",
@@ -1173,7 +1172,7 @@ export const ONE_STREET_AHEAD: Lesson = {
                   id: "call",
                   act: "call",
                   verdict: "wrong",
-                  why: "It needs 32% bluffs. You've watched for them and haven't seen one.",
+                  why: "You need to win 32% of the time. A lot of the J-T and T-9 that bet twice has stopped by now.",
                 },
                 {
                   id: "raise",
@@ -1183,7 +1182,7 @@ export const ONE_STREET_AHEAD: Lesson = {
                 },
               ],
               explain:
-                "This fold comes from what you've watched and nothing else. Plenty of regs fire a third time with J-T or T-9 here, and against one you'd seen do it, queen-jack is a call. This one has shown you where the bluffs stop.",
+                "Plenty of regs are brave for two streets and then remember what a buy-in costs. Some aren't: they fire a third time with J-T or T-9, and against one of those queen-jack is a call. If you don't know which sort you're looking at, let this one go and watch what they turn over next time.",
             },
             shift:
               "The card was as blank as the turn. What moved was the number of bets, and with this person the third one means something the first two didn't.",

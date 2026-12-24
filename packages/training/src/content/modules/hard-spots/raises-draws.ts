@@ -29,7 +29,7 @@ import {
 } from "./kit";
 
 const RAISER =
-  "Raises flops with flush draws, sets and two pair. You've seen three flush draws and none of them just called. When a flush card lands they've twice bet top pair with one big card of the suit.";
+  "Raises flops with flush draws, sets and two pair. When a flush card lands, likes to bet top pair with one big card of the suit.";
 const WAITER =
   "Just calls with flush draws, then bets when they come in. Raises flops with top pair or better.";
 
@@ -69,7 +69,7 @@ const raiserBlack = vary(raiserRaised, {
 
 /** Nothing in your hand, and somebody who can't have the flush. */
 const HALF_FOLD =
-  "When a third suited card lands and the bet's big, they've let go of one pair about half the time.";
+  "When a third suited card lands and the bet's big, lets one pair go about half the time.";
 const bluff: Spot = {
   id: "hard-spots.ace-king-heart-lands",
   stack: 300,
@@ -78,7 +78,7 @@ const bluff: Spot = {
   villains: {
     BB: {
       type: "reg",
-      notes: `Raises flush draws and sets on the flop, every time so far. ${HALF_FOLD}`,
+      notes: `Raises flush draws and sets on the flop. ${HALF_FOLD}`,
     },
   },
   line: {
@@ -118,7 +118,7 @@ const straightDraw: Spot = {
   villains: {
     BB: {
       type: "rec",
-      notes: "Raised two open-ended draws on flops tonight. Calls with one pair.",
+      notes: "Raises open-ended draws on the flop. Calls with one pair.",
     },
   },
   line: {
@@ -294,7 +294,7 @@ export const raisesDraws: Lesson = {
       "The raiser bets $35",
       { spot: raiser },
       text(
-        "Same cards, same board, same $35. This one raises draws, sets and two pair on the flop, and on this flop they called. You've also seen what they do when a scary card lands: they bet top pair if they're holding one big card of the suit. That's ace, king or queen of hearts with a ten. Nine combos.",
+        "Same cards, same board, same $35. This one raises draws, sets and two pair on the flop, and on this flop they called. And when a scary card lands, they bet top pair if they're holding one big card of the suit. That's the ace, king or queen of hearts with a ten. Nine combos.",
       ),
       sums(
         "Nine tens with a big heart, three slow monsters",
@@ -331,7 +331,7 @@ export const raisesDraws: Lesson = {
       "Now be wrong about them a bit",
       { spot: raiser },
       text(
-        "Three draws raised isn't every draw raised. So put some of the 18 back into the call and watch what happens to your queens.",
+        "“Raises draws” never means every draw, every time. So put some of the 18 back into the call and watch what happens to your queens.",
       ),
       compare(
         ["Draws that just called", "You win"],
@@ -757,7 +757,7 @@ export const raisesDraws: Lesson = {
             "“They're a maniac” was a reason to call the turn. The draws they were raising just got there.",
           ),
         ],
-        "You need 25%. If they kept firing every plain king on a third spade you'd have it. This one doesn't, and it's in the note.",
+        "You need 25%. If they kept firing every plain king on a third spade you'd have it. This one doesn't: with one pair, a flush card shuts them up.",
       ),
     ),
     drill(

@@ -4,7 +4,7 @@ import { aceJackRiver, tag } from "./spots";
 
 const aceJackStation = vary(aceJackRiver, {
   id: "bet-sizing.aj-quiet-river-station",
-  villains: { BB: { type: "station", notes: "Paid $140 with second pair and asked to see it." } },
+  villains: { BB: { type: "station", notes: "Paid $140 with second pair last orbit." } },
 });
 const aceJackMissed = vary(aceJackRiver, {
   id: "bet-sizing.aj-clubs-missed",
@@ -409,7 +409,7 @@ export const theMiddle: Lesson = {
                     "The jacks used to stop at $75. Now they don't, and the nines don't either. There's nobody who calls $75 and folds to $140, so the middle has no job.",
                 },
                 shift:
-                  "Same cards, same worse hands to beat. The test came back empty, so you went straight past the middle.",
+                  "The worse hands are all still there. The test just couldn't find one that stops at $75, so you went straight past the middle.",
               },
               {
                 id: "clubs",

@@ -17,7 +17,10 @@ const aceJackNit = vary(aceJack, {
 const aceJackManiac = vary(aceJack, {
   id: "out-of-position.aj-down-maniac",
   villains: {
-    BTN: { type: "maniac", notes: "Three bets, then turned over seven-high. Twice tonight." },
+    BTN: {
+      type: "maniac",
+      notes: "Keeps betting, whatever comes. Turned over seven-high at the end of it earlier.",
+    },
   },
 });
 const aceJackTen = jackNine("aj-ten-turn", "Ah Jh", BIG_THEN_45.flop, {
@@ -67,8 +70,7 @@ const tensQuitter: Spot = {
     BTN: {
       type: "rec",
       tendencies: ["gives-up-turns"],
-      notes:
-        "Bets most flops. You've watched four of those reach a turn, and four times they checked.",
+      notes: "Bets most flops, then goes quiet on the turn.",
     },
   },
   line: { pre: "HJ raise 12, BTN call", flop: { cards: "Qs 7d 3c", acts: "HJ check, BTN bet 18" } },
@@ -352,7 +354,7 @@ export const checkCall: Lesson = {
               },
             ],
             explain:
-              "Look at the last strip. Two thirds of it beats you. Of the jacks, some are the same A-J, and those only give you half. So you're good a bit under three times in ten, and you need 28%. It's right on the line, and what's holding it up is worse jacks betting a third time. Plenty of people check those, and check their misses too. You've seen two big bets from this person and they were top pair and a set.",
+              "Look at the last strip. Two thirds of it beats you. Of the jacks, some are the same A-J, and those only give you half. So you're good a bit under three times in ten, and you need 28%. It's right on the line, and what's holding it up is worse jacks betting a third time. Plenty of people check those, and check their misses too. You haven't seen what this one does on a river, so go with what most do.",
           },
         },
         {
@@ -511,7 +513,7 @@ export const checkCall: Lesson = {
                 id: "maniac",
                 changes: "player",
                 from: "start",
-                say: "Now it's a {maniac} who has shown seven-high after three bets. Twice tonight.",
+                say: "Now it's a {maniac} who keeps betting, whatever comes.",
                 table: { spot: aceJackManiac, at: onTurn },
                 question: {
                   id: "maniac",
@@ -536,7 +538,7 @@ export const checkCall: Lesson = {
                       id: "both",
                       label: "Call this one, and call the river too on most cards",
                       verdict: "best",
-                      why: "Their third bet is full of the draws that missed. You've seen two of them.",
+                      why: "Their third bet is full of the draws that missed. They don't know how to stop.",
                     },
                   ],
                   explain:
@@ -693,7 +695,7 @@ export const checkCall: Lesson = {
               id: "call",
               act: "call",
               verdict: "best",
-              why: "Four turns out of four they've checked. $18 may well be the whole bill.",
+              why: "They nearly always stop after one. $18 may well be the whole bill.",
             },
             {
               id: "raise",
@@ -729,7 +731,7 @@ export const checkCall: Lesson = {
               id: "raise",
               label: "Raise. They're finally bluffing",
               verdict: "wrong",
-              why: "Four checks with nothing, then a bet. What's the simplest story?",
+              why: "With nothing, they check this turn. What's the simplest story?",
             },
           ],
           explain: "A read that says “they give up” also says what it means when they don't.",

@@ -25,8 +25,7 @@ const aceJackFlop = vary(aceJackNit, {
   id: "preflop.ace-jack-nit-flop",
   villains: {
     UTG: {
-      notes:
-        "His second raise in two hours. The first was queens. He bet them once on an ace-high flop, then checked twice.",
+      notes: "His second raise in two hours. The first was queens.",
     },
   },
   line: {
@@ -253,7 +252,7 @@ export const FACING_A_RAISE: Lesson = {
               { id: "kqs", label: "K-Q suited", hands: "KQs", in: "behind" },
             ],
             explain:
-              "You're ahead of 31 and behind 17. But those are the hands he *raised* with, and now he's bet $20. You need 30% to call. If he only bets when he has an ace, you're at 16% and it's a fold. You've seen him bet queens once on a flop like this. Put his kings and queens in the bet as well and you're at 45%, so here you call.\n\nThen think about the next two bets. He checked those queens on the turn. The hands that bet again are ace-king and ace-queen. So you win a small pot from the pairs and lose a big one to the aces. That's what being dominated costs, even on the flop you wanted.",
+              "You're ahead of 31 and behind 17. But those are the hands he *raised* with, and now he's bet $20. You need 30% to call. If he only bets when he has an ace, you're at 16% and it's a fold. Even a nit usually bets kings or queens once here, to see who's interested. Put those in the bet as well and you're at 45%, so here you call.\n\nThen think about the next two bets. Kings and queens don't make them. The hands that bet again are ace-king and ace-queen. So you win a small pot from the pairs and lose a big one to the aces. That's what being dominated costs, even on the flop you wanted.",
           },
         },
       ],

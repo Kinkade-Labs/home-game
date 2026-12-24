@@ -201,18 +201,18 @@ export const threeBetOutOfPosition: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "A check from the front is only useful if something happens next. So before you choose between checking a big hand and betting it, ask what *this* button does when it's checked to them.\n\nHere's the arena's answer, for a re-raised pot where you check the flop.",
+          text: "A check from the front is only useful if something happens next. So before you choose between checking a big hand and betting it, ask what *this* button does when it's checked to them.\n\nRoughly how often you get a bet out of each of them, in a re-raised pot where you check the flop:",
         },
         {
           kind: "compare",
           head: ["On the button", "[7s 6d 3c]", "[Ad 9c 2h]"],
           rows: [
-            ["Maniac", "bets 67%", "bets 74%"],
-            ["Reg", "68%", "69%"],
-            ["Rec", "32%", "41%"],
-            ["Station", "19%", "37%"],
+            ["Maniac", "Most of the time", "Most of the time"],
+            ["Reg", "Two in three", "Two in three"],
+            ["Rec", "One in three", "Two in five"],
+            ["Station", "One in five", "When they have an ace"],
           ],
-          note: "Bots tuned to play like the people we describe. Yours will differ. The order won't, much.",
+          note: "A starting guess for somebody you haven't watched. Yours will differ. The order won't, much.",
         },
         {
           kind: "text",
@@ -243,7 +243,7 @@ export const threeBetOutOfPosition: Lesson = {
                 id: "rec",
                 label: "Ordinary rec",
                 in: ["check", "bet"],
-                why: "They come out within a few dollars. If you bet, make it a proper one: $55 earns more than $25 on this flop.",
+                why: "It's close either way. If you bet, make it a proper one, $55 or so. The pairs that call $25 here call that too.",
               },
               {
                 id: "station",
@@ -310,21 +310,21 @@ export const threeBetOutOfPosition: Lesson = {
         },
         {
           kind: "text",
-          text: "Does the flop size matter that much? It depends on the stacks. Here's ace-king on this flop against the arena's rec, at two depths.",
+          text: "Does the flop size matter that much? It depends on the stacks. Say you bet 60% of the pot on the turn and again on the river, and they call you down. Here's how much has gone in, for three ways of starting.",
         },
         {
           kind: "compare",
           head: ["Flop", "$200 each", "$400 each"],
           rows: [
-            ["Check", "$124", "$133"],
-            ["$25", "$123", "$135"],
-            ["$55", "$125", "$158"],
+            ["Check", "$157", "$157"],
+            ["$25", "All $160", "$278"],
+            ["$55", "All $160", "All $360"],
           ],
-          note: "Average won from the flop on, with the $82 that was there. Later bets are 60% of the pot.",
+          note: "From each of you, after the flop. $160 and $360 are the whole stack.",
         },
         {
           kind: "text",
-          text: "At $200 there are two pots behind. Start how you like, it all gets in. At $400 there are four and a half, and a $25 start leaves money in front of them at the end that they'd have paid you.",
+          text: "At $200 there are two pots behind. Start how you like, it gets there. At $400 there are four and a half, and a $25 start leaves $80 in front of them at the end that they'd have paid you.",
         },
       ],
     },
@@ -873,7 +873,7 @@ export const threeBetOutOfPosition: Lesson = {
               },
             ],
             explain:
-              "4.4 pots, nothing out there to fear. All three get most of it, and the proper bet gets a little more: about $243 on average against $236 for the check-raise and $231 for the small one.",
+              "4.4 pots, nothing out there to fear. All three get most of it. The proper bet gets a little more, because it doesn't need them to do anything except call.",
           },
         },
         twists: [
@@ -902,7 +902,7 @@ export const threeBetOutOfPosition: Lesson = {
                   act: "bet",
                   size: 0.31,
                   verdict: "wrong",
-                  why: "Now it costs you. Starting at $25 earns about $80 less on average than starting at $60.",
+                  why: "Now it costs you. Give each start the same two 60% bets afterwards, and $25 has $278 in by the river. $60 has about $450.",
                 },
                 {
                   id: "real",

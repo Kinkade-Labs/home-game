@@ -19,7 +19,6 @@ const kingTen: Spot = {
   villains: {
     BB: {
       type: "rec",
-      notes: "Paid a river with top pair, bad kicker. Folded a seven on another, and showed it.",
     },
   },
   line: {
@@ -32,7 +31,7 @@ const kingTen: Spot = {
 const aceTenHere = vary(kingTen, { id: "your-hand.king-ten-now-ace", cards: "Ah Th" });
 const kingTenNit = vary(kingTen, {
   id: "your-hand.king-ten-nit",
-  villains: { BB: { type: "nit", notes: "Bet-bet and he folds, unless he has it." } },
+  villains: { BB: { type: "nit" } },
 });
 const kingTenWet = vary(kingTen, {
   id: "your-hand.king-ten-wet",
@@ -105,7 +104,7 @@ const kingNineDry: Spot = {
   stack: 300,
   hero: "BTN",
   cards: "Kd 9d",
-  villains: { BB: { type: "rec", notes: "Calls flops and turns with any pair. Always has." } },
+  villains: { BB: { type: "rec" } },
   line: {
     pre: "BTN raise 10, BB call",
     flop: { cards: "Kc 7s 2h", acts: "BB check, BTN bet 14, BB call" },
@@ -181,7 +180,7 @@ export const streetsOfValue: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Button, $1/$2, $300. [Kh Th], and the flop is [Tc 7d 3s]. The big blind is a rec. You've seen him pay off a river with top pair and a bad kicker, and fold a seven on another. He checks.\n\nYou're going to bet, fine. But how many times? You get three streets. That's three chances to ask him for money, and you want to know now how many he'll say yes to.",
+          text: "Button, $1/$2, $300. [Kh Th], and the flop is [Tc 7d 3s]. The big blind is a {rec}, and he checks. Recs mostly pay you all the way with top pair, whatever's next to it, and let second pair go somewhere around the river.\n\nYou're going to bet, fine. But how many times? You get three streets. That's three chances to ask him for money, and you want to know now how many he'll say yes to.",
         },
         {
           kind: "question",
@@ -202,7 +201,7 @@ export const streetsOfValue: Lesson = {
                 id: "two",
                 label: "Two",
                 verdict: "fine",
-                why: "Two is easy, and stopping there is the common mistake. He has a lot of worse tens and he's shown you what he does with them.",
+                why: "Two is easy, and stopping there is the common mistake. He has a lot of worse tens, and a rec with a ten wants to see it.",
               },
               {
                 id: "three",
@@ -368,7 +367,7 @@ export const streetsOfValue: Lesson = {
         },
         {
           kind: "text",
-          text: "What would give jack-ten a third bet? Somebody else calling it. He has about forty-five sevens, eights and nines that paid twice. Fourteen of those paying again gets you level, and fifteen puts you in front. You watched this man fold a seven on a river, so no. Against somebody who shows you sevens on the river, yes.",
+          text: "What would give jack-ten a third bet? Somebody else calling it. He has about forty-five sevens, eights and nines that paid twice, and you'd need a third of them to pay again. Most recs have had enough by then, so no. Against somebody who shows you sevens on the river, yes.",
         },
       ],
     },
@@ -775,7 +774,7 @@ export const streetsOfValue: Lesson = {
                     "One, then a cheap showdown. You might still bet later because he folds so much, ace-ten included. That's a bluff, and it stands or falls on who leaves. Don't count it as value.",
                 },
                 shift:
-                  "Same cards and same flop as the start. The sevens, the draws and most of the small tens have gone, and two of the three bets went with them.",
+                  "The sevens, the draws and most of the small tens have gone, and two of the three bets went with them.",
               },
               {
                 id: "other-dry",
@@ -1149,14 +1148,14 @@ export const streetsOfValue: Lesson = {
               id: "check",
               act: "check",
               verdict: "fine",
-              why: "The board lets you wait. What are you waiting for, though? He calls turns.",
+              why: "The board lets you wait. What are you waiting for, though?",
             },
             {
               id: "bet",
               act: "bet",
               size: 0.6,
               verdict: "best",
-              why: "Sevens and pocket pairs call it, the way they always have.",
+              why: "Sevens and pocket pairs called one bet and nothing's happened to put them off.",
             },
             {
               id: "twice",
@@ -1167,7 +1166,7 @@ export const streetsOfValue: Lesson = {
             },
           ],
           explain:
-            "King-nine beats sevens and pocket pairs and loses to the bigger kings. Two bets' worth. The flop's as sleepy as they come, so checking is no disaster, but he's told you which street he pays on. If he'd been folding to second bets all night, you'd check this one and collect on the river.",
+            "King-nine beats sevens and pocket pairs and loses to the bigger kings. Two bets' worth. The flop's as sleepy as they come, so checking is no disaster. But the turn is the normal answer, and nobody's given you a reason to wait. If he'd been folding to second bets all night, that would be one: check this street and collect on the river.",
         },
       ],
     },

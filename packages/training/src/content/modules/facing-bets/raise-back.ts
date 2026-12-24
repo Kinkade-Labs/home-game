@@ -12,7 +12,7 @@ const polarReg: Spot = {
       type: "reg",
       tendencies: ["barrels-too-much"],
       notes:
-        "Bets a third of the pot with thin hands and nearly all of it with everything else. You've seen three of the big ones: a set, and two missed draws.",
+        "Bets a third of the pot with thin hands and nearly all of it with everything else, missed draws included.",
     },
   },
   line: {
@@ -125,7 +125,7 @@ export const raiseBack: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "$2/$5. You defend the big blind with [Ts 8s]. The flop's [Td 7d 5h] and a rec bets $28, then $55 on the [2c]. You called both. The river's the [6d], which puts out three diamonds and a possible straight. You check. They bet **$70**, into $208.\n\nEarlier tonight they had a set on a river, with about the same money in the middle, and bet $160.",
+          text: "$2/$5. You defend the big blind with [Ts 8s]. The flop's [Td 7d 5h] and a rec bets $28, then $55 on the [2c]. You called both. The river's the [6d], which puts out three diamonds and a possible straight. You check. They bet **$70**, into $208.\n\nYou've played with them enough to know that their big hands come with big bets.",
         },
         {
           kind: "question",
@@ -140,13 +140,13 @@ export const raiseBack: Lesson = {
                 id: "same",
                 label: "About $70. A good hand wants to get called",
                 verdict: "wrong",
-                why: "That's a sensible idea, and it isn't what they did with the set.",
+                why: "That's a sensible idea, and it isn't how this person thinks.",
               },
               {
                 id: "more",
                 label: "More than this",
                 verdict: "best",
-                why: "You've seen what their big hands look like. They cost $160.",
+                why: "Their big hands come with a big number. $70 into $208 isn't one.",
               },
               {
                 id: "check",
@@ -253,7 +253,7 @@ export const raiseBack: Lesson = {
             concepts: ["fold-equity", "merged", "combo"],
             kind: "sort",
             prompt:
-              "You check-raise to $350. This player has bet one pair small on a river twice and folded it to a raise this size both times. What goes?",
+              "You check-raise to $350. This player bets one pair small, and you've seen a big raise put them off a good pair once. What goes?",
             buckets: [
               { id: "folds", label: "Mostly folds" },
               { id: "stays", label: "Stays" },
@@ -304,7 +304,7 @@ export const raiseBack: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "This raise looks clever, so people start seeing it everywhere. It needs all four of these.\n\n1. **The top's missing.** They'd have played a monster differently.\n2. **The size says middling.** Not big, not a token chip.\n3. **You could have it.** You called twice in the big blind. You can have diamonds, nine-eight, a set.\n4. **They can fold.** You've seen it, to about this much money. Not “anybody would”.\n\nThe second and the fourth are carrying it. If they check most of their tens on this river, or call with half of them, the 56% isn't there.\n\nMiss any one and fold, and be pleased you looked.",
+          text: "This raise looks clever, so people start seeing it everywhere. It needs all four of these.\n\n1. **The top's missing.** They'd have played a monster differently.\n2. **The size says middling.** Not big, not a token chip.\n3. **You could have it.** You called twice in the big blind. You can have diamonds, nine-eight, a set.\n4. **They can fold.** You've seen *this* one do it, at a price that hurt. Not “anybody would”.\n\nThe second and the fourth are carrying it. If they check most of their tens on this river, or call with half of them, the 56% isn't there.\n\nMiss any one and fold, and be pleased you looked.",
         },
         {
           kind: "text",
@@ -343,11 +343,11 @@ export const raiseBack: Lesson = {
                 act: "raise",
                 size: 0.8,
                 verdict: "best",
-                why: "All four boxes ticked, against somebody you've watched bet one pair small and fold it, twice.",
+                why: "All four boxes ticked, against somebody who bets one pair small and hates being raised.",
               },
             ],
             explain:
-              "Fold and raise are both real plays. The call is the trap: it's the one that *feels* like a compromise. If you haven't seen this person let go of a good hand, move the raise from “best” to “never” and fold.",
+              "Fold and raise are both real plays. The call is the trap: it's the one that *feels* like a compromise. You've seen this person let a good hand go once, which isn't a promise, but the raise only has to work a bit more than half the time. If you'd never seen it at all, fold and don't think about it again.",
           },
         },
         {
@@ -393,7 +393,7 @@ export const raiseBack: Lesson = {
               {
                 upTo: 1.4,
                 verdict: "wrong",
-                why: "That's the bluff size. Ace-ten does what their ace-king did earlier, and you wanted it in.",
+                why: "That's the bluff size. Ace-ten lets go, and you wanted it in.",
               },
             ],
             explain:
@@ -482,7 +482,7 @@ export const raiseBack: Lesson = {
                   think: "choose",
                   concepts: ["polar", "bluff-catcher"],
                   kind: "act",
-                  prompt: "$220 into $208. Their set earlier got $160.",
+                  prompt: "$220 into $208, from somebody whose big hands come with big bets.",
                   options: [
                     {
                       id: "fold",
@@ -717,13 +717,13 @@ export const raiseBack: Lesson = {
             concepts: ["polar", "bluff-catcher"],
             kind: "act",
             prompt:
-              "$95 into $107. You've seen three of their big river bets: a set, and two missed draws. You have top pair, ace kicker.",
+              "$95 into $107, from a reg who bets big with the best and the worst of what they've got. You have top pair, ace kicker.",
             options: [
               {
                 id: "fold",
                 act: "fold",
                 verdict: "wrong",
-                why: "You need 32%, there are loads of missed ten-nines and queen-tens, and you've watched them fire those.",
+                why: "You need 32%, there are loads of missed ten-nines and queen-tens, and this one fires them.",
               },
               { id: "call", act: "call", verdict: "best", why: "You beat one whole end of it." },
               {
@@ -888,7 +888,7 @@ export const raiseBack: Lesson = {
           concepts: ["fold-equity", "elastic"],
           kind: "size",
           prompt:
-            "Ten-eight again, against the player who folded ace-king and queens. You've decided to raise the $70. How big? (A share of the pot after calling.)",
+            "Ten-eight again, against the same player. You've decided to raise the $70. How big? (A share of the pot after calling.)",
           from: 0.2,
           to: 2,
           bands: [
@@ -1166,7 +1166,7 @@ export const raiseBack: Lesson = {
             },
           ],
           explain:
-            "Run the boxes. Big hands bet that turn, so the top's gone. $25 is a one-pair size. You could easily have a king or better. And an hour ago they folded queens and showed everyone. That's four, and then there's the price. The boxes tell you a raise *could* work. They don't tell you it works three times in four. If you'd watched this person do it four times out of four, to about this much, go ahead.",
+            "Run the boxes. Big hands bet that turn, so the top's gone. $25 is a one-pair size. You could easily have a king or better. And an hour ago they folded queens and showed everyone. That's four, and then there's the price. The boxes tell you a raise *could* work. They don't tell you it works three times in four. For that you'd want to know they do it nearly every time, to about this much.",
         },
       ],
     },

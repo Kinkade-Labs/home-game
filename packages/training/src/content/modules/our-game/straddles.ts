@@ -362,16 +362,16 @@ export const straddles: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "We tried it. Our practice players played tens of thousands of hands with a good player straddling under the gun, and the same seat without. They're bots, so trust the direction and not the pennies.",
+          text: "By itself, it's a bad bet. Money in blind, first or second to act for three streets, and folded about as often as any other junk you'd be dealt. What you're hoping for is what it does to everyone else.",
         },
         {
           kind: "compare",
-          head: ["The straddler", "The table", "Each $4 straddle"],
+          head: ["The table", "What your $4 changes", "Over a night"],
           rows: [
-            ["Good player", "Five just as good", "Lost about 80 cents"],
-            ["Good player", "A soft, loose table", "Made about 90 cents"],
+            ["Five people as good as you", "Bigger pots, nobody plays them worse", "It costs you"],
+            ["Soft and loose", "Bigger pots, and bigger mistakes in them", "It can pay for itself"],
           ],
-          note: "Against the same hand without the straddle. No rake, $200 each. It's one good player and one soft table, so the 90 cents isn't a promise about yours.",
+          note: "For somebody who plays well. If you're not sure which of these tables you're at, it's the first one.",
         },
         {
           kind: "question",
@@ -381,7 +381,7 @@ export const straddles: Lesson = {
             concepts: ["straddle", "ev", "exploit"],
             kind: "choice",
             prompt:
-              "It's the same $4 and the same bad seat. Why does it cost money in one game and make it in the other?",
+              "It's the same $4 and the same bad seat. Why would it cost money in one game and make it in the other?",
             options: [
               {
                 id: "random",

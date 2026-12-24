@@ -22,13 +22,7 @@ export const queensEights: Spot = {
   stack: 300,
   hero: "HJ",
   cards: "Qs Qc",
-  villains: {
-    BB: {
-      type: "rec",
-      notes:
-        "An hour ago the board paired, somebody bet big, and they folded a flush draw face up. Since then they've raised a small bet with three jacks, and just called a big one with three nines.",
-    },
-  },
+  villains: { BB: { type: "rec" } },
   line: {
     pre: "HJ raise 10, BB call",
     flop: { cards: "8s 8d 5d", acts: "BB check, HJ bet 10, BB call" },
@@ -100,13 +94,7 @@ const trips: Spot = {
   stack: 300,
   hero: "BB",
   cards: "Ah 7h",
-  villains: {
-    CO: {
-      type: "rec",
-      notes:
-        "Paid off two river raises tonight, with aces and with top pair. Said “show me” both times.",
-    },
-  },
+  villains: { CO: { type: "rec" } },
   line: {
     pre: "CO raise 10, BB call",
     flop: { cards: "7d 7s 4c", acts: "BB check, CO bet 10, BB call" },
@@ -253,7 +241,7 @@ export const paired: Lesson = {
             ),
           ],
           explain:
-            "The size picks your opponent. $50 plays mostly against eights. $15 plays against everything: diamonds, nines, tens and fives can all say yes to it.\n\nThis isn't true of everybody. You've got it in the note for this one. Someone who calls draws for any price gets charged the usual amount, pair or no pair.",
+            "The size picks your opponent. $50 plays mostly against eights. $15 plays against everything: diamonds, nines, tens and fives can all say yes to it.\n\nIt isn't true of everybody. Some people would call a flush draw through a brick wall, and they get charged the usual amount, pair or no pair. You'll know them the first time they turn one over.",
         }),
       ],
     },
@@ -385,16 +373,16 @@ export const paired: Lesson = {
                     move(
                       "big",
                       "bet",
-                      "fine",
-                      "Right against somebody who only ever calls with an eight. This one raises small bets with trips, so you're paying to lose the diamonds.",
+                      "best",
+                      "Eights aren't folding for $50 either. You lose the diamonds and get $35 more from every hand that's going to pay you all night.",
                       1.2,
                     ),
                   ],
                   explain:
-                    "Same $15. With queens you were keeping the price down in case they had it. With sixes you're hoping they do.\n\nIt leans on the note, though. The eights are your best customers, and if all they ever did was call, $50 would be better: $35 more from each of them now, and a normal-sized river to follow. This person raises the small one. That gets the same money in, and the diamonds pay as well.",
+                    "With queens you kept the price down in case they had an eight. With sixes you're hoping they do.\n\nWhich size is better comes down to what they do with trips, and you haven't seen yet. If they raise a small bet, $15 gets all the money in and the diamonds chip in too. If they only ever call, $50 makes more, now and again on the river. Until you know, take your pick.",
                 },
                 shift:
-                  "The play didn't move an inch and the reason turned over completely. A raise would have been terrible news a minute ago.",
+                  "The $15 is still good and the reason has turned over completely: a raise would have been terrible news a minute ago. The $50 has gone from your worst bet to one of your best, because it plays against eights, and you've stopped being afraid of them.",
               },
               {
                 id: "unpaired",
@@ -725,22 +713,17 @@ export const paired: Lesson = {
         prompt: "$85 in the middle before their $45. Your move.",
         options: [
           move("fold", "fold", "wrong", "Then what are you waiting for?"),
-          move(
-            "call",
-            "call",
-            "fine",
-            "You win nearly always. With this person, ace-queen gets off lightly.",
-          ),
+          move("call", "call", "fine", "You win nearly always. Ace-queen gets off lightly."),
           move(
             "raise",
             "raise",
             "best",
-            "Ace-queen, kings and aces pay it. You've watched this one do it twice.",
+            "Ace-queen, kings and aces have bet three times. Most recs can't fold them now.",
             0.6,
           ),
         ],
         explain:
-          "Beating the bet is easy. The raise has a harder question: who *calls* it? Ace-queen, kings and aces are 18 combos. Fours, queens full and queen-seven are about seven, and those never fold. If most of the 18 pay, raise. If only a third do, you're raising to hear from the full houses.\n\nYou've seen this person pay twice, so raise. Against someone you haven't, or a careful reg, just call. It's as good.",
+          "Beating the bet is easy. The raise has a harder question: who *calls* it? Ace-queen, kings and aces are 18 combos. Fours, queens full and queen-seven are about seven, and those never fold. If most of the 18 pay, raise. If only a third do, you're raising to hear from the full houses.\n\nA rec who's bet their aces all the way usually wants to see it, so raise. A careful reg lets most of them go, and then calling is as good.",
       },
     ),
     drill(
@@ -845,7 +828,7 @@ export const paired: Lesson = {
           "You decided about the raise in advance",
         ],
         explain:
-          "That's the whole lesson in three sentences, and it takes less time than the dealer does.",
+          "Three sentences. The last one is the one that saves you money, because it's the one you won't want to hear later.",
       },
     ),
   ],

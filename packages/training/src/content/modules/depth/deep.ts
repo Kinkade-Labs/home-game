@@ -13,7 +13,7 @@ const gutshotFirst: Spot = {
     BTN: {
       type: "rec",
       notes:
-        "Two raises after the flop tonight, two pair both times. Paid off a $170 river with one of them after the straight came in.",
+        "Raised a flop with two pair an hour ago. A straight came in, and they paid a $170 river anyway.",
     },
   },
   line: {
@@ -70,7 +70,7 @@ const riverBluff: Spot = {
       type: "rec",
       tendencies: ["overfolds-to-big-bets"],
       notes:
-        "Calls turns, then folds when the river bet has a hundred in it. Three times tonight, and showed top pair twice.",
+        "Calls turns without thinking about it. Has folded top pair to a big river bet more than once, and showed it.",
     },
   },
   line: {
@@ -80,6 +80,10 @@ const riverBluff: Spot = {
     river: { card: "2h", acts: "BB check" },
   },
 };
+const riverStranger = vary(riverBluff, {
+  id: "depth.deep-river-stranger",
+  villains: { BB: { tendencies: [], notes: undefined } },
+});
 const riverBluffShort = vary(riverBluff, { id: "depth.short-river-bluff", stack: 120 });
 
 /** Seven-six suited facing a raise, at the module's four stacks. */
@@ -127,7 +131,7 @@ export const deep: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Late in the evening, two people have run it up and you're both sitting on $600. You raise [Ks Ts] on the button, the big blind calls, and the flop gives you a {gutshot}: any queen is a straight, and the best one there is. You bet $10. They check-raise to $34.\n\nYou've seen this rec raise twice after the flop. Two pair, both times. And one of those times a straight came in and they paid the river off anyway, $170.",
+          text: "Late in the evening, two people have run it up and you're both sitting on $600. You raise [Ks Ts] on the button, the big blind calls, and the flop gives you a {gutshot}: any queen is a straight, and the best one there is. You bet $10. They check-raise to $34.\n\nYou remember this rec. An hour ago they raised a flop with two pair, a straight came in, and they paid the river off anyway. $170, with a shrug.",
         },
         {
           kind: "question",
@@ -155,7 +159,7 @@ export const deep: Lesson = {
                 act: "raise",
                 to: 100,
                 verdict: "wrong",
-                why: "The two hands you've seen them do this with were two pair. Those don't fold on the flop.",
+                why: "Two pair and sets are what raises here, and neither of them folds on the flop.",
               },
             ],
             explain:
@@ -182,7 +186,7 @@ export const deep: Lesson = {
         },
         {
           kind: "text",
-          text: "$193 more, on average, every time the queen lands. They have $556. Say you get $70 on the turn and $170 on the river, which is what this one paid last time. That's $240, and you want the spare.\n\nIt also matters what they've got. Jack-nine has four cards on the river to fill up and beat you, and two bets still cover it. A set has ten. Take those rivers off, with the $94 you lose on each, and the same two bets come up about $30 short. So you're calling because you think it's two pair *and* you've watched them pay. Without both, fold.\n\nNow the same hand on an ordinary night, $200 each. After the raise they'd have $156 left. You need $193. They could hand you every chip in front of them, on every queen, and you'd still have lost money.\n\nSame cards, same bet, same person. One is a call and one can't be.",
+          text: "$193 more, on average, every time the queen lands. They have $556. Say you get $70 on the turn and $170 on the river, which is what this one paid last time. That's $240. You need the spare, because the queen isn't always the end of it: jack-nine can still fill up on the river, and a set does it more often.\n\nSo it's a thin call, and it's a call on this *person*. If you'd just met them, fold.\n\nNow the same hand on an ordinary night, $200 each. After the raise they'd have $156 left. You need $193. They could hand you every chip in front of them, on every queen, and you'd still have lost money.",
         },
         {
           kind: "callout",
@@ -305,7 +309,7 @@ export const deep: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Here's the run to keep. One hand, one board, one opponent: a rec who called your $15 on the flop and pays off with any queen. Only the stacks move.",
+          text: "Here's the run to keep. One hand, one board, one opponent: a rec who called your $15 on the flop and pays off with nearly any queen. Only the stacks move.",
         },
         {
           kind: "what-if",
@@ -371,7 +375,7 @@ export const deep: Lesson = {
                       act: "bet",
                       size: 0.75,
                       verdict: "best",
-                      why: "It leaves $135 into $131 on the river. This one pays off with any queen.",
+                      why: "It leaves $135 into $131 on the river. This one pays off with nearly any queen.",
                     },
                     {
                       id: "all-in",
@@ -477,28 +481,28 @@ export const deep: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "We dealt that turn out a few thousand times at each stack against the arena's rec. **Stop** means $40, then a bit over half the pot on the river, and fold if they come alive. **All of it** means $40, then whatever's left.",
+          text: "Count that river properly. You bet $40, they called, the deuce came. They've got one of about 32 worse queens, king-queen down to queen-nine, or one of 17 two pairs and sets. Every one of those pays $75. As the bet grows, the queens drop out from the bottom. The other 17 don't.",
         },
         {
           kind: "compare",
-          head: ["Started with", "Stop", "All of it"],
+          head: ["River bet", "Worse calls", "Better calls", "Each call is worth"],
           rows: [
-            ["$200", "$66", "$66"],
-            ["$500", "$66", "$39"],
-            ["$1,200", "$66", "Loses a little"],
+            ["$75", "32", "17", "$23"],
+            ["$135", "24", "17", "$23"],
+            ["$435", "8", "17", "Minus $157"],
           ],
-          note: "Average won from the turn on, with the $51 that was there. Bots, not people, so trust the direction more than the dollar.",
+          note: "Say queen-nine gives up at $135, and at $435 only king-queen is that stubborn.",
         },
         {
           kind: "text",
-          text: "Read down the middle column. Ace-queen earned the same money at every stack. The extra chips weren't an opportunity, because the hands that lose to ace-queen don't have any more to give it.\n\nThe right-hand column is what it costs to feel obliged to use them. That's most of what people mean when they say deep poker is dangerous. The hand didn't get worse. They stopped noticing where it ended.",
+          text: "Look for your stack in that table. It isn't there. How many worse queens call depends on what you *bet*, and it's the same queens whether you've got $435 behind or $1,135. With $200 stacks the last bet happened to be $135, so putting it all in was right, and it's easy to come away thinking it was right because it was all in.\n\nThe bottom row is what it costs to feel obliged to use the rest. That's most of what people mean when they say deep poker is dangerous. The hand didn't get worse. They stopped noticing where it ended.",
         },
       ],
     },
     {
       id: "river",
-      title: "Folding top pair for $175",
-      table: { spot: riverBluff },
+      title: "Can you make a king fold?",
+      table: { spot: riverStranger },
       blocks: [
         {
           kind: "text",
@@ -516,7 +520,7 @@ export const deep: Lesson = {
                   label: "One king",
                   share: 44,
                   tone: "medium",
-                  does: "Calls $60, folds a lot to $175",
+                  does: "Calls $60. $175 is the question",
                 },
                 {
                   label: "Eights, nines to jacks",
@@ -528,47 +532,104 @@ export const deep: Lesson = {
               ],
             },
           ],
-          note: "About 125 combos, counted from the hands a loose big blind calls with twice. The kings are the big group, and they're the ones who listen.",
+          note: "About 125 combos, counted from the hands a loose big blind calls with twice. The kings are the big group, so it comes down to them.",
         },
         {
-          kind: "question",
-          question: {
-            id: "bluff",
-            think: "choose",
-            concepts: ["fold-equity", "overbet", "break-even"],
-            kind: "act",
-            prompt:
-              "They check. $115 in the middle, $543 behind. Three times tonight a river bet over $100 has moved this person, and twice they showed top pair.",
-            options: [
-              {
-                id: "check",
-                act: "check",
-                verdict: "fine",
-                why: "Seven-high wins nothing at showdown. Against somebody who's never folded a king to you, it's this or the $60.",
+          kind: "what-if",
+          whatIf: {
+            id: "king-fold",
+            title: "Seven-high, and $543 behind",
+            start: {
+              table: { spot: riverStranger },
+              question: {
+                id: "bluff",
+                think: "choose",
+                concepts: ["fold-equity", "break-even"],
+                kind: "act",
+                prompt:
+                  "They check. $115 in the middle, $543 behind. You've played with this rec for an hour and never seen them face a big river bet.",
+                options: [
+                  {
+                    id: "check",
+                    act: "check",
+                    verdict: "fine",
+                    why: "Seven-high wins nothing at showdown, so you're giving up. You lose a couple of dollars against the small bet, and no sleep.",
+                  },
+                  {
+                    id: "half",
+                    act: "bet",
+                    size: 0.5,
+                    verdict: "best",
+                    why: "The kings call $60 the way they called $35. The eights and the missed spades go. That's 38%, and $60 needs 34.",
+                  },
+                  {
+                    id: "big",
+                    act: "bet",
+                    size: 1.5,
+                    verdict: "wrong",
+                    why: "It has to work 60% of the time, so half the kings have to go as well. Most people at our table pay with top pair more than they should.",
+                  },
+                  {
+                    id: "all-in",
+                    act: "allin",
+                    verdict: "wrong",
+                    why: "$543 to win $115. If they do have two pair, that's your evening.",
+                  },
+                ],
+                explain:
+                  "$60 never asks a king to fold. It only collects from hands that had given up anyway, and makes about $6 on average doing it. A small profit, honestly come by. The big bet collects from the same hands, then needs half the kings to go too just to break even. You've got no reason to think they will.",
               },
+            },
+            twists: [
               {
-                id: "half",
-                act: "bet",
-                size: 0.5,
-                verdict: "fine",
-                why: "The kings call $60 the way they called $35. The eights and the missed spades go, that's 38%, and $60 needs 34. A small profit, honestly come by.",
-              },
-              {
-                id: "big",
-                act: "bet",
-                size: 1.5,
-                verdict: "best",
-                why: "It has to work 60% of the time. The eights and missed draws are 38%, so you need a bit over half the kings too. This person has folded to that number three times out of three.",
-              },
-              {
-                id: "all-in",
-                act: "allin",
-                verdict: "wrong",
-                why: "It folds a few more kings than $175 does and risks another $368 to do it.",
+                id: "folds-kings",
+                changes: "player",
+                from: "start",
+                say: "Same river. But this rec's a regular in your game, and you've seen them fold top pair to a big river bet more than once. They show it, looking for sympathy.",
+                table: { spot: riverBluff },
+                question: {
+                  id: "folds-kings",
+                  think: "choose",
+                  concepts: ["fold-equity", "overbet"],
+                  kind: "act",
+                  prompt: "Still $115 in the middle, still $543 behind.",
+                  options: [
+                    {
+                      id: "check",
+                      act: "check",
+                      verdict: "wrong",
+                      why: "You've got seven-high and a person who folds kings. They won't all come this well labelled.",
+                    },
+                    {
+                      id: "half",
+                      act: "bet",
+                      size: 0.5,
+                      verdict: "fine",
+                      why: "It still makes its $6. It just isn't the number they fold a king to.",
+                    },
+                    {
+                      id: "big",
+                      act: "bet",
+                      size: 1.5,
+                      verdict: "best",
+                      why: "Now the kings are in play. If two thirds of them go, $175 works about two times in three, and it needs 60%.",
+                    },
+                    {
+                      id: "all-in",
+                      act: "allin",
+                      verdict: "wrong",
+                      why: "It folds a few more kings than $175 does and risks another $368 to do it.",
+                    },
+                  ],
+                  explain:
+                    "The eights and missed spades are still 38%, and they still go for any price. The other 22% has to come from kings, which is half of them. From a stranger that's a hope. From somebody who's shown you the fold, it's what they do.\n\nAnd you can only ask with money behind. Start this hand with $120 and there's $63 left for a $115 pot. A king calls that before you've finished putting it in.",
+                },
+                shift:
+                  "Their cards are the same and so is the story you're telling. You found out who's listening, and the bet got three times bigger.",
               },
             ],
-            explain:
-              "Compare the two bets. $60 folds the 38% and makes about $6 on average. $175 folds the same 38%, and only does better if a bit more than half of the kings go as well, about 56 in a hundred. That's a lot to ask of a king. One fold you happened to see wouldn't be enough to ask it. Three in a night is.\n\nAnd it's a bluff you can only make with money behind. Start the hand with $120 and there's $63 left for a $115 pot. A king calls that before you've finished putting it in.",
+            lesson:
+              "A small river bluff takes the pot from hands that had quit. A big one takes it from top pair, and for that you need a deep stack and a person you've seen do it.",
           },
         },
       ],
@@ -608,7 +669,7 @@ export const deep: Lesson = {
                     id: "fold",
                     label: "They have to fold the turn when you miss",
                     verdict: "wrong",
-                    why: "Nice when it happens. This person hasn't been folding the hands they raise.",
+                    why: "Nice when it happens. The hands they raise aren't the ones they fold.",
                   },
                 ],
                 explain:
@@ -724,7 +785,7 @@ export const deep: Lesson = {
                       act: "raise",
                       to: 100,
                       verdict: "wrong",
-                      why: "Eight-high against somebody who's raised two pair twice.",
+                      why: "Eight-high, against somebody who's just said they like their hand.",
                     },
                   ],
                   explain:
@@ -1156,7 +1217,7 @@ export const deep: Lesson = {
           concepts: ["fold-equity", "effective-stack"],
           kind: "choice",
           prompt:
-            "It's the person who's folded top pair to two big river bets. What does your $63 fold?",
+            "It's the person who's shown you top pair on the way to the muck. What does your $63 fold?",
           options: [
             {
               id: "busted",
@@ -1168,7 +1229,7 @@ export const deep: Lesson = {
               id: "kings",
               label: "Kings too. They've shown they can fold one",
               verdict: "wrong",
-              why: "To bets with a hundred in them. This is $63 with $115 lying there.",
+              why: "To big ones. This is $63 with $115 lying there.",
             },
             {
               id: "nobody",

@@ -10,8 +10,7 @@ export const nitAce: Spot = {
   villains: {
     BB: {
       type: "nit",
-      notes:
-        "Earlier the turn checked through, somebody bet the river, and he folded ace-nine face up on an ace-high board.",
+      notes: "Quiet. You haven't seen what he does with a weak ace.",
     },
   },
   line: {
@@ -44,7 +43,7 @@ export const queenJackDressed: Spot = {
       type: "rec",
       tendencies: ["calls-any-size"],
       notes:
-        "Neat stacks, raises a normal amount, talks a good game. Called $90 on a river with fourth pair, and $140 with second pair half an hour later.",
+        "Neat stacks, raises a normal amount, talks a good game. Called $90 on a river with fourth pair.",
     },
   },
   line: {
@@ -92,7 +91,7 @@ export const eightSevenReg: Spot = {
   villains: {
     BB: {
       type: "reg",
-      notes: "Folded third pair to a normal river bet an hour ago, without much of a think.",
+      notes: "Solid. Can put a pair down when the story makes sense.",
     },
   },
   line: {
@@ -232,11 +231,11 @@ export const checkpoint: DrillItem[] = [
             act: "bet",
             size: 0.66,
             verdict: "best",
-            why: "Pocket jacks, nines and ten-x are gone, and you've watched him fold ace-nine in just this spot.",
+            why: "Pocket jacks, nines and ten-x are gone, and a nit with ace-six and a king on the board has been looking for the exit since the turn.",
           },
         ],
         explain:
-          "The hands that fold: pocket jacks and nines, a ten, and his weak aces. Ace-queen and ace-jack stay. That's about half, and it needs 40%. The weak aces are what put it over, so without that fold you saw, it's a coin toss. If he'd called the turn too, you'd check.",
+          "The hands that fold: pocket jacks and nines, a ten, and his weak aces. Ace-queen and ace-jack stay. That's about half, and it needs 40%. The weak aces are what put it over, and you're guessing about those. Nits let them go more often than not, which makes it a bet and not a big one. If he'd called the turn too, you'd check.",
       },
     ],
     tags: { level: 2, players: ["nit"], street: "river", depth: "normal", ...LAST_TO_ACT },
@@ -359,7 +358,7 @@ export const checkpoint: DrillItem[] = [
             id: "eights",
             label: "Eights, if it's big enough",
             verdict: "wrong",
-            why: "He paid $140 with second pair half an hour ago.",
+            why: "He paid $90 with fourth pair an hour ago. An eight's a big hand to him.",
           },
           {
             id: "kings",
@@ -394,7 +393,7 @@ export const checkpoint: DrillItem[] = [
           },
         ],
         explain:
-          "He's a station in a nice shirt. If you'd bluffed him you'd have been fooled by everything except the two hands you saw.",
+          "He's a station in a nice shirt. Everything about him says reg except the one hand you saw, and the hand is the bit that counts.",
       },
     ],
     tags: { level: 2, players: ["rec"], street: "river", depth: "deep", ...LAST_TO_ACT },

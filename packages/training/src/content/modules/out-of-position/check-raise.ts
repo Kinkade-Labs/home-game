@@ -22,7 +22,7 @@ const aceKingClubs: Spot = {
   hero: "UTG",
   cards: "Ac Kc",
   villains: {
-    BTN: { type: "rec", notes: "Bets when you check. Has folded to both raises you've made." },
+    BTN: { type: "rec", notes: "Bets when you check. Lets go when you play back." },
   },
   line: {
     pre: "UTG raise 12, BTN call",
@@ -293,7 +293,7 @@ export const checkRaise: Lesson = {
             ["[5c 5d]", "Often calls", "Folds"],
             ["[Ac 8d]", "Folds", "Folds"],
           ],
-          note: "A guess about this kind of player, and our bots agree: after a $10 bet the rec calls a raise to $40 a little over half the time, and a raise to $80 a little under.",
+          note: "A guess about the usual rec. After a $10 bet they'll call a raise to $40 a bit more than half the time, and a raise to $80 a bit less.",
         },
         {
           kind: "math",
@@ -484,7 +484,7 @@ export const checkRaise: Lesson = {
     },
     {
       id: "what-if",
-      title: "Change one thing",
+      title: "Still a raise?",
       blocks: [
         {
           kind: "what-if",
@@ -523,7 +523,7 @@ export const checkRaise: Lesson = {
                 id: "maniac",
                 changes: "player",
                 from: "start",
-                say: "Now the button's a {maniac}: three streets with anything, and the one time they were raised, they folded.",
+                say: "Now the button's a {maniac}: three streets with anything, until somebody raises.",
                 table: { spot: ninesManiac },
                 question: {
                   id: "maniac",
@@ -619,7 +619,7 @@ export const checkRaise: Lesson = {
                     },
                   ],
                   explain:
-                    "Good players split on this one, and we've marked both right. The usual advice is to slow down, because the big bet has the hands that beat you in it. It does: about one in twelve. It also has three times as many worse jacks. So the thing to know is whether K-J calls a raise. Our bot rec does and the raise comes out well ahead. Against somebody you've seen fold a jack, just call.",
+                    "Good players split on this one, and either is fine. The usual advice is to slow down, because the big bet has the hands that beat you in it. It does: about one in twelve. It also has three times as many worse jacks. So the thing to know is whether K-J calls a raise. If it does, as it does for most recs, the raise comes out well ahead. If this one can fold a jack, just call.",
                 },
                 shift:
                   "Against $10 almost nothing over there beat you, so raising was easy. Against $20 a few things do, and you need a reason: a worse hand, by name, that pays.",
@@ -707,7 +707,7 @@ export const checkRaise: Lesson = {
               id: "call",
               act: "call",
               verdict: "fine",
-              why: "Never bad. They've folded to you before, though, and you still have no pair.",
+              why: "Never bad. They let go easily, though, and you still have no pair.",
             },
             {
               id: "raise",
@@ -1082,7 +1082,7 @@ export const checkRaise: Lesson = {
             },
           ],
           explain:
-            "Against everything these two bet and call with, you win about 45%, and it's tempting to raise for that alone. But that's before they've heard the raise. Make it $245 and half the time you get one caller, with the better end of their hands, and you win about 40% of a pot you've paid half of. There's also $535 behind for one of them to shove at you.\n\nFor $40 you keep both of them in, worse draws included. The raise needs two people you've seen call a big one with almost anything, and a plan for the turn if a blank comes.",
+            "You win about 45% against everything these two have, so a raise is tempting. The trouble is who's still there afterwards. Half the time it's one caller with the better end of their hands, and there's $535 behind for them to shove at you.\n\nFor $40 you keep both of them in, worse draws included. Raise when they're the sort of pair who'd call the big one with almost anything, and have a plan for a blank turn.",
         },
       ],
     },

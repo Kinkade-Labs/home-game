@@ -12,7 +12,7 @@ export const tensDown: Spot = {
       type: "maniac",
       tendencies: ["barrels-too-much"],
       notes:
-        "Has raised ten of the last twenty-five hands. Called down twice, after three bets each time: jack-high, and ace-five with no pair.",
+        "Raises nearly half the hands. Got called down twice tonight and had nothing either time.",
     },
   },
   line: {
@@ -27,7 +27,7 @@ const thinBettor = vary(tensDown, {
   villains: {
     CO: {
       type: "reg",
-      notes: "Bets a lot of rivers. Four shown so far: ace-ten, kings, a set, ace-ten. No bluffs.",
+      notes: "Bets a lot of rivers. The ones that got called were all one good pair or better.",
     },
   },
 });
@@ -48,7 +48,7 @@ export const dryEights: Spot = {
     BTN: {
       type: "maniac",
       notes:
-        "Bets every flop that's checked to them, and most turns. Raised on the flop three times tonight, and folded all three.",
+        "Bets every flop that's checked to them, and most turns. Tends to give up when somebody raises.",
     },
   },
   line: {
@@ -66,8 +66,7 @@ const dryQueenHigh = vary(dryEights, {
   cards: "Qh Jd",
   villains: {
     BTN: {
-      notes:
-        "Bets every flop that's checked to them. Raised twice on the flop tonight, and came back over the top both times, once with ace-high.",
+      notes: "Bets every flop that's checked to them. Takes a raise as an invitation.",
     },
   },
 });
@@ -130,7 +129,7 @@ const preflopTens: Spot = {
   villains: {
     CO: {
       type: "maniac",
-      notes: "Raised eight of the last twenty. Sizes from $7 to $25, with no pattern you can find.",
+      notes: "Raises far too many hands. Sizes from $7 to $25, with no pattern you can find.",
     },
   },
   line: { pre: "CO raise 14" },
@@ -193,7 +192,7 @@ export const THE_MANIAC: Lesson = {
                 act: "raise",
                 to: 60,
                 verdict: "wrong",
-                why: "You've seen three raises and three folds. You win $43 and send home everything that was about to bet $45 on the turn.",
+                why: "This one gives up to a raise most of the time. You win $43 and send home everything that was about to bet $45 on the turn.",
               },
             ],
             explain:
@@ -514,13 +513,13 @@ export const THE_MANIAC: Lesson = {
                 options: [
                   {
                     id: "raises",
-                    label: "They've raised ten of the last twenty-five hands",
+                    label: "They raise nearly half the hands",
                     verdict: "fine",
                     why: "It says they come in with a lot. It doesn't say what they do on rivers.",
                   },
                   {
                     id: "junk",
-                    label: "Two showdowns tonight: jack-high, and ace-high",
+                    label: "Both showdowns tonight had nothing in them",
                     verdict: "best",
                     why: "The same line, with nothing in it. That's what you're calling against.",
                   },
@@ -578,7 +577,7 @@ export const THE_MANIAC: Lesson = {
                 id: "thin",
                 changes: "player",
                 from: "start",
-                say: "Back to the first board. The person betting is somebody else: bets a lot of rivers, and the four you've seen were ace-ten, kings, a set and ace-ten.",
+                say: "Back to the first board. The person betting is somebody else: bets a lot of rivers too, and whenever somebody's paid to look it's been one good pair or better.",
                 table: { spot: thinBettor },
                 question: {
                   id: "thin",
@@ -663,7 +662,7 @@ export const THE_MANIAC: Lesson = {
               act: "raise",
               to: 60,
               verdict: "wrong",
-              why: "It has to work six times in ten, and this one's been raised twice tonight and hasn't folded yet.",
+              why: "It has to work six times in ten, and this one likes being raised.",
             },
           ],
           explain:

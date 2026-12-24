@@ -26,7 +26,7 @@ const kings: Spot = {
   villains: {
     BTN: {
       type: "rec",
-      notes: "Bets when they like their hand, and has shown one river bluff in three hours.",
+      notes: "Bets when they like their hand. Not much of a bluffer.",
     },
   },
   line: {
@@ -1004,7 +1004,7 @@ export const gettingPaid: Lesson = {
               id: "call",
               act: "call",
               verdict: "fine",
-              why: "The price is only 22%, so it's close. You'd need them to bet a jack for value, or to have fired more than one missed draw tonight.",
+              why: "The price is only 22%, so it's close. You'd need them to bet a jack for value, or to be more of a bluffer than they've looked.",
             },
             {
               id: "raise",
@@ -1014,7 +1014,7 @@ export const gettingPaid: Lesson = {
             },
           ],
           explain:
-            "$60 looks small, so count. A-8, A-J, A-5, A-4 and A-3 suited are 13 hands. Eights are three more, and five-three suited just made a straight: four. That's 20. What you beat is a missed seven-six and the odd spade draw, five hands if they bet every one of them. Five out of 25 is 20%, and you need 22. Jacks and eights mostly check behind and hope.\n\nSo a small fold. If you'd seen this person bet two missed rivers tonight instead of one in three hours, or bet a jack like this, call.",
+            "$60 looks small, so go through it. The aces that called you down are about 13 hands. Add a set of eights, and five-three that just made a straight, and 20 beat you. What you beat is a missed seven-six and the odd spade draw: five, if they bet every one of them. Jacks and eights mostly check behind and hope.\n\nFive out of 25 is 20%, and you need 22. That's a small fold, and it turns into a call against anybody who bluffs a bit more than this.",
         },
       ],
     },

@@ -861,7 +861,7 @@ export const short: Lesson = {
                     },
                   ],
                   explain:
-                    "What calls is jacks to aces, sets and the odd ten, and you win about one in five of those. So six in ten have to fold just to break even, which is about what a nit's bet on this board gives you. A plain call is at least as good, and simpler.\n\nAnd say you'd made it $30 and the nit shoved. It's $42 more for $161, so you'd need 26%, and against that list you've got under 20. Fold, even with $38 already in there.",
+                    "What calls is jacks to aces, sets and the odd ten, and you win about one in five of those. So six in ten have to fold just to break even, which is about what a nit's bet on this board gives you. A plain call is at least as good, and simpler.",
                 },
                 shift:
                   "You might press the same button and it isn't the same bet. Against the rec you wanted a call. Here you're hoping not to get one.",
@@ -993,7 +993,7 @@ export const short: Lesson = {
             },
           ],
           explain:
-            "Build it up. Jacks and better plus sets: you win 14%, and you'd fold. Add the flush draws: 22%, still short. Add king-ten, queen-ten and jack-ten: 38%, and it's a call. So the question to settle *before* you make it $30 is whether this person shoves a ten. A tired rec with $42 left does. A nit doesn't, and you'd fold to them.",
+            "Against jacks and better plus sets you win 14%. The flush draws take you to 22%, still short. It's king-ten, queen-ten and jack-ten that get you to 38% and make it a call. So the question to settle *before* you make it $30 is whether this person shoves a ten. A tired rec with $42 left does. A nit doesn't, and you'd fold to them.",
         },
       ],
     },

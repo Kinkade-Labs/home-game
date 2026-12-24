@@ -352,7 +352,7 @@ export const READ_THE_CALLER: Lesson = {
                 id: "call",
                 act: "call",
                 verdict: "wrong",
-                why: "Say the button would have raised half his monsters. You're up to 21%. Say neither of them plays queen-jack unless it's suited: 23%. Still under the price, and there's a turn bet coming that you'll hate.",
+                why: "You'd be paying for a 24% shot and getting an 18% one, first to act, with a turn bet coming that you'll hate.",
               },
               {
                 id: "shove",
@@ -362,7 +362,7 @@ export const READ_THE_CALLER: Lesson = {
               },
             ],
             explain:
-              "It's a fold, and it isn't a scared one, because you can name what you're folding to: queen-jack, three sets, two pairs, and a stack of draws, held by *two* people. If you fold here and can't name the hands, that's a flinch.\n\nWhat would talk you out of it? A lot of rubbish in one of those seats. A few extra hands don't do it. Give the button every ace-nine and pocket sixes too and kings only just get to the price. So you'd want to have *seen* him call bets this big with that sort of thing.",
+              "It's a fold, and it isn't a scared one, because you can name what you're folding to: queen-jack, three sets, two pairs, and a stack of draws, held by *two* people. If you fold here and can't name the hands, that's a flinch.\n\nWhat would talk you out of it? Rubbish in one of those seats, and plenty of it. If the button's the sort who calls $35 with any ace-nine and pocket sixes, kings just about get to the price.",
           },
         },
       ],
@@ -1096,7 +1096,7 @@ export const READ_THE_CALLER: Lesson = {
               why: "He'd need to fold kings. He's been waiting two hours for kings.",
             },
           ],
-          explain: "Two seconds, then back to your drink.",
+          explain: "Fold, and back to your drink.",
         },
       ],
     },

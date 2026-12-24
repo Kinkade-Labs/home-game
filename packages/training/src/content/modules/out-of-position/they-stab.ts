@@ -19,7 +19,7 @@ const queenEight = (id: string, cards: string, bet: number): Spot => ({
   hero: "HJ",
   cards,
   villains: {
-    BTN: { type: "rec", notes: "Bets big when they like it. You've seen it three times now." },
+    BTN: { type: "rec", notes: "Bets big when they like it." },
   },
   line: {
     pre: "HJ raise 12, BTN call",
@@ -45,7 +45,7 @@ const fivesTenHigh: Spot = {
   hero: "UTG",
   cards: "5h 5d",
   villains: {
-    CO: { type: "rec", notes: "The bigger the bet, the better the hand, four times out of four." },
+    CO: { type: "rec", notes: "The bigger the bet, the better the hand, as a rule." },
   },
   line: { pre: "UTG raise 20, CO call", flop: { cards: "Ts 9s 4d", acts: "UTG check, CO bet 38" } },
 };
@@ -90,7 +90,7 @@ const regStab: Spot = {
   villains: {
     BTN: {
       type: "reg",
-      notes: "$15 into every pot you check. You've seen a set, bottom pair and king-high.",
+      notes: "$15 into every pot you check, whatever they've got.",
     },
   },
   line: { pre: "CO raise 20, BTN call", flop: { cards: "Qs 7h 2c", acts: "CO check, BTN bet 15" } },
@@ -112,7 +112,7 @@ export const theyStab: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You raised [7h 7c] and checked this flop, along with everything else you'd have. The button had a think and slid out $10.\n\nThat's a {stab}: a bet at a pot nobody seems to want. Tap the button's seat if you want to see what you know about them.",
+          text: "You raised [7h 7c] and checked this flop, along with everything else you'd have. The button had a think and slid out $10.\n\nThat's a {stab}: a bet at a pot nobody seems to want. Tap the button's seat and you'll see they usually go bigger when they like it.",
         },
         {
           kind: "question",
@@ -480,13 +480,13 @@ export const theyStab: Lesson = {
             concepts: ["bet-sizing-tell", "reg"],
             kind: "choice",
             prompt:
-              "A {reg} has bet a bit under half the pot on all four flops you've checked to them. One was a set, one was king-high. They bet $10 here. What's it say?",
+              "A {reg} bets a bit under half the pot at every flop you check, with a set or with king-high. They bet $10 here. What's it say?",
             options: [
               {
                 id: "weak",
                 label: "Small, so mostly weak, like anybody's",
                 verdict: "wrong",
-                why: "It would, from the last button. This one bet the same with a set.",
+                why: "It would, from the last button. This one bets the same with a set.",
               },
               {
                 id: "strong",
@@ -546,7 +546,7 @@ export const theyStab: Lesson = {
               },
             ],
             explain:
-              "Same cards, same flop, nearly the same share of the pot. Heads-up you could raise it. Our bots fold to that raise about half the time heads-up, and one time in four here. A gutshot with {overcard|overcards} was relying on those folds. So it stops being a raise and goes back to being a cheap call.",
+              "Same cards, same flop, nearly the same share of the pot. Heads-up you could raise it. Against the button alone it gets through something like half the time. Here it's nearer one in four. A gutshot with {overcard|overcards} was relying on those folds. So it stops being a raise and goes back to being a cheap call.",
           },
         },
       ],
@@ -611,7 +611,7 @@ export const theyStab: Lesson = {
                       id: "jacks",
                       label: "Jacks: they'd bet small to keep you in",
                       verdict: "wrong",
-                      why: "Some people do. This one's big bets were top pair and a set.",
+                      why: "Some people do. This one goes bigger with the good ones.",
                     },
                     {
                       id: "small-stuff",
@@ -1156,7 +1156,7 @@ export const theyStab: Lesson = {
               id: "weak",
               label: "It's on the weak side, so raise light",
               verdict: "wrong",
-              why: "You've seen that exact bet with a set.",
+              why: "They make that exact bet with a set.",
             },
             {
               id: "no-queen",

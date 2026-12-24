@@ -25,8 +25,7 @@ const nitStory: Spot = {
   villains: {
     UTG: {
       type: "nit",
-      notes:
-        "Bets two streets with any big pair: showed tens doing it, then queens, both under a king. The two third bets you've seen were aces and a set.",
+      notes: "Bets a big pair twice, even under a king. Saves the third bet for something better.",
     },
   },
   line: {
@@ -128,7 +127,7 @@ const heartBlocker: Spot = {
   hero: "BTN",
   cards: "Ah Jd",
   villains: {
-    BB: { type: "station", notes: "Three rivers bet tonight. A flush, a set, a flush." },
+    BB: { type: "station", notes: "Calls everything. Hardly ever bets." },
   },
   line: {
     pre: "BTN raise 10, BB call",
@@ -464,7 +463,8 @@ export const CHECKPOINT: DrillItem[] = [
         at: { street: "turn", acts: 2 },
         concepts: ["nit", "barrel"],
         kind: "choice",
-        prompt: "Turn [6c]. He bets $35 into $45. Go by what you've seen him do. What came out?",
+        prompt:
+          "Turn [6c]. He bets $35 into $45. He'll bet a big pair twice, even under a king. What came out?",
         options: [
           {
             id: "nothing",
@@ -515,7 +515,7 @@ export const CHECKPOINT: DrillItem[] = [
           },
         ],
         explain:
-          "It's boring and it's right. The second bet still had queens and tens in it, so you called. The third one doesn't, so you don't. Same hand, same man, one more bet.",
+          "It's boring and it's right. The second bet still had queens and tens in it, so you called. The third one doesn't, so you don't.",
       },
     ],
   },
@@ -765,13 +765,13 @@ export const CHECKPOINT: DrillItem[] = [
             id: "good-point",
             label: "Good point, that makes it a call",
             verdict: "wrong",
-            why: "It's a call if there's a pile of bluffs to beat. He hasn't shown you one.",
+            why: "It's a call if there's a pile of bluffs to beat. Name one.",
           },
           {
             id: "bluffs",
             label: "Compared with what? There's nothing else he bets",
             verdict: "best",
-            why: "Three river bets tonight, three real hands. Take a few flushes out and it's flushes and sets.",
+            why: "He calls with the ordinary hands. Take a few flushes out of this bet and it's still flushes and sets.",
           },
           {
             id: "no-effect",

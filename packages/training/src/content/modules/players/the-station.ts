@@ -16,7 +16,7 @@ export const weakKing: Spot = {
       type: "station",
       tendencies: ["calls-any-size"],
       notes:
-        "Two river calls tonight: $40 with third pair, then $85 with a pair of fives. Looked pleased both times. No raises.",
+        "Calls rivers. Tonight it was $85 with a pair of fives, and they looked pleased. Hasn't raised.",
     },
   },
   line: {
@@ -35,8 +35,7 @@ export const secondPair: Spot = {
   villains: {
     BB: {
       type: "station",
-      notes:
-        "Two river calls tonight: $40 with third pair, then $85 with a pair of fives. No raises yet.",
+      notes: "Calls rivers. Tonight it was $85 with a pair of fives. Hasn't raised.",
     },
   },
   line: {
@@ -60,8 +59,7 @@ const missedQuitter = vary(missedOpenEnder, {
     BB: {
       type: "rec",
       tendencies: ["overfolds-to-big-bets"],
-      notes:
-        "Calls every flop and most turns. Has folded to a river bet three times, once showing second pair.",
+      notes: "Calls every flop and most turns, then gets tired of it. Rivers are where they fold.",
     },
   },
 });
@@ -128,7 +126,7 @@ export const THE_STATION: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Top pair, terrible kicker. You've bet the flop and the turn and got two cheerful calls. Now they check the river, and there's $127 in the middle.\n\nAgainst most people you'd check and hope. But you've watched this person call two rivers tonight, and the second one was $85 with a pair of *fives*.",
+          text: "Top pair, terrible kicker. You've bet the flop and the turn and got two cheerful calls. Now they check the river, and there's $127 in the middle.\n\nAgainst most people you'd check and hope. But this is somebody who calls rivers. An hour ago it was $85, with a pair of *fives*.",
         },
         {
           kind: "question",
@@ -545,7 +543,7 @@ export const THE_STATION: Lesson = {
                 id: "quitter",
                 changes: "player",
                 from: "last",
-                say: "Same missed hand, same board. But this person calls flops and turns and then quits: three river folds you've seen, one of them second pair.",
+                say: "Same missed hand, same board. But this person calls flops and turns and then quits. You've watched it happen most of the evening, once with second pair.",
                 table: { spot: missedQuitter },
                 question: {
                   id: "quitter",
@@ -558,7 +556,7 @@ export const THE_STATION: Lesson = {
                       id: "check",
                       act: "check",
                       verdict: "wrong",
-                      why: "Three river folds out of three, and you've got king-high. This is what the note was for.",
+                      why: "Rivers are where this one quits, and you've got king-high. This is what the note was for.",
                     },
                     {
                       id: "small",
@@ -576,7 +574,7 @@ export const THE_STATION: Lesson = {
                     },
                   ],
                   explain:
-                    "It has to work a bit under half the time and there's three-for-three evidence on this exact street. Everybody calls both of these people a station. One of them is the best river bluff in the room.",
+                    "It has to work a bit under half the time, and nearly everything they still have is the kind of hand you've seen them put down. If you'd only watched them call flops, you'd check: that part looks the same for both of them. Everybody calls both of these people a station. One of them is the best river bluff in the room.",
                 },
                 shift:
                   "The flop and turn looked identical. The only fact that matters for a river bluff is about rivers.",

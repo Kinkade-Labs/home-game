@@ -156,16 +156,15 @@ export const whenToLeave: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Nobody takes a cut of our game. So it adds up to nothing: whatever one of us can expect to win tonight, the rest of us can expect to lose. If you think you're a favorite at this table, you should be able to point at who isn't.\n\nWe tried that one as well. Our practice players, four-handed with $600 each: a good player, another good player, a rec, and either a whale or a nit in the last chair.",
+          text: "Nobody takes a cut of our game. So it adds up to nothing: whatever one of us can expect to win tonight, the rest of us can expect to lose. If you think you're a favorite at this table, you should be able to point at who isn't.\n\nPut some made-up numbers on it. Four of you: two good players, a rec who's losing $15 an hour without minding, and a whale who's losing $60 and having the best time of anyone. Then the whale goes home, and a nit who breaks even takes the chair.",
         },
         {
-          kind: "compare",
-          head: ["Fourth chair", "The good player makes"],
-          rows: [
-            ["A whale", "about $1.03 a hand"],
-            ["A nit", "about 47 cents a hand"],
+          kind: "math",
+          title: "What's in it for each good player",
+          lines: [
+            { say: "With the whale, two of you share", sum: "(15 + 60) / 2", is: 37.5, unit: "$" },
+            { say: "With the nit in that chair", sum: "15 / 2", is: 7.5, unit: "$" },
           ],
-          note: "About a hundred thousand hands of each. They're bots: believe the direction.",
         },
         {
           kind: "question",
@@ -174,24 +173,23 @@ export const whenToLeave: Lesson = {
             think: "goal",
             concepts: ["ev", "whale"],
             kind: "choice",
-            prompt:
-              "The good player didn't change a thing. What does that say about the last hour of a night?",
+            prompt: "You didn't change a thing. What does that say about the last hour of a night?",
             options: [
               {
                 id: "play-better",
                 label: "Concentrate harder once the easy money's gone",
                 verdict: "wrong",
-                why: "You can try. At 12:40 it's a big ask, and the prize is half the size.",
+                why: "You can try. At 12:40 it's a big ask, and there's hardly a prize left.",
               },
               {
                 id: "leave-after",
                 label: "When the person losing goes home, a lot of the reason to stay goes too",
                 verdict: "best",
-                why: "More than half of it left in the same car.",
+                why: "Most of it left in the same car.",
               },
               {
                 id: "nothing",
-                label: "Not much: 47 cents is still a profit",
+                label: "Not much: $7.50 an hour is still a profit",
                 verdict: "fine",
                 why: "True, if you're the good player, and awake. Hold that thought.",
               },
@@ -682,7 +680,7 @@ export const whenToLeave: Lesson = {
             },
             {
               id: "hour",
-              label: "Best seat in the house, for one more hour",
+              label: "The best seat here, for one more hour",
               verdict: "best",
               why: "You're awake, they're loose, and there's a time limit on it. Stay.",
             },

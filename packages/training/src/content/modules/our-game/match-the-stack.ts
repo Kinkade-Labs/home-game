@@ -169,20 +169,21 @@ export const matchTheStack: Lesson = {
     },
     {
       id: "we-tried-it",
-      title: "We tried it",
+      title: "What three times the chips buys",
       blocks: [
         {
           kind: "text",
-          text: "Same trick as with the straddle: our practice players, a hundred thousand hands each way. One good player, a whale and a rec, all with $200. Then the same three with $650.",
+          text: "So picture the whole evening against that whale, not one hand. Most of what you win comes from ordinary good hands and ordinary bets. Line them up with the rare ones.",
         },
         {
           kind: "compare",
-          head: ["Everyone has", "The good player makes", "A typical swing"],
+          head: ["", "$200 each", "$650 each"],
           rows: [
-            ["$200", "about $1.25 a hand", "$32 a hand"],
-            ["$650", "about $1.45 a hand", "$48 a hand"],
+            ["A good pair, three normal bets", "Wins about $200", "Wins about $200"],
+            ["Your set against their two pair", "Wins $200", "Can win $650"],
+            ["Your two pair against their set", "Loses $200", "Can lose $650"],
           ],
-          note: "Bots, so take it as a sketch. The gap between $1.25 and $1.45 is small enough to be luck.",
+          note: "Only the bottom two rows moved, and they moved together.",
         },
         {
           kind: "question",
@@ -197,19 +198,19 @@ export const matchTheStack: Lesson = {
                 id: "three-times",
                 label: "Roughly three times the winnings, eventually",
                 verdict: "wrong",
-                why: "That's what it feels like it should do. Look at the middle column.",
+                why: "That's what it feels like it should do. The top row is most of your winnings, and it didn't change.",
               },
               {
                 id: "swings",
                 label: "A bit more profit, maybe, and much bigger nights in both directions",
                 verdict: "best",
-                why: "The whale was worth $1.25 a hand at $200. They were already the reason.",
+                why: "The whale was worth sitting with at $200. They were already the reason.",
               },
               {
                 id: "worse",
                 label: "Less, because the good player's money is at risk",
                 verdict: "wrong",
-                why: "The winnings didn't go down. Risk went up.",
+                why: "Risk went up. That isn't the same as winnings going down.",
               },
             ],
             explain:

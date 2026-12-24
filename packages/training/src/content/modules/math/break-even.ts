@@ -22,7 +22,7 @@ export const aceHighNit: Spot = {
   villains: {
     BB: {
       type: "nit",
-      notes: "Folded nines to a flop bet and showed them. Hasn't folded an ace tonight.",
+      notes: "Folds small pairs without a fight. Holds on to aces.",
     },
   },
   line: {
@@ -158,7 +158,7 @@ export const BREAK_EVEN: Lesson = {
             concepts: ["fold-equity", "combo"],
             kind: "sort",
             prompt:
-              "You bet the full $45. He's a {rec} who bets his best kings himself, peels flops with small pairs, and has shown everyone two he folded on rivers.",
+              "You bet the full $45. He's a {rec} who bets his best kings himself and will call one bet with any pair. He doesn't enjoy the ones after that.",
             buckets: [
               { id: "calls", label: "Calls" },
               { id: "folds", label: "Folds, mostly" },
@@ -198,7 +198,7 @@ export const BREAK_EVEN: Lesson = {
               },
             ],
             explain:
-              "15 call for sure, 29 fold, and 12 are arguing with themselves. Split those and it's 35 folds out of 56, about 62%. You needed 50. If every ten, nine and eight calls, you're still at 52.\n\nLook at which pile is doing the work, though. Eighteen of those folds are sixes, fives and threes that called the flop. Against somebody who'd have let them go back then, you'd get 17 folds out of 38, well under half. That line in his notes is worth more than the arithmetic.",
+              "15 call for sure, 29 fold, and 12 are arguing with themselves. Split those and it's 35 folds out of 56, about 62%. You needed 50. If every ten, nine and eight calls, you're still at 52.\n\nLook at which pile is doing the work, though. Eighteen of those folds are sixes, fives and threes that called the flop. Against somebody who'd have let them go back then, you'd get 17 folds out of 38, well under half. Whether he calls flops with threes matters more here than anything you can do with a calculator.",
           },
         },
         {
@@ -214,7 +214,7 @@ export const BREAK_EVEN: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Cheaper bar, one in four. But go back to the piles and ask again at $15. The missed hearts fold. The sixes and fives might. The sevens, eights, nines and tens all have a look, because $15 isn't enough to make anybody sad.\n\nThat's something like one fold in four, so you'd be bluffing for nothing. The lower bar came with fewer people jumping over it.\n\nIt all hangs on one line of his notes: he doesn't call flops with just ace-high. If he did, there'd be a pile of ace-queens and ace-tens in there that fold to anything, and $15 would do fine.",
+          text: "Cheaper bar, one in four. But go back to the piles and ask again at $15. The missed hearts fold. The sixes and fives might. The sevens, eights, nines and tens all have a look, because $15 isn't enough to make anybody sad.\n\nThat's something like one fold in four, so you'd be bluffing for nothing. The lower bar came with fewer people jumping over it.\n\nOne thing would change that. We've got him folding ace-high to your flop bet, as most people would. If he's the sort who calls with it, there's a pile of ace-queens and ace-tens in there that fold to anything, and $15 does fine.",
         },
         {
           kind: "callout",
@@ -735,7 +735,7 @@ export const BREAK_EVEN: Lesson = {
             { id: "pairs", label: "Jacks, tens, nines", hands: "JJ, TT, 99", in: "goes" },
           ],
           explain:
-            "42 stay, 15 go. The hands that fold are a quarter of what he has, and that's being generous: you've seen him fold nines on the flop, so most of those 15 have left already.",
+            "42 stay, 15 go. The hands that fold are a quarter of what he has, and that's being generous. A nit with nines and an ace on the flop has usually gone already.",
         },
         {
           id: "bar",
@@ -777,7 +777,7 @@ export const BREAK_EVEN: Lesson = {
             },
           ],
           explain:
-            "“He's tight, so he folds” is true about the hands he hasn't called with yet. A nit who folds top pair to a second bet does exist, and you'd bluff that one here all night. This one keeps his aces. Check, and let him have it.",
+            "“He's tight, so he folds” is true about the hands he hasn't called with yet. There are nits who fold top pair to a second bet, and you'd bluff those here all night. This one keeps his aces, so check and let him have it.",
         },
       ],
     },

@@ -10,7 +10,8 @@ const kingQueen: Spot = {
     CO: {
       type: "maniac",
       tendencies: ["barrels-too-much"],
-      notes: "Has bet three streets four times tonight. Two were nothing at all.",
+      notes:
+        "Bets all three streets with nothing often enough that nobody at the table remarks on it any more.",
     },
   },
   line: {
@@ -96,7 +97,7 @@ export const theToughSpot: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Third hand. One question a street from here: what do you do, and why? Say the why out loud before you tap.\n\n$1/$2, $200 each. The big blind is a {maniac}. They raise their good hands on the flop. And three times tonight, after a turn that went check, check, they've shoved the river. They got called every time and showed nine-high, a missed straight and a pair of sixes.",
+          text: "Third hand. One question a street from here: what do you do, and why? Say the why out loud before you tap.\n\n$1/$2, $200 each. The big blind is a {maniac}. Two things you've noticed: they raise their good hands on the flop, and when a turn gets checked they take it as an invitation. The river shove that follows is quite often nothing.",
         },
         {
           kind: "question",
@@ -204,7 +205,7 @@ export const theToughSpot: Lesson = {
                 id: "call",
                 act: "call",
                 verdict: "best",
-                why: "The price is steep and this is one of the few people who'll pay it for you often enough. Next screen: how you'd know that.",
+                why: "The price is steep, and this is one of the few people who bluff often enough to be worth it. It's close. The next screen is how you'd find that out.",
               },
             ],
             explain:
@@ -309,7 +310,7 @@ export const theToughSpot: Lesson = {
         },
         {
           kind: "text",
-          text: "So the whole decision comes down to one guess: **does this person shove half of their misses?** That's a lot to ask. Hardly anybody does.\n\nYou can't work it out by staring at the board. But you can turn it round: are at least 45 of every 100 of their river shoves nothing? You've seen three, in this same spot, after a checked turn. Three were nothing. That isn't proof. It's enough for a call, and one or two wouldn't have been.",
+          text: "So the whole decision comes down to one guess: **does this person shove half of their misses?** That's a lot to ask. Hardly anybody does.\n\nYou can't work that out by staring at the board. It's a guess about a person. This one treats a checked turn as an invitation, and you've seen them turn over nothing, so I think they do, only just, and I'd call. You might think they don't. Then fold, and be happy with it. What you can't do is call because it “feels like a bluff” and never ask how many there'd have to be.",
         },
         {
           kind: "question",
@@ -368,13 +369,13 @@ export const theToughSpot: Lesson = {
                     id: "fold",
                     act: "fold",
                     verdict: "fine",
-                    why: "You'd be right if they shoved queens too. You haven't seen that.",
+                    why: "Right if you think they shove queens too, or give up on more misses than I do.",
                   },
                   {
                     id: "call",
                     act: "call",
                     verdict: "best",
-                    why: "Needs nearly half their shoves to be nothing. All three you've seen were.",
+                    why: "Nearly half their shoves have to be nothing, and this is somebody who does that.",
                   },
                 ],
                 explain:
@@ -474,7 +475,7 @@ export const theToughSpot: Lesson = {
             prompt:
               "Finish it off. You're calling the maniac's shove with tens. Say why, and what you'd have to know to fold.",
             model:
-              "I need about 45%. Queens and straights don't get here, so it's flushes against missed straights and nines, and I've seen this person shove a miss three times after a checked turn. I'd fold if I knew they shoved top pair for value, or if they'd gone quiet for an hour and this was their first big bet.",
+              "I need about 45%. Queens and straights don't get here, so it's flushes against missed straights and nines, and this person sees a checked turn and can't help themselves. I'd fold if I knew they shoved top pair for value, or if they'd gone quiet for an hour and this was their first big bet.",
             points: [
               "The rough price",
               "What beats you, and what doesn't fit",
@@ -593,11 +594,11 @@ export const theToughSpot: Lesson = {
               id: "call",
               act: "call",
               verdict: "best",
-              why: "Two of the four they showed you were nothing. One in three is all you're asking for.",
+              why: "One in three has to be nothing. From this person that's a modest request.",
             },
           ],
           explain:
-            "The sentence it rests on: “they bet three streets with nothing”. You've seen it twice. The things that beat you are two pairs, sets and ace-king, and they do have them. Just not two times in three.\n\nThe missed draws changed teams. On the turn they were drawing against you, and now they're why you're calling.",
+            "The sentence it rests on: “they bet three streets with nothing”. The things that beat you are two pairs, sets and ace-king, and they do have them. Just not two times in three.\n\nThe missed draws changed teams. On the turn they were drawing against you, and now they're why you're calling.",
         },
       ],
     },
@@ -825,7 +826,7 @@ export const theToughSpot: Lesson = {
             },
           ],
           explain:
-            "Forget ace-queen, it was never raising. What could change this is two exact hands: ace-nine and ace-six of clubs, two pair that got here honestly and loses to yours.\n\nSay both of them raise, along with the six combos of sixes and nines. That's two in eight, 25%, and the price is 24. A coin's width. Now let pocket fours in as well and it's two in eleven, and you're nowhere near. So the whole hand is one question: does this nit raise a river with two pair? You've seen the answer. Against a whale, who does it for the fun of it, you'd call and not think twice.",
+            "Forget ace-queen, it was never raising. The only hands you beat that could be here are ace-nine and ace-six of clubs, two combos of a smaller two pair. Against them there are six combos of sixes and nines, and three more of fours that filled in on the river.\n\nSo the whole hand is one question: does this nit raise a river with two pair? Even if they always did, you'd win two times in eleven and need nearly one in four. And you've watched them just call with it. Against a whale, who'd do this for the fun of it, you'd call and not think twice.",
         },
       ],
     },

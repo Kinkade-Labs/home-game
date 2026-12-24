@@ -2,6 +2,11 @@ import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
 import { missedKingTen, missedNutFlush, missedStation, missedTrapper, tag } from "./spots";
 
+const missedStranger = vary(missedKingTen, {
+  id: "bet-sizing.kt-missed-river-stranger",
+  villains: { CO: { type: "unknown" } },
+});
+
 const nutFlushTrapper = vary(missedNutFlush, {
   id: "bet-sizing.a8-flush-river-trapper",
   villains: missedTrapper.villains,
@@ -92,7 +97,7 @@ const queenJackHome: Spot = {
       type: "rec",
       tendencies: ["overfolds-to-big-bets"],
       notes:
-        "Raises two pair and better the moment they make it. Let top pair go twice tonight, for $120 and for $125.",
+        "Raises two pair and better the moment they make it. Let top pair go for $125 earlier.",
     },
   },
   line: {
@@ -151,7 +156,7 @@ export const overbets: Lesson = {
               },
             ],
             explain:
-              "$200 is the next installment of something they've already agreed to pay. $600 is new. And they've shown you what happens to top pair at a price like that. Twice.\n\nA bet bigger than the pot is an {overbet}, and it isn't bravery. It's a count: how many of their hands fold at this price? Two questions get you there.",
+              "$200 is the next installment of something they've already agreed to pay. $600 is new. And they've shown you what happens to top pair at a price like that.\n\nA bet bigger than the pot is an {overbet}, and it isn't bravery. It's a count: how many of their hands fold at this price? Two questions get you there.",
           },
         },
       ],
@@ -192,7 +197,7 @@ export const overbets: Lesson = {
                 label: "[As Ks], [As Js], [Ks Js]",
                 hands: "AsKs, AsJs, KsJs",
                 in: "river",
-                why: "“Bets the river the moment a flush gets there.” It got there. They checked.",
+                why: "This one bets a flush the moment it gets there. It got there. They checked.",
               },
             ],
             explain:
@@ -217,8 +222,7 @@ export const overbets: Lesson = {
             kind: "sort",
             think: "predict",
             concepts: ["elastic", "fold-equity", "combo"],
-            prompt:
-              "$600 into $407. This rec has let top pair go for a big river bet twice tonight.",
+            prompt: "$600 into $407. This rec let top pair go for a bet about that size last week.",
             buckets: [
               { id: "folds", label: "Folds" },
               { id: "mostly", label: "Folds more often than not" },
@@ -254,7 +258,7 @@ export const overbets: Lesson = {
         },
         {
           kind: "text",
-          text: "Eleven only gets you level with losing the pot. Checking does a hair better than that, because their two K-T hands split with you. So call it 12: half their queens. If you think K-J and K-T had already gone home on the turn, it's 13.\n\nFor a rec you've never seen fold a queen, half is a wild guess, and you check. This one has folded both times they were asked. The read isn't decoration here. It's worth a dozen hands.",
+          text: "Eleven only gets you level with losing the pot. Checking does a hair better than that, because their two K-T hands split with you. So call it 12: half their queens. If you think K-J and K-T had already gone home on the turn, it's 13.\n\nFor a rec you've never seen fold a queen, half is a wild guess, and you check. This one has done it, for about this much. One fold isn't a promise. It's the difference between a wild guess and a fair one, and here that's worth a dozen hands.",
         },
         {
           kind: "compare",
@@ -335,7 +339,7 @@ export const overbets: Lesson = {
             kind: "size",
             think: "choose",
             concepts: ["overbet", "break-even"],
-            prompt: "They've folded top pair twice, once to $550. Set your bluff.",
+            prompt: "They folded top pair to $550 last week. Set your bluff.",
             from: 0.25,
             to: 1.95,
             bands: [
@@ -460,6 +464,46 @@ export const overbets: Lesson = {
             },
             twists: [
               {
+                id: "stranger",
+                changes: "player",
+                from: "start",
+                say: "The same hand, against somebody who sat down ten minutes ago. You've never seen them play a river.",
+                table: { spot: missedStranger },
+                question: {
+                  id: "stranger",
+                  kind: "act",
+                  think: "choose",
+                  concepts: ["overbet", "read"],
+                  prompt: "They check. $407 in the middle, and you have king-high.",
+                  options: [
+                    {
+                      id: "check",
+                      act: "check",
+                      verdict: "best",
+                      why: "Both halves of the case are guesses now. Guessing is fine for $40.",
+                    },
+                    {
+                      id: "over",
+                      act: "bet",
+                      to: 600,
+                      verdict: "wrong",
+                      why: "Half their queens have to fold, and most people don't fold queens until you've seen them do it.",
+                    },
+                    {
+                      id: "third",
+                      act: "bet",
+                      size: 0.33,
+                      verdict: "wrong",
+                      why: "Cheaper, and no queen has ever minded $135.",
+                    },
+                  ],
+                  explain:
+                    "They'd probably have bet a flush, because most people do. The queens are the trouble. You need a dozen of the 24 to go, and an ordinary player at an ordinary table calls too much, not too little. So you give up the pot, and keep an eye on this person's rivers from now on.",
+                },
+                shift:
+                  "Your cards, the board and the money are what they were. All you lost was one thing you'd seen, and the bluff went with it.",
+              },
+              {
                 id: "trapper",
                 changes: "player",
                 from: "start",
@@ -581,11 +625,11 @@ export const overbets: Lesson = {
                     "The top's missing and the rest can't fold. That's what a value overbet is made of. The bluff that was hopeless a moment ago is the same bet, and it's now your best one of the night.",
                 },
                 shift:
-                  "Their cards, their habits, the board: all the same. Only your two cards changed, and the worst $800 you could bet became the best.",
+                  "They're exactly as stubborn as they were a minute ago. Only your two cards changed, and the worst $800 you could bet became the best.",
               },
             ],
             lesson:
-              "Two questions, asked separately. The trapper fails the first, the station fails the second, and with the nuts the second one turns inside out.",
+              "Two questions, asked separately. With a stranger you can't answer them, so you don't bluff. The trapper fails the first, the station fails the second, and with the nuts the second one turns inside out.",
           },
         },
       ],
@@ -776,7 +820,7 @@ export const overbets: Lesson = {
                 act: "bet",
                 size: 1.35,
                 verdict: "best",
-                why: "Past the price that folded top pair, twice. It needs to work 58% of the time.",
+                why: "Past the price that folded top pair. It needs to work 58% of the time.",
               },
               {
                 id: "shove",
@@ -786,7 +830,7 @@ export const overbets: Lesson = {
               },
             ],
             explain:
-              "Check one: two pair and better would have raised, so the top is missing. Check two: what's left is a ten or an eight, and you've watched top pair fold for this much twice. Both hold, so go just past the line.",
+              "Check one: two pair and better would have raised, so the top is missing. Check two: what's left is a ten or an eight, and you've watched top pair fold for this much. Both hold, so go just past the line.",
           },
         },
         twists: [
@@ -1114,7 +1158,7 @@ export const overbets: Lesson = {
               kind: "act",
               think: "choose",
               concepts: ["overbet", "capped"],
-              prompt: "No jack. This rec bets flushes and has folded top pair twice tonight.",
+              prompt: "No jack, and no bet from them.",
               options: [
                 {
                   id: "check",

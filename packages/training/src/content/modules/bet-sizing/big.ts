@@ -159,7 +159,7 @@ export const bigBets: Lesson = {
               },
             ],
             explain:
-              "Look at the bucket in the middle. Nothing went in it. If you squeezed tens or nines in there you've met a more hopeful rec than we have, and it's still a small pile.\n\nSo $35 and $75 get called by the same people. That does lean on what you've seen: $75 is a poor price for a bare flush draw, and plenty of people would let it go. This one paid $80.",
+              "Look at the bucket in the middle. Nothing went in it. If you squeezed tens or nines in there you've met a more hopeful rec than we have, and it's still a small pile.\n\nSo $35 and $75 get called by the same people. That leans on who's sitting there. A rec with top pair on a blank turn isn't doing sums, and a rec with a flush draw is only looking at the one card to come. Put a careful player in the seat and queen-nine moves to the middle bucket.",
           },
         },
       ],

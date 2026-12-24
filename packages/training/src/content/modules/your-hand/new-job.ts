@@ -813,7 +813,7 @@ export const newJob: Lesson = {
               id: "showdown",
               label: "Showdown",
               verdict: "wrong",
-              why: "That was the king-high flop. And the queen-high one.",
+              why: "That was the king-high flop. This one has another eight on it.",
             },
           ],
           explain: "Three eights, full of hope.",

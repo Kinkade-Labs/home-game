@@ -37,7 +37,7 @@ const recJacks: Spot = {
   villains: {
     BB: {
       type: "rec",
-      notes: "Calls two streets with top pair. Folded second pair twice tonight, to $35 and $40.",
+      notes: "Calls two streets with top pair. Second pair gets one, unless it's cheap.",
     },
   },
   line: {
@@ -109,7 +109,7 @@ const eightsPlan: Spot = {
   id: "think.cp-88-plan",
   hero: "BTN",
   cards: "8s 8c",
-  villains: { BB: { type: "rec", notes: "Quiet. The two rivers they've bet were both two pair." } },
+  villains: { BB: { type: "rec", notes: "Quiet. You can't remember them bluffing a river." } },
   line: {
     pre: "BTN raise 10, BB call",
     flop: { cards: "9h 4d 2c", acts: "BB check, BTN bet 12, BB call" },
@@ -125,7 +125,7 @@ const queensRiver: Spot = {
   villains: {
     BB: {
       type: "rec",
-      notes: "Two small leads tonight, one pair both times. One big one, and it was two pair.",
+      notes: "Bets small when they're hoping, big when they like it.",
     },
   },
   line: {
@@ -145,7 +145,7 @@ const queensManiacBig = vary(queensRiverBig, {
     BB: {
       type: "maniac",
       notes:
-        "Four big river bets shown tonight: six-high, a straight, jack-high, fours. Asked if anyone was hungry after each.",
+        "Bets rivers big with a straight, with fours and with six-high. Asks if anyone's hungry while you think.",
     },
   },
 });
@@ -380,7 +380,7 @@ export const CHECKPOINT: DrillItem[] = [
             act: "bet",
             size: 0.35,
             verdict: "fine",
-            why: "It's the $40 bets they've folded to. $17 is a price a nine can pay.",
+            why: "$40 sends the nines home. $17 is a price one of them can pay.",
           },
           {
             id: "big",
@@ -639,13 +639,13 @@ export const CHECKPOINT: DrillItem[] = [
         concepts: ["line", "showdown-value"],
         kind: "choice",
         prompt:
-          "You checked the turn with eights to get to the end cheaply. Now this rec bets $40 into $45. The two rivers they've bet tonight were both two pair. Does folding argue with your turn check?",
+          "You checked the turn with eights to get to the end cheaply. Now the rec, a quiet one, bets $40 into $45. Does folding argue with your turn check?",
         options: [
           {
             id: "yes",
             label: "Yes. I checked to win at showdown, so I have to call",
             verdict: "wrong",
-            why: "That holds against somebody who bluffs. You checked against somebody who doesn't.",
+            why: "That holds against somebody who bluffs rivers. You can't remember this one doing it.",
           },
           {
             id: "no",
@@ -686,11 +686,11 @@ export const CHECKPOINT: DrillItem[] = [
             id: "raise",
             act: "allin",
             verdict: "wrong",
-            why: "Two pair isn't leaving. You've never seen them leave.",
+            why: "A king or two pair isn't leaving, and the nines weren't betting.",
           },
         ],
         explain:
-          "Boring, cheap and right. You saved $40 by paying attention to two hands you weren't in.",
+          "Most quiet people who bet nearly the pot on a river have it. If this one ever shows you a big bluff, you'll want to come back to this hand.",
       },
     ],
   },
@@ -745,13 +745,13 @@ export const CHECKPOINT: DrillItem[] = [
           concepts: ["range", "bet-sizing-tell"],
           kind: "act",
           prompt:
-            "You've bet twice and been called twice. Now the rec leads out for $30 into $125. You've seen them do this twice tonight, with one pair each time.",
+            "You've bet twice and been called twice. Now the rec leads out for $30 into $125. They bet small when they're hoping and big when they like it.",
           options: [
             {
               id: "fold",
               act: "fold",
               verdict: "wrong",
-              why: "It's been one pair both times. You've got a bigger one.",
+              why: "This is a hopeful pair, nearly always. You've got a bigger one.",
             },
             {
               id: "call",
@@ -768,7 +768,7 @@ export const CHECKPOINT: DrillItem[] = [
             },
           ],
           explain:
-            "A small lead from this person is a jack, usually. You beat jacks, and a jack can call $100 or so.",
+            "A small lead like this is usually a jack. You beat jacks, and a jack can call $100 or so.",
         },
       },
       twists: [
@@ -789,13 +789,13 @@ export const CHECKPOINT: DrillItem[] = [
                 id: "fold",
                 act: "fold",
                 verdict: "best",
-                why: "The one time they went big it was two pair. Jack-eight, a set, five-four.",
+                why: "Big is for hands they like. Jack-eight, a set, five-four.",
               },
               {
                 id: "call",
                 act: "call",
                 verdict: "wrong",
-                why: "You need 31%, and everything you've seen says the big number is the good hands.",
+                why: "You need 31%, and this is the size they use when they're pleased with themselves.",
               },
               {
                 id: "shove",
@@ -805,7 +805,7 @@ export const CHECKPOINT: DrillItem[] = [
               },
             ],
             explain:
-              "One hand isn't a lot of evidence, but it agrees with how most recs bet: small when they hope, big when they like it. If you'd seen a couple of big ones turn out to be missed draws, you'd be calling.",
+              "Most recs bet this way: small when they hope, big when they like it. If you'd seen a couple of the big ones turn out to be missed draws, you'd be calling.",
           },
           shift:
             "Your queens and the board stayed put. Seventy dollars more and it's a different list.",
@@ -814,7 +814,7 @@ export const CHECKPOINT: DrillItem[] = [
           id: "maniac",
           changes: "player",
           from: "last",
-          say: "Same $100. The person who bet it has shown four of these tonight: six-high, a straight, jack-high and fours.",
+          say: "Same $100. It comes from somebody who bets rivers big with a straight, with fours and with six-high.",
           table: { spot: queensManiacBig },
           question: {
             id: "maniac",
@@ -843,7 +843,7 @@ export const CHECKPOINT: DrillItem[] = [
               },
             ],
             explain:
-              "They'll have it sometimes. You need them not to have it one time in three, and tonight it's been three in four.",
+              "They'll have it sometimes. You need them not to have it about one time in three. From this seat that isn't much to ask.",
           },
           shift:
             "Same number, same cards, and now it's a call. What changed is who picks that number, and with what.",

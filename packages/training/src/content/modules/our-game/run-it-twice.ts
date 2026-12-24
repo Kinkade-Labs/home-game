@@ -474,7 +474,7 @@ export const runItTwice: Lesson = {
             },
           ],
           explain:
-            "The one place in our game where the two boards aren't equal. If there's $25 on the streak, the first board is worth more than the second.\n\nThere's a small twist the other way round. People only pay a bounty out of what's in front of them when the hand's over. If you win the first board and the person you're all in with is broke, you're $5 short. If they win the second one, they've got chips again, and they owe you. On average that's worth about a dollar to you, and only when you're the one on two chips.",
+            "The one place in our game where the two boards aren't equal. If there's $25 on the streak, the first board is worth more than the second.\n\nAnd remember that people pay a bounty out of what's in front of them when the hand's over. Win both boards, leave them with nothing, and you're $5 short.",
         },
       ],
     },

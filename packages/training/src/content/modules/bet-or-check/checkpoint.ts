@@ -69,8 +69,7 @@ const kingHighRiver: Spot = {
   villains: {
     BB: {
       type: "rec",
-      notes:
-        "Bets a pair by the turn. Has thrown away ace-high to a single river bet three times tonight, face up.",
+      notes: "Bets a pair by the turn. Folded ace-high face up earlier: “I never call with that.”",
     },
   },
   line: {
@@ -104,7 +103,7 @@ const jacksFront: Spot = {
     BTN: {
       type: "rec",
       tendencies: ["stabs-when-checked-to"],
-      notes: "Three flops checked to them, three bets. One was ace-high.",
+      notes: "Bets whenever it's checked to them.",
     },
   },
   line: {
@@ -128,8 +127,7 @@ const aceKingReg = vary(aceKing, {
     BB: {
       type: "reg",
       tendencies: ["stabs-when-checked-to"],
-      notes:
-        "Three times tonight you've checked behind, and three times they've bet the pot at you.",
+      notes: "Bets the pot at you whenever you check behind. Always has.",
     },
   },
 });
@@ -452,7 +450,7 @@ export const CHECKPOINT: DrillItem[] = [
             act: "bet",
             size: 0.65,
             verdict: "best",
-            why: "Ace-seven, ace-ten and king-queen all beat you, and you've seen this person fold them.",
+            why: "Ace-seven, ace-ten and king-queen all beat you, and this person has told you what they do with those.",
           },
           {
             id: "big",
@@ -463,7 +461,7 @@ export const CHECKPOINT: DrillItem[] = [
           },
         ],
         explain:
-          "Checking isn't worth nothing: king-high wins about three times in ten, so call it $6. That means $14 has to work nearly six times in ten to be the better play, not the four in ten that break even against zero.\n\nHere it does. They'd have bet a pair, so most of what's left is big cards, and you've watched the best of those fold. Take the note away and it's a check.",
+          "Checking isn't worth nothing: king-high wins about three times in ten, so call it $6. That means $14 has to work nearly six times in ten to be the better play, not the four in ten that break even against zero.\n\nHere it does. They'd have bet a pair, so most of what's left is big cards, and the best of those fold. Against somebody who calls with ace-high to keep you honest, it's a check.",
       },
     ],
   },
@@ -525,7 +523,7 @@ export const CHECKPOINT: DrillItem[] = [
               id: "check",
               act: "check",
               verdict: "best",
-              why: "First, a board that makes people twitchy, and somebody who's bet three out of three.",
+              why: "First, a board that makes people twitchy, and somebody who does your betting for you.",
             },
             {
               id: "bet",
@@ -571,7 +569,7 @@ export const CHECKPOINT: DrillItem[] = [
               "You checked while they were betting. They've stopped, so it's back to you, and there's a list of worse hands to bet at.",
           },
           shift:
-            "Same hand, same seat. The person who was doing your betting has retired, which was the only reason you were checking.",
+            "The person who was doing your betting has retired, and they were the only reason you were checking.",
         },
       ],
       lesson: "Check to a bettor. When they stop being one, bet.",
@@ -654,8 +652,7 @@ export const CHECKPOINT: DrillItem[] = [
             ],
             explain: "Different job, different move, same everything else.",
           },
-          shift:
-            "The people and the board stood still. Your hand went from having customers to having competitors.",
+          shift: "Ace-king had customers. Tens have competitors, and they're the very same aces.",
         },
         {
           id: "nine-eight",
@@ -707,13 +704,13 @@ export const CHECKPOINT: DrillItem[] = [
             think: "choose",
             concepts: ["giving-rope", "balance"],
             kind: "act",
-            prompt: "They check to you. Read the note.",
+            prompt: "They check to you, and look at you for slightly too long.",
             options: [
               {
                 id: "check",
                 act: "check",
                 verdict: "best",
-                why: "Three checks, three pot-sized bets. Here's a fourth, and this time you've got ace-king.",
+                why: "They bet the pot at your checks. Here's another one for them, and this time you've got ace-king.",
               },
               {
                 id: "bet",
@@ -734,7 +731,7 @@ export const CHECKPOINT: DrillItem[] = [
               "Against the rec, a check has nobody on its list. This one bets the pot whenever you look uninterested, on a flop that can't hurt you.",
           },
           shift:
-            "Same cards and same board as the first question, and the best play went from betting to checking. Only the person changed.",
+            "You bet this exact hand on this exact flop three questions ago. A different chair, and the best play is to check it.",
         },
       ],
       lesson:

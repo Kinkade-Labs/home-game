@@ -24,12 +24,6 @@ import { aqQuiet, aqTwoHearts, aqWet, eightsLow, nutFlush, REC_CALLS } from "./s
 /** The run: the same bet and call on boards one card apart. */
 const aceSeven = vary(aqWet, {
   id: "boards.call-on-a72",
-  villains: {
-    BB: {
-      notes:
-        "Two sets shown tonight. Raised the flop with one on nine-high, just called with the other on ace-high.",
-    },
-  },
   line: { flop: { cards: "As 7h 2c", acts: "BB check, BTN bet 20, BB call" } },
 });
 const threeSeven = vary(aceSeven, {
@@ -327,7 +321,7 @@ export const wetAndMoving: Lesson = {
         },
         trap(
           "“Dry board, they can't have much”",
-          "They called on [As 7h 2c] and you've crossed off the sets because “they'd have raised”. Raised why? A set of sevens there is hardly ever in trouble. The sleepy board is where the big hand calls you down.\n\nKeep it in proportion, though. Sets and two pair are 18 {combo|combos} there. Aces with a worse kicker than your queen are 64.",
+          "They called on [As 7h 2c] and you've crossed off the sets because “they'd have raised”. Raised why? A set of sevens there is hardly ever in trouble. The sleepy board is where the big hand calls you down.\n\nKeep it in proportion. On that flop sets and two pair come to 18 {combo|combos}, and aces with a worse kicker than your queen come to 64. The big hands haven't gone anywhere. There just aren't many of them.",
         ),
       ],
     },
@@ -451,7 +445,7 @@ export const wetAndMoving: Lesson = {
                   ),
                 ],
                 explain:
-                  "A still board. The big hands had no reason to say anything, so the call told you little about them. You've even seen this one sit on a set under an ace. Plenty of people would raise anyway, and until you've watched somebody do it one way or the other, you can't cross those hands off.",
+                  "A still board. The big hands had no reason to say anything, so the call told you little about them. Some people would raise anyway, out of habit. Until you've watched this one do it, you can't cross those hands off.",
               },
             },
             twists: [
@@ -471,12 +465,12 @@ export const wetAndMoving: Lesson = {
                     best(
                       "gone",
                       tellsYou.gone,
-                      "You've seen this one raise a set on a low board. Most turns bring a bigger card, and that shuts down the eights and sixes who'd have paid.",
+                      "Most turns bring a bigger card, and that shuts down the eights and sixes who'd have paid. Most people don't sit through that.",
                     ),
-                    wrong(
+                    fine(
                       "still",
                       tellsYou.still,
-                      "Some of the time, sure. But this is a board that makes people nervous, and nervous people raise.",
+                      "Some of them are. But this is a board that makes people nervous, and nervous people raise.",
                     ),
                     wrong(
                       "none",
@@ -485,7 +479,7 @@ export const wetAndMoving: Lesson = {
                     ),
                   ],
                   explain:
-                    "It's nearly as dry as the last one. But a big card on the turn quietens every pair that was going to pay, so people with a set here feel they should get on with it.\n\nThat's a feeling and not a law. An overcard hardly ever *beats* a set, and now and then it gives somebody a hand to pay you with. So lean this way with a stranger, and lean on it properly with someone you've seen do it.",
+                    "It's nearly as dry as the last one. But a big card on the turn quietens every pair that was going to pay, so people with a set here feel they should get on with it.\n\nThat's a feeling and not a law. An overcard hardly ever *beats* a set, and now and then it gives somebody a hand to pay you with. So with a stranger, lean this way and leave a few sets in.",
                 },
                 shift:
                   "Draws: hardly any on either board. What moved is the hurry, and it took the top off their {range}.",
@@ -529,7 +523,7 @@ export const wetAndMoving: Lesson = {
                 id: "bigger-bet",
                 changes: "size",
                 from: "start",
-                say: "Back to the ace, and back to the first rec. This time you bet $60 and they call.",
+                say: "Back to the ace, and back to somebody you haven't seen before. This time you bet $60 and they call.",
                 table: { spot: aceSevenBig, at: CALLED },
                 question: {
                   id: "a72-big",
@@ -603,7 +597,7 @@ export const wetAndMoving: Lesson = {
               id: "842",
               label: "[8d 4s 2h]",
               in: "dry-moving",
-              why: "Five ranks above the eight, and nobody has a flush draw.",
+              why: "Six ranks above the eight, and nobody has a flush draw.",
             },
             { id: "832", label: "[8c 3d 2s]", in: "dry-moving" },
             { id: "t98", label: "[Th 9h 8c]", in: "wet-moving" },
@@ -644,7 +638,7 @@ export const wetAndMoving: Lesson = {
       within: 1,
       unit: "",
       explain:
-        "Queens, kings and aces: 12, about a quarter of the deck. With eights on this board it would be 24. Same flop, same word for it, and it's twice as jumpy for the eights.",
+        "Queens, kings and aces: 12, about a quarter of the deck. The eights on seven-high had 24 to get past. You'd call both of those boards dry, and one of them is twice as jumpy.",
     }),
     drill(
       "who-is-sweating",
@@ -699,7 +693,7 @@ export const wetAndMoving: Lesson = {
           yes("ak5", "[Ac Kd 5d]", "Two diamonds, and no card can top the ace."),
           no("k83", "[Ks 8d 3c]", "Dry and still. The word works."),
           no("876", "[8h 7h 6c]", "Wet and moving. The word works, loudly."),
-          yes("843", "[8s 4h 3d]", "No flush draw, five ranks above the eight."),
+          yes("843", "[8s 4h 3d]", "No flush draw, six ranks above the eight."),
         ],
         explain:
           "The words come apart in two places. Low cards and three suits: dry, but everything lands on top. Ace-king with two of a suit: wet to look at, but only the flush does any damage.",

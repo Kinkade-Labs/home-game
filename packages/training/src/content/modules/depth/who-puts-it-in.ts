@@ -173,7 +173,7 @@ export const whoPutsItIn: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Here's the same hand played “softly, softly”. $15 on the flop, called. $40 on the turn, called. Nobody made a mistake you'd notice at the time. The $15 wasn't even the bad one. $15 and then $60 leaves $135 for a $232 pot, which is a fine river bet. It's the *second* little bet that did it.",
+          text: "Here's the same hand played “softly, softly”. $15 on the flop, called. $40 on the turn, called. Nobody made a mistake you'd notice at the time. The $15 was all right on its own: follow it with $60 and there's $135 left for a $232 pot, which is a fine river bet. It's the *second* little bet that did it.",
         },
         {
           kind: "math",
@@ -225,22 +225,21 @@ export const whoPutsItIn: Lesson = {
         },
         {
           kind: "text",
-          text: "We dealt it out a few thousand times against the arena's rec, first on [9h 6c 2s] and then on [Jh Th 8c].",
+          text: "How much that hurts depends on the board. Put the same slow start on [9h 6c 2s] and on [Jh Th 8c].",
         },
         {
           kind: "compare",
-          head: ["The plan", "[9h 6c 2s]", "[Jh Th 8c]"],
+          head: ["", "[9h 6c 2s]", "[Jh Th 8c]"],
           rows: [
-            ["$15, $40, then the rest", "$110", "$59"],
-            ["$35, then shove", "$121", "$87"],
-            ["$70, then shove", "$127", "$98"],
-            ["Shove the flop", "$114", "$104"],
+            ["Who calls $15", "The pairs that call $35", "Those, and every draw at a bargain"],
+            ["Turn cards you'll hate", "Hardly any", "Close to half of them"],
+            ["So it costs you", "A street of money", "That, and quite often the pot"],
           ],
-          note: "Average won from the flop on, with the $82 that was there. Bots, not people: trust the direction.",
+          note: "On the second board that's any heart, seven, nine or queen: 20 of the 47 cards you can't see.",
         },
         {
           kind: "text",
-          text: "On the dry board you can be fairly careless, as long as the plan ends with the money in. On the wet one the soft line gives away $30 to $45 every time you're dealt this hand. The board changes how much a slow start costs. It's still the slow start that costs it.",
+          text: "On the dry board you can be fairly careless, as long as the plan ends with the money in. On the wet one a slow start gets you the same small bet from worse hands and then a card that ends the conversation. If it's going in, start.",
         },
       ],
     },
@@ -502,7 +501,7 @@ export const whoPutsItIn: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "And here's the other end of it. You have a monster every time. What moves is how much has to go in, and so how early you have to start.\n\nThe rec on the button bets and keeps betting. You've seen three streets from them twice, once with a hand. You've also seen them call a check-raise to $100 with a king and nothing beside it.",
+          text: "And here's the other end of it. You have a monster every time. What moves is how much has to go in, and so how early you have to start.\n\nThe rec on the button likes to bet, likes to keep betting, and has never folded a king because somebody raised.",
         },
         {
           kind: "what-if",
@@ -664,7 +663,7 @@ export const whoPutsItIn: Lesson = {
                     },
                   ],
                   explain:
-                    "$130 over a $15 bet looks rude. You can do it here because this one called $100 with a king and no kicker, so you know roughly how they hear it. Against somebody who'd fold a king to $130, make it $60 or $90 and accept you won't get it all. The number has to be one their worse hands say yes to.",
+                    "$130 over a $15 bet looks rude. You can do it here because this one doesn't fold kings. Against somebody who would, make it $60 or $90 and accept you won't get it all. The number has to be one their worse hands say yes to.",
                 },
                 shift:
                   "Nothing about your hand or theirs changed from $80 to $1,200. $45, $45, $90, $130: the stack picked each number.",
@@ -676,22 +675,22 @@ export const whoPutsItIn: Lesson = {
         },
         {
           kind: "text",
-          text: "Here's the same set dealt out against the arena's version of this rec. Same flop, same $15 bet. The only choice is what you raise to.",
+          text: "Here's why the first number matters so much. Same set, same $15 bet. After your move on the flop, say you bet two thirds of the pot on the turn and again on the river, and a king pays the lot. How much has gone in?",
         },
         {
           kind: "compare",
           head: ["Stacks", "Call", "To $45", "To $130"],
           rows: [
-            ["$80", "$56", "$61", "$60, all in"],
-            ["$200", "$62", "$106", "$100"],
-            ["$500", "$57", "$148", "$203"],
-            ["$1,200", "$58", "$122", "$273"],
+            ["$80", "All $70", "All $70", "All $70"],
+            ["$200", "$128", "All $190", "All $190"],
+            ["$500", "$128", "$292", "All $490"],
+            ["$1,200", "$128", "$292", "$754"],
           ],
-          note: "Average won from here on, with the $36 that was there. Later bets are the ones that fit.",
+          note: "What each of you has put in after the flop came down.",
         },
         {
           kind: "text",
-          text: "At $80 and $200 you can raise to nearly anything. At $1,200 the small raise earns less than half of what the big one does against somebody who calls like this, and the damage is done on the flop, two streets before you'd notice. Calling is worth about $58 however rich everybody is.",
+          text: "At $80 and $200 you can raise to nearly anything. At $1,200 the small raise gets less than half as much in as the big one, with the same person making the same calls. The damage was done on the flop, two streets before you'd notice. And just calling is worth the same however rich everybody is.",
         },
       ],
     },

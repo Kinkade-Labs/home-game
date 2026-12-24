@@ -1150,7 +1150,7 @@ export const CARDS_MOVE_IT: Lesson = {
             "You said what each action removed",
           ],
           explain:
-            "It takes longer to read than to think. After a few sessions it runs by itself, and it's the single most useful habit in this course.",
+            "It takes longer to read than to think. After a few sessions it runs by itself, and no other habit pays you back as often.",
         },
       ],
     },

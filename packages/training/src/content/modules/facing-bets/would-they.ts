@@ -9,7 +9,7 @@ const nitTriple: Spot = {
   villains: {
     CO: {
       type: "nit",
-      notes: "Shown down four hands tonight. The worst was top pair, ace kicker.",
+      notes: "Tight, patient, and bets when they've got it.",
     },
   },
   line: {
@@ -218,8 +218,8 @@ export const wouldThey: Lesson = {
             ["**1.** Is there anything to bluff with?", "28 hands with nothing", "Nearly as many"],
             [
               "**2.** Do they bluff like this?",
-              "You've seen ten-high and eight-high",
-              "Never seen it",
+              "It's the thing that makes them a maniac",
+              "Hardly ever, and not for this much",
             ],
             ["**3.** Did I give them a reason?", "Doesn't need one", "You bet twice. No"],
             [
@@ -325,7 +325,7 @@ export const wouldThey: Lesson = {
         },
         {
           kind: "text",
-          text: "So it's a call if they fire a bit more than half of what they missed with: 16 of the 28. Now you've got something to judge. Not “is he bluffing?”, but “does this person shove ten-seven here more often than they check it?”\n\nThere's an easier way to ask it if you've seen some of these shoves turned over. Out of all of them, more than 38% have to be nothing.",
+          text: "So it's a call if they fire a bit more than half of what they missed with: 16 of the 28. Now you've got something to judge. Not “is he bluffing?”, but “does this person shove ten-seven here more often than they check it?”\n\nThat's a question about a person, and you can have a decent guess at it. Somebody who shoves rivers with good hands and bad ones alike isn't checking many of their misses.",
         },
         {
           kind: "question",
@@ -335,23 +335,23 @@ export const wouldThey: Lesson = {
             concepts: ["maniac", "bluff-catcher"],
             kind: "act",
             prompt:
-              "They've been called on four river shoves tonight. A flush, ten-high, two pair, eight-high. Over to you.",
+              "They shove rivers with all sorts. You haven't seen this one do it with a flush card out. Over to you.",
             options: [
               {
                 id: "fold",
                 act: "fold",
                 verdict: "fine",
-                why: "Four hands is a small sample and the flush card did come. If you'd only seen one of those bluffs, this would be right.",
+                why: "The flush card did come, and you're leaning on what maniacs do and not on anything you've seen here. If they slow down when a draw gets there, this is right.",
               },
               {
                 id: "call",
                 act: "call",
                 verdict: "best",
-                why: "Two of the four you've seen were nothing, and you need about two in five.",
+                why: "You need them to fire a bit more than half of what missed. Not checking is what this person is known for.",
               },
             ],
             explain:
-              "You'll lose this fairly often, and it'll be a flush, and somebody will say “well, the diamonds came”. It's close, and what makes it a call is what got turned over. One ten-high would have told you they can. Four shoves with the cards up start to tell you how often.",
+              "You'll lose this fairly often, and it'll be a flush, and somebody will say “well, the diamonds came”. It's close, and it's only a call because of who it is. Whatever they turn over, remember it. The next one won't be as much of a guess.",
           },
         },
       ],
@@ -526,12 +526,12 @@ export const wouldThey: Lesson = {
                     id: "fold",
                     act: "fold",
                     verdict: "fine",
-                    why: "It's close. Four showdowns isn't many.",
+                    why: "It's close, and the flush did get there.",
                   },
                   { id: "call", act: "call", verdict: "best", why: "Could, and would." },
                 ],
                 explain:
-                  "Half of the shoves you've seen were nothing, and the price needs a bit less than that.",
+                  "The price needs a bit more than half of their misses to shove, and this is somebody who hates checking.",
               },
             },
             twists: [
@@ -753,20 +753,19 @@ export const wouldThey: Lesson = {
           think: "read",
           concepts: ["nit", "underbluff"],
           kind: "choice",
-          prompt:
-            "Bet, bet, and now $90 into $117. The worst hand they've shown tonight is top pair, ace kicker. How many of those five do they fire?",
+          prompt: "Bet, bet, and now $90 into $117. How many of those five does a nit fire?",
           options: [
             {
               id: "all",
               label: "All five, or they'd never win a pot",
               verdict: "wrong",
-              why: "They win pots. You've watched them do it with aces.",
+              why: "They win pots. They do it with aces.",
             },
             {
               id: "maybe-one",
               label: "One, on an adventurous day",
               verdict: "best",
-              why: "There's nothing in the evidence for more than that.",
+              why: "Nits check their misses. One is being generous.",
             },
             {
               id: "half",

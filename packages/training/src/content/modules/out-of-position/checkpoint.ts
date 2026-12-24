@@ -16,7 +16,10 @@ const acesStation: Spot = {
   hero: "UTG",
   cards: "Ac As",
   villains: {
-    BTN: { type: "station", notes: "Showed down third pair twice. Both times they'd only called." },
+    BTN: {
+      type: "station",
+      notes: "Calls with third pair. Can't remember the last time they bet.",
+    },
   },
   line: { pre: "UTG raise 12, BTN call", flop: { cards: "Jd 9d 4c", acts: "" } },
 };
@@ -61,7 +64,7 @@ const tensTurn: Spot = {
   villains: {
     BTN: {
       type: "rec",
-      notes: "Bet big with a set and with top pair. Bet small with a pair of fives.",
+      notes: "Bets big with the good hands and small with the others.",
     },
   },
   line: {
@@ -80,8 +83,7 @@ const flushReg: Spot = {
   villains: {
     BTN: {
       type: "reg",
-      notes:
-        "Bets top pair on rivers: three times this month, once with a flush card just out. Has turned over a bluff there too.",
+      notes: "Bets top pair on rivers, flush card or not. Has turned over a bluff there too.",
     },
   },
   line: {
@@ -154,7 +156,7 @@ const aceKingRiver: Spot = {
   villains: {
     BTN: {
       type: "rec",
-      notes: "You've seen five of their rivers. When they missed, they checked.",
+      notes: "Checks the river when they miss.",
     },
   },
   line: {
@@ -420,19 +422,19 @@ export const CHECKPOINT: DrillItem[] = [
             id: "queen",
             label: "A queen being careful",
             verdict: "wrong",
-            why: "You've seen top pair from them. It was a big bet.",
+            why: "Their top pairs come with a bigger bet than this.",
           },
           {
             id: "small",
             label: "A seven, a small pair, or a poke at the pot",
             verdict: "best",
-            why: "That's what their last small one was.",
+            why: "That's what their small ones usually are.",
           },
           {
             id: "none",
             label: "Impossible to say from one bet",
             verdict: "wrong",
-            why: "You've seen three of theirs turned over, and the sizes lined up.",
+            why: "From a stranger, nearly. This one's sizes line up with their hands.",
           },
         ],
         explain: "Tens beat nearly all of that, so call it.",
@@ -494,7 +496,7 @@ export const CHECKPOINT: DrillItem[] = [
             id: "bets",
             label: "Bets it for value, a decent amount of the time",
             verdict: "best",
-            why: "You've watched them do it.",
+            why: "It's what they do, flush card or not.",
           },
           {
             id: "checks",
@@ -747,8 +749,7 @@ export const CHECKPOINT: DrillItem[] = [
         think: "read",
         concepts: ["range", "underbluff"],
         kind: "pick",
-        prompt:
-          "They've bet $40, $100 and now $260. Which of these are still betting, going by what you've seen?",
+        prompt: "They've bet $40, $100 and now $260. Which of these are still betting?",
         options: [
           {
             id: "kt",
@@ -810,7 +811,7 @@ export const CHECKPOINT: DrillItem[] = [
           },
         ],
         explain:
-          "Both calls were right, and so is this. If you'd seen them fire a missed draw even once, it'd be close. You've seen five, and none.",
+          "Both calls were right, and so is this. If you'd seen them fire a missed draw even once, it'd be close.",
       },
     ],
   },

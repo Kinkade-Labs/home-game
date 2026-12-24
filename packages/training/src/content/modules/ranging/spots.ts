@@ -114,7 +114,7 @@ export const recThreeBet: Spot = {
   villains: {
     BTN: {
       type: "rec",
-      notes: "Fifth re-raise tonight. The three you saw were tens, A-J suited and kings.",
+      notes: "Re-raises when he likes his cards. Likes quite a few of them.",
     },
   },
   line: { pre: "HJ raise 10, CO fold, BTN raise 35, SB fold, BB fold" },
@@ -144,8 +144,7 @@ export const twoSizes: Spot = {
   villains: {
     CO: {
       type: "rec",
-      notes:
-        "Four bets you've seen the hand for tonight: $50 into $55 with aces, $60 into $50 with a set. $10 into $45 with sevens, $12 into $50 with a flush draw.",
+      notes: "Bets a lot when he likes his hand, and a little when he's hoping.",
     },
   },
   line: {

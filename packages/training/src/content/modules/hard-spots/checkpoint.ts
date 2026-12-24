@@ -13,7 +13,7 @@ const jackTen: Spot = {
     CO: {
       type: "rec",
       notes:
-        "Bets a queen small on rivers. With one, called a raise to $100 twice out of three times. Folded it both times somebody moved all in.",
+        "Bets a queen small on rivers. Usually pays an ordinary raise with it. Doesn't like playing a stack with it.",
     },
   },
   line: {
@@ -106,7 +106,7 @@ const aceKing: Spot = {
   villains: {
     BB: {
       type: "reg",
-      notes: "Raises flush draws on the flop. You've seen four, and none of them just called.",
+      notes: "Raises flush draws on the flop. Doesn't just call with them.",
     },
   },
   line: {
@@ -164,7 +164,7 @@ const missedHearts: Spot = {
     BB: {
       type: "rec",
       notes:
-        "Calls flops and turns with any pair. On rivers, folded second pair or worse to $80 and up four times out of four. Doesn't fold a king.",
+        "Calls flops and turns with any pair. Lets second pair go on the river when the bet's a proper one. Doesn't fold top pair.",
     },
   },
   line: {
@@ -253,7 +253,7 @@ export const checkpoint: DrillItem[] = [
     number(
       "shove-rate",
       { think: "predict", on: ["check-raise", "value-target"] },
-      "The [8h]. You've got the best hand and they bet $25. A raise to $100 gets paid two times in three. How often would an all in, $228 more than calling, have to be paid to earn the same?",
+      "The [8h]. You've got the best hand and they bet $25. Say a raise to $100 gets paid two times in three. How often would an all in, $228 more than calling, have to be paid to earn the same?",
       [22, 3, "%"],
       "Two thirds of $75 is $50, and $50 ÷ $228 is 22%.",
     ),
@@ -263,15 +263,15 @@ export const checkpoint: DrillItem[] = [
       "$25 to call, $122 in the middle, $253 behind.",
       [
         move("call", "call", "wrong", "It's the nuts and a queen's looking at you."),
-        move("raise", "raise", "best", "They've paid this price twice in three tries.", 0.52),
+        move("raise", "raise", "best", "A price a queen usually pays here.", 0.52),
         move(
           "jam",
           "allin",
           "fine",
-          "It only has to work one time in four or five. You've seen two tries and two folds, though.",
+          "It only has to get paid one time in four or five. This one doesn't like playing for stacks, though.",
         ),
       ],
-      "The raise is sized for a queen that already said yes. If one of those two folds had been a call, I'd shove.",
+      "The raise is sized for a queen that says yes. It's closer than it looks. If you've ever watched them put a stack in with top pair, shove.",
     ),
   ),
   drill(
@@ -608,10 +608,10 @@ export const checkpoint: DrillItem[] = [
     act(
       "river",
       { think: "choose", on: ["bluff", "showdown-value"] },
-      "They've folded second pair or worse to $80 four times out of four. They don't fold a king.",
+      "This is somebody who lets second pair go to a proper river bet. They don't fold a king.",
       [
         move("check", "check", "wrong", "$16. You're giving up 57 hands that beat you and leave."),
-        move("small", "bet", "wrong", "You know about $80. You don't know about $35.", 0.33),
+        move("small", "bet", "wrong", "They let a pair go for a proper bet. $35 isn't one.", 0.33),
         move(
           "bet",
           "bet",
@@ -727,12 +727,12 @@ export const checkpoint: DrillItem[] = [
         ),
         move("big", "bet", "wrong", "Aces call and the rest go.", 0.8),
       ],
-      "Two good ways to play it. The note tips it.",
+      "Two good ways to play it. What they do after a check tips it.",
     ),
     choice(
       "who-calls",
       { think: "predict", on: ["value-target", "thin-value"] },
-      "They bet $40 on the [3d], as the note said they would, and you called. The [9s]. $153, and they check. If you bet $75, who can call that you beat?",
+      "They bet $40 on the [3d], as they always do, and you called. The [9s]. $153, and they check. If you bet $75, who can call that you beat?",
       [
         best(
           "pairs",
@@ -753,7 +753,7 @@ export const checkpoint: DrillItem[] = [
           "check",
           "check",
           "best",
-          "Their note says a check means it isn't good. You already win.",
+          "From this person a check means it isn't good. You already win.",
         ),
         move("small", "bet", "fine", "$50 for a stubborn pair of jacks. About break-even.", 0.33),
         move("bet", "bet", "wrong", "Fewer of the jacks pay this. All of the aces do.", 0.5),

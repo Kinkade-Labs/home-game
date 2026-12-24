@@ -83,7 +83,7 @@ export const eightSeven: Spot = {
     BB: {
       type: "rec",
       notes:
-        "Calls most flops. Calls turns with any pair or any straight draw. Folded two rivers tonight and showed: fives, then a missed gutshot.",
+        "Calls most flops, and turns with any pair or any straight draw. Lets the small stuff go on the river, and shows you.",
     },
   },
   line: {
@@ -120,7 +120,7 @@ export const tens: Spot = {
     BB: {
       type: "maniac",
       notes:
-        "Shoved three rivers tonight after the turn was checked. Called each time: nine-high, a missed straight, a pair of sixes. Raises good hands on the flop.",
+        "Raises good hands on the flop. Check a turn, and a river shove isn't far behind. You've seen it be nothing.",
     },
   },
   line: {

@@ -605,7 +605,7 @@ export const SECOND_BET: Lesson = {
                     "The one thing you've watched them do is bet rivers after a check. So the last bet goes there, and they're the one who puts it in. You call it. Decide that now, because it won't feel comfortable when the $90 arrives.",
                 },
                 shift:
-                  "Same tens, same board, one bet either way. With the station it hardly mattered which street got it. This person's habit decides it.",
+                  "It's one more bet either way. With the station it hardly mattered which street got it. This person's habit decides it.",
               },
             ],
             lesson:
@@ -892,7 +892,7 @@ export const SECOND_BET: Lesson = {
                 "Two checks from them took the sevens out, mostly. Your turn check made the rest think you had nothing. Bet two of two.",
             },
             shift:
-              "Your hand's the same and the board's the same. They had a chance to bet a seven and didn't, so the list that beats you got shorter.",
+              "They had a chance to bet a seven and didn't, so the list that beats you got shorter. The four on the river had nothing to do with it.",
           },
         ],
         lesson:
@@ -968,7 +968,7 @@ export const SECOND_BET: Lesson = {
                 "You gave them rope, and some of them use it for $45. The ones who bet $100 brought a hand. If you've seen this rec bet big with nothing, go ahead and call.",
             },
             shift:
-              "Your line and your hand are the same, and so is what they could have had before they bet. The size did the sorting.",
+              "Before they reached for chips they could have had all the same things. The size did the sorting.",
           },
         ],
         lesson:

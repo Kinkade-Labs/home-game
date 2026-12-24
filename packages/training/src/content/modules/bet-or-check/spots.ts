@@ -44,8 +44,7 @@ export const kingsOutFront: Spot = {
     BTN: {
       type: "rec",
       tendencies: ["stabs-when-checked-to"],
-      notes:
-        "Checked to four times tonight, bet all four. Two got shown: ace-jack after $45 into $50, and fives after $12 into $45.",
+      notes: "Bets every time somebody checks to them.",
     },
   },
   line: { pre: "CO raise 20, BTN call", flop: { cards: "Js 9s 2c", acts: "" } },
@@ -76,7 +75,7 @@ export const tenEight: Spot = {
     BB: {
       type: "station",
       notes:
-        "Called $160 on a river with pocket fours tonight and shrugged when they lost. Leads out when a river makes their hand: twice so far.",
+        "Paid $160 on a river with pocket fours and shrugged. When a river makes their hand, they lead it.",
     },
   },
   line: {

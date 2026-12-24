@@ -32,7 +32,7 @@ const aceKing: Spot = {
     BB: {
       type: "rec",
       notes:
-        "Paid three streets with ace-four tonight, the last one a shove. Pocket sixes called $20 on a flop and folded to $30. Both flop raises they've shown were sets. Two pair and good aces just called.",
+        "Pays three streets with any ace, all in if it comes to that. Small pairs call $20 on a flop and fold to $30. Raises sets and nothing else.",
     },
   },
   line: {
@@ -112,7 +112,7 @@ export const firstOverbet: Lesson = {
         act(
           "first-size",
           { think: "choose", on: ["overbet", "geometric"] },
-          "They check. Read the note, especially the bit about pocket sixes.",
+          "They check. Look at what they do with an ace, and then at what they do with pocket sixes.",
           [
             move(
               "check",
@@ -198,7 +198,7 @@ export const firstOverbet: Lesson = {
       "Price the whole plan",
       { spot: aceKing },
       text(
-        "Here's what they called $10 with: 72 aces you beat, 18 hands that beat you (ace-eight, ace-three, sets), 57 eights and small pairs, and about 80 hands with nothing. Every ace calls every bet, sets raise at once and you fold, and the small pairs do what the note says: three in four call $14 or $20, none call $30.",
+        "The first bet does two jobs. It builds the pot, and it decides who's still here. Bigger is better at the first one and worse at the second, so count them together.\n\nHere's what they called $10 with: 72 aces you beat, 18 hands that beat you (ace-eight, ace-three, sets), 57 eights and small pairs, and about 80 hands with nothing. Every ace calls every bet, sets raise at once and you fold, and three small pairs in four call $14 or $20, while none call $30.",
       ),
       compare(
         ["Your bets", "Worth, from here"],
@@ -219,7 +219,7 @@ export const firstOverbet: Lesson = {
           { think: "predict", on: ["geometric", "elastic"] },
           "Over the whole range, the eights and small pairs make the $20 plan $650 better. Now suppose some aces would pay a $180 river and fold to $210. Each of those costs you about $130. How many of the 72 aces would it take to make $30 the better start?",
           [5, 1, "combos"],
-          "$650 ÷ $130 is five. Five aces in 72 is nothing. So if you think the last $30 matters to anybody, start with $30. If the sixes always fold anyway, start with $30. This note has them paying $20, and aces paying a shove, so I start with $20.",
+          "$650 ÷ $130 is five. Five aces in 72 is nothing. So if you think the last $30 matters to anybody, start with $30. If the sixes always fold anyway, start with $30. Against this person the sixes pay $20 and the aces pay a shove, so I start with $20.",
         ),
       ),
       key(
@@ -232,7 +232,7 @@ export const firstOverbet: Lesson = {
       "If they raise",
       { spot: aceKingRaised },
       text(
-        "A big first bet has one new cost: sometimes they raise, and the pot's already serious. So before you bet, finish this: **if they make it $75, I…**\n\nThey've just made it $75. Both flop raises they've shown were sets. Two pair and good aces have only called.",
+        "A big first bet has one new cost: sometimes they raise, and the pot's already serious. So before you bet, finish this: **if they make it $75, I…**\n\nThey've just made it $75. This is somebody who calls with ace-queen, calls with two pair, and raises a set.",
       ),
       ask(
         act(
@@ -284,7 +284,7 @@ export const firstOverbet: Lesson = {
         "The low number is if you give up after it. The high one is if a deuce or two clubs also gets you paid, $60 after the small bet and $100 after the big one.",
       ),
       text(
-        "On folds alone $30 fails: it needs 59% and gets 53%. But five-four isn't nothing. A deuce makes a straight, and clubs can come twice. Count those and all three choices land within a few dollars of each other.\n\nSo don't take a stand here. I bet small because it risks the least when I'm wrong about the sixes. Good players who like $30 are counting on aces folding by the river, and this person paid all three with ace-four.",
+        "On folds alone $30 fails: it needs 59% and gets 53%. But five-four isn't nothing. A deuce makes a straight, and clubs can come twice. Count those and all three choices land within a few dollars of each other.\n\nSo don't take a stand here. I bet small because it risks the least when I'm wrong about the sixes. Good players who like $30 are counting on aces folding by the river, and this person's don't.",
       ),
       trap(
         "Copying your own big bet",
@@ -368,7 +368,7 @@ export const firstOverbet: Lesson = {
                   "big",
                   "bet",
                   "best",
-                  "$30, $105, $355 into $291. Now the river's a bet they've seen before.",
+                  "$30, $105, $355 into $291. Now the river's a bet that looks like a bet.",
                   1.4,
                 ),
               ],
@@ -492,7 +492,7 @@ export const firstOverbet: Lesson = {
             1.4,
           ),
         ],
-        "This one passes both questions. The stack asks for 1.3 times the pot, and there's no sixes-pay-$20 note to hold you back.",
+        "This one passes both questions. The stack asks for 1.3 times the pot, and nobody leaves at $30 who'd have paid $20.",
       ),
     ),
     drill(
@@ -510,7 +510,7 @@ export const firstOverbet: Lesson = {
             "pot",
             "bet",
             "best",
-            "It leaves $210 behind a pot of $181, and they've paid a shove like that.",
+            "It leaves $210 behind a pot of $181, which is a shove an ace pays.",
             1,
           ),
         ],
@@ -521,7 +521,7 @@ export const firstOverbet: Lesson = {
         { think: "choose", on: ["value-bet"] },
         "They called again. The [5c]. $181 in the middle, $210 behind.",
         [
-          move("check", "check", "wrong", "They paid a shove with ace-four tonight."),
+          move("check", "check", "wrong", "They've come this far with ace-four before."),
           move("half", "bet", "fine", "It'll be called. So will the rest.", 0.5),
           move("jam", "allin", "best", "A bit over one pot. Same as the last two."),
         ],

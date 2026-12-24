@@ -14,7 +14,7 @@ const aceKingEight: Spot = {
   hero: "HJ",
   cards: "As Kd",
   villains: {
-    BB: { type: "rec", notes: "Called two streets with second pair, folded the third." },
+    BB: { type: "rec" },
   },
   line: {
     pre: "HJ raise 10, BB call",
@@ -27,7 +27,7 @@ const queensRiver: Spot = {
   id: "bet-sizing.qq-ten-river",
   hero: "CO",
   cards: "Qs Qh",
-  villains: { BB: { type: "rec", notes: "Pays rivers with top pair. Small pairs, not so much." } },
+  villains: { BB: { type: "rec" } },
   line: {
     pre: "CO raise 10, BB call",
     flop: { cards: "Tc 6d 2s", acts: "BB check, CO bet 12, BB call" },
@@ -54,7 +54,7 @@ const aceJackNit: Spot = {
   id: "bet-sizing.aj-nit-flop",
   hero: "BTN",
   cards: "Ac Js",
-  villains: { BB: { type: "nit", notes: "Has shown two hands since dinner. Both were aces." } },
+  villains: { BB: { type: "nit" } },
   line: {
     pre: "BTN raise 10, BB call",
     flop: { cards: "Jd 6s 3c", acts: "BB check" },
@@ -78,7 +78,7 @@ const missedSpades: Spot = {
   hero: "BTN",
   cards: "6s 5s",
   villains: {
-    BB: { type: "station", notes: "Called a river with bottom pair and said “I had to see it”." },
+    BB: { type: "station", notes: "Called a river with bottom pair. It was good." },
   },
   line: {
     pre: "BTN raise 10, BB call",
@@ -172,7 +172,7 @@ export const doesPriceMatter: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Now do it with everything they brought to this turn. They're loose, so there's a lot. But you've watched them raise two pair, sets and straights on the flop three times tonight, and this time they only called. So leave out the monsters, K-T and T-8 included. That's a real read and the rest of this leans on it.",
+          text: "Now do it with everything they brought to this turn. They're loose, so there's a lot. But on a flop as wet as this one most recs raise two pair, sets and straights, because half the deck frightens them. This one only called. So leave out the monsters, K-T and T-8 included. Remember that you did, because the rest of this leans on it.",
         },
         {
           kind: "question",
@@ -206,7 +206,7 @@ export const doesPriceMatter: Lesson = {
               {
                 id: "diamonds",
                 label: "Two diamonds, like [Ad 4d] and [8d 7d]",
-                why: "$110 is a bad price for a bare flush draw. This person paid $140 for one last week.",
+                why: "$110 is a bad price for a bare flush draw. Most recs pay it anyway, while there's a card to come.",
                 hands:
                   "AdKd, AdTd, Ad8d, Ad7d, Ad6d, Ad5d, Ad4d, Ad3d, Ad2d, Kd8d, Kd7d, Kd6d, 8d7d, 7d6d, 6d5d",
                 in: "both",
@@ -554,7 +554,7 @@ export const doesPriceMatter: Lesson = {
                   },
                 ],
                 explain:
-                  "The biggest pile doesn't care about the price, you're ahead of it, and part of it stops paying on the river. Charge it now.",
+                  "The biggest pile doesn't care about the price, you're ahead of it, and part of it stops paying on the river. Charge it now.\n\nMaybe you're thinking this one would let a bare flush draw go for $110. Take every one of those out and the big bet is still a little ahead, because the queens are what's paying for it.",
               },
             },
             twists: [
@@ -677,13 +677,13 @@ export const doesPriceMatter: Lesson = {
                     "The $110 rested on one claim: their big hands raised the flop, so they don't have any. This person doesn't raise them.\n\nIt doesn't take many. K-T and T-8 make 32 straights between them. Put just eleven of those back and $40 has caught up with $110, before you add a single set.\n\nThey do raise small bets, though. That's useful to you. A small bet gets paid by all the same worse hands and lets the monsters introduce themselves.",
                 },
                 shift:
-                  "The board, the draws and your hand are all the same. What went was “they're capped”, and the big bet was standing on it.",
+                  "What went was “they're capped”, and the big bet was standing on it. The queens and the draws would still have paid.",
               },
               {
                 id: "shorter",
                 changes: "depth",
                 from: "start",
-                say: "The first rec again, the one who raises big hands on the flop. You both sat down with $500 instead of $1,000.",
+                say: "The first rec again. You both sat down with $500 instead of $1,000.",
                 table: { spot: aceQueenShorter },
                 question: {
                   id: "shorter",
@@ -1077,7 +1077,7 @@ export const doesPriceMatter: Lesson = {
             },
           ],
           explain:
-            "They had to see it with bottom pair. So any three, any eight, any nine is “calls both”, and the pile you needed is empty. Against someone whose nines fold to $60, this is a bet. Say who that is before you make it.",
+            "They called with bottom pair and got paid for it. So any three, any eight, any nine is “calls both”, and the pile you needed is empty. Against someone whose nines fold to $60, this is a bet. Say who that is before you make it.",
         },
       ],
     },

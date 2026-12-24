@@ -10,8 +10,7 @@ export const jackTenMissed: Spot = {
   villains: {
     BB: {
       type: "rec",
-      notes:
-        "Bets when he likes his hand. Hasn't bet at this one. Called a flop earlier with ace-seven high, twice the size of this bet.",
+      notes: "Bets when he likes his hand. Will pay for one more card with most things.",
     },
   },
   line: {
@@ -33,7 +32,7 @@ export const tenEightMissed: Spot = {
     BB: {
       type: "rec",
       notes:
-        "Sees most flops and calls most turns, with pairs and draws alike. Twice tonight he called two bets and then folded to a river bet the size of the pot. He showed top pair one time and second pair the other.",
+        "Sees most flops and calls most turns, with pairs and draws alike. Doesn't like paying a big bet on the river with one pair.",
     },
   },
   line: {
@@ -54,7 +53,7 @@ export const queenNineSpades: Spot = {
     HJ: {
       type: "rec",
       notes:
-        "Re-raises kings and aces before the flop. An hour ago, in another re-raised pot, he called two bets with pocket nines on a low board, then folded them face up to $400 when a jack came on the river.",
+        "Re-raises kings and aces before the flop. You haven't seen him in a big pot on the river.",
     },
   },
   line: {
@@ -73,8 +72,7 @@ export const sixFive: Spot = {
   villains: {
     BB: {
       type: "rec",
-      notes:
-        "Earlier he called $12 and $30 with pocket sixes on a king-high board, then folded them to a big river bet.",
+      notes: "Calls two bets with small pairs, then thinks better of it on the river.",
     },
   },
   line: {
@@ -94,7 +92,7 @@ export const sevenSix: Spot = {
     BB: {
       type: "rec",
       notes:
-        "Raises two pair and sets on wet flops, and flushes the moment he makes one. When a flush comes in he calls one more bet with one pair, then lets it go.",
+        "Plays his big hands fast on wet boards. One pair gets nervous when a flush card comes.",
     },
   },
   line: {
@@ -115,7 +113,7 @@ export const queenNineDiamonds: Spot = {
     BB: {
       type: "rec",
       notes:
-        "Fishy Fred. Calls a flop and a turn with any piece. Folded four rivers out of five tonight to bets around two-thirds of the pot, and showed a jack the last time.",
+        "Fishy Fred. Calls a flop and a turn with any piece. Loses interest on the river when the bet's a proper one.",
     },
   },
   line: {
@@ -134,7 +132,7 @@ export const kingJack: Spot = {
   villains: {
     BB: {
       type: "rec",
-      notes: "Two check-raises tonight. He showed them both: two pair, and a set.",
+      notes: "Calls a lot. When he raises, he means it.",
     },
   },
   line: {
@@ -173,8 +171,8 @@ export const aceJack: Spot = {
 export const LAST_TO_ACT = { position: "in", pot: "single", multiway: false } as const;
 
 /**
- * Ace-eight, middle pair, against somebody betting one pair: the time a pair should bluff. It's
- * `think.a8-middle-pair` card for card and dollar for dollar, with a different note on him.
+ * Ace-eight, middle pair, against somebody betting one pair. It's `think.a8-middle-pair` card for
+ * card and dollar for dollar. A fold here; a bluff-raise once you know he lets one pair go.
  */
 export const aceEight: Spot = {
   id: "bluffing.a8-middle-pair",
@@ -185,7 +183,7 @@ export const aceEight: Spot = {
     HJ: {
       type: "rec",
       notes:
-        "Bets big hands on every street, checks his misses, bets about half the pot on a river with one pair. This month two people raised that bet to about $75 and he called. Four made it about $200, and he folded every time: tens, queens, jacks, queens.",
+        "Bets big hands on every street and checks when he misses. A smaller bet on the river is usually one pair.",
     },
   },
   line: {

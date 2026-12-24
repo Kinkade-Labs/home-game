@@ -588,7 +588,7 @@ export const fourBetPots: Lesson = {
             },
           ],
           explain:
-            "You need 36%. Take out the hands that wouldn't shove and there's nothing left that you beat. It rests on that read: if this reg shoves queens and jacks half the time, it's close to a call.",
+            "You need 36%. Take out the hands that wouldn't shove and there's nothing left that you beat. If this were a reg who shoves queens and jacks half the time, it'd be close to a call. You'd want to have seen it.",
         },
       ],
     },

@@ -36,7 +36,7 @@ const tensAce = vary(tens, {
 const queenJackAce = vary(tensAce, { id: "boards.qj-942-ace", cards: "Qc Jc" });
 const queenJackNit = vary(queenJackAce, {
   id: "boards.qj-942-ace-nit",
-  villains: { BB: { type: "nit", notes: "Folded a pair to a second bet twice in the last hour." } },
+  villains: { BB: { type: "nit" } },
 });
 const smallBlind = vary(tens, {
   id: "boards.tt-942-small-blind",
@@ -45,7 +45,7 @@ const smallBlind = vary(tens, {
 });
 const tensRaised = vary(tens, {
   id: "boards.tt-942-raised",
-  villains: { BB: { notes: "One flop raise all night, and it was a set." } },
+
   line: { flop: { cards: "9h 4s 2c", acts: "BB check, CO bet 12, BB raise 45" }, turn: null },
 });
 
@@ -121,7 +121,7 @@ export const low: Lesson = {
           within: 1,
           unit: "",
           explain:
-            "Jacks, queens, kings, aces: 16, or 1 in 3. With eights it'd be 24, with sixes 32. The lower the board and the pair, the shorter the time you're winning for.",
+            "Jacks, queens, kings, aces: 16, or 1 in 3. Eights on a seven-high flop have 24 to dodge. Sixes on a five-high one have 32. The lower it all is, the shorter the time you're winning for.",
         }),
       ],
     },
@@ -195,7 +195,7 @@ export const low: Lesson = {
             best(
               "real",
               "Mostly real: sets and the odd two pair",
-              "This is the board where the big hands don't wait. Some people do it with a nervous nine, and you haven't seen this one do that.",
+              "This is the board where the big hands don't wait. Some people do it with a nervous nine, and you'd have to see one before you counted on it.",
             ),
             wrong(
               "nines",
@@ -390,7 +390,7 @@ export const low: Lesson = {
                 id: "nit",
                 changes: "player",
                 from: "last",
-                say: "Same queen-jack, same ace. This big blind has folded a pair to a second bet twice in the last hour.",
+                say: "Same queen-jack, same ace. This time a {nit} called you.",
                 table: { spot: queenJackNit },
                 question: {
                   id: "nit",
@@ -654,7 +654,8 @@ export const low: Lesson = {
         think: "choose",
         concepts: ["pot-odds", "check-raise"],
         kind: "act",
-        prompt: "The [Ts Td] hand. $33 more to win $78.",
+        prompt:
+          "The [Ts Td] hand. $33 more to win $78. You've never seen this person raise a flop, or not raise one.",
         options: [
           move(
             "fold",
@@ -666,7 +667,7 @@ export const low: Lesson = {
             "call",
             "call",
             "fine",
-            "You need 30%. It gets there easily if this person raises a bare nine. All you've seen is a set.",
+            "You need 30%. It gets there easily if this person raises a bare nine. You've no idea whether they do.",
           ),
           move(
             "shove",
@@ -676,7 +677,7 @@ export const low: Lesson = {
           ),
         ],
         explain:
-          "An overpair looks huge on nine-high and it's still one pair. How many nines are in that raise decides the whole thing: with none you win 1 time in 7, and if nines are four hands in ten you've got plenty. One showdown isn't much to go on, but it's what you have. Next time you see this person raise a flop, watch the cards.",
+          "An overpair looks huge on nine-high and it's still one pair. How many nines are in that raise decides the whole thing: with none you win 1 time in 7, and if nines are four hands in ten you've got plenty. With a stranger you go on what most people do, and most people call with a nine. Then watch the showdown: the next time this person raises a low flop you won't be guessing.",
       },
     ),
     drill(

@@ -1065,7 +1065,7 @@ export const BLUFFS: Lesson = {
                   act: "bet",
                   size: 0.75,
                   verdict: "fine",
-                  why: "$40 needs 42%. If you've seen him call a turn with ace-high or a club draw and then give up, he's got enough of those. It's a new bluff that needs its own reason, though, and tonight you haven't seen one.",
+                  why: "$40 needs 42%. That's on if he's someone who calls a turn with ace-high or a club draw and then gives up. You'd want to have seen it, because this is a new bluff and it needs its own reason.",
                 },
                 {
                   id: "huge",

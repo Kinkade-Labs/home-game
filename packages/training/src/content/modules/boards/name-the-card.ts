@@ -264,7 +264,7 @@ export const nameTheCard: Lesson = {
         }),
         trap(
           "Bracing for the wrong card",
-          "On ace-jack-four people tense up for the ace and relax when a king comes. It's one card higher than queen, it looks like nothing, and it's the reason queen-ten called.",
+          "On ace-jack-four people tense up for the ace and relax when a king comes. The king doesn't look like it did anything, and it's the card queen-ten paid $35 to see.",
         ),
       ],
     },
@@ -661,7 +661,7 @@ export const nameTheCard: Lesson = {
           move("raise", "allin", "wrong", "Flushes call. Nothing better folds."),
         ],
         explain:
-          "Take the note away and it's closer: some recs lead a king here because the spade frightens them. The one lead you've seen from this person was the real thing.\n\nThe [As] in your hand would help less than it feels. Against a flush it gives you seven spades out of 44, which is 16%, and the call needs 29%. You'd have to win about $100 more on average when the fourth spade came, and a fourth spade is exactly when people stop paying. Call with it if you know they pay those off.",
+          "Take the note away and it's closer: some recs lead a king here because the spade frightens them. The one lead you've seen from this person was the real thing.\n\nHolding the [As] would help less than it feels. Seven spades in 44 is about 1 river in 6, the price wants better than 1 in 4, and the fourth spade is exactly the card that stops people paying you.",
       },
     ),
     drill(

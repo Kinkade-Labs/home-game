@@ -342,7 +342,7 @@ export const AGAINST_A_RANGE: Lesson = {
               },
             ],
             explain:
-              "The draw is a steady underdog: it knows where it stands. The nines are way ahead or way behind, and every bet he makes is a hint about which. Same number, two different hands to play.",
+              "The draw is a steady underdog: it knows where it stands. The nines are way ahead or way behind, and every bet he makes is a hint about which.",
           },
         },
         {
@@ -702,7 +702,7 @@ export const AGAINST_A_RANGE: Lesson = {
           within: 7,
           unit: "%",
           explain:
-            "40 from the first pile, 3 or so from the second, about 8 from the third: 51. Dealt out in full it's 49%. You just did in your head what the software does, and you were two points off.",
+            "40 from the first pile, 3 or so from the second, about 8 from the third: 51. Dealt out in full it's 49%. You were two points off, with three round numbers and no calculator.",
         },
         {
           id: "move",

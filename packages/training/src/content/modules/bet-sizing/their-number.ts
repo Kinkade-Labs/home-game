@@ -10,8 +10,6 @@ const fivesRiver: Spot = {
   villains: {
     BB: {
       type: "rec",
-      notes:
-        "Paid $110 on a river with king-ten. Folded king-queen to $180 the hand after. Both pots were about this size.",
     },
   },
   line: {
@@ -32,7 +30,7 @@ const tenEightRiver: Spot = {
     BB: {
       type: "station",
       notes:
-        "Leads out the moment a river gives them trips: twice tonight. Called $65 with pocket sevens an orbit ago.",
+        "Leads out the moment a river gives them trips. Called $65 with pocket sevens an orbit ago.",
     },
   },
   line: {
@@ -51,8 +49,6 @@ const acesQuiet: Spot = {
   villains: {
     BTN: {
       type: "nit",
-      notes:
-        "Paid $40 on a river with an overpair tonight. Folded one to $90 last week, unhappily.",
     },
   },
   line: {
@@ -258,7 +254,7 @@ export const theirNumber: Lesson = {
             within: 3,
             unit: "%",
             explain:
-              "150 ÷ (150 + 121) is 55%. They have about 88 hands. A dozen or so are flushes that aren't leaving, and 33 are small pairs that are. Then it's down to the 42 jacks: if 16 of those fold too, you're level. If they'd also play 8-5 or 5-3 suited there are a few straights out there, and you need nearer 20.\n\nYou've seen them drop one pair to this bet twice, once a better pair than jacks. That's the reason to fire. Without it, check.",
+              "150 ÷ (150 + 121) is 55%. They have about 88 hands. A dozen or so are flushes that aren't leaving, and 33 are small pairs that are. Then it's down to the 42 jacks: if 16 of those fold too, you're level. If they'd also play 8-5 or 5-3 suited there are a few straights out there, and you need nearer 20.\n\nYou've seen them drop a queen to a bet like this, and a queen is a better pair than most of what they've got here. That's the reason to fire. Without it, check.",
           },
         },
         {
@@ -365,7 +361,7 @@ export const theirNumber: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Nobody walks around with $137 written on them. You'll have a guess with some fuzz: this rec paid $110 with a king and folded one to $180. So a king's number is somewhere between, and you've got a set.\n\nWhich side of the fuzz should you be on? Look at what each mistake costs.",
+          text: "Nobody walks around with $137 written on them. And this time nobody's shown you anything: you've never seen this rec look at a river bet. So start from what most people do. Top pair pays $90 here without a speech. At $180 most of them have gone. A king's number is somewhere in between, with fuzz on it, and you've got a set.\n\nWhich side of the fuzz should you be on? Look at what each mistake costs.",
         },
         {
           kind: "math",
@@ -386,22 +382,26 @@ export const theirNumber: Lesson = {
             from: 0.2,
             to: 1.6,
             bands: [
-              { upTo: 0.55, verdict: "wrong", why: "Kings paid $110 an hour ago. You were there." },
+              {
+                upTo: 0.55,
+                verdict: "wrong",
+                why: "Most kings pay this and wonder why you didn't ask for more.",
+              },
               { upTo: 0.68, verdict: "fine", why: "Safe. Slightly too safe." },
               {
                 upTo: 0.95,
                 verdict: "best",
-                why: "About $100 to $135: near the top of what you've seen, not past it.",
+                why: "About $100 to $135: near the top of what most people pay, not past it.",
               },
               {
                 upTo: 1.15,
                 verdict: "fine",
                 why: "You're in the fuzz. Some kings pay it, and the ones that don't cost you the whole bet.",
               },
-              { upTo: 1.6, verdict: "wrong", why: "This is where king-queen went in the muck." },
+              { upTo: 1.6, verdict: "wrong", why: "Most one-pair hands are in the muck by now." },
             ],
             explain:
-              "Going a little under costs you a little. Going a little over costs you everything. So for value, stop at the last price you've got evidence for. For a bluff it flips: a little over costs a few dollars extra, a little under gets called.",
+              "Going a little under costs you a little. Going a little over costs you everything. So for value, stop at the last price you're fairly sure of. For a bluff it flips: a little over costs a few dollars extra, a little under gets called.\n\nThen watch what they do with it. The next time this person looks at a river bet, the fuzz is narrower.",
           },
         },
       ],
@@ -466,7 +466,7 @@ export const theirNumber: Lesson = {
                       id: "check",
                       act: "check",
                       verdict: "fine",
-                      why: "Nobody goes broke checking, and against someone you hadn't watched it's the play. You've watched this one fold a pair, twice.",
+                      why: "Nobody goes broke checking, and against someone you hadn't watched it's the play. You've watched this one fold a queen.",
                     },
                     {
                       id: "under",
@@ -527,7 +527,7 @@ export const theirNumber: Lesson = {
                     "Run the same question: what folds a jack? Nothing you can put in the middle. When the number is bigger than your stack, your stack is the bet.",
                 },
                 shift:
-                  "Same cards, same board, same question. The answer came back “no number”, and that's worth another $150.",
+                  "You asked what folds a jack and the answer came back “nothing”. That's worth another $150.",
               },
               {
                 id: "reg",
@@ -588,12 +588,12 @@ export const theirNumber: Lesson = {
             {
               upTo: 1.05,
               verdict: "wrong",
-              why: "They've paid $110 with exactly this hand. This is a gift with extra steps.",
+              why: "Plenty of king-tens pay this. It's a gift with extra steps.",
             },
             {
               upTo: 1.4,
               verdict: "best",
-              why: "Past what they've ever paid, close to what they folded to.",
+              why: "Past what most people will pay with one pair.",
             },
             {
               upTo: 1.6,
@@ -602,7 +602,7 @@ export const theirNumber: Lesson = {
             },
           ],
           explain:
-            "King-ten paid $110 and king-queen folded to $180. If you're going to do this, $160 to $195 is the smallest bet that asks them a question they haven't already said yes to.",
+            "A king's number in this pot is somewhere from $110 to $150. If you're going to do this, $160 to $195 is the smallest bet that's clearly on the far side. You've never seen this rec fold a king, mind you, and that's a good reason to pick another night.",
         },
       ],
     },
@@ -660,7 +660,7 @@ export const theirNumber: Lesson = {
               act: "bet",
               size: 0.8,
               verdict: "wrong",
-              why: "They let an overpair go for $90. What calls $100 mostly has you beat.",
+              why: "A nit, one pair, a hundred dollars. What calls that mostly has you beat.",
             },
             {
               id: "check",
@@ -670,7 +670,7 @@ export const theirNumber: Lesson = {
             },
           ],
           explain:
-            "You've got two prices from this person for this kind of hand: yes to $40, no to $90. Aces look like a big hand, but the bet is for their jacks, and jacks here are worth about $45.",
+            "You haven't seen this one face a river, but you know nits: one pair pays a small bill and folds a serious one. Aces look like a big hand. The bet is for their jacks, though, and jacks here are worth about $45.",
         },
       ],
     },
@@ -1019,7 +1019,7 @@ export const theirNumber: Lesson = {
                   act: "bet",
                   size: 0.85,
                   verdict: "best",
-                  why: "They've paid $110 with a king before.",
+                  why: "About as much as a king will pay without a fight.",
                 },
                 {
                   id: "shove",

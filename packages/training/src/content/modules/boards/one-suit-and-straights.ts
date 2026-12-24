@@ -71,7 +71,7 @@ const bluffMonotone: Spot = {
   id: "boards.monotone-river-jam",
   hero: "BB",
   cards: "As Qd",
-  villains: { CO: { type: "rec", notes: "Turned over a flush the last time they bet this big." } },
+  villains: { CO: { type: "rec" } },
   line: {
     pre: "CO raise 10, BB call",
     flop: { cards: "Qs 8s 5s", acts: "BB check, CO bet 12, BB call" },
@@ -337,8 +337,7 @@ export const oneSuitAndStraights: Lesson = {
                     "You don't have one. They'd have a better flush, and you'd have a pair.",
                   ),
                 ],
-                explain:
-                  "Behind, with nowhere to go. That's the hand you folded a few screens ago.",
+                explain: "Behind, with nowhere to go. You folded this one already, and that's why.",
               },
             },
             twists: [
@@ -654,7 +653,7 @@ export const oneSuitAndStraights: Lesson = {
         think: "choose",
         concepts: ["bluff-catcher", "pot-odds"],
         kind: "act",
-        prompt: "$90 to win $195. The last time they bet this much, it was a flush.",
+        prompt: "$90 to win $195.",
         options: [
           move("fold", "fold", "best", "You need 32% and you can't find the hands."),
           move(
@@ -666,7 +665,7 @@ export const oneSuitAndStraights: Lesson = {
           move("shove", "allin", "wrong", "It'd be a bluff into a person holding a flush."),
         ],
         explain:
-          "It's a call against a maniac. You'd need to have seen this one fire with nothing.",
+          "It's a call against a maniac. With a rec you'd want to have watched them fire three times with nothing, and hardly anybody has.",
       },
     ),
     {

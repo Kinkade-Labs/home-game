@@ -55,8 +55,7 @@ const aceFiveNit = vary(aceFive, {
   villains: {
     CO: {
       type: "nit",
-      notes:
-        "Called two re-raises tonight. Both times paid one small bet on a king-high flop and folded the turn.",
+      notes: "Pays one small bet with a pocket pair, then lets it go on the turn.",
     },
   },
 });
@@ -188,7 +187,7 @@ export const threeBetInPosition: Lesson = {
               },
             ],
             explain:
-              "Two right answers. Dealt out against the arena's rec they come within a couple of dollars. A small bet with a medium hand is cheap, and so is no bet. What you don't want is the big one.",
+              "Two right answers, with hardly a dollar between them. A small bet with a medium hand is cheap, and so is no bet. What you don't want is the big one.",
           },
         },
         {
@@ -243,7 +242,7 @@ export const threeBetInPosition: Lesson = {
               },
             ],
             explain:
-              "Dealt out against the arena's rec: three bets of $25 make about $80. $25, then $75, then the rest makes about $100. $50 and then the rest makes about $115. The same hands were calling all along. The small bet only asked them for less.",
+              "Add up what a stubborn pair of jacks pays you. Three bets of $25 is $75. $25 and then $75 is better, and it leaves $165 for the river with a $273 pot. $50 now leaves room for $75 and then $140, and that's your whole stack without one odd-looking bet. The same hands were calling all along. The small bet only asked them for less.",
           },
         },
         {
@@ -657,7 +656,7 @@ export const threeBetInPosition: Lesson = {
               },
             ],
             explain:
-              "Against the arena's rec, kings make about $86 when they bet $50 here, $67 when they bet $25 and $63 when they check. A low, wet flop stops the hands that have nothing. It speeds up the hands that have something.",
+              "A low, wet flop stops the hands that have nothing. It speeds up the hands that have something. Ace-king waits, kings get on with it, and it's the same board talking to both of them.",
           },
         },
       ],
@@ -811,7 +810,7 @@ export const threeBetInPosition: Lesson = {
               id: "two",
               label: "$25 now and $60 on most turns",
               verdict: "best",
-              why: "You've watched it twice: the pairs pay $25 to look and fold to the second one. That's 24 combos.",
+              why: "The pairs pay $25 to look and fold to the second one. That's 24 combos.",
             },
             {
               id: "check",
@@ -827,7 +826,7 @@ export const threeBetInPosition: Lesson = {
             },
           ],
           explain:
-            "A small bluff that stops is the worst of the three. If you start, know that the second bet is the bluff and the first one is what makes it believable. Dealt out against the arena's nit, who does what you've seen this one do, two bets make about $29, checking makes $6, and one bet loses a few dollars. Without that history, checking is the one that can't go wrong.",
+            "A small bluff that stops is the worst of the three. If you start, know that the second bet is the bluff and the first one is what makes it believable. Follow the 36 combos through: three go on the flop, 24 go on the turn, and the nine ace-kings cost you $85. That's a good trade against somebody who really does fold the turn. Against a nit you don't know, check.",
         },
       ],
     },
@@ -862,7 +861,7 @@ export const threeBetInPosition: Lesson = {
               act: "bet",
               size: 0.36,
               verdict: "wrong",
-              why: "The habit. It needs 26% folds from somebody who folds about 18%, and the second bet does no better.",
+              why: "The habit. It needs one fold in four from somebody who won't give you one in five, and the second bet does no better.",
             },
             {
               id: "big",

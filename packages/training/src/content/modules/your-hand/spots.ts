@@ -28,12 +28,7 @@ export const aceTen: Spot = {
   stack: 300,
   hero: "CO",
   cards: "Ah Ts",
-  villains: {
-    BB: {
-      type: "rec",
-      notes: "Called two flop bets tonight, with a middle pair and a flush draw.",
-    },
-  },
+  villains: { BB: { type: "rec" } },
   line: {
     pre: "CO raise 10, BB call",
     flop: { cards: "Td 8d 3s", acts: "BB check, CO bet 14, BB call" },

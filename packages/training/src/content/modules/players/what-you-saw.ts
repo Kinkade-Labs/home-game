@@ -50,8 +50,7 @@ export const quietOpen: Spot = {
   villains: {
     UTG: {
       type: "station",
-      notes:
-        "Forty hands so far. Limped nineteen of them and raised none. This is their first raise.",
+      notes: "Been here an hour. Limps about half the hands. This is the first raise.",
     },
   },
   line: { pre: "UTG raise 12, HJ fold" },
@@ -81,7 +80,10 @@ const nitSteal: Spot = {
   hero: "BTN",
   cards: "Qh 9h",
   villains: {
-    BB: { type: "nit", notes: "Folded the big blind to a raise six times out of six." },
+    BB: {
+      type: "nit",
+      notes: "Gives up the big blind to almost any raise, usually before it's their turn.",
+    },
     SB: { type: "nit", notes: "Hasn't played a hand since the pizza came." },
   },
   line: { pre: "UTG fold, HJ fold, CO fold" },
@@ -105,7 +107,7 @@ const foldsThreeBets: Spot = {
     CO: {
       type: "reg",
       notes:
-        "Has been re-raised five times tonight, to around $30, and folded four. You haven't seen a river from them.",
+        "Raises a lot of hands, then lets most of them go when somebody re-raises. You haven't seen a river from them.",
     },
   },
   line: { pre: "CO raise 10" },
@@ -385,7 +387,7 @@ export const WHAT_YOU_SAW: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Now a note almost nobody keeps: the thing that *hasn't* happened.\n\nForty hands, nineteen limps, no raises. You never saw the cards, so you can't be certain. But most people get dealt an ace-jack, a king-queen or a pair of sevens at least once in forty hands: about two times in three. Whatever this person got, it didn't get raised.",
+          text: "Now a note almost nobody keeps: the thing that *hasn't* happened.\n\nAn hour, about forty hands, a limp in half of them, and no raises. You never saw the cards, so you can't be certain. But most people get dealt an ace-jack, a king-queen or a pair of sevens at least once in forty hands: about two times in three. Whatever this person got, it didn't get raised.",
         },
         {
           kind: "question",
@@ -422,7 +424,7 @@ export const WHAT_YOU_SAW: Lesson = {
               },
             ],
             explain:
-              "Nineteen hands were worth playing and none was worth a raise. Even for a stranger, a raise from first position is a decent hand; from this one, take the bottom off it. Against tens and up plus the big aces, your ace-jack wins about 28% of the time.",
+              "Half those hands were worth playing and none was worth a raise. Even for a stranger, a raise from first position is a decent hand; from this one, take the bottom off it. Against tens and up plus the big aces, your ace-jack wins about 28% of the time.",
           },
         },
         {
@@ -850,7 +852,7 @@ export const WHAT_YOU_SAW: Lesson = {
               id: "fold",
               act: "fold",
               verdict: "wrong",
-              why: "You've watched them fold to this four times out of five. Use it.",
+              why: "You've watched them give up to this all night. Use it.",
             },
             {
               id: "call",
@@ -890,7 +892,7 @@ export const WHAT_YOU_SAW: Lesson = {
           concepts: ["node", "read"],
           kind: "choice",
           prompt:
-            "Same reg. You called instead, missed your flush, and they check the river. How much do those four folds help you now?",
+            "Same reg. You called instead, missed your flush, and they check the river. How much does “folds to a re-raise” help you now?",
           options: [
             {
               id: "a-lot",
@@ -912,7 +914,7 @@ export const WHAT_YOU_SAW: Lesson = {
             },
           ],
           explain:
-            "A river bluff might still be right: a reg who bets twice and then checks has often given up. But that's an argument about rivers, and it has to stand up without the four folds.",
+            "A river bluff might still be right: a reg who bets twice and then checks has often given up. But that's an argument about rivers, and it has to stand up without anything you saw before the flop.",
         },
       ],
     },
@@ -943,9 +945,9 @@ export const WHAT_YOU_SAW: Lesson = {
             {
               id: "raise",
               act: "raise",
-              to: 8,
+              to: 10,
               verdict: "best",
-              why: "Six folds out of six. When they do play back, you can let it go for $8.",
+              why: "You'll usually win it right here. When somebody does play back, let it go for $10.",
             },
           ],
           explain:
@@ -972,13 +974,13 @@ export const WHAT_YOU_SAW: Lesson = {
           concepts: ["nit", "node"],
           kind: "choice",
           prompt:
-            "This time the big blind called, and called your $10 on the flop as well. What does “folded six blinds” say about the hand they have now?",
+            "This time the big blind called, and called your $10 on the flop as well. What does “gives up their blind” say about the hand they have now?",
           options: [
             {
               id: "fold-again",
               label: "They're a folder, so one more bet should do it",
               verdict: "wrong",
-              why: "The folder folded six times. This is the hand they didn't fold, twice.",
+              why: "A folder folds the bad ones. This is one they've kept, twice.",
             },
             {
               id: "real",

@@ -52,8 +52,7 @@ const storyManiac = vary(story, {
   villains: {
     BTN: {
       type: "maniac",
-      notes:
-        "Bet three rivers tonight after somebody checked, about $90 each. Showed queen-jack, king-jack and a missed flush draw.",
+      notes: "Somebody checks a river, and they bet it big. Top pair, missed draws, all of it.",
     },
   },
 });
@@ -409,7 +408,7 @@ export const questionYourself: Lesson = {
           twist(
             "he-bluffs",
             "player",
-            "The button's a maniac. Bet three rivers tonight after a check, about $90 each: queen-jack, king-jack and a missed flush draw.",
+            "The button's a maniac. Somebody checks a river, and in goes a big bet: a plain jack, a missed draw, whatever's in there.",
             { spot: storyManiac },
             act(
               "maniac-call",

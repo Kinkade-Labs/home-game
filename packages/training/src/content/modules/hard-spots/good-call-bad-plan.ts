@@ -50,7 +50,7 @@ const flushKnown = vary(flush, {
   villains: {
     BB: {
       notes:
-        "Folds one pair on flush boards. Has shoved four rivers on you holding only the ace of the flush suit. Twice more they had it and let it go.",
+        "Folds one pair on flush boards. Loves to shove a river holding only the ace of the suit. You've paid to see it, more than once.",
     },
   },
 });
@@ -101,7 +101,7 @@ const kingQueen: Spot = {
     BB: {
       type: "rec",
       notes:
-        "Pays rivers with any pair. When they've had king-jack or king-ten and somebody bet a river, they called three times and raised once.",
+        "Pays rivers with any pair. Mostly just calls with a king. Now and then one of them gets excited and raises.",
     },
   },
   line: {
@@ -227,7 +227,7 @@ export const goodCallBadPlan: Lesson = {
       "Now give yourself the read",
       { spot: flushKnown },
       text(
-        "Same hand against somebody you know far better. You've watched them reach a river six times with only the ace of the suit. They shoved four and gave up twice. That's two in three, so of nine bare aces, six shove.",
+        "Same hand, against somebody you know far better. Give them the ace of the suit and nothing else, and they'd rather shove than give up. Say they do it two times in three. Of nine bare aces, six shove.",
       ),
       sums(
         "The call, with six bluffs",
@@ -604,9 +604,9 @@ export const goodCallBadPlan: Lesson = {
       act(
         "kq-raised",
         { think: "choose", on: ["bluff-catcher"] },
-        "They've had a king in this spot four times: three calls and one raise.",
+        "Mostly they just call with a king here. Now and then one raises.",
         [
-          move("fold", "fold", "best", "One in four of 16 is four combos. You needed seven."),
+          move("fold", "fold", "best", "“Now and then” isn't seven out of 16."),
           move(
             "call",
             "call",
@@ -615,7 +615,7 @@ export const goodCallBadPlan: Lesson = {
           ),
           move("jam", "allin", "wrong", "Nines call."),
         ],
-        "A worse hand that sometimes raises is a real thing to know. It moves you from 0% to 21%, and the price is 29%.",
+        "A worse hand that sometimes raises is worth knowing about. It gets you off zero. If it's one king in four you win 21% of the time, and the price is 29%.",
       ),
     ),
     drill(

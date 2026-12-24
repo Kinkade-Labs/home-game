@@ -14,7 +14,10 @@ export const kingJackBlank = vary(kingJack, {
 export const kingJackManiac = vary(kingJack, {
   id: "bluffing.kj-ten-pairs-maniac",
   villains: {
-    BB: { type: "maniac", notes: "Has check-raised five flops tonight. Two of them were nothing." },
+    BB: {
+      type: "maniac",
+      notes: "Check-raises flops because it's fun. Some of them are even real.",
+    },
   },
 });
 
@@ -98,7 +101,7 @@ export const stop: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You bet $20 with [Ks Js] on queen-ten-four, an {open-ender}. He check-raised to $85 and you called with your eight outs. The turn is the [Tc], and he checks.\n\nHe's check-raised twice tonight, and showed both. Two pair, and a set. There's $212 out there and you've got king-high.",
+          text: "You bet $20 with [Ks Js] on queen-ten-four, an {open-ender}. He check-raised to $85 and you called with your eight outs. The turn is the [Tc], and he checks.\n\nHe's a rec. Mostly they call, so when one of them {check-raise|check-raises} a flop it's two pair or a set far more often than anything else. There's $212 out there and you've got king-high.",
         },
         {
           kind: "question",
@@ -107,8 +110,7 @@ export const stop: Lesson = {
             think: "read",
             concepts: ["range", "paired-board"],
             kind: "sort",
-            prompt:
-              "Take what he raises with, going by those two showdowns. What did the ten do to each?",
+            prompt: "Take what a rec check-raises with. What did the ten do to each?",
             buckets: [
               { id: "same", label: "Same as it was" },
               { id: "promoted", label: "Full house or better" },
@@ -134,11 +136,11 @@ export const stop: Lesson = {
                 label: "A-Q, if you think he raises it",
                 hands: "AQ",
                 in: "same",
-                why: "Still a pair of queens. But two showdowns say he raises better than this.",
+                why: "Still a pair of queens. Most recs just call with it, though.",
               },
             ],
             explain:
-              "Leave ace-queen out, as he's shown you that you should, and he's got ten combos. All ten just filled up. A card can do that when somebody's told you what sort of hand they've got.",
+              "Leave ace-queen in the calling pile, where most recs keep it, and he's got ten combos. All ten just filled up. That can happen when a raise has told you what sort of hand it is.",
           },
         },
       ],
@@ -179,7 +181,7 @@ export const stop: Lesson = {
               },
             ],
             explain:
-              "It's tempting to bet small so as “not to give up”. But a small bet needs a customer as well: somebody who folds, or somebody worse who pays. Go through his ten hands and find one.",
+              "It's tempting to bet small so as “not to give up”. But a small bet needs a customer as well: somebody who folds, or somebody worse who pays. Go through his ten hands and find one. Even if this rec does raise ace-queen now and then, he isn't folding it for $50 or for $150.",
           },
         },
         {
@@ -429,7 +431,7 @@ export const stop: Lesson = {
     },
     {
       id: "what-if",
-      title: "Change one thing",
+      title: "The same raise, other turns",
       blocks: [
         {
           kind: "what-if",
@@ -447,15 +449,15 @@ export const stop: Lesson = {
                 options: [
                   {
                     id: "nobody",
-                    label: "Nobody he's shown us he raises",
+                    label: "Nobody. What he check-raises with just filled up",
                     verdict: "best",
-                    why: "All full. Check and be done.",
+                    why: "Every one of them. Check and be done.",
                   },
                   {
                     id: "queens",
                     label: "A hand like ace-queen",
                     verdict: "wrong",
-                    why: "Two showdowns say he calls that and raises better.",
+                    why: "Most recs call the flop with that. The ones who raise it aren't folding it a card later.",
                   },
                   {
                     id: "fours",
@@ -501,7 +503,7 @@ export const stop: Lesson = {
                     },
                   ],
                   explain:
-                    "At last there's somebody nervous in there. Whether he **folds** two pair is a separate question, and most recs who've just check-raised won't, not for one bet. Check, and see if an ace or a nine comes free. If you've watched this one lay down two pair on a flush card, this is the turn to go big.",
+                    "At last there's somebody nervous in there. Whether he **folds** two pair is a separate question, and most recs who've just check-raised won't, not for one bet. Check, and see if an ace or a nine comes free. If you knew this one lays down two pair when a flush card comes, this would be the turn to go big.",
                 },
                 shift:
                   "The names came back on the list, since the card scared them where the ten had promoted them. Now it's about him. You've found hands that might fold; you still need a person who does it.",
@@ -557,7 +559,7 @@ export const stop: Lesson = {
                   concepts: ["maniac", "fold-equity"],
                   kind: "act",
                   prompt:
-                    "Five {check-raise|check-raises} tonight, two of them rubbish. He checks.",
+                    "This one {check-raise|check-raises} for the fun of it, and some of it's rubbish. He checks.",
                   options: [
                     {
                       id: "check",
@@ -917,7 +919,7 @@ export const stop: Lesson = {
           prompt:
             "He check-raised the flop, you called, the deuce came and he's checked. Somebody says “he's scared, bet!” What do you tell them?",
           model:
-            "He raises two pair and sets, he's shown me both, and a deuce of clubs doesn't scare them. Nobody folds. I've got eight outs and he's giving me the river for free, so I'll have it.",
+            "He's a rec who check-raised, so it's two pair and sets, and a deuce of clubs doesn't scare them. Nobody folds. I've got eight outs and he's giving me the river for free, so I'll have it.",
           points: [
             "You said what he raises with and how you know",
             "You said whether the card changed that",
