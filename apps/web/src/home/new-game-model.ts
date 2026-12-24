@@ -12,6 +12,7 @@ import {
   GAME_TYPES,
   type GameStakes,
   type GameType,
+  menuBomb,
   menuGameType,
   menuOptions,
   menuShort,
@@ -126,6 +127,10 @@ export function initialDraft(): Draft {
     sevenDeuce: { on: false, amount: asDollars(sd.amount) },
   };
 }
+
+/** Whether dealer's choice's menu has a bomb pot on it (it plays at the bomb pot's ante). */
+export const menuHasBomb = (d: Draft) =>
+  d.mode === "dealers-choice" && d.menu.some((id) => menuBomb(id));
 
 /** The games this draft plays: the main game, or dealer's choice's menu. */
 export function gamesOf(d: Draft): GameType[] {
@@ -259,6 +264,8 @@ export function stepProblem(d: Draft, step: Step): string | null {
     case 0:
       if (d.mode === "dealers-choice" && d.menu.length < 2)
         return "Put at least two games on the menu for dealer's choice.";
+      if (menuHasBomb(d) && !((money(d.bomb.ante) ?? 0) > 0))
+        return "Check the bomb pot's ante: dollars, like 5.";
       return null;
     case 1: {
       const small = money(d.smallBlind);

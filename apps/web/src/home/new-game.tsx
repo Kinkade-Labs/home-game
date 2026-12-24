@@ -22,6 +22,7 @@ import {
   gamesOf,
   hasBoard,
   initialDraft,
+  menuHasBomb,
   PLAYABLE,
   reviewLines,
   STEPS,
@@ -246,6 +247,15 @@ function GameStep({ d, set }: StepProps) {
               </Opt>
             ))}
           </div>
+          {menuHasBomb(d) ? (
+            <div className="ng-pair" style={{ marginTop: 8 }}>
+              <Money
+                label="Bomb pot ante"
+                value={d.bomb.ante}
+                set={(ante) => set({ bomb: { ...d.bomb, ante } })}
+              />
+            </div>
+          ) : null}
         </Group>
       ) : null}
       <p className="ng-help">

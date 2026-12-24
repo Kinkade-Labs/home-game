@@ -92,7 +92,8 @@ export function LineupSheet({
   onMove: (id: string, to: number) => void;
   onRemove: (id: string) => void;
   onRemoveRepeat: (id: string) => void;
-  onMain: (choice: GameChoice) => void;
+  /** `bombAnte`: the table's new bomb pot ante, when it changed (dealer's choice). */
+  onMain: (choice: GameChoice, bombAnte?: number) => void;
   onClose: () => void;
 }) {
   // ¡Destino! is never a game to line up or the main game: it has its own entry.
@@ -239,9 +240,11 @@ export function LineupSheet({
             games={games}
             choice={mainChoice}
             bombAnte={bombAnte}
+            bigBlind={bigBlind}
             stakesLine={stakesLine}
-            onSave={(c) => {
-              onMain(c);
+            onSave={(c, ante) => {
+              if (ante === undefined) onMain(c);
+              else onMain(c, ante);
               go("list");
             }}
           />
@@ -618,8 +621,6 @@ function BombPage({
   const [when, setWhen] = useState<"next" | "in" | "after" | "every">(editing ? "every" : "next");
   const [wait, setWait] = useState(2);
   const [every, setEvery] = useState(editing?.every ?? 10);
-  // The ante moves in big blinds (half a big blind under one).
-  const step = ante <= bigBlind ? Math.max(1, Math.round(bigBlind / 2)) : bigBlind;
   const start: AddBomb["start"] =
     when === "every"
       ? { kind: "every", n: every }
@@ -666,25 +667,7 @@ function BombPage({
         </Choice>
       </div>
       <h3>Ante</h3>
-      <div className="lu-item lu-ante">
-        <span className="lu-what">
-          <b className="fig">{tableAmount(ante)}</b>
-          <small>each player</small>
-        </span>
-        <span className="lu-ctl">
-          <button
-            type="button"
-            aria-label="Smaller ante"
-            disabled={ante - step < 1}
-            onClick={() => setAnte((a) => Math.max(step, a - step))}
-          >
-            −
-          </button>
-          <button type="button" aria-label="Bigger ante" onClick={() => setAnte((a) => a + step)}>
-            +
-          </button>
-        </span>
-      </div>
+      <AnteRow ante={ante} bigBlind={bigBlind} set={setAnte} />
       <h3>When</h3>
       <div className="lu-opts">
         <Choice on={when === "next"} onClick={() => setWhen("next")}>
@@ -836,15 +819,19 @@ function MainPage({
   games,
   choice,
   bombAnte,
+  bigBlind,
   stakesLine,
   onSave,
 }: {
   games: GameType[];
   choice: GameChoice;
   bombAnte: number;
+  bigBlind: number;
   stakesLine: string;
-  onSave: (c: GameChoice) => void;
+  onSave: (c: GameChoice, bombAnte?: number) => void;
 }) {
+  // What the menu's bomb pots play at: the table's bomb pot ante.
+  const [ante, setAnte] = useState(bombAnte);
   const [pick, setPick] = useState<GameChoice>(choice);
   // Dealer's choice keeps its menu, or starts with everything on it.
   const options = menuOptions();
@@ -864,15 +851,21 @@ function MainPage({
       ? `${c.gameType} ${c.bomb?.boards ?? 0} ${c.bomb?.ante ?? 0}`
       : `${c.mode} ${[...c.gameTypes].sort().join(" ")}`;
   const tooFew = pick.mode === "dealers-choice" && menu.length < 2;
-  const same = key(pick) === key(choice);
+  const menuAnte = pick.mode === "dealers-choice" && menu.some((id) => menuBomb(id));
+  const newAnte = menuAnte && ante !== bombAnte ? ante : undefined;
+  const same = key(pick) === key(choice) && newAnte === undefined;
+  // The same bomb pots whatever their ante: one line each, the main game's own first.
+  const shape = (c: GameChoice) =>
+    c.mode === "fixed" ? `${c.gameType} ${c.bomb?.boards ?? 0}` : c.mode;
+  const pickBomb = bombOf(pick);
   // Double-board PLO bomb pots, and whatever bomb pots are the main game now.
   const doubleBoard: GameChoice = {
     mode: "fixed",
     gameType: "plo",
     bomb: { boards: 2, ante: bombAnte },
   };
-  const bombs = [doubleBoard, choice].filter(
-    (c, i, all) => bombOf(c) && all.findIndex((x) => key(x) === key(c)) === i,
+  const bombs = [choice, doubleBoard].filter(
+    (c, i, all) => bombOf(c) && all.findIndex((x) => shape(x) === shape(c)) === i,
   );
   return (
     <>
@@ -890,12 +883,15 @@ function MainPage({
           const bomb = bombOf(c);
           if (c.mode !== "fixed" || !bomb) return null;
           const short = games.find((g) => g.id === c.gameType)?.short ?? c.gameType;
+          const on = shape(pick) === shape(c);
           return (
             <Choice
-              key={key(c)}
-              on={key(pick) === key(c)}
-              onClick={() => setPick(c)}
-              small={bombDetail(bomb.boards === 2, bomb.ante)}
+              key={shape(c)}
+              on={on}
+              onClick={() => {
+                if (!on) setPick(c);
+              }}
+              small={bombDetail(bomb.boards === 2, (on && pickBomb?.ante) || bomb.ante)}
             >
               {bombTitle(short)}s
             </Choice>
@@ -909,6 +905,16 @@ function MainPage({
           Dealer's choice
         </Choice>
       </div>
+      {pick.mode === "fixed" && pickBomb ? (
+        <>
+          <h3>Ante</h3>
+          <AnteRow
+            ante={pickBomb.ante}
+            bigBlind={bigBlind}
+            set={(a) => setPick({ ...pick, bomb: { ...pickBomb, ante: a } })}
+          />
+        </>
+      ) : null}
       {pick.mode === "dealers-choice" ? (
         <>
           <h3>On the menu</h3>
@@ -918,13 +924,22 @@ function MainPage({
                 key={g.id}
                 on={menu.includes(g.id)}
                 onClick={() => toggle(g.id)}
-                small={menuBomb(g.id) ? `${tableAmount(bombAnte)} ante` : undefined}
+                small={menuBomb(g.id) ? `${tableAmount(ante)} ante` : undefined}
               >
                 {g.name}
               </Choice>
             ))}
           </div>
           {tooFew ? <p className="lu-fine">Put at least two games on the menu.</p> : null}
+          {menuAnte ? (
+            <>
+              <h3>Bomb pot ante</h3>
+              <AnteRow ante={ante} bigBlind={bigBlind} set={setAnte} />
+              <p className="lu-fine">
+                From the next pick. Bomb pots you line up start from it too.
+              </p>
+            </>
+          ) : null}
         </>
       ) : null}
       <h3>Stakes</h3>
@@ -942,7 +957,7 @@ function MainPage({
         type="button"
         className="btn primary lu-go-btn"
         disabled={same || tooFew}
-        onClick={() => onSave(pick)}
+        onClick={() => onSave(pick, newAnte)}
       >
         Save
       </button>
@@ -958,6 +973,40 @@ const DOUBLE_BOARD = "plo-double-board";
 /** `counts` for a new line; from now on it's the main game, which always counts. */
 const countsOf = (counts: boolean, length: Length): { counts?: true } =>
   counts && length.kind !== "main" ? { counts: true } : {};
+
+/** A bomb pot's ante, moved in big blinds (half a big blind under one). */
+function AnteRow({
+  ante,
+  bigBlind,
+  set,
+}: {
+  ante: number;
+  bigBlind: number;
+  set: (ante: number) => void;
+}) {
+  const step = ante <= bigBlind ? Math.max(1, Math.round(bigBlind / 2)) : bigBlind;
+  return (
+    <div className="lu-item lu-ante">
+      <span className="lu-what">
+        <b className="fig">{tableAmount(ante)}</b>
+        <small>each player</small>
+      </span>
+      <span className="lu-ctl">
+        <button
+          type="button"
+          aria-label="Smaller ante"
+          disabled={ante - step < 1}
+          onClick={() => set(Math.max(step, ante - step))}
+        >
+          −
+        </button>
+        <button type="button" aria-label="Bigger ante" onClick={() => set(ante + step)}>
+          +
+        </button>
+      </span>
+    </div>
+  );
+}
 
 /** One hand, a few, an orbit, or from now on. */
 function HowLong({

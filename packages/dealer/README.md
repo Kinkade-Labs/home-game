@@ -120,7 +120,8 @@ browsers; every rule is here.
   in after what's queued to play straight away, turns a "from now on" at the front into the main
   game, and plays the front entry; dealer's choice with nothing lined up asks the next picker,
   whose pick joins the lineup as an orbit and one. The menu (`menu.ts`, `menuOptions`) holds game
-  type ids and `plo-double-board`, a bomb pot played for the orbit at `settings.bombPot.ante`;
+  type ids and `plo-double-board`, a bomb pot played for the orbit at `settings.bombPot.ante`
+  (the host changes it with `main-game`'s `bombAnte`, from the next pick);
   `choice.lastPick` is what carries on when nobody picks. `tableView.lineup` shows it all with the
   hands each entry covers and what the next hand plays.
 - **Hands that count** (`table.ts`): a lineup hand (not a dealer's-choice pick) is dealt `uncounted`

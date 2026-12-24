@@ -128,8 +128,14 @@ describe("start a game: stud and triple draw", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Dealer's choice/ }));
     const option = screen.getByRole("button", { name: "Double-board PLO" });
     expect(option).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByLabelText(/^Bomb pot ante/)).toHaveValue("5");
     fireEvent.click(option);
     expect(option).toHaveAttribute("aria-pressed", "false");
+    expect(screen.queryByLabelText(/^Bomb pot ante/)).toBeNull();
+    // Set here, it's what the picks play at, with bomb pots otherwise off.
+    const ten = { ...d, bomb: { ...d.bomb, ante: "10" } };
+    expect(toSettings(ten)).toMatchObject({ bombPot: { ante: 1000 }, repeatingBombPots: [] });
+    expect(stepProblem({ ...d, bomb: { ...d.bomb, ante: "x" } }, 0)).toMatch(/ante/);
   });
 
   it("works their stakes out from the blinds, and the host can change them", () => {

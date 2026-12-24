@@ -424,7 +424,7 @@ export type TableEvent =
   /** Nobody (or one player) was left in for a lineup hand: that hand of the entry is skipped. */
   | { type: "lineup-skip"; id: string; hand: number }
   /** The main game changed: the host (`by`), or a "from now on" lineup entry reached (null). */
-  | { type: "main-game"; by: string | null; game: GameChoice }
+  | { type: "main-game"; by: string | null; game: GameChoice; bombAnte?: number }
   /** "Sit this one out?" asked of everyone who'd be dealt in to a hand that isn't the main game. */
   | {
       type: "sit-out-ask";
@@ -508,8 +508,8 @@ export type Command =
   /** The host moves an entry to index `to`. */
   | { type: "lineup-move"; by: string; id: string; to: number }
   | { type: "lineup-remove"; by: string; id: string }
-  /** The host changes the main game. */
-  | { type: "main-game"; by: string; game: GameChoice }
+  /** The host changes the main game, and the table's bomb pot ante with `bombAnte` (cents). */
+  | { type: "main-game"; by: string; game: GameChoice; bombAnte?: number }
   /** Before a hand that isn't the main game: sit it out, or (out false) play after all. */
   | { type: "sit-this-out"; player: string; out: boolean }
   | { type: "connected"; player: string; connected: boolean }
@@ -980,8 +980,19 @@ export function apply(previous: TableState, command: Command, ctx: TableContext)
     }
     case "main-game": {
       requireHost(state, command.by);
-      checkSettings({ ...state.settings, game: command.game }, ctx);
-      setMainGame(state, r, ctx, command.by, cleanChoice(command.game));
+      const { bombAnte } = command;
+      const bombPot = { ...state.settings.bombPot, ante: bombAnte ?? state.settings.bombPot.ante };
+      checkSettings({ ...state.settings, game: command.game, bombPot }, ctx);
+      const changed = bombPot.ante !== state.settings.bombPot.ante;
+      state.settings = { ...state.settings, bombPot };
+      setMainGame(
+        state,
+        r,
+        ctx,
+        command.by,
+        cleanChoice(command.game),
+        changed ? bombPot.ante : undefined,
+      );
       break;
     }
     case "sit-this-out": {
@@ -1745,11 +1756,19 @@ function setMainGame(
   ctx: TableContext,
   by: string | null,
   game: GameChoice,
+  /** The table's new bomb pot ante, for the log. */
+  bombAnte?: number,
 ) {
+  const event: TableEvent = {
+    type: "main-game",
+    by,
+    game: structuredClone(game),
+    ...(bombAnte === undefined ? {} : { bombAnte }),
+  };
   if (game.mode === "dealers-choice" && state.settings.game.mode === "dealers-choice") {
     // Only its menu changes: the orbit being played, or the pick being made, carries on.
     state.settings = { ...state.settings, game };
-    if (by !== null) r.events.push({ type: "main-game", by, game: structuredClone(game) });
+    if (by !== null) r.events.push(event);
     return;
   }
   state.settings = { ...state.settings, game };
@@ -1763,7 +1782,7 @@ function setMainGame(
     state.deadline = null;
     scheduleDeal(state, ctx.now, 0);
   }
-  if (by !== null) r.events.push({ type: "main-game", by, game: structuredClone(game) });
+  if (by !== null) r.events.push(event);
   lineupChanged(state, ctx);
 }
 

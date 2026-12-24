@@ -539,6 +539,32 @@ describe("dealer's choice", () => {
     expect(t.state.choice.picker).toBe("ann");
   });
 
+  test("the host changes the bomb pot ante mid-game: it starts with the next pick", () => {
+    const t = seated(["hunter", "ann"], choice(["nlhe", DOUBLE]));
+    const game = t.state.settings.game;
+    t.wake();
+    t.do({ type: "pick-game", player: "hunter", game: DOUBLE });
+    t.do({ type: "main-game", by: "hunter", game, bombAnte: 1_000 });
+    expect(t.of("main-game").at(-1)).toMatchObject({ by: "hunter", bombAnte: 1_000 });
+    for (let i = 0; i < 3; i++) {
+      t.deal();
+      expect(t.hand.plan.ante).toBe(500);
+      finish(t);
+    }
+    t.deal();
+    t.do({ type: "pick-game", player: "ann", game: DOUBLE });
+    t.deal();
+    expect(t.hand.plan.ante).toBe(1_000);
+    expect(() => t.do({ type: "main-game", by: "ann", game, bombAnte: 100 })).toThrow(
+      "Only the host can do that.",
+    );
+    for (const bombAnte of [0, -5, 2.5])
+      expect(() => t.do({ type: "main-game", by: "hunter", game, bombAnte })).toThrow(
+        "A bomb pot needs an ante.",
+      );
+    expect(t.state.settings.bombPot.ante).toBe(1_000);
+  });
+
   test("changing only the menu keeps the orbit being played", () => {
     const t = seated(["hunter", "ann"], choice(["nlhe", "plo"]));
     t.wake();

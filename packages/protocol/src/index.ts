@@ -290,8 +290,11 @@ export type ClientCommand =
   | { type: "lineup-move"; id: string; to: number }
   /** Host only: takes entry `id` out of the lineup. */
   | { type: "lineup-remove"; id: string }
-  /** Host only: changes the main game (a fixed game type, or dealer's choice and its menu). */
-  | { type: "main-game"; game: GameChoice }
+  /**
+   * Host only: changes the main game (a fixed game type, or dealer's choice and its menu), and
+   * with `bombAnte` (cents) the table's bomb pot ante, which the menu's bomb pots play at.
+   */
+  | { type: "main-game"; game: GameChoice; bombAnte?: number }
   /** Host only: deals the first hand (TableView.started is false until then). */
   | { type: "start" }
   | { type: "pause" | "resume" }

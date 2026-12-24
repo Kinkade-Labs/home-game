@@ -559,6 +559,7 @@ export function eventText(e: LogEvent, n: Names, ctx: LogContext = {}): ReactNod
       ) : (
         <>
           {nm(e.by)} made {choiceText(e.game)} the main game
+          {e.bombAnte ? ` · bomb pots ${tableAmount(e.bombAnte)} ante` : ""}
         </>
       );
     case "sit-out-ask":

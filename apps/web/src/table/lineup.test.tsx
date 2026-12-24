@@ -411,6 +411,25 @@ describe("the lineup sheet", () => {
     });
   });
 
+  it("the host changes the bomb pot ante, for dealer's choice and as the main game", () => {
+    const gameTypes = ["nlhe", "plo-double-board"];
+    const p = sheet({ mainChoice: { mode: "dealers-choice", gameTypes } });
+    fireEvent.click(screen.getByText("Change"));
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Bigger ante" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(p.onMain).toHaveBeenLastCalledWith({ mode: "dealers-choice", gameTypes }, 700);
+    fireEvent.click(screen.getByText("Change"));
+    fireEvent.click(screen.getByRole("button", { name: /^PLO bomb pots/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Smaller ante" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(p.onMain).toHaveBeenLastCalledWith({
+      mode: "fixed",
+      gameType: "plo",
+      bomb: { boards: 2, ante: 300 },
+    });
+  });
+
   it("the host puts games on dealer's choice's menu, and takes them off", () => {
     const p = sheet();
     fireEvent.click(screen.getByRole("button", { name: /No-limit Hold'em/ }));

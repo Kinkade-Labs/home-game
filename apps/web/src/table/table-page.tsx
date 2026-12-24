@@ -1614,7 +1614,9 @@ export function TablePage({
               onRemoveRepeat={(index) =>
                 send({ type: "settings", settings: withoutRepeat(view, Number(index)) })
               }
-              onMain={(game) => send({ type: "main-game", game })}
+              onMain={(game, ante) =>
+                send({ type: "main-game", game, ...(ante === undefined ? {} : { bombAnte: ante }) })
+              }
               onClose={closePanel}
             />
           ) : null}

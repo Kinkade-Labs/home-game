@@ -689,7 +689,12 @@ export function toCommand(player: string, cmd: ClientCommand): Command {
     case "lineup-remove":
       return { type: "lineup-remove", by: player, id: String(cmd.id) };
     case "main-game":
-      return { type: "main-game", by: player, game: cmd.game };
+      return {
+        type: "main-game",
+        by: player,
+        game: cmd.game,
+        ...(cmd.bombAnte === undefined ? {} : { bombAnte: cmd.bombAnte }),
+      };
     case "pick-game":
       return { type: "pick-game", player, game: cmd.game };
     case "rabbit":
