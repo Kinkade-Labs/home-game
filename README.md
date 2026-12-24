@@ -58,7 +58,7 @@ From the same menu, throw something at them: a rat, cheese, a clown, applause or
 a chicken, a baby bottle, tissues, a limp noodle, a fish, a whale or a white flag for weak play. Or send a friend over (mostly from A Song of Rat and Man): **Rat Jack** pushes his taco
 cart in and shakes his maracas; **Sol** nods off, crumbles to ash and rises as a butterfly;
 **Dumpling Sam** steams until he blows; **Rat King Sam** marches in and eats his cheese; **Connor** the
-peacock struts out of a closet and fans his tail; **Hunter** the lion roars and shakes the seat;
+peacock struts out of a closet and fans his tail; **Hunter** the lion pounces on the seat and roars;
 **Angst** (Jake) stomps over, flips his hair, scowls, brushes it back and walks off. One
 visits at a time. Tap your own seat to celebrate with any of them (Dumpling Sam skips in laughing).
 Rat Jack opens ¡Destino! too, while everyone decides.

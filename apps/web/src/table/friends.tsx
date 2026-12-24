@@ -31,6 +31,12 @@ const CONNOR_STRUTS = strip(ART.connor?.walk);
 const CONNOR_FANS = strip(ART.connor?.power);
 const HUNTER_WALKS = strip(ART.hunter?.walk);
 const HUNTER_ROARS = strip(ART.hunter?.power);
+const HUNTER_POUNCES: Strip = {
+  src: "/friends/hunter-pounce.webp",
+  frames: 6,
+  ms: 150,
+  ground: 0.96,
+};
 const DUMPLING_STEAMS: Strip = {
   src: "/friends/dumpling-steam.webp",
   frames: 12,
@@ -421,30 +427,77 @@ const ACTS: Record<Friend, Act> = {
     pose: (v) => v.hold(CONNOR_FANS, 3),
   },
 
-  /** The lion walks in and roars, and the seat shakes. */
+  /** The lion stalks, springs onto the avatar and roars. */
   hunter: {
-    needs: () => [HUNTER_WALKS.src, HUNTER_ROARS.src],
+    needs: () => [HUNTER_WALKS.src, HUNTER_POUNCES.src, HUNTER_ROARS.src],
     scale: 1.25,
     run: async (v) => {
-      await v.enter(HUNTER_WALKS);
-      v.hold(HUNTER_ROARS, 0);
-      await wait(350);
-      v.hold(HUNTER_ROARS, 1);
-      await wait(300);
-      v.hold(HUNTER_ROARS, 2);
-      play("roar");
+      // Approach from the side with room to crouch, even for a seat against the rail.
+      const fromLeft = v.x + v.size / 2 >= innerWidth / 2;
+      const side = fromLeft ? -1 : 1;
+      const room = fromLeft ? v.x : innerWidth - v.x - v.size;
+      const start = side * Math.min(room, 1.8 * v.size);
+      if (!fromLeft) v.body.style.scale = "-1 1";
+      v.loop(HUNTER_WALKS);
+      await v.move(
+        v.el,
+        [{ transform: v.spot(side * (room + v.size)) }, { transform: v.spot(start) }],
+        Math.min(1400, 550 + (room - Math.abs(start)) * 2),
+      );
+      if (!v.el.isConnected) return;
+      v.hold(HUNTER_POUNCES, 0);
+      await wait(140);
+      v.hold(HUNTER_POUNCES, 1);
+      await wait(280);
+      if (!v.el.isConnected) return;
+
+      // Aim the front paws at the avatar. At your own seat, stay above the cards.
+      const land = side * 0.3 * v.size;
+      const rise = v.own ? 0 : v.size * 0.24;
+      const height = Math.min(v.size * 0.55, v.y + v.size * 0.25 - rise);
+      const flight = 3 * HUNTER_POUNCES.ms;
+      v.hold(HUNTER_POUNCES, 2);
+      v.body.animate(
+        [
+          { backgroundPosition: at(HUNTER_POUNCES, 2) },
+          { backgroundPosition: at(HUNTER_POUNCES, 4) },
+        ],
+        { duration: flight, easing: "steps(3, jump-none)" },
+      );
+      await v.move(
+        v.el,
+        [0, 0.25, 0.5, 0.75, 1].map((t) => ({
+          transform: v.spot(start + (land - start) * t, -rise * t - 4 * height * t * (1 - t)),
+        })),
+        flight,
+        "linear",
+      );
+      if (!v.el.isConnected) return;
+      v.hold(HUNTER_POUNCES, 5);
       if (v.seat.isConnected)
         v.seat.animate(
-          [0, -5, 5, -4, 4, 0].map((x) => ({ translate: `${x}px 0` })),
-          { duration: 180, iterations: 6 },
+          ["0 0", "0 7px", "-4px -2px", "3px 1px", "-2px 0", "0 0"].map((translate) => ({
+            translate,
+          })),
+          { duration: 360 },
         );
+      await wait(160);
+      if (!v.el.isConnected) return;
+      // Stay low until he's back at seat level so the mane clears the top edge.
+      v.hold(HUNTER_WALKS, 0);
+      await v.move(v.el, [{ transform: v.spot(land, -rise) }, { transform: v.spot() }], 180);
+      v.hold(HUNTER_ROARS, 1);
+      await wait(160);
+      if (!v.el.isConnected) return;
+      v.hold(HUNTER_ROARS, 2);
+      play("roar");
       await v.move(
         v.body,
         [{ transform: "none" }, { transform: "scale(1.08)", offset: 0.2 }, { transform: "none" }],
         1100,
       );
       v.hold(HUNTER_ROARS, 3);
-      await wait(900);
+      await wait(550);
       await v.fade();
     },
     pose: (v) => v.hold(HUNTER_ROARS, 2),
