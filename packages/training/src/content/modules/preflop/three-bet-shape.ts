@@ -16,7 +16,12 @@ const aceFiveReg: Spot = {
   villains: {
     CO: {
       type: "reg",
-      notes: "Opens most cutoffs when it's folded to him. Folded to your last two re-raises.",
+      notes: "Opens a lot of cutoffs. Folded five of the last six times somebody re-raised him.",
+    },
+    SB: { type: "rec", notes: "Hasn't re-raised tonight." },
+    BB: {
+      type: "rec",
+      notes: "Hasn't re-raised tonight. Lets his blind go when it gets expensive.",
     },
   },
   line: { pre: "CO raise 10" },
@@ -136,7 +141,7 @@ export const THREE_BET_SHAPE: Lesson = {
                 act: "raise",
                 to: 30,
                 verdict: "best",
-                why: "He opens wide and lets go. When he does call, you've still got an ace, a suit and the button.",
+                why: "He opens wide, lets go nearly every time, and the blinds are quiet. When he does call, you've still got an ace, a suit and the button.",
               },
             ],
             explain:
@@ -202,7 +207,7 @@ export const THREE_BET_SHAPE: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Same reg, and this time you have [Kd Qd]. It's a much better hand than ace-five, so it's tempting to raise it for value. Follow it one step further. He folds about three opens in four when he's re-raised. Which ones?",
+          text: "Same reg, and this time you have [Kd Qd]. It's a much better hand than ace-five, so it's tempting to raise it for value. Follow it one step further. Say he folds about three opens in four when he's re-raised. Which ones?",
         },
         {
           kind: "question",
@@ -226,7 +231,7 @@ export const THREE_BET_SHAPE: Lesson = {
               { id: "tens", label: "T-T and 9-9", in: "stays" },
             ],
             explain:
-              "The worse kings and queens go away, and those were the hands you'd have made money from. What stays is mostly A-K, A-Q and pairs. K-Q suited has about 40% against that. If you just call, all the dominated hands are still in the pot with you.",
+              "The worse kings and queens go away, and those were the hands you'd have made money from. What stays is mostly A-K, A-Q and pairs. K-Q suited has about 33% against that. If you just call, all the dominated hands are still in the pot with you.",
           },
         },
         {
@@ -272,16 +277,22 @@ export const THREE_BET_SHAPE: Lesson = {
               unit: "%",
             },
             {
-              say: "He opens about 330 combos and plays on with around 90, so he folds",
+              say: "If he opens about 330 combos and plays on with 90, he folds",
               sum: "240 / 330",
               is: 73,
+              unit: "%",
+            },
+            {
+              say: "The blinds have to fold as well. Give each a real hand 3 times in 100",
+              sum: "(240 / 330) * 0.97 * 0.97",
+              is: 68,
               unit: "%",
             },
           ],
         },
         {
           kind: "text",
-          text: "So it's a little better than even before you've counted the times he calls and you flop something. Pick bluffs from hands *just* short of being a good call: small suited aces first. Hands you'd never have played don't become good because you're feeling creative.",
+          text: "So the folds nearly pay for it by themselves. What tips it into profit is the times he calls, because then you've got the button, an ace and a suit in a pot he isn't sure about. That's why the hand matters, and why it needs *this* man and quiet blinds. If he folded half the time you'd be giving money away, whatever you held.\n\nPick bluffs from hands *just* short of being a good call: small suited aces first. Hands you'd never have played don't become good because you're feeling creative.",
         },
       ],
     },
@@ -370,7 +381,7 @@ export const THREE_BET_SHAPE: Lesson = {
               },
             ],
             explain:
-              "A bluff needs two things: hands in their range that ought to fold, and a person who'll fold them. The nit up front is missing the first. (Catch him raising the button and he's got both, so an A-4 suited now and then is fair.) Most people are missing the second. That mostly leaves a certain kind of reg.",
+              "A bluff needs two things: hands in their range that ought to fold, and a person who'll fold them. The nit up front is missing the first. (He doesn't loosen up much on the button either, so don't go looking for it there.) Most people are missing the second. That mostly leaves a certain kind of reg.",
           },
         },
         {
@@ -490,7 +501,7 @@ export const THREE_BET_SHAPE: Lesson = {
                     "The hand's worth the same in a showdown. The part of its value that came from him folding is gone, because he doesn't.",
                 },
                 shift:
-                  "The cards, the seat and the $10 are the same. The bluff was worth making for the three times in four the reg let go, and this man hasn't let go once.",
+                  "The cards, the seat and the $10 are the same. The bluff was worth making because the reg let go five times in six, and this man hasn't let go once.",
               },
               {
                 id: "aq-rec",

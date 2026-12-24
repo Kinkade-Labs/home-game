@@ -226,6 +226,8 @@ export interface Kept {
   answers: Record<string, Given>;
   /** Blocks opened a bit at a time (the arithmetic, a what-if's run) that have been seen through. */
   seen?: string[];
+  /** Which go at it this is: the answers come in this one's order. */
+  go?: string;
 }
 
 const keptKey = (who: string, run: string) => `training:run:${who}:${run}`;

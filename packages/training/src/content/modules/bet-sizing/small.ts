@@ -24,7 +24,7 @@ const nutsQuiet = vary(floppedNuts, {
     CO: {
       type: "rec",
       tendencies: ["raises-only-the-nuts"],
-      notes: "Just called with two pair and with a set tonight, and called big bets with both.",
+      notes: "On wet boards tonight: just called $20 with two pair, then just called $25 with a set.",
     },
   },
 });
@@ -142,14 +142,14 @@ export const smallBets: Lesson = {
                 act: "bet",
                 size: 0.34,
                 verdict: "best",
-                why: "Sevens can call it and nines can't resist raising it.",
+                why: "Sevens can call it and a set can't resist raising it.",
               },
               {
                 id: "pot",
                 act: "bet",
                 size: 1,
-                verdict: "fine",
-                why: "Not silly at all. Queens and draws pay it. You lose the bottom of their range, and some of the raises.",
+                verdict: "best",
+                why: "Just as good. Queens and draws pay it now. You lose the bottom of their range, and the raises.",
               },
               {
                 id: "huge",
@@ -160,7 +160,7 @@ export const smallBets: Lesson = {
               },
             ],
             explain:
-              "It's closer than it looks, and it hangs on one thing you know about them: they raise big hands on wet boards. If that's right, $25 gets a set to put in $85 of its own idea. If it's wrong, bet bigger. More on that in a minute.",
+              "These two are about level. $75 collects more tonight from the queens and draws. $25 collects something from hands that would fold to $75, and it gets a set to put in $85 of its own idea.\n\nThat last part rests on what you've seen: they raise the small bets and only call the big ones. Without that, bet $75. Most people never even look at the $25, so let's see what it does.",
           },
         },
       ],
@@ -194,7 +194,7 @@ export const smallBets: Lesson = {
                 label: "The other J-T suited",
                 hands: "JTs",
                 in: "raises",
-                why: "Same hand as you, same urge to get it in.",
+                why: "Same hand as you, same urge to get it in. You'll usually split.",
               },
               { id: "queens", label: "A-Q, K-Q, Q-J suited", hands: "AQ, KQ, QJs", in: "both" },
               {
@@ -213,7 +213,7 @@ export const smallBets: Lesson = {
               },
             ],
             explain:
-              "36 hands only come along for the small one, and they're nearly drawing dead. At the other end, nine hands turn into a raise. The queens and spades don't care, and you'll be charging them on the next two streets anyway.",
+              "Add it up. 36 hands only come along for the small one, and at $25 each that's $900. The 31 queens and spades would put in another $50 each for the big one: $1,550. So today the big bet is ahead.\n\nTwo things pull it back. You'll be charging those queens on the next two streets either way, so most of that $50 is late, not lost. And six sets turn into a raise, with all their chips behind it. Call it even.",
           },
         },
       ],
@@ -265,7 +265,7 @@ export const smallBets: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Not as small as you can go. You want the **biggest** number that still does both jobs: nines still raise it, sevens still call it. In this pot that's about $25. If this person would raise $40 with a set and call it with sevens, bet $40.\n\nBoth jobs need people who react, so check that they will.",
+          text: "Not as small as you can go. You want the **biggest** number that still does both jobs: a set still raises it, sevens still call it. In this pot that's about $25. If this person would raise $40 with a set and call it with sevens, bet $40.\n\nBoth jobs need people who react, so check that they will.",
         },
         {
           kind: "question",
@@ -335,7 +335,7 @@ export const smallBets: Lesson = {
             within: 2,
             unit: "%",
             explain:
-              "7 ÷ 28. One time in four.\n\nNow look at what this person calls raises with: anything pretty. More than half of those hands have no pair on this flop, and there isn't a draw to hang on to. King-ten, queen-nine, nine-eight. Some of them beat your jack-high. Most of them let it go for $7.",
+              "7 ÷ 28. One time in four.\n\nNow look at what this person calls raises with: anything pretty. About half of those hands have no pair on this flop, and hardly any have a draw: 5-4 and its cousins have a gutshot, and that's about it. King-ten, queen-nine, nine-eight have nothing. If only half of the nothing lets go for $7, you've already got your quarter.",
           },
         },
         {
@@ -358,7 +358,7 @@ export const smallBets: Lesson = {
                 act: "bet",
                 size: 0.33,
                 verdict: "best",
-                why: "It has to work a quarter of the time and it works nearly half.",
+                why: "It has to work a quarter of the time, and about half of what they hold has nothing.",
               },
               {
                 id: "big",
@@ -369,7 +369,7 @@ export const smallBets: Lesson = {
               },
             ],
             explain:
-              "The hands with nothing are inelastic: they fold to any bet at all, so pay as little as you can for it. The aces are inelastic too, the other way.\n\nThen stop. If they call, they've got an ace or a pair, and the folding part of their range went home on the flop. A second bet is asking the people who stayed.",
+              "The hands with nothing are inelastic: they fold to any bet at all, so pay as little as you can for it. The aces are inelastic too, the other way.\n\nIt needs a person who gives up when they miss. Somebody who calls once with any two overcards, or likes to check-raise a small bet, takes the profit out of it.\n\nThen stop. If they call, they've got an ace or a pair, and the folding part of their range went home on the flop. A second bet is asking the people who stayed.",
           },
         },
       ],
@@ -422,7 +422,7 @@ export const smallBets: Lesson = {
           head: ["You bet small", "[Js 9s 2c]", "[Ad 7s 2h]"],
           rows: [
             ["Their big hands", "Raise: too many bad cards", "Call. What's the rush?"],
-            ["Their draws", "Call", "There aren't any"],
+            ["Their draws", "Call", "Hardly any: 5-4, 5-3, 4-3"],
             ["Their nothing", "Has a gutshot, calls", "Folds, for any price"],
             ["Good for", "Your good hands", "Your nothing hands, once"],
           ],
@@ -505,7 +505,7 @@ export const smallBets: Lesson = {
                 kind: "choice",
                 think: "goal",
                 concepts: ["value-target", "elastic"],
-                prompt: "You bet $25 with the straight. Which result are you happiest with?",
+                prompt: "Say you bet $25 with the straight. Which result are you happiest with?",
                 options: [
                   {
                     id: "raise",
@@ -575,7 +575,7 @@ export const smallBets: Lesson = {
                 id: "quiet",
                 changes: "player",
                 from: "start",
-                say: "A rec again, but one who just calls with sets. You've seen it twice tonight, both times for big bets.",
+                say: "A rec again, but one who just calls with sets. You've seen it twice tonight, and both times the bet was small.",
                 table: { spot: nutsQuiet },
                 question: {
                   id: "quiet",
@@ -653,7 +653,7 @@ export const smallBets: Lesson = {
               },
             ],
             lesson:
-              "Small stayed right when the hand changed and stopped being right when the person did. It depends on what *they* do with it.",
+              "With the first rec it was $25 or $75, take your pick. Change the hand and small was still fine. Change the person and it wasn't. It depends on what *they* do with it.",
           },
         },
       ],
@@ -733,7 +733,7 @@ export const smallBets: Lesson = {
             think: "choose",
             concepts: ["capped", "pot-odds"],
             prompt:
-              "You bet $25 with [Ad 9h]. They make it $85. This rec raises two pair and sets on boards like this.",
+              "You bet $25 with [Ad 9h]. They make it $85. This rec raises small bets with two pair and sets on boards like this.",
             options: [
               {
                 id: "fold",

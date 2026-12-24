@@ -4,13 +4,14 @@
  */
 import type { Question, Verdict } from "@home-game/training";
 import { countCombos, HAND_NAMES, rangeCells } from "./kit/poker";
-import { money, sizeWords } from "./kit/spot";
+import { money, type SizeStep, sizeWords } from "./kit/spot";
 
 /** What someone answered. Plain data, so a half-finished lesson can be kept. */
 export type Given =
   | { kind: "choice" | "act"; option: string }
   | { kind: "pick"; options: string[] }
-  | { kind: "size"; share: number }
+  /** `band` is the one it was in; `amount` the dollars it said, when there was a table to size against. */
+  | { kind: "size"; share: number; band: number; amount?: number }
   | { kind: "number"; value: number }
   | { kind: "sort"; at: Record<string, string> }
   | { kind: "range"; cells: string[] }
@@ -33,8 +34,20 @@ const parts = (score: number): Mark => {
 
 type Of<K extends Question["kind"]> = Extract<Question, { kind: K }>;
 
-export function bandAt(question: Of<"size">, share: number) {
-  return question.bands.find((b) => share <= b.upTo + 1e-9) ?? question.bands.at(-1);
+/** The band a bare share is in, for a question with no table to turn it into dollars. */
+export function bandOf(question: Of<"size">, share: number): number {
+  const i = question.bands.findIndex((b) => share <= b.upTo + 1e-9);
+  return i < 0 ? question.bands.length - 1 : i;
+}
+
+/** A band as the bets in it: "$20 to $35", or "$45" when there's only one. */
+export function bandText(question: Of<"size">, band: number, steps?: SizeStep[]): string {
+  const mine = steps?.filter((s) => s.band === band) ?? [];
+  const [first, last] = [mine[0], mine.at(-1)];
+  if (first && last)
+    return first === last ? money(first.amount) : `${money(first.amount)} to ${money(last.amount)}`;
+  const from = question.bands[band - 1]?.upTo ?? question.from;
+  return `${Math.round(from * 100)}% to ${Math.round((question.bands[band]?.upTo ?? question.to) * 100)}% of the pot`;
 }
 
 /** The buckets an item belongs in: one, or any of several. */
@@ -90,7 +103,7 @@ export function markOf(question: Question, given: Given): Mark {
     }
     case "size":
       return flat(
-        (given.kind === "size" ? bandAt(question, given.share)?.verdict : undefined) ?? "wrong",
+        (given.kind === "size" ? question.bands[given.band]?.verdict : undefined) ?? "wrong",
       );
     case "number": {
       const off = Math.abs((given.kind === "number" ? given.value : Infinity) - question.answer);
@@ -164,7 +177,6 @@ export function answerWords(
   question: Question,
   given: Given,
   amounts: Record<string, string> = {},
-  dollars?: (share: number) => number,
 ): string {
   if (question.kind === "choice" && given.kind === "choice")
     return question.options.find((o) => o.id === given.option)?.label ?? "";
@@ -178,9 +190,9 @@ export function answerWords(
       .map((o) => o.label)
       .join(", ");
   if (given.kind === "size")
-    return dollars
-      ? `${money(dollars(given.share))}, ${sizeWords(given.share)}`
-      : sizeWords(given.share);
+    return given.amount === undefined
+      ? sizeWords(given.share)
+      : `${money(given.amount)}, ${sizeWords(given.share)}`;
   if (question.kind === "number" && given.kind === "number")
     return unitText(given.value, question.unit);
   if (question.kind === "sort") {
@@ -188,7 +200,8 @@ export function answerWords(
     const right = question.items.filter((i) => homes(i).includes(at[i.id] ?? "")).length;
     return `${right} of ${question.items.length} placed right`;
   }
-  if (given.kind === "range") return `${countCells(given.cells)} combos`;
+  if (given.kind === "range")
+    return `${countCells(given.cells, question.kind === "range" ? question.dead : "")} combos`;
   if (question.kind === "say" && given.kind === "say")
     return `${given.hits.length} of ${question.points.length} points`;
   return "";
@@ -198,7 +211,7 @@ export function answerWords(
 export function bestWords(
   question: Question,
   amounts: Record<string, string> = {},
-  dollars?: (share: number) => number,
+  steps?: SizeStep[],
 ): string {
   switch (question.kind) {
     case "choice":
@@ -214,12 +227,7 @@ export function bestWords(
         .join(", ");
     case "size": {
       const i = question.bands.findIndex((b) => b.verdict === "best");
-      const band = question.bands[i];
-      if (!band) return "";
-      const from = question.bands[i - 1]?.upTo ?? question.from;
-      return dollars
-        ? `${money(dollars(from))} to ${money(dollars(band.upTo))}`
-        : `${sizeWords(from)} to ${sizeWords(band.upTo)}`;
+      return i < 0 ? "" : bandText(question, i, steps);
     }
     case "number":
       return unitText(question.answer, question.unit);
@@ -228,5 +236,6 @@ export function bestWords(
   }
 }
 
-export const countCells = (cells: string[]) =>
-  cells.length ? Math.round(countCombos(cells.join(", "))) : 0;
+/** `dead`: cards nobody can have, taken out of the count. */
+export const countCells = (cells: string[], dead = "") =>
+  cells.length ? Math.round(countCombos(cells.join(", "), dead)) : 0;

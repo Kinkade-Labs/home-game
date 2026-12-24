@@ -823,3 +823,7 @@
     transform: translateY(8px);
   }
 }
+
+.tr-nobr {
+  white-space: nowrap;
+}

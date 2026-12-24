@@ -46,7 +46,7 @@ const missedAgainstPolar: Spot = {
     river: { card: "2h", acts: "CO bet 70" },
   },
 };
-/** The ace-eight hand from the very first module, word for word. */
+/** The ace-eight hand from the very first module, at $2/$5 and with one fold seen. */
 const aceEight: Spot = {
   id: "facing-bets.ace-eight-against-jacks",
   blinds: [2, 5],
@@ -1077,7 +1077,7 @@ export const raiseBack: Lesson = {
           concepts: ["fold-equity", "break-even"],
           kind: "number",
           prompt:
-            "You know this one. [Ac 8c], and they've bet $20, checked the king, and bet $50 into $82. If you raise to $420, how often do they have to fold?",
+            "You know this one, though it's $2/$5 now and there's something new in their notes. [Ac 8c], and they've bet $20, checked the king, and bet $50 into $82. If you raise to $420, how often do they have to fold?",
           hint: "What you risk, over what you risk plus what's out there.",
           answer: 76,
           within: 3,
@@ -1115,8 +1115,8 @@ export const raiseBack: Lesson = {
               id: "big",
               act: "raise",
               to: 420,
-              verdict: "fine",
-              why: "You've read the hand right and all four boxes are ticked. You also need three folds in four, and you've seen one.",
+              verdict: "wrong",
+              why: "You've read the hand right and all four boxes are ticked. You also need three folds in four, and you've seen exactly one.",
             },
           ],
           explain:

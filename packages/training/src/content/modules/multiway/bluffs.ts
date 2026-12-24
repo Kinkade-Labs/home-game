@@ -174,23 +174,23 @@ export const BLUFFS: Lesson = {
                 id: "very",
                 label: "Very. Three people called a raise, one of them has a king",
                 verdict: "wrong",
-                why: "Reasonable *before* the flop. Since then they've had five chances between them to bet one.",
+                why: "Reasonable *before* the flop. Since then they've had five chances between them to bet one, and there are only two left to have.",
               },
               {
                 id: "little",
                 label: "A bit. Two are on the board and nobody's acted like they have one",
                 verdict: "best",
-                why: "Only two kings left in the deck, and the blinds have now checked three of a kind if they hold one.",
+                why: "Only two kings left in the deck, and the one man who could have bet the flop last, with everybody checking to him, didn't.",
               },
               {
                 id: "not",
                 label: "Not at all. A king would have bet the flop",
                 verdict: "wrong",
-                why: "Most would. In a four-way pot a shy king checks sometimes, so leave yourself a little doubt, mostly about the man behind you.",
+                why: "From the hijack, usually. From the blinds, no: people check their good hands to the raiser. Leave yourself a little doubt about those two.",
               },
             ],
             explain:
-              "With two of them on the board, about one hand in seven that calls your raise has a king in it. A shy one might check the flop. Checking *again* with three of a kind is hard to do. So the blinds hardly ever have it, and the hijack, who's only checked once, has it now and then.",
+              "With two of them on the board, about one hand in seven that calls your raise has a king in it. Then weigh the checks, because they aren't worth the same.\n\nThe hijack's says the most. Three people had checked, he was last, and a king usually bets there. The blinds' flop checks say almost nothing: everybody checks to the raiser. Their second check says a bit more, though three kings do sometimes sit and wait for you to bet.",
           },
         },
       ],
@@ -311,7 +311,7 @@ export const BLUFFS: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Here's the one that catches people who've just learned the last one. Same hand, same three callers. The flop's [As Kd Qc], checked all round. The turn is another ace. The blinds check.\n\n“An ace would've bet. So nobody has one. So I bet $15.” Everything up to the last sentence is decent thinking.",
+          text: "Here's the one that catches people who've just learned the last one. Same hand, same three callers. The flop's [As Kd Qc], checked all round. The turn is another ace. The blinds check.\n\n“An ace would've bet. So nobody has one. So I bet $15.” A weak ace might have been shy of that flop, but most of it's decent thinking, up to the last sentence.",
         },
         {
           kind: "question",
@@ -460,7 +460,7 @@ export const BLUFFS: Lesson = {
           kind: "callout",
           tone: "key",
           title: "The person who cancels the bluff",
-          text: "Before you bluff more than one person, find the one *least* likely to fold and ask only about them. If it's a {station}, you're finished. And if you're thinking of *raising* a bet, with somebody behind who hasn't spoken, you nearly always are too.",
+          text: "Before you bluff more than one person, start with the one *least* likely to fold. All of them together can't fold more often than that one does. If your bet needs 28% and she folds a quarter of the time, you're finished and the others don't matter. If she clears it, multiply in the rest.\n\nAnd if you're thinking of *raising* a bet, with somebody behind who hasn't spoken, you're nearly always finished too.",
         },
       ],
     },
@@ -538,7 +538,7 @@ export const BLUFFS: Lesson = {
                     "Suppose the rec folds 60% and she folds 40%. That's 24% together, and you needed 28. One person did that, on the best board there is.",
                 },
                 shift:
-                  "The board's as good as it was, and so is your story. You need everyone, so the least foldable person sets the odds.",
+                  "The board's as good as it was, and so is your story. You need everyone, so the least foldable person sets the ceiling.",
               },
               {
                 id: "ace-instead",
@@ -574,7 +574,7 @@ export const BLUFFS: Lesson = {
                     },
                   ],
                   explain:
-                    "Hardly anyone checks a king twice. *Everyone* with ace-high checked the flop, because it was nothing then. The good card pairs something they'd already have bet. An ace that wasn't out there yet is just a card a lot of them were waiting for.",
+                    "Not many people check a king twice. *Everyone* with ace-high checked the flop, because it was nothing then. The good card pairs something they'd already have bet. An ace that wasn't out there yet is just a card a lot of them were waiting for.",
                 },
                 shift:
                   "It looks scarier than the second king and it's far worse to bluff. What matters is whether they'd have *told you* about it a street ago.",
@@ -627,7 +627,7 @@ export const BLUFFS: Lesson = {
   ],
   takeaways: [
     "Folds multiply: 60, 36, 22. The best board there is gets a small bluff through two people, and not quite through three.",
-    "Ask only about the person least likely to fold. If it's a station, you're done.",
+    "Start with the person least likely to fold. The bluff can't work more often than they fold.",
     "The good card pairs something they'd already have bet. A brand-new ace isn't that card.",
     "If you want to fire at a crowd, do it with a big draw, and never as a raise with somebody still to act.",
   ],
@@ -838,7 +838,7 @@ export const BLUFFS: Lesson = {
               id: "station",
               label: "The station's",
               verdict: "best",
-              why: "The other two can fold. She's the only question.",
+              why: "The other two can fold. If she doesn't, it doesn't matter what they do.",
             },
             {
               id: "reg",
@@ -848,7 +848,7 @@ export const BLUFFS: Lesson = {
             },
           ],
           explain:
-            "And once you've thought about her for two seconds, you check. It isn't an insult to the bluff. It's her pot to call.",
+            "All three together can't fold more often than she does. If that's one time in five, no size you'd want to bet gets there, so you check. The other two are worth a look only when the hardest one to move can be moved.",
         },
       ],
     },
@@ -1119,7 +1119,7 @@ export const BLUFFS: Lesson = {
                 "All the reasons you gave up with nine-high are reasons to bet this. He has a pair, he doesn't think you have it, and he's already called once.",
             },
             shift:
-              "His range didn't change by a single card. You were asking it to fold, and now you're asking it to call.",
+              "He did the same thing, so he has the same sort of hand, with a king less often now that you've got one. You were asking it to fold, and now you're asking it to call.",
           },
         ],
         lesson:
@@ -1147,7 +1147,7 @@ export const BLUFFS: Lesson = {
           prompt:
             "Talk yourself into this bluff properly: who might have it, what folds, who worries you, and what you do if you're called.",
           model:
-            "Two kings are out and the big blind has checked twice, so I'm not worried about him. The hijack's only checked once, so it's him if it's anyone. Most of what's left has no pair on this board, and there are only two of them to get through. Neither's a station. I bet $12 and I need it to work a bit over one time in four. If anybody calls, I check the river and I've lost $22 on the hand.",
+            "Two kings are out. The hijack was last to act on the flop and didn't bet, so he mostly hasn't got one. The big blind checked the flop to me like everybody does, then checked again. He could be sitting on it, but not often. Most of what's left has no pair on this board, and there are only two of them to get through. Neither's a station. I bet $12 and I need it to work a bit over one time in four. If anybody calls, I check the river and I've lost $22 on the hand.",
           points: [
             "You said why a king is unlikely, for each of them",
             "You named the hands that fold",

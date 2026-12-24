@@ -28,7 +28,7 @@ import {
   wake,
 } from "@home-game/dealer";
 import { decide, makeProfile, type Profile } from "../bots";
-import type { ActVerb } from "../spot/line";
+import { type ActVerb, streetActs } from "../spot/line";
 import {
   HERO_ID,
   type PlayedSpot,
@@ -128,11 +128,13 @@ function seated(deal: Deal): { state: TableState; random: Random } {
   const stackOf = (seat: Position) =>
     cents(seat === spot.hero ? (spot.stack ?? 200) : (spot.villains[seat]?.stack ?? 200));
   const stacks = seats.map(stackOf);
+  // As many as the line posts, so the dealer deals after the last one instead of asking the next.
+  const straddles = streetActs(spot, "pre").filter((a) => a.verb === "straddle").length;
   const settings = defaultSettings({
     seats: seats.length,
     stakes: { smallBlind: cents(small), bigBlind: cents(big), ante: 0 },
     buyIn: { min: Math.min(...stacks), max: Math.max(...stacks) },
-    straddles: 0,
+    straddles: Math.min(3, straddles) as 0 | 1 | 2 | 3,
     runItTwice: "off",
     sideGames: [],
     repeatingBombPots: [],
@@ -214,8 +216,9 @@ class Hand {
     for (const { act } of this.opening.frames) {
       if (!act) continue;
       const player = this.id(act.position);
-      const o = optionsOf(this.state, player);
-      this.apply(player, actionFor(act.verb, act.amount, o));
+      // Before the cards, so there's no betting to ask about yet.
+      if (act.verb === "straddle") this.apply(player, { type: "straddle" });
+      else this.apply(player, actionFor(act.verb, act.amount, optionsOf(this.state, player)));
     }
   }
 

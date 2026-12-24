@@ -47,7 +47,7 @@ export const nitBarrel: Spot = {
   villains: {
     BB: {
       type: "nit",
-      notes: "Folded a flush draw to a $30 bet earlier, and told everyone about it.",
+      notes: "Earlier they folded king-queen face up when an ace came on the turn. The bet was $30.",
     },
   },
   line: {
@@ -257,12 +257,12 @@ export const THE_NIT: Lesson = {
                 why: "They were ahead a second ago and now there's an ace. Plenty of nits let it go right here; a stubborn one calls once more.",
               },
               { id: "tens", label: "J-J, T-T, 9-9, 8-8", hands: "JJ, TT, 99, 88", in: "folds" },
-              { id: "small", label: "6-6 down to 3-3", hands: "66-33", in: "folds" },
+              
               { id: "aq", label: "A-Q", hands: "AQ", in: "stays" },
               { id: "sets", label: "7-7 and 2-2", hands: "77, 22", in: "stays" },
             ],
             explain:
-              "The pairs under the queen go, and there are 45 combos of those. Ace-queen and the sets stay: 15. The queens are the swing, and with a nit they swing towards the door.",
+              "The pairs under the queen go: 21 combos. Ace-queen and the sets stay: 15. The 21 queens are the swing, and the one you've seen swung towards the door. Sixes and smaller aren't here, because this person let them go on the flop.",
           },
         },
         {
@@ -278,7 +278,7 @@ export const THE_NIT: Lesson = {
                 id: "check",
                 act: "check",
                 verdict: "fine",
-                why: "You see a river for free and win when a jack comes. That's four cards.",
+                why: "You see a river for free and win when a jack comes. That's four cards. If they'd never shown you a queen folding, this would be as good.",
               },
               {
                 id: "small",
@@ -292,7 +292,7 @@ export const THE_NIT: Lesson = {
                 act: "bet",
                 size: 0.75,
                 verdict: "best",
-                why: "One pair hates this card and this price. It has to work 44% of the time. If just the pairs under the queen fold, you're past that already.",
+                why: "One pair hates this card and this price. It has to work 44% of the time. Jacks down to eights are 37% by themselves, so you need a few of the queens, and you've seen one go for less.",
               },
             ],
             explain:
@@ -325,8 +325,8 @@ export const THE_NIT: Lesson = {
             {
               label: "Calls the flop",
               parts: [
-                { label: "Sets, two pair, good queens", share: 45, tone: "value" },
-                { label: "Smaller pairs", share: 50, tone: "medium" },
+                { label: "Sets, any queen", share: 60, tone: "value" },
+                { label: "Smaller pairs", share: 35, tone: "medium" },
                 { label: "Missed", share: 5, tone: "air" },
               ],
             },
@@ -360,7 +360,7 @@ export const THE_NIT: Lesson = {
                 act: "bet",
                 size: 0.75,
                 verdict: "wrong",
-                why: "It has to work 43% of the time. If every queen folds and no ace does, you're about there. That's a lot of ifs for no profit.",
+                why: "It has to work 43% of the time. Say every queen left lets go. That's one time in four.",
               },
               {
                 id: "shove",

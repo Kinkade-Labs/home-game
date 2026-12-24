@@ -24,7 +24,13 @@ export const aceQueenWet: Spot = {
   stack: 1000,
   hero: "BTN",
   cards: "Ah Qc",
-  villains: { BB: { type: "rec", notes: "Plays a lot of hands and hates folding a draw." } },
+  villains: {
+    BB: {
+      type: "rec",
+      notes:
+        "Raises the flop with two pair, sets and straights: three times tonight. Called $140 on a turn last week with a bare flush draw.",
+    },
+  },
   line: {
     pre: "BTN raise 20, BB call",
     flop: { cards: "Qs Jd 9d", acts: "BB check, BTN bet 20, BB call" },
@@ -70,7 +76,8 @@ export const nutFlush: Spot = {
   villains: {
     BB: {
       type: "rec",
-      notes: "Paid $80 on a river last week with a jack. Folded a queen face up to $140.",
+      notes:
+        "Paid $80 on a river last week with a jack. Twice since then has let one pair go to $140 or so, once a queen, face up.",
     },
   },
   line: {
@@ -82,8 +89,8 @@ export const nutFlush: Spot = {
 };
 
 export const nutFlushMissed = vary(nutFlush, {
-  id: "bet-sizing.kq-no-spade",
-  cards: "Kc Qc",
+  id: "bet-sizing.ak-one-spade",
+  cards: "As Kd",
 });
 
 export const nutFlushReg = vary(nutFlush, {
@@ -109,7 +116,13 @@ export const floppedNuts: Spot = {
   stack: 300,
   hero: "BTN",
   cards: "Jd Td",
-  villains: { CO: { type: "rec", notes: "Raises two pair and sets on wet boards straight away." } },
+  villains: {
+    CO: {
+      type: "rec",
+      notes:
+        "On wet boards tonight: raised a $20 bet with a set and a $25 one with two pair. Just called $70 with another set.",
+    },
+  },
   line: {
     pre: "CO raise 10, BTN raise 35, CO call",
     flop: { cards: "Qs 9s 8c", acts: "CO check" },
@@ -156,7 +169,13 @@ export const setBlankTurn: Spot = {
   stack: 300,
   hero: "BTN",
   cards: "6s 6c",
-  villains: { BB: { type: "rec", notes: "Raises sets and two pair early. Calls with the rest." } },
+  villains: {
+    BB: {
+      type: "rec",
+      notes:
+        "Raises sets and two pair early. Paid $70 on a turn tonight with queen-nine, and $80 on another with a bare flush draw.",
+    },
+  },
   line: {
     pre: "BTN raise 12, BB call",
     flop: { cards: "Qh 6h 4d", acts: "BB check, BTN bet 12, BB call" },
@@ -192,7 +211,7 @@ export const missedKingTen: Spot = {
     CO: {
       type: "rec",
       notes:
-        "Bets the river the moment a flush gets there for them. Has folded top pair to a big river bet twice tonight, once to $550.",
+        "Bets the river the moment a flush gets there for them. Has faced two big river bets tonight with top pair and folded both, once to $550.",
     },
   },
   line: {
@@ -231,7 +250,11 @@ export const aceJackRiver: Spot = {
   hero: "BTN",
   cards: "Ad Jh",
   villains: {
-    BB: { type: "rec", notes: "Pays one more bet with a jack. Folds one to a really big one." },
+    BB: {
+      type: "rec",
+      notes:
+        "Pays one more bet with a jack, folds one to a really big one. Raises most big hands on the turn.",
+    },
   },
   line: {
     pre: "BTN raise 10, BB call",

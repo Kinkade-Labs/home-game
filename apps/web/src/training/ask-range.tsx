@@ -33,7 +33,7 @@ export function AskRange({
   const laying = useRef(true);
   const families = useMemo(() => FAMILIES.map((f) => ({ ...f, names: names(f.range) })), []);
   const cells = [...on];
-  const combos = countCells(cells);
+  const combos = countCells(cells, question.dead);
   useDock({
     label: on.size ? `Lock in ${combos} combos` : "Paint the hands",
     ready: on.size > 0,
@@ -136,7 +136,7 @@ export function RangeResult({ question, cells }: { question: Paint; cells: strin
                     : r.list.join(" ")}
                 </em>
               </span>
-              <b className="fig">{plural(countCells(r.list), "combo")}</b>
+              <b className="fig">{plural(countCells(r.list, question.dead), "combo")}</b>
             </span>
           </li>
         ))}

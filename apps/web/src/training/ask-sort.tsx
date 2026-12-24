@@ -135,7 +135,7 @@ export function AskSort({
       <div className="pool">
         {loose.length ? loose.map((i) => chip(i.id)) : <p>All placed. Tap one to move it.</p>}
       </div>
-      <div className="buckets">
+      <div className="buckets" data-many={question.buckets.length > 4 || undefined}>
         {question.buckets.map((b) => {
           const mine = question.items.filter((i) => at[i.id] === b.id).map((i) => i.id);
           return (

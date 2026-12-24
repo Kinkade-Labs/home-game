@@ -45,7 +45,7 @@ export const dryEights: Spot = {
   hero: "BB",
   cards: "8c 8d",
   villains: {
-    BTN: { type: "maniac", notes: "Bets every flop that's checked to them, and most turns." },
+    BTN: { type: "maniac", notes: "Bets every flop that's checked to them, and most turns. Raised on the flop three times tonight, and folded all three." },
   },
   line: {
     pre: "BTN raise 12, BB call",
@@ -57,7 +57,16 @@ const wetNines = vary(dryEights, {
   cards: "9c 9d",
   line: { flop: { cards: "Jh 9h 8s", acts: "BB check, BTN bet 20" } },
 });
-const dryQueenHigh = vary(dryEights, { id: "players.maniac-dry-queen-high", cards: "Qh Jd" });
+const dryQueenHigh = vary(dryEights, {
+  id: "players.maniac-dry-queen-high",
+  cards: "Qh Jd",
+  villains: {
+    BTN: {
+      notes:
+        "Bets every flop that's checked to them. Raised twice on the flop tonight, and came back over the top both times, once with ace-high.",
+    },
+  },
+});
 
 const secondPairTurn: Spot = {
   id: "players.maniac-second-pair",
@@ -180,7 +189,7 @@ export const THE_MANIAC: Lesson = {
                 act: "raise",
                 to: 60,
                 verdict: "wrong",
-                why: "Seven times in ten they fold. You win $43 and send home everybody who was about to bet $45 on the turn.",
+                why: "You've seen three raises and three folds. You win $43 and send home everything that was about to bet $45 on the turn.",
               },
             ],
             explain:
@@ -469,7 +478,7 @@ export const THE_MANIAC: Lesson = {
               "Check good hands and let them do it. Bet yourself once they've stopped",
             ],
             ["Size", "Whatever they pick. Raise big on boards that are about to change"],
-            ["Bluffs", "None. They see a bet as an invitation"],
+            ["Bluffs", "Hardly any, unless you've seen this one fold to raises"],
             ["They bet", "Call with good pairs, all the way"],
             ["They raise", "Top pair, good kicker stays in. On the river it goes"],
           ],
@@ -649,11 +658,10 @@ export const THE_MANIAC: Lesson = {
               id: "raise",
               act: "raise",
               to: 60,
-              verdict: "fine",
-              why: "It works a lot tonight, honestly. It also turns you into the second maniac, and the first one doesn't always fold.",
+              verdict: "wrong", why: "It has to work six times in ten, and this one's been raised twice tonight and hasn't folded yet.",
             },
           ],
-          explain: "“They're bluffing” isn't enough to call. You need a hand that beats a bluff.",
+          explain: "“They're bluffing” isn't enough to call. You need a hand that beats a bluff.\n\nIt isn't enough to raise, either. Some maniacs bet everything and let go the moment somebody raises. If you've watched that happen, $60 to win $43 is a fine bluff. This one fights back, so save the chips for a hand.",
         },
       ],
     },

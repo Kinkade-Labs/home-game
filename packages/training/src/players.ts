@@ -110,7 +110,7 @@ export const PLAYERS: Record<PlayerType, PlayerGuide> = {
     },
     beats: [
       "Position. Play them on their left and call where you'd rather not re-raise.",
-      "Work out which kind they are: happy to bet thin, or happy to bluff. Few low-stakes regs are both. Bluff the first, pay off the second.",
+      "Work out which kind they are: happy to bet thin, or happy to bluff. Few low-stakes regs are both. Bluff the first once they've checked, pay off the second.",
       "Take them off the script. They've studied the usual line far more than the one where you check a big hand twice.",
       "Mostly, sit somewhere else. The money at the table is in the other seats.",
     ],
@@ -294,7 +294,7 @@ export const PLAYERS: Record<PlayerType, PlayerGuide> = {
       "Re-raise good hands before the flop. Ace-jack and tens go up in value a lot.",
     ],
     loses: [
-      "Bluffing into someone who treats a bet as an invitation.",
+      "Bluffing the ones who take a raise as an invitation. A few bet everything and fold to the first raise, but watch it happen before you count on it.",
       "Folding top pair to the second barrel, night after night, because this time it feels real.",
       "Joining in. Two maniacs is one too many and the other one is better at it.",
     ],
@@ -373,7 +373,7 @@ export const TENDENCIES: Record<Tendency, TendencyGuide> = {
   "overfolds-to-big-bets": {
     id: "overfolds-to-big-bets",
     name: "Folds to big bets",
-    seen: "Calls a small bet, goes into the tank for a pot-sized one, and slides it in with a sigh.",
+    seen: "Called small bets all night and folded to a pot-sized one three times. The last fold was top pair, face up.",
     so: "Bluff big and bet value small. Keep the big bluffs for boards where one pair is the best they usually have.",
   },
   "calls-any-size": {
@@ -403,7 +403,7 @@ export const TENDENCIES: Record<Tendency, TendencyGuide> = {
   "barrels-too-much": {
     id: "barrels-too-much",
     name: "Can't stop betting",
-    seen: "Bet the flop, bet the turn, bet the river, turned over jack-high.",
+    seen: "Bet the flop, bet the turn, bet the river, got called, turned over jack-high. Then did it again an hour later.",
     so: "Call down with decent pairs, and don't raise. A raise is the only thing that stops them.",
   },
   "gives-up-turns": {

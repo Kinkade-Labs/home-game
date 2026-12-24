@@ -1,5 +1,7 @@
 /** /training: where you are, one way to carry on, and the modules in the order they build. */
-import type { Card, Module } from "@home-game/training";
+import type { Card } from "@home-game/training";
+import type { ModuleOutline } from "@home-game/training/outline";
+import { DOORS, FRIDAY, PARTS } from "@home-game/training/routes";
 import { Suspense } from "react";
 import { Link } from "react-router-dom";
 import { Av } from "../avatars";
@@ -13,7 +15,7 @@ import { plural } from "./words";
 const isDone = (p: Progress, id: string) => !!p.lessons[id]?.doneAt;
 
 /** What "carry on" opens: the lesson you were last in, or the first you haven't finished. */
-export function nextUp(modules: Module[], p: Progress): Found | null {
+export function nextUp(modules: ModuleOutline[], p: Progress): Found | null {
   const all = allLessons(modules);
   const open = all
     .filter(({ lesson }) => p.lessons[lesson.id] && !isDone(p, lesson.id))
@@ -40,8 +42,8 @@ export function PathPage() {
   const p = useProgress();
   const next = nextUp(modules, p);
   const started = allLessons(modules).some(({ lesson }) => p.lessons[lesson.id]);
-  const extras = EXTRAS.filter((x) => x.Page);
   const days = p.home?.days.length ?? 0;
+  const here = started ? next?.module.id : undefined;
 
   return (
     <div className="tr-path">
@@ -51,49 +53,9 @@ export function PathPage() {
         <AllDone any={modules.length > 0} />
       )}
       <div className="cols">
-        <section aria-labelledby="tr-path-h">
-          <h2 id="tr-path-h">The path</h2>
-          <ol className="tr-modules">
-            {modules.map((m, i) => (
-              <ModuleRow
-                key={m.id}
-                module={m}
-                n={i + 1}
-                here={next?.module.id === m.id && started}
-                modules={modules}
-                progress={p}
-              />
-            ))}
-          </ol>
-        </section>
         <aside>
-          <h2>Any time</h2>
-          <ul className="tr-extras">
-            {extras.map((x) => (
-              <li key={x.path}>
-                <Link to={`/training/${x.path}`}>
-                  <b>{x.title}</b>
-                  <span>
-                    {x.Line ? (
-                      <Suspense fallback={x.about}>
-                        <x.Line />
-                      </Suspense>
-                    ) : (
-                      x.about
-                    )}
-                  </span>
-                  <Icon name="next" />
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link to="/training/glossary">
-                <b>Glossary</b>
-                <span>Every word the lessons use</span>
-                <Icon name="next" />
-              </Link>
-            </li>
-          </ul>
+          <AnyTime />
+          <WaysIn modules={modules} progress={p} />
           {days > 0 && (
             <p className="tr-foot-note">
               You've practised on {plural(days, "day")} of the last 28.
@@ -101,8 +63,136 @@ export function PathPage() {
           )}
           <Around modules={modules} progress={p} />
         </aside>
+        <section className="tr-road" aria-labelledby="tr-path-h">
+          <h2 id="tr-path-h">The path</h2>
+          {partsOf(modules).map((part) => (
+            <section key={part.title} aria-label={part.title}>
+              <h3>{part.title}</h3>
+              <ol className="tr-modules">
+                {part.modules.map((m) => (
+                  <ModuleRow
+                    key={m.id}
+                    module={m}
+                    n={modules.indexOf(m) + 1}
+                    here={m.id === here}
+                    progress={p}
+                  />
+                ))}
+              </ol>
+            </section>
+          ))}
+        </section>
       </div>
     </div>
+  );
+}
+
+/** The modules under the headings they fall into (`PARTS`), nothing left out. */
+export function partsOf(modules: ModuleOutline[]) {
+  const starts = PARTS.map((part) => ({
+    title: part.title,
+    at: Math.min(
+      ...part.from.map((id) => modules.findIndex((m) => m.id === id)).filter((i) => i >= 0),
+    ),
+  })).filter((s) => Number.isFinite(s.at));
+  if (starts[0]) starts[0].at = 0;
+  else return modules.length ? [{ title: "Lessons", modules }] : [];
+  return starts.map(({ title, at }, i) => ({
+    title,
+    modules: modules.slice(at, starts[i + 1]?.at),
+  }));
+}
+
+/** What's worth doing whatever lesson you're on: the daily, the drills, a table, the tools. */
+function AnyTime() {
+  return (
+    <section className="tr-anytime" aria-labelledby="tr-any-h">
+      <h2 id="tr-any-h">Any time</h2>
+      <ul className="tr-extras">
+        {EXTRAS.filter((x) => x.Page).map((x) => (
+          <li key={x.path}>
+            <Link to={`/training/${x.path}`}>
+              <b>{x.title}</b>
+              <span>
+                {x.Line ? (
+                  <Suspense fallback={x.about}>
+                    <x.Line />
+                  </Suspense>
+                ) : (
+                  x.about
+                )}
+              </span>
+              <Icon name="next" />
+            </Link>
+          </li>
+        ))}
+        <li>
+          <Link to="/training/glossary">
+            <b>Glossary</b>
+            <span>Every word the lessons use</span>
+            <Icon name="next" />
+          </Link>
+        </li>
+      </ul>
+    </section>
+  );
+}
+
+/** Not from the top: an hour's worth for tonight, and doors for people who already play. */
+function WaysIn({ modules, progress }: { modules: ModuleOutline[]; progress: Progress }) {
+  const all = allLessons(modules);
+  const find = (ids: string[]) => ids.flatMap((id) => all.find((l) => l.lesson.id === id) ?? []);
+  const friday = find(FRIDAY.lessons);
+  const doors = DOORS.map((d) => ({ ...d, found: find(d.lessons) })).filter((d) => d.found.length);
+  if (!friday.length && !doors.length) return null;
+  return (
+    <section className="tr-ways" aria-label="Other ways in">
+      {friday.length > 0 && (
+        <details>
+          <summary>
+            <span>
+              Short on time? <b>{FRIDAY.title}</b>
+            </span>
+            <Icon name="down" />
+          </summary>
+          <p>{FRIDAY.about}</p>
+          <ol>
+            {friday.map((l) => (
+              <li key={l.lesson.id} data-done={isDone(progress, l.lesson.id) || undefined}>
+                <Link to={lessonPath(l.module.id, l.lesson.id)}>
+                  <i>{isDone(progress, l.lesson.id) && <Icon name="check" />}</i>
+                  {l.lesson.title}
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
+      {doors.length > 0 && (
+        <details>
+          <summary>
+            <span>
+              Already play? <b>Jump in</b>
+            </span>
+            <Icon name="down" />
+          </summary>
+          <dl>
+            {doors.map((d) => (
+              <div key={d.you}>
+                <dt>{d.you}</dt>
+                <dd>
+                  {d.found.map((l) => (
+                    <Link key={l.lesson.id} to={lessonPath(l.module.id, l.lesson.id)}>
+                      {l.lesson.title}
+                    </Link>
+                  ))}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      )}
+    </section>
   );
 }
 
@@ -116,13 +206,12 @@ function CarryOn({
   started: boolean;
 }) {
   const at = progress.lessons[lesson.id]?.step ?? 0;
-  const spot = lesson.steps.find((s) => s.table)?.table?.spot;
   return (
     <section className="tr-lit" aria-label={started ? "Carry on" : "Start here"}>
       {/* The hand it opens on, face up and waiting. */}
-      {spot && (
+      {lesson.hand && (
         <div className="hand" aria-hidden="true">
-          {(spot.cards.match(/[2-9TJQKA][shdc]/g) ?? []).map((c) => (
+          {(lesson.hand.match(/[2-9TJQKA][shdc]/g) ?? []).map((c) => (
             <InlineCard key={c} card={c as Card} />
           ))}
         </div>
@@ -137,9 +226,10 @@ function CarryOn({
           {at > 0 ? "Carry on" : started ? "Next lesson" : "Start here"}
         </Link>
         {at > 0 && (
-          <span className="tr-steps" role="img" aria-label={`Step ${at} of ${lesson.steps.length}`}>
-            {lesson.steps.map((s, i) => (
-              <i key={s.id} data-on={i < at || undefined} data-now={i === at - 1 || undefined} />
+          <span className="tr-steps" role="img" aria-label={`Step ${at} of ${lesson.steps}`}>
+            {Array.from({ length: lesson.steps }, (_, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: dashes, always the same ones.
+              <i key={i} data-on={i < at || undefined} data-now={i === at - 1 || undefined} />
             ))}
           </span>
         )}
@@ -165,46 +255,46 @@ function ModuleRow({
   module: m,
   n,
   here,
-  modules,
   progress,
 }: {
-  module: Module;
+  module: ModuleOutline;
   n: number;
   here: boolean;
-  modules: Module[];
   progress: Progress;
 }) {
   const done = m.lessons.filter((l) => isDone(progress, l.id)).length;
   const all = m.lessons.length > 0 && done === m.lessons.length;
-  const needs = m.needs.flatMap((id) => modules.find((x) => x.id === id)?.title ?? []);
+  const begun = m.lessons.some((l) => progress.lessons[l.id]);
   return (
     <li data-here={here || undefined} data-done={all || undefined}>
       <Link to={`/training/${m.id}`}>
         <i className="n fig">{all ? <Icon name="check" /> : n}</i>
         <span className="w">
-          <b>
-            {m.title}
-            {here && <em>You're here</em>}
-          </b>
+          <b>{m.title}</b>
           <span>
             <Inline text={m.promise} plain />
           </span>
-          {needs.length > 0 && <small>Builds on {list(needs)}</small>}
         </span>
         <span className="p">
-          <span className="ticks" aria-hidden="true">
-            {m.lessons.map((l) => (
-              <i
-                key={l.id}
-                data-s={
-                  isDone(progress, l.id) ? "done" : progress.lessons[l.id] ? "half" : undefined
-                }
-              />
-            ))}
-          </span>
-          <small className="fig">
-            {done}/{m.lessons.length}
-          </small>
+          {begun && !all ? (
+            <>
+              <span className="ticks" aria-hidden="true">
+                {m.lessons.map((l) => (
+                  <i
+                    key={l.id}
+                    data-s={
+                      isDone(progress, l.id) ? "done" : progress.lessons[l.id] ? "half" : undefined
+                    }
+                  />
+                ))}
+              </span>
+              <small className="fig">
+                {done} of {m.lessons.length}
+              </small>
+            </>
+          ) : (
+            <small className="fig">{all ? "Done" : plural(m.lessons.length, "lesson")}</small>
+          )}
         </span>
       </Link>
     </li>
@@ -215,7 +305,7 @@ export const list = (names: string[]) =>
   names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 
 /** Who's finished what lately. */
-function Around({ modules, progress }: { modules: Module[]; progress: Progress }) {
+function Around({ modules, progress }: { modules: ModuleOutline[]; progress: Progress }) {
   const news = (progress.home?.group ?? []).flatMap((g) => {
     const m = modules.find((x) => x.id === g.module);
     return m ? [{ ...g, title: m.title }] : [];

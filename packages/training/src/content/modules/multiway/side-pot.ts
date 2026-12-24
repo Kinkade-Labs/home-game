@@ -189,7 +189,7 @@ export const SIDE_POT: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Folding the big blind isn't *quite* worthless. Now and then you beat the cutoff, and the big blind would have beaten you. Those times, getting rid of him wins you the $136.\n\nHow often is that? King-high beats a man who shoved that flop about twice in a hundred.",
+          text: "Folding the big blind isn't *quite* worthless. Now and then you beat the cutoff, and the big blind would have beaten you. Those times, getting rid of him wins you the $136.\n\nHow often is that? King-high beats a man who shoved that flop about twice in a hundred. Once in a while you'd have beaten the big blind too, and won it by checking. So call it two in a hundred and you're being kind to the bluff.",
         },
         {
           kind: "math",
@@ -197,14 +197,14 @@ export const SIDE_POT: Lesson = {
           lines: [
             { say: "What's in the side pot", sum: "0", is: 0, unit: "$" },
             {
-              say: "The big blind folds and you beat the cutoff",
+              say: "He folds, and you beat the cutoff, at best",
               sum: "0.02 * 136",
               is: 3,
               unit: "$",
             },
-            { say: "So a bluff that works wins about", is: 3, unit: "$" },
+            { say: "So a bluff that works wins, at most", is: 3, unit: "$" },
             { say: "A bluff that's called loses", is: 45, unit: "$" },
-            { say: "It has to work", sum: "45 / (45 + 3)", is: 94, unit: "%" },
+            { say: "It has to work at least", sum: "45 / (45 + 3)", is: 94, unit: "%" },
           ],
         },
         {
@@ -408,7 +408,7 @@ export const SIDE_POT: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Turn it round. Back at the first table, with [Tc Td]. It went check, check on the turn. Now the river's the [5d] and the big blind *bets* $60. The side pot was empty until he did that.\n\nYou know what a bluff wins there. So does he, more or less. Even people who've never done the sum can feel that the man who's all in isn't going anywhere.",
+          text: "Turn it round. Back at the first table, with [Tc Td]. It went check, check on the turn. Now the river's the [5d] and the big blind *bets* $60. The side pot was empty until he did that.\n\nYou know what a bluff wins there. So does he, more or less. Even people who've never done the sum can feel that the man who's all in isn't going anywhere.\n\nSo price it the way you'd bet it: one pile at a time.",
         },
         {
           kind: "question",
@@ -417,30 +417,54 @@ export const SIDE_POT: Lesson = {
             think: "choose",
             concepts: ["side-pot", "bluff-catcher"],
             kind: "act",
-            prompt: "$60 to call. There's $196 in the middle, so you need 23%.",
+            prompt: "$60 to call. $136 in the main pot, and his $60 on the side.",
             options: [
               {
                 id: "fold",
                 act: "fold",
                 verdict: "best",
-                why: "You need to beat a man who shoved *and* a man who bet into nothing. That's about one time in twenty.",
+                why: "The side pot is $60 to win $60, against somebody who bet into nothing. The big pile needs you to beat both of them, and tens hardly ever do.",
               },
               {
                 id: "call",
                 act: "call",
                 verdict: "wrong",
-                why: "The price is lovely. It's the price of beating two hands, and tens under a jack don't beat either very often.",
+                why: "$196 looks like a lovely price. Most of it you only win by beating two hands at once.",
               },
               {
                 id: "shove",
                 act: "allin",
                 verdict: "wrong",
-                why: "Now *you're* the one bluffing at an empty pot.",
+                why: "You'd be risking $155 to win the $60 he just put in. The $136 stays where it is, because the man all in can't fold.",
               },
             ],
             explain:
-              "A bet into a dry side pot is about the most honest bet in poker. He wants to be called, because being called is the only way it makes money. Two pair, a set, a straight he picked up. Good jacks can still look him up at this price. Tens can't.",
+              "A bet into a dry side pot is about the most honest bet in poker. He wants to be called, because being called is nearly the only way it makes money. Two pair, a set, a straight he picked up, a good jack. A better jack of your own can look him up. Tens can't, though they're not as far off as you'd think. Here's the sum.",
           },
+        },
+        {
+          kind: "math",
+          title: "Tens, one pile at a time",
+          lines: [
+            { say: "The side pot, if you call", sum: "60 + 60", is: 120, unit: "$" },
+            {
+              say: "Say you beat him a bit over one time in three",
+              sum: "0.37 * 120",
+              is: 44,
+              unit: "$",
+            },
+            {
+              say: "And both of them one time in twenty, for the main",
+              sum: "0.05 * 136",
+              is: 7,
+              unit: "$",
+            },
+            { say: "You get back, for your $60", sum: "44 + 7", is: 51, unit: "$" },
+          ],
+        },
+        {
+          kind: "text",
+          text: "Nine dollars short. Most of what you get back comes from the *side*, so the big blind is the one to think about. If he's the sort who'd bet a seven here, and you beat him 45% of the time, it comes to $61 and you can call.",
         },
         {
           kind: "callout",
@@ -510,11 +534,11 @@ export const SIDE_POT: Lesson = {
                       act: "bet",
                       size: 0.33,
                       verdict: "wrong",
-                      why: "Better than it was. It now wins about $21 when it works, and still costs $45 when it doesn't.",
+                      why: "Better than it was. It now wins about $20 when it works, and still costs $45 when it doesn't.",
                     },
                   ],
                   explain:
-                    "$45 to win $21 has to work about two times in three. The big blind called a flop bet and he's getting a huge price. He won't go that often.",
+                    "One time in five you beat the maniac, and some of those you beat the big blind as well and don't need the bluff. So folding him out is worth about 15% of $136, or $20. $45 to win $20 has to work about seven times in ten. The big blind called a flop bet and he's getting a huge price. He won't go that often.",
                 },
                 shift:
                   "The cutoff's hand got a lot weaker, so a fold from the big blind is worth seven times what it was. Seven times nearly nothing still isn't $45.",
@@ -575,13 +599,13 @@ export const SIDE_POT: Lesson = {
                       id: "fold",
                       act: "fold",
                       verdict: "wrong",
-                      why: "Too much respect. You beat his worse jacks, you beat a lot of what's all in, and you need 23%.",
+                      why: "Too much respect. You beat his worse jacks, and that's the side pot. You also beat a lot of what's all in.",
                     },
                     {
                       id: "call",
                       act: "call",
                       verdict: "best",
-                      why: "About 30% to win the lot, and you'll take the side pot alone some of the times you don't.",
+                      why: "You beat him more often than not, which pays for the call by itself. About three times in ten you beat both and get the $136 too.",
                     },
                     {
                       id: "shove",
@@ -591,7 +615,7 @@ export const SIDE_POT: Lesson = {
                     },
                   ],
                   explain:
-                    "Believe the bet, and call it anyway. He has a real hand. King-jack and queen-jack are real hands, and he thinks so too. With tens you folded, because the hands he bets there nearly all beat tens.",
+                    "Believe the bet, and call it anyway. He has a real hand. King-jack and queen-jack are real hands, and he thinks so too. Do the piles: about 0.6 of the $120 on the side is $72, and 0.3 of the $136 is another $41. That's $113 for $60. Tens lost to those same jacks, and that's the whole difference.",
                 },
                 shift:
                   "His check left you free to bet. His bet says he likes his cards, so raising is off and it's down to the price.",
@@ -608,7 +632,7 @@ export const SIDE_POT: Lesson = {
     "See two piles. The all-in player can't fold, and can't win the side pot.",
     "A bluff wins the side pot, plus the main one only when you beat the all-in hand.",
     "“Somebody's all in, so we check” isn't a rule. Bet your good hands at the one who still has chips.",
-    "If he bets into an empty side pot, he has it.",
+    "If he bets into an empty side pot, he usually has it. Price your call one pile at a time.",
   ],
   drills: [
     {
@@ -1100,7 +1124,7 @@ export const SIDE_POT: Lesson = {
             },
           ],
           explain:
-            "So the 23% price is mostly a price on a double. Take the $136 out and you're calling $60 to win the $60 he just put in, against someone who's not bluffing. That's an easy fold with tens.",
+            "So $196 for $60 isn't one price, it's two. The side is $60 to win $60: you need to beat him half the time, a bit less with some help from the main pot. The main pot helps only when you beat both, and against a man who shoved a flop with a jack on it, tens don't do that much. You'd need to have seen this big blind bet worse than tens here. Otherwise fold.",
         },
       ],
     },

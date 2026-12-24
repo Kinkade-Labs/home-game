@@ -211,6 +211,13 @@
 .tr .tr-room .seat[data-p$=":SB"] .nm em {
   display: none;
 }
+/* All in says so where the stack was: "$0" says nothing, and beside the name it runs into the bet. */
+.tr .tr-room .seat:has(.stk[data-zero]) .nm em {
+  display: block;
+}
+.tr .tr-room .seat:has(.stk[data-zero]) .seat-stack {
+  display: none;
+}
 .tr .tr-room .table-space > #room {
   flex: none;
 }
@@ -222,6 +229,10 @@
   translate: -62% 0;
 }
 
+/* before anything's been swept in there's no pot to name: the bar says what's out there */
+.tr .tr-room .pot:has(.fig[data-zero]) {
+  visibility: hidden;
+}
 /* a short table: one figure in the middle (the bar below adds up the rest), and the bet from the
    seat straight across goes beside it instead of onto the pot */
 @media (max-width: 760px) {
@@ -230,9 +241,6 @@
   }
   .tr .tr-room .pot-total {
     display: none;
-  }
-  .tr .tr-room .pot:has(.fig[data-zero]) {
-    visibility: hidden;
   }
   .tr .tr-room #room.oval .seat[data-edge="below"] .bet {
     top: 58%;
@@ -1505,5 +1513,54 @@
 @media (prefers-reduced-motion: reduce) {
   .tr [class] {
     animation: none;
+  }
+}
+
+/* The same hand a street on: no amber, nothing's changed. */
+.tr-changed.on {
+  border-color: var(--line);
+  background: var(--surface);
+}
+.tr-changed.on em {
+  color: var(--text-2);
+}
+.tr-run li[data-on]::before {
+  background: var(--text-3);
+}
+.tr-aka {
+  color: var(--text-3);
+  font-size: var(--t-14);
+}
+
+/* More than four buckets go two by two, so the last ones aren't under the dock while you sort. */
+@media (max-width: 760px) {
+  .tr-sort .buckets[data-many] {
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+  }
+  .tr-sort .buckets[data-many] .drop {
+    padding: var(--s-8) var(--s-12);
+  }
+  .tr-sort .buckets[data-many] .in {
+    gap: 6px;
+    padding: 0 var(--s-8) var(--s-8);
+  }
+  .tr-sort .buckets[data-many] .chip {
+    padding: 4px var(--s-8);
+  }
+}
+
+/* A long sum takes its own line on a phone, or the words beside it are down to a word a line. */
+@media (max-width: 640px) {
+  .tr-math li[data-long] {
+    grid-template-columns: minmax(0, 1fr);
+    flex-wrap: wrap;
+  }
+  .tr-math li[data-long] .say {
+    flex-basis: 100%;
+  }
+  .tr-math li[data-long] .sum {
+    width: 100%;
+    justify-content: space-between;
   }
 }

@@ -144,7 +144,8 @@ const queensManiacBig = vary(queensRiverBig, {
   villains: {
     BB: {
       type: "maniac",
-      notes: "Fired $90 at a river with six-high, then asked if anyone was hungry.",
+      notes:
+        "Four big river bets shown tonight: six-high, a straight, jack-high, fours. Asked if anyone was hungry after each.",
     },
   },
 });
@@ -788,7 +789,7 @@ export const CHECKPOINT: DrillItem[] = [
                 id: "fold",
                 act: "fold",
                 verdict: "best",
-                why: "The one time they went big it was two pair. Jack-eight, a set, ten-seven.",
+                why: "The one time they went big it was two pair. Jack-eight, a set, five-four.",
               },
               {
                 id: "call",
@@ -813,7 +814,7 @@ export const CHECKPOINT: DrillItem[] = [
           id: "maniac",
           changes: "player",
           from: "last",
-          say: "Same $100. The person who bet it fired $90 at a river with six-high tonight.",
+          say: "Same $100. The person who bet it has shown four of these tonight: six-high, a straight, jack-high and fours.",
           table: { spot: queensManiacBig },
           question: {
             id: "maniac",
@@ -841,7 +842,8 @@ export const CHECKPOINT: DrillItem[] = [
                 why: "The six-highs fold. They're who you're calling for.",
               },
             ],
-            explain: "They'll have it sometimes. You need them not to have it one time in three.",
+            explain:
+              "They'll have it sometimes. You need them not to have it one time in three, and tonight it's been three in four.",
           },
           shift:
             "Same number, same cards, and now it's a call. What changed is who picks that number, and with what.",

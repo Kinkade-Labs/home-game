@@ -435,7 +435,7 @@ export const tooGood: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You know this one. Ace-eight in the big blind. He bet the flop, checked the king, and now it's $50 into $82.",
+          text: "You know this one from the first module, where it was a fold. Ace-eight in the big blind, at $2/$5 this time. He bet the flop, checked the king, and now it's $50 into $82. What's new is something you've watched him do. Tap his seat.",
         },
         {
           kind: "thinking",
@@ -450,7 +450,7 @@ export const tooGood: Lesson = {
             },
             {
               think: "predict",
-              text: "Jacks shrug and call $150. A really big raise is different: he's faced two of those tonight with a pair like this and let it go both times.",
+              text: "Jacks shrug and call $150. A really big raise is different: he's faced four of those tonight with a pair like this and let every one go.",
             },
           ],
         },
@@ -469,13 +469,14 @@ export const tooGood: Lesson = {
             think: "choose",
             concepts: ["fold-equity", "capped"],
             kind: "act",
-            prompt: "He's twice folded a big pair to a big raise tonight. $50 to call.",
+            prompt:
+              "He's folded a big pair to a big raise four times out of four tonight. $50 to call.",
             options: [
               {
                 id: "fold",
                 act: "fold",
                 verdict: "fine",
-                why: "Costs nothing. Three in four is a lot to ask, and without those two folds this is right.",
+                why: "Costs nothing. Three in four is a lot to ask, and if you'd only seen him fold once or twice this would be right.",
               },
               {
                 id: "call",
@@ -495,11 +496,11 @@ export const tooGood: Lesson = {
                 act: "raise",
                 to: 420,
                 verdict: "best",
-                why: "No top to his range, all middle, and a man who's shown you twice what he does with the middle.",
+                why: "No top to his range, all middle, and a man who's shown you four times what he does with the middle.",
               },
             ],
             explain:
-              "Now the lists are different. A check or a call beats almost nothing; a raise folds tens, jacks and queens, all better than you. That's what it looks like when a pair should bluff. It's rare, and it hangs on those two folds you saw.",
+              "Now the lists are different. A check or a call beats almost nothing; a raise folds tens, jacks and queens, all better than you. That's what it looks like when a pair should bluff. It's rare, and it hangs on those four folds. One wouldn't do.",
           },
         },
       ],

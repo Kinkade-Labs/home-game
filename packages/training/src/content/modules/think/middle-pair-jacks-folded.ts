@@ -94,7 +94,7 @@ export const MIDDLE_PAIR: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Three hundred each. A {rec} makes it $10 and you call in the big blind with [Ac 8c]. The flop's [9c 8s 6h]. You check, they bet $10.\n\nYou know two things about them. They bet their big hands on every street. And twice tonight they've turned over a hand that missed, and both times they'd checked the river with it.\n\nOne of those two is going to decide this hand.",
+          text: "Three hundred each. A {rec} makes it $10 and you call in the big blind with [Ac 8c]. The flop's [9c 8s 6h]. You check, they bet $10.\n\nYou know two things about them. They bet their big hands on every street. And four times tonight they've turned over a hand that missed, and every time they'd checked the river with it.\n\nOne of those two is going to decide this hand.",
         },
         {
           kind: "question",
@@ -304,7 +304,7 @@ export const MIDDLE_PAIR: Lesson = {
         },
         {
           kind: "text",
-          text: "Eight will do it. There are 44 missed hands in that middle pile, so if this person bet even one in five of them, you'd call and be right.\n\nThat's how thin it is, and it's why you listen when people show you things. Anyone at the table can see that A-Q missed. You also know what **they** do with it.",
+          text: "Eight will do it. There are 44 missed hands in that middle pile, so if this person bet even one in five of them, you'd call and be right.\n\nThat's how thin it is, and it's why you listen when people show you things. Anyone at the table can see that A-Q missed. You also know what **they** do with it. Four checks out of four isn't proof, but it makes one in five look high.",
         },
         {
           kind: "compare",
@@ -342,8 +342,8 @@ export const MIDDLE_PAIR: Lesson = {
               {
                 id: "call",
                 act: "call",
-                verdict: "wrong",
-                why: "They show you jacks, and you say “I knew it”. You did.",
+                verdict: "fine",
+                why: "Four checked misses isn't never, and you only need one in five to be bluffs. With this person you'll mostly be shown jacks.",
               },
               {
                 id: "raise",
@@ -354,7 +354,7 @@ export const MIDDLE_PAIR: Lesson = {
               },
             ],
             explain:
-              "It's a small bet and a decent pair, and calling feels like the natural thing. Against most people it would even be right. You're folding because of two hands they showed down while you weren't in the pot.",
+              "It's a small bet and a decent pair, and calling feels like the natural thing. Against most people it would even be right. You're folding because of four hands they showed down, most of them while you weren't in the pot.",
           },
         },
         {
@@ -371,7 +371,7 @@ export const MIDDLE_PAIR: Lesson = {
             },
             {
               think: "choose",
-              text: "Fold. And if I see them bet a miss one day, I call next time.",
+              text: "Fold. If they start turning over misses they bet, one in five is all it takes, and then I call.",
             },
           ],
         },
@@ -408,9 +408,10 @@ export const MIDDLE_PAIR: Lesson = {
                   },
                   {
                     id: "shown-miss",
-                    label: "They bet A-J at a river last week, with nothing",
+                    label:
+                      "The last five times it was checked to them on a river, they bet two misses",
                     verdict: "best",
-                    why: "You need eight missed hands and you've just found somebody who bets them.",
+                    why: "You need them to bet about one miss in five. Two in five covers it twice.",
                   },
                   {
                     id: "kicker",
@@ -427,7 +428,7 @@ export const MIDDLE_PAIR: Lesson = {
                 id: "reg",
                 changes: "player",
                 from: "start",
-                say: "Same cards, same bets. The raiser's now a {reg}. An hour ago they bet $25 at a river that had been checked down, and turned over ace-high.",
+                say: "Same cards, same bets. The raiser's now a {reg}. They bet nearly every river that's checked to them, and two of the three they've shown tonight were nothing.",
                 table: { spot: aceEightReg },
                 question: {
                   id: "reg",
@@ -446,7 +447,7 @@ export const MIDDLE_PAIR: Lesson = {
                       id: "call",
                       act: "call",
                       verdict: "best",
-                      why: "Ace-jack, queen-jack and jack-ten are all in there, and you've seen one of them do it.",
+                      why: "Ace-jack, queen-jack and jack-ten are all in there, and you've watched hands like that do it.",
                     },
                     {
                       id: "raise",
@@ -457,7 +458,7 @@ export const MIDDLE_PAIR: Lesson = {
                     },
                   ],
                   explain:
-                    "You checked twice, and a reg reads that as an invitation. Their list has the same tens and jacks on it, plus a good helping of the 44 that missed. You'll be shown jacks a fair amount. At this price that's fine.",
+                    "You checked twice, and a reg reads that as an invitation. Their list has the same tens and jacks on it, plus a good helping of the 44 that missed. You need eight of them. You'll be shown jacks a fair amount. At this price that's fine.",
                 },
                 shift:
                   "You lose to all the same hands. What moved is A-J and Q-J: they checked against you a minute ago, and now they're betting.",
@@ -485,7 +486,7 @@ export const MIDDLE_PAIR: Lesson = {
                       id: "call",
                       act: "call",
                       verdict: "best",
-                      why: "Sevens could be betting this, or a hopeful ace. You don't need many of them.",
+                      why: "They've bet $10 twice tonight with a small pair. Sevens would do just the same.",
                     },
                     {
                       id: "raise",
@@ -496,7 +497,7 @@ export const MIDDLE_PAIR: Lesson = {
                     },
                   ],
                   explain:
-                    "$25 is what they bet when they think they're ahead. $10 is what they bet when they hope so. Even if every one of the 21 pairs bet $10, sevens alone would get you there. When a person's size changes with how they feel about their hand, that's a {bet-sizing-tell|sizing tell}, and most recs have one.",
+                    "$25 is what they bet when they think they're ahead. $10 is what they bet when they hope so. Even if every one of the 21 bigger pairs bet $10, the six ways to have sevens would get you there, and you've seen fives and sixes do it. Without that you'd be guessing, and a fold would be no crime. When a person's size changes with how they feel about their hand, that's a {bet-sizing-tell|sizing tell}, and most recs have one.",
                 },
                 shift:
                   "Two things helped. The smaller bet let weaker pairs onto the list, and it dropped the price from one in four to one in six.",
@@ -660,19 +661,19 @@ export const MIDDLE_PAIR: Lesson = {
           concepts: ["range", "combo"],
           kind: "choice",
           prompt:
-            "The board was [Qs 8c 6h 3d], then the [2s]. J-9, 9-7 and 7-5 all missed: about 24 hands. This reg showed a missed draw on a river last week. What does that do for you?",
+            "The board was [Qs 8c 6h 3d], then the [2s]. Suited J-9, J-T, 9-7, T-7 and 7-5 all missed, and so did T-9: 24 hands. You've seen this reg bet the pot on six rivers. Three of them were missed draws. What does that do for you?",
           options: [
             {
               id: "enough",
               label: "Half of them betting is enough, and that's believable",
               verdict: "best",
-              why: "Twelve out of twenty-four, from someone who's done it.",
+              why: "Twelve out of twenty-four. Half his pot-size bets have been misses, and you only need a third.",
             },
             {
               id: "sure",
               label: "They're bluffing. They always do this",
               verdict: "wrong",
-              why: "One hand last week isn't always. You don't need always, either.",
+              why: "Three times in six isn't always. You don't need always, either.",
             },
             {
               id: "nothing",
@@ -682,7 +683,7 @@ export const MIDDLE_PAIR: Lesson = {
             },
           ],
           explain:
-            "Notice the order. First how many you need, then how many there are, then whether this person bets them. Most arguments about river calls are people doing only the last one.",
+            "Notice the order. First how many you need, then how many there are, then whether this person bets them. Most arguments about river calls are people doing only the last one. And the last one takes more than a single bluff you remember. One tells you he can. Three in six starts to tell you how often.",
         },
       ],
     },
@@ -1009,7 +1010,7 @@ export const MIDDLE_PAIR: Lesson = {
           prompt:
             "A friend says: “I'd just call. It's only $25 and you've got a pair.” Explain, nicely, why you folded.",
           model:
-            "Go through what bets $25. Tens, jacks, queens, a nine. An eight beats none of them. The hands it does beat missed, and I've twice seen this person check those. So the $25 is gone nearly every time. If it were someone who bets their misses, I'd call with you.",
+            "Go through what bets $25. Tens, jacks, queens, a nine. An eight beats none of them. The hands it does beat missed, and I've seen this person check four of those tonight. So the $25 is gone nearly every time. If it were someone who bets their misses, I'd call with you.",
           points: [
             "You said what's betting, in groups",
             "You said where the hands you beat went",

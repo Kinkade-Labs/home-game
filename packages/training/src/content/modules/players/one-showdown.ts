@@ -120,12 +120,7 @@ const paidBluff: Spot = {
   stack: 300,
   hero: "BB",
   cards: "As Td",
-  villains: {
-    BTN: {
-      type: "rec",
-      tendencies: ["barrels-too-much"],
-      notes:
-        "You've called them down twice tonight. Three bets both times, and both times a flush draw that missed.",
+  villains: { BTN: { type: "rec", notes: "You've called them down twice tonight. Flop, turn and river bets both times, and both times a flush draw that missed.",
     },
   },
   line: {
@@ -138,10 +133,7 @@ const paidBluff: Spot = {
 const shownForFree = vary(paidBluff, {
   id: "players.shown-for-free",
   villains: {
-    BTN: {
-      tendencies: [],
-      notes:
-        "Twice tonight everyone folded to their river bet, and both times they turned over a missed flush draw for the whole table to enjoy.",
+    BTN: { notes: "Twice tonight they bet the flop, the turn and the river, everyone folded, and they turned over a missed flush draw for the whole table to enjoy.",
     },
   },
 });
@@ -310,7 +302,7 @@ export const ONE_SHOWDOWN: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Here's the half people leave on the table.\n\nSame board as the painful one, twenty minutes on. You've got [Kd Jd], you bet $10, and this time they **raise**. The usual feeling is “uh-oh, a set”. But you know where this person puts a set. You watched them. It goes in the call.\n\nSo take it out of the raise.",
+          text: "Here's the half people leave on the table.\n\nSame board as the painful one, twenty minutes on. You've got [Kd Jd], you bet $10, and this time they **raise**. The usual feeling is “uh-oh, a set”. But you know where this person puts a set. You watched them. At least once, it went in the call.\n\nSo there's less of it left for the raise.",
         },
         {
           kind: "question",
@@ -416,7 +408,7 @@ export const ONE_SHOWDOWN: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Not every hand you see is worth the same. Ask how it came to be face up.\n\nIf somebody **paid** to see it, it's a fact. They didn't choose to show you. That's what they had.\n\nIf everyone folded and they turned it over anyway, that's an **advert**. They'd like you to remember it. People who already get called enough don't need to advertise.",
+          text: "Not every hand you see is worth the same. Ask how it came to be face up.\n\nIf somebody **paid** to see it, it's a fact. They didn't choose to show you. That's what they had.\n\nIf everyone folded and they turned it over anyway, that's an **advert**. It's a real hand, and they can clearly do it. But they picked it. You don't see the ones they slid face down into the muck, and you can only guess why you got to see this one.",
         },
         {
           kind: "question",
@@ -453,7 +445,7 @@ export const ONE_SHOWDOWN: Lesson = {
               },
             ],
             explain:
-              "A bluff you paid for says “they'll bluff here”. A bluff they gave away for free leans the other way, if anything: right now they'd like to be called.",
+              "Both kinds prove they *can* do it. Neither tells you how often. The free one is worth less, because they chose which hand you'd see.",
           },
         },
       ],
@@ -492,12 +484,11 @@ export const ONE_SHOWDOWN: Lesson = {
                   {
                     id: "set",
                     label: "If they bet again, it's a set after all",
-                    verdict: "wrong",
-                    why: "Then you've quietly put the sets back in. You took them out for a reason.",
+                    verdict: "wrong", why: "A second bet does make them stronger. But ace-jack and the draws bet again too, and there are a lot more of those.",
                   },
                 ],
                 explain:
-                  "Decide it now, while it's $20. A second bet is the ordinary thing for this range to do. We'll come back to it.",
+                  "Decide it now, while it's $20. A second bet is an ordinary thing for this range to do, though not all of it will. We'll come back to that.",
               },
             },
             twists: [
@@ -557,14 +548,12 @@ export const ONE_SHOWDOWN: Lesson = {
                     {
                       id: "fold",
                       act: "fold",
-                      verdict: "wrong",
-                      why: "Nothing has changed since you called the flop. If it was right then, folding to a card that isn't there makes the flop call a donation.",
+                      verdict: "fine", why: "Something did change: they bet again, and queen-jack mostly wouldn't. If you think only ace-jack, flush draws and the real hands fire here, you win about a quarter and this is right.",
                     },
                     {
                       id: "call",
                       act: "call",
-                      verdict: "best",
-                      why: "Ace-jack, a few worse jacks, and draws that are still draws. You need 28%.",
+                      verdict: "best", why: "Leave in every ace-jack, the flush draws, half the straight draws and a few queen-jacks, and you win about half. You need 28%.",
                     },
                     {
                       id: "raise",
@@ -575,10 +564,10 @@ export const ONE_SHOWDOWN: Lesson = {
                     },
                   ],
                   explain:
-                    "A second bet is stronger than one, so you're a bit less comfortable: ace-jack is a bigger slice now. Still a call at this price. A third big one on a quiet river is where you start thinking about ace-jack for real.",
+                    "A second bet is stronger than one, so go through the raise again and ask who keeps firing. Ace-jack does. Queen-jack probably stops. The call rests on the straight draws, so if you've seen this person raise a draw and then check it, fold. A third big one on a quiet river and you're thinking about ace-jack for real.",
                 },
                 shift:
-                  "Their range got better on one more bet, as everyone's does. The missing sets are still missing.",
+                  "Their range got better on one more bet, as everyone's does. There are still fewer sets than usual.",
               },
               {
                 id: "spade",
@@ -602,8 +591,7 @@ export const ONE_SHOWDOWN: Lesson = {
                     {
                       id: "call",
                       act: "call",
-                      verdict: "fine",
-                      why: "Some of this is ace-jack with a spade, or ten-eight carrying on. If you call, have a reason to believe a river bet or not.",
+                      verdict: "fine", why: "The price is just about there, because ten-eight and queen-ten may still carry on. But the river costs more, and you won't know what to do.",
                     },
                     {
                       id: "raise",
@@ -628,7 +616,7 @@ export const ONE_SHOWDOWN: Lesson = {
           kind: "callout",
           tone: "trap",
           title: "Stopping at “good to know”",
-          text: "Most people see the nines and think “tricky player”. That's a feeling. “Sets call, so raises are lighter” is something you can use on the very next hand.",
+          text: "Most people see the nines and think “tricky player”. That's a feeling. “Sets call, so raises are lighter” is something you can use on the very next hand.\n\nOne hand can also tell you about the street *after* the one you're on: if you've seen somebody bet twice and quit, calling the turn gets cheaper. That's a lesson of its own in Hard Spots, “One showdown, two streets”.",
         },
       ],
     },
@@ -1030,7 +1018,7 @@ export const ONE_SHOWDOWN: Lesson = {
               },
             ],
             explain:
-              "You paid to see those two and here's where you get some of it back. It isn't a lock: kings are still the biggest group. With one showdown instead of two, it's a coin flip between calling and folding.",
+              "You paid to see those two and here's where you get some of it back. It isn't a lock: kings are still the biggest group. Count about 30 kings and sets that bet all three times, and you need a dozen missed hands to do the same. They've got enough hearts for it, if most of them keep firing. With one showdown instead of two, folding's just as good.",
           },
         },
         twists: [
@@ -1050,22 +1038,20 @@ export const ONE_SHOWDOWN: Lesson = {
                 {
                   id: "fold",
                   act: "fold",
-                  verdict: "best",
-                  why: "They'd like to be called now. That's who shows a bluff for free.",
+                  verdict: "best", why: "You know they can. You don't know what the hands they didn't show you were.",
                 },
                 {
                   id: "call",
                   act: "call",
-                  verdict: "wrong",
-                  why: "This is the call the advert was for.",
+                  verdict: "fine", why: "It's the same bluff on the same three streets, so it does count. It's a hand-picked sample, and maybe it was picked for you.",
                 },
                 { id: "raise", act: "allin", verdict: "wrong", why: "Kings call. Good night." },
               ],
               explain:
-                "Without a hand you paid for, you're back to the usual rec, and three bets from the usual rec is a king or better nearly all of the time.",
+                "The usual rec betting three times has a king or better most of the time. Two bluffs they chose to show move you off that a little. Two you paid for move you further, because nobody chose those.",
             },
             shift:
-              "Same bluff, same person, same cards. What changed is who chose to turn it over.",
+              "Same bluff, same person, same cards. What changed is who chose to turn it over, and so how much of the story you're missing.",
           },
           {
             id: "heart",
@@ -1101,7 +1087,7 @@ export const ONE_SHOWDOWN: Lesson = {
           },
         ],
         lesson:
-          "A read about bluffing missed draws is worth a call when you paid for it *and* the draws missed. Take either one away and folding's the better habit.",
+          "A read about bluffing missed draws is worth most when you paid for it *and* the draws missed. Take either one away and folding's the better habit.",
       },
     },
     {
@@ -1116,14 +1102,14 @@ export const ONE_SHOWDOWN: Lesson = {
           prompt:
             "You raised the button, the big blind called. Flop [Kd 8h 3s]: they checked and called. Turn [6c]: they checked and called. River [2d]: check, check. They show [Kh Jc]. Write the note, then turn it round.",
           model:
-            "Check-calls the flop and the turn with king-jack, top pair, and checks the river instead of betting it. So: they don't bet good one-pair hands. Turned round: when they do bet or raise into me, it's better than king-jack. And when they check, a decent king is still possible, so I shouldn't bluff just because they checked three times.",
+            "Check-calls the flop and the turn with king-jack, top pair, and checks the river instead of betting it. So: at least once, a good top pair didn't bet. Turned round: when they do bet or raise into me, it leans better than king-jack. And when they check, a decent king is still possible, so I shouldn't bluff just because they checked three times.",
           points: [
             "What they did, on which streets, with what",
             "What it makes a bet or a raise from them mean",
             "What it makes a check from them mean",
           ],
           explain:
-            "A quiet little hand nobody else will remember. It gave you a read on their bets, one on their checks, and cost you nothing.",
+            "A quiet little hand nobody else will remember. It's one hand, so both reads are leans, and they cost you nothing.",
         },
       ],
     },

@@ -1,19 +1,21 @@
 /** Glossary words: a tap opens what one means; /training/glossary lists them all. */
 import type { GlossaryEntry } from "@home-game/training";
+import { glossaryEntry } from "@home-game/training/glossary";
 import { createContext, type ReactNode, useCallback, useContext, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { allLessons, lessonPath, useContent } from "./content";
+import { lessonOn, lessonPath, useContent } from "./content";
 import { Icon } from "./icons";
 import { Sheet } from "./sheet";
 import { Inline, Prose, plainText } from "./text";
 
 const TermContext = createContext<{ open: (id: string) => void }>({ open: () => {} });
 
-export function useTerm(id: string): { entry: GlossaryEntry | undefined; open: () => void } {
+/** A word by its id, or by another word's for the same thing: `term` is how that one says it. */
+export function useTerm(id: string): { term: string | undefined; open: () => void } {
   const { glossary } = useContent();
   const { open } = useContext(TermContext);
   return {
-    entry: glossary.find((e) => e.id === id),
+    term: glossaryEntry(id, glossary)?.term,
     open: useCallback(() => open(id), [open, id]),
   };
 }
@@ -21,14 +23,14 @@ export function useTerm(id: string): { entry: GlossaryEntry | undefined; open: (
 export function GlossaryProvider({ children }: { children: ReactNode }) {
   const { glossary, modules } = useContent();
   const [id, setId] = useState<string | null>(null);
-  const entry = glossary.find((e) => e.id === id);
+  const found = id === null ? null : glossaryEntry(id, glossary);
   const value = useMemo(() => ({ open: setId }), []);
   return (
     <TermContext.Provider value={value}>
       {children}
-      {entry && (
-        <Sheet title={capital(entry.term)} onClose={() => setId(null)}>
-          <Meaning entry={entry} modules={modules} onGo={() => setId(null)} />
+      {found && (
+        <Sheet title={capital(found.term)} onClose={() => setId(null)}>
+          <Meaning entry={found.entry} as={found.term} modules={modules} onGo={() => setId(null)} />
         </Sheet>
       )}
     </TermContext.Provider>
@@ -39,16 +41,21 @@ const capital = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 function Meaning({
   entry,
+  as = entry.term,
   modules,
   onGo,
 }: {
   entry: GlossaryEntry;
-  modules: Parameters<typeof allLessons>[0];
+  /** The word that was tapped, when it isn't the entry's own. */
+  as?: string;
+  modules: Parameters<typeof lessonOn>[0];
   onGo?: () => void;
 }) {
-  const taught = allLessons(modules).find((l) => l.lesson.id === entry.lesson);
+  const taught = lessonOn(modules, entry.id);
+  const others = [entry.term, ...(entry.aka ?? []).map((a) => a.term)].filter((t) => t !== as);
   return (
     <div className="tr-meaning">
+      {others.length > 0 && <p className="tr-aka">Also {others.join(", ")}</p>}
       <Prose text={entry.short} />
       {entry.example && (
         <div className="tr-example">
@@ -80,7 +87,9 @@ export function GlossaryPage() {
     for (const e of seen) {
       if (
         find &&
-        !e.term.toLowerCase().includes(find) &&
+        ![e.term, ...(e.aka ?? []).map((a) => a.term)].some((t) =>
+          t.toLowerCase().includes(find),
+        ) &&
         !plainText(e.short).toLowerCase().includes(find)
       )
         continue;

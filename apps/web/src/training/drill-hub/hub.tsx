@@ -7,7 +7,7 @@ import { DRILL_KINDS, type DrillKind, type DrillLevel } from "@home-game/trainin
 import { type ReactNode, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMe } from "../../me";
-import { useContent } from "../content";
+import { type Everything, useContent } from "../content";
 import { Icon } from "../icons";
 import { useProgress } from "../progress";
 import { Inline } from "../text";
@@ -15,7 +15,7 @@ import { Segments } from "../tools/parts";
 import { TypeBadge, TypeSprite } from "../type-badge";
 import { plural } from "../words";
 import { type Catalog, countFits, dueIn, filtersTo } from "./catalog";
-import { useItems } from "./index";
+import { Coming, useItems } from "./index";
 import { LEVELS, mathPath, readMath } from "./math-run";
 import { newSeed, whatIfPath } from "./session";
 import { DEPTH, filterWords, ideaName, POSITION, POT, STREET, WAY } from "./words";
@@ -24,13 +24,15 @@ const SIZES = [5, 10, 20] as const;
 /** Ideas shown before "all of them". */
 const FEW = 8;
 
-export function Hub({ catalog }: { catalog: Catalog }) {
+export function Hub({ catalog, coming }: { catalog: Catalog | null; coming: Everything }) {
   const { me } = useMe();
   const items = useItems();
   // Read once, or an item falling due mid-look would move the page.
   const [now] = useState(() => Date.now());
-  const due = useMemo(() => dueIn(catalog, items ?? [], now), [catalog, items, now]);
-  const any = catalog.pool.length > 0;
+  const due = useMemo(
+    () => (catalog ? dueIn(catalog, items ?? [], now) : []),
+    [catalog, items, now],
+  );
   return (
     <div className="tr tr-play dh" data-suits={me?.settings?.fourColour ? "four" : "two"}>
       <TypeSprite />
@@ -41,10 +43,14 @@ export function Hub({ catalog }: { catalog: Catalog }) {
         <h1>Drills</h1>
       </header>
       <main>
-        {due.items.length + due.math.length > 0 && <Due {...due} />}
+        {due.length > 0 && <Due items={due} />}
         <div className="dh-cols">
-          {any ? (
-            <Builder catalog={catalog} first={due.items.length === 0} />
+          {!catalog ? (
+            <section>
+              <Coming all={coming} />
+            </section>
+          ) : catalog.pool.length > 0 ? (
+            <Builder catalog={catalog} first={due.length === 0} />
           ) : (
             <section className="dh-none">
               <h2>Hands</h2>
@@ -56,7 +62,7 @@ export function Hub({ catalog }: { catalog: Catalog }) {
           )}
           <aside>
             <MathCard />
-            {catalog.whatIfs.length > 0 && <WhatIfs runs={catalog.whatIfs} />}
+            {catalog && catalog.whatIfs.length > 0 && <WhatIfs runs={catalog.whatIfs} />}
           </aside>
         </div>
       </main>
@@ -64,37 +70,18 @@ export function Hub({ catalog }: { catalog: Catalog }) {
   );
 }
 
-function Due({ items, math }: ReturnType<typeof dueIn>) {
-  const names = math.flatMap(
-    (k) => DRILL_KINDS.find((d) => d.kind === k)?.title.toLowerCase() ?? [],
-  );
+function Due({ items }: { items: DrillItem[] }) {
   const n = Math.min(items.length, 20);
   return (
     <section className="tr-lit dh-due" aria-labelledby="dh-due">
       <h2 id="dh-due">
-        {items.length
-          ? `${plural(items.length, "hand")} ${items.length === 1 ? "is" : "are"} ready to come back`
-          : "Some math is ready to come back"}
+        {plural(items.length, "hand")} {items.length === 1 ? "is" : "are"} ready to come back
       </h2>
-      <p className="tr-lead">
-        {items.length
-          ? "You've seen these. The point is whether they stuck."
-          : "A few days on is when it's worth checking."}
-      </p>
+      <p className="tr-lead">You've seen these. The point is whether they stuck.</p>
       <div className="go">
-        {items.length > 0 && (
-          <Link className="tr-btn primary" to={`/training/drills/run?due=1&n=${n}`}>
-            {n < items.length ? `Go over ${n} of them` : "Go over them"}
-          </Link>
-        )}
-        {names.length > 0 && (
-          <Link
-            className={items.length ? "tr-link" : "tr-btn primary"}
-            to={mathPath({ ...readMath(), kinds: math as DrillKind[] })}
-          >
-            {items.length ? `And the math: ${names.join(", ")}` : `Do ${names.join(", ")}`}
-          </Link>
-        )}
+        <Link className="tr-btn primary" to={`/training/drills/run?due=1&n=${n}`}>
+          {n < items.length ? `Go over ${n} of them` : "Go over them"}
+        </Link>
       </div>
     </section>
   );

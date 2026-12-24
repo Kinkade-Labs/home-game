@@ -258,6 +258,11 @@ with `show`, and in prose about a bet use the dollar amount on the button. Use `
 When they have less than you the button says what's really at stake, "All in: $62 plays", and so does
 a bet bigger than they can call; two options that come to the same thing are an error.
 
+**size.** The slider stops only at bets people make (dollars under $20, then fives), and the bet it
+shows is what's marked. Each band's `upTo` is rounded to dollars the same way and belongs to the band
+it ends, so in a $41 pot `upTo: 0.5` ends on the $20 bet and $25 is the next band. It goes no further
+than they can call. `show` lists the bets in each band.
+
 **Order.** The app shuffles a `choice`, a `pick` and a `sort`, differently each time through. An `act`
 runs fold, check, call, then small to big. So write options in any order, and never point at one by
 its place ("the first option", "option B").
@@ -340,6 +345,7 @@ A checkpoint's drills mix the module's ideas and never say which one they're abo
 | `"value" isn't in the glossary` | Use the id: `{value-bet}`. |
 | `"protection" is another word for "equity-denial"` | Fine as a link. In `teaches` and `concepts`, use the main id. |
 | `comes to "All in: $62 plays", the same as option big` | They have less than either bet. Keep one of them. |
+| `no bet on the slider lands in band 2` | The band is narrower than the gap between two bets. Widen it or drop it. |
 | `a hand only goes forward` | A question's `at` is earlier than the one before it. |
 | `is marked next, but the hand so far isn't the same` | A bet, a card or a seat changed on the way. Match it, or drop `next`. |
 

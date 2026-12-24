@@ -12,7 +12,7 @@ import type { ItemProgress } from "@home-game/training/drills";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { get } from "../../api";
-import { useContent } from "../content";
+import { type Everything, useEverything } from "../content";
 import { catalogOf } from "./catalog";
 import { Hub } from "./hub";
 import { MathRun } from "./math-run";
@@ -21,15 +21,46 @@ import "../../styles/training-tools.css";
 
 export default function DrillsPage() {
   const { pathname } = useLocation();
-  const { modules } = useContent();
-  const catalog = useMemo(() => catalogOf(modules), [modules]);
   const what = pathname.split("/")[3] ?? "";
   useEffect(() => {
     document.title = "Drills · Home Game";
   }, []);
-  if (what === "math") return <MathRun />;
-  if (what === "what-if") return <WhatIfSession catalog={catalog} />;
-  return what === "run" ? <DrillSession catalog={catalog} /> : <Hub catalog={catalog} />;
+  // The math is made up as it goes: it needs none of the lessons.
+  return what === "math" ? <MathRun /> : <Hands what={what} />;
+}
+
+/** The pages that deal hands from anywhere in the curriculum, once it's all here. */
+function Hands({ what }: { what: string }) {
+  const all = useEverything();
+  const { modules } = all;
+  const catalog = useMemo(() => (modules ? catalogOf(modules) : null), [modules]);
+  if (what !== "run" && what !== "what-if") return <Hub catalog={catalog} coming={all} />;
+  if (!catalog)
+    return (
+      <div className="tr tr-wait">
+        <Coming all={all} />
+      </div>
+    );
+  return what === "run" ? <DrillSession catalog={catalog} /> : <WhatIfSession catalog={catalog} />;
+}
+
+/** How much of the curriculum has arrived. */
+export function Coming({ all }: { all: Everything }) {
+  if (all.failed)
+    return (
+      <div className="dh-coming">
+        <p>The hands didn't all load.</p>
+        <button type="button" className="tr-btn" onClick={() => location.reload()}>
+          Try again
+        </button>
+      </div>
+    );
+  return (
+    <div className="dh-coming" role="status">
+      <p>Getting the hands out…</p>
+      <progress max={Math.max(1, all.of)} value={all.arrived} aria-label="Hands loaded" />
+    </div>
+  );
 }
 
 /** Every answer they've given, fresh each time it's shown. Null while it's coming; none if it can't. */

@@ -1,6 +1,6 @@
 /** A small curriculum for the tests: every question kind, a sum, and a what-if. Real spots. */
 import type { DrillItem, Lesson, Module, Question, Spot } from "@home-game/training";
-import type { Content } from "./content";
+import type { WholeContent } from "./content";
 
 export const topPair: Spot = {
   id: "t.top-pair",
@@ -177,13 +177,13 @@ export const lesson: Lesson = {
   takeaways: ["Name the hands first."],
   drills: [
     {
-      id: "value.who-pays.d1",
+      id: "d1",
       table: { spot: topPair },
       questions: [ASKS.act],
       tags: { level: 1 },
     },
     {
-      id: "value.who-pays.d2",
+      id: "d2",
       questions: [ASKS.choice, ASKS.number],
       tags: { level: 1 },
     },
@@ -200,7 +200,7 @@ const module: Module = {
   checkpoint: [],
 };
 
-export const content: Content = {
+export const content: WholeContent = {
   modules: [module],
   glossary: [{ id: "value", term: "value", short: "A bet that worse hands call." }],
 };

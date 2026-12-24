@@ -36,7 +36,7 @@ function Session({
   // Picked once: answering doesn't deal a different session under you.
   const [items] = useState(() => {
     const now = Date.now();
-    if (due) return dueIn(catalog, progress, now).items.slice(0, size);
+    if (due) return dueIn(catalog, progress, now).slice(0, size);
     return pickSession({
       items: catalog.pool,
       progress,

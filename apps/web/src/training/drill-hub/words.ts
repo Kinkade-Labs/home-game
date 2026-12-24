@@ -11,6 +11,7 @@ export const POT = {
   single: "Raised",
   "3bet": "Re-raised",
   "4bet": "Raised again",
+  bomb: "Bomb pot",
 };
 export const WAY = { false: "Heads up", true: "Three or more" };
 
@@ -27,7 +28,7 @@ export function filterWords(f: DrillFilters, glossary: Content["glossary"]): str
     ...(f.street ?? []).map((s) => STREET[s]),
     ...(f.depth ?? []).map((d) => `${DEPTH[d]} stacks`),
     ...(f.position ?? []).map((p) => POSITION[p]),
-    ...(f.pot ?? []).map((p) => `${POT[p]} pots`),
+    ...(f.pot ?? []).map((p) => (p === "bomb" ? "Bomb pots" : `${POT[p]} pots`)),
     ...(f.multiway === undefined ? [] : [WAY[`${f.multiway}`]]),
   ];
   const said = words.map((w, i) =>

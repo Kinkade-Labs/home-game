@@ -131,7 +131,7 @@ export const ONE_STREET_AHEAD: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Our tens again, against the same {reg}, and you've decided to check. You also know something about their rivers. After one hand got checked around they took a $20 stab with jack-high. The only big river bet they've shown was a straight.\n\nBefore your knuckles reach the felt, look at where that check is going. A blank comes, and they bet $22.",
+          text: "Our tens again, against the same {reg}, and you've decided to check. You also know something about their rivers. When a hand gets checked around they like to take a stab. Three tonight, about $20 each: jack-high, a queen, nine-high. The only big river bet they've shown was a straight.\n\nBefore your knuckles reach the felt, look at where that check is going. A blank comes, and they bet $22.",
         },
         {
           kind: "question",
@@ -152,7 +152,7 @@ export const ONE_STREET_AHEAD: Lesson = {
                 id: "fold",
                 label: "Fold it",
                 verdict: "wrong",
-                why: "Then what was the check for? You'd be handing the pot to J-9 for trying.",
+                why: "You'd still win when they check too. But this one stabs with nothing, and you'd be handing the pot to J-9 for trying.",
               },
               {
                 id: "call",
@@ -162,7 +162,7 @@ export const ONE_STREET_AHEAD: Lesson = {
               },
             ],
             explain:
-              "You never choose just a check or just a bet. You choose it along with the spot it leads to. If you don't like that spot, the time to say so is now, before anyone's put more money in.",
+              "You never choose just a check or just a bet. You choose it along with the spot it leads to. Against somebody who only bets rivers with a hand, “check, and fold if they bet” is a fine plan too: you win the ones they check. You just want to know which plan you're on before anyone's put more money in.",
           },
         },
       ],
@@ -189,12 +189,23 @@ export const ONE_STREET_AHEAD: Lesson = {
               { id: "behind", label: "Beats you" },
             ],
             items: [
-              { id: "queens", label: "K-Q, Q-J, Q-T, Q-9", hands: "KQ, QJ, QT, Q9", in: "behind" },
-              { id: "jack-nine", label: "J-9", hands: "J9", in: "ahead" },
+              {
+                id: "queens",
+                label: "K-Q, Q-J, Q-T, suited Q-9",
+                hands: "KQ, QJ, QT, Q9s",
+                in: "behind",
+              },
+              {
+                id: "jack-nine",
+                label: "J-9 suited",
+                hands: "J9s",
+                in: "ahead",
+                why: "Only a ten made this a straight, and you've got two of them. Offsuit it mostly folded the flop.",
+              },
               {
                 id: "tens",
-                label: "J-T and T-9",
-                hands: "JT, T9",
+                label: "T-9, and J-T suited",
+                hands: "T9, JTs",
                 in: "ahead",
                 why: "You hold two of the tens, so there are fewer of these than there look.",
               },
@@ -206,7 +217,7 @@ export const ONE_STREET_AHEAD: Lesson = {
               },
             ],
             explain:
-              "Forty-two queens, forty-two missed draws. They don't all bet, of course. Some queens check and hope, and some draws give up. Sets and two pair would mostly want more than $22.",
+              "Thirty-three queens, twenty-four missed draws. They don't all bet, of course. Some queens check and hope, and some draws give up. Sets and two pair would mostly want more than $22.",
           },
         },
         {
@@ -216,9 +227,15 @@ export const ONE_STREET_AHEAD: Lesson = {
             { say: "You put in $22 to play for", sum: "45 + 22 + 22", is: 89, unit: "$" },
             { say: "So you need to win", sum: "22 / 89", is: 25, unit: "%" },
             {
-              say: "If all the queens bet, and one missed draw in three does",
-              sum: "14 / (14 + 42)",
+              say: "If all 33 queens bet, you need 11 of the 24 misses to",
+              sum: "11 / (11 + 33)",
               is: 25,
+              unit: "%",
+            },
+            {
+              say: "If a third of the queens check, you only need about 7",
+              sum: "7 / (7 + 22)",
+              is: 24,
               unit: "%",
             },
           ],
@@ -236,7 +253,7 @@ export const ONE_STREET_AHEAD: Lesson = {
                 id: "fold",
                 act: "fold",
                 verdict: "wrong",
-                why: "You only need one in four. And this person's been seen doing exactly this.",
+                why: "You only need one in four. This person's been seen doing exactly this, and two times in three it was nothing.",
               },
               {
                 id: "call",
@@ -253,7 +270,7 @@ export const ONE_STREET_AHEAD: Lesson = {
               },
             ],
             explain:
-              "You break even if every queen bets and only a third of the misses do. Real people check some of those queens, so you're doing better than that. You'll still lose this call more often than you win it, and it'll still make you money. That takes some getting used to.",
+              "Somewhere between a third and a half of the misses have to bet. That's a lot to ask of most people, and against somebody you'd never seen stab, folding is fine. This one stabs at everything. You'll still lose this call about as often as you win it, and it'll still make you money. That takes some getting used to.",
           },
         },
       ],
@@ -264,7 +281,7 @@ export const ONE_STREET_AHEAD: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Here's a hand we've all played. Check the turn, because “I can win this at showdown”. Then fold the river to a perfectly ordinary bet, because “it didn't feel right”.\n\nBoth sound sensible, and they can't both be. If the hand's good enough to get to the end, it's good enough for a normal bet from someone who bluffs. If it isn't good enough for that, the check didn't get you to the end. It only made losing slower.",
+          text: "Here's a hand we've all played. Check the turn, because “I can win this at showdown”. Then fold the river to a perfectly ordinary bet, because “it didn't feel right”.\n\nEither half can be right. Your tens win most of the times this gets checked down. They win far fewer of the times somebody bets, because a bet comes from a different pile: the queens like betting and the eights don't. So “I'm usually ahead here” doesn't mean “I'm ahead when they bet”.\n\nWhat settles it is who's betting. Someone who stabs at quiet pots puts misses in that pile, and you call. Someone who doesn't leaves it full of queens, and you fold and lose nothing you had. The half-plan is checking so that they'll bluff, and then folding as if they never do.",
         },
         {
           kind: "question",
@@ -529,7 +546,7 @@ export const ONE_STREET_AHEAD: Lesson = {
                       id: "fold",
                       act: "fold",
                       verdict: "best",
-                      why: "The stab you've seen was $20. The big one you've seen was a straight. This is the big one.",
+                      why: "The stabs you've seen were $20. The big one you've seen was a straight. This is the big one.",
                     },
                     {
                       id: "call",
@@ -548,7 +565,7 @@ export const ONE_STREET_AHEAD: Lesson = {
                     "It costs more to look, and there's probably less to see. With a reg you'd never watched, this would be close: good ones do bluff big. But you planned for “a normal bet”, and this isn't one.",
                 },
                 shift:
-                  "Same player, same card. The size changed the price, and going by the two hands you've watched it changed the list as well.",
+                  "Same player, same card. The size changed the price, and going by the hands you've watched it changed the list as well.",
               },
               {
                 id: "nine",

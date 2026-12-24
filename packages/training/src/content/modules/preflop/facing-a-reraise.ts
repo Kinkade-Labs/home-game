@@ -281,37 +281,37 @@ export const FACING_A_RERAISE: Lesson = {
           question: {
             id: "still-fold",
             think: "predict",
-            concepts: ["commitment", "pot-odds"],
+            concepts: ["commitment", "4-bet"],
             kind: "choice",
             prompt:
-              "$200 each. He's made it $40. If you make it $100, can you still fold when he shoves?",
+              "$200 each. He's made it $40. Say you make it $100 and he shoves. It's $100 more to win $301, so you need 25%. When would you fold your ace-king?",
             options: [
               {
-                id: "yes",
-                label: "Yes. You can fold any time you like",
+                id: "never",
+                label: "Never. Half my stack's already in there",
                 verdict: "wrong",
-                why: "You can. It'd just be giving up half your stack at a price your hand easily beats.",
+                why: "It's in there whoever wins. It made the price good, and a good price still isn't enough against some people.",
               },
               {
-                id: "depends",
-                label: "It depends whether he looks strong",
-                verdict: "wrong",
-                why: "He'd have to show you two aces. The price has decided it already.",
-              },
-              {
-                id: "no",
-                label: "No. It'd be $100 more to win $301",
+                id: "only-monsters",
+                label: "If he'd only shove aces or kings",
                 verdict: "best",
-                why: "100 ÷ 401 is 25%, and ace-king has that against anything but aces and kings.",
+                why: "You've got 19% against those two. Let him have queens and ace-king as well and it's 39, which is an easy call.",
+              },
+              {
+                id: "any-shove",
+                label: "Whenever he does it. A shove there is aces",
+                verdict: "wrong",
+                why: "From some people. This one re-raises buttons a fair amount, so he'll have queens, jacks and ace-king too.",
               },
             ],
             explain:
-              "Once your raise puts in around 30% of your stack, you've stopped being able to fold. So there's no such thing as a small 4-bet with $200. Either call the $40, or shove and let him have the difficult decision.",
+              "So against this reg you'd be calling the shove. That means there's no such thing as a small raise here: it's a shove with the frightening half left until later. Either call the $40, or push now and let him have the difficult decision.\n\nSomebody who'd only push aces and kings is different. You could fold for the last $100, and it'd be right. You'd also wonder why you raised him.",
           },
         },
         {
           kind: "math",
-          title: "Where the 30% comes from",
+          title: "The sum to do before you raise",
           lines: [
             {
               say: "$200 stacks, you've put in $60, they shove. You owe",
@@ -324,7 +324,7 @@ export const FACING_A_RERAISE: Lesson = {
         },
         {
           kind: "text",
-          text: "Most hands worth raising again have about 35% against a shove. If you've put in less than that you've kept your options, and if you've put in more, you may as well have pushed.\n\nThe other half of this: when a *rec* makes the fourth raise, you know what it is.",
+          text: "**When your raise would take about 30% of your stack, stop and do that sum.** It tells you how tight his shove would have to be for you to fold. Put in less and you've kept your options: you'd need 40% or more, and most hands don't have it. Put in much more and only aces and kings are strong enough to get rid of you, so you may as well have pushed.\n\nThe other half of this: when a *rec* makes the fourth raise, you know what it is.",
         },
       ],
     },
@@ -546,7 +546,7 @@ export const FACING_A_RERAISE: Lesson = {
     "Ask how often this person re-raises before you ask how good your hand is.",
     "If they never bluff, folding a lot is how you win.",
     "Small pairs need 15 times the call behind, and somebody who can't fold.",
-    "Once you've put in about 30% of your stack you aren't folding. Call, or push.",
+    "About to put in 30% of your stack? Work out what a shove would cost, and what he'd need to have for you to fold. If the answer's “only aces and kings”, just call or push.",
   ],
   drills: [
     {
@@ -901,25 +901,64 @@ export const FACING_A_RERAISE: Lesson = {
           concepts: ["commitment", "effective-stack"],
           kind: "sort",
           prompt:
-            "You're about to put in this much before the flop. Could you still fold sensibly to a shove?",
+            "You've got ace-king and you're about to put in this much before the flop. If they shove, it'll be queens or better and ace-king: 39% for you. Which way will the price send you?",
           buckets: [
-            { id: "can", label: "Still can" },
-            { id: "cannot", label: "Not really" },
+            { id: "can", label: "Fold" },
+            { id: "cannot", label: "Call" },
           ],
           items: [
-            { id: "a", label: "$35 of $200", in: "can" },
-            { id: "b", label: "$90 of $200", in: "cannot" },
-            { id: "c", label: "$110 of $600", in: "can" },
-            { id: "d", label: "$50 of $120", in: "cannot" },
+            {
+              id: "a",
+              label: "$35 of $200",
+              in: "can",
+              why: "$165 more to win $238. You need 41.",
+            },
+            {
+              id: "b",
+              label: "$90 of $200",
+              in: "cannot",
+              why: "$110 more to win $293. You need 27.",
+            },
+            { id: "c", label: "$110 of $600", in: "can", why: "$490 to win $713. 41 again." },
+            {
+              id: "d",
+              label: "$50 of $120",
+              in: "cannot",
+              why: "$70 to win $173. You need 29.",
+            },
             {
               id: "e",
               label: "$90, you have $600, they have $150",
               in: "cannot",
-              why: "It's the shorter stack that counts: 60% of what's in play.",
+              why: "It's the shorter stack that counts. $60 to win $243, so 20.",
             },
           ],
           explain:
-            "About 30% of the smaller stack is where it tips. $35 of $200 and $110 of $600 are both about 18%, and the others are past it.",
+            "The more you've put in, the less you need. $35 of $200 and $110 of $600 are both about 18% of the stack and both need 41. Somewhere around 30% it tips.",
+        },
+        {
+          id: "tight-shove",
+          think: "choose",
+          concepts: ["commitment", "pot-odds"],
+          kind: "choice",
+          prompt:
+            "Go back to the $90 of $200, where you need 27%. This time the shove's from a nit who's told you, and shown you, that he only does it with aces and kings. Your ace-king?",
+          options: [
+            {
+              id: "fold",
+              label: "Fold",
+              verdict: "best",
+              why: "You've got 19% and you need 27. Being nearly half in doesn't change either number.",
+            },
+            {
+              id: "call",
+              label: "Call. I'm nearly half in",
+              verdict: "wrong",
+              why: "That's why you only need 27. You still haven't got it.",
+            },
+          ],
+          explain:
+            "What you've put in sets the price. What he shoves decides if you've got it. You need both, and people who say “I'm committed” have usually only looked at one.",
         },
       ],
     },
@@ -939,7 +978,7 @@ export const FACING_A_RERAISE: Lesson = {
           within: 15,
           unit: "$",
           explain:
-            "Two and a half times $44 is $110, which is 18% of your stack, so you can still get away. Out of position you'd make it about $130. At $300 each it'd be more than a third, and you'd be married to it.",
+            "Two and a half times $44 is $110, which is 18% of your stack, so you can still get away. Out of position you'd make it about $130. At $300 each it'd be more than a third, and you'd be calling nearly any shove.",
         },
       ],
     },

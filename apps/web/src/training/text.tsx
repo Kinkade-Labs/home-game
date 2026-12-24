@@ -53,9 +53,20 @@ export function Inline({ text, plain = false }: { text: string; plain?: boolean 
           <Inline text={italic} plain={plain} />
         </em>,
       );
-    else if (cards !== undefined)
-      out.push(<Cards key={at} cards={(cards.match(/[2-9TJQKA][shdc]/g) ?? []) as Card[]} />);
-    else if (term !== undefined) out.push(<Term key={at} id={term} text={shown} plain={plain} />);
+    else if (cards !== undefined) {
+      const drawn = <Cards key={at} cards={(cards.match(/[2-9TJQKA][shdc]/g) ?? []) as Card[]} />;
+      // A full stop after a card stays with it instead of starting the next line.
+      const stop = text.slice(from).match(/^[.,;:?!)”’]+/)?.[0];
+      if (stop) {
+        from += stop.length;
+        out.push(
+          <span className="tr-nobr" key={at}>
+            {drawn}
+            {stop}
+          </span>,
+        );
+      } else out.push(drawn);
+    } else if (term !== undefined) out.push(<Term key={at} id={term} text={shown} plain={plain} />);
   }
   if (from < text.length) out.push(words(text.slice(from)));
   // Told apart by where they are: text never moves within its line.
@@ -64,9 +75,9 @@ export function Inline({ text, plain = false }: { text: string; plain?: boolean 
 
 /** `plain`: inside something already tappable, where a button can't go. */
 function Term({ id, text, plain }: { id: string; text?: string; plain: boolean }) {
-  const { entry, open } = useTerm(id);
-  const words = text ?? entry?.term ?? id.replaceAll("-", " ");
-  if (plain || !entry) return <>{words}</>;
+  const { term, open } = useTerm(id);
+  const words = text ?? term ?? id.replaceAll("-", " ");
+  if (plain || term === undefined) return <>{words}</>;
   return (
     <button type="button" className="tr-term" onClick={() => open()}>
       {words}

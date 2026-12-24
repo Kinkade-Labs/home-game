@@ -320,6 +320,10 @@ describe("what the checker catches", () => {
     expect(ask(size)).toEqual([]);
     said(ask({ ...size, to: 2 }), "error", "the slider goes to 2");
     said(ask({ ...size, bands: [...size.bands].reverse() }), "error", "not past");
+    // $21 in the middle: half of it and 0.51 of it are both $11.
+    const [low, high] = size.bands as [(typeof size.bands)[0], (typeof size.bands)[0]];
+    const thin = [{ ...low, upTo: 0.5 }, { ...low, upTo: 0.51 }, high];
+    said(ask({ ...size, bands: thin }), "error", "no bet on the slider lands in band 2");
     const both = problems({
       table: { spot },
       blocks: [act([check, bet]), size].map((question) => ({ kind: "question", question })),

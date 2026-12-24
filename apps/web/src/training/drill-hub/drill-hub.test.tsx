@@ -87,7 +87,12 @@ it("the catalogue: drills, checkpoints and lessons' what-ifs; lesson questions o
   const c = catalogOf(modules);
   const ids = c.pool.map((i) => i.id);
   expect(ids).toEqual(
-    expect.arrayContaining(["value.who-pays.d1", "value.who-pays.wi", "nit-turn"]),
+    expect.arrayContaining([
+      "value.who-pays/d1",
+      "value.next/d1",
+      "value.who-pays.wi",
+      "value/nit-turn",
+    ]),
   );
   expect(new Set(ids).size).toBe(ids.length);
   expect(ids).not.toContain("value.who-pays.choice");
@@ -96,16 +101,15 @@ it("the catalogue: drills, checkpoints and lessons' what-ifs; lesson questions o
   const due = dueIn(
     c,
     [
-      got("nit-turn", 5),
+      got("value/nit-turn", 5),
       got("value.who-pays.first", 5),
       got("gone", 5),
       got("math:outs", 5),
-      got("nit-flop", 99),
+      got("value/nit-flop", 99),
     ],
     10,
   );
-  expect(due.items.map((i) => i.id).sort()).toEqual(["nit-turn", "value.who-pays.first"]);
-  expect(due.math).toEqual(["outs"]);
+  expect(due.map((i) => i.id).sort()).toEqual(["value.who-pays.first", "value/nit-turn"]);
 });
 
 it("reads a spot's tags off its line", () => {
@@ -137,18 +141,15 @@ it("filters survive the address bar", () => {
 });
 
 it("puts what's due first, and goes over exactly those", async () => {
-  items = [got("nit-turn", 1), got("math:pot-odds", 1)];
+  items = [got("value/nit-turn", 1), got("math:pot-odds", 1)];
   const { user, answers } = open("/training/drills");
   expect(await screen.findByText("1 hand is ready to come back")).toBeVisible();
-  expect(screen.getByRole("link", { name: /And the math: pot odds/ })).toHaveAttribute(
-    "href",
-    expect.stringContaining("k=pot-odds"),
-  );
+  expect(screen.queryByText(/pot odds/)).toBeNull();
   await user.click(screen.getByRole("link", { name: "Go over them" }));
   expect(await screen.findByText("Due for review")).toBeVisible();
-  await user.click(await screen.findByRole("button", { name: /Bet \$21/ }));
+  await user.click(await screen.findByRole("button", { name: /Bet \$20/ }));
   await user.click(button("How did I do?"));
-  expect(answers.map((a) => a.item)).toEqual(["nit-turn"]);
+  expect(answers.map((a) => a.item)).toEqual(["value/nit-turn"]);
 });
 
 it("narrows a session: counts follow the other choices, and what can't fit can't be picked", async () => {

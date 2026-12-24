@@ -74,6 +74,26 @@ const deucesHand = vary(deucesFishBetween, {
   },
 });
 
+/** The set arrives on the turn. The station has about 110 combos of one pair of jacks or eights left. */
+const ninesOnTheTurn: Spot = {
+  id: "multiway.99-set-on-the-turn",
+  stack: 300,
+  hero: "BB",
+  cards: "9s 9h",
+  villains: {
+    HJ: { type: "station" },
+    CO: {
+      type: "reg",
+      notes: "Bets most flops small. Bets again when he has something, and checks when he hasn't.",
+    },
+  },
+  line: {
+    pre: "HJ call, CO raise 12, BB call, HJ call",
+    flop: { cards: "Jd 8c 3s", acts: "BB check, HJ check, CO bet 12, BB call, HJ call" },
+    turn: { card: "9d", acts: "" },
+  },
+};
+
 const foursNitRaised: Spot = {
   id: "multiway.44-whale-last",
   stack: 300,
@@ -256,7 +276,7 @@ export const WHERE_THEY_SIT: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Same cards, same flop, same $61. This time the reg raised from under the gun, and the loose ones called *behind* him: a rec, and a {whale} who has a go at most things.\n\nWalk it round again. You check, the reg acts. Then the rec. Then the whale.",
+          text: "Same cards, same flop, same $61. This time the reg raised from under the gun, and the loose ones called *behind* him: a rec, and a {whale} who has a go at most things.\n\nSo two things are different, the seats and who's in the last one. Walk it round again. You check, the reg acts. Then the rec. Then the whale.",
         },
         {
           kind: "question",
@@ -271,7 +291,7 @@ export const WHERE_THEY_SIT: Lesson = {
                 id: "check",
                 act: "check",
                 verdict: "best",
-                why: "Three chances for a bet and the best one's last. When it comes back round, you raise with their money already in.",
+                why: "Three chances for a bet and the best one's last. When one comes, you raise it.",
               },
               {
                 id: "sixty",
@@ -289,14 +309,14 @@ export const WHERE_THEY_SIT: Lesson = {
               },
             ],
             explain:
-              "The loose players act *after* the reg here, so his check doesn't end anything. If he passes, they get their turn. And if the whale bets and somebody calls, your raise hits people who've already paid to stay.",
+              "The loose players act *after* the reg here, so his check doesn't end anything. If he passes, they get their turn.\n\nWho bets decides who pays. If the rec bets and the whale calls, your raise hits two people who've already put money in. If it's the whale, he's last and you're next, so the other two see a bet and a raise before they've paid a cent. They'll mostly go. That's all right, he's the one you wanted.\n\nIt does need somebody back there who *bets*. Put a station in the last seat and you'd lead this one too.",
           },
         },
         {
           kind: "callout",
           tone: "key",
           title: "Between or behind",
-          text: "Weak players **between** you and the raiser: bet into them. Weak players **behind** the raiser: check, and let them start. With a hand you want called, that's nearly the whole decision.",
+          text: "Weak players **between** you and the raiser: bet into them. Weak players **behind** the raiser: check, if one of them likes to bet. If they only call, bet it yourself. With a hand you want called, that's nearly the whole decision.",
         },
       ],
     },
@@ -450,7 +470,7 @@ export const WHERE_THEY_SIT: Lesson = {
                       id: "check",
                       act: "check",
                       verdict: "best",
-                      why: "If they all check, it's a free card. If the reg bets and gets a caller, you can call or raise with a big draw.",
+                      why: "If they all check, it's a free card. If the reg bets, you're next. Call, and the limpers can come along at a price you like.",
                     },
                     {
                       id: "sixty",
@@ -515,7 +535,7 @@ export const WHERE_THEY_SIT: Lesson = {
   ],
   takeaways: [
     "Work out who pays you before you work out how to play the hand.",
-    "Loose players between you and the raiser: bet. Behind the raiser: check.",
+    "Loose players between you and the raiser: bet. Behind the raiser: check, if one of them bets.",
     "A check-raise chases off anyone who hasn't put money in yet.",
     "Raise to choose your opponent, and let the good player have the small ones.",
   ],
@@ -632,6 +652,82 @@ export const WHERE_THEY_SIT: Lesson = {
           ],
           explain:
             "He's between you and the raiser, and he's the reason you're in this pot. Bet at him.",
+        },
+      ],
+    },
+    {
+      id: "set-on-the-turn",
+      table: { spot: ninesOnTheTurn },
+      tags: {
+        level: 2,
+        players: ["station", "reg"],
+        street: "turn",
+        depth: "deep",
+        position: "out",
+        pot: "single",
+        multiway: true,
+      },
+      questions: [
+        {
+          id: "if-you-check",
+          think: "predict",
+          concepts: ["stab", "reg"],
+          kind: "choice",
+          prompt:
+            "You called $12 with nines, the station called behind you, and the turn's the [9d]. Say you check to the raiser, like you did on the flop. What happens most?",
+          options: [
+            {
+              id: "bets",
+              label: "He bets again. He bet the flop, didn't he?",
+              verdict: "wrong",
+              why: "For $12, against two people who hadn't said anything. Now they've both called, and he only bets twice when he has something.",
+            },
+            {
+              id: "she-bets",
+              label: "The station bets her jack",
+              verdict: "wrong",
+              why: "She's got the jack. Betting it isn't one of her habits.",
+            },
+            {
+              id: "round",
+              label: "It goes check, check, and you've missed a street",
+              verdict: "best",
+              why: "She doesn't start things, and he's had two callers.",
+            },
+          ],
+          explain:
+            "Checking to the raiser is a habit, and it was a good one with a pair of nines. With a set you need money to go in, so ask who's putting it there.",
+        },
+        {
+          id: "nines-turn",
+          think: "choose",
+          concepts: ["donk-bet", "value-bet"],
+          kind: "act",
+          prompt: "First to act, $73 in the middle. The station's next, then the reg.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "fine",
+              why: "It works when the reg has an overpair. The rest of the time everybody gets a free look, and queen-ten and diamonds are glad of it.",
+            },
+            {
+              id: "most",
+              act: "bet",
+              size: 0.6,
+              verdict: "best",
+              why: "$45. She calls with a jack, an eight or a draw, and he has to get past both of you to do anything.",
+            },
+            {
+              id: "huge",
+              act: "bet",
+              size: 2,
+              verdict: "wrong",
+              why: "$145 into $73. Even she can see that's a different sort of bet.",
+            },
+          ],
+          explain:
+            "The seats are the same as on the flop. What changed is that you've now got something to sell, and she's sitting right next to you. If she raises, think of queen-ten. She doesn't raise jacks.",
         },
       ],
     },

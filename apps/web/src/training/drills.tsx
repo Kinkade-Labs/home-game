@@ -9,15 +9,17 @@ import { useNavigate } from "react-router-dom";
 import { useContent } from "./content";
 import type { Given, Mark } from "./marks";
 import { answerWords } from "./marks";
+import { GoContext, newGo } from "./order";
 import { useProgress } from "./progress";
 import { QuestionCard, useAmounts, VerdictMark } from "./question";
-import { played, Stage } from "./stage";
+import { askedAt, onTo, played, Stage } from "./stage";
 import { Inline } from "./text";
 import { WhatIfRun } from "./what-if";
 import { plural } from "./words";
 
 export interface DrillRun {
   title: string;
+  /** Their ids are what the answers are kept under (`drillKey`), so unique across the curriculum. */
   items: DrillItem[];
   /** Where leaving goes. */
   exit: string;
@@ -48,9 +50,11 @@ export function DrillPlayer({ title, items, exit, then, onReach }: DrillRun) {
   const progress = useProgress();
   const navigate = useNavigate();
   const since = useRef(Date.now());
+  const [go] = useState(newGo);
 
   const item = queue[at];
-  const table = useMemo(() => played(item?.table), [item]);
+  // Each question at its own point in the hand.
+  const table = played(askedAt(item?.questions[q], item?.table));
 
   if (!items.length)
     return (
@@ -114,6 +118,7 @@ export function DrillPlayer({ title, items, exit, then, onReach }: DrillRun) {
   const answered = question ? answers[question.id] !== undefined : true;
   const moreAsked = q < item.questions.length - 1;
   const whatIfNow = !!item.whatIf && !question;
+  const after = played(askedAt(item.questions[q + 1], item.table));
 
   const finish = () => {
     const result = { item, marks };
@@ -156,7 +161,7 @@ export function DrillPlayer({ title, items, exit, then, onReach }: DrillRun) {
               label:
                 moreAsked || (item.whatIf && !whatIfNow)
                   ? moreAsked
-                    ? "Next question"
+                    ? (onTo(table, after) ?? "Next question")
                     : "What if…"
                   : at + 1 >= queue.length
                     ? "How did I do?"
@@ -168,28 +173,37 @@ export function DrillPlayer({ title, items, exit, then, onReach }: DrillRun) {
       {item.questions.slice(0, q).map((asked) => (
         <Said key={asked.id} question={asked} given={answers[asked.id] ?? null} item={item} />
       ))}
-      {question && (
-        <QuestionCard
-          key={question.id}
-          question={question}
-          played={table}
-          given={answers[question.id]}
-          onAnswer={(g, m) => answer(question, g, m)}
-          onSkip={answered ? undefined : () => answer(question, null, null)}
-        />
-      )}
-      {whatIfNow && item.whatIf && (
-        <WhatIfRun
-          whatIf={item.whatIf}
-          answers={answers}
-          onAnswer={answer}
-          seen={ran}
-          onSeen={() => setRan(true)}
-        />
-      )}
+      <GoContext.Provider value={`${go}${round}|${item.id}`}>
+        {question && (
+          <QuestionCard
+            key={question.id}
+            question={question}
+            played={table}
+            given={answers[question.id]}
+            onAnswer={(g, m) => answer(question, g, m)}
+            onSkip={answered ? undefined : () => answer(question, null, null)}
+          />
+        )}
+        {whatIfNow && item.whatIf && (
+          <WhatIfRun
+            whatIf={item.whatIf}
+            answers={answers}
+            onAnswer={answer}
+            seen={ran}
+            onSeen={() => setRan(true)}
+          />
+        )}
+      </GoContext.Provider>
     </Stage>
   );
 }
+
+const WHEN = {
+  pre: "Before the flop",
+  flop: "On the flop",
+  turn: "On the turn",
+  river: "On the river",
+};
 
 /** A question earlier in the same hand, in one line. */
 function Said({
@@ -201,13 +215,16 @@ function Said({
   given: Given | null;
   item: DrillItem;
 }) {
-  const amounts = useAmounts(question, played(item.table));
-  const words = given ? answerWords(question, given, amounts.words, amounts.dollars) : "";
+  const spot = played(askedAt(question, item.table));
+  const amounts = useAmounts(question, spot);
+  const words = given ? answerWords(question, given, amounts.words) : "";
   if (!words) return null;
   return (
     <p className="tr-before">
       <span>
-        You said{" "}
+        {question.at && spot && item.questions.length > 1
+          ? `${WHEN[spot.street]} you said `
+          : "You said "}
         <b>
           <Inline text={words} plain />
         </b>

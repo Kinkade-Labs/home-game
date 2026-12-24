@@ -68,7 +68,7 @@ export const aceJack: Spot = {
     SB: {
       type: "rec",
       stack: 625,
-      notes: "Plays any two big cards. Hasn't raised a turn all night.",
+      notes: "Plays any two big cards, suited or not. Hasn't raised a turn all night.",
     },
   },
   line: {
@@ -90,7 +90,7 @@ export const missed: Spot = {
     HJ: {
       type: "rec",
       notes:
-        "Doesn't call flops with just ace-high. Folded a pair of eights to a big river bet earlier, and showed it so everyone knew.",
+        "Bets his best kings himself. Peels a flop with any pair, never with just ace-high. Folded eights and then fives to big river bets tonight, and showed them so everyone knew.",
     },
   },
   line: {

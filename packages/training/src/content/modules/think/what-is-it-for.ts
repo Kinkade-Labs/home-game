@@ -209,7 +209,7 @@ export const WHAT_IS_IT_FOR: Lesson = {
                 label: "J-9 and J-T",
                 hands: "J9, JT",
                 in: "folds",
-                why: "Four cards to hit, and a big price for one look.",
+                why: "J-9 has two tens and three jacks to catch you, J-T has four nines and three jacks. It's a big price for one look.",
               },
               {
                 id: "open-enders",
@@ -240,11 +240,17 @@ export const WHAT_IS_IT_FOR: Lesson = {
           lines: [
             { say: "Cards that beat your tens: two eights, three nines", sum: "2 + 3", is: 5 },
             { say: "Out of the 44 you'd both be waiting on", sum: "5 / 44", is: 11, unit: "%" },
+            {
+              say: "Its share of the $45, which you keep when it folds",
+              sum: "45 * 5 / 44",
+              is: 5,
+              unit: "$",
+            },
           ],
         },
         {
           kind: "text",
-          text: "So the bet works: nine-eight folds. You've chased off a hand that was going to lose to you eight times in nine, and that might have called something small on the river.\n\nWhat you're worried about is a queen, and no amount of protecting makes a queen fold.",
+          text: "So the bet works: nine-eight folds, and that's worth about $5 to you. It isn't nothing. Now look at what you paid for it. You've got $40 in against every queen that calls, and nine-eight might have called something small on the river.\n\nCount it over the whole list. 78 folds at $5 or so each comes to about $400. 50 better hands calling $40 comes to about $2,000, less the few you catch. What you're worried about is a queen, and no amount of protecting makes a queen fold.",
         },
         {
           kind: "question",
@@ -269,13 +275,14 @@ export const WHAT_IS_IT_FOR: Lesson = {
               },
               {
                 id: "many-live",
-                label: "When most of what folds had six or more cards to hit",
+                label:
+                  "When what folds had a real chance of beating you, and few better hands call",
                 verdict: "best",
                 why: "Eights on [7s 5h 2d], everyone holding two bigger cards. Take it now.",
               },
             ],
             explain:
-              "K-J against eights on that board gets there about one time in four by the river. K-J, Q-T, A-9 and the rest of them make up most of what's out there, so folding them out is worth real money. Nine-eight against your tens is five cards and one look.\n\nIf the honest reason is “I didn't want to face a river bet”, that's nerves. It happens to everybody. Just don't call it protection.",
+              "K-J against eights on that board gets there about one time in four by the river. K-J, Q-T, A-9 and the rest of them make up most of what's out there, so each fold is worth a quarter of the pot, and hardly anything that calls is ahead of you. Nine-eight against your tens is a ninth of the pot, and the hands that call are the ones that beat you. Same idea both times: their chance times the pot, set against what the bet costs when a better hand pays it.\n\nIf the honest reason is “I didn't want to face a river bet”, that's nerves. It happens to everybody. Just don't call it protection.",
           },
         },
       ],
@@ -524,10 +531,10 @@ export const WHAT_IS_IT_FOR: Lesson = {
                     },
                   ],
                   explain:
-                    "The folds pile from the second screen is back. With tens you were beating all of it, so folding it out won you nothing. With nine-high nearly all of it beats you. That's a {bluff}, and when it's called you can still make your straight.",
+                    "The folds pile from the second screen is back. With tens you were beating all of it, so folding it out won you next to nothing. With nine-high nearly all of it beats you. That's a {bluff}, and when it's called you can still make your straight.",
                 },
                 shift:
-                  "They fold the same hands they folded at the start. Folding an eight is worthless to tens and worth the whole pot to nine-high.",
+                  "They fold the same hands they folded at the start. Folding an eight is worth about $5 to tens and the whole pot to nine-high.",
               },
             ],
             lesson:
@@ -556,7 +563,7 @@ export const WHAT_IS_IT_FOR: Lesson = {
   takeaways: [
     "“I'm betting so that ___ calls” or “so that ___ folds.” Put a hand in the blank.",
     "If the hands that fold were losing and the hands that call are winning, check.",
-    "Protecting? Name the hand, make sure it folds, make sure it was a threat.",
+    "Protecting? Name the hand, make sure it folds, and weigh its chance of catching up against what the better hands cost you.",
     "Checking a middling pair keeps worse hands in and keeps the pot a size you like.",
   ],
   drills: [

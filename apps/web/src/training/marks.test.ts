@@ -1,11 +1,13 @@
 import type { Question } from "@home-game/training";
 import { ASKS } from "./fixture";
-import { answerWords, bestWords, checkRange, type Given, markOf, unitText } from "./marks";
+import { answerWords, bandOf, bestWords, checkRange, type Given, markOf, unitText } from "./marks";
 
 const mark = (q: Question, g: Given) => {
   const { verdict, score } = markOf(q, g);
   return [verdict, Number(score.toFixed(2))];
 };
+
+const size = (share: number): Given => ({ kind: "size", share, band: bandOf(ASKS.size, share) });
 
 it("marks one of several by its verdict", () => {
   expect(mark(ASKS.choice, { kind: "choice", option: "a" })).toEqual(["best", 1]);
@@ -20,9 +22,9 @@ it("gives part marks for a pick, and takes them off for wrong ones", () => {
 });
 
 it("finds the band a size falls in, the edge included", () => {
-  expect(mark(ASKS.size, { kind: "size", share: 0.6 })).toEqual(["fine", 0.5]);
-  expect(mark(ASKS.size, { kind: "size", share: 0.61 })).toEqual(["best", 1]);
-  expect(mark(ASKS.size, { kind: "size", share: 2 })).toEqual(["wrong", 0]);
+  expect(mark(ASKS.size, size(0.6))).toEqual(["fine", 0.5]);
+  expect(mark(ASKS.size, size(0.61))).toEqual(["best", 1]);
+  expect(mark(ASKS.size, size(2))).toEqual(["wrong", 0]);
 });
 
 it("takes a number close enough, and says when it was only close", () => {

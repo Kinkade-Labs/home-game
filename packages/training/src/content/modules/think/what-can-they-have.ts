@@ -451,9 +451,16 @@ export const WHAT_CAN_THEY_HAVE: Lesson = {
                 in: "beats",
                 why: "Most of the ones that were already there would have raised by now, so count these for less than they look.",
               },
+              {
+                id: "river-help",
+                label: "J-J, and suited 8-6 and T-6",
+                hands: "JJ, 86s, T6s",
+                in: "beats",
+                why: "Jacks were ahead all along. The other two just turned one pair into two.",
+              },
             ],
             explain:
-              "About a hundred worse pairs against 26 hands that beat you, and about half of those 26 would usually have raised you before now. The draws were a quarter of the list on the turn. Now they're worth nothing to you: they lose, and they can't pay.",
+              "About a hundred worse pairs against 35 hands that beat you, and a good half of those 35 would usually have raised you before now. The draws split up. Eight combos of them got there. The hearts and J-9 didn't, and they're worth nothing to you: they lose, and they can't pay.",
           },
         },
       ],
@@ -487,7 +494,7 @@ export const WHAT_CAN_THEY_HAVE: Lesson = {
                 act: "bet",
                 size: 0.33,
                 verdict: "fine",
-                why: "Nearly all the eights call it, which is nice. The tens were good for more.",
+                why: "Nearly all the eights call it, which is nice. The tens were good for more, and you've seen this one pay more with an eight.",
               },
               {
                 id: "two-thirds",
@@ -504,7 +511,7 @@ export const WHAT_CAN_THEY_HAVE: Lesson = {
               },
             ],
             explain:
-              "Ask each group. Tens call. Some of the eights call. Missed draws fold to any bet. Straights and sets raise, and then you let it go.\n\nTop pair was never the reason. Most of the list is worse than you and a good part of it pays, and that's a reason you could give out loud.",
+              "Ask each group. Tens call. Some of the eights call. Missed draws fold to any bet. Straights and sets raise, and then you let it go.\n\nHow many eights is enough? There are 69 of them. If they'd all pay $35, you need about 25 to pay $70 before it's the better bet. That's a bit over one in three, and this person has paid $60 and $80 with second pair tonight. With no idea what they pay, $35 and $70 are equally good guesses.\n\nTop pair was never the reason. Most of the list is worse than you and a good part of it pays, and that's a reason you could give out loud.",
           },
         },
       ],
@@ -841,7 +848,7 @@ export const WHAT_CAN_THEY_HAVE: Lesson = {
             },
           ],
           explain:
-            "A small bet like this from a rec is often one pair naming its own price. Sets are seven ways at most, and this person has shown you what they do with a set.",
+            "A small bet like this from a rec is often one pair naming its own price. Three tens, three sixes and one pair of deuces were there on the flop, and this person has shown you what they do with those. Three pairs of fours got there on the river, if they paid $35 on the turn with fours. So it's ten ways in the deck and far fewer in the hand.",
         },
         {
           id: "move",

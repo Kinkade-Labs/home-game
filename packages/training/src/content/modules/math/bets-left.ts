@@ -69,7 +69,13 @@ export const tensLow: Spot = {
   id: "math.bets-tens",
   hero: "HJ",
   cards: "Td Ts",
-  villains: { BB: { type: "rec", notes: "Check-raises two pair and sets. Calls with pairs." } },
+  villains: {
+    BB: {
+      type: "rec",
+      notes:
+        "With money behind, he check-raises two pair and sets and calls with pairs. Down to his last $70 he's put it in with any eight, twice.",
+    },
+  },
   line: {
     pre: "HJ raise 10, BB call",
     flop: { cards: "8s 5c 2h", acts: "BB check, HJ bet 15, BB raise 50" },
@@ -244,7 +250,7 @@ export const BETS_LEFT: Lesson = {
                 id: "under-two",
                 label: "“Under two on the turn, get it in now”",
                 in: "one",
-                why: "Bet half and what's left is less than a pot. You may as well.",
+                why: "One bet of about the pot and it's gone. Get it in now if worse hands pay that. If they'd only pay two smaller ones, one and a half pots is exactly two half-pot bets.",
               },
               {
                 id: "under-fifteen",
@@ -262,11 +268,11 @@ export const BETS_LEFT: Lesson = {
                 id: "one-and-a-half",
                 label: "“At one and a half, it doesn't matter who starts”",
                 in: "one",
-                why: "It's all going in on one bet, his or yours.",
+                why: "One big bet from either of you finishes it.",
               },
             ],
             explain:
-              "Don't collect the rules. When somebody gives you one, divide and count the bets, and you'll see when it stops being true. “Under fifteen” is hopeless advice if you're betting a third of the pot.",
+              "Don't collect the rules. When somebody gives you one, divide and count the bets, and you'll see when it stops being true. “Under two, just shove” is poor advice against a man who calls $60 twice and folds to $120. “Under fifteen” is hopeless advice if you're betting a third of the pot.",
           },
         },
       ],
@@ -334,7 +340,7 @@ export const BETS_LEFT: Lesson = {
         },
         {
           kind: "text",
-          text: "Exact again, and doable while he's looking at the turn card. It's for when you've got between about two and four pots behind. Under that, one bet does the job, so just shove. Over four, the answer comes out bigger than the pot, which means you're a street too late. If you'd rather be all in on the river without ever betting full pot, make the three bets the same share: that's called {geometric|geometric sizing}, and from nine pots it's a bit over 80% each time.",
+          text: "Exact again, and doable while he's looking at the turn card. It's for when you've got between about two and four pots behind. Under that, one big bet does the job, or two small ones. Pick whichever his worse hands will pay. Over four, the answer comes out bigger than the pot, which means you're a street too late. If you'd rather be all in on the river without ever betting full pot, make the three bets the same share: that's called {geometric|geometric sizing}, and from nine pots it's a bit over 80% each time.",
         },
         {
           kind: "question",
@@ -879,7 +885,7 @@ export const BETS_LEFT: Lesson = {
             concepts: ["spr", "overpair"],
             kind: "act",
             prompt:
-              "You bet $15 on [8s 5c 2h] and he makes it $50. He does this with two pair and sets, and calls with pairs.",
+              "You bet $15 on [8s 5c 2h] and he makes it $50. Tap his seat: you've seen him do this before.",
             options: [
               {
                 id: "fold",
@@ -901,7 +907,7 @@ export const BETS_LEFT: Lesson = {
               },
             ],
             explain:
-              "You've got $175 behind and he's told you what this is. An overpair is a fine hand against his calls and a bad one against his raises.",
+              "You've got $175 behind, so this is the two-pair-and-sets version of him. Against sets and eight-five you've got 12%. An overpair is a fine hand against his calls and a bad one against his raises.",
           },
         },
         twists: [
@@ -961,7 +967,7 @@ export const BETS_LEFT: Lesson = {
                   id: "fold",
                   act: "fold",
                   verdict: "wrong",
-                  why: "$45 for a $141 pot is about a third. At this depth people get here with eights and draws too.",
+                  why: "$45 for a $141 pot is about a third. You've seen what he does this with when he's short.",
                 },
                 {
                   id: "shove",
@@ -971,10 +977,10 @@ export const BETS_LEFT: Lesson = {
                 },
               ],
               explain:
-                "He raises $50 of his last $60 with any eight, because he's committed anyway. The read about two pair and sets came from hands where there was money left to think about. You need 32% and you've got a good deal more than that.",
+                "You need 32%. Against sets and eight-five alone you'd have 12 and it would still be a fold, short or not. But he's put his last $70 in with any eight, and with those in the pile you're at about 60. If you'd never seen him do that, you'd be guessing.",
             },
             shift:
-              "The same raise from the same man means something different when it's his whole stack. The count of pots changed what he has **and** what you need.",
+              "The same raise from the same man means something different when it's his whole stack. The price got better too, but the price alone wouldn't have done it.",
           },
         ],
         lesson:
@@ -991,12 +997,13 @@ export const BETS_LEFT: Lesson = {
           concepts: ["pot-odds", "commitment"],
           kind: "number",
           prompt:
-            "$90 in the middle and $90 behind each of you. You bet $45 with a draw and he shoves. What do you need to call the last $45?",
+            "The turn. $90 in the middle and $90 behind each of you. You bet $45 with a flush draw and he shoves. What do you need to call the last $45?",
           hint: "$90, your $45, his $90, and it's $45 more.",
           answer: 17,
           within: 3,
           unit: "%",
-          explain: "45 ÷ 270 is 17%, one in six. Nearly any draw has that.",
+          explain:
+            "45 ÷ 270 is 17%, one in six. Nine good hearts with one card to come is about one in five, so you call. A gutshot is one in eleven, and with that you'd have to let your $45 go.",
         },
         {
           id: "so-before",
@@ -1015,7 +1022,7 @@ export const BETS_LEFT: Lesson = {
               id: "forty-five",
               label: "Whether to risk $45",
               verdict: "wrong",
-              why: "Only if you'd fold to the shove, and at 17% you shouldn't.",
+              why: "Only if you'd fold to the shove, and with a flush draw at that price you shouldn't.",
             },
             {
               id: "info",

@@ -15,7 +15,8 @@ const aceJack: Spot = {
     SB: {
       type: "rec",
       stack: 45,
-      notes: "Short since ten o'clock. Has shoved twice: pocket eights, then A-9 suited.",
+      notes:
+        "Short since ten o'clock. Has shoved four times: eights, A-9 suited, sevens, A-T offsuit.",
     },
   },
   line: { pre: "HJ raise 10, CO fold, BTN fold, SB allin, BB fold" },
@@ -47,6 +48,7 @@ const aceKingCaller = vary(aceJackCaller, {
   cards: "Ad Ks",
 });
 
+const ninesCaller = vary(aceJackCaller, { id: "preflop.nines-short-caller", cards: "9s 9d" });
 const fives = vary(aceJack, { id: "preflop.fives-short-rec", cards: "5h 5c" });
 const fivesNit = vary(aceJackNit, { id: "preflop.fives-short-nit", cards: "5h 5c" });
 const fivesStuck = vary(fives, {
@@ -141,7 +143,7 @@ export const SHORT_JAM: Lesson = {
               },
             ],
             explain:
-              "You win about 42 times in 100 here and you need 38. So you lose this pot more often than you win it, and calling is still right. Those two things bother people when they're put side by side, so let's take them one at a time.",
+              "Against the sort of hands he's been shoving, your share is about 42% and you need 38. So you lose this pot more often than you win it, and calling is still right. Those two things bother people when they're put side by side, so let's take them one at a time.",
           },
         },
       ],
@@ -161,9 +163,15 @@ export const SHORT_JAM: Lesson = {
           lines: [
             { say: "What you need", sum: "35 / (57 + 35)", is: 38, unit: "%" },
             {
-              say: "You win 42 of them, and each one brings in $92",
-              sum: "42 * 92",
-              is: 3864,
+              say: "You win 36 of them, and each one brings in $92",
+              sum: "36 * 92",
+              is: 3312,
+              unit: "$",
+            },
+            {
+              say: "You split 12 more, mostly with another ace-jack",
+              sum: "12 * 46",
+              is: 552,
               unit: "$",
             },
             { say: "You paid for all hundred", sum: "100 * 35", is: 3500, unit: "$" },
@@ -171,7 +179,7 @@ export const SHORT_JAM: Lesson = {
         },
         {
           kind: "text",
-          text: "$364 up, or about $3.60 a time, for a hand you'd describe as “I lost again”. The $10 you raised with isn't in the sum. It's in the pot now and it belongs to whoever wins.",
+          text: "That's $3,864 back: $364 up, or about $3.60 a time, for a hand you'd describe as “I lost again”. Thirty-six wins and half of twelve is the 42. The $10 you raised with isn't in the sum. It's in the pot now and it belongs to whoever wins.",
         },
         {
           kind: "callout",
@@ -187,7 +195,7 @@ export const SHORT_JAM: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "So where did 42 come from? From writing down what he does this with. He's shown you eights and A-9 suited, so he isn't waiting for aces. But different people get short in different ways.",
+          text: "So where did 42 come from? From writing down what he does this with. He's shown you sevens and A-T offsuit, so the list runs down at least that far. Stop it at eights and ace-jack and you'd be at 38, dead level with the price. Different people get short in different ways, and those last few hands are what you're watching for.",
         },
         {
           kind: "range",
@@ -269,51 +277,55 @@ export const SHORT_JAM: Lesson = {
         },
         {
           kind: "text",
-          text: "A-J is worth less in a *bigger* pot, because two people are now holding the aces and pairs that beat it. A-K's the same. For those you'd like the cutoff gone, and there's a tool for that: **raise**. He called $10 with a hand he liked for $10. He won't like it for $200.\n\nK-Q suited goes the other way. It wants to make a straight or a flush and it doesn't mind who pays. Just call and leave the door open. Aces? Leave it wide open.",
+          text: "A-J is worth less in a *bigger* pot, because two people are now holding the aces and pairs that beat it. A-K's the same. For those you'd like the cutoff gone, and there's a tool for that: **raise**. He called $10 with a hand he liked for $10. Most of those he won't like for $200.\n\nK-Q suited goes the other way. It wants to make a straight or a flush and it doesn't mind who pays. Just call and leave the door open. Aces? Leave it wide open.",
         },
         {
           kind: "text",
-          text: "Nines come out level on paper, but look at what happens after the call. The flop has an {overcard}, the cutoff bets, and you throw away a hand that was beating both of them. So nines raise as well. A hand that hates being bet at wants the betting over with.",
+          text: "Nines come out level on paper, but look at what happens after the call. The flop has an {overcard}, the cutoff bets, and you throw away a hand that was beating both of them. So nines would like him gone too. Whether they can afford to chase him is the next question.",
         },
       ],
     },
     {
       id: "how-to-isolate",
       title: "Getting him out",
-      table: { spot: aceJackCaller },
+      table: { spot: aceKingCaller },
       blocks: [
         {
           kind: "question",
           question: {
-            id: "ace-jack-isolate",
+            id: "ace-king-isolate",
             think: "choose",
             concepts: ["isolation", "commitment"],
             kind: "act",
             prompt:
-              "$67 in the middle, $35 to you, $190 in front of you and in front of the cutoff.",
+              "Give yourself [Ad Ks] this time. $67 in the middle, $35 to you, $190 in front of you and in front of the cutoff.",
             options: [
               {
                 id: "fold",
                 act: "fold",
                 verdict: "wrong",
-                why: "The cutoff's $10 made the price better: you need 34% now and you've still got 42 against the shover.",
+                why: "The cutoff's $10 made the price better: you need 34% now and you've got 56 against the shover.",
               },
               {
                 id: "call",
                 act: "call",
                 verdict: "fine",
-                why: "It makes money. When the cutoff comes along you've a smaller share, and you're first to act against him.",
+                why: "It makes money. You're also inviting the cutoff in with sixes, and you'll miss most flops, first to act against him.",
               },
               {
                 id: "shove",
                 act: "allin",
                 verdict: "best",
-                why: "You're only adding $35 against the short stack. The rest is there to make the cutoff fold, and he nearly always will.",
+                why: "Only $35 of it is against the short stack. The rest asks the cutoff to leave, and you don't mind much if he won't.",
               },
             ],
             explain:
-              "It looks like you've put in $190 with ace-jack. If the cutoff folds, all of it past $45 comes straight back. The real risk is that he's been hiding a monster, and his note says he raises those. If he's the sort who calls with aces, just call.",
+              "If the cutoff folds, everything past $45 comes straight back and you're 56% to win a pot you put $35 in. If he doesn't, he raises his monsters, so think of tens, jacks or ace-queen. Against those and the shover together you still come out about $30 ahead. That's what lets you do this with ace-king: both answers are all right.",
           },
+        },
+        {
+          kind: "text",
+          text: "Now do it with the ace-jack. He folds, and you're up about $8. He turns up with tens, jacks or ace-queen, and it costs you about $70, because now you've got $190 in against two hands that beat yours. He'd have to fold nine times in ten for you to break even, and just calling already makes you money. **So shove ace-king, jacks and queens. Call with ace-jack.** Nines are in between: they need him to fold about three times in four.",
         },
         {
           kind: "text",
@@ -323,7 +335,7 @@ export const SHORT_JAM: Lesson = {
           kind: "callout",
           tone: "trap",
           title: "Forgetting he's there",
-          text: "People do the sum on the shover, get it right, toss in $35, and only then notice someone else picking up chips. Look left first. It changes which yes you want.",
+          text: "People do the sum on the shover, get it right, toss in $35, and only then notice someone else picking up chips. Look left first. Then ask the second half of it: if I shove and he *does* call, what's he got?",
         },
       ],
     },
@@ -387,9 +399,14 @@ export const SHORT_JAM: Lesson = {
                 think: "choose",
                 concepts: ["pot-odds"],
                 kind: "act",
-                prompt: "The rec who's shoved eights and A-9 suited. $35 to you.",
+                prompt: "The rec who's shoved eights, sevens, A-9 suited and A-T. $35 to you.",
                 options: [
-                  { id: "fold", act: "fold", verdict: "wrong", why: "42% for a price of 38." },
+                  {
+                    id: "fold",
+                    act: "fold",
+                    verdict: "wrong",
+                    why: "42% for a price of 38. If all you'd seen was eights and ace-jack, it'd be 38 for 38 and nobody could argue.",
+                  },
                   {
                     id: "call",
                     act: "call",
@@ -474,32 +491,32 @@ export const SHORT_JAM: Lesson = {
                 table: { spot: aceJackCaller },
                 question: {
                   id: "caller",
-                  think: "goal",
+                  think: "choose",
                   concepts: ["isolation", "multiway"],
-                  kind: "choice",
-                  prompt: "What do you want the cutoff to do?",
+                  kind: "act",
+                  prompt: "$67 in the middle, $35 to you. The cutoff has $190 behind.",
                   options: [
                     {
                       id: "fold",
-                      label: "Fold, so I raise",
-                      verdict: "best",
-                      why: "42% of the pot against one, about 28% against both.",
+                      act: "fold",
+                      verdict: "wrong",
+                      why: "The price got better. You need 34% now.",
                     },
                     {
                       id: "call",
-                      label: "Call, so I call. There's more in the middle",
-                      verdict: "fine",
-                      why: "Still profitable. Your share is worth about $38 instead of $43, and then you have to play a flop first to act.",
+                      act: "call",
+                      verdict: "best",
+                      why: "Good either way. If the cutoff folds it's the call you just made, and if he comes along your share is worth about $38 instead of $43. Still more than $35.",
                     },
                     {
-                      id: "no-matter",
-                      label: "It doesn't matter, I'm playing the short stack",
-                      verdict: "wrong",
-                      why: "You're playing whoever has cards.",
+                      id: "shove",
+                      act: "allin",
+                      verdict: "fine",
+                      why: "Right if you've watched him fold tens and ace-queen to a shove. If he calls with those, one time in ten is enough to eat the whole profit.",
                     },
                   ],
                   explain:
-                    "The yes was never in doubt: the extra $10 improved your price. What you had to choose was how many people to say it to.",
+                    "You'd like him gone: it's 42% of the pot against one and about 28% against both. But it's $35 to call and $190 to throw him out, and nearly every hand he'd pay $190 with beats yours.",
                 },
                 shift:
                   "The sum against the shover got better and the call got more complicated. The person who hasn't acted yet is the decision.",
@@ -515,7 +532,7 @@ export const SHORT_JAM: Lesson = {
   takeaways: [
     "Work out the price. A short shove usually needs 35 to 45%, so you can be behind and still call.",
     "Ask what this person shoves. Big aces and big cards swing by who it is; small pairs hardly move.",
-    "Somebody still to act? Raise with hands that want one opponent (A-K, A-J, nines). Call with aces and big suited cards.",
+    "Somebody still to act? Shove the hands that don't mind if he calls anyway (A-K, jacks, queens). Just call with the ones that do, like A-J, and with big suited cards and aces, who like company.",
     "Don't bluff at a side pot with nothing in it.",
   ],
   drills: [
@@ -601,13 +618,13 @@ export const SHORT_JAM: Lesson = {
           concepts: ["range", "population-read"],
           kind: "choice",
           prompt:
-            "He's had $50 or so for half an hour. In that time he's folded about 25 hands and shoved once, with jacks. Now he shoves again. What's your best guess?",
+            "He's had about $50 in front of him all night. Twenty times now somebody's raised before it got to him: he's folded nineteen and shoved once, with jacks. Now he shoves over a raise again. What's your best guess?",
           options: [
             {
               id: "wide",
               label: "Any pair, any ace, any two face cards",
               verdict: "wrong",
-              why: "That's nearly one hand in four. He'd have shoved six times by now.",
+              why: "That's nearly one hand in four. He'd have shoved about five times by now.",
             },
             {
               id: "tight",
@@ -619,11 +636,11 @@ export const SHORT_JAM: Lesson = {
               id: "aces",
               label: "Aces or kings",
               verdict: "wrong",
-              why: "You'd see that once in a hundred hands, and he's already shown jacks.",
+              why: "He's already shown you jacks.",
             },
           ],
           explain:
-            "Count the chances he had. Twenty-five folds with a short stack is a lot of hands he didn't think were good enough.",
+            "Count the chances he had, and only the real ones: a raise in front of him and his turn to act. Nineteen of those is a lot of hands he didn't think were good enough. An hour when nobody raised would have told you nothing.",
         },
       ],
     },
@@ -642,7 +659,7 @@ export const SHORT_JAM: Lesson = {
             concepts: ["pot-odds", "range"],
             kind: "act",
             prompt:
-              "The rec with eights and A-9 suited in his history. $35 to win $57, so you need 38%.",
+              "The rec who's shoved eights, sevens, A-9 suited and A-T. $35 to win $57, so you need 38%.",
             options: [
               {
                 id: "fold",
@@ -731,40 +748,59 @@ export const SHORT_JAM: Lesson = {
       },
     },
     {
-      id: "ace-king-caller",
-      table: { spot: aceKingCaller },
-      tags: { level: 2, players: ["rec"], street: "pre", depth: "short", multiway: true },
+      id: "nines-caller",
+      table: { spot: ninesCaller },
       questions: [
         {
-          id: "move",
+          id: "folds-needed",
+          think: "predict",
+          concepts: ["isolation", "fold-equity"],
+          kind: "number",
+          prompt:
+            "Nines, with the cutoff still to act. Say you shove. When he folds you make about $14 on average. When he calls, with tens, jacks or ace-queen, you lose about $37. How often does he have to fold for you to break even?",
+          hint: "$37 against $14. How many folds pay for one call?",
+          answer: 73,
+          within: 4,
+          unit: "%",
+          explain: "37 ÷ (37 + 14) is 73%. It takes nearly three folds to pay for one call.",
+        },
+        {
+          id: "shove-or-call",
           think: "choose",
-          concepts: ["isolation", "commitment"],
-          kind: "act",
-          prompt: "$45 shove, and the cutoff who called your $10 still has $190.",
+          concepts: ["isolation"],
+          kind: "choice",
+          prompt: "Just calling the $35 makes a few dollars too. What would make the shove better?",
           options: [
             {
-              id: "fold",
-              act: "fold",
-              verdict: "wrong",
-              why: "Ace-king, against $45 from someone who shoves A-9.",
-            },
-            {
-              id: "call",
-              act: "call",
-              verdict: "fine",
-              why: "You're way ahead of the price. You're also inviting the cutoff in with sixes, and you'll miss most flops against him.",
-            },
-            {
-              id: "shove",
-              act: "allin",
+              id: "seen-fold",
+              label: "You've seen him fold tens and ace-queen to a big shove",
               verdict: "best",
-              why: "56% against one man, with the other one's $10 as a tip.",
+              why: "Then he's gone nearly every time, and you've got nines with nobody left to bet at them.",
+            },
+            {
+              id: "shover-wide",
+              label: "The short stack shoves any pair and any ace",
+              verdict: "wrong",
+              why: "That makes calling better too. It says nothing about the man with $190.",
+            },
+            {
+              id: "only-ten",
+              label: "The cutoff only put in $10",
+              verdict: "wrong",
+              why: "People put in $10 with tens. What he does for $190 is a different question.",
             },
           ],
           explain:
-            "Ace-king is wonderful with five cards to come and nobody betting. All in is how you buy that.",
+            "The shover's hands decide if you play at all. The cutoff's decide how. With ace-king or jacks you could skip this, because you're still fine when he calls.",
         },
       ],
+      tags: {
+        level: 3,
+        players: ["rec"],
+        street: "pre",
+        depth: "short",
+        multiway: true,
+      },
     },
     {
       id: "king-queen-caller",
@@ -794,7 +830,7 @@ export const SHORT_JAM: Lesson = {
               id: "shove",
               act: "allin",
               verdict: "fine",
-              why: "It works most of the time. But you're chasing out company you didn't mind, and risking $190 on king-high to do it.",
+              why: "It works if he folds. But you're chasing out company you didn't mind, and risking $190 on king-high to do it.",
             },
           ],
           explain:
@@ -890,7 +926,7 @@ export const SHORT_JAM: Lesson = {
             },
           ],
           explain:
-            "The same A-J was a call when *you'd* raised. The $10 you'd already paid made the price, and nobody strong was waiting. With tens or A-K you'd push and play the short stack alone.",
+            "The same A-J was a call when *you'd* raised. The $10 you'd already paid made the price, and nobody strong was waiting. With queens you'd push. Even tens and A-K aren't sure things here: when an early raiser calls $200, he has them beaten or tied too often.",
         },
       ],
     },
@@ -974,7 +1010,7 @@ export const SHORT_JAM: Lesson = {
           prompt:
             "You called a $45 shove with A-J, he showed A-K, and you lost. Your neighbor says, “How do you call that? You were way behind.” Answer them.",
           model:
-            "I was, that time. He'd already shoved eights and A-9, so he had a lot of hands I beat. It was $35 to win $57, so I only had to win about 38 times in a hundred, and against everything he does it with I win 42. If it'd been a nit I'd have folded.",
+            "I was, that time. He'd already shoved sevens and A-T, so he had plenty I'm fine against. It was $35 to win $57, so I only needed 38% of the pot, and against everything he does it with I get about 42. If it'd been a nit I'd have folded.",
           points: [
             "You said the price, or roughly what you needed",
             "You talked about all his hands and not the one he showed",

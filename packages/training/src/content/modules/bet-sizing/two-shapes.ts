@@ -187,7 +187,7 @@ export const twoShapes: Lesson = {
         },
         {
           kind: "text",
-          text: "You're last to act on the river, so if you check, you see their cards for free. A bet for value has to improve on that: when it's called, you need to win **more than half** the time. Under half, you're paying better hands to call.\n\nRun your finger down each column and stop at 50%.",
+          text: "You're last to act on the river, so if you check, you see their cards for free. A bet for value has to improve on that: when it's called, you need to win **more than half** the time. Under half, you're paying better hands to call. (That assumes nobody raises you and nothing better folds, which is about right on this river.)\n\nRun your finger down each column and stop at 50%.",
         },
         {
           kind: "question",
@@ -196,7 +196,7 @@ export const twoShapes: Lesson = {
             kind: "pick",
             think: "choose",
             concepts: ["value-bet", "linear", "polar"],
-            prompt: "Which of these are a value bet for $95 against this person?",
+            prompt: "Which of these win more than half the time when $95 gets called?",
             options: [
               { id: "threes", label: "[3h 3d]", right: true },
               { id: "ace-queen", label: "[Ah Qc]", right: true, why: "56%. Just." },
@@ -215,8 +215,27 @@ export const twoShapes: Lesson = {
               },
             ],
             explain:
-              "At $30 the value runs all the way down past queen-ten. At $95 it stops at ace-queen. Your cards are the same in both columns. The line moved because *their* list got shorter.",
+              "At $30 the line runs down past queen-ten. At $95 it stops at ace-queen. Your cards are the same in both columns. The line moved because *their* list got shorter.\n\nNow the second question, the one people skip. Clearing half says $95 beats checking. Does it beat $30? For ace-queen, count the calls you win less the calls you lose.",
           },
+        },
+      ],
+    },
+    {
+      id: "best-price",
+      title: "Passing isn't the same as best",
+      table: { spot: queenTen },
+      blocks: [
+        {
+          kind: "math",
+          title: "Ace-queen, over everything they could have",
+          lines: [
+            { say: "$30: wins 74, loses 11", sum: "(74 - 11) * 30", is: 1890, unit: "$" },
+            { say: "$95: wins 14, loses 11", sum: "(14 - 11) * 95", is: 285, unit: "$" },
+          ],
+        },
+        {
+          kind: "text",
+          text: "Not close. Ace-queen *can* bet $95, and it gives away most of its money by doing it. It's a $30 hand here.\n\nThrees come out level: 99 calls at $30 is $2,970, 30 calls at $95 is $2,850. Pocket nines are the hand that truly wants the big one, because they're holding the nines that would have paid the small one.\n\nSo half is the first test. Then you compare prices.",
         },
       ],
     },
@@ -238,7 +257,7 @@ export const twoShapes: Lesson = {
         },
         {
           kind: "text",
-          text: "Start at the best hand, work down, stop when worse hands stop paying. No gaps. That's a {linear} range, and it goes with a small bet because the small bet keeps the worse hands around for your decent ones to beat.\n\nNotice what it does for your good hands too. When you bet $30 with a set, it's in there with sixty other hands, and a nine is right to call. Nobody has to be fooled.",
+          text: "Start at the best hand, work down, stop when worse hands stop paying. No gaps. That's a {linear} range, and it goes with a small bet because the small bet keeps the worse hands around for your decent ones to beat.\n\nNotice what it does for your good hands too. When you bet $30 with a set, it's in there with sixty other hands. A nine calls because $30 is cheap and you might have missed something.\n\nYou haven't, by the way. There isn't a bluff on that list, so against someone who worked it out a nine should fold. Until they do, leave it as it is.",
         },
       ],
     },
@@ -252,14 +271,14 @@ export const twoShapes: Lesson = {
           title: "What you'd bet for $95",
           board: "Qd 9s 3c 2h 7c",
           layers: [
-            { label: "For value", range: "99, 77, 33, 22, Q9s, Q7s, 97s, AQ", tone: "value" },
-            { label: "Not this time", range: "KQ, QJ, QT, Q8s, JJ, TT", tone: "gone" },
+            { label: "For value", range: "99, 77, 33, 22, Q9s, Q7s, 97s", tone: "value" },
+            { label: "Not this time", range: "AQ, KQ, QJ, QT, Q8s, JJ, TT", tone: "gone" },
             { label: "Missed draws", range: "JT", tone: "air" },
           ],
         },
         {
           kind: "text",
-          text: "Thirty hands for value. King-queen down to tens have stepped out, since nothing worse pays them.\n\nAnd something has come *in*, from the very bottom: jack-ten, which missed. It can't win by checking, and $95 folds every nine and half the queens. Great hands, no middle, nothing hands. That's {polar}.",
+          text: "Eighteen hands for value, sets and two pair. King-queen down to tens have stepped out, since nothing worse pays them, and ace-queen has gone back to $30 where it earns more.\n\nAnd something has come *in*, from the very bottom: jack-ten, which missed. It hardly ever wins by checking, and $95 folds every nine and the shaky queens. Great hands, no middle, nothing hands. That's {polar}.",
         },
         {
           kind: "question",
@@ -269,29 +288,29 @@ export const twoShapes: Lesson = {
             think: "predict",
             concepts: ["balance", "bluff-to-value"],
             prompt:
-              "Someone holding a nine pays $95 to win $190, so they need to be right one time in three. If you want them to have no good answer, a third of this bet should be bluffs. You have 30 value hands. How many bluffs go with them?",
-            hint: "One bluff for every two good hands.",
-            answer: 15,
+              "Someone holding a nine is looking at $95 to win the $190 out there. You have 18 value hands in this bet. How many bluffs would leave that nine with no good answer, calling and folding worth the same?",
+            hint: "How often does the nine have to be good? Make your bluffs that share of the whole bet.",
+            answer: 9,
             within: 1,
             unit: "combos",
             explain:
-              "15 out of 45 is a third. There are 16 ways to hold jack-ten, so that's your bluffs, almost to the hand.\n\nFewer than that and they can fold every nine and never regret it. More, and they should call with all of them. At one in three it makes no difference what they do, which is what people mean by {balance|balanced}. For $30 it'd be about one bluff to four good hands, because a small bet gives them a better price.",
+              "They pay $95 for a $285 pot, so they need to be good one time in three. 9 bluffs out of 27 is a third: one for every two good hands. There are 16 ways to hold jack-ten, so that's about half of them.\n\nFewer bluffs and they can fold every nine and never regret it. More, and they should call with all of them. At one in three it makes no difference what they do, which is what people mean by {balance|balanced}. For $30 it'd be about one bluff to four good hands, because a small bet gives them a better price.",
           },
         },
       ],
     },
     {
       id: "both-sides-reprice",
-      title: "Why it works on this person",
+      title: "The book, and this person",
       table: { spot: queenTen },
       blocks: [
         {
           kind: "text",
-          text: "A balanced player on the other side does the same sum backwards. If they fold too much, you print money with jack-ten. If they call too much, you print it with threes. So they let go of just enough:",
+          text: "A balanced player on the other side does the same sum backwards. If they fold too much, you print money with jack-ten. If they call too much, you print it with threes. So the book says to keep this much:",
         },
         {
           kind: "math",
-          title: "How much of their range keeps calling",
+          title: "How much of their range should keep calling",
           lines: [
             { say: "Facing $30 into $95", sum: "95 / (95 + 30)", is: 76, unit: "%" },
             { say: "Facing $95 into $95", sum: "95 / (95 + 95)", is: 50, unit: "%" },
@@ -299,7 +318,7 @@ export const twoShapes: Lesson = {
         },
         {
           kind: "text",
-          text: "That's **re-pricing**: three-quarters of their hands for the small bet, half for the big one, the best half. It's the thing that threw your king-queen out of the $95 bet.\n\nSo look at what the hole in your range is made of. It's there because the caller got pickier. Keep hold of that, because we're about to change the caller.",
+          text: "Getting pickier as the price goes up is called **re-pricing**. Now hold this person up against it. When you have jack-ten they've got 105 hands. 90 of them pay $30, which is plenty. 30 of them pay $95, and that's 29%, a long way under half. Careful, and they've overdone it.\n\nThat's where the money in jack-ten comes from: $95 has to work half the time and works about seven times in ten. So forget nine bluffs. Against this person fire all sixteen, until they catch on.\n\nEither way the hole in your range is there because the caller got pickier. Keep hold of that, because we're about to change the caller.",
         },
       ],
     },
@@ -363,7 +382,7 @@ export const twoShapes: Lesson = {
           kind: "compare",
           head: ["For $95 they…", "You bet it with", "Queen-ten"],
           rows: [
-            ["Call the good half", "Great hands, some nothing", "$30"],
+            ["Call only their best", "Great hands, some nothing", "$30"],
             ["Call the same as ever", "Anything that beats a nine", "$95"],
             ["Fold nearly everything", "Mostly nothing", "$30"],
           ],
@@ -371,7 +390,7 @@ export const twoShapes: Lesson = {
         },
         {
           kind: "text",
-          text: "The first row is the solver's row. It assumes everybody re-prices perfectly, so its big bets are always great-or-nothing, and its bluffs are counted out to the hand.\n\nMost of our table lives nearer the second row. People look at their cards, decide they like them, and then look at your chips. Against them the balanced answer isn't dangerous, it's just expensive: you check king-queen for no reason, and you fire jack-ten at somebody who was never going to fold a nine.",
+          text: "The first row is close to the solver's row. It assumes everybody gets pickier by the right amount, so its big river bets are mostly great-or-nothing, and its bluffs are counted out to the hand.\n\nMost of our table lives nearer the second row. People look at their cards, decide they like them, and then look at your chips. Against them the balanced answer isn't dangerous, it's just expensive: you check king-queen for no reason, and you fire jack-ten at somebody who was never going to fold a nine.",
         },
         {
           kind: "callout",
@@ -409,8 +428,8 @@ export const twoShapes: Lesson = {
                     id: "small",
                     act: "bet",
                     to: 30,
-                    verdict: "fine",
-                    why: "More callers, less from each. It comes out about even against this person.",
+                    verdict: "best",
+                    why: "More callers, less from each. It comes out level with the big one against this person.",
                   },
                   {
                     id: "pot",
@@ -421,7 +440,7 @@ export const twoShapes: Lesson = {
                   },
                 ],
                 explain:
-                  "$30 × 99 callers and $95 × 30 callers are within a few dollars of each other. A set doesn't mind who calls. The big bet has one thing going for it that the sum leaves out: against someone who's paying attention, it's what makes the bluffs believable.",
+                  "$30 × 99 callers and $95 × 30 callers are within a few dollars of each other. A set doesn't mind who calls. The big bet has one thing going for it that the sum leaves out: against someone who's paying attention, it's what makes the bluffs believable. Either is a good bet.",
               },
             },
             twists: [
@@ -494,7 +513,7 @@ export const twoShapes: Lesson = {
                       act: "bet",
                       size: 1,
                       verdict: "best",
-                      why: "Every nine goes, and so do the shaky queens. It needs one fold in two and gets about three in four.",
+                      why: "Every nine goes, and so do the shaky queens. It needs one fold in two and gets about seven in ten.",
                     },
                   ],
                   explain:
@@ -592,7 +611,7 @@ export const twoShapes: Lesson = {
     },
   ],
   takeaways: [
-    "Last to act on the river, a value bet has to win more than half the times it's called. Check that at the size you're about to use.",
+    "Last to act on the river, a value bet has to win more than half the times it's called. That's the first test. Then compare sizes: calls you win, less calls you lose, times the bet.",
     "Small bet: best hands, good hands, decent hands, straight down. That's linear.",
     "Big bet at someone who folds properly: the great ones and some nothing. The decent hands check or bet small. That's polar.",
     "If they call big as loosely as small, bet big with the decent hands too, and drop the bluffs.",
@@ -973,7 +992,7 @@ export const twoShapes: Lesson = {
             "You said it's the caller that changed, and your hand that didn't",
           ],
           explain:
-            "If you can say who calls $95 that you beat, bet $95. If you can't, try $30 and ask again.",
+            "Name who calls each price, then count: calls you win, less calls you lose, times the bet. The bigger answer is the size. One worse hand that pays $95 isn't enough if $30 brings in ten.",
         },
       ],
     },

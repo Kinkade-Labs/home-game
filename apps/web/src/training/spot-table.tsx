@@ -410,8 +410,9 @@ export function Story({ played, onClose }: { played: PlayedSpot; onClose: () => 
         ))}
       </ol>
       <p className="tr-foot-note">
-        {money(small)}/{money(big)} · {played.view.seats.length} players · {money(played.effective)}{" "}
-        to play for
+        {money(small)}/{money(big)}
+        {played.spot.bombPot !== undefined && `, ${money(played.spot.bombPot)} bomb pot`} ·{" "}
+        {played.view.seats.length} players · {money(played.effective)} to play for
         {played.spr !== null && ` · ${Number(played.spr.toFixed(1))} times the pot behind`}
       </p>
     </Sheet>

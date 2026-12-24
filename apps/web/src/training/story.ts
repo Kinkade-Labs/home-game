@@ -42,8 +42,11 @@ export function holdFor(frame: SpotFrame, next: SpotFrame | undefined): number {
   return deal ? 900 : cards ? 1500 : frame.auto ? 260 : 820;
 }
 
+const NEXT_CARD = { pre: "flop", flop: "turn", turn: "river", river: "cards" };
+
 /** Under the table at the decision: "You: $15 to call, $45 in the middle". */
 export function decisionText(p: PlayedSpot): string {
+  if (p.closed) return `${money(p.pot)} in the middle, waiting on the ${NEXT_CARD[p.street]}`;
   const who = p.heroToAct ? "You" : p.toAct;
   if (p.toCall > 0) return `${who}: ${money(p.toCall)} to call, ${money(p.pot)} in the middle`;
   return p.heroToAct ? "Your move" : `${p.toAct} to act`;

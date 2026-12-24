@@ -581,9 +581,9 @@ export const CHECKPOINT: DrillItem[] = [
           },
           {
             id: "winner",
-            label: "Called a pot-size turn bet with a gutshot. Got there, won $300.",
+            label: "Called $40 into a $40 pot on the turn with a gutshot. Got there, won $300.",
             verdict: "best",
-            why: "Needed one in three, had one in eleven. Even $300 doesn't pay for ten of those.",
+            why: "He needed one in three and had one in eleven. Ten misses at $40 is $400, so $300 doesn't cover it.",
           },
           {
             id: "caller",
@@ -594,7 +594,7 @@ export const CHECKPOINT: DrillItem[] = [
           },
         ],
         explain:
-          "The only one who won is the only one with a problem. Bets of $40 or so into $40, ten misses each time: $400 lost for every $300 like that.",
+          "The only one who won is the only one with a problem. At $40 a go he'd have to win $400 or more *every* time he gets there, and he was pleased with $300. If the call had been $10, it'd be a different story.",
       },
     ],
   },

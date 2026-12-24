@@ -60,7 +60,7 @@ const kingsThreeFigures: Spot = {
   villains: {
     BB: {
       type: "rec",
-      notes: "Called $85 earlier, fast. Took a full minute over $100, and folded.",
+      notes: "Called $85 with top pair earlier, fast. Had top pair again in a pot the same size, took a full minute over $110, and folded it face up.",
     },
   },
   line: {
@@ -214,7 +214,7 @@ export const dollars: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Dollars aren't smooth, either. At $1/$2 most people have a line, and the usual place for it is $100. It has nothing to do with the pot. It's the third digit.\n\nKings here. $151 in the middle, and this person called $85 fast and agonized over $100.",
+          text: "Dollars aren't smooth, either. Plenty of people have a line somewhere, and at $1/$2 a good first guess is $100. It's the third digit. It's only a guess until you've watched the person, and watching means the same sort of hand in the same sort of pot.\n\nKings here, and you've got that. $151 in the middle, and this person paid $85 with top pair and threw top pair away for $110.",
         },
         {
           kind: "question",
@@ -241,7 +241,7 @@ export const dollars: Lesson = {
                 id: "one-ten",
                 label: "$110",
                 verdict: "wrong",
-                why: "Fifteen dollars more and it's a different conversation.",
+                why: "Fifteen dollars more, and it's the bet they folded this hand to.",
               },
               {
                 id: "one-fifty",
@@ -251,7 +251,7 @@ export const dollars: Lesson = {
               },
             ],
             explain:
-              "$95 and $110 are the same bet to a computer: 63% and 73%. To this person one is money and the other is *a hundred dollars*. For a bluff, turn it around: $110 gets you a lot more than $95 does.\n\nWatch for each person's own line. Some people's is $50. Some people's is their last green chip.",
+              "$95 and $110 are the same bet to a computer: 63% and 73%. To this person one is money and the other is *a hundred dollars*. For a bluff, turn it around: $110 gets you a lot more than $95 does.\n\nTwo hands make a decent hint and no more. Watch for each person's own line, and keep checking it. Some people's is $50. Some people's is their last green chip, and some people haven't got one.",
           },
         },
       ],
@@ -462,7 +462,7 @@ export const dollars: Lesson = {
   takeaways: [
     "Say the bet in dollars before you make it. That's how they'll hear it.",
     "As the pot grows, the same job takes a smaller share: about half, then a third, then a tenth.",
-    "At $1/$2 the third digit is a wall. Stay under it for value, go over it to bluff.",
+    "At $1/$2 the third digit is often a line. Find out if it is for this person, then stay under it for value and go over it to bluff.",
     "In a tiny pot, a pot-sized bet is still a tiny bet.",
   ],
   drills: [
@@ -611,12 +611,12 @@ export const dollars: Lesson = {
             {
               id: "same",
               label: "About the same: the pots differ too",
-              verdict: "wrong",
-              why: "By the book they'd fold more to the pot-sized one. By the wallet, no.",
+              verdict: "fine",
+              why: "A fair answer about somebody you've never seen. By the book they'd fold more to the pot-sized one. By the wallet, the other way.",
             },
           ],
           explain:
-            "The math says the pot-sized bet needs a better hand to call. The person says $30 is a round of drinks. Bet for the person.",
+            "The math says the pot-sized bet needs a better hand to call. The person says $30 is a round of drinks. That's the way to lean with someone who reads dollars, until they show you otherwise.",
         },
       ],
     },
@@ -802,12 +802,12 @@ export const dollars: Lesson = {
             {
               id: "nothing",
               label: "Nothing: it depends on the pot each time",
-              verdict: "fine",
-              why: "A fair worry with five hands. But the split between yes and no is very clean in dollars.",
+              verdict: "best",
+              why: "Also right. You don't know the pots or the hands, so it's a hunch to test. The split is very clean in dollars, though, so it's a hunch worth having.",
             },
           ],
           explain:
-            "Someone's line has more to do with their buy-in than with the pot. $30 of a $60 stack is half of everything. Value-bet that person $30 and bluff them $45.",
+            "$35 or $40 is a good guess, and it's a guess: five bets, and nobody told you how big the pots were or what they threw away. $30 of a $60 stack is half of everything, so it does hang together. Test it the cheap way. Next good hand, bet $30 and see.",
         },
       ],
     },

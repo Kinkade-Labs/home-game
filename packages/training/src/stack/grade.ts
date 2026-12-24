@@ -49,16 +49,26 @@ export function shareOf(
   action: Action,
 ): number {
   if (!("to" in action)) return 0;
-  const p = d.state.players[HERO_ID];
-  const already = p?.committed ?? 0;
+  const already = d.state.players[HERO_ID]?.committed ?? 0;
   // Chips past what anybody can call aren't part of the bet.
-  const most = Math.max(
+  const to = Math.min(action.to, mostCalled(d.state));
+  return (to - already - d.toCall) / Math.max(1, d.pot + d.toCall);
+}
+
+/** The most anybody still in could have in on this street. */
+const mostCalled = (state: HandState): number =>
+  Math.max(
     0,
-    ...Object.values((d.state as HandState).players)
+    ...Object.values(state.players)
       .filter((x) => x.id !== HERO_ID && !x.folded)
       .map((x) => x.committed + x.stack),
   );
-  return (Math.min(action.to, most) - already - d.toCall) / Math.max(1, d.pot + d.toCall);
+
+/** Everything there is to bet: all of yours, or all that anybody could call. */
+function isAllIn({ state }: Pick<StackDecision, "state">, action: Action): boolean {
+  if (!("to" in action)) return false;
+  const me = state.players[HERO_ID];
+  return action.to >= Math.min((me?.committed ?? 0) + (me?.stack ?? 0), mostCalled(state));
 }
 
 /**
@@ -71,6 +81,18 @@ const HUGE_SAYS =
   "Several times the pot. What you beat mostly folds and what beats you doesn't, so you've put a " +
   "lot at risk to win a little. When it does get called by worse, a normal bet was on its way to " +
   "the same money.";
+/**
+ * After the flop, a bet or raise under this share of the pot isn't "a bet" either: nobody folds to
+ * it and nobody pays much with it. A note that calls a small one strong doesn't reach down here
+ * unless its `size` starts above nothing, and it's never better than fine.
+ */
+const TINY = 0.15;
+const TINY_SAYS =
+  "Hardly a bet, next to what's in the middle. Nothing folds for that price, and nothing pays you " +
+  "much either. If it's worth betting, bet an amount somebody has to think about.";
+
+const isTiny = (d: Pick<StackDecision, "street" | "state" | "pot" | "toCall">, action: Action) =>
+  "to" in action && d.street !== "pre" && shareOf(d, action) < TINY && !isAllIn(d, action);
 
 /** What the coach says about a move here, if anything. */
 export function coachOn(
@@ -79,6 +101,9 @@ export function coachOn(
   action: Action,
 ): CoachChoice | null {
   const share = shareOf(d, action);
+  const tiny = isTiny(d, action);
+  // With nothing bigger left to bet, a note that says it's too small has nothing to say.
+  const allIn = isAllIn(d, action);
   const to = "to" in action ? action.to / 100 : 0;
   // Before the flop somebody's open is a first bet too.
   const facing = d.toCall === 0 ? null : d.raises >= 2 ? "raise" : "bet";
@@ -88,6 +113,8 @@ export function coachOn(
         c.act === action.type &&
         (!c.facing || c.facing === facing) &&
         (c.size || c.to || share <= HUGE) &&
+        (!tiny || c.grade !== "strong" || (c.size?.[0] ?? 0) > 0) &&
+        (!allIn || c.grade === "strong" || c.size?.[0] !== 0) &&
         (!c.to || (to >= c.to[0] && to <= c.to[1])) &&
         (!c.size || (share >= c.size[0] - 0.005 && share <= c.size[1] + 0.005)),
     ) ?? null
@@ -108,8 +135,9 @@ export function gradeDecision(
   const other = options.find((o) => ideaOf(o.action) !== ideaOf(made.action));
   const word = coachOn(coach, decision, decision.action);
   const huge = !word && shareOf(decision, decision.action) > HUGE;
+  const tiny = isTiny(decision, decision.action);
   const likes = byEstimate(options, made, decision.pot);
-  const guess = huge && likes === "strong" ? "fine" : likes;
+  const guess = (huge || tiny) && likes === "strong" ? "fine" : likes;
   const grade = word?.grade ?? guess;
   return {
     street: decision.street,
@@ -117,7 +145,7 @@ export function gradeDecision(
     act: decision.action.type,
     grade,
     by: word?.grade ? "coach" : "estimate",
-    say: word?.say ?? (huge ? HUGE_SAYS : null),
+    say: word?.say ?? (huge ? HUGE_SAYS : tiny ? TINY_SAYS : null),
     better:
       guess !== "strong" && best !== made
         ? { label: best.label, worth: Math.round(best.ev - made.ev) }

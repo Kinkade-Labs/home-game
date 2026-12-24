@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import { trainingOutline } from "./training-outline";
 
 /**
  * Home Game's front end. It builds into dist/, which the Worker serves as its assets
@@ -8,7 +9,7 @@ import { defineConfig } from "vite";
  * session cookie. In development this server hands /api (sockets too) to the Worker on 6210.
  */
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), trainingOutline()],
   server: {
     host: "127.0.0.1",
     port: 6200,

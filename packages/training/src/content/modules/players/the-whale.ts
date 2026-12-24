@@ -168,7 +168,7 @@ export const THE_WHALE: Lesson = {
               { id: "draws", label: "5-4, 7-5, 9-8, 8-7", hands: "54, 75, 98, 87", in: "ahead" },
             ],
             explain:
-              "28 combos beat you, and that's counting every scrap of two pair they could own. More than 140 don't, and we haven't started on king-high. Against this lead ace-ten wins around 80% of the time.\n\nTop pair is a strong hand against somebody who brings six-three to the party.",
+              "28 combos beat you, and that's counting every scrap of two pair they could own. More than 140 don't. Against this list ace-ten wins about 70% of the time. Put in some king-high and seven-high, which they've shown you once already, and it's more.\n\nTop pair is a strong hand against somebody who brings six-three to the party.",
           },
         },
         {
@@ -323,7 +323,7 @@ export const THE_WHALE: Lesson = {
               },
             ],
             explain:
-              "Count the customers. There are 40 combos of worse tens, and those pay anything. There are about 125 of nines and sixes, happy at $100 and starting to think at $250. Against them, 66 combos of two pair and better. So $100 gets everybody, and $200 loses a few small pairs and collects double from the rest. Go up from there if you've seen this person pay a really big one.",
+              "Count the customers. There are 40 combos of worse tens, and those pay anything. There are about 125 of nines and sixes, happy at $100 and starting to think at $250. Against them, about 85 combos of two pair and better, counting 8-7 and 5-4, which both got there. So $100 gets everybody, and $200 loses a few small pairs and collects double from the rest. Go up from there if you've seen this person pay a really big one.",
           },
         },
       ],
@@ -452,7 +452,7 @@ export const THE_WHALE: Lesson = {
                     id: "fold",
                     label: "A fold: take the $47 while you're ahead",
                     verdict: "wrong",
-                    why: "You win about eight times in ten from here. Folds are what you don't want.",
+                    why: "You win at least seven times in ten from here. Folds are what you don't want.",
                   },
                   {
                     id: "call",
@@ -656,7 +656,7 @@ export const THE_WHALE: Lesson = {
           concepts: ["whale", "value-target"],
           kind: "pick",
           prompt:
-            "Top pair, top kicker on [Qh 9h 4c 6s 2d]. They've called $25 and $70. Which of these pay a big river bet?",
+            "Top pair, top kicker on [Qh 9h 4c 6s 2d]. They've called $25 and $70. Which of these pay a big river bet *and lose*?",
           options: [
             { id: "q7", label: "[Qs 7d]", right: true },
             { id: "t9", label: "[Ts 9d]", right: true },
@@ -672,7 +672,7 @@ export const THE_WHALE: Lesson = {
               right: false,
               why: "Missed. Even a whale needs a pair for this. Mostly.",
             },
-            { id: "94", label: "[9s 4s]", right: false, why: "Oh, it calls. It also beats you." },
+            { id: "94", label: "[9s 4s]", right: false, why: "Oh, it calls. It also beats you, so it isn't why you're betting." },
           ],
           explain: "Queens, nines and even sixes. That's a long list of customers for one pair.",
         },

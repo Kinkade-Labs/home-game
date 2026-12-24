@@ -95,7 +95,13 @@ const aceQueenEarly: Spot = {
   stack: 300,
   hero: "UTG",
   cards: "Ah Qh",
-  villains: { BB: { type: "rec", notes: "Calls his blind a lot. Hasn't re-raised yet tonight." } },
+  villains: {
+    BB: {
+      type: "rec",
+      notes:
+        "Calls his blind a lot. Showed tens and ace-queen tonight, both after just calling a raise.",
+    },
+  },
   line: { pre: "UTG raise 10, HJ fold, CO fold, BTN fold, SB fold, BB raise 38" },
 };
 
@@ -878,13 +884,13 @@ export const BLINDS: Lesson = {
           concepts: ["3-bet", "closing-the-action"],
           kind: "choice",
           prompt:
-            "You opened A-Q suited first in. The big blind, who only ever calls, makes it $38. What would he have done with jacks?",
+            "You opened A-Q suited first in. The big blind makes it $38. Tap his seat. What would he have done with jacks?",
           options: [
             {
               id: "raise",
               label: "The same: made it $38",
               verdict: "wrong",
-              why: "Then you'd have seen him do it by now. Jacks and tens come round often enough.",
+              why: "Tens are nearly the same hand, and you saw him just call with those.",
             },
             {
               id: "fold",
@@ -896,10 +902,11 @@ export const BLINDS: Lesson = {
               id: "call",
               label: "Called, and seen a flop",
               verdict: "best",
-              why: "It ends the betting and costs $8. That's what he's done all night.",
+              why: "It ends the betting and costs $8. That's what he did with tens.",
             },
           ],
-          explain: "So it's better than jacks. That's queens, kings, aces and ace-king.",
+          explain:
+            "So it's better than jacks. That's queens, kings, aces and ace-king. You know because of the hands he turned over. If all you had was “he hasn't re-raised yet”, it might only mean he hasn't been dealt one: he'd go an hour without queens or better and ace-king about half the time.",
         },
         {
           id: "move",

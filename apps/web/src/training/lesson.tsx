@@ -9,10 +9,11 @@ import { useMe } from "../me";
 import { Callout, Compare, MathBlock, Spectrum, ToolBlock } from "./blocks";
 import { lessonAfter, lessonPath, useContent } from "./content";
 import type { Given, Mark } from "./marks";
+import { GoContext, newGo } from "./order";
 import { type Kept, keepRun, readRun, useProgress } from "./progress";
 import { QuestionCard } from "./question";
 import { RangeBlock } from "./range-grid";
-import { played, Stage } from "./stage";
+import { askedAt, onTo, played, Stage } from "./stage";
 import { Inline, Prose } from "./text";
 import { Thinking } from "./think";
 import { WhatIfRun } from "./what-if";
@@ -30,11 +31,11 @@ export function LessonPlayer({ module, lesson }: { module: Module; lesson: Lesso
 
   const [run, setRun] = useState<Kept>(() => {
     const kept = readRun(who, lesson.id);
-    if (kept) return { ...kept, step: Math.min(kept.step, steps.length) };
+    if (kept) return { go: newGo(), ...kept, step: Math.min(kept.step, steps.length) };
     // Started on another device: carry on from there, answers aside.
     const there = progress.lessons[lesson.id];
     const step = there && !there.doneAt ? Math.min(there.step, steps.length) : 0;
-    return { step, answers: {}, seen: [] };
+    return { step, answers: {}, seen: [], go: newGo() };
   });
   const at = run.step;
   const step = steps[at - 1];
@@ -78,7 +79,6 @@ export function LessonPlayer({ module, lesson }: { module: Module; lesson: Lesso
     return out;
   }, [run]);
 
-  const table = useMemo(() => played(step?.table), [step]);
   const exit = `/training/${module.id}`;
   const after = lessonAfter(modules, lesson.id);
   const drills = `${lessonPath(module.id, lesson.id)}/drills`;
@@ -161,8 +161,36 @@ export function LessonPlayer({ module, lesson }: { module: Module; lesson: Lesso
         : b.kind === "math"
           ? b.lines.length > 1 && !seen.includes(`${page.id}:${i}`)
           : false;
-  const stop = page.blocks.findIndex(waits);
-  const blocks = stop < 0 ? page.blocks : page.blocks.slice(0, stop + 1);
+  // A question further on in the hand waits for you to say so: you may still be reading this street.
+  let asked: Question | undefined;
+  let further: { question: Question; label: string } | null = null;
+  let stop = page.blocks.length;
+  for (const [i, b] of page.blocks.entries()) {
+    if (b.kind === "question") {
+      const label = asked
+        ? onTo(played(askedAt(asked, page.table)), played(askedAt(b.question, page.table)))
+        : null;
+      if (label && !seen.includes(`on:${b.question.id}`)) {
+        further = { question: b.question, label };
+        stop = i;
+        break;
+      }
+      asked = b.question;
+    }
+    if (waits(b, i)) {
+      stop = i + 1;
+      break;
+    }
+  }
+  const blocks = page.blocks.slice(0, stop);
+  // Before anything's asked the table's already where the first question stops: no peeking ahead.
+  const first = page.blocks.find((b) => b.kind === "question");
+  const table = played(
+    askedAt(asked ?? (first?.kind === "question" ? first.question : undefined), page.table),
+  );
+  const next = further
+    ? { label: further.label, run: () => see(`on:${further.question.id}`) }
+    : { label: at === steps.length ? "Finish" : "Next", run: () => go(at + 1) };
 
   return (
     <Stage
@@ -173,25 +201,29 @@ export function LessonPlayer({ module, lesson }: { module: Module; lesson: Lesso
       table={table}
       page={page.id}
       back={() => go(at - 1)}
-      next={{ label: at === steps.length ? "Finish" : "Next", run: () => go(at + 1) }}
+      next={next}
     >
       {page.title && (
         <h1 className="tr-title">
           <Inline text={page.title} />
         </h1>
       )}
-      {blocks.map((b, i) => (
-        <BlockView
-          // biome-ignore lint/suspicious/noArrayIndexKey: a step's blocks never move.
-          key={i}
-          block={b}
-          table={table}
-          answers={answers}
-          onAnswer={answer}
-          seen={seen.includes(b.kind === "what-if" ? b.whatIf.id : `${page.id}:${i}`)}
-          onSeen={() => see(b.kind === "what-if" ? b.whatIf.id : `${page.id}:${i}`)}
-        />
-      ))}
+      <GoContext.Provider value={run.go ?? ""}>
+        {blocks.map((b, i) => (
+          <BlockView
+            // biome-ignore lint/suspicious/noArrayIndexKey: a step's blocks never move.
+            key={i}
+            block={b}
+            table={
+              b.kind === "question" ? played(askedAt(b.question, page.table)) : played(page.table)
+            }
+            answers={answers}
+            onAnswer={answer}
+            seen={seen.includes(b.kind === "what-if" ? b.whatIf.id : `${page.id}:${i}`)}
+            onSeen={() => see(b.kind === "what-if" ? b.whatIf.id : `${page.id}:${i}`)}
+          />
+        ))}
+      </GoContext.Provider>
     </Stage>
   );
 }

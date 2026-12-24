@@ -271,7 +271,7 @@ export const SIX_PEOPLE: Lesson = {
                 id: "reg",
                 changes: "player",
                 from: "start",
-                say: "Now it's the reg. You've seen two of their river bets this month: K-T on a king-high board, and a draw that missed.",
+                say: "Now it's the reg. They like to call twice and then bet the river themselves. You've seen four of those this month: K-T, two pair, K-J, and K-T again.",
                 table: { spot: aceKingReg },
                 question: {
                   id: "reg-seventy",
@@ -284,13 +284,13 @@ export const SIX_PEOPLE: Lesson = {
                       id: "fold",
                       act: "fold",
                       verdict: "wrong",
-                      why: "They're good, so it must be real? You've seen two of these, and ace-king beats both.",
+                      why: "They're good, so it must be real? You've seen four of these, and ace-king beats three.",
                     },
                     {
                       id: "call",
                       act: "call",
                       verdict: "best",
-                      why: "You need 29%. Worse kings and the odd missed hand get you well past that.",
+                      why: "You need 29%. Worse kings alone get you well past that.",
                     },
                     {
                       id: "raise",
@@ -301,7 +301,7 @@ export const SIX_PEOPLE: Lesson = {
                     },
                   ],
                   explain:
-                    "People get this one backwards. The reg's the strongest player of the six, so the bet looks the scariest.\n\nBut a good player bets king-ten here on purpose, hoping a worse king pays. Now and then they bet a hand that missed, hoping you fold. Ace-king beats both. They'll have two pair or a set some of the time as well, and the rest pays for it.",
+                    "People get this one backwards. The reg's the strongest player of the six, so the bet looks the scariest.\n\nBut this one bets king-ten here on purpose, hoping a worse king or an eight pays, and you've watched it happen. Don't count on many bluffs: nobody was drawing to much on this board. They'll have two pair or a set some of the time as well, and the kings pay for it. If all you'd seen was one K-T bet after somebody checked, you'd be guessing. Betting into the person who's been betting is a different thing to do.",
                 },
                 shift:
                   "You folded to the loosest player at the table and you're calling the best one. How well they play didn't come into it. You were asking which hands they bet.",
@@ -371,8 +371,8 @@ export const SIX_PEOPLE: Lesson = {
               label: "Reg",
               parts: [
                 { label: "Beats you", share: 35, tone: "value" },
-                { label: "Worse king or an eight", share: 50, tone: "medium" },
-                { label: "Nothing", share: 15, tone: "air" },
+                { label: "Worse king or an eight", share: 60, tone: "medium" },
+                { label: "Nothing", share: 5, tone: "air" },
               ],
             },
             {
@@ -445,7 +445,7 @@ export const SIX_PEOPLE: Lesson = {
               { id: "kings", label: "K-Q, K-J, K-T", hands: "KQ, KJ, KT", in: "loses" },
             ],
             explain:
-              "27 that beat you, 24 that don't. If they bet every one of these, you'd call without blinking. But plenty of recs check K-T here and hope you do too. You need nearly half of those kings to be betting $70.\n\nSo fold if you've never seen this person bet one pair on a river, and call if you have. With no history at all, it's about even and nobody can laugh at you either way.",
+              "27 that beat you, 24 that don't. If they bet every one of these, you'd call without blinking. But plenty of recs check K-T here and hope you do too. You need nearly half of those kings to be betting $70.\n\nSo fold if you've never seen this person bet one pair into somebody on a river, and call if it's something they do. With no history at all, it's about even and nobody can laugh at you either way.",
           },
         },
         {
@@ -453,7 +453,7 @@ export const SIX_PEOPLE: Lesson = {
           head: ["Who", "Their $70", "You"],
           rows: [
             ["Nit", "A set", "Fold"],
-            ["Reg", "Two pair, a worse king, or a miss", "Call"],
+            ["Reg", "Two pair, or a worse king on purpose", "Call"],
             ["Rec", "A hand they like. Could be K-Q", "Close"],
             ["Station", "The first good hand they've had to bet", "Fold"],
             ["Whale", "Two pair, any king, or a feeling", "Call"],
@@ -480,29 +480,29 @@ export const SIX_PEOPLE: Lesson = {
                 concepts: ["rec"],
                 kind: "choice",
                 prompt:
-                  "The rec's $70 once more. You saw them bet K-J for $60 on a river last week. What does that do?",
+                  "The rec's $70 once more. Three times now you've seen them call two bets and then lead a river this big: K-J, two pair, K-T. What does that do?",
                 options: [
                   {
                     id: "nothing",
-                    label: "Nothing. That was last week",
+                    label: "Nothing. Those were other hands",
                     verdict: "wrong",
-                    why: "People don't change much in a week. It's the best evidence you've got.",
+                    why: "Same line, same size, same person. It's the best evidence you've got.",
                   },
                   {
                     id: "fold-more",
                     label: "Makes it a fold: they bet good hands",
                     verdict: "wrong",
-                    why: "K-J is a good hand to them. It's also one you beat.",
+                    why: "K-J and K-T are good hands to them. They're also hands you beat.",
                   },
                   {
                     id: "call-now",
                     label: "Turns it into a call",
                     verdict: "best",
-                    why: "The kings were the missing half. Now you've seen one do it.",
+                    why: "The kings were the missing part. You need about 11 of the 24 to bet, and two of the three you've seen were kings.",
                   },
                 ],
                 explain:
-                  "One hand, remembered, just decided a $70 call. This is why you watch when you've folded.",
+                  "Three hands, remembered, just decided a $70 call. One wouldn't have: it says they can, and you need to know that they often do. This is why you watch when you've folded.",
               },
             },
             twists: [
@@ -749,7 +749,7 @@ export const SIX_PEOPLE: Lesson = {
               id: "station",
               label: "The station",
               verdict: "best",
-              why: "They hardly raise at all. Bluffing means expecting folds, and they've never understood folding.",
+              why: "They call the rivers other people raise, king-high included. When a raise does come out of that seat, it's a hand calling wasn't good enough for.",
             },
             {
               id: "whale",
@@ -759,7 +759,7 @@ export const SIX_PEOPLE: Lesson = {
             },
           ],
           explain:
-            "So a river raise from a station is one of the clearest things anybody tells you all night. Believe it, thank them, fold.",
+            "Calling with anything isn't raising with anything. Think back over the river raises you've seen a station make: there are maybe two, and both were full houses or close to it. It's one of the clearest things anybody tells you all night. Believe it, thank them, fold.",
         },
       ],
     },
@@ -773,7 +773,7 @@ export const SIX_PEOPLE: Lesson = {
           concepts: ["reg", "rec"],
           kind: "choice",
           prompt:
-            "You've got one pair on a river where the hearts didn't come. It's $60 into $90 either way. You can call one of these two. Which?",
+            "You've got one pair on a river where the hearts didn't come. It's $60 into $90 either way, so you need to be good 29% of the time. Which of these is closer to a call?",
           options: [
             {
               id: "rec",
@@ -785,11 +785,17 @@ export const SIX_PEOPLE: Lesson = {
               id: "reg",
               label: "The reg who showed a missed draw on a river an hour ago",
               verdict: "best",
-              why: "They can have it and they can not have it. That's all one pair needs.",
+              why: "You know they can bet a miss. Now you need it to be about two times for every five hands that beat you.",
+            },
+            {
+              id: "neither",
+              label: "Neither. I'd want to see more before I called either one",
+              verdict: "fine",
+              why: "Fair. One missed draw says they bluff sometimes, and you need 29%. It still leaves the reg closer.",
             },
           ],
           explain:
-            "The reg's the better player and you'd still rather call them here. “Good” and “bluffs” often come in the same person, and so do “bad” and “honest”.",
+            "The reg's the better player and you'd still rather be facing them here. “Good” and “bluffs” often come in the same person, and so do “bad” and “honest”. Whether you actually call the $60 depends on how often, and one hand can't tell you that.",
         },
       ],
     },

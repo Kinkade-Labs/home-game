@@ -467,7 +467,7 @@ export const CHECKPOINT: DrillItem[] = [
           },
         ],
         explain:
-          "With queen-jack this is a call. With a nine it's a donation. If Mug shows you jack-high one day, come back and change the note.",
+          "With ace-queen this is a call: it beats queen-ten, queen-jack and king-queen. With queen-jack it's close, because only queen-ten is worse. With a nine it's a donation. If Mug shows you jack-high one day, come back and change the note.",
       },
     ],
   },
@@ -625,8 +625,7 @@ export const CHECKPOINT: DrillItem[] = [
           {
             id: "call",
             act: "call",
-            verdict: "wrong",
-            why: "This is the call that nine-high was bought for.",
+            verdict: "wrong", why: "You're setting one hand they chose to show against two hours of folding.",
           },
           {
             id: "raise",
@@ -636,7 +635,7 @@ export const CHECKPOINT: DrillItem[] = [
           },
         ],
         explain:
-          "Nobody paid to see it. If you'd called and *then* seen nine-high, it'd be a fact and this would be a different hand.",
+          "The nine-high proves Cap can do it. It doesn't say how often, and Cap picked the hand you got to see. If you'd called and *then* seen nine-high, it would count for more, and you'd at least stop to think here.",
       },
     ],
   },
@@ -712,7 +711,7 @@ export const CHECKPOINT: DrillItem[] = [
             id: "steal",
             label: "Raise the blinds, fold to any raise",
             in: "cap",
-            why: "The nit. The bluff they showed changed nothing.",
+            why: "The nit. One bluff they chose to show doesn't change much.",
           },
           {
             id: "good-pairs",

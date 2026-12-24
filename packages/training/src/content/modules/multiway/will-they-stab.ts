@@ -178,7 +178,7 @@ export const WILL_THEY_STAB: Lesson = {
                 id: "check",
                 act: "check",
                 verdict: "best",
-                why: "Three people get a chance to bet for you, one of them hardly ever passes, and then you raise with their money already in.",
+                why: "Three people get a chance to bet for you, one of them hardly ever passes, and then you raise with a bet already in there.",
               },
               {
                 id: "half",
@@ -748,7 +748,7 @@ export const WILL_THEY_STAB: Lesson = {
               id: "check",
               act: "check",
               verdict: "best",
-              why: "He's going to bet. The two recs might even call him first, and then you raise into all of it.",
+              why: "He's going to bet, and you're the next to act when he does. Then you raise him.",
             },
             {
               id: "half",
@@ -766,7 +766,7 @@ export const WILL_THEY_STAB: Lesson = {
             },
           ],
           explain:
-            "The best customer at the table acts after you. Checking puts the pot in his hands, and he hasn't once left it there.",
+            "The best customer at the table acts after you. Checking puts the pot in his hands, and he hasn't once left it there.\n\nKnow who pays, though. He bets last, so the two recs see his bet *and* your raise before they put in a dollar. Plan on playing it with him.",
         },
       ],
     },

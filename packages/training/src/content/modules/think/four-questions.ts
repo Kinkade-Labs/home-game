@@ -340,7 +340,11 @@ export const FOUR_QUESTIONS: Lesson = {
               "Somebody new sits down in the big blind. Which of these questions get a new answer?",
             options: [
               { id: "fold-eight", label: "Would they fold an eight for $14?", right: true },
-              { id: "if-check", label: "If I check, do they bet?", right: true },
+              {
+                id: "if-check",
+                label: "If I check back, do they bet the next street?",
+                right: true,
+              },
               {
                 id: "top-of-mine",
                 label: "Is my hand near the top of what I'd have here?",

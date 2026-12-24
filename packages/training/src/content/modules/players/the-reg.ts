@@ -46,7 +46,7 @@ const tripleThin = vary(tripleNoRead, {
     CO: {
       tendencies: [],
       notes:
-        "Two rivers seen. Bet both, for real money, with one pair: queen-jack, and pocket tens.",
+        "Two rivers seen, both after betting all three streets, both for real money: pocket tens on a king-high board, and jacks on a queen-high one.",
     },
   },
 });
@@ -56,7 +56,7 @@ const tripleBluffyEight = vary(tripleThinEight, {
   villains: {
     CO: {
       tendencies: ["barrels-too-much"],
-      notes: "Two rivers seen. Called on both, and showed queen-ten high and a missed flush draw.",
+      notes: "Two rivers seen, three bets each time. Called on both, and showed queen-ten high and a missed flush draw.",
     },
   },
 });
@@ -70,7 +70,7 @@ export const regChecksRiver: Spot = {
   villains: {
     CO: {
       type: "reg",
-      notes: "Bet a river with queen-jack for value an hour ago, and got paid.",
+      notes: "Bet a river with second pair for value an hour ago, and got paid. Checked another one and folded to a bet.",
     },
   },
   line: {
@@ -243,7 +243,7 @@ export const THE_REG: Lesson = {
         },
         {
           kind: "text",
-          text: "The quickest test: **have I seen them bet one pair on a river, for value?** One yes puts them on the left. One missed draw, shown because somebody paid, leans them to the right.",
+          text: "The quickest test: **have I seen them bet one pair on a river, for value?** One yes leans them to the left. One missed draw, shown because somebody paid, leans them to the right.",
         },
       ],
     },
@@ -293,7 +293,7 @@ export const THE_REG: Lesson = {
               },
             ],
             explain:
-              "Everyone has the same 41 good hands. The thin bettor adds 23 you beat, and the bluffer has up to 51.\n\nWith king-jack (and the odd chop) you win about 6% against somebody who adds neither, 37% against the thin one, and over half against somebody who fires all of that air. If they only fire half of it, still about 40%. You need 30%.",
+              "Everyone has the same 41 good hands. The thin bettor adds 23 you beat, and the bluffer has up to 51.\n\nWith king-jack (and the odd chop) you win about 6% against somebody who adds neither, 37% against the thin one, and over half against somebody who fires all of that air. If they only fire half of it, still about 40%. You need 30%.\n\nThose are the full lists. A thin bettor who stops with half of their queens, jacks and tens puts you right back at the price, so what you've seen them bet, and on what board, matters more than the word “thin”.",
           },
         },
         {
@@ -315,7 +315,7 @@ export const THE_REG: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Different hand. They bet the flop, bet the turn, and now a king comes and they check. You have [9h 8h] and a flush that never arrived.\n\nThis person bets queen-jack for value on rivers. You've seen it. So take queen-jack out of the check, and everything better.",
+          text: "Different hand. They bet the flop, bet the turn, and now a king comes and they check. You have [9h 8h] and a flush that never arrived.\n\nThis person bets second pair for value on rivers. You've seen it. A queen is second pair now, so there are fewer queens in this check than there'd be from most people, and hardly any better.",
         },
         {
           kind: "question",
@@ -329,8 +329,7 @@ export const THE_REG: Lesson = {
               {
                 id: "check",
                 act: "check",
-                verdict: "wrong",
-                why: "Nine-high. You're giving up on a pot they've just given up on.",
+                verdict: "fine", why: "It costs nothing, and you've only got two hands to go on. But nine-high never wins, and this looks like somebody who's finished.",
               },
               {
                 id: "small",
@@ -348,7 +347,7 @@ export const THE_REG: Lesson = {
               },
             ],
             explain:
-              "They planned to bet good hands and they didn't bet. The king's one of yours as far as they can tell: you called two streets and king-queen looks just like that. And they're a reg, so they can actually fold.",
+              "They planned to bet good hands and they didn't bet. The king's one of yours as far as they can tell: you called two streets and king-queen looks just like that. And you've seen this one check a river and then fold it.\n\nThat's three separate things to know about somebody: whether they bet thin, whether they fire their misses, and whether they let go once they've checked. Seeing one doesn't prove the others.",
           },
         },
         {
@@ -514,7 +513,7 @@ export const THE_REG: Lesson = {
                 id: "thin",
                 changes: "player",
                 from: "start",
-                say: "Same cards, same bets. This reg has bet two rivers in front of you with one pair: queen-jack, and pocket tens.",
+                say: "Same cards, same bets. You've watched this reg bet all three streets twice: with pocket tens on a king-high board, and with jacks on a queen-high one.",
                 table: { spot: tripleThin },
                 question: {
                   id: "thin",
@@ -526,8 +525,7 @@ export const THE_REG: Lesson = {
                     {
                       id: "fold",
                       act: "fold",
-                      verdict: "wrong",
-                      why: "They bet pocket tens for money here. Fold top pair to that and they've won with the worse hand.",
+                      verdict: "fine", why: "You've seen two hands, not a habit. If queens, jacks and tens only sometimes come this far, folding is right.",
                     },
                     {
                       id: "call",
@@ -543,7 +541,7 @@ export const THE_REG: Lesson = {
                     },
                   ],
                   explain:
-                    "About 37% against that range, and you need 30%. They aren't bluffing you. You're just ahead of a good part of what they think is value.",
+                    "About 37% if every queens, jacks and tens bets three times, and you need 30%. That's 15 combos, and you need about 8 of them to show up. Without tens on a king-high board in your notes I'd fold. They aren't bluffing you. You're just ahead of a good part of what they think is value.",
                 },
                 shift:
                   "The strong hands are the same 41. They've added worse ones to the bottom, and king-jack sits above the new line.",
@@ -709,7 +707,7 @@ export const THE_REG: Lesson = {
                 id: "queens",
                 label: "Mostly queens, waiting for you to bet",
                 verdict: "wrong",
-                why: "You watched them bet queen-jack on a river. The king makes them slower, but a good queen isn't lying in wait.",
+                why: "You watched them bet second pair on a river. The king makes them slower, but most good queens would have had a go.",
               },
               {
                 id: "weak",

@@ -662,7 +662,8 @@ export const CHECKPOINT: DrillItem[] = [
             why: "She'll call with a four. She'll call with a shy ace. She'll call to see what you've got.",
           },
         ],
-        explain: "Find the one least likely to fold and ask only about them.",
+        explain:
+          "Start with the one least likely to fold. All three can't fold more often than she does, so if she won't, the others don't come into it.",
       },
       {
         id: "act",
@@ -722,13 +723,13 @@ export const CHECKPOINT: DrillItem[] = [
             id: "ace",
             label: "A weak ace, playing it slow",
             verdict: "wrong",
-            why: "Possible once. With three aces, twice in a row, from both of them, not often.",
+            why: "It can be. Checking an ace to the raiser on the flop is what most people do. But there are only two left, and after you checked, most people holding one would bet it now.",
           },
           {
             id: "nothing",
             label: "No pair, or a small one",
             verdict: "best",
-            why: "Three aces would have found a bet somewhere in two streets. About two hands in three have nothing at all.",
+            why: "About two hands in three that call your raise have nothing at all on this board. That's a lot more than the ones with an ace.",
           },
           {
             id: "kings",
@@ -738,7 +739,7 @@ export const CHECKPOINT: DrillItem[] = [
           },
         ],
         explain:
-          "The card pairs something they'd have already bet, and there are only two of them.",
+          "Their flop checks tell you hardly anything, because everybody checks to the raiser. The second check tells you a little. What makes this good is the pile in the middle: two people, mostly with nothing, and nothing is what folds.",
       },
       {
         id: "act",
@@ -769,7 +770,7 @@ export const CHECKPOINT: DrillItem[] = [
           },
         ],
         explain:
-          "Two people, neither a station, nobody behind you, and a card they'd have told you about. Take the shot, once.",
+          "Two people, neither a station, nobody behind you, and only two aces left for them to be sitting on. Take the shot, once. If one of them calls, believe it.",
       },
     ],
   },
@@ -817,7 +818,7 @@ export const CHECKPOINT: DrillItem[] = [
             label: "Q-T and J-T",
             hands: "QT, JT",
             in: "likely",
-            why: "A pair and a straight draw, or close to it.",
+            why: "Second pair. It calls $15 to see one more, and some people bet it.",
           },
           {
             id: "low",
@@ -865,7 +866,7 @@ export const CHECKPOINT: DrillItem[] = [
           },
         ],
         explain:
-          "“A bet and a call” scared you off kings on ten-eight-seven. Here you've done the reading, and what they've got is what you beat.",
+          "“A bet and a call” scared you off kings on ten-nine-eight. Here you've done the reading, and what they've got is what you beat.",
       },
     ],
   },

@@ -123,7 +123,7 @@ export const doesPriceMatter: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Top pair, best kicker, and the [5h] changed nothing. You're betting. Say it's between $40 and $110.\n\nLeave your own hand alone for a second and go through theirs. King-queen calls. $40 or $110, they'd pay it in cab fare. A diamond draw has come this far and there's a card to come, so it calls too.\n\nAce-seven called the flop out of curiosity. The curiosity's over.",
+          text: "Top pair, best kicker, and the [5h] changed nothing. You're betting. Say it's between $40 and $110.\n\nLeave your own hand alone for a second and go through theirs. They called $20 on the flop with all sorts: queens, draws, small pairs, the odd ace with nothing. Some of those have already decided about the turn. Some haven't.",
         },
         {
           kind: "question",
@@ -172,7 +172,7 @@ export const doesPriceMatter: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Now do it with everything they brought to this turn. They're loose, so there's a lot. The sets and two pairs mostly raised the flop, on a board this wet, so leave those out.",
+          text: "Now do it with everything they brought to this turn. They're loose, so there's a lot. But you've watched them raise two pair, sets and straights on the flop three times tonight, and this time they only called. So leave out the monsters, K-T and T-8 included. That's a real read and the rest of this leans on it.",
         },
         {
           kind: "question",
@@ -201,11 +201,12 @@ export const doesPriceMatter: Lesson = {
                 label: "J-T and T-9",
                 hands: "JT, T9",
                 in: "both",
-                why: "A pair and an open-ended straight draw. Nobody at our table folds that with a card to come.",
+                why: "A pair and an open-ended straight draw, with a card to come.",
               },
               {
                 id: "diamonds",
                 label: "Two diamonds, like [Ad 4d] and [8d 7d]",
+                why: "$110 is a bad price for a bare flush draw. This person paid $140 for one last week.",
                 hands:
                   "AdKd, AdTd, Ad8d, Ad7d, Ad6d, Ad5d, Ad4d, Ad3d, Ad2d, Kd8d, Kd7d, Kd6d, 8d7d, 7d6d, 6d5d",
                 in: "both",
@@ -633,7 +634,7 @@ export const doesPriceMatter: Lesson = {
                     },
                   ],
                   explain:
-                    "Same bet as against the rec. But there it was a trade: you gave up the middle pile to charge the top one. Here you give up nothing, so if you want to push it further, to $125 or even $160, go ahead.",
+                    "Same bet as against the rec. But there it was a trade: you gave up the middle pile to charge the top one. Here you give up nothing, so if you want to push it further, to $125 or even $160, go ahead.\n\nOne thing did get worse. A station doesn't raise, so the straights and sets could be sitting there quietly. They call with so much junk that you're still well ahead of what pays you. Just stop when they do raise.",
                 },
                 shift:
                   "The size didn't move. The reason did: from “worth losing the jacks” to “the jacks come too”.",
@@ -673,7 +674,7 @@ export const doesPriceMatter: Lesson = {
                     },
                   ],
                   explain:
-                    "The $110 rested on one claim: their big hands raised the flop, so they don't have any. This person doesn't raise them. Take the claim away and the pile that calls $110 has sets, two pair and K-T in it.\n\nThey do raise small bets, though. That's useful to you. A small bet gets paid by all the same worse hands and lets the monsters introduce themselves.",
+                    "The $110 rested on one claim: their big hands raised the flop, so they don't have any. This person doesn't raise them.\n\nIt doesn't take many. K-T and T-8 make 32 straights between them. Put just eleven of those back and $40 has caught up with $110, before you add a single set.\n\nThey do raise small bets, though. That's useful to you. A small bet gets paid by all the same worse hands and lets the monsters introduce themselves.",
                 },
                 shift:
                   "The board, the draws and your hand are all the same. What went was “they're capped”, and the big bet was standing on it.",
@@ -682,7 +683,7 @@ export const doesPriceMatter: Lesson = {
                 id: "shorter",
                 changes: "depth",
                 from: "start",
-                say: "The first rec again, no history. You both sat down with $500 instead of $1,000.",
+                say: "The first rec again, the one who raises big hands on the flop. You both sat down with $500 instead of $1,000.",
                 table: { spot: aceQueenShorter },
                 question: {
                   id: "shorter",
@@ -1318,7 +1319,7 @@ export const doesPriceMatter: Lesson = {
             "You didn't say “because I had top pair”",
           ],
           explain:
-            "If the reason starts with their hands, it's a sizing decision. If it starts with yours, it's a mood.",
+            "$55 and $110 get called by the same 57 hands, so the only thing $55 changes is what they pay. Your own cards can come into it too, when they change what the others can hold: with the [Kd] in your hand there'd be fewer diamond draws to charge.",
         },
       ],
     },

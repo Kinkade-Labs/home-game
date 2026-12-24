@@ -762,7 +762,7 @@ export const PRICE: Lesson = {
             },
           ],
           explain:
-            "Name what he bets the pot with and you beat: a missed ten-nine or seven-six. Against a rec that's a short list next to sets, two pair, overpairs and better jacks. Two good prices got you here, and the third one is a fold.",
+            "Name what he bets the pot with and you beat: a missed ten-nine or queen-ten. Against a rec that's a short list next to sets, two pair, overpairs and better jacks. Two good prices got you here, and the third one is a fold.",
         },
       ],
     },

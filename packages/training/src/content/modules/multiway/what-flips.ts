@@ -167,7 +167,7 @@ export const WHAT_FLIPS: Lesson = {
                 id: "check",
                 act: "check",
                 verdict: "best",
-                why: "You have ace-high in front of three people. If they all check too, you've got a free look at six cards you love.",
+                why: "You have ace-high in front of three people. If they all check too, you've got a free look at up to six cards that pair you.",
               },
               {
                 id: "third",
@@ -211,7 +211,7 @@ export const WHAT_FLIPS: Lesson = {
         },
         {
           kind: "text",
-          text: "Sixty down to 22, and your cards didn't move. The bet that printed money against one person now loses a little against three. That's before anybody gets curious with ace-queen.\n\nThis is the big one. Folds **multiply**, so they run out fast.",
+          text: "Sixty down to 22, and your cards didn't move. The bet that printed money against one person now loses a little against three. That's before anybody gets curious with ace-queen.\n\n“But I can still hit when they call.” You can, and you can hit the same ace or king by checking, without the $16.\n\nThis is the big one. Folds **multiply**, so they run out fast.",
         },
         {
           kind: "question",
@@ -227,7 +227,7 @@ export const WHAT_FLIPS: Lesson = {
             within: 2,
             unit: "%",
             explain:
-              "0.7 × 0.7 = 49%. Two people who are each *likely* to fold are a coin flip together. A half-pot bluff needs 33%, so this one's still fine. Add a third person like them and you're down to 34%, which is where it stops being worth it.",
+              "0.7 × 0.7 = 49%. Two people who are each *likely* to fold are a coin flip together. A half-pot bluff needs 33%, so this one's still fine. Add a third person like them and you're down to 34%. That clears it by a hair, and only if you're right about all three.",
           },
         },
       ],
@@ -281,7 +281,7 @@ export const WHAT_FLIPS: Lesson = {
                 id: "good",
                 label: "Pleased. I get to see a card with a hand that needs one",
                 verdict: "best",
-                why: "Six aces and kings give you the hand you wanted, and it cost nothing to look.",
+                why: "There are six aces and kings left. One of them usually gives you the best hand, and it cost nothing to look.",
               },
             ],
             explain:
@@ -1142,7 +1142,7 @@ export const WHAT_FLIPS: Lesson = {
             },
           ],
           explain:
-            "Seven in ten, from each of them, on the same hand. So ask it about the one least likely to fold. If you can't say 70% about that person, the other two don't matter.",
+            "Seven in ten each is the shortcut when they're much alike. When they aren't, multiply what you've got: 90%, 90% and 50% comes to about 40%, and that still works.\n\nOne person sinks it alone when they fold less often than the whole bet needs. Here that's a third. If a station folds a quarter of the time, the other two can fold every hand and you're still losing.",
         },
       ],
     },
@@ -1301,7 +1301,7 @@ export const WHAT_FLIPS: Lesson = {
           prompt:
             "A friend says, “I raised, so I have to bet that.” Talk them out of it, without using a percentage.",
           model:
-            "You've got ace-high and there are three of them. For a bet to win it now, all three have to have missed and all three have to let go. The ones who call have a pair, so you've built a pot you're losing. Check. If they all check, you get a free go at six cards that make you the best hand.",
+            "You've got ace-high and there are three of them. For a bet to win it now, all three have to have missed and all three have to let go. The ones who call have a pair, so you've built a pot you're losing. Check. If they all check, you get a free go at an ace or a king, and that's usually the best hand.",
           points: [
             "All three have to fold, not just one",
             "The hands that call are ahead of ace-high",

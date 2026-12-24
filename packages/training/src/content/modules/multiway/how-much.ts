@@ -322,7 +322,7 @@ export const HOW_MUCH: Lesson = {
         },
         {
           kind: "math",
-          title: "One card, nine clubs",
+          title: "One card, if all nine clubs are good",
           lines: [
             { say: "He gets there on the turn", sum: "9 / 47", is: 19, unit: "%" },
             {
@@ -338,7 +338,7 @@ export const HOW_MUCH: Lesson = {
         },
         {
           kind: "text",
-          text: "Each call makes the next one cheaper. At $30 the second flush draw has a *good* call. At $60 it's paying too much in either seat, and it'll pay.\n\n(There's a silver lining. Two people drawing at clubs are using up each other's cards. You'd much rather face two flush draws than a flush draw and a straight draw.)",
+          text: "Each call makes the next one cheaper. At $30, a flush draw who's second to call is getting a fair price for the turn. At $60 it's paying too much for that card in either seat, and it'll pay. (With the ace of clubs and your whole stack to win afterwards, it isn't even wrong to.)\n\nIn fact it's worse for him than he thinks. One of those nine clubs is the [8c], and that gives you four eights. And if *both* callers are on clubs, they're using up each other's cards. You'd much rather face two flush draws than a flush draw and a straight draw.",
         },
         {
           kind: "question",
@@ -368,7 +368,7 @@ export const HOW_MUCH: Lesson = {
               },
             ],
             explain:
-              "Something like $60 or $70. You're betting more *and* worrying more, because queen-jack and seven-six have you beat today. If a tight player raises behind two callers, a set can go in the bin here without anyone calling the police.",
+              "Something like $60 or $70. You're betting more *and* worrying more, because queen-jack and seven-six have you beat today.\n\nSay it's $60, two people call, and a tight player moves in for $284. Do the sum before you do anything noble. It's $224 more for a pot that'll be $768, so you need 29%. Against nothing but straights you've got about 35%, because the board can still pair. Call. If they'd also do this with pocket tens and nines, you're down to 27, and it's a fold. So what matters is whether you've ever seen them raise a set.",
           },
         },
         {
@@ -782,7 +782,7 @@ export const HOW_MUCH: Lesson = {
           within: 2,
           unit: "%",
           explain:
-            "$30 for a pot of 90 + 30 + 30 + 30 = $180, so 17%. He gets there about 19% of the time on the next card. The caller in front of him turned your bet into a fair price. If the board has draws and you've got two callers coming, start higher.",
+            "$30 for a pot of 90 + 30 + 30 + 30 = $180, so 17%. He gets there about 19% of the time on the next card, if all nine are good and nobody else holds two of them. The caller in front of him turned your bet into a fair price. If the board has draws and you've got two callers coming, start higher.",
         },
       ],
     },

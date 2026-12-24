@@ -70,8 +70,8 @@ const aceJackBlind: Spot = {
   hero: "BB",
   cards: "Ad Jd",
   villains: {
-    CO: { type: "rec", notes: "Raises a lot of cutoffs." },
-    BTN: { type: "rec" },
+    CO: { type: "rec", notes: "Raises a lot of cutoffs, then calls when somebody raises back." },
+    BTN: { type: "rec", notes: "Has re-raised his big pairs both times you've seen them." },
   },
   line: { pre: "CO raise 10, BTN call, SB fold" },
 };
@@ -723,13 +723,13 @@ export const SQUEEZE: Lesson = {
               id: "just-this",
               label: "$50, and I can fold if they shove",
               verdict: "wrong",
-              why: "You'd be calling $70 to win $181, so you need 28%. A-J suited has that against nearly anything.",
+              why: "You'd be calling $70 to win $181, so you need 28%. You've got 29 against queens and up and ace-king, and far more against anybody looser.",
             },
             {
               id: "all-of-it",
               label: "Playing for the whole $120",
               verdict: "best",
-              why: "$50 is over 40% of it. If somebody shoves, you're getting a price you can't refuse.",
+              why: "$50 is over 40% of it. After that, only a shove from somebody who'd need aces or kings is worth folding to, and even then it's by two points.",
             },
             {
               id: "a-flop",
@@ -738,7 +738,8 @@ export const SQUEEZE: Lesson = {
               why: "If it's called, there's $110 or so in the middle and $70 behind. That's one decision, and it's mostly made.",
             },
           ],
-          explain: "Before you put in a third of your stack, decide about the rest.",
+          explain:
+            "Before you put in a third of your stack, work out what a shove would cost you and what they'd have to have for you to fold. Here the list is so short that you may as well say yes to all of it now.",
         },
         {
           id: "move",
@@ -751,7 +752,7 @@ export const SQUEEZE: Lesson = {
               id: "fold",
               act: "fold",
               verdict: "wrong",
-              why: "A loose raiser and a caller who'd have raised better. You're in good shape.",
+              why: "A loose raiser, and a caller who raises his big pairs. You're in good shape.",
             },
             {
               id: "call",
@@ -774,7 +775,7 @@ export const SQUEEZE: Lesson = {
             },
           ],
           explain:
-            "Short stacks make this easier, not scarier: there's no awkward turn to play from out of position. Just know, when the chips go in, that all of them are going in.",
+            "Short stacks make this easier, not scarier: there's no awkward turn to play from out of position. Just know, when the $50 goes in, that the other $70 is nearly always going with it.",
         },
       ],
     },

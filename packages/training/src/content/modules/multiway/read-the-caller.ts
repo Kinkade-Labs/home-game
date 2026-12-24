@@ -2,12 +2,13 @@ import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
 
 /**
- * Ranges behind the kings hand, on Ts 8c 7c.
- * The cutoff's $35 (69 combos): TT, 88, 77, T8s, 87s, T7s, J9, JJ, AT, KT, QTs, JTs and the big club
- * draws (AcKc, AcQc, AcJc, Ac9c, KcQc, KcJc, QcJc). Kings are 42% against it alone.
- * The button's call (75 combos) is the sort in "build-the-caller"; both together, 19%.
- * If the caller would have raised half his sets, two pairs and straights: 23%.
- * A station caller (any pair or draw, 348 combos): both together, 27 to 28%.
+ * Ranges behind the kings hand, on Ts 9c 8c.
+ * The cutoff's $35 (94 combos): TT, 99, 88, T9s, 98s, T8s, QJ, J7s, 76s, JJ, AT, KT, QT, JT and the big
+ * club draws (AcKc, AcQc, AcJc, Ac7c, KcQc, KcJc). Kings are 40% against it alone.
+ * The button's call (77 combos) is the sort in "build-the-caller"; both together, 18%.
+ * If the caller would have raised half his sets, two pairs and straights: 21%. If neither of them
+ * plays queen-jack offsuit: 23%. The fold holds in all of them; the price is 24%.
+ * A station caller (any pair, flush draw or open-ender, about 375 combos): both together, 25%.
  */
 export const kingsBetAndCall: Spot = {
   id: "multiway.kk-bet-and-call",
@@ -21,13 +22,13 @@ export const kingsBetAndCall: Spot = {
   },
   line: {
     pre: "HJ raise 10, CO call, BTN call, BB call",
-    flop: { cards: "Ts 8c 7c", acts: "BB check, HJ check, CO bet 35, BTN call, BB fold" },
+    flop: { cards: "Ts 9c 8c", acts: "BB check, HJ check, CO bet 35, BTN call, BB fold" },
   },
 };
 
 const buttonFolded = vary(kingsBetAndCall, {
   id: "multiway.kk-button-folded",
-  line: { flop: { cards: "Ts 8c 7c", acts: "BB check, HJ check, CO bet 35, BTN fold, BB fold" } },
+  line: { flop: { cards: "Ts 9c 8c", acts: "BB check, HJ check, CO bet 35, BTN fold, BB fold" } },
 });
 const stationCalled = vary(kingsBetAndCall, {
   id: "multiway.kk-station-called",
@@ -189,7 +190,7 @@ export const READ_THE_CALLER: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "$300 each. You raise [Kd Ks] and three people come. The flop's a horror: [Ts 8c 7c]. It's checked to you and you check too, which is fine.\n\nThe cutoff, a {rec}, bets $35 into $41. The button, another rec, calls. The big blind gets out of the way. Back to you.",
+          text: "$300 each. You raise [Kd Ks] and three people come. The flop's a horror: [Ts 9c 8c]. It's checked to you and you check too, which is fine.\n\nThe cutoff, a {rec}, bets $35 into $41. The button, another rec, calls. The big blind gets out of the way. Back to you.",
         },
         {
           kind: "question",
@@ -210,7 +211,7 @@ export const READ_THE_CALLER: Lesson = {
                 id: "neither",
                 label: "Neither yet. I have a big pair, so I look at mine",
                 verdict: "wrong",
-                why: "Your hand's a pair of kings on ten-eight-seven. How good that is depends entirely on these two.",
+                why: "Your hand's a pair of kings on ten-nine-eight. How good that is depends entirely on these two.",
               },
               {
                 id: "caller",
@@ -232,7 +233,7 @@ export const READ_THE_CALLER: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Think about it from the button's chair. $35 to call on a board where half the deck changes things. The cutoff has something. And two people haven't answered yet: the raiser from before the flop, and the big blind.\n\nSo his hand has to beat a bet **and** survive whatever you do next. A lazy pair of sevens calls that bet when he's last to act. In the middle of a crowd, it goes away.",
+          text: "Think about it from the button's chair. $35 to call on a board where half the deck changes things. The cutoff has something. And two people haven't answered yet: the raiser from before the flop, and the big blind.\n\nSo his hand has to beat a bet **and** survive whatever you do next. A lazy pair of fives calls that bet when he's last to act. In the middle of a crowd, it goes away.",
         },
         {
           kind: "compare",
@@ -272,43 +273,42 @@ export const READ_THE_CALLER: Lesson = {
             items: [
               {
                 id: "middle-pairs",
-                label: "J-J and 9-9",
-                hands: "JJ, 99",
+                label: "J-J and 7-7",
+                hands: "JJ, 77",
                 in: "behind",
                 why: "Both have a straight draw to go with the pair.",
               },
               {
                 id: "pair-draws",
-                label: "Jack-ten and ten-nine suited",
-                hands: "JTs, T9s",
+                label: "Jack-ten and queen-ten suited",
+                hands: "JTs, QTs",
                 in: "behind",
                 why: "A pair and a straight draw. Behind, and not by much.",
               },
               {
                 id: "clubs",
                 label: "Ace-high and king-high club draws",
-                hands:
-                  "AcJc, AcQc, AcKc, Ac9c, Ac6c, Ac5c, Ac4c, Ac3c, Ac2c, KcQc, KcJc, QcJc, Kc9c",
+                hands: "AcKc, AcQc, AcJc, Ac7c, Ac6c, Ac5c, Ac4c, Ac3c, Ac2c, KcQc, KcJc",
                 in: "behind",
               },
               {
                 id: "straights",
-                label: "Jack-nine",
-                hands: "J9",
+                label: "Queen-jack, and seven-six suited",
+                hands: "QJ, 76s",
                 in: "beats",
-                why: "Sixteen {combo|combos}, suited and not. Recs call $10 with all of them.",
+                why: "Twenty {combo|combos}, and sixteen are queen-jack. That's a hand everybody at the table calls $10 with.",
               },
-              { id: "sets", label: "T-T, 8-8 and 7-7", hands: "TT, 88, 77", in: "beats" },
+              { id: "sets", label: "T-T, 9-9 and 8-8", hands: "TT, 99, 88", in: "beats" },
               { id: "tens", label: "Ace-ten, king-ten suited", hands: "AT, KTs", in: "behind" },
               {
                 id: "two-pair",
-                label: "Ten-eight and eight-seven suited",
-                hands: "T8s, 87s",
+                label: "Ten-nine and nine-eight suited",
+                hands: "T9s, 98s",
                 in: "beats",
               },
             ],
             explain:
-              "30 of his 75 combos beat you now. Of the 45 that don't, only ace-ten and king-ten are drawing thin. The other 31 have somewhere between six and fifteen cards that hurt. And that's one of them. The cutoff's $35 has you beat a bit under half the time as well.",
+              "34 of his 77 combos beat you now. Of the 43 that don't, only ace-ten and king-ten are drawing thin. The other 29 have nine cards or more that hurt. And that's one of them. The cutoff's $35 has you beat a bit under half the time as well.",
           },
         },
       ],
@@ -328,9 +328,9 @@ export const READ_THE_CALLER: Lesson = {
           lines: [
             { say: "What you're playing for", sum: "111 + 35", is: 146, unit: "$" },
             { say: "So kings need to win", sum: "35 / 146", is: 24, unit: "%" },
-            { say: "Against the cutoff alone they'd win", is: 42, unit: "%" },
-            { say: "Against the button alone", is: 41, unit: "%" },
-            { say: "Against the two of them", is: 19, unit: "%" },
+            { say: "Against the cutoff alone they'd win", is: 40, unit: "%" },
+            { say: "Against the button alone", is: 38, unit: "%" },
+            { say: "Against the two of them", is: 18, unit: "%" },
           ],
         },
         {
@@ -352,7 +352,7 @@ export const READ_THE_CALLER: Lesson = {
                 id: "call",
                 act: "call",
                 verdict: "wrong",
-                why: "Give the button credit for raising half his monsters and you're up to 23%. That's still under the price, before you've faced a turn bet you'll hate.",
+                why: "Say the button would have raised half his monsters. You're up to 21%. Say neither of them plays queen-jack unless it's suited: 23%. Still under the price, and there's a turn bet coming that you'll hate.",
               },
               {
                 id: "shove",
@@ -362,7 +362,7 @@ export const READ_THE_CALLER: Lesson = {
               },
             ],
             explain:
-              "It's a fold, and it isn't a scared one, because you can name what you're folding to: jack-nine, three sets, two pairs, and a stack of draws, held by *two* people. If you fold here and can't name the hands, that's a flinch.\n\nThe piles can also talk you out of it. If you've seen this button call big bets with ace-jack and pocket sixes, put those in too, and kings creep past the 24% you need. Then it's a call. You're folding to what *he* calls with, so be honest about him.",
+              "It's a fold, and it isn't a scared one, because you can name what you're folding to: queen-jack, three sets, two pairs, and a stack of draws, held by *two* people. If you fold here and can't name the hands, that's a flinch.\n\nWhat would talk you out of it? A lot of rubbish in one of those seats. A few extra hands don't do it. Give the button every ace-nine and pocket sixes too and kings only just get to the price. So you'd want to have *seen* him call bets this big with that sort of thing.",
           },
         },
       ],
@@ -539,7 +539,7 @@ export const READ_THE_CALLER: Lesson = {
                     id: "fold",
                     act: "fold",
                     verdict: "best",
-                    why: "19% against the pair of them. You need 24.",
+                    why: "18% against the pair of them. You need 24.",
                   },
                   {
                     id: "call",
@@ -569,13 +569,13 @@ export const READ_THE_CALLER: Lesson = {
                       id: "fold",
                       act: "fold",
                       verdict: "wrong",
-                      why: "He has tens and draws in there, and you've got 42% where you need 32.",
+                      why: "He has tens and draws in there, and you've got about 40% where you need 32.",
                     },
                     {
                       id: "call",
                       act: "call",
                       verdict: "best",
-                      why: "You're ahead of half of it at a fair price. See a turn, and be ready to let go on the ugly ones.",
+                      why: "You're ahead of a bit over half of it at a fair price. See a turn, and be ready to let go on the ugly ones.",
                     },
                     {
                       id: "shove",
@@ -606,14 +606,14 @@ export const READ_THE_CALLER: Lesson = {
                     {
                       id: "fold",
                       act: "fold",
-                      verdict: "fine",
-                      why: "The cutoff still has what he has, and you're first to act from here on. Nobody will laugh.",
+                      verdict: "best",
+                      why: "The cutoff still has what he has, and you're first to act from here on. A price you only just meet isn't a price you've met, with two streets to go.",
                     },
                     {
                       id: "call",
                       act: "call",
-                      verdict: "best",
-                      why: "Her call is any pair and any draw, about 350 combos. You're at 27 or 28% and need 24. A turn that isn't a club, a nine or a jack will feel fine.",
+                      verdict: "fine",
+                      why: "Her call is any pair and any decent draw, about 375 combos. You're at 25% and need 24, so the sum says yes by a whisker. The sum also thinks nobody bets again.",
                     },
                     {
                       id: "shove",
@@ -623,10 +623,10 @@ export const READ_THE_CALLER: Lesson = {
                     },
                   ],
                   explain:
-                    "It's close, and it's close because of the *cutoff*. Her call hardly moved anything. A rec who thinks before calling had 75 combos. She has more than four times that, and most of the extra is stuff like eight-six and pocket fours.",
+                    "She took a clear fold and made it close. A rec who thinks before calling had 77 combos. She has nearly five times that, and most of the extra is stuff like ten-four and ace-eight. What keeps it a fold is the *cutoff*, who bet big into three people and hasn't changed.\n\nPut you on the button instead, last to act on the turn, and I'd call.",
                 },
                 shift:
-                  "The money, the board and the action are the same to the dollar. What changed is how much a call from that seat is telling you.",
+                  "You still fold, with much less conviction. The money, the board and the action are the same to the dollar. What changed is how much a call from that seat is telling you.",
               },
               {
                 id: "dry-king",
@@ -1312,7 +1312,7 @@ export const READ_THE_CALLER: Lesson = {
           prompt:
             "Kings again. Talk through *both* of their hands, caller first, then say what you do.",
           model:
-            "The button called $35 with two of us to come. Jack-nine, sets, a couple of two pairs, good tens, big clubs. Close to half of that beats me and most of the rest can. The cutoff bet big into three people, so he's got the same sort of thing with a few more tens in it. I beat either of them some of the time. I beat both about one time in five and I need one in four, so I fold.",
+            "The button called $35 with two of us to come. Queen-jack, sets, a couple of two pairs, good tens, big clubs. Close to half of that beats me and most of the rest can. The cutoff bet big into three people, so he's got the same sort of thing with a few more tens in it. I beat either of them some of the time. I beat both about one time in five and I need one in four, so I fold.",
           points: [
             "You did the caller first",
             "You named groups, not one scary hand",

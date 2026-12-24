@@ -14,7 +14,7 @@ export const rangeBettor: Spot = {
     UTG: {
       type: "reg",
       notes:
-        "Raised up front and bet the flop nine times out of nine, on all sorts of boards. One got shown: ace-king, on nine-seven-two.",
+        "Raised up front and bet the flop nine times out of nine, on all sorts of boards. One got shown: ace-king, on nine-seven-two. Raised twice, folded twice.",
     },
   },
   line: {
@@ -237,7 +237,7 @@ export const HOW_FAR: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "One more check. Say where the money comes from, and then see whether your read's about *that*.\n\nHere: you raise, and they fold ace-high right now, on this flop. That's where it comes from. And what have you watched nine times? This flop bet. It fits.",
+          text: "One more check. Say where the money comes from, and then see whether your read's about *that*.\n\nHere: you raise, and they fold ace-high right now, on this flop. That's where it comes from. And what have you watched nine times? This flop bet. Twice somebody raised it, and twice it went away. It fits.",
         },
         {
           kind: "math",
@@ -250,7 +250,7 @@ export const HOW_FAR: Lesson = {
               is: 56,
               unit: "%",
             },
-            { say: "Hands that missed, out of what they bet", sum: "89 / 125", is: 71, unit: "%" },
+            { say: "Hands that missed, out of what they bet", sum: "89 / 125", is: 71, unit: "%" }, { say: "Leave out the 8 with two hearts, which won't fold", sum: "81 / 125", is: 65, unit: "%" },
           ],
         },
         {
@@ -590,14 +590,14 @@ export const HOW_FAR: Lesson = {
                       act: "raise",
                       to: 42,
                       verdict: "fine",
-                      why: "If they really fold everything that missed, it makes a bit. It leans on the read for every cent of that.",
+                      why: "If everything that missed folds except the heart draws, that's 57%, and you need 56%. It leans on the read for every cent of that.",
                     },
                   ],
                   explain:
-                    "You need folds 56% of the time. Take ace-king and ace-queen out of the folding pile and you're down to 46%. Ten-nine of hearts could afford that, since it wins nearly half the time anyway. This can't.",
+                    "You need folds 56% of the time. Let ace-king and ace-queen call once and you're down to 38%. Ten-nine of hearts could afford that, since it wins about half the time anyway. This can't.",
                 },
                 shift:
-                  "Their range is identical, and so is the chance they fold. What went is your parachute.",
+                  "Their habit is the same. You're holding an ace now, so there are a few less ace-highs to fold and two hearts more often when they don't. Mostly, though, what went is your parachute.",
               },
             ],
             lesson:
@@ -911,7 +911,7 @@ export const HOW_FAR: Lesson = {
           prompt:
             "A friend says: “Turn raise, I had king-queen on king-high, I wasn't sure where I was, so I folded.” It was a calling station who raised. Give your friend a better reason for the same fold.",
           model:
-            "It's a turn raise from somebody who never raises. King-jack calls there, king-ten calls there. So what's raising is two pair or a set, and king-queen loses to that. The price was about 28% and you had nowhere near it. Good fold. Next time say that.",
+            "It's a turn raise from somebody who never raises. King-jack calls there, king-ten calls there. So what's raising is two pair or a set, and king-queen loses to that. You're drawing to almost nothing, so the price doesn't matter much. Good fold. Next time say that.",
           points: [
             "It's about what they have, not how you felt",
             "It uses something about this kind of player on this street",

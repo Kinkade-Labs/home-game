@@ -130,6 +130,8 @@ function layered(layers: RangeLayer[]) {
 
 export function RangeBlock({ block }: { block: Extract<Block, { kind: "range" }> }) {
   const { layers } = block;
+  /** Nobody can have these: the board, and your own cards when the block says them. */
+  const out = [block.board, block.dead].filter(Boolean).join(" ");
   const { cells, top } = useMemo(() => layered(layers), [layers]);
   const [picked, setPicked] = useState<string | null>(null);
   const [only, setOnly] = useState<number | null>(null);
@@ -140,15 +142,15 @@ export function RangeBlock({ block }: { block: Extract<Block, { kind: "range" }>
           const w = cells[i]?.[n] ?? 0;
           return at === i ? [w < 1 ? `${n}:${w}` : n] : [];
         });
-        return names.length ? countCombos(names.join(", "), block.board ?? "") : 0;
+        return names.length ? countCombos(names.join(", "), out) : 0;
       }),
-    [layers, cells, top, block.board],
+    [layers, cells, top, out],
   );
   const total = combosOf.reduce((a, b) => a + b, 0);
   // Later layers paint over earlier ones, so the last is the most particular: it's named first.
   const legend = layers.map((l, i) => [l, i] as const).reverse();
   const at = picked === null ? undefined : top.get(picked);
-  const alive = picked ? liveCombos(picked, block.board ?? "") : [];
+  const alive = picked ? liveCombos(picked, out) : [];
 
   return (
     <figure className="tr-figure tr-range">

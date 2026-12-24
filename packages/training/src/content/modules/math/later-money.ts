@@ -8,7 +8,13 @@ const againstNit = vary(hearts, {
 });
 const againstStation = vary(hearts, {
   id: "math.hearts-station",
-  villains: { HJ: { type: "station", notes: "Paid off a four-flush board with top pair." } },
+  villains: {
+    HJ: {
+      type: "station",
+      notes:
+        "Has called every river bet tonight with a pair. Paid off a four-flush board with top pair.",
+    },
+  },
 });
 const deepHearts = vary(hearts, { id: "math.hearts-deep", stack: 650 });
 const deepAceFive = vary(hearts, { id: "math.hearts-a5-deep", stack: 650, cards: "Ah 5h" });
@@ -67,11 +73,16 @@ export const openEndDouble: Spot = {
   id: "math.later-open-ender",
   hero: "BTN",
   cards: "9d 8d",
-  villains: { CO: { type: "rec", notes: "Never seen him fold a big pair." } },
+  villains: {
+    CO: {
+      type: "rec",
+      notes: "Bets twice with big pairs and not much else. Never seen him fold one.",
+    },
+  },
   line: {
     pre: "CO raise 10, BTN call",
     flop: { cards: "7s 6c 2h", acts: "CO bet 15, BTN call" },
-    turn: { card: "Kc", acts: "CO bet 40" },
+    turn: { card: "Kc", acts: "CO bet 30" },
   },
 };
 
@@ -150,7 +161,7 @@ export const LATER_MONEY: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "He's got $140, so it's there. Now the harder half.\n\nYou need about $55 **on average**. If you bet $75 when the heart comes and he calls half the time, that's under $40, and you're short. If he calls three times in four, you're home.\n\nPeople pay you for one of two reasons. They have a hand they can't put down. Or they don't put hands down. The one who pays you nothing is the sensible player in the middle, who has a decent king, sees the third heart, and lets it go.",
+          text: "He's got $140, so it's there. Now the harder half.\n\nYou need about $55 **on average**. If you bet $75 when the heart comes and he calls half the time, that's under $40, and you're short. If he calls three times in four, you're just about home, as long as your flush is good.\n\nPeople pay you for one of two reasons. They have a hand they can't put down. Or they don't put hands down. The one who pays you nothing is the sensible player in the middle, who has a decent king, sees the third heart, and lets it go.",
         },
         {
           kind: "question",
@@ -221,19 +232,25 @@ export const LATER_MONEY: Lesson = {
           kind: "math",
           title: "Ten flushes, say he pays $70 when you're good",
           lines: [
-            { say: "Nine times you win", sum: "9 * 70", is: 630, unit: "$" },
+            { say: "Nine win the $88 and the $70", sum: "9 * (88 + 70)", is: 1422, unit: "$" },
             {
-              say: "Once you lose the $140 behind and the $88",
-              sum: "140 + 88",
-              is: 228,
+              say: "One loses your $35 call and the $140 behind",
+              sum: "35 + 140",
+              is: 175,
               unit: "$",
             },
-            { say: "So a flush is really worth", sum: "(630 - 228) / 10", is: 40, unit: "$" },
+            { say: "So an average flush brings in", sum: "(1422 - 175) / 10", is: 125, unit: "$" },
+            {
+              say: "And it has to pay for the misses, four and a bit at $35",
+              sum: "35 * 37 / 9",
+              is: 144,
+              unit: "$",
+            },
           ],
         },
         {
           kind: "text",
-          text: "$70 has turned into $40, and you needed $55. That's {reverse-implied-odds|reverse implied odds}: money you lose **by** hitting.\n\nPut $590 behind instead. He might pay $120 now, but the bad one costs $590. Nine times $120, less $590 and the $88, over ten: $40 again. The stacks got four times deeper and your flush got no better.\n\nWith the ace of hearts none of that applies, and with nobody left to bet it doesn't either. It's why the best draw is worth paying up for when you're deep.",
+          text: "If they all won you'd bring in $158 and be ahead. That one bad hand took it down to $125, and you needed $144. Put another way, his $70 was only worth about $37 to you. That's {reverse-implied-odds|reverse implied odds}: money you lose **by** hitting.\n\nPut $590 behind instead. He might pay $120 now, but the bad one costs $590 and your call. Nine times $208, less $625, over ten: $125 again. The stacks got four times deeper and your flush got no better.\n\nWith the ace of hearts none of that applies, and with nobody left to bet it doesn't either. It's why the best draw is worth paying up for when you're deep.",
         },
       ],
     },
@@ -403,11 +420,11 @@ export const LATER_MONEY: Lesson = {
                       id: "call",
                       act: "call",
                       verdict: "best",
-                      why: "Bet $90 when it comes and he'll call with any king. You needed $55.",
+                      why: "Bet all $140 when it comes and he'll call with any king. You needed $55.",
                     },
                   ],
                   explain:
-                    "If he calls a $90 river three times in four, that's $67 a hit. And you can bet it without worrying whether you'll be believed.",
+                    "If he calls the last $140 even eight times in ten, that's over $110 a hit. Let one flush in ten run into a bigger one and lose the lot, and you still clear the $144 of misses with something to spare. With an ordinary payer that one bad hand is what sinks you.",
                 },
                 shift:
                   "The shortfall is still about $55 and there's still $140 to get it from. He's just far more likely to hand it over.",
@@ -641,13 +658,13 @@ export const LATER_MONEY: Lesson = {
           think: "predict",
           concepts: ["implied-odds", "open-ender"],
           kind: "number",
-          prompt: "Fives and tens. $40 to call, $93 in the middle. What does the river owe you?",
+          prompt: "Fives and tens. $30 to call, $83 in the middle. What does the river owe you?",
           hint: "Five misses for each hit.",
-          answer: 102,
-          within: 12,
+          answer: 64,
+          within: 9,
           unit: "$",
           explain:
-            "Five times $40 is $200, less $93: $107. Exactly it's $97, because the real figure is 4¾.",
+            "Five times $30 is $150, less $83: $67. Exactly it's $60, because the real figure is 4¾.",
         },
         {
           id: "believe",
@@ -655,23 +672,23 @@ export const LATER_MONEY: Lesson = {
           concepts: ["implied-odds"],
           kind: "act",
           prompt:
-            "He has $135 behind and there'll be $133 in the pot. Do you believe you'll get about $100 of it?",
+            "He has $145 behind and there'll be $113 in the pot. Do you believe he'll hand over $65 or so when you get there?",
           options: [
             {
               id: "fold",
               act: "fold",
               verdict: "fine",
-              why: "It's a lot to ask on average, even from him. If he checks some rivers you'll come up short.",
+              why: "You're giving up a few dollars. Against somebody who can fold kings it'd be right.",
             },
             {
               id: "call",
               act: "call",
               verdict: "best",
-              why: "A five or a ten doesn't look like anything, and he doesn't fold big pairs. If three in four of his hands pay the $135, that's $101.",
+              why: "A five or a ten doesn't look like much, and he doesn't fold big pairs. A $100 bet that gets called three times in four is $75.",
             },
           ],
           explain:
-            "Close, and it rests on one read. The same sum with a flush draw would be worse: this board says nothing when you get there. Hidden draws get paid. Loud ones don't.",
+            "It takes both halves of the note. He nearly always *has* a big pair when he bets twice, and he pays with it. If he also bet the turn with nothing much, you'd be collecting from half his hands and it'd be a fold. (Two of your eight cards bring a third club, so knock a little off for that. There's room.)\n\nThe same sum with a flush draw would be worse. Hidden draws get paid. Loud ones don't.",
         },
       ],
     },

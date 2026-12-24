@@ -11,7 +11,11 @@ export const jackEightLimped: Spot = {
   hero: "BB",
   cards: "Jh 8h",
   villains: {
-    UTG: { type: "station" },
+    UTG: {
+      type: "station",
+      notes:
+        "Just called with two pair an hour ago, and again with a big flush draw. The one raise she's shown was a set.",
+    },
     HJ: { type: "rec" },
     CO: { type: "rec" },
     SB: { type: "rec" },
@@ -29,6 +33,16 @@ const stationRaises = vary(jackEightLimped, {
     flop: {
       cards: "Js 8d 3d",
       acts: "SB check, BB bet 10, UTG raise 45, HJ fold, CO fold, SB fold",
+    },
+  },
+});
+const looseRaiser = vary(stationRaises, {
+  id: "multiway.j8-raises-any-two-pair",
+  villains: {
+    UTG: {
+      type: "station",
+      notes:
+        "Limps anything suited. Raised two flops tonight and showed eight-four and jack-five, two pair both times.",
     },
   },
 });
@@ -156,7 +170,7 @@ export const LIMPED: Lesson = {
                 id: "weak",
                 label: "Junk. Good hands raise, so none of them has much",
                 verdict: "wrong",
-                why: "None of them has aces. Plenty of them have nine-eight of diamonds, pocket threes and jack-seven, and this flop doesn't care how pretty your hand was before it.",
+                why: "None of them has aces. Plenty of them have nine-seven of diamonds, pocket threes and jack-seven, and this flop doesn't care how pretty your hand was before it.",
               },
               {
                 id: "tricky",
@@ -505,13 +519,13 @@ export const LIMPED: Lesson = {
                       id: "fold",
                       act: "fold",
                       verdict: "best",
-                      why: "Threes, eights, and the other jack-eights. You lose to two of those and split with the third.",
+                      why: "You've watched her call with two pair and with a big draw. This one she's raising. That's threes or eights, and maybe the other jack-eights.",
                     },
                     {
                       id: "call",
                       act: "call",
                       verdict: "fine",
-                      why: "Close enough to the price that nobody would blame you. It's fine if you've seen her raise with one pair. Then you still have to decide about the turn, first to act.",
+                      why: "You saw her play two pair slowly once, and once isn't always. Even so, you still have to decide about the turn, first to act.",
                     },
                     {
                       id: "shove",
@@ -521,10 +535,48 @@ export const LIMPED: Lesson = {
                     },
                   ],
                   explain:
-                    "She calls with one pair and draws, so take those out. What's left is three combos of threes, one of eights, and four of jack-eight, same as yours. Against that you've got about a third of the pot, you need 35%, and there's a turn and a river still to pay for. It feels awful to fold top two. Against a rec who'd raise ace-jack or a big diamond draw, you wouldn't.",
+                    "She calls with one pair and draws, so take those out. What's left is three combos of threes, one of eights, and at the very most four of jack-eight, same as yours. Give her all of those and you've got 32% of the pot. You need 35, with a turn and a river still to pay for. It feels awful to fold top two, and without that history you shouldn't.",
                 },
                 shift:
                   "Your hand's still top two. You went from betting for value to asking what you beat, and the answer's nothing. That's about who raised. It isn't about your cards.",
+              },
+              {
+                id: "raises-any-two",
+                changes: "player",
+                from: "last",
+                say: "Same $45, different station. This one limps anything suited, and you've seen her raise two flops with eight-four and jack-five.",
+                table: { spot: looseRaiser },
+                question: {
+                  id: "raises-any-two",
+                  think: "choose",
+                  concepts: ["station", "pot-odds"],
+                  kind: "act",
+                  prompt: "Still $35 more, $65 in the middle.",
+                  options: [
+                    {
+                      id: "fold",
+                      act: "fold",
+                      verdict: "wrong",
+                      why: "Now she can have jack-three and eight-three, and you beat both.",
+                    },
+                    {
+                      id: "call",
+                      act: "call",
+                      verdict: "best",
+                      why: "About 48% against that list, and you need 35. See a turn and let her keep betting the worse ones.",
+                    },
+                    {
+                      id: "shove",
+                      act: "allin",
+                      verdict: "fine",
+                      why: "She calls with all of it, so you're flipping coins for $188. Not terrible. Not needed.",
+                    },
+                  ],
+                  explain:
+                    "It only takes three more combos: [Jc 3c], [8c 3c] and [8s 3s]. Eight hands you couldn't beat become eleven, and you've gone from a third of the pot to about half.",
+                },
+                shift:
+                  "The label on her is the same word. What she's *shown* raising is what moved, and three silly hands were enough to turn it round.",
               },
               {
                 id: "ace-jack",
@@ -1214,7 +1266,7 @@ export const LIMPED: Lesson = {
           concepts: ["reverse-implied-odds"],
           kind: "choice",
           prompt:
-            "Limped, five ways. The turn puts a third heart out there and the station, who's only called so far, now bets $30 into $24. Which hand should you be happiest to fold?",
+            "Limped, five ways. The turn puts a third heart out there and the station, who's only called so far, now bets $30 into $24. You've both got $180 behind, and she's never folded a flush in her life. Which hand should you be happiest to fold?",
           options: [
             {
               id: "top-pair",
@@ -1232,11 +1284,11 @@ export const LIMPED: Lesson = {
               id: "set",
               label: "A set",
               verdict: "wrong",
-              why: "You might be behind, but ten cards pair the board and then you've got her stack. That one's worth paying to see.",
+              why: "You might be behind, but ten cards pair the board. That's 22%, and $30 wants 36, so it only works if you win about $55 more when it comes. From her, with $150 left, you will.",
             },
           ],
           explain:
-            "The order is one pair, then the little flush, then the set. Only the set gets better when you're losing.",
+            "The order is one pair, then the little flush, then the set. Only the set gets better when you're losing.\n\nAnd the set needs those chips behind her. If she had $20 left, or was the sort who shuts down when the board pairs, it'd go in the bin with the others.",
         },
       ],
     },

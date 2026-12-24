@@ -74,7 +74,8 @@ it("a hint waits to be asked for, and passing shows the best without a verdict",
 
 it("choice by keyboard: a number picks, Enter locks it in", async () => {
   const user = ask(ASKS.choice);
-  await user.keyboard("1");
+  const at = screen.getAllByRole("radio").findIndex((r) => r.textContent?.includes("Worse hands"));
+  await user.keyboard(String(at + 1));
   await user.keyboard("{Enter}");
   expect(verdict()).toHaveTextContent("Best");
 });
@@ -103,10 +104,28 @@ it("size: nothing to lock in until it's moved; dollars and share together", asyn
   const user = ask(ASKS.size);
   expect(button("Slide to a size")).toBeDisabled();
   await user.click(button("Pot"));
-  expect(screen.getByRole("slider")).toHaveAttribute("aria-valuetext", "$21, pot");
-  await user.click(button("Bet $21"));
+  expect(screen.getByRole("slider")).toHaveAttribute("aria-valuetext", "$20, 95% pot");
+  await user.click(button("Bet $20"));
   expect(verdict()).toHaveTextContent("Best");
   expect(verdict()).toHaveTextContent("The most he pays.");
+});
+
+it("size: every stop is another bet, and what it says is what's marked", async () => {
+  const user = ask(ASKS.size);
+  const slider = screen.getByRole("slider") as HTMLInputElement;
+  const said = new Set<string>();
+  for (let i = 0; i < 60 && Number(slider.value) < Number(slider.max); i++) {
+    await user.click(button("More"));
+    const now = slider.getAttribute("aria-valuetext")?.split(",")[0] ?? "";
+    expect(said.has(now)).toBe(false);
+    said.add(now);
+  }
+  expect(said.size).toBe(Number(slider.max));
+  await user.click(button("Less"));
+  const bet = slider.getAttribute("aria-valuetext")?.split(",")[0];
+  await user.click(button(`Bet ${bet}`));
+  expect(verdict()).toHaveTextContent(`You: ${bet}`);
+  expect(screen.getByText("Not here, yours")).toBeVisible();
 });
 
 it("number: typed on the pad, with room for being close", async () => {
@@ -122,9 +141,15 @@ it("sort: the next hand is always in hand, buckets count live combos, placed one
   const user = ask(ASKS.sort);
   const bucket = (name: RegExp) => screen.getByRole("button", { name });
   expect(button("3 to place")).toBeDisabled();
+  const take = async (name: string) => {
+    const chip = screen.getByRole("button", { name });
+    if (chip.getAttribute("aria-pressed") !== "true") await user.click(chip);
+  };
+  await take("King-jack");
   await user.click(bucket(/Put kj in Pays/));
   // Two kings and four jacks are left with a king in your hand and one on the board.
   expect(screen.getByText("8 combos")).toBeVisible();
+  await take("Queen-jack");
   await user.click(bucket(/Put qj in Pays/));
   await user.click(bucket(/Put nines in Pays/));
   await user.click(screen.getByRole("button", { name: "Queen-jack" }));

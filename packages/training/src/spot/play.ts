@@ -905,8 +905,11 @@ export function heroOptions(played: PlayedSpot): BetOptions | null {
 }
 
 /** Live bets come in round numbers: whole dollars, and fives from $20. */
+const betStep = (dollars: number, bigBlind: number) =>
+  bigBlind < 1 ? 0.25 : dollars >= 20 ? 5 : 1;
+
 function roundBet(dollars: number, bigBlind: number): number {
-  const step = bigBlind < 1 ? 0.25 : dollars >= 20 ? 5 : 1;
+  const step = betStep(dollars, bigBlind);
   return Math.round(dollars / step) * step;
 }
 
@@ -942,6 +945,45 @@ function closeAmount(played: PlayedSpot, share: number): number {
 export function mostMatched(played: PlayedSpot): number {
   const others = (played.view.hand?.seats ?? []).filter((s) => s.id !== HERO_ID && !s.folded);
   return Math.max(0, ...others.map((s) => s.stack + s.committed)) / 100;
+}
+
+type SizeQuestion = Extract<Question, { kind: "size" }>;
+
+/** One bet a slider can make. */
+export interface SizeStep {
+  /** Their total for the street, in dollars: what's shown, and what's graded. */
+  amount: number;
+  /** What that really is, as a share of the pot (after calling, for a raise). */
+  share: number;
+  /** The one band it's in, by index. */
+  band: number;
+}
+
+/**
+ * Every bet a `size` question's slider can make, small to big: the round amounts between its ends,
+ * no further than anybody left can call. Bands are written as shares, so each one's edge is rounded to
+ * dollars like a bet and belongs to the band it ends; an amount is only ever in one.
+ */
+export function sizeSteps(played: PlayedSpot, question: SizeQuestion): SizeStep[] {
+  const bigBlind = (played.spot.blinds ?? DEFAULT.blinds)[1];
+  const mine = played.view.hand?.seats.find((s) => s.id === HERO_ID)?.committed ?? 0;
+  const called = mine / 100 + played.toCall;
+  const pot = played.pot + played.toCall;
+  const first = sizeToAmount(played, question.from);
+  const last = Math.max(first, Math.min(sizeToAmount(played, question.to), mostMatched(played)));
+  const edges = question.bands.map((b) => sizeToAmount(played, b.upTo));
+  const out: SizeStep[] = [];
+  for (let amount = first; ; ) {
+    const band = edges.findIndex((edge) => amount <= edge);
+    out.push({
+      amount,
+      share: (amount - called) / pot,
+      band: band < 0 ? edges.length - 1 : band,
+    });
+    if (amount >= last) return out;
+    const step = betStep(amount, bigBlind);
+    amount = Math.min(last, (Math.floor(amount / step + 1e-9) + 1) * step);
+  }
 }
 
 export interface ActAmount {

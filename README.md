@@ -162,13 +162,21 @@ sends every screen the field ten times a second and keeps going through a deploy
 
 Lessons, drills and practice on how to think a hand through at a live table. The curriculum, the spots
 it's taught on and the drill logic are `packages/training`: pure, no I/O, and in the browser, which marks
-the answers. The words are in [CONTEXT.md](CONTEXT.md#training).
+the answers. The words are in [CONTEXT.md](CONTEXT.md#training). Writing a lesson:
+[AUTHORING.md](packages/training/src/content/AUTHORING.md).
+
+**What loads.** Opening Training fetches the glossary and an outline: every title and count, no lessons.
+`apps/web/training-outline.ts` works it out at build time by running `packages/training/scripts/outline.ts`
+with Bun, and a module that won't load stops the build. Each module's lessons are a chunk of their own
+(`src/content/loaders.ts`, the one list of modules), fetched when you open the module. Only the drills hub
+fetches them all, and its quick math works meanwhile.
 
 **What's kept** (`apps/worker/src/training.ts`): the furthest step in each lesson, the last answer to each
 question and when it's due back, and the days you practised. Only you see any of it, and nobody is ranked;
 the group sees only who finished a module lately. Scores are taken on trust. The Worker doesn't have
 the curriculum, so it checks an id's shape and no more: the browser skips ids that are gone, and changing
-an id loses everyone's progress on it. A module is finished when its checkpoint is, kept as a lesson
+an id loses everyone's progress on it. A drill is kept as `<lesson>/<drill>`, a checkpoint's as
+`<module>/<drill>`; quick math (`math:<kind>`) counts towards what you're good at and never comes due. A module is finished when its checkpoint is, kept as a lesson
 under the module's own id (no dot).
 
 **What comes next** (`packages/training/src/drills`): `schedule` says when an answer comes back, and

@@ -15,8 +15,12 @@ const jacksCold: Spot = {
 const jacksManiac = vary(jacksCold, {
   id: "preflop.jacks-cold-four-bet-maniac",
   villains: {
-    SB: { type: "maniac", notes: "Has done exactly this twice tonight. Showed A-6 and 9-8." },
+    SB: { type: "maniac", notes: "Two huge raises out of nowhere tonight. Showed A-6 and 9-8." },
   },
+});
+const jacksManiacAlone = vary(jacksManiac, {
+  id: "preflop.jacks-maniac-alone",
+  line: { pre: "CO raise 10, BTN fold, SB raise 40, BB fold" },
 });
 const acesCold = vary(jacksCold, { id: "preflop.aces-cold-four-bet", cards: "As Ah" });
 const queensCold = vary(jacksCold, { id: "preflop.queens-cold-four-bet", cards: "Qd Qs" });
@@ -37,7 +41,11 @@ const queensFortyPercent: Spot = {
   hero: "BTN",
   cards: "Qh Qd",
   villains: {
-    CO: { type: "rec", notes: "Shoved tens over a re-raise earlier and said “I hate flops”." },
+    CO: {
+      type: "rec",
+      notes:
+        "Got re-raised three times tonight and shoved each time: tens, jacks, ace-king. “I hate flops.”",
+    },
   },
   line: { pre: "CO raise 12, BTN raise 40, SB fold, BB fold, CO raise 120" },
 };
@@ -229,7 +237,7 @@ export const IT_IS_ACES: Lesson = {
                 id: "short",
                 label: "A tired rec shoves his last $45 over a $10 raise",
                 in: "open",
-                why: "Short stacks run out of options. It's any pair, any ace, or bedtime.",
+                why: "Short stacks run out of options. It could be sixes, it could be A-9, it could be that he's tired.",
               },
               { id: "rec-four", label: "A rec makes the fourth raise", in: "honest" },
             ],
@@ -246,7 +254,7 @@ export const IT_IS_ACES: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You re-raise queens to $40. The original raiser thinks about it and makes it **$120**. Not all in, though he shoved tens an hour ago.",
+          text: "You re-raise queens to $40. The original raiser thinks about it and makes it **$120**. Not all in, though he's shoved every other time this happened: tens, jacks, ace-king.",
         },
         {
           kind: "question",
@@ -277,7 +285,7 @@ export const IT_IS_ACES: Lesson = {
               },
             ],
             explain:
-              "Fear shoves and greed leaves change. A rec with tens wants you gone. A rec with aces wants company, so he picks the biggest number he thinks you'll call. Queens are a fold here, and it's one of the few times you'll say so.",
+              "Fear shoves and greed leaves change. You've seen what he does with tens, jacks and ace-king, and this isn't it. What's left is mostly aces and kings.\n\nThat matters for your queens. You need 33% to call the $80. Against aces and kings you've got 18, so it's a fold, one of the few times you'll say so. If you'd never seen where his ace-king goes, you'd have to leave it in, you'd be at 40%, and you'd be calling.",
           },
         },
         {
@@ -293,7 +301,7 @@ export const IT_IS_ACES: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Turn it round. The same man has just told everybody that he's got a hand he isn't folding. $22, when it's always $10. And you look down at [Ac Ah].",
+          text: "Turn it round. Somebody has just told everybody that he likes this one more than usual. $22, when it's always $10. And you look down at [Ac Ah].",
         },
         {
           kind: "question",
@@ -314,15 +322,15 @@ export const IT_IS_ACES: Lesson = {
                 id: "normal",
                 act: "raise",
                 to: 66,
-                verdict: "fine",
-                why: "The usual three times. It's a fair price for someone who might fold. He won't.",
+                verdict: "best",
+                why: "The usual three times. Nearly everything he makes it $22 with will pay this, and then there's $135 in the middle and $234 behind.",
               },
               {
                 id: "huge",
                 act: "raise",
                 to: 120,
                 verdict: "best",
-                why: "Queens call it. Ace-king calls it. The flop hasn't come yet to scare them.",
+                why: "Queens call it, ace-king usually does, and the flop hasn't come yet to scare them. Best of all if you've ever seen him pay a big re-raise.",
               },
               {
                 id: "shove",
@@ -332,7 +340,7 @@ export const IT_IS_ACES: Lesson = {
               },
             ],
             explain:
-              "When their hand doesn't care about the price, ask for a lot. A standard re-raise is a compromise with somebody who's thinking about folding, and he's just told you he isn't.",
+              "When their hand doesn't care about the price, ask for a lot. The $22 tells you he likes it. It doesn't tell you he likes it for $120, so both sizes are good until you know him better. If he's paid off a big re-raise before, go straight to $120. If he's folded one, $66 keeps his jacks and ace-queen around.",
           },
         },
       ],
@@ -432,6 +440,44 @@ export const IT_IS_ACES: Lesson = {
                     {
                       id: "fold",
                       act: "fold",
+                      verdict: "best",
+                      why: "The maniac might have nothing. The button made it $30 before he did, and he's still there.",
+                    },
+                    {
+                      id: "call",
+                      act: "call",
+                      verdict: "wrong",
+                      why: "$80 more, and the man who re-raised first can now shove over both of you.",
+                    },
+                    {
+                      id: "shove",
+                      act: "allin",
+                      verdict: "wrong",
+                      why: "It works on the maniac. The button calls with queens, kings, aces and ace-king, and that's most of what he had.",
+                    },
+                  ],
+                  explain:
+                    "The $90 says a lot less now, and you'd love to play the maniac alone. But a rec re-raised to $30, and that usually means jacks or better and ace-king. If the maniac goes away and the button calls your shove, you win 37% and need 42. That's about $37 lost, even counting the maniac's dead $90. It'd take a button who re-raises light, too.",
+                },
+                shift:
+                  "You stopped believing one of them. The other one's raise means what it meant before, and it's still in front of you.",
+              },
+              {
+                id: "maniac-alone",
+                changes: "action",
+                from: "last",
+                say: "Same maniac. This time the **button folds**, and he re-raises you himself, to $40.",
+                table: { spot: jacksManiacAlone },
+                question: {
+                  id: "maniac-alone",
+                  think: "choose",
+                  concepts: ["value-bet", "range"],
+                  kind: "act",
+                  prompt: "$52 in the middle, $30 to you, nobody else left.",
+                  options: [
+                    {
+                      id: "fold",
+                      act: "fold",
                       verdict: "wrong",
                       why: "You've waited all night for him to do this when you've got something.",
                     },
@@ -439,20 +485,21 @@ export const IT_IS_ACES: Lesson = {
                       id: "call",
                       act: "call",
                       verdict: "fine",
-                      why: "Keeps him bluffing. It also lets the button in cheaply and leaves you hating most flops.",
+                      why: "Keeps his nonsense in, and you've got position. You'll have to sit still when a queen comes and he keeps betting.",
                     },
                     {
-                      id: "shove",
-                      act: "allin",
+                      id: "raise",
+                      act: "raise",
+                      to: 110,
                       verdict: "best",
-                      why: "You're well ahead of what he's shown, and nobody gets to see a queen for free.",
+                      why: "Well ahead of a quarter of the deck, and he hates folding.",
                     },
                   ],
                   explain:
-                    "He didn't turn down an easier option, because raising is his easy option. The whole argument that made this a fold was about what the nit would've done with less.",
+                    "He didn't turn down an easier option, because raising is his easy option. The argument that made this a fold was about what the nit would've done with less, and then about what the button had. Both of them are gone.",
                 },
                 shift:
-                  "Every chip is in the same place. The read moved from “he skipped calling” to “he never calls”, and jacks went from a fold to a shove.",
+                  "Same man, same jacks. What made it a raise was the empty seat on the button.",
               },
               {
                 id: "aces",
@@ -495,7 +542,7 @@ export const IT_IS_ACES: Lesson = {
               },
             ],
             lesson:
-              "Ask what they'd have done with less. If there was an easy option and they skipped it, they've told you what they have.",
+              "Ask what they'd have done with less, and ask it about everybody who's raised. If there was an easy option and they skipped it, they've told you what they have.",
           },
         },
       ],
@@ -505,7 +552,7 @@ export const IT_IS_ACES: Lesson = {
     "Ask what they turned down. The easier the option they skipped, the stronger they are.",
     "Limp then re-raise, a cold fourth raise, a big blind raising an early open: from most people, believe it.",
     "A size they've never used before means a hand they don't usually have.",
-    "It doesn't apply to maniacs, short stacks, or regs in seats where they're meant to raise.",
+    "It doesn't apply to maniacs, short stacks, or regs in seats where they're meant to raise. When two people have raised, check both.",
   ],
   drills: [
     {
@@ -727,17 +774,17 @@ export const IT_IS_ACES: Lesson = {
               id: "fold",
               act: "fold",
               verdict: "wrong",
-              why: "It's a scary word, “all in”. It's $45 from someone who wants to go home.",
+              why: "It's a scary word, “all in”. It's $45, and he'd have to be waiting for tens or better and ace-king before you didn't have the price.",
             },
             {
               id: "call",
               act: "call",
               verdict: "best",
-              why: "You need 40%, and tens have well over half against pairs, aces and two big cards.",
+              why: "You need 40%. If he shoves sevens and A-9 you've got 53. If he's fussier, nines and up and ace-queen, you've still got 44.",
             },
           ],
           explain:
-            "He didn't turn anything down. With $55 there's fold or this. Same words as the scary lines, no story behind them.",
+            "He didn't turn anything down. With $55 there's fold or this. Same words as the scary lines, no story behind them. You don't need to know exactly what he shoves, because every sensible guess leaves you above the price, and nobody's left to act behind you.",
         },
       ],
     },
@@ -752,7 +799,7 @@ export const IT_IS_ACES: Lesson = {
           concepts: ["pot-odds"],
           kind: "number",
           prompt:
-            "You raised three times and he's all in. $1,217 in the middle, $790 to you. What do you need?",
+            "You've raised twice, to $20 and to $210, and he's all in. $1,217 in the middle, $790 to you. What do you need?",
           answer: 39,
           within: 3,
           unit: "%",
@@ -769,7 +816,7 @@ export const IT_IS_ACES: Lesson = {
               id: "often-aces",
               label: "He has aces more often than any other hand",
               verdict: "wrong",
-              why: "Not enough. If queens or ace-king show up even three combos' worth next to his six of aces, it's a call.",
+              why: "Not enough. Put three combos of queens next to his six of aces and you're level with the price. Put five ace-kings there and it's a call.",
             },
             {
               id: "deep",
@@ -781,7 +828,7 @@ export const IT_IS_ACES: Lesson = {
               id: "only-aces",
               label: "He does this with aces and practically nothing else",
               verdict: "best",
-              why: "Then you're 18 to 20% and the price wants 39.",
+              why: "Then you're 18 to 20% and the price wants 39. Six aces and three ace-kings is still only 35%, which is still a fold.",
             },
           ],
           explain:

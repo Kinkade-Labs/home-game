@@ -8,11 +8,12 @@ import type { Question, WhatIf } from "@home-game/training";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useDock } from "./dock";
 import { Icon } from "./icons";
+import type { PlayedSpot } from "./kit/spot";
 import { answerWords, bestWords, type Given, type Mark, markOf } from "./marks";
 import { QuestionCard, useAmounts, VerdictMark } from "./question";
 import { played, useStage } from "./stage";
 import { type Change, changeOf, MOVED } from "./story";
-import { Inline, Prose } from "./text";
+import { Cards, Inline, Prose } from "./text";
 import { plural } from "./words";
 
 export function WhatIfRun({
@@ -42,6 +43,8 @@ export function WhatIfRun({
   });
   const [over, setOver] = useState(seen);
   const [seenBefore] = useState(seen);
+  /** Nothing in it changes: it's one hand, a street at a time. */
+  const hand = twists.every((t) => t.next);
   const stage = stages[at] as (typeof stages)[number];
   const twist = at > 0 ? twists[at - 1] : undefined;
   const fromAt = twist?.from === "start" ? 0 : Math.max(0, at - 1);
@@ -51,7 +54,9 @@ export function WhatIfRun({
     const now = played(stage.table);
     const was = twist ? played(before.table) : null;
     if (!now) return null;
-    return { played: now, change: twist && was ? changeOf(was, now, twist.changes) : null };
+    // The next street isn't a change: the hand just plays on.
+    const changed = twist && !twist.next && was;
+    return { played: now, change: changed ? changeOf(was, now, twist.changes) : null };
   }, [stage, twist, before]);
   useStage(shown);
 
@@ -63,10 +68,14 @@ export function WhatIfRun({
       ? null
       : {
           label: last
-            ? "See the whole run"
-            : at === 0
-              ? "Now change one thing"
-              : "Change something else",
+            ? hand
+              ? "Look back over the hand"
+              : "See the whole run"
+            : twists[at]?.next
+              ? "Next street"
+              : twists.slice(0, at).every((t) => t.next)
+                ? "Now change one thing"
+                : "Change something else",
           ready: true,
           run: () => {
             if (last) {
@@ -95,10 +104,10 @@ export function WhatIfRun({
       />
     );
   return (
-    <section className="tr-whatif" aria-label={`What if: ${whatIf.title}`}>
+    <section className="tr-whatif" aria-label={`${hand ? "One hand" : "What if"}: ${whatIf.title}`}>
       <header>
         <h2>
-          <span>What if</span>
+          <span>{hand ? "One hand" : "What if"}</span>
           <Inline text={whatIf.title} />
         </h2>
         <ol aria-label={`${at + 1} of ${stages.length}`}>
@@ -112,6 +121,7 @@ export function WhatIfRun({
           ))}
         </ol>
       </header>
+      {twist?.next && shown && <PlaysOn say={twist.say} to={shown.played} />}
       {twist && shown?.change && <Changed say={twist.say} change={shown.change} />}
       {twist && (
         <Before
@@ -119,6 +129,7 @@ export function WhatIfRun({
           at={before.table}
           answers={answers}
           first={fromAt === 0}
+          street={twist.next ? played(before.table)?.street : undefined}
         />
       )}
       <QuestionCard
@@ -147,6 +158,22 @@ const markFor = (q: Question, answers: Record<string, Given | null>) => {
   return g ? markOf(q, g) : null;
 };
 
+const STREET = { pre: "Preflop", flop: "Flop", turn: "Turn", river: "River" } as const;
+
+/** The same hand a street on: the street, its card and what was said about it. */
+function PlaysOn({ say, to }: { say: string; to: PlayedSpot }) {
+  const cards = to.history.at(-1)?.cards ?? [];
+  return (
+    <div className="tr-changed on" role="status">
+      <p className="swap">
+        <em>{STREET[to.street]}</em>
+        <Cards cards={cards} />
+      </p>
+      <Prose text={say} />
+    </div>
+  );
+}
+
 /** The one thing that's different, said and drawn, matching what just turned over on the table. */
 function Changed({ say, change }: { say: string; change: Change }) {
   return (
@@ -171,25 +198,34 @@ function Before({
   at,
   answers,
   first,
+  street,
 }: {
   question: Question;
   at: WhatIf["start"]["table"];
   answers: Record<string, Given | null>;
   first: boolean;
+  /** The street it was, when this is the same hand going on. */
+  street?: PlayedSpot["street"];
 }) {
   const spot = played(at);
   const amounts = useAmounts(question, spot);
   const given = answers[question.id];
   const mark = markFor(question, answers);
   const words = given
-    ? answerWords(question, given, amounts.words, amounts.dollars)
-    : bestWords(question, amounts.words, amounts.dollars);
+    ? answerWords(question, given, amounts.words)
+    : bestWords(question, amounts.words, amounts.steps);
   if (!words) return null;
   return (
     <p className="tr-before">
       {mark && <VerdictMark verdict={mark.verdict} />}
       <span>
-        {given ? (first ? "At first you said " : "Last time you said ") : "Before, it was "}
+        {given
+          ? street
+            ? `${street === "pre" ? "Before the flop" : `On the ${street}`} you said `
+            : first
+              ? "At first you said "
+              : "Last time you said "
+          : "Before, it was "}
         <b>
           <Inline text={words} plain />
         </b>
@@ -212,6 +248,9 @@ function Run({
   again: () => void;
 }) {
   const top = useRef<HTMLElement>(null);
+  const changes = whatIf.twists.filter((t) => !t.next).length;
+  const hand = changes === 0;
+  const street = (at: WhatIf["start"]["table"]) => STREET[played(at)?.street ?? "pre"];
   useEffect(() => {
     if (fresh) top.current?.scrollIntoView?.({ block: "start" });
   }, [fresh]);
@@ -222,10 +261,14 @@ function Run({
     }, [whatIf]),
   );
   return (
-    <section ref={top} className="tr-whatif done" aria-label={`What if: ${whatIf.title}`}>
+    <section
+      ref={top}
+      className="tr-whatif done"
+      aria-label={`${hand ? "One hand" : "What if"}: ${whatIf.title}`}
+    >
       <header>
         <h2>
-          <span>What if</span>
+          <span>{hand ? "One hand" : "What if"}</span>
           <Inline text={whatIf.title} />
         </h2>
         <button type="button" className="tr-quiet" onClick={again}>
@@ -234,7 +277,7 @@ function Run({
       </header>
       <ol className="tr-run">
         <RunRow
-          title="The first one"
+          title={whatIf.twists[0]?.next ? street(whatIf.start.table) : "The first one"}
           question={whatIf.start.question}
           at={whatIf.start.table}
           answers={answers}
@@ -242,16 +285,17 @@ function Run({
         {whatIf.twists.map((t) => (
           <RunRow
             key={t.id}
-            title={t.say}
+            title={t.next ? street(t.table) : t.say}
+            on={t.next}
             question={t.question}
             at={t.table}
             answers={answers}
-            from={t.from === "start" ? "from the first one" : undefined}
+            from={t.from === "start" && !t.next ? "from the first one" : undefined}
           />
         ))}
       </ol>
       <div className="tr-lesson">
-        <h3>{plural(whatIf.twists.length, "change")}, one idea</h3>
+        <h3>{hand ? "The whole hand" : `${plural(changes, "change")}, one idea`}</h3>
         <Prose text={whatIf.lesson} />
       </div>
     </section>
@@ -264,20 +308,23 @@ function RunRow({
   at,
   answers,
   from,
+  on,
 }: {
   title: string;
   question: Question;
   at: WhatIf["start"]["table"];
   answers: Record<string, Given | null>;
   from?: string;
+  /** The hand going on, not something changing. */
+  on?: boolean;
 }) {
   const amounts = useAmounts(question, played(at));
   const given = answers[question.id];
   const mark = markFor(question, answers);
-  const best = bestWords(question, amounts.words, amounts.dollars);
-  const said = given ? answerWords(question, given, amounts.words, amounts.dollars) : "";
+  const best = bestWords(question, amounts.words, amounts.steps);
+  const said = given ? answerWords(question, given, amounts.words) : "";
   return (
-    <li>
+    <li data-on={on || undefined}>
       <p>
         <Inline text={title} plain />
         {from && <small> ({from})</small>}

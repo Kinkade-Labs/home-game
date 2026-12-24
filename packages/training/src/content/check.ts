@@ -10,12 +10,14 @@ import {
   actAmounts,
   carriesOn,
   heroOptions,
+  money,
   nextProblem,
   type PlayedSpot,
   playSpot,
   type Spot,
   type SpotAt,
   type SpotPoint,
+  sizeSteps,
   sizeToAmount,
   twistProblem,
   whyIllegal,
@@ -499,14 +501,18 @@ export class Checker {
   }
 
   /** Two questions on one table, at the same point in the hand, shouldn't mark the same bet differently. */
-  agree(path: string, questions: Question[]) {
+  agree(path: string, questions: Question[], table: SpotAt | undefined) {
     for (const size of questions) {
       if (size.kind !== "size") continue;
+      const played = this.tableFor(path, size, table, table ? this.spot(path, table) : null);
+      if (!played?.heroToAct) continue;
+      const steps = sizeSteps(played, size);
       for (const act of questions) {
         if (act.kind !== "act" || pointKey(act.at) !== pointKey(size.at)) continue;
         for (const o of act.options) {
           if (o.size === undefined || o.size < size.from || o.size > size.to) continue;
-          const band = size.bands.find((b) => (o.size as number) <= b.upTo);
+          const amount = sizeToAmount(played, o.size);
+          const band = size.bands[steps.find((s) => s.amount >= amount)?.band ?? -1];
           if (band && band.verdict !== o.verdict) {
             this.warn(
               path,
@@ -556,6 +562,14 @@ export class Checker {
       return;
     }
     const max = (heroOptions(table)?.maxTo ?? 0) / 100;
+    const steps = sizeSteps(table, q);
+    for (const [i, band] of q.bands.entries()) {
+      if (steps.some((s) => s.band === i)) continue;
+      this.error(
+        path,
+        `no bet on the slider lands in band ${i + 1} (to ${band.upTo}): it goes ${steps.map((s) => money(s.amount)).join(", ")}. Widen the band or drop it`,
+      );
+    }
     // Every band has to be reachable with the stacks as they are.
     for (const [i, band] of q.bands.slice(0, -1).entries()) {
       if (sizeToAmount(table, band.upTo) >= max) {
@@ -833,7 +847,7 @@ export class Checker {
     for (const block of step.blocks) this.block(path, block, table, step.table);
     const asked = step.blocks.flatMap((b) => (b.kind === "question" ? [b.question] : []));
     this.inTurn(path, asked, step.table);
-    this.agree(path, asked);
+    this.agree(path, asked, step.table);
     return step.blocks.flatMap((b) =>
       b.kind === "question" ? [b.question.id] : b.kind === "what-if" ? questionIds(b.whatIf) : [],
     );
@@ -846,7 +860,7 @@ export class Checker {
       this.ask(`${path} question ${q.id}`, q, table, drill.table);
     }
     const end = this.inTurn(path, drill.questions, drill.table);
-    this.agree(path, drill.questions);
+    this.agree(path, drill.questions, drill.table);
     if (drill.whatIf) this.whatIf(path, drill.whatIf);
     this.unique(path, "question", [
       ...drill.questions.map((q) => q.id),

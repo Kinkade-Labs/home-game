@@ -4,7 +4,7 @@ import type { Lesson } from "../../types";
 /**
  * Checked against the station bot: how often it calls each river size, and how often the caller is
  * worse. K-6 is ahead of about 6 in 10 callers at any size. K-J on Q-J-5-3 is too when the river
- * pairs the queen, and behind two callers in three when it doesn't.
+ * pairs the queen, and behind three callers in five when it's an eight.
  */
 export const weakKing: Spot = {
   id: "players.station-king-six",
@@ -487,7 +487,7 @@ export const THE_STATION: Lesson = {
                       act: "bet",
                       size: 0.33,
                       verdict: "wrong",
-                      why: "They'd call with worse, true. They'd call with better nearly twice as often.",
+                      why: "They'd call with worse, true. They'd call with better more often.",
                     },
                     {
                       id: "big",
@@ -498,10 +498,10 @@ export const THE_STATION: Lesson = {
                     },
                   ],
                   explain:
-                    "With a queen gone from the board there's one more for each of their hands: A-Q goes from 8 combos to 12, and so do Q-T and Q-9. Eight-jack made two pair as well. When they call you're ahead about one time in three, down from 57%. “They call too much” is only good news if you beat the calls.",
+                    "With no second queen on the board there's one more in their hands: A-Q goes from 8 combos to 12, and so does each of the others. And the eight moved a few hands across. Jack-eight is two pair now, and pocket eights are a set. That leaves 69 worse and 95 better, so when they call you're ahead about 42% of the time, down from 57%. “They call too much” is only good news if you beat the calls.",
                 },
                 shift:
-                  "They're exactly as loose as before. One card changed how many of their calls beat you, and that's the only thing a value bet cares about.",
+                  "They're exactly as loose as before. One card changed how many of their calls beat you, and that's what a value bet turns on.",
               },
               {
                 id: "missed",
@@ -880,9 +880,9 @@ export const THE_STATION: Lesson = {
             },
             {
               id: "nut-draw",
-              label: "A turn bet with the nut flush draw and two overcards",
+              label: "A turn bet with the nut flush draw and two overcards, in position, with a full bet left for the river",
               verdict: "best",
-              why: "One card improves it about a third of the time, and the flush gets paid in full. The few folds you do get are a bonus.",
+              why: "The river helps about a third of the time, and when it's the flush, this is the person who pays for it.",
             },
             {
               id: "triple",
@@ -892,7 +892,7 @@ export const THE_STATION: Lesson = {
             },
           ],
           explain:
-            "It works because it doesn't need the fold. You're building a pot for the time you get there, against the one person sure to be in it.",
+            "It's the only one with a second way to win. It isn't free money, though. You get there about one time in three, so a $30 bet that always gets called loses about $10 by itself, and you need roughly $30 more on the river than you'd have been paid anyway. From this person you'll often get it, because a bigger pot means a bigger last bet. With no money behind, or a draw to a small flush, take the free card.",
         },
       ],
     },

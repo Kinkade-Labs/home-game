@@ -23,6 +23,12 @@ const aceJackNit: Spot = {
 /** Say you'd called. The flop you were hoping for. */
 const aceJackFlop = vary(aceJackNit, {
   id: "preflop.ace-jack-nit-flop",
+  villains: {
+    UTG: {
+      notes:
+        "His second raise in two hours. The first was queens. He bet them once on an ace-high flop, then checked twice.",
+    },
+  },
   line: {
     pre: "UTG raise 12, UTG1 fold, MP fold, LJ fold, HJ fold, CO call",
     flop: { cards: "Ad 8c 3s", acts: "UTG bet 20" },
@@ -115,7 +121,7 @@ const eightsCutoff: Spot = {
   cards: "8d 8h",
   villains: {
     HJ: { type: "maniac", notes: "Raising one hand in three, and not folding to re-raises." },
-    BTN: { type: "reg" },
+    BTN: { type: "reg", notes: "Hasn't re-raised anybody in an hour." },
   },
   line: { pre: "HJ raise 10" },
 };
@@ -247,7 +253,7 @@ export const FACING_A_RAISE: Lesson = {
               { id: "kqs", label: "K-Q suited", hands: "KQs", in: "behind" },
             ],
             explain:
-              "You're ahead of 31 and behind 17, so you're calling the $20, and rightly. Now think about the next two bets. His pairs saw the ace too, and a nit with tens stops there. The hands that bet the turn *and* the river are ace-king and ace-queen. So you win a small pot from the 31 and lose a big one to the 17. That's what being dominated costs, even on the flop you wanted.",
+              "You're ahead of 31 and behind 17. But those are the hands he *raised* with, and now he's bet $20. You need 30% to call. If he only bets when he has an ace, you're at 16% and it's a fold. You've seen him bet queens once on a flop like this. Put his kings and queens in the bet as well and you're at 45%, so here you call.\n\nThen think about the next two bets. He checked those queens on the turn. The hands that bet again are ace-king and ace-queen. So you win a small pot from the pairs and lose a big one to the aces. That's what being dominated costs, even on the flop you wanted.",
           },
         },
       ],
@@ -363,29 +369,29 @@ export const FACING_A_RAISE: Lesson = {
             ["Reg", "about 7"],
             ["Maniac", "about 18"],
           ],
-          note: "Rough numbers for each type. A big pair is in there for everybody.",
+          note: "Our rough guesses for each type, to show the sum. Count your own table's when you can.",
         },
         {
           kind: "math",
           title: "At least one of them raises",
           lines: [
             {
-              say: "Three ordinary people behind",
-              sum: "1 - 0.976 ^ 3",
-              is: 7,
+              say: "Four ordinary people behind: cutoff, button and both blinds",
+              sum: "1 - 0.976 ^ 4",
+              is: 9,
               unit: "%",
             },
             {
               say: "Swap one for the maniac",
-              sum: "1 - 0.82 * 0.976 ^ 2",
-              is: 22,
+              sum: "1 - 0.82 * 0.976 ^ 3",
+              is: 24,
               unit: "%",
             },
           ],
         },
         {
           kind: "text",
-          text: "You'll have read that you should re-raise or fold from the middle seats and never just call. That's good advice in a room where the house takes a cut of every flop and two regs are waiting to {squeeze}. At our table it's usually seven times in a hundred, and nobody's taking a cut.",
+          text: "You'll have read that you should re-raise or fold from the middle seats and never just call. That's good advice in a room where the house takes a cut of every flop and two regs are waiting to {squeeze}. With four quiet people behind you it's more like nine times in a hundred, and nobody's taking a cut.",
         },
         {
           kind: "question",
@@ -438,13 +444,17 @@ export const FACING_A_RAISE: Lesson = {
             { label: "Call too, if you're on the button", range: BUTTON_CALLS, tone: "draw" },
             { label: "Re-raise, from any seat", range: STRONG, tone: "value" },
           ],
-          note: "Not on the button? Check who's behind first. A reg or a maniac: gold squares or fold. A quiet table and $250 or more: the pairs and suited hands can still call. The big blind gets its own lesson.",
+          note: "Not on the button? Check who's behind first. Somebody back there who re-raises a lot: gold squares or fold. Quiet people and $250 or more: the pairs and suited hands can still call. A small pair needs less: 15 times the call behind and a raiser who can't fold aces. The big blind gets its own lesson.",
         },
         {
           kind: "compare",
           head: ["They raise", "Re-raise", "Call, if it's quiet behind"],
           rows: [
-            ["1 in 15", "Queens and up, A-K", "T-T, J-J, A-Q suited, small pairs if deep"],
+            [
+              "1 in 15",
+              "Queens and up, A-K",
+              "J-J, T-T, A-Q suited, and other pairs hoping for a set",
+            ],
             ["1 in 7", "The strong list", "Pairs, suited cards that touch"],
             ["1 in 3", "The stretched list", "The same, plus more of it"],
           ],
@@ -616,10 +626,10 @@ export const FACING_A_RAISE: Lesson = {
                     },
                   ],
                   explain:
-                    "You're still behind his range. But nobody can squeeze you out, you'll see what he does on each street, and he plays big pairs very honestly.",
+                    "You're still behind his range. But the reg, the one most likely to re-raise, is already out. That leaves the two blinds, and they'd need a big hand of their own. You act last on every street, and he plays big pairs very honestly.",
                 },
                 shift:
-                  "He didn't get any weaker. The two costs of calling, people behind you and acting first, both went away.",
+                  "He didn't get any weaker. What changed is who's left: two blinds where there was a reg and two blinds, and nobody who can call and act after you.",
               },
             ],
             lesson:
@@ -631,7 +641,7 @@ export const FACING_A_RAISE: Lesson = {
   ],
   takeaways: [
     "Count how often they raise. A-J suited has about 36% against a nit's raise and 60% against somebody who raises a third of his hands.",
-    "Before you call, look behind you. A maniac or a sharp reg back there: re-raise or fold. Quiet people and money behind: pairs and good suited hands can call from any seat.",
+    "Before you call, look behind you. A maniac or a reg who re-raises a lot: re-raise or fold. Quiet people and money behind: pairs and good suited hands can call from any seat.",
     "The strong list re-raises an ordinary raise. Use the stretched one for somebody who raises every third hand, and queens, kings, aces and A-K for a nit.",
   ],
   drills: [
@@ -980,7 +990,7 @@ export const FACING_A_RAISE: Lesson = {
                 id: "call",
                 act: "call",
                 verdict: "fine",
-                why: "Reasonable, but the reg behind you will notice how weak the two of you look.",
+                why: "Reasonable, but it invites the reg and both blinds in, and eights don't want a crowd that size.",
               },
               {
                 id: "raise",
@@ -1029,7 +1039,7 @@ export const FACING_A_RAISE: Lesson = {
                 },
               ],
               explain:
-                "The reg re-raises here about one time in fourteen, so you'll nearly always get your flop. It's a call for one reason, a set. If there's no eight and he bets, you're gone.",
+                "The reg hasn't been re-raising, so you'll nearly always get your flop. Put somebody there who re-raises every orbit and you'd fold. It's a call for one reason, a set. If there's no eight and he bets, you're gone.",
             },
             shift:
               "Eights went from “probably the best hand” to “hoping to become it”. Same cards, same price.",

@@ -3,7 +3,7 @@
  * the words, and the dock under your thumb. On a phone the table sits above the words and shrinks
  * to a strip when it scrolls away; on a desktop it stands on the left while the words run past.
  */
-import type { SpotAt } from "@home-game/training";
+import type { Question, SpotAt } from "@home-game/training";
 import {
   createContext,
   type ReactNode,
@@ -38,6 +38,26 @@ export function played(at: SpotAt | undefined): PlayedSpot | null {
     dealt.set(at, out);
   }
   return out instanceof Error ? null : out;
+}
+
+const stops = new WeakMap<Question, SpotAt>();
+/** The table a question is asked at: its own stop in the hand (`at`), or the table as it's given. */
+export function askedAt(question: Question | undefined, table: SpotAt | undefined) {
+  if (!question?.at || !table) return table;
+  let stop = stops.get(question);
+  if (stop?.spot !== table.spot) {
+    stop = { spot: table.spot, at: question.at };
+    stops.set(question, stop);
+  }
+  return stop;
+}
+
+/** What the button says when the next question is further on in the same hand. */
+export function onTo(from: PlayedSpot | null, to: PlayedSpot | null): string | null {
+  // Two questions can stop at the same place: that's only the next question.
+  if (!from || !to || from.frames.length === to.frames.length) return null;
+  const card = { pre: "", flop: "See the flop", turn: "See the turn", river: "See the river" };
+  return from.board.length < to.board.length ? card[to.street] : "Play on";
 }
 
 export interface Shown {

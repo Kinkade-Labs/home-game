@@ -11,6 +11,7 @@ import type {
   Position,
   SpotAt,
 } from "@home-game/training";
+import { drillKey } from "@home-game/training/content";
 import type { DrillFilters, ItemProgress } from "@home-game/training/drills";
 import { dueItems, fits } from "@home-game/training/drills";
 import { inPosition } from "../kit/spot";
@@ -35,23 +36,21 @@ export function catalogOf(modules: readonly Module[]): Catalog {
   const byId = new Map<string, DrillItem>();
   const whatIfs: RunOption[] = [];
   const add = (item: DrillItem, where: string) => {
-    // A drill's id is only its lesson's own. Two lessons with the same one: the second is told apart.
-    const own = byId.has(item.id) ? { ...item, id: `${where}/${item.id}` } : item;
-    if (byId.has(own.id)) return;
-    byId.set(own.id, own);
-    pool.push(own);
-    if (own.whatIf)
-      whatIfs.push({
-        title: own.whatIf.title,
-        from: where,
-        item: own.questions.length
-          ? { ...own, id: `${own.id}.${own.whatIf.id}`, questions: [] }
-          : own,
-      });
+    if (byId.has(item.id)) return;
+    byId.set(item.id, item);
+    pool.push(item);
+    if (!item.whatIf) return;
+    const alone = item.questions.length
+      ? { ...item, id: `${item.id}.${item.whatIf.id}`, table: undefined, questions: [] }
+      : item;
+    byId.set(alone.id, alone);
+    whatIfs.push({ title: item.whatIf.title, from: where, item: alone });
   };
+  /** Under the id its answers are kept by. */
+  const kept = (home: string, drill: DrillItem) => ({ ...drill, id: drillKey(home, drill.id) });
   for (const module of modules) {
     for (const lesson of module.lessons) {
-      for (const drill of lesson.drills) add(drill, lesson.title);
+      for (const drill of lesson.drills) add(kept(lesson.id, drill), lesson.title);
       for (const step of lesson.steps)
         for (const block of step.blocks) {
           if (block.kind === "what-if")
@@ -82,7 +81,7 @@ export function catalogOf(modules: readonly Module[]): Catalog {
           }
         }
     }
-    for (const drill of module.checkpoint) add(drill, module.title);
+    for (const drill of module.checkpoint) add(kept(module.id, drill), module.title);
   }
   return { pool, byId, whatIfs };
 }
@@ -130,19 +129,17 @@ export function tagsOf({ spot, at }: SpotAt): DrillTags {
   return {
     ...tags,
     multiway: others.length > 1,
-    pot: (["limped", "single", "3bet", "4bet"] as const)[Math.min(raises, 3)],
+    pot:
+      spot.bombPot === undefined
+        ? (["limped", "single", "3bet", "4bet"] as const)[Math.min(raises, 3)]
+        : "bomb",
     position: after === others.length ? "in" : after === 0 ? "out" : "middle",
   };
 }
 
-/** What's ready to come back that's still in the curriculum, and the math kinds that are. */
-export function dueIn(catalog: Catalog, progress: ItemProgress[], now: number) {
-  const due = dueItems(progress, now);
-  return {
-    items: due.flatMap((p) => catalog.byId.get(p.item) ?? []),
-    math: due.flatMap((p) => (p.item.startsWith("math:") ? [p.item.slice(5)] : [])),
-  };
-}
+/** What's ready to come back that's still in the curriculum. */
+export const dueIn = (catalog: Catalog, progress: ItemProgress[], now: number): DrillItem[] =>
+  dueItems(progress, now).flatMap((p) => catalog.byId.get(p.item) ?? []);
 
 export const countFits = (pool: DrillItem[], filters: DrillFilters) =>
   pool.reduce((n, item) => n + (fits(item, filters) ? 1 : 0), 0);

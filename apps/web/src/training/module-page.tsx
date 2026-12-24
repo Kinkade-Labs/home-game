@@ -1,15 +1,17 @@
 /** /training/:module: what it's for, what it leans on, its lessons and its checkpoint. */
-import type { Module } from "@home-game/training";
+import type { ModuleOutline } from "@home-game/training/outline";
 import { Link } from "react-router-dom";
-import { lessonPath, useContent } from "./content";
+import { lessonPath, useContent, usePreload } from "./content";
 import { Icon } from "./icons";
 import { useProgress } from "./progress";
 import { Inline, Prose } from "./text";
 import { plural } from "./words";
 
-export function ModulePage({ module: m }: { module: Module }) {
+export function ModulePage({ module: m }: { module: ModuleOutline }) {
   const { modules } = useContent();
   const p = useProgress();
+  // Its lessons start coming while you read the list.
+  usePreload(m.id);
   const n = modules.indexOf(m) + 1;
   const needs = m.needs.flatMap((id) => modules.find((x) => x.id === id) ?? []);
   const next = m.lessons.find((l) => !p.lessons[l.id]?.doneAt);
@@ -60,32 +62,31 @@ export function ModulePage({ module: m }: { module: Module }) {
                     </span>
                     {state === "half" && (
                       <small>
-                        Step {Math.min(at?.step ?? 0, l.steps.length)} of {l.steps.length}
+                        Step {Math.min(at?.step ?? 0, l.steps)} of {l.steps}
                       </small>
                     )}
                   </span>
                 </Link>
-                {l.drills.length > 0 && (
+                {l.drills > 0 && (
                   <Link
                     className="drill"
                     to={`${lessonPath(m.id, l.id)}/drills`}
                     aria-label={`Drill ${l.title}`}
                   >
-                    {plural(l.drills.length, "drill")}
+                    {plural(l.drills, "drill")}
                   </Link>
                 )}
               </li>
             );
           })}
-          {m.checkpoint.length > 0 && (
+          {m.checkpoint > 0 && (
             <li className="check" data-s={checked?.doneAt ? "done" : checked ? "half" : "new"}>
               <Link to={`/training/${m.id}/checkpoint`}>
                 <i className="s">{checked?.doneAt ? <Icon name="check" /> : null}</i>
                 <span>
                   <b>Checkpoint</b>
                   <span>
-                    {plural(m.checkpoint.length, "hand")}, mixed up, nothing saying which idea it
-                    is.
+                    {plural(m.checkpoint, "hand")}, mixed up, nothing saying which idea it is.
                   </span>
                 </span>
               </Link>

@@ -2,6 +2,11 @@ import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
 import { missedKingTen, missedNutFlush, missedStation, missedTrapper, tag } from "./spots";
 
+const nutFlushTrapper = vary(missedNutFlush, {
+  id: "bet-sizing.a8-flush-river-trapper",
+  villains: missedTrapper.villains,
+});
+
 const eightsStation: Spot = {
   id: "bet-sizing.88-overbet-river",
   stack: 300,
@@ -86,7 +91,8 @@ const queenJackHome: Spot = {
     BB: {
       type: "rec",
       tendencies: ["overfolds-to-big-bets"],
-      notes: "Raises two pair and better the moment they make it. Folded top pair to $120 tonight.",
+      notes:
+        "Raises two pair and better the moment they make it. Let top pair go twice tonight, for $120 and for $125.",
     },
   },
   line: {
@@ -139,13 +145,13 @@ export const overbets: Lesson = {
               {
                 id: "over",
                 act: "bet",
-                size: 1.5,
+                to: 600,
                 verdict: "best",
                 why: "That's a question they haven't been asked yet.",
               },
             ],
             explain:
-              "$200 is the next installment of something they've already agreed to pay. $600 is new. And they've shown you what happens to top pair at a price like that. Twice.\n\nA bet bigger than the pot is an {overbet}, and it isn't bravery. Two things have to be true first.",
+              "$200 is the next installment of something they've already agreed to pay. $600 is new. And they've shown you what happens to top pair at a price like that. Twice.\n\nA bet bigger than the pot is an {overbet}, and it isn't bravery. It's a count: how many of their hands fold at this price? Two questions get you there.",
           },
         },
       ],
@@ -157,7 +163,7 @@ export const overbets: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "If they can have a flush, you're mailing them $600. So check that they can't, or nearly can't. Not by hoping. Go back through the hand and ask where each big hand would have made a noise.",
+          text: "If they can have a flush, you're mailing them $600. So check that they can't, or nearly can't. Not by hoping. Go back through the hand and ask where each big hand would have made a noise.\n\nIt's a question for turns and rivers. On the flop nobody has had a chance to make one yet.",
         },
         {
           kind: "question",
@@ -223,7 +229,7 @@ export const overbets: Lesson = {
               { id: "nines", label: "A-9 and T-9 suited", hands: "A9s, T9s", in: "folds" },
               {
                 id: "missed",
-                label: "K-J, K-T suited: missed straight draws",
+                label: "K-J, K-T suited: missed gutshots",
                 hands: "KhJh, KcJc, KhTh, KcTc",
                 in: "folds",
               },
@@ -248,7 +254,7 @@ export const overbets: Lesson = {
         },
         {
           kind: "text",
-          text: "Nearly half their queens. For a rec you've never seen fold one, that's a wild guess, and you check. For this one it's what they've been doing all night. The read isn't decoration here. It's worth eleven hands.",
+          text: "Eleven only gets you level with losing the pot. Checking does a hair better than that, because their two K-T hands split with you. So call it 12: half their queens. If you think K-J and K-T had already gone home on the turn, it's 13.\n\nFor a rec you've never seen fold a queen, half is a wild guess, and you check. This one has folded both times they were asked. The read isn't decoration here. It's worth a dozen hands.",
         },
         {
           kind: "compare",
@@ -258,7 +264,7 @@ export const overbets: Lesson = {
             ["Can't fold", "Check. Really", "Overbet"],
             ["Can't call anything", "Small is enough", "Check, or something tiny"],
           ],
-          note: "The first condition has to be true for all of these. If the top is still there, none of this is about you overbetting.",
+          note: "The missing top matters when you're bluffing, or when your hand can be beaten. Holding the nuts yourself, you'd love them to have a second-best flush in there.",
         },
       ],
     },
@@ -367,7 +373,7 @@ export const overbets: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Same river, and now you've got [As 8s]. The nuts. You just worked out that this person folds a queen to $600.\n\nSo you know what not to bet.",
+          text: "Same river, and now you've got [As 8s]. The nuts. You just worked out that this person folds a queen to $600 often enough to bluff them.\n\nSo you know what not to bet.",
         },
         {
           kind: "question",
@@ -400,7 +406,7 @@ export const overbets: Lesson = {
               },
             ],
             explain:
-              "Capped is good news with both hands, and it leads to two different bets. A value overbet needs people who *can't* fold: queens and flush draws on a blank turn, or a station on any street. You've made that bet already: $75 into $49, with the sixes.",
+              "They've got the same hands both times, and it leads to two different bets. A value overbet needs worse hands that *can't* fold: queens and flush draws on a blank turn, or a station on any street. You've made that bet already: $75 into $49, with the sixes.\n\nOr it needs somebody who hides big hands. Hold the nuts against a person who checks a king-high flush to you and waits, and the top of their range isn't a danger any more. It's the customer.",
           },
         },
         {
@@ -439,7 +445,7 @@ export const overbets: Lesson = {
                     id: "no-showdown",
                     label: "King-high never wins if I check",
                     verdict: "wrong",
-                    why: "True, and it's a reason to want to bluff. It isn't a reason it works.",
+                    why: "Near enough true, and it's a reason to want to bluff. It isn't a reason it works.",
                   },
                   {
                     id: "story",
@@ -475,7 +481,7 @@ export const overbets: Lesson = {
                     {
                       id: "over",
                       act: "bet",
-                      size: 1.5,
+                      to: 600,
                       verdict: "wrong",
                       why: "You know how this went last orbit.",
                     },
@@ -515,7 +521,7 @@ export const overbets: Lesson = {
                     {
                       id: "over",
                       act: "bet",
-                      size: 1.5,
+                      to: 600,
                       verdict: "wrong",
                       why: "A fine bet for value. Shame about the hand.",
                     },
@@ -579,15 +585,15 @@ export const overbets: Lesson = {
               },
             ],
             lesson:
-              "Two conditions, checked separately. The trapper fails the first, the station fails the second, and with the nuts the second one turns inside out.",
+              "Two questions, asked separately. The trapper fails the first, the station fails the second, and with the nuts the second one turns inside out.",
           },
         },
       ],
     },
   ],
   takeaways: [
-    "Two checks before you bet more than the pot: is the top of their range missing, and will the rest do what I want?",
-    "Bluff big at people who can fold. Value-bet big into people who can't. It's the same check, asked the other way.",
+    "Before a big bluff on a turn or river: is the top of their range missing, and will enough of the rest fold at this price?",
+    "Bluff big at people who can fold. Value-bet big when worse hands can't, and that includes a trapper's second-best flush when you have the nuts.",
     "Medium hands don't go in a huge bet. The best and the worst do.",
     "Only as big as the job. The chips past that point are buying nothing.",
   ],
@@ -770,7 +776,7 @@ export const overbets: Lesson = {
                 act: "bet",
                 size: 1.35,
                 verdict: "best",
-                why: "Past the $120 that folded top pair. It needs to work 58% of the time.",
+                why: "Past the price that folded top pair, twice. It needs to work 58% of the time.",
               },
               {
                 id: "shove",
@@ -780,7 +786,7 @@ export const overbets: Lesson = {
               },
             ],
             explain:
-              "Check one: two pair and better would have raised, so the top is missing. Check two: what's left is a ten or an eight, and you've watched top pair fold to $120. Both hold, so go just past the line.",
+              "Check one: two pair and better would have raised, so the top is missing. Check two: what's left is a ten or an eight, and you've watched top pair fold for this much twice. Both hold, so go just past the line.",
           },
         },
         twists: [
@@ -857,13 +863,13 @@ export const overbets: Lesson = {
             {
               id: "over",
               act: "bet",
-              size: 1.75,
+              to: 20,
               verdict: "best",
               why: "In a pot this small, it takes more than the pot to look like you mean it.",
             },
           ],
           explain:
-            "They've checked every street and they fold when somebody means it. The king is a card you could have. $21 needs to work 64% of the time, and a pair of sevens or deuces doesn't love it.\n\nAn overbet in a tiny pot is still a small bet. It's the cheapest place to practice one.",
+            "They've checked every street and they fold when somebody means it. The king is a card you could have. $20 needs to work 63% of the time, and a pair of sevens or deuces doesn't love it.\n\nAn overbet in a tiny pot is still a small bet. It's the cheapest place to practice one.",
         },
       ],
     },
@@ -904,6 +910,43 @@ export const overbets: Lesson = {
       ],
     },
     {
+      id: "nuts-and-a-trapper",
+      table: { spot: nutFlushTrapper },
+      tags: tag(3, "river", "in", "3bet", "deep", "rec"),
+      questions: [
+        {
+          id: "who-pays-all",
+          kind: "choice",
+          think: "predict",
+          concepts: ["overbet", "slowplay", "value-target"],
+          prompt:
+            "The nut flush, $407 in the middle, $800 behind. This one checked a rivered flush to you last orbit and waited. The other rec, a seat over, always bets a flush. Both fold a queen to $600. Against which of them does all in make more sense?",
+          options: [
+            {
+              id: "trapper",
+              label: "This one, who might have a flush too",
+              verdict: "best",
+              why: "[Ks Js] checks, waits, and calls $800. So does a set that never spoke up.",
+            },
+            {
+              id: "honest",
+              label: "The other one, who can't have a flush",
+              verdict: "wrong",
+              why: "That's who you'd bluff. With the nuts, there's nobody over there to pay $800.",
+            },
+            {
+              id: "neither",
+              label: "Neither: a queen folds either way",
+              verdict: "fine",
+              why: "Then you're betting for queens, about $345. That's fine, and it's level or so until you think the trapper has a dozen big hands in there.",
+            },
+          ],
+          explain:
+            "Big hands in their range are bad news for a bluff and good news for the nuts. Say 12 traps would pay $800 and nothing else would: $9,600. Say those 12 and 16 of the 24 queens would pay $345: $9,660. So it's close even here, and it comes down to how often they really trap.",
+        },
+      ],
+    },
+    {
       id: "wasted-chips",
       tags: { level: 2, players: [], multiway: false },
       questions: [
@@ -913,7 +956,7 @@ export const overbets: Lesson = {
           think: "choose",
           concepts: ["overbet", "fold-equity"],
           prompt:
-            "River, $400 in the middle, $900 behind, you have nothing. You're sure their nines fold at $475, and that their queens never fold. They have nines most of the time. What do you bet?",
+            "River, $400 in the middle, $900 behind, you have nothing. You're sure their nines fold at $475, and that their queens never fold. They have nines about two times in three. What do you bet?",
           options: [
             {
               id: "shove",
@@ -933,9 +976,15 @@ export const overbets: Lesson = {
               verdict: "wrong",
               why: "Less risk, no folds. You can also risk less by checking.",
             },
+            {
+              id: "check",
+              label: "Nothing: check",
+              verdict: "fine",
+              why: "Costs nothing. But two folds in three is comfortably more than $475 needs.",
+            },
           ],
           explain:
-            "Pressure isn't something you pile up. The nines have a line, you cross it, and everything after that is a donation to the queens.",
+            "$475 to win $400 needs a fold 54% of the time, and the nines give you two in three. $900 needs 69%, so the same nines aren't enough and the good bluff becomes a bad one. Pressure isn't something you pile up. The nines have a line, you cross it, and everything after that is a donation to the queens.",
         },
       ],
     },
@@ -1045,7 +1094,7 @@ export const overbets: Lesson = {
                 id: "cheap-card",
                 label: "Paying to see my jack",
                 verdict: "fine",
-                why: "It does that too, and a jack would be the nuts. But you could have checked and seen it for free.",
+                why: "It does that too. Three of the four jacks would give you the best hand there is, and the [Js] brings a flush with it. But you could have checked and seen it for free.",
               },
             ],
             explain:
@@ -1071,7 +1120,7 @@ export const overbets: Lesson = {
                   id: "check",
                   act: "check",
                   verdict: "fine",
-                  why: "Not a crime. It gives up on a pot you'd win well over half the time.",
+                  why: "Not a crime. It gives up on a pot this person lets go of more often than not.",
                 },
                 {
                   id: "eighty",
@@ -1083,7 +1132,7 @@ export const overbets: Lesson = {
                 {
                   id: "over",
                   act: "bet",
-                  size: 1.45,
+                  to: 600,
                   verdict: "best",
                   why: "All that small betting was so that this one means something.",
                 },

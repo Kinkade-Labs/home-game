@@ -158,7 +158,7 @@ export const BREAK_EVEN: Lesson = {
             concepts: ["fold-equity", "combo"],
             kind: "sort",
             prompt:
-              "You bet the full $45. He's a {rec} who's shown everyone an eight he folded on a river.",
+              "You bet the full $45. He's a {rec} who bets his best kings himself, peels flops with small pairs, and has shown everyone two he folded on rivers.",
             buckets: [
               { id: "calls", label: "Calls" },
               { id: "folds", label: "Folds, mostly" },
@@ -198,7 +198,7 @@ export const BREAK_EVEN: Lesson = {
               },
             ],
             explain:
-              "15 call for sure, 29 fold, and 12 are arguing with themselves. Split those and it's 35 folds out of 56, about 62%. You needed 50. If every ten, nine and eight calls, you're still at 52.",
+              "15 call for sure, 29 fold, and 12 are arguing with themselves. Split those and it's 35 folds out of 56, about 62%. You needed 50. If every ten, nine and eight calls, you're still at 52.\n\nLook at which pile is doing the work, though. Eighteen of those folds are sixes, fives and threes that called the flop. Against somebody who'd have let them go back then, you'd get 17 folds out of 38, well under half. That line in his notes is worth more than the arithmetic.",
           },
         },
         {
@@ -220,7 +220,7 @@ export const BREAK_EVEN: Lesson = {
           kind: "callout",
           tone: "key",
           title: "Bar and belief, at each size",
-          text: "Every size has a number it needs and a number you think you'll get. Bet where the gap is widest. Here that's the pot: needs 50, gets about 60.",
+          text: "Every size has a number it needs and a number you think you'll get. Clear the first with the second, then turn it into dollars: what you win when he folds, less what you lose when he doesn't. $45 that works 62% of the time makes about $11. $15 that works one time in four makes nothing, and neither does checking.",
         },
         {
           kind: "question",
@@ -421,7 +421,7 @@ export const BREAK_EVEN: Lesson = {
                     act: "bet",
                     size: 1,
                     verdict: "best",
-                    why: "Needs half. You counted about 60%.",
+                    why: "Needs half. You counted about 60%, which is worth $11 a time.",
                   },
                   {
                     id: "double",

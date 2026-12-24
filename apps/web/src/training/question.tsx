@@ -9,16 +9,17 @@ import { AskAct, AskChoice, AskNumber, AskPick, AskSay, AskSize } from "./ask";
 import { AskRange, RangeResult } from "./ask-range";
 import { AskSort, SortResult } from "./ask-sort";
 import { Icon } from "./icons";
-import { actAmounts, type PlayedSpot, sizeToAmount } from "./kit/spot";
+import { actAmounts, type PlayedSpot, type SizeStep, sizeSteps } from "./kit/spot";
 import {
   answerWords,
-  bandAt,
+  bandText,
   bestWords,
   type Given,
   type Mark,
   markOf,
   verdictWords,
 } from "./marks";
+import { useArranged } from "./order";
 import { Inline, Prose } from "./text";
 import { ThinkLabel } from "./think";
 
@@ -26,19 +27,19 @@ import { ThinkLabel } from "./think";
 export function useAmounts(question: Question, played: PlayedSpot | null) {
   return useMemo(() => {
     const labels: Record<string, { label: string; size: string }> = {};
-    let dollars: ((share: number) => number) | undefined;
+    const totals: Record<string, number | null> = {};
+    let steps: SizeStep[] | undefined;
     if (played?.heroToAct) {
       try {
         if (question.kind === "act")
-          for (const a of actAmounts(played, question))
+          for (const a of actAmounts(played, question)) {
             labels[a.id] = { label: a.label, size: a.size };
-        if (question.kind === "size") {
-          sizeToAmount(played, question.from);
-          dollars = (share) => sizeToAmount(played, share);
-        }
+            totals[a.id] = a.amount;
+          }
+        if (question.kind === "size") steps = sizeSteps(played, question);
       } catch {
         // A spot that can't be sized against is asked in shares of the pot.
-        dollars = undefined;
+        steps = undefined;
       }
     }
     if (question.kind === "act")
@@ -47,7 +48,7 @@ export function useAmounts(question: Question, played: PlayedSpot | null) {
     const words = Object.fromEntries(
       Object.entries(labels).map(([id, l]) => [id, l.size ? `${l.label}, ${l.size}` : l.label]),
     );
-    return { labels, words, dollars };
+    return { labels, words, steps, totals };
   }, [question, played]);
 }
 export type Amounts = ReturnType<typeof useAmounts>;
@@ -66,6 +67,7 @@ export function QuestionCard({
   onSkip?: () => void;
 }) {
   const amounts = useAmounts(question, played);
+  const offered = useArranged(question, amounts.totals);
   const [hint, setHint] = useState(false);
   const asking = given === undefined;
   // Only a question answered while it's on screen brings its result up to meet you.
@@ -92,7 +94,7 @@ export function QuestionCard({
       <Prose text={question.prompt} className="ask" />
       {asking ? (
         <>
-          <Ask question={question} amounts={amounts} dead={dead} onAnswer={answer} />
+          <Ask question={offered} amounts={amounts} dead={dead} onAnswer={answer} />
           <div className="tr-q-foot">
             {question.hint && !hint && (
               <button type="button" className="tr-quiet" onClick={() => setHint(true)}>
@@ -113,7 +115,7 @@ export function QuestionCard({
         </>
       ) : (
         <div className="tr-result" ref={result}>
-          <Result question={question} given={given} amounts={amounts} dead={dead} fresh={asked} />
+          <Result question={offered} given={given} amounts={amounts} dead={dead} fresh={asked} />
         </div>
       )}
     </section>
@@ -139,7 +141,7 @@ function Ask({
     case "pick":
       return <AskPick question={question} onAnswer={onAnswer} />;
     case "size":
-      return <AskSize question={question} dollars={amounts.dollars} onAnswer={onAnswer} />;
+      return <AskSize question={question} steps={amounts.steps} onAnswer={onAnswer} />;
     case "number":
       return <AskNumber question={question} onAnswer={onAnswer} />;
     case "sort":
@@ -175,8 +177,8 @@ function Result({
   fresh: boolean;
 }) {
   const mark = given ? markOf(question, given) : null;
-  const yours = given ? answerWords(question, given, amounts.words, amounts.dollars) : "";
-  const best = bestWords(question, amounts.words, amounts.dollars);
+  const yours = given ? answerWords(question, given, amounts.words) : "";
+  const best = bestWords(question, amounts.words, amounts.steps);
   const why = given ? yourWhy(question, given) : null;
   return (
     <>
@@ -222,7 +224,7 @@ function yourWhy(question: Question, given: Given): string | null {
     return "option" in given ? (options.find((o) => o.id === given.option)?.why ?? null) : null;
   }
   if (question.kind === "size" && given.kind === "size")
-    return bandAt(question, given.share)?.why ?? null;
+    return question.bands[given.band]?.why ?? null;
   return null;
 }
 
@@ -340,18 +342,15 @@ function Others({
     });
   } else if (question.kind === "size") {
     title = "Up and down the slider";
-    const mine = given?.kind === "size" ? bandAt(question, given.share) : null;
-    rows = question.bands.map((b, i) => {
-      const from = question.bands[i - 1]?.upTo ?? question.from;
-      return {
-        id: String(b.upTo),
-        label: <span className="fig-label">{bandWords(from, b.upTo, amounts.dollars)}</span>,
-        tag: b === mine ? `${SHORT[b.verdict]}, yours` : SHORT[b.verdict],
-        verdict: b.verdict,
-        why: b === mine ? undefined : b.why,
-        open: mine !== null && mine?.verdict !== "best" && b.verdict === "best",
-      };
-    });
+    const mine = given?.kind === "size" ? question.bands[given.band] : undefined;
+    rows = question.bands.map((b, i) => ({
+      id: String(b.upTo),
+      label: <span className="fig-label">{bandText(question, i, amounts.steps)}</span>,
+      tag: b === mine ? `${SHORT[b.verdict]}, yours` : SHORT[b.verdict],
+      verdict: b.verdict,
+      why: b === mine ? undefined : b.why,
+      open: mine !== undefined && mine.verdict !== "best" && b.verdict === "best",
+    }));
   }
   if (!rows.length) return null;
   return (
@@ -378,9 +377,4 @@ function Others({
       )}
     </section>
   );
-}
-
-function bandWords(from: number, to: number, dollars?: (share: number) => number) {
-  const pct = `${Math.round(from * 100)}% to ${Math.round(to * 100)}%`;
-  return dollars ? `$${dollars(from)} to $${dollars(to)}` : `${pct} of the pot`;
 }

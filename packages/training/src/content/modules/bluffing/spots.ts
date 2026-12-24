@@ -172,7 +172,7 @@ export const aceEight: Spot = {
     HJ: {
       type: "rec",
       notes:
-        "Bets about $50 on rivers with one pair, and checks them when he's missed. Twice tonight somebody raised him big and he folded, showing tens and then queens.",
+        "Bets about $50 on rivers with one pair, and checks them when he's missed. Tonight he's been raised big after that four times and folded every one, showing tens, queens, jacks and queens again.",
     },
   },
   line: {

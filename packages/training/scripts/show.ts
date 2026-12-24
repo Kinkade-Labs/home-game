@@ -29,6 +29,7 @@ import {
   playSpot,
   prettyCards,
   type SpotAt,
+  sizeSteps,
   sizeToAmount,
   sizeWords,
 } from "../src/spot";
@@ -178,10 +179,10 @@ export function describeQuestion(q: Question, table?: SpotAt): string[] {
     }
     case "size": {
       let from = q.from;
-      for (const band of q.bands) {
-        const dollars = p
-          ? `, ${money(sizeToAmount(p, from))} to ${money(sizeToAmount(p, band.upTo))}`
-          : "";
+      const steps = p?.heroToAct ? sizeSteps(p, q) : [];
+      for (const [i, band] of q.bands.entries()) {
+        const mine = steps.filter((s) => s.band === i).map((s) => money(s.amount));
+        const dollars = mine.length ? `: ${mine.join(", ")}` : p ? ": no bet lands here" : "";
         out.push(
           `  ${MARK[band.verdict]}  ${pct(from, 0)} to ${pct(band.upTo, 0)} of the pot${dollars}`,
         );

@@ -92,35 +92,66 @@ export function Spectrum({ block }: { block: Of<"spectrum"> }) {
   );
 }
 
-/** Side by side on a wide screen; on a phone, a wide one turns into a card for each row. */
+/** Cards and glossary words are drawn shorter than they're written. */
+const drawn = (text: string) => plainText(text).length;
+const longestWord = (text: string) =>
+  Math.max(
+    ...plainText(text)
+      .split(/\s+/)
+      .map((w) => w.length),
+  );
+/** Characters across a phone, less the gaps between columns. */
+const PHONE_LINE = 44;
+
+/** Whether a table is still a table on a phone: columns may wrap, but not to a word a line. */
+function fitsPhone(head: string[], rows: string[][]): boolean {
+  const widths = head.map((h, i) => {
+    const cells = rows.map((r) => r[i] ?? "");
+    const wrapped = Math.min(i ? 14 : 12, Math.max(...cells.map(drawn)));
+    return Math.max(longestWord(h), ...cells.map(longestWord), wrapped) + 2;
+  });
+  const lines = Math.max(...rows.flatMap((r) => r.map((c, i) => drawn(c) / (widths[i] ?? 1))));
+  return widths.reduce((a, b) => a + b, 0) <= PHONE_LINE && lines <= (head.length > 3 ? 2 : 3);
+}
+
+/** Side by side on a wide screen; on a phone, one that doesn't fit is a card for each row. */
 export function Compare({ block }: { block: Of<"compare"> }) {
   const [first, ...rest] = block.head;
-  const long = block.rows.some((r) => r.slice(1).some((c) => plainText(c).length > 34));
-  const wide = block.head.length > 3 || (block.head.length === 3 && long);
+  const wide = block.head.length > 2 && !fitsPhone(block.head, block.rows);
   return (
-    <figure className="tr-figure tr-compare" data-wide={wide || undefined}>
+    <figure
+      className="tr-figure tr-compare"
+      data-wide={wide || undefined}
+      data-cols={block.head.length}
+    >
       <table>
         <thead>
           <tr>
             <th scope="col">
               <Inline text={first ?? ""} />
             </th>
-            {rest.map((h) => (
-              <th scope="col" key={h}>
+            {rest.map((h, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: its columns never move, and may say the same thing twice.
+              <th scope="col" key={i}>
                 <Inline text={h} />
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {block.rows.map((row) => (
-            <tr key={row.join("|")}>
+          {block.rows.map((row, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: its rows never move, and may say the same thing twice.
+            <tr key={i}>
               <th scope="row">
                 <Inline text={row[0] ?? ""} />
               </th>
               {row.slice(1).map((cell, i) => (
-                <td key={`${rest[i]}`} data-head={plainText(rest[i] ?? "")}>
-                  <Inline text={cell} />
+                // biome-ignore lint/suspicious/noArrayIndexKey: its columns never move, and may say the same thing twice.
+                <td key={i} data-head={plainText(rest[i] ?? "")}>
+                  {/* One box, or on a phone each bold word becomes a cell of its own. */}
+                  <span>
+                    <Inline text={cell} />
+                  </span>
                 </td>
               ))}
             </tr>
@@ -180,7 +211,12 @@ export function MathBlock({
       </figcaption>
       <ol>
         {lines.map((l, i) => (
-          <li key={l.say} data-last={i === block.lines.length - 1 || undefined}>
+          <li
+            // biome-ignore lint/suspicious/noArrayIndexKey: its lines never move, and may say the same thing twice.
+            key={i}
+            data-last={i === block.lines.length - 1 || undefined}
+            data-long={sumText(l.sum ?? "").length > 18 || undefined}
+          >
             <span className="say">
               <Inline text={l.say} />
             </span>

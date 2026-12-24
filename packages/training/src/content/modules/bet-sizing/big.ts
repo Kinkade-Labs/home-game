@@ -91,7 +91,7 @@ const straightRiver = vary(straightTurn, {
 });
 
 const HEARTS =
-  "AhKh, AhTh, Ah9h, Ah8h, Ah7h, Ah5h, Ah3h, Ah2h, KhTh, Kh9h, KhJh, JhTh, Jh9h, Th9h, Th8h, 9h8h, 8h7h, 7h5h";
+  "AhKh, AhTh, Ah9h, Ah8h, Ah7h, Ah5h, Ah3h, Ah2h, KhTh, Kh9h, KhJh, JhTh, Jh9h, Th9h, Th8h, 9h8h, 8h7h, 7h5h, Ah4h, 5h4h";
 
 export const bigBets: Lesson = {
   id: "bet-sizing.big",
@@ -117,7 +117,7 @@ export const bigBets: Lesson = {
             think: "predict",
             concepts: ["elastic", "inelastic"],
             prompt:
-              "$35 or $75. They're a rec who raises sets and two pair early and calls with the rest.",
+              "$35 or $75. They'd have raised sets and two pair on the flop.",
             buckets: [
               { id: "both", label: "Calls both" },
               { id: "changes", label: "Calls $35, folds to $75" },
@@ -139,6 +139,13 @@ export const bigBets: Lesson = {
                 why: "Open-ended. They like open-ended.",
               },
               {
+                id: "five-three",
+                label: "5-3 suited, if they play it",
+                hands: "53s",
+                in: "both",
+                why: "The deuce made it a straight. Four hands that have you beat, and ten cards that put you back in front.",
+              },
+              {
                 id: "pairs",
                 label: "T-T down to 7-7",
                 hands: "TT-77",
@@ -147,13 +154,13 @@ export const bigBets: Lesson = {
               },
               {
                 id: "small",
-                label: "5-5, A-4 suited, 5-4 suited",
-                hands: "55, A4s, 54s",
+                label: "5-5, and a four with no hearts",
+                hands: "55, As4s, Ac4c, 5s4s, 5c4c",
                 in: "neither",
               },
             ],
             explain:
-              "Look at the bucket in the middle. Nothing went in it. If you squeezed tens or nines in there you've met a more hopeful rec than we have, and it's still a small pile.\n\nSo $35 and $75 get called by the same people.",
+              "Look at the bucket in the middle. Nothing went in it. If you squeezed tens or nines in there you've met a more hopeful rec than we have, and it's still a small pile.\n\nSo $35 and $75 get called by the same people. That does lean on what you've seen: $75 is a poor price for a bare flush draw, and plenty of people would let it go. This one paid $80.",
           },
         },
       ],
@@ -165,15 +172,15 @@ export const bigBets: Lesson = {
       blocks: [
         {
           kind: "math",
-          title: "About 60 hands call either way",
+          title: "About 65 hands call either way",
           lines: [
-            { say: "$35 from each", sum: "35 * 60", is: 2100, unit: "$" },
-            { say: "$75 from each", sum: "75 * 60", is: 4500, unit: "$" },
+            { say: "$35 from each", sum: "35 * 65", is: 2275, unit: "$" },
+            { say: "$75 from each", sum: "75 * 65", is: 4875, unit: "$" },
           ],
         },
         {
           kind: "text",
-          text: "Betting $35 doesn't keep fours in. They're gone at $35. It doesn't keep tens in either, not for long. What it does is give a half-price sale to queens and hearts, who had their wallets out.\n\nAnd $18? That one's at least coherent. It really does keep tens and fours. You'd be choosing thirty-odd small pairs at $18 over sixty good customers at $75.",
+          text: "Betting $35 doesn't keep fours in. They're gone at $35. It doesn't keep tens in either, not for long. What it does is give a half-price sale to queens and hearts, who had their wallets out.\n\nAnd $18? That one's at least coherent. It really does keep tens and fours. You'd be choosing thirty-odd small pairs at $18 over 65 good customers at $75.",
         },
         {
           kind: "question",
@@ -900,9 +907,9 @@ export const bigBets: Lesson = {
           hint: "Which pair on this board doesn't feel like folding?",
           dead: "6s 6c Qh 6h 4d 2s",
           must: "KQ, QJ, QT",
-          not: "TT-77, 55, A4s, 54s",
+          not: "TT-77, 55",
           explain:
-            "It's queens, and just queens. The rest of the money comes from hearts and 7-5, which the grid can't show you by suit. If your painting reached down to nines, ask yourself when you last saw somebody pay $75 with nines on a queen-high board.",
+            "It's queens, and just queens. The rest of the money comes from hearts and 7-5, which the grid can't show you by suit. A four with two hearts is in there too, for the hearts. If your painting reached down to nines, ask yourself when you last saw somebody pay $75 with nines on a queen-high board.",
         },
       ],
     },

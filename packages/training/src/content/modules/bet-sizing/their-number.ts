@@ -10,7 +10,8 @@ const fivesRiver: Spot = {
   villains: {
     BB: {
       type: "rec",
-      notes: "Paid $110 on a river with king-ten. Folded king-queen to $180 the hand after.",
+      notes:
+        "Paid $110 on a river with king-ten. Folded king-queen to $180 the hand after. Both pots were about this size.",
     },
   },
   line: {
@@ -30,7 +31,8 @@ const tenEightRiver: Spot = {
   villains: {
     BB: {
       type: "station",
-      notes: "Would have bet a queen by now. Called $65 with pocket sevens an orbit ago.",
+      notes:
+        "Leads out the moment a river gives them trips: twice tonight. Called $65 with pocket sevens an orbit ago.",
     },
   },
   line: {
@@ -47,7 +49,7 @@ const acesQuiet: Spot = {
   cards: "Ah Ac",
   stack: 300,
   villains: {
-    BTN: { type: "nit", notes: "Folded queens on a king-high turn, face up, to a $60 bet." },
+    BTN: { type: "nit", notes: "Paid $40 on a river with an overpair tonight. Folded one to $90 last week, unhappily." },
   },
   line: {
     pre: "HJ raise 12, BTN call",
@@ -63,7 +65,7 @@ const tripsRiver: Spot = {
   hero: "CO",
   cards: "Ad 8d",
   villains: {
-    BB: { type: "rec", notes: "Called $75 with top pair tonight. Let one go for $130." },
+    BB: { type: "rec", notes: "Called $75 into $90 with top pair tonight. Let one go for $130." },
   },
   line: {
     pre: "CO raise 10, BB call",
@@ -236,7 +238,7 @@ export const theirNumber: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Now it's [Kc Qc]. You raised, bet the flop, bet the turn when the spade came, and you have king-high. They have what they had a minute ago, and a jack still quits near $110.\n\nSo you already know your bluff size.",
+          text: "Now it's [As Kd]. You raised, bet the flop, bet the turn when the spade gave you a draw to the best flush, and it didn't come. Ace-high. They have what they had a minute ago, near enough, and a jack still quits near $110.\n\nSo you already know your bluff size. And you're holding a useful card: with the [As] in your hand, nobody over there has the nut flush.",
         },
         {
           kind: "question",
@@ -252,12 +254,12 @@ export const theirNumber: Lesson = {
             within: 3,
             unit: "%",
             explain:
-              "150 ÷ (150 + 121) is 55%. They have about 86 hands. Eight are flushes that aren't leaving, and 36 are small pairs that are. Then it's down to the 42 jacks: if a dozen of those fold too, you're level, and they've told you they fold more than that.",
+              "150 ÷ (150 + 121) is 55%. They have about 88 hands. A dozen or so are flushes that aren't leaving, and 33 are small pairs that are. Then it's down to the 42 jacks: if 16 of those fold too, you're level. If they'd also play 8-5 or 5-3 suited there are a few straights out there, and you need nearer 20.\n\nYou've seen them drop one pair to this bet twice, once a better pair than jacks. That's the reason to fire. Without it, check.",
           },
         },
         {
           kind: "text",
-          text: "Under the number for value, over it for a bluff. It's one piece of information used twice, which is why a good value bet and a good bluff on the same river are often different sizes. A bet of $90 with king-high would be the worst of the lot: big enough to hurt, and exactly what a jack pays.",
+          text: "Under the number for value, over it for a bluff. It's one piece of information used twice, which is why a good value bet and a good bluff on the same river are often different sizes. A bet of $90 with ace-high would be the worst of the lot: big enough to hurt, and exactly what a jack pays.",
         },
       ],
     },
@@ -316,7 +318,7 @@ export const theirNumber: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Under with the good ones, over with the bad ones. You can see the hole in that. If somebody writes it down, your $90 means a flush and your $150 means king-high, and they'll stop paying the first and start calling the second.\n\nWhat stops it being a problem is that somebody has to notice. Most of the room is thinking about their own two cards. The regular in this seat has played with you for a year.",
+          text: "Under with the good ones, over with the bad ones. You can see the hole in that. If somebody writes it down, your $90 means a flush and your $150 means nothing, and they'll stop paying the first and start calling the second.\n\nWhat stops it being a problem is that somebody has to notice. Most of the room is thinking about their own two cards. The regular in this seat has played with you for a year.",
         },
         {
           kind: "question",
@@ -331,7 +333,7 @@ export const theirNumber: Lesson = {
                 id: "as-before",
                 label: "$90, same as against the rec",
                 verdict: "wrong",
-                why: "Only if you'd bet $90 with the king-high as well. Would you?",
+                why: "Only if you'd bet $90 with the ace-high as well. Would you?",
               },
               {
                 id: "one-size",
@@ -347,7 +349,7 @@ export const theirNumber: Lesson = {
               },
             ],
             explain:
-              "A solver uses one size for both everywhere, since it assumes it's being watched. You only pay that fee when you are. Tonight that's probably one seat, and you know which one.",
+              "A solver assumes it's being watched. It may use two or three sizes on a river, but it puts good hands and bluffs in every one of them. One size for both is the simple way for a person to do the same.\n\nYou only pay that fee when somebody's looking. Tonight that's probably one seat, and you know which one.",
           },
         },
       ],
@@ -447,20 +449,20 @@ export const theirNumber: Lesson = {
                 id: "missed",
                 changes: "cards",
                 from: "start",
-                say: "You have [Kc Qc]. King-high.",
+                say: "You have [As Kd]. One spade, not two. Ace-high.",
                 table: { spot: nutFlushMissed },
                 question: {
                   id: "missed",
                   kind: "act",
                   think: "choose",
                   concepts: ["fold-equity", "bluff"],
-                  prompt: "They check. King-high wins about never.",
+                  prompt: "They check. Every hand that came this far has at least a pair.",
                   options: [
                     {
                       id: "check",
                       act: "check",
                       verdict: "fine",
-                      why: "Nobody goes broke checking. You had a real bluff here, though: they fold a pair, and you've seen it.",
+                      why: "Nobody goes broke checking, and against someone you hadn't watched it's the play. You've watched this one fold a pair, twice.",
                     },
                     {
                       id: "under",
@@ -478,7 +480,7 @@ export const theirNumber: Lesson = {
                     },
                   ],
                   explain:
-                    "You bet when the spade came, so a flush is easy to believe. Nearly everything they have is one pair, and $150 is more than one pair wants to spend.",
+                    "You bet when the spade came, so a flush is easy to believe, and the best one can't be over there because you're holding the [As]. Most of what they have is one pair, and $150 is more than they've paid with one pair.",
                 },
                 shift:
                   "Their hands didn't change and neither did their number. You stepped to the other side of it.",
@@ -534,9 +536,9 @@ export const theirNumber: Lesson = {
                   kind: "say",
                   think: "choose",
                   concepts: ["balance", "reg"],
-                  prompt: "Say what you'd bet, and what you'd bet with [Kc Qc] in the same seat.",
+                  prompt: "Say what you'd bet, and what you'd bet with [As Kd] in the same seat.",
                   model:
-                    "About the pot with both. A jack isn't sure at that price, so my flush gets paid some of the time and my king-high gets a fold some of the time. I give up a bit on each hand so that the size doesn't tell them which one it is.",
+                    "About the pot with both. A jack isn't sure at that price, so my flush gets paid some of the time and my ace-high gets a fold some of the time. I give up a bit on each hand so that the size doesn't tell them which one it is.",
                   points: [
                     "Both hands got the same size",
                     "You knew that it costs you something",
@@ -654,7 +656,7 @@ export const theirNumber: Lesson = {
               act: "bet",
               size: 0.8,
               verdict: "wrong",
-              why: "They folded queens for $60. What calls $100 has you beat.",
+              why: "They let an overpair go for $90. What calls $100 mostly has you beat.",
             },
             {
               id: "check",
@@ -664,7 +666,7 @@ export const theirNumber: Lesson = {
             },
           ],
           explain:
-            "A nit's number for one pair is real and it's low. Aces look like a big hand, but the bet is for their jacks, and jacks here are worth about $45.",
+            "You've got two prices from this person for this kind of hand: yes to $40, no to $90. Aces look like a big hand, but the bet is for their jacks, and jacks here are worth about $45.",
         },
       ],
     },

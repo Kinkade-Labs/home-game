@@ -1,10 +1,10 @@
 /** Ways to answer: choices, several of a list, a move at the table, a bet size, a number, your own words. */
 import type { Question } from "@home-game/training";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useDock } from "./dock";
 import { Icon } from "./icons";
-import { money, sizeWords } from "./kit/spot";
-import type { Given } from "./marks";
+import { money, type SizeStep, sizeWords } from "./kit/spot";
+import { bandOf, type Given } from "./marks";
 import { Inline, Prose } from "./text";
 
 type Of<K extends Question["kind"]> = Extract<Question, { kind: K }>;
@@ -110,13 +110,17 @@ export function AskAct({
     <div className="tr-acts" data-n={question.options.length}>
       {question.options.map((o) => {
         const l = labels[o.id];
-        const [verb, amount] = split(l?.label ?? o.act);
+        const label = l?.label ?? o.act;
+        // "All in: $62 plays": what's really at stake goes underneath, like a size.
+        const [verb, amount, under] = label.startsWith("All in: ")
+          ? ["All in", "", label.slice("All in: ".length)]
+          : [...split(label), l?.size];
         return (
           <button type="button" key={o.id} data-act={o.act} onClick={() => act(o.id)}>
             <span>
               {verb} {amount && <b className="fig">{amount}</b>}
             </span>
-            {l?.size && <small>{l.size}</small>}
+            {under && <small>{under}</small>}
           </button>
         );
       })}
@@ -131,75 +135,95 @@ const split = (label: string): [string, string] => {
 
 const MARKS = [0.25, 1 / 3, 0.5, 2 / 3, 0.75, 1, 1.5, 2, 3];
 
+/** Without a table to size against, a slider in shares of the pot. */
+function shareSteps({ from, to, bands }: Of<"size">): SizeStep[] {
+  const n = Math.max(1, Math.round((to - from) / 0.05));
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const share = Number((from + ((to - from) * i) / n).toFixed(3));
+    return { amount: Number.NaN, share, band: bandOf({ bands } as Of<"size">, share) };
+  });
+}
+
+/**
+ * The slider stops only at bets you could make, a dollar or five apart, and what it says is what's
+ * marked: no two places on it are the same bet.
+ */
 export function AskSize({
   question,
-  dollars,
+  steps: inDollars,
   onAnswer,
-}: Props<"size"> & { dollars?: (share: number) => number }) {
-  const { from, to } = question;
-  const span = to - from;
-  const [share, setShare] = useState(() => from);
+}: Props<"size"> & { steps?: SizeStep[] }) {
+  const steps = useMemo(() => inDollars ?? shareSteps(question), [inDollars, question]);
+  const [at, setAt] = useState(0);
   const [moved, setMoved] = useState(false);
-  const set = (v: number) => {
-    setShare(Math.max(from, Math.min(to, Number(v.toFixed(3)))));
+  const last = steps.length - 1;
+  const step = steps[Math.min(at, last)] as SizeStep;
+  const set = (to: number) => {
+    setAt(Math.max(0, Math.min(last, to)));
     setMoved(true);
   };
-  const said = dollars ? money(dollars(share)) : `${Math.round(share * 100)}%`;
+  const said = inDollars ? money(step.amount) : `${Math.round(step.share * 100)}%`;
   useDock({
-    label: moved ? `Bet ${dollars ? said : sizeWords(share)}` : "Slide to a size",
+    label: moved ? `Bet ${inDollars ? said : sizeWords(step.share)}` : "Slide to a size",
     ready: moved,
-    run: () => onAnswer({ kind: "size", share }),
+    run: () =>
+      onAnswer({
+        kind: "size",
+        share: step.share,
+        band: step.band,
+        ...(inDollars ? { amount: step.amount } : {}),
+      }),
   });
-  const marks = MARKS.filter((m) => m >= from - 1e-6 && m <= to + 1e-6);
-  const quick =
+  /** The bet nearest a share. */
+  const near = (share: number) =>
+    steps.reduce(
+      (best, s, i) =>
+        Math.abs(s.share - share) < Math.abs((steps[best] as SizeStep).share - share) ? i : best,
+      0,
+    );
+  const marks = MARKS.filter((m) => m >= question.from - 1e-6 && m <= question.to + 1e-6);
+  const few =
     marks.length > 5
       ? marks.filter((m) => [1 / 3, 0.5, 0.75, 1, 1.5, 2].includes(m)).slice(0, 5)
       : marks;
-  const step = span / 100;
+  // In a small pot two of them can be the same bet: one button's enough.
+  const quick = few
+    .map((mark) => ({ mark, to: near(mark) }))
+    .filter((q, i, all) => all.findIndex((x) => x.to === q.to) === i);
   return (
     <div className="tr-size" data-idle={!moved || undefined}>
       <p className="out" aria-live="polite">
         <b className="fig">{said}</b>
-        <span>{sizeWords(share)}</span>
+        <span>{sizeWords(step.share)}</span>
       </p>
       <div className="slide">
-        <button
-          type="button"
-          className="tr-ib"
-          aria-label="Less"
-          onClick={() => set(share - step * 5)}
-        >
+        <button type="button" className="tr-ib" aria-label="Less" onClick={() => set(at - 1)}>
           −
         </button>
         <input
           type="range"
-          min={from}
-          max={to}
-          step={step}
-          value={share}
+          min={0}
+          max={last}
+          step={1}
+          value={at}
           aria-label="Bet size"
-          aria-valuetext={`${said}, ${sizeWords(share)}`}
-          style={{ "--pct": `${((share - from) / span) * 100}%` } as React.CSSProperties}
+          aria-valuetext={`${said}, ${sizeWords(step.share)}`}
+          style={{ "--pct": `${last ? (at / last) * 100 : 0}%` } as React.CSSProperties}
           onChange={(e) => set(Number(e.target.value))}
         />
-        <button
-          type="button"
-          className="tr-ib"
-          aria-label="More"
-          onClick={() => set(share + step * 5)}
-        >
+        <button type="button" className="tr-ib" aria-label="More" onClick={() => set(at + 1)}>
           +
         </button>
       </div>
       <div className="quick">
-        {quick.map((m) => (
+        {quick.map(({ mark, to }) => (
           <button
             type="button"
-            key={m}
-            aria-pressed={moved && Math.abs(share - m) < 0.006}
-            onClick={() => set(m)}
+            key={mark}
+            aria-pressed={moved && at === to}
+            onClick={() => set(to)}
           >
-            {SHORT[m] ?? `${Number(m.toFixed(2))}×`}
+            {SHORT[mark] ?? `${Number(mark.toFixed(2))}×`}
           </button>
         ))}
       </div>

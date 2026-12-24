@@ -43,7 +43,13 @@ export const aceTen: Spot = {
   id: "think.at-two-calls",
   hero: "BTN",
   cards: "As Ts",
-  villains: { BB: { type: "rec", notes: "Calls a raise with most things that look like a hand." } },
+  villains: {
+    BB: {
+      type: "rec",
+      notes:
+        "Calls a raise with most things that look like a hand. Paid off a $60 river and an $80 one tonight, both with second pair.",
+    },
+  },
   line: {
     pre: "BTN raise 10, BB call",
     flop: { cards: "Th 8h 4c", acts: "BB check, BTN bet 12, BB call" },
@@ -98,7 +104,7 @@ export const tensAgain = vary(tens, {
   villains: {
     BB: {
       notes:
-        "Folds middle pair to a second bet. Took a $20 stab at a checked river, showed jack-high. Their one big river bet was a straight.",
+        "Folds middle pair to a second bet. Took a $20 stab at three checked rivers tonight: jack-high, a queen, nine-high. Their one big river bet was a straight.",
     },
   },
 });
@@ -143,7 +149,7 @@ const facing = (type: PlayerType, notes: string): Spot =>
 export const aceKingNit = facing("nit", "Has bet two rivers since Tuesday.");
 export const aceKingReg = facing(
   "reg",
-  "Two river bets shown this month: K-T on a king-high board, and a draw that missed.",
+  "Likes to check, call twice and then bet the river. Four shown this month: K-T, two pair, K-J, and K-T again.",
 );
 export const aceKingRec = facing(
   "rec",
@@ -180,7 +186,7 @@ export const aceEight: Spot = {
     HJ: {
       type: "rec",
       notes:
-        "Bets big hands on every street. Missed twice at showdown tonight, and had checked the river both times.",
+        "Bets big hands on every street. Missed four times at showdown tonight, and had checked every one of those rivers. Two $10 river bets: fives, then sixes.",
     },
   },
   line: {
@@ -195,7 +201,8 @@ export const aceEightReg = vary(aceEight, {
   villains: {
     HJ: {
       type: "reg",
-      notes: "Bet $25 at a checked-down river an hour ago and turned over ace-high.",
+      notes:
+        "Bets nearly every river that gets checked to them. Three shown tonight: ace-high, tens, queen-high.",
     },
   },
 });

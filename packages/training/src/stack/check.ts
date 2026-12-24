@@ -51,7 +51,6 @@ function checkSetup(c: Checker, setup: StackSetup) {
   if (small !== 1 || big !== 2) c.error(id, "write it at $1/$2: the day's stack sets the blinds");
   const depth = spot.stack ?? 200;
   if (depth < 40 || depth > 400) c.error(id, `play for $40 to $400, not $${depth}`);
-  if (/straddle/.test(spot.line.pre)) c.error(id, "no straddles here");
 
   let played: PlayedSpot;
   try {
@@ -194,8 +193,10 @@ function checkNote(c: Checker, path: string, note: StreetNote, now: PlayedSpot |
   }
   const facing = now ? now.toCall > 0 : null;
   if (facing !== true) {
+    // With the option before the flop, putting more in is a raise: the blind was the bet.
+    const more = now?.street === "pre" ? "raise" : "bet";
     if (!has("check")) c.error(path, "nothing for a check");
-    if (!has("bet")) c.error(path, "nothing for a bet");
+    if (!has(more)) c.error(path, `nothing for a ${more}`);
   }
   if (facing !== false || !now) {
     if (!has("call")) c.error(path, "nothing for a call");
