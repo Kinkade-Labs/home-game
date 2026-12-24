@@ -181,7 +181,9 @@ browsers; every rule is here.
   split into hands for replays; and the table's **badges** (hands won this game and the current streak, first run
   only), which the table tallies as the log grows (`tallyBadges`) and shows in `tableView.stats`.
 - **Practice** (`practice/`, exported as `practice`): bots that decide from their own view, demos
-  that stack the deck so a nuance happens, and the practice table's driver. Only the practice
+  that stack the deck so a nuance happens, and the practice table's driver. The driver can be
+  handed a `BotBrain` (Hold'em's lives in `packages/training/src/bots`), which gets the bot's own
+  `HandView`; without one a bot plays its simple style. Only the practice
   table (`apps/worker/src/practice-room.ts`) and the tests use it; real tables never stack a deck.
   Bots bring in or complete, draw towards a 2-7 low, flip, and answer ¡Destino!'s offer (loose
   bots opt in); there are free-play tables for stud and triple draw, and a ¡Destino! demo (a

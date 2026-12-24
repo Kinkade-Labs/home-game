@@ -2,11 +2,12 @@
  * Home: the header (mark, tabs, me), the tab on show (Games, The group, My profile), the footer,
  * and what opens over the page: a past game (/past/:id, /past/:id/hand/:n) or Start a game (/new)
  * or a sit and go (/new/sit-and-go).
+ * Training (/training…) is a tab whose page loads when it's opened; its lessons are full screen.
  * Mini Games (/mini-games…) is a tab here too; its battles cover the whole screen.
  * Built 1:1 from the agreed design, 1G.
  */
 import type { GroupMember, Home, Me } from "@home-game/protocol";
-import { useCallback, useEffect, useMemo } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo } from "react";
 import { matchPath, useLocation, useNavigate } from "react-router-dom";
 import { MiniGames } from "../arcade/arcade";
 import { Av } from "../avatars";
@@ -25,8 +26,11 @@ import { PracticeView } from "./practice";
 import { ProfileView } from "./profile";
 import { SitAndGoSheet } from "./sit-and-go";
 import { Msg } from "./ui";
+import "../styles/training-tab.css";
 
-type Tab = "games" | "group" | "me" | "minis";
+type Tab = "games" | "training" | "group" | "me" | "minis";
+
+const TrainingHome = lazy(() => import("../training/home-routes"));
 
 /** `voiceIn`: the game whose voice you're in. Its voice bar stands in for its mini-table. */
 export function HomeApp({ voiceIn = null }: { voiceIn?: string | null }) {
@@ -45,7 +49,9 @@ function HomeFor({ me, voiceIn }: { me: Me; voiceIn: string | null }) {
         ? "me"
         : pathname.startsWith("/mini-games")
           ? "minis"
-          : "games";
+          : pathname.startsWith("/training")
+            ? "training"
+            : "games";
   const hand = matchPath("/past/:id/hand/:n", pathname);
   const past = hand ?? matchPath("/past/:id", pathname);
   const starting = pathname === "/new";
@@ -75,11 +81,13 @@ function HomeFor({ me, voiceIn }: { me: Me; voiceIn: string | null }) {
       ? "Feedback · Home Game"
       : tab === "minis"
         ? "Mini Games · Home Game"
-        : tab === "group"
-          ? "The group · Home Game"
-          : tab === "me"
-            ? "My profile · Home Game"
-            : "Home Game";
+        : tab === "training"
+          ? "Training · Home Game"
+          : tab === "group"
+            ? "The group · Home Game"
+            : tab === "me"
+              ? "My profile · Home Game"
+              : "Home Game";
   }, [tab, feedback]);
 
   const go = (to: string) => (e: React.MouseEvent) => {
@@ -101,6 +109,7 @@ function HomeFor({ me, voiceIn }: { me: Me; voiceIn: string | null }) {
             {(
               [
                 ["games", "/", "Games"],
+                ["training", "/training", "Training"],
                 ["group", "/group", "The group"],
                 ["me", "/me", "My profile"],
                 ["minis", "/mini-games", "Mini Games"],
@@ -132,6 +141,13 @@ function HomeFor({ me, voiceIn }: { me: Me; voiceIn: string | null }) {
         {practicing && (
           <section className="view" aria-label="Practice">
             <PracticeView />
+          </section>
+        )}
+        {tab === "training" && (
+          <section className="view" aria-label="Training">
+            <Suspense fallback={<p className="loading">Loading…</p>}>
+              <TrainingHome />
+            </Suspense>
           </section>
         )}
         {tab === "minis" && (

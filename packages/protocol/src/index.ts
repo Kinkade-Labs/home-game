@@ -31,6 +31,8 @@ import type {
   TableView,
   TournamentSettings,
 } from "@home-game/dealer";
+import type { PlayerType, Tendency } from "@home-game/training";
+import type { ConceptStrength, ItemKind, ItemProgress } from "@home-game/training/drills";
 
 export const AVATARS = [
   "shark",
@@ -406,6 +408,98 @@ export interface PracticeInfo {
   about: string;
   steps: string[];
   expect: string;
+  /** At an arena table: who's playing, as far as you've been told. */
+  arena?: ArenaInfo;
+}
+
+// The arena: a Hold'em practice table against the kinds of player you pick.
+
+/** `POST /api/practice` with `{ arena }`. Answers `{ id }`, as a demo does. */
+export interface ArenaSetup {
+  /** Two to nine, you included. */
+  seats: number;
+  /** In dollars. Default [1, 2]. */
+  blinds?: [small: number, big: number];
+  /** What everyone sits down with, in big blinds, 20 to 500. Default 100. */
+  stack?: number;
+  /** The bots buy in up to your stack between hands, so you keep playing as deep as you are. */
+  matchStacks?: boolean;
+  /** One for each other seat, clockwise from you. */
+  bots: ArenaSeat[];
+  straddle?: boolean;
+  /** Say what each bot is. A mystery one is never told, and with this off none are. */
+  showTypes: boolean;
+}
+
+export interface ArenaSeat {
+  /** `mystery`: the table picks, and keeps it to itself until you guess or ask. */
+  type: PlayerType | "mystery";
+  /** Not for a mystery seat: it would give them away. */
+  tendencies?: Tendency[];
+  /** In big blinds, if it isn't the table's. */
+  stack?: number;
+}
+
+export interface ArenaInfo {
+  /** In dollars. */
+  blinds: [small: number, big: number];
+  /** In big blinds. */
+  stack: number;
+  matchStacks: boolean;
+  straddle: boolean;
+  showTypes: boolean;
+  bots: ArenaBot[];
+}
+
+export interface ArenaBot {
+  /** Their id at the table. */
+  player: string;
+  name: string;
+  /** Null until you're told: a mystery seat, or a table that doesn't show types. */
+  type: PlayerType | null;
+  tendencies: Tendency[];
+  /** What you said they were. */
+  guess: PlayerType | null;
+}
+
+/** `POST /api/practice/:id/guess`: what you think a bot is. Your first guess counts, and tells you. */
+export interface ArenaGuess {
+  player: string;
+  type: PlayerType;
+}
+
+/** The answer to a guess, and each entry of `GET /api/practice/:id/reveal` (`{ bots }`). */
+export interface ArenaReveal extends ArenaBot {
+  type: PlayerType;
+  /** Null if you never guessed. */
+  right: boolean | null;
+}
+
+/**
+ * `GET /api/practice/:id/hands/:n/range?player=…`, once the hand is over: what this kind of player
+ * has after what they did, street by street. It's worked out from the public log, never from the
+ * cards they held.
+ */
+export interface ArenaRange {
+  hand: number;
+  player: string;
+  type: PlayerType;
+  /** They folded on the last street here: its range is what they folded from. */
+  folded: boolean;
+  streets: ArenaRangeStreet[];
+}
+
+export interface ArenaRangeStreet {
+  street: "pre" | "flop" | "turn" | "river";
+  board: Card[];
+  /** What they did, in order; `to` is their total that round, in cents. */
+  did: { did: "fold" | "check" | "call" | "bet" | "raise"; to?: number }[];
+  /** How many hands that is, unlikely ones counting for less. */
+  combos: number;
+  /** For the grid: "AKs" to how much of it they have, 0 to 1. Hands they don't have are left out. */
+  cells: Record<string, number>;
+  /** What those hands are on this board, strongest first. Shares add up to 1. Empty before the flop. */
+  holds: { label: string; share: number }[];
 }
 
 export type {
@@ -541,3 +635,103 @@ export interface ArcadeRun {
   kills: number;
   taken: number;
 }
+
+// Training (`/api/training`). Ids are the curriculum's (`@home-game/training`), which lives in the
+// browser: the Worker only checks their shape, so skip any the curriculum no longer has.
+
+/** How far a player is in a lesson. */
+export interface TrainingLesson {
+  /** A lesson's id ("bet-sizing.elastic"), or a module's ("bet-sizing") for its checkpoint. */
+  lesson: string;
+  /** The furthest step reached, counted from 0. */
+  step: number;
+  /** When they first finished it. Going through it again doesn't undo that. */
+  doneAt: number | null;
+  updatedAt: number;
+}
+
+/** A day they practised, by their own calendar. */
+export interface TrainingDay {
+  /** "2026-12-24". */
+  date: string;
+  /** 0 on a day of only reading. */
+  answers: number;
+  /** An estimate. */
+  minutes: number;
+}
+
+/** Somebody finished a module. All that anyone sees of anyone else's training. */
+export interface TrainingNews {
+  username: string;
+  displayName: string;
+  avatar: Avatar;
+  module: string;
+  at: number;
+}
+
+/** `GET /api/training`: the player's own training, and what the group's been finishing. */
+export interface TrainingHome {
+  lessons: TrainingLesson[];
+  concepts: ConceptStrength[];
+  /** Items ready to come back. */
+  due: number;
+  /** The last 28 days, oldest first; days off aren't listed. */
+  days: TrainingDay[];
+  /** The last 28 days, newest first, the player's own included. */
+  group: TrainingNews[];
+}
+
+/** `POST /api/training/step`: they got to a step, or finished. Answers with a `TrainingLesson`. */
+export interface TrainingStep {
+  /** A module's id when its checkpoint is what they're in: finishing that finishes the module. */
+  lesson: string;
+  /** Counted from 0. Going back a step never loses the furthest. */
+  step: number;
+  done?: boolean;
+  /** Their own date, "2026-12-24": counts a day of reading as a day practised. */
+  date?: string;
+}
+
+/** The most answers in one `TrainingAnswers`. */
+export const TRAINING_ANSWERS_LIMIT = 50;
+
+export interface TrainingAnswer {
+  /** The drill's id, or for a question in a lesson `lesson.question`. */
+  item: string;
+  kind: ItemKind;
+  /** One to eight; the one it's mostly about first. */
+  concepts: string[];
+  /** 0 to 1: best 1, fine 0.5, wrong 0; the average when an item has several questions. */
+  score: number;
+}
+
+/** `POST /api/training/answers`: a few at a time. */
+export interface TrainingAnswers {
+  /** Made once per batch (`crypto.randomUUID()`): sending it again after a lost reply counts once. */
+  id: string;
+  /** Their own date, "2026-12-24". */
+  date: string;
+  /** How long these took, if it was timed. Guessed without it. */
+  seconds?: number;
+  answers: TrainingAnswer[];
+}
+
+/** The answered items as they now stand, and how many are ready to come back. */
+export interface TrainingAnswered {
+  items: ItemProgress[];
+  due: number;
+}
+
+/** `GET /api/training/items`: everything they've answered, for `pickSession`. */
+export interface TrainingItems {
+  items: ItemProgress[];
+}
+
+/** `GET /api/training/review?limit=20`: what's ready to come back, worst and then oldest first. */
+export interface TrainingReview {
+  items: string[];
+  /** All that's ready, however many were asked for. */
+  due: number;
+}
+
+export type { ConceptStrength, ItemKind, ItemProgress };

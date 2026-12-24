@@ -1,0 +1,19 @@
+/* Training's tab makes five in Home's header: on a phone they sit closer so all of them show. */
+@media (max-width: 640px) {
+  .home .top .tabs {
+    gap: 0;
+    justify-content: space-between;
+    margin: 0 -6px;
+    width: calc(100% + 12px);
+  }
+  .home .top .tab {
+    flex: 0 1 auto;
+    padding: 0 6px;
+    font-size: clamp(12px, 3.5vw, 14px);
+    white-space: nowrap;
+  }
+  .home .top .tab[aria-selected="true"]::after {
+    left: 6px;
+    right: 6px;
+  }
+}

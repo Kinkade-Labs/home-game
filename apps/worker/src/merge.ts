@@ -1,7 +1,7 @@
 /**
  * An admin merges two accounts that are one person: everything the duplicate did becomes the kept
- * account's (games, results, payments, chat, their own cards, notes, devices still signed in), and
- * the duplicate goes. The one time a finished game's log changes: only whose name is on it
+ * account's (games, results, payments, chat, their own cards, notes, training, devices still signed
+ * in), and the duplicate goes. The one time a finished game's log changes: only whose name is on it
  * (`renamePlayer`), never what happened.
  *
  * Refused when it couldn't be put together, or could hand someone too much: both played in the
@@ -29,6 +29,7 @@ import { and, eq, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { AccountError } from "./accounts";
 import { admins, type Env } from "./env";
+import { mergeTraining } from "./training";
 
 /** Log rows rewritten per statement: one bound JSON value, well under D1's 2 MB. */
 const ROWS = 500;
@@ -142,6 +143,7 @@ export async function mergePlayers(env: Env, by: string, keep: string, duplicate
             sql`NOT EXISTS (SELECT 1 FROM arcade_spots WHERE claimed_by = ${keep})`,
           ),
         ),
+      ...mergeTraining(db, keep, duplicate),
       // Whoever's signed in on the duplicate stays signed in, as the account that's kept.
       db.update(sessions).set(to).where(eq(sessions.username, duplicate)),
       ...logs,

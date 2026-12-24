@@ -237,3 +237,58 @@ for (const count of [9, 10]) {
     expect(new Set(view.hand?.seats.map((seat) => seat.id)).size).toBe(count);
   });
 }
+
+describe("a brain for the bots", () => {
+  const brainy = scenarioById("free-nlhe") as Scenario;
+  const toAct = () => {
+    let state = openPractice("p1", brainy, YOU, 1_000).state;
+    for (let guard = 0; guard < 20 && !state.hand?.toAct?.startsWith("bot:"); guard++) {
+      const at = nextAlarm(state) as number;
+      state = wake(state, { now: at, random: seededRandom(5) }).state;
+    }
+    return state;
+  };
+  const cursor: ScriptCursor = { hand: 0, used: {} };
+
+  test("is asked with the bot's own view, and what it says is played", () => {
+    const state = toAct();
+    const bot = state.hand?.toAct as string;
+    let asked = 0;
+    const move = botCommand(state, brainy, cursor, seededRandom(1), (who, view) => {
+      asked++;
+      expect(who).toBe(bot);
+      expect(view.you).toEqual({ id: bot, cards: state.hand?.players[bot]?.hole as string[] });
+      const others = state.hand?.order.filter((id) => id !== bot) ?? [];
+      const hidden = others.flatMap((id) => state.hand?.players[id]?.hole ?? []);
+      for (const card of cardsIn(view)) expect(hidden).not.toContain(card);
+      return { type: "fold" };
+    });
+    expect(asked).toBe(1);
+    expect(move?.command).toEqual({ type: "act", player: bot, action: { type: "fold" } });
+  });
+
+  test("a brain with nothing to say leaves it to the bot's style", () => {
+    const state = toAct();
+    expect(botCommand(state, brainy, cursor, seededRandom(1), () => null)).toEqual(
+      botCommand(state, brainy, cursor, seededRandom(1)),
+    );
+  });
+
+  test("a demo's script comes before it", () => {
+    const demo = scenarioById("rebuy") as Scenario;
+    let state = openPractice("p1", demo, YOU, 1_000).state;
+    for (let guard = 0; guard < 20 && state.hand?.toAct !== "bot:tilt"; guard++) {
+      const now = nextAlarm(state) as number;
+      state =
+        state.hand?.toAct === YOU
+          ? apply(
+              state,
+              { type: "act", player: YOU, action: { type: "call" } },
+              { now, random: seededRandom(1) },
+            ).state
+          : wake(state, { now, random: practiceRandom(state, demo, YOU) }).state;
+    }
+    const move = botCommand(state, demo, cursor, seededRandom(1), () => ({ type: "fold" }));
+    expect(move?.command).toMatchObject({ action: { type: "raise", to: 1_000 } });
+  });
+});

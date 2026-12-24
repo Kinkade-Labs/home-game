@@ -43,6 +43,13 @@
       "when": 1797995228421,
       "tag": "0005_arcade",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798100197124,
+      "tag": "0006_training",
+      "breakpoints": true
     }
   ]
 }

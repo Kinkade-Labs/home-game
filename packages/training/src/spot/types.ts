@@ -72,7 +72,12 @@ export interface SpotChange {
   /** Merged by seat. */
   villains?: Partial<Record<Position, Partial<SpotPlayer>>>;
   /** Replaces whole streets; `null` removes one (and every street after it). */
-  line?: { pre?: string; flop?: SpotLine["flop"] | null; turn?: SpotLine["turn"] | null; river?: SpotLine["river"] | null };
+  line?: {
+    pre?: string;
+    flop?: SpotLine["flop"] | null;
+    turn?: SpotLine["turn"] | null;
+    river?: SpotLine["river"] | null;
+  };
 }
 
 /** Where in the hand to stop: after this many acts of a street. Default: the end of the line. */

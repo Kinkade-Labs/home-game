@@ -69,11 +69,20 @@ export type Block =
   | { kind: "spectrum"; title: string; rows: SpectrumRow[]; note?: Text }
   | { kind: "compare"; head: string[]; rows: string[][]; note?: Text }
   /** Arithmetic, a line at a time. The checker evaluates `sum` ("112 / (335 + 112)") against `is`. */
-  | { kind: "math"; title: string; lines: { say: Text; sum?: string; is?: number; unit?: "%" | "$" | ":1" | "" }[] }
+  | {
+      kind: "math";
+      title: string;
+      lines: { say: Text; sum?: string; is?: number; unit?: "%" | "$" | ":1" | "" }[];
+    }
   | { kind: "question"; question: Question }
   | { kind: "what-if"; whatIf: WhatIf }
   /** A tool on the page, already filled in. */
-  | { kind: "tool"; tool: "odds" | "equity" | "outs" | "spr" | "combos"; title: string; preset: Record<string, string | number> };
+  | {
+      kind: "tool";
+      tool: "odds" | "equity" | "outs" | "spr" | "combos";
+      title: string;
+      preset: Record<string, string | number>;
+    };
 
 export interface RangeLayer {
   label: string;
@@ -103,17 +112,43 @@ interface QuestionBase {
 export type Verdict = "best" | "fine" | "wrong";
 
 export type Question =
-  | (QuestionBase & { kind: "choice"; options: { id: string; label: Text; verdict: Verdict; why: Text }[] })
+  | (QuestionBase & {
+      kind: "choice";
+      options: { id: string; label: Text; verdict: Verdict; why: Text }[];
+    })
   /** Several may be right. */
-  | (QuestionBase & { kind: "pick"; options: { id: string; label: Text; right: boolean; why?: Text }[] })
-  /** Your move at the table above. `size` is a share of the pot (after calling, for a raise). */
+  | (QuestionBase & {
+      kind: "pick";
+      options: { id: string; label: Text; right: boolean; why?: Text }[];
+    })
+  /**
+   * Your move at the table above. `size` is a share of the pot (after calling, for a raise). Or
+   * `to`: an exact total for the street in dollars, for preflop raises people think of that way.
+   */
   | (QuestionBase & {
       kind: "act";
-      options: { id: string; act: "fold" | "check" | "call" | "bet" | "raise" | "allin"; size?: number; verdict: Verdict; why: Text }[];
+      options: {
+        id: string;
+        act: "fold" | "check" | "call" | "bet" | "raise" | "allin";
+        size?: number;
+        to?: number;
+        verdict: Verdict;
+        why: Text;
+      }[];
     })
   /** Slide to a bet size, as a share of the pot. Bands cover the whole slider, in order. */
-  | (QuestionBase & { kind: "size"; from: number; to: number; bands: { upTo: number; verdict: Verdict; why: Text }[] })
-  | (QuestionBase & { kind: "number"; answer: number; within: number; unit: "%" | "$" | ":1" | "combos" | "outs" | "bb" | "" })
+  | (QuestionBase & {
+      kind: "size";
+      from: number;
+      to: number;
+      bands: { upTo: number; verdict: Verdict; why: Text }[];
+    })
+  | (QuestionBase & {
+      kind: "number";
+      answer: number;
+      within: number;
+      unit: "%" | "$" | ":1" | "combos" | "outs" | "bb" | "";
+    })
   /** Put hands (or ideas) in buckets. With `hands` the combos are counted from the notation, live cards only. */
   | (QuestionBase & {
       kind: "sort";

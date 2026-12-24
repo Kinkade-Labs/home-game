@@ -4,7 +4,7 @@ company: personal
 state: building
 patterns: [stack, workers-and-deploys, data, secrets-and-access, testing]
 checked: 2026-12-23
-covers: [package.json, packages/arcade/src/rat-and-man, apps/worker/src/arcade.ts, apps/worker/src/battle.ts, apps/worker/src/battle-room.ts, apps/worker/wrangler.jsonc, apps/worker/src/practice-room.ts, apps/worker/src/app.ts, apps/worker/src/accounts.ts, apps/worker/src/table-room.ts, apps/web/vite.config.ts, .github/workflows/home-game.yml, .env.example, scripts]
+covers: [package.json, packages/arcade/src/rat-and-man, apps/worker/src/arcade.ts, apps/worker/src/training.ts, packages/training/src/drills, apps/worker/src/battle.ts, apps/worker/src/battle-room.ts, apps/worker/wrangler.jsonc, apps/worker/src/practice-room.ts, apps/worker/src/app.ts, apps/worker/src/accounts.ts, apps/worker/src/table-room.ts, apps/web/vite.config.ts, .github/workflows/home-game.yml, .env.example, scripts]
 ---
 
 # Home Game
@@ -158,6 +158,25 @@ Runs on your own are played in the browser, so scores are taken on trust. Each b
 run by its own Durable Object (`apps/worker/src/battle-room.ts`, its rules in `battle.ts`), which
 sends every screen the field ten times a second and keeps going through a deploy.
 
+## Training
+
+Lessons, drills and practice on how to think a hand through at a live table. The curriculum, the spots
+it's taught on and the drill logic are `packages/training`: pure, no I/O, and in the browser, which marks
+the answers. The words are in [CONTEXT.md](CONTEXT.md#training).
+
+**What's kept** (`apps/worker/src/training.ts`): the furthest step in each lesson, the last answer to each
+question and when it's due back, and the days you practised. Only you see any of it, and nobody is ranked;
+the group sees only who finished a module lately. Scores are taken on trust. The Worker doesn't have
+the curriculum, so it checks an id's shape and no more: the browser skips ids that are gone, and changing
+an id loses everyone's progress on it. A module is finished when its checkpoint is, kept as a lesson
+under the module's own id (no dot).
+
+**What comes next** (`packages/training/src/drills`): `schedule` says when an answer comes back, and
+`pickSession` builds a drill session: reviews that are due, then more of what you're weak at, then
+something new, mixed up and with the rivers last.
+
+<!-- To write as they land: the lessons and how to add one, the practice arena and its bots, the daily Stack Builder. -->
+
 ## Sit and go
 
 **Start a sit & go** on Home opens a one-table tournament: an entry fee, starting chips, blinds that
@@ -210,12 +229,12 @@ and, with more than one, a choice of which. A microphone that's on but picks up 
 Admins can open a finished game's results in Past games and confirm **Delete test game**.
 This removes the whole game from D1, including hands, card records, chat, payments and results
 that feed stats and leaderboards. In The group, open another player's row to delete an unused
-account. Deletion removes the Google connection and invalidates sessions and reset links. A game the player hosted or bought into
+account. Deletion removes the Google connection and their training, and invalidates sessions and reset links. A game the player hosted or bought into
 keeps the account in place so its history and settle-up stay attached to the right person.
 
 When one person has two accounts, open the row of the one to keep, pick the duplicate and
-**Merge**. Its games, results, payments, chat, card records, notes and signed-in devices move to the
-kept account, along with its Google connection if the kept one has none, and the duplicate is
+**Merge**. Its games, results, payments, chat, card records, notes, training and signed-in devices move
+to the kept account, along with its Google connection if the kept one has none, and the duplicate is
 deleted. It can't be undone. A merge is refused while either is in a live game, if both played in
 the same game, if the duplicate is an admin, or into another admin's account
 (`apps/worker/src/merge.ts`).

@@ -19,6 +19,7 @@
         "@home-game/arcade": "workspace:*",
         "@home-game/dealer": "workspace:*",
         "@home-game/protocol": "workspace:*",
+        "@home-game/training": "workspace:*",
         "react": "^19.3.0",
         "react-dom": "^19.3.0",
         "react-router-dom": "^7.18.4",
@@ -43,6 +44,7 @@
         "@home-game/db": "workspace:*",
         "@home-game/dealer": "workspace:*",
         "@home-game/protocol": "workspace:*",
+        "@home-game/training": "workspace:*",
         "drizzle-orm": "^0.45.4",
         "hono": "^4.13.13",
       },
@@ -75,6 +77,7 @@
       "dependencies": {
         "@home-game/arcade": "workspace:*",
         "@home-game/dealer": "workspace:*",
+        "@home-game/training": "workspace:*",
       },
     },
     "packages/training": {

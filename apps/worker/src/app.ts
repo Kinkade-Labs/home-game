@@ -44,8 +44,10 @@ import { gameReplay, group, home, markPayment, pastGame } from "./home";
 import { mergePlayers } from "./merge";
 import { sha256 } from "./passwords";
 import { displayNameOf } from "./players";
+import { ArenaError, parseArena } from "./practice-arena";
 import { gameId, parseSettings, storedSettings } from "./settings";
 import { PLAYER_HEADER, SESSION_HEADER } from "./table-room";
+import { training } from "./training";
 import { iceServers } from "./voice";
 
 export const app = new Hono<AppEnv>();
@@ -80,6 +82,7 @@ app.use("/api/*", async (c, next) => {
 app.onError((error, c) => {
   if (error instanceof AccountError)
     return c.json({ error: error.message, similar: error.similar }, error.status);
+  if (error instanceof ArenaError) return c.json({ error: error.message }, 400);
   if (error instanceof TableError) return c.json({ error: error.message }, 400);
   console.error("request failed", c.req.method, new URL(c.req.url).pathname);
   return c.json({ error: "Something went wrong." }, 500);
@@ -185,6 +188,7 @@ app.use("/api/*", async (c, next) => {
 
 app.route("/api", beacon);
 app.route("/api/arcade", arcade);
+app.route("/api/training", training);
 
 function requireAdmin(c: { env: Env; get: (k: "user") => string }) {
   if (!admins(c.env).has(c.get("user"))) throw new AccountError("Admins only.", 403);
@@ -339,13 +343,22 @@ app.get("/api/games/:id/ws", async (c) => {
   return c.env.TABLES.get(c.env.TABLES.idFromName(id)).fetch(upgrade);
 });
 
-/** Opens a practice table (a demo, or free play at a game) for the signed-in player only. */
+/** Opens a practice table (a demo, free play or an arena) for the signed-in player only. */
 app.post("/api/practice", async (c) => {
   const body = await json(c);
+  const setup = body.arena === undefined ? null : parseArena(body.arena);
   const scenario = typeof body.scenario === "string" ? body.scenario : "";
   const letters = "abcdefghjkmnpqrstuvwxyz23456789";
   const bytes = crypto.getRandomValues(new Uint8Array(8));
   const id = `practice-${[...bytes].map((b) => letters[b % letters.length]).join("")}`;
+  if (setup) {
+    await c.env.PRACTICE.get(c.env.PRACTICE.idFromName(id)).openArena({
+      id,
+      setup,
+      owner: c.get("user"),
+    });
+    return c.json({ id });
+  }
   try {
     await c.env.PRACTICE.get(c.env.PRACTICE.idFromName(id)).openPractice({
       id,
@@ -373,6 +386,44 @@ app.get("/api/practice/:id/ws", async (c) => {
   const upgrade = new Request(c.req.raw.url, { method: "GET", headers });
   return c.env.PRACTICE.get(c.env.PRACTICE.idFromName(id)).fetch(upgrade);
 });
+
+const practiceTable = (c: Context<AppEnv>) => {
+  const id = c.req.param("id") ?? "";
+  if (!/^practice-[a-z0-9]{8}$/.test(id)) return null;
+  return c.env.PRACTICE.get(c.env.PRACTICE.idFromName(id));
+};
+/** The arena's own questions. The table answers only its owner, and null to anyone else. */
+const arenaAnswer = async (c: Context<AppEnv>, ask: () => unknown) => {
+  try {
+    const answer = await ask();
+    return answer ? c.json(answer) : c.json({ error: "No such practice table." }, 404);
+  } catch (error) {
+    // What's wrong with the question crosses the Durable Object boundary as a plain Error.
+    return c.json({ error: (error as Error).message }, 400);
+  }
+};
+
+app.post("/api/practice/:id/guess", async (c) => {
+  const { player, type } = await json(c);
+  return arenaAnswer(c, () => practiceTable(c)?.guess(c.get("user"), player, type));
+});
+
+app.get("/api/practice/:id/reveal", (c) =>
+  arenaAnswer(c, async () => {
+    const bots = await practiceTable(c)?.reveal(c.get("user"));
+    return bots ? { bots } : null;
+  }),
+);
+
+app.get("/api/practice/:id/hands/:n/range", (c) =>
+  arenaAnswer(c, () =>
+    practiceTable(c)?.handRange(
+      c.get("user"),
+      Number(c.req.param("n")),
+      c.req.query("player") ?? "",
+    ),
+  ),
+);
 
 /** How this browser reaches the others in voice. Fresh relay credentials each time. */
 app.get("/api/voice/ice", async (c) => {

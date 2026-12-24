@@ -6,7 +6,7 @@
  *
  * Times are milliseconds since the epoch. Amounts are cents.
  */
-import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, integer, primaryKey, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 /** A player: anyone with an account, made with the group passcode. The username never changes. */
 export const players = sqliteTable("players", {
@@ -288,4 +288,83 @@ export const arcadeBattlePlayers = sqliteTable(
     primaryKey({ columns: [t.battleId, t.username] }),
     index("arcade_battle_players_user").on(t.username),
   ],
+);
+
+/**
+ * Training: how far a player is in each lesson, or in a module's checkpoint (its id, with no dot).
+ * The lessons themselves are in the app (packages/training); only ids are kept here.
+ */
+export const trainingLessons = sqliteTable(
+  "training_lessons",
+  {
+    username: text("username")
+      .notNull()
+      .references(() => players.username, { onDelete: "cascade" }),
+    lesson: text("lesson").notNull(),
+    /** The furthest step reached, counted from 0. */
+    step: integer("step").notNull(),
+    /** When they first finished it. */
+    doneAt: integer("done_at"),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.username, t.lesson] }),
+    index("training_lessons_done").on(t.doneAt),
+  ],
+);
+
+/** Each question or drill a player has answered: their last answer, and when it comes back. */
+export const trainingItems = sqliteTable(
+  "training_items",
+  {
+    username: text("username")
+      .notNull()
+      .references(() => players.username, { onDelete: "cascade" }),
+    item: text("item").notNull(),
+    kind: text("kind", { enum: ["lesson", "drill", "daily"] }).notNull(),
+    /** What it's about, JSON: concept ids, the main one first. */
+    concepts: text("concepts").notNull(),
+    /** The last answer, 0 to 1. */
+    score: real("score").notNull(),
+    seen: integer("seen").notNull(),
+    right: integer("right").notNull(),
+    /** Which wait it's on (packages/training/src/drills/schedule.ts). */
+    box: integer("box").notNull(),
+    /** Null: it doesn't come back (a daily hand). */
+    dueAt: integer("due_at"),
+    lastAt: integer("last_at").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.username, t.item] }),
+    index("training_items_due").on(t.username, t.dueAt),
+  ],
+);
+
+/** The days a player practised, by their own calendar. Only ever shown to them. */
+export const trainingDays = sqliteTable(
+  "training_days",
+  {
+    username: text("username")
+      .notNull()
+      .references(() => players.username, { onDelete: "cascade" }),
+    /** "2026-12-24". */
+    date: text("date").notNull(),
+    answers: integer("answers").notNull().default(0),
+    /** An estimate. */
+    seconds: integer("seconds").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.username, t.date] })],
+);
+
+/** Batches of answers already counted, kept a week, so one sent twice counts once. */
+export const trainingBatches = sqliteTable(
+  "training_batches",
+  {
+    username: text("username")
+      .notNull()
+      .references(() => players.username, { onDelete: "cascade" }),
+    id: text("id").notNull(),
+    at: integer("at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.username, t.id] })],
 );

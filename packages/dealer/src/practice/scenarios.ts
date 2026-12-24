@@ -14,6 +14,11 @@ export interface ScenarioSeat {
   who: string;
   stack: number;
   style?: BotStyle;
+  /** For a seat that isn't one of `BOTS`: how it's shown. */
+  name?: string;
+  avatar?: string;
+  /** Between hands, tops back up to `stack` once it's under this. Missing: only when it's broke. */
+  topUpBelow?: number;
 }
 
 export interface ScenarioHand {
@@ -42,6 +47,8 @@ export interface Scenario {
   autoApproveRebuys: boolean;
   /** What's lined up when the table opens (you're the host), in order. */
   lineup?: LineupPlay[];
+  /** Between hands, bots with less than you buy in up to what you have, so the depth is yours. */
+  matchYou?: boolean;
 }
 
 const ALL_IN = (to: number): Action => ({ type: "raise", to });
@@ -342,6 +349,53 @@ export function freePlay(game: string): Scenario {
     ],
     hands: [],
     autoApproveRebuys: true,
+  };
+}
+
+export interface ArenaSeat {
+  id: string;
+  name: string;
+  avatar: string;
+  /** In cents. */
+  stack: number;
+  topUpBelow?: number;
+}
+
+export interface Arena {
+  title: string;
+  about: string;
+  /** In cents. */
+  blinds: { small: number; big: number };
+  /** Yours, in cents. */
+  stack: number;
+  bots: ArenaSeat[];
+  straddle: boolean;
+  /** Keep the bots' stacks up with yours. */
+  matchStacks: boolean;
+}
+
+/** A Hold'em table of the bots you picked, to practise against: no stacked cards, no side games. */
+export function arenaScenario(arena: Arena): Scenario {
+  const { blinds, bots, stack } = arena;
+  const most = Math.max(stack, ...bots.map((b) => b.stack));
+  return {
+    id: "arena",
+    title: arena.title,
+    about: arena.about,
+    steps: [],
+    expect: "",
+    settings: practice({
+      seats: bots.length + 1,
+      stakes: { smallBlind: blinds.small, bigBlind: blinds.big, ante: 0 },
+      buyIn: { min: blinds.big, max: most },
+      straddles: arena.straddle ? 1 : 0,
+      // Practising is thinking: nobody's waiting for you.
+      turnSeconds: 300,
+    }),
+    seats: [{ who: "you", stack }, ...bots.map(({ id, ...seat }) => ({ who: id, ...seat }))],
+    hands: [],
+    autoApproveRebuys: true,
+    matchYou: arena.matchStacks,
   };
 }
 

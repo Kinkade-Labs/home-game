@@ -1,6 +1,6 @@
 ---
-checked: 2026-12-23
-covers: [packages/dealer/src/table.ts, packages/dealer/src/hand.ts, packages/dealer/src/lineup.ts, packages/dealer/src/stakes.ts, packages/dealer/src/runout.ts, packages/dealer/src/stats.ts, packages/dealer/src/tournament.ts, packages/dealer/src/rules/types.ts, packages/dealer/src/rules/stud.ts, packages/dealer/src/rules/triple-draw.ts, packages/dealer/src/rules/destino.ts, packages/dealer/src/side-games/types.ts, packages/dealer/src/side-games/games.ts]
+checked: 2026-12-24
+covers: [packages/dealer/src/table.ts, packages/dealer/src/hand.ts, packages/dealer/src/lineup.ts, packages/dealer/src/stakes.ts, packages/dealer/src/runout.ts, packages/dealer/src/stats.ts, packages/dealer/src/tournament.ts, packages/dealer/src/rules/types.ts, packages/dealer/src/rules/stud.ts, packages/dealer/src/rules/triple-draw.ts, packages/dealer/src/rules/destino.ts, packages/dealer/src/side-games/types.ts, packages/dealer/src/side-games/games.ts, packages/training/src/content/types.ts, packages/training/src/drills]
 ---
 
 # Home Game: the words
@@ -201,6 +201,28 @@ as the code uses them.
 - **Tank time**: how long a player takes to decide, as a total and an average per decision, per
   game and lifetime. Each betting or drawing decision is timed from the hand event before it (what
   put the turn on them) to the decision's own time in the log (`tankTimes`).
+
+## Training
+
+- **Training**: learning to think a hand through, against the kind of players we actually play. Its own
+  part of the app: never money, never poker stats. Yours is private; the group sees only that you
+  finished a module.
+- **Module**: a run of lessons on one part of the game, ending in its checkpoint. Some need others first.
+- **Lesson**: one question you'd ask yourself at the table, taught in **steps** (a screen each) that
+  explain it, show it on the table and ask you, then its drills.
+- **Spot**: one Hold'em hand told up to a decision, always with how it got there. The dealer deals it, so
+  its pot, stacks and choices are real.
+- **Player type**: the bucket you'd put somebody in (nit, reg, rec, station, whale, maniac). A lean, not
+  a script. Not a **player**, who has an account.
+- **Concept**: one idea with a glossary entry. Every question says which it's about, and how you're
+  doing is kept by concept (**strength**: your last answers on it, recent ones counting for more).
+- **Drill**: a question, or a few about one hand, for the reps after a lesson. A **session** is a run of
+  them, mixed (`pickSession`), or picked with the **filters**.
+- **What-if**: the same spot with one thing changed (your cards, the depth, who it's against), asked again.
+- **Checkpoint**: a module's last test: whole spots, mixed, with nothing saying which idea they're
+  about. Finishing it finishes the module.
+- **Review**: something you've answered, back again when it's **due**: tomorrow after a miss, then 1, 3, 7,
+  16 and 35 days out as you keep getting it right (`schedule`). A daily hand never comes back.
 
 ## Mini Games
 

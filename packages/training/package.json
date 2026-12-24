@@ -7,7 +7,11 @@
     ".": "./src/index.ts",
     "./bots": "./src/bots/index.ts",
     "./content": "./src/content/index.ts",
-    "./stack": "./src/stack/index.ts"
+    "./drills": "./src/drills/index.ts",
+    "./players": "./src/players.ts",
+    "./stack": "./src/stack/index.ts",
+    "./spot": "./src/spot/index.ts",
+    "./poker": "./src/poker/index.ts"
   },
   "scripts": {
     "test": "bun test --timeout 120000",

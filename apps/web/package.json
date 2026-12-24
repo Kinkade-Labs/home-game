@@ -13,6 +13,7 @@
     "@home-game/arcade": "workspace:*",
     "@home-game/dealer": "workspace:*",
     "@home-game/protocol": "workspace:*",
+    "@home-game/training": "workspace:*",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "react-router-dom": "^7.18.4"

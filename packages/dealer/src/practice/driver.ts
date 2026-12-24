@@ -18,13 +18,20 @@ import {
   type TableState,
   upcomingDeal,
 } from "../table";
-import { handView } from "../view";
+import { type HandView, handView } from "../view";
 import { BOTS, botAction, isBot } from "./bots";
 import type { Scenario } from "./scenarios";
 import { dealing, stackedRandom } from "./stacked";
 
 /** Where each bot is in its script for the current hand. */
 export type ScriptCursor = { hand: number; used: Record<string, number> };
+
+/**
+ * How a bot plays, when it's smarter than its style (bots.ts): given the bot and its own view of
+ * the hand, its move, or null to leave it to the style. It's handed in, because the players that
+ * know poker live in the training package and the dealer depends on nothing.
+ */
+export type BotBrain = (bot: string, view: HandView) => Action | null;
 
 const who = (you: string, id: string) => (id === "you" ? you : id);
 
@@ -82,6 +89,7 @@ export function botCommand(
   scenario: Scenario,
   cursor: ScriptCursor,
   random: Random,
+  brain?: BotBrain,
 ): { command: Command; cursor: ScriptCursor } | null {
   const hand = state.hand;
   const used = cursor.hand === state.handNumber ? cursor.used : {};
@@ -120,7 +128,7 @@ export function botCommand(
     const style = scenario.seats.find((s) => s.who === bot)?.style ?? "loose";
     const action = fits(scripted, view.options)
       ? (scripted as Action)
-      : botAction(view, style, random);
+      : (brain?.(bot, view) ?? botAction(view, style, random));
     if (!action) return null;
     return {
       command: { type: "act", player: bot, action },
@@ -139,6 +147,8 @@ export function botCommand(
     if (winner) return { command: { type: "show", player: winner }, cursor };
   }
   if (!hand || hand.phase === "done") {
+    const topUp = scenario.id === "arena" ? topUpFor(state, scenario) : null;
+    if (topUp) return { command: topUp, cursor };
     for (const seat of state.seats) {
       if (!seat || !isBot(seat.player) || seat.stack > 0 || seat.queuedRebuy > 0) continue;
       const waiting = state.rebuyRequests.find((q) => q.player === seat.player);
@@ -147,10 +157,46 @@ export function botCommand(
       }
       if (!waiting) {
         return {
-          command: { type: "rebuy", player: seat.player, amount: state.settings.buyIn.max },
+          command: {
+            type: "rebuy",
+            player: seat.player,
+            amount: startingStack(scenario, seat.player) ?? state.settings.buyIn.max,
+          },
           cursor,
         };
       }
+    }
+  }
+  return null;
+}
+
+/** What an arena's bot sat down with. A demo's bots rebuy for the most the table allows. */
+function startingStack(scenario: Scenario, bot: string): number | null {
+  if (scenario.id !== "arena") return null;
+  return scenario.seats.find((s) => s.who === bot)?.stack ?? null;
+}
+
+/**
+ * An arena's bots keep themselves in chips between hands: back to what they sat down with once
+ * they're under their mark, or up to your stack when the table matches it.
+ */
+function topUpFor(state: TableState, scenario: Scenario): Command | null {
+  const { buyIn } = state.settings;
+  const stacks = state.seats.flatMap((s) => (s ? [s.stack + s.queuedRebuy] : []));
+  const you = state.seats.find((s) => s && !isBot(s.player));
+  const yours = you ? you.stack + you.queuedRebuy : 0;
+  for (const seat of state.seats) {
+    if (!seat || !isBot(seat.player) || seat.queuedRebuy > 0 || seat.leaving) continue;
+    const wants = scenario.seats.find((s) => s.who === seat.player);
+    if (!wants) continue;
+    const to = scenario.matchYou ? Math.max(wants.stack, yours) : wants.stack;
+    // A few chips short isn't worth a rebuy every hand.
+    const below = scenario.matchYou ? 0.85 * to : (wants.topUpBelow ?? 1);
+    // The table lets anyone buy up to the biggest stack at it.
+    const room = Math.max(buyIn.max, ...stacks) - seat.stack;
+    const amount = Math.min(to - seat.stack, room);
+    if (seat.stack < below && amount >= buyIn.min) {
+      return { type: "rebuy", player: seat.player, amount };
     }
   }
   return null;
@@ -199,10 +245,10 @@ export function botPlayers(scenario: Scenario) {
           s.who,
           {
             username: s.who,
-            name: bot?.name ?? s.who,
-            displayName: bot?.name ?? s.who,
+            name: s.name ?? bot?.name ?? s.who,
+            displayName: s.name ?? bot?.name ?? s.who,
             venmo: "",
-            avatar: bot?.avatar ?? "robot",
+            avatar: s.avatar ?? bot?.avatar ?? "robot",
           },
         ];
       }),

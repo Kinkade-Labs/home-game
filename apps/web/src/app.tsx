@@ -9,12 +9,15 @@
  *   /new              Start a game, over Home
  *   /practice         Practice: demos and free play against bots (Home)
  *   /practice/:id     a practice table (TablePage with `practice`)
+ *   /training[/:module]  Home: Training (the path, a module, /training/glossary)
+ *   /training/:module/:lesson[/drills]  a lesson and its drills, full screen; also
+ *   /training/:module/checkpoint
  *   /mini-games       Home: Mini Games, each at its own address:
  *   /mini-games/rat-and-man[/solo]      /mini-games/rat-and-man/b/:id  a game with friends
  *   /replay/:id/:n    hand n of a game played back on the table (in a frame over the table or
  *                     a past game: ReplayModal)
  */
-import { useCallback, useState } from "react";
+import { lazy, Suspense, useCallback, useState } from "react";
 import { Navigate, Route, Routes, useLocation, useMatch } from "react-router-dom";
 import { JoinPage } from "./auth/join";
 import { ResetPage } from "./auth/reset";
@@ -24,6 +27,18 @@ import { HomeApp } from "./home/home-app";
 import { useMe } from "./me";
 import { ReplayPage } from "./table/replay-page";
 import { TablePage } from "./table/table-page";
+import { EXTRAS } from "./training/extras";
+
+/** The Training pages that take the whole screen; the rest are a Home tab. */
+const FULL_TRAINING = [
+  "/training/:module/:lesson",
+  "/training/:module/:lesson/drills",
+  "/training/:module/checkpoint",
+  ...EXTRAS.filter((x) => x.full).map((x) => `/training/${x.path}/*`),
+];
+
+/** Lessons are their own chunk: Home and the table don't carry them. */
+const TrainingRun = lazy(() => import("./training/run-routes"));
 
 export function App() {
   // The table is outside the routes, so it can outlive its address: while you're in voice it stays,
@@ -67,6 +82,31 @@ export function App() {
           }
         />
         <Route path="/g/:id" element={null} />
+        {FULL_TRAINING.map((path) => (
+          <Route
+            key={path}
+            path={path}
+            element={
+              <SignedIn>
+                <Suspense fallback={null}>
+                  <TrainingRun />
+                </Suspense>
+              </SignedIn>
+            }
+          />
+        ))}
+        {/* These have pages of their own under them, which a lesson's address would catch. */}
+        {EXTRAS.filter((x) => !x.full).map((x) => (
+          <Route
+            key={x.path}
+            path={`/training/${x.path}/*`}
+            element={
+              <SignedIn>
+                <HomeApp voiceIn={voiceIn} />
+              </SignedIn>
+            }
+          />
+        ))}
         {/* Links from when Mini Games was the arcade. */}
         <Route path="/arcade/*" element={<Moved />} />
         <Route
