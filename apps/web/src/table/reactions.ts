@@ -37,6 +37,7 @@ export const REACTION_EMOJI: Record<Reaction, string> = {
   connor: "🦚",
   hunter: "🦁",
   angst: "🖤",
+  sandworm: "☀️",
 };
 
 /** The menu's label under each. */
@@ -60,6 +61,7 @@ export const REACTION_LABEL: Record<Reaction, string> = {
   connor: "Peacock",
   hunter: "Lion",
   angst: "Angst",
+  sandworm: "Lisan al-Ghaib",
 };
 
 /** "Marcus sent the peacock to Dev". By animal, not by person: everyone knows who they are. */
@@ -71,6 +73,7 @@ export const FRIEND_NAME: Record<Friend, string> = {
   connor: "the peacock",
   hunter: "the lion",
   angst: "the angst",
+  sandworm: "the sandworm",
 };
 
 /** What the bubble says when you call one over to your own seat. */
@@ -82,6 +85,7 @@ export const FRIEND_CHEER: Record<Friend, string> = {
   connor: "Ta-da! 🦚",
   hunter: "ROAR 🦁",
   angst: "Nobody gets me 🖤",
+  sandworm: "Lisan al-Ghaib!",
 };
 
 /** "Marcus threw a rat at Dev": 2G's words for each. */

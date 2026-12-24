@@ -74,6 +74,15 @@ function renderPractice(phone: boolean, nit = false) {
   };
 }
 
+it("sends the Lisan al-Ghaib cheer to the seat you tapped", () => {
+  const { container, command } = renderPractice(true);
+  const seat = container.querySelector<HTMLButtonElement>(".seat[data-p]");
+  if (!seat) throw new Error("Expected an occupied seat");
+  fireEvent.click(seat);
+  fireEvent.click(screen.getByRole("button", { name: "Lisan al-Ghaib" }));
+  expect(command).toHaveBeenCalledWith({ type: "react", to: seat.dataset.p, kind: "sandworm" });
+});
+
 it("asks a seated player who hasn't answered about a nit round, until they have", () => {
   const { container, command, data, redraw } = renderPractice(true);
   const vote = {

@@ -1,6 +1,6 @@
 /**
  * The friends you can send to a seat: characters from A Song of Rat and Man, with the art they have
- * there, and Dumpling Sam and Angst (public/friends). Each comes to someone's seat, does their bit
+ * there, plus Dumpling Sam, Angst and the sandworm (public/friends). Each visits a seat, does their bit
  * and goes. One at a time, and they take no taps. Rat Jack also opens ¡Destino!.
  */
 import type { Friend } from "@home-game/dealer";
@@ -66,6 +66,7 @@ const ANGST_FLIPS: Strip = {
 };
 /** His head alone: all of him is too small to know on a button. */
 const ANGST_FACE: Strip = { src: "/friends/angst-face.webp", frames: 1, ms: 0, ground: 1 };
+const SANDWORM: Strip = { src: "/friends/sandworm.webp", frames: 5, ms: 0, ground: 0.97 };
 const WING = path("wing");
 
 /** Where a strip's picture sits to show one frame. */
@@ -80,6 +81,7 @@ const FACE: Record<Friend, [Strip, number]> = {
   connor: [CONNOR_FANS, 3],
   hunter: [HUNTER_ROARS, 2],
   angst: [ANGST_FACE, 0],
+  sandworm: [SANDWORM, 3],
 };
 
 /** One of them standing still, for the buttons. */
@@ -526,6 +528,54 @@ const ACTS: Record<Friend, Act> = {
       );
     },
     pose: (v) => v.hold(ANGST_FLIPS, ANGST_SCOWL),
+  },
+
+  /** The raider rides in, salutes the player at the crest and dives back under the felt. */
+  sandworm: {
+    needs: () => [SANDWORM.src],
+    scale: 1.45,
+    run: async (v) => {
+      // Keep the sand at the seat's baseline, even when diving above your own cards.
+      v.el.style.clipPath = "inset(0 -50% 0)";
+      const fromLeft = v.x + v.size / 2 >= innerWidth / 2;
+      if (!fromLeft) v.body.style.scale = "-1 1";
+      const start = fromLeft ? -v.size : innerWidth;
+      const ride = Math.min(1200, 500 + Math.abs(start - v.x));
+      v.hold(SANDWORM, 0);
+      // Surface and dip through the sand twice on the way in.
+      v.body.animate([{ translate: "0 0" }, { translate: "0 22%" }, { translate: "0 0" }], {
+        duration: ride / 2,
+        iterations: 2,
+        easing: "ease-in-out",
+      });
+      await v.move(
+        v.el,
+        [{ transform: `translate(${start}px,${v.y}px)` }, { transform: v.spot() }],
+        ride,
+      );
+      for (const [frame, ms] of [
+        [1, 150],
+        [2, 180],
+        [3, 900],
+        [2, 140],
+        [1, 180],
+        [4, 170],
+      ] as const) {
+        if (!v.el.isConnected) return;
+        v.hold(SANDWORM, frame);
+        if (frame === 3) v.prop("sand-cloud", true);
+        await wait(ms);
+      }
+      if (!v.el.isConnected) return;
+      play("crumble");
+      await v.move(
+        v.body,
+        [{ transform: "none" }, { transform: "translate(32%,105%) rotate(34deg)" }],
+        420,
+        "ease-in",
+      );
+    },
+    pose: (v) => v.hold(SANDWORM, 3),
   },
 };
 

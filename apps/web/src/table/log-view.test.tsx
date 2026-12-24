@@ -141,6 +141,23 @@ const celestialMine: Record<number, PrivateEvent[]> = {
 };
 
 describe("the game log", () => {
+  it("names the player hailed as Lisan al-Ghaib and distinguishes a self-celebration", () => {
+    const { container } = render(
+      <LogBody
+        log={log(
+          { type: "reaction", from: "marcus", to: "dev", kind: "sandworm" },
+          { type: "reaction", from: "dev", to: "dev", kind: "sandworm" },
+        )}
+        mine={{}}
+        names={{ you: "dev", players }}
+        liveHand={null}
+        youToAct={false}
+      />,
+    );
+    expect(container).toHaveTextContent("Marcus hailed you as the Lisan al-Ghaib");
+    expect(container).toHaveTextContent("You called the sandworm over");
+  });
+
   it("writes a Celestial draw, its face-up cards and its two ways", () => {
     const { container } = render(
       <LogBody

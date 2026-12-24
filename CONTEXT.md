@@ -139,7 +139,8 @@ as the code uses them.
   `packages/dealer/src/runout.ts`); the next hand waits for all of it.
 - **Friends** (`FRIENDS`): the characters you can send to someone's seat, or your own to celebrate: Rat
   Jack, the caterpillar (Sol), the dumpling and the Rat King (both Sam), the peacock (Connor), the
-  lion (Hunter) and Angst, an emo kid (Jake). On screen only Rat Jack goes by name. A reaction like the things you throw, but
+  lion (Hunter), Angst, an emo kid (Jake), and the sandworm rider who hails the player as the
+  **Lisan al-Ghaib**. On screen only Rat Jack goes by name. A reaction like the things you throw, but
   each does an act at the seat, one visit at a time.
 - **Badges**: at each seat, the hands that player has won this game and their **streak** (hands
   won in a row; a counting hand they're dealt and lose resets it, a hand they sit out doesn't).

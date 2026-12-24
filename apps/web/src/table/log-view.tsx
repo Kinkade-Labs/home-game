@@ -14,7 +14,7 @@ import { ordinal } from "../home/format";
 import { dollars, tableAmount } from "../money";
 import { CardsXs } from "./cards";
 import { type Group, type Item, logView } from "./log";
-import { FRIEND_NAME, REACTION_EMOJI, REACTION_THREW } from "./reactions";
+import { FRIEND_NAME, REACTION_EMOJI, REACTION_LABEL, REACTION_THREW } from "./reactions";
 
 export interface Names {
   you: string | null;
@@ -416,6 +416,13 @@ export function eventText(e: LogEvent, n: Names, ctx: LogContext = {}): ReactNod
       );
     }
     case "reaction":
+      if (e.kind === "sandworm" && e.from !== e.to)
+        return (
+          <>
+            {REACTION_EMOJI[e.kind]} {nm(e.from)} hailed {nm(e.to, false)} as the{" "}
+            {REACTION_LABEL[e.kind]}
+          </>
+        );
       if (isFriend(e.kind))
         return e.from === e.to ? (
           <>

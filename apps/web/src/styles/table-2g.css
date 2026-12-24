@@ -2655,6 +2655,27 @@ body:has(.room[data-state]:not([data-away])) {
   left: 0;
   transform-origin: 50% 95%;
 }
+.room .friend .sand-cloud {
+  position: absolute;
+  inset: 20% 0 0;
+  background:
+    radial-gradient(30% 32% at 30% 68%, #e8a45ba8, transparent),
+    radial-gradient(35% 44% at 65% 56%, #eabe83a6, transparent);
+  transform-origin: bottom;
+  animation: sand-plume 1s ease-out both;
+}
+@keyframes sand-plume {
+  from {
+    transform: scale(0.6, 0.2);
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-25%) scale(1.5, 1.2);
+    opacity: 0;
+  }
+}
 .room .friend .maraca {
   position: absolute;
   bottom: 30%;
@@ -2864,6 +2885,17 @@ body:has(.room[data-state]:not([data-away])) {
 .room .reacts.friends button {
   padding: 0;
   font-size: 10.5px;
+}
+/* The title takes two lines in the narrower desktop menu. */
+@media (min-width: 761px), (max-width: 367px) {
+  .room .reacts.friends button[data-throw="sandworm"] {
+    text-wrap: balance;
+    line-height: 1.05;
+  }
+  .room .reacts.friends [data-throw="sandworm"] .friend-face {
+    width: 30px;
+    height: 30px;
+  }
 }
 .room .reacts.friends legend {
   padding: 0 0 6px;
@@ -3331,6 +3363,10 @@ body:has(.room[data-state]:not([data-away])) {
     padding: 0;
     font-size: 10.5px;
     white-space: nowrap;
+  }
+  .room #pm .reacts [data-throw="sandworm"],
+  .room .reacts.friends [data-throw="sandworm"] {
+    white-space: normal;
   }
   .room .k-set {
     height: 52px;

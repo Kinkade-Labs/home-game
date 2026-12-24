@@ -493,14 +493,12 @@ export function TablePage({
             if (isFriend(e.kind)) {
               const own = e.from === e.to;
               if (e.kind === "jack") play("maracas");
-              b.friend(
-                e.kind,
-                e.to,
-                own,
-                own
-                  ? FRIEND_CHEER[e.kind]
-                  : `${REACTION_EMOJI[e.kind]} ${REACTION_LABEL[e.kind]}, from ${name(e.from)}`,
-              );
+              const cheer = FRIEND_CHEER[e.kind];
+              const sent =
+                e.kind === "sandworm"
+                  ? `${cheer} — ${name(e.from)}`
+                  : `${REACTION_EMOJI[e.kind]} ${REACTION_LABEL[e.kind]}, from ${name(e.from)}`;
+              b.friend(e.kind, e.to, own, own ? cheer : sent);
               continue;
             }
             play("rat");
