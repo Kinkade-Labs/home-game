@@ -2,9 +2,10 @@
 import type { Card } from "@home-game/training";
 import type { ModuleOutline } from "@home-game/training/outline";
 import { DOORS, FRIDAY, PARTS } from "@home-game/training/routes";
-import { Suspense } from "react";
+import { type ReactNode, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import { Av } from "../avatars";
+import { Trouble } from "../trouble";
 import { allLessons, type Found, lessonPath, useContent } from "./content";
 import { EXTRAS } from "./extras";
 import { Icon } from "./icons";
@@ -47,7 +48,10 @@ export function PathPage() {
 
   return (
     <div className="tr-path">
-      {next ? (
+      {!p.ready && !p.home ? (
+        // The first time on this phone: it doesn't know yet if you've started.
+        <section className="tr-lit" aria-busy="true" />
+      ) : next ? (
         <CarryOn next={next} progress={p} started={started} />
       ) : (
         <AllDone any={modules.length > 0} />
@@ -115,9 +119,11 @@ function AnyTime() {
               <b>{x.title}</b>
               <span>
                 {x.Line ? (
-                  <Suspense fallback={x.about}>
-                    <x.Line />
-                  </Suspense>
+                  <Trouble instead={x.about}>
+                    <Suspense fallback={x.about}>
+                      <x.Line />
+                    </Suspense>
+                  </Trouble>
                 ) : (
                   x.about
                 )}
@@ -138,6 +144,32 @@ function AnyTime() {
   );
 }
 
+/** Left open, it's open when you come back from the lesson: it's the only sign of the route you're on. */
+function Ways({ name, children }: { name: string; children: ReactNode }) {
+  const key = `training:ways:${name}`;
+  const [open] = useState(() => {
+    try {
+      return sessionStorage.getItem(key) === "open";
+    } catch {
+      return false;
+    }
+  });
+  return (
+    <details
+      open={open}
+      onToggle={(e) => {
+        try {
+          sessionStorage.setItem(key, e.currentTarget.open ? "open" : "");
+        } catch {
+          // It just starts closed next time.
+        }
+      }}
+    >
+      {children}
+    </details>
+  );
+}
+
 /** Not from the top: an hour's worth for tonight, and doors for people who already play. */
 function WaysIn({ modules, progress }: { modules: ModuleOutline[]; progress: Progress }) {
   const all = allLessons(modules);
@@ -148,7 +180,7 @@ function WaysIn({ modules, progress }: { modules: ModuleOutline[]; progress: Pro
   return (
     <section className="tr-ways" aria-label="Other ways in">
       {friday.length > 0 && (
-        <details>
+        <Ways name="friday">
           <summary>
             <span>
               Short on time? <b>{FRIDAY.title}</b>
@@ -166,10 +198,10 @@ function WaysIn({ modules, progress }: { modules: ModuleOutline[]; progress: Pro
               </li>
             ))}
           </ol>
-        </details>
+        </Ways>
       )}
       {doors.length > 0 && (
-        <details>
+        <Ways name="jump">
           <summary>
             <span>
               Already play? <b>Jump in</b>
@@ -190,7 +222,7 @@ function WaysIn({ modules, progress }: { modules: ModuleOutline[]; progress: Pro
               </div>
             ))}
           </dl>
-        </details>
+        </Ways>
       )}
     </section>
   );

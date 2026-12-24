@@ -104,6 +104,10 @@ export function LessonPlayer({ module, lesson }: { module: Module; lesson: Lesso
             {plural(steps.length, "step")}
             {lesson.drills.length > 0 && `, then ${plural(lesson.drills.length, "drill")}`}
           </p>
+          <p className="tr-foot-note tr-keys">
+            On the keyboard: <kbd>1</kbd> to <kbd>9</kbd> answer, <kbd>Enter</kbd> goes on,{" "}
+            <kbd>,</kbd> and <kbd>.</kbd> step through the hand.
+          </p>
         </div>
       </Stage>
     );

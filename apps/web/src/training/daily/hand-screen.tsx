@@ -32,6 +32,7 @@ export function HandScreen({
   from,
   before,
   error,
+  tries,
   onAct,
   after,
 }: {
@@ -47,6 +48,8 @@ export function HandScreen({
   /** Said before the hand's first move: a stake, new blinds. */
   before?: ReactNode;
   error?: string | null;
+  /** Goes up when a move didn't get there, so it can be made again. */
+  tries?: number;
   onAct: (action: Action) => void;
   after: AfterHand | null;
 }) {
@@ -86,6 +89,8 @@ export function HandScreen({
       <LiveTable
         played={played}
         from={from}
+        error={error}
+        tries={tries}
         onAct={onAct}
         onSettled={() => setSettled(true)}
         holds={shown ? after.holds : null}

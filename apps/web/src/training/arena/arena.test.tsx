@@ -8,7 +8,17 @@ import { content } from "../fixture";
 import { browser, show } from "../testing";
 import type { ArenaPanelProps, ArenaView } from "./hook";
 import { findingsOf, suggest } from "./lessons";
-import { couldBe, flowsOf, gaveAway, netOf, numbersOf, turnedOver, turnedText } from "./numbers";
+import {
+  couldBe,
+  flowsOf,
+  gaveAway,
+  netOf,
+  numbersOf,
+  shortHanded,
+  turnedOver,
+  turnedText,
+  usualAt,
+} from "./numbers";
 import ArenaSetupPage from "./setup";
 import { PRESETS, seat, seated, toggleTendency, toSetup } from "./setup-model";
 import { actText, foldedOn, resultText, storiesOf, worthAsking } from "./story";
@@ -241,6 +251,7 @@ describe("a session's numbers", () => {
       limps: 0,
       bets: 2,
       calls: 0,
+      around: 3,
     });
     expect(numbersOf([paid], RUDY)).toMatchObject({ vpip: 1, pfr: 0, bets: 0, calls: 2 });
     expect(numbersOf([paid], WALT)).toMatchObject({ hands: 1, vpip: 0 });
@@ -260,6 +271,18 @@ describe("a session's numbers", () => {
     expect(from).toBe(0);
     expect(to).toBeGreaterThan(5);
     expect(couldBe(0, 0)).toEqual([0, 100]);
+  });
+
+  it("doesn't hold two or three people up against a full table's numbers", () => {
+    const few = numbersOf([paid], RUDY);
+    expect(shortHanded(few)).toBe(true);
+    expect(usualAt("reg", "vpip", few)).toBeNull();
+    expect(usualAt("reg", "aggression", few)).not.toBeNull();
+    expect(usualAt("reg", "vpip", { ...few, around: 6 })).not.toBeNull();
+    // Heads-up, 40% isn't what gives a station away.
+    const often = { ...few, hands: 20, vpip: 9, around: 2 };
+    expect(gaveAway("station", null, often, []).join()).not.toMatch(/Put money in/);
+    expect(gaveAway("station", null, { ...often, around: 6 }, []).join()).toMatch(/Put money in/);
   });
 
   it("remembers what they turned over, and with what they called", () => {
@@ -461,7 +484,9 @@ describe("at the table", () => {
   it("shows who somebody is, their numbers and what they turned over", () => {
     panel({ t: "player", player: RUDY });
     expect(screen.getByText("The calling station")).toBeInTheDocument();
-    expect(screen.getByText("Usual for a station: 39 to 57%")).toBeInTheDocument();
+    // Three at the table: only what they do after the flop has a usual number.
+    expect(screen.getAllByText(/^Usual for a station/)).toHaveLength(1);
+    expect(screen.getByText(/With 3 of you there's no usual number/)).toBeInTheDocument();
     expect(screen.getByText("What that means for you")).toBeInTheDocument();
     expect(screen.getByText(/Called on the river with third pair/)).toBeInTheDocument();
   });
@@ -479,13 +504,13 @@ describe("at the table", () => {
     expect(screen.queryByText("What that means for you")).toBeNull();
     expect(baseElement.textContent).not.toMatch(/Usual for/);
     await user.click(screen.getByRole("button", { name: "Nit" }));
-    expect(screen.getByText("Usual for a nit: 9 to 16%")).toBeInTheDocument();
+    expect(screen.getByText(/^Usual for a nit/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "A nit. Lock it in" }));
     expect(post).toHaveBeenCalledWith("/api/practice/practice-abcdefgh/guess", {
       player: RUDY,
       type: "nit",
     });
-    expect(await screen.findByText("Rudy's a station. You said nit.")).toBeInTheDocument();
+    expect(await screen.findByText("Rudy is a station. You said nit.")).toBeInTheDocument();
     expect(props.onTold).toHaveBeenCalledWith([told]);
   });
 
@@ -593,8 +618,8 @@ describe("at the table", () => {
       bot({ type: null }),
       bot({ player: WALT, name: "Walt", type: "nit", guess: "nit" }),
     ]);
-    expect(screen.getByText("+26 bb")).toBeInTheDocument();
-    expect(screen.getByText(/\+\$51\.50 over 1 hand/)).toBeInTheDocument();
+    expect(screen.getByText("+$51.50")).toBeInTheDocument();
+    expect(screen.getByText(/\+26 bb over 1 hand/)).toBeInTheDocument();
     expect(screen.getByText("1 of 1 right")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Just tell me who they are" }));
     await waitFor(() => expect(props.onTold).toHaveBeenCalled());

@@ -79,6 +79,8 @@ function faceUp(view: TableView, holds: Holds | null): TableView {
 export function LiveTable({
   played,
   from = 0,
+  error,
+  tries = 0,
   onAct,
   onSettled,
   holds = null,
@@ -87,6 +89,9 @@ export function LiveTable({
   played: StackPlayed;
   /** Coming back to a hand halfway: frames before this have been seen. */
   from?: number;
+  /** Your last move didn't go in: said where the action is, and the buttons come back (`tries`). */
+  error?: string | null;
+  tries?: number;
   /** Your move. Without it the table is a replay. */
   onAct?: (action: Action) => void;
   /** The last of the hand has played, the pot included. */
@@ -274,13 +279,16 @@ export function LiveTable({
     setPlaying(true);
   };
 
-  const saying = note?.text
-    ? note.text
-    : yours && options
-      ? options.toCall > 0
-        ? `${money(options.toCall / 100)} to call, ${money((hand?.potTotal ?? 0) / 100)} in the middle`
-        : "Your move"
-      : sizeText(frame.text);
+  const failed = yours && error;
+  const saying = failed
+    ? error
+    : note?.text
+      ? note.text
+      : yours && options
+        ? options.toCall > 0
+          ? `${money(options.toCall / 100)} to call, ${money((hand?.potTotal ?? 0) / 100)} in the middle`
+          : "Your move"
+        : sizeText(frame.text);
 
   return (
     <section
@@ -332,7 +340,7 @@ export function LiveTable({
           aria-label="The action so far"
           onClick={() => setStory(true)}
         >
-          <span className="sb-say" data-err={note?.err || undefined}>
+          <span className="sb-say" data-err={failed || note?.err || undefined}>
             {saying}
             <Icon name="list" />
           </span>
@@ -362,7 +370,7 @@ export function LiveTable({
         <div className="dock sb-dock">
           {yours && bar ? (
             <BetControl
-              key={`${played.frames.length}:${last}`}
+              key={`${played.frames.length}:${last}:${tries}`}
               spot={bar.spot}
               sizes={bar.sizes}
               step={bar.step}

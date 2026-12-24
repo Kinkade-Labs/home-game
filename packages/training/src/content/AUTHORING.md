@@ -208,7 +208,7 @@ you write it: 31 covers 30.5 to 31.5, 30.9 covers 30.85 to 30.95. With `unit: "%
 | `odds` | `pot` (before the bet), `bet` | |
 | `equity` | `hand`, `range` | `board` |
 | `outs` | `hand`, `board` | `villain` (two cards) |
-| `spr` | `stack`, `pot` | |
+| `spr` | `stack`, `pot` | `streets` left to bet: 3 (the default) on the flop, 1 on the river |
 | `combos` | `range` | `dead` (cards) |
 
 ## Questions

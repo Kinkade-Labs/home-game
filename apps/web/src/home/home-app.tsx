@@ -13,6 +13,7 @@ import { MiniGames } from "../arcade/arcade";
 import { Av } from "../avatars";
 import { Foot } from "../foot";
 import { useMe } from "../me";
+import { Trouble } from "../trouble";
 import { useLoad } from "./data";
 import { FeedbackView } from "./feedback";
 import { peopleOf } from "./format";
@@ -145,9 +146,11 @@ function HomeFor({ me, voiceIn }: { me: Me; voiceIn: string | null }) {
         )}
         {tab === "training" && (
           <section className="view" aria-label="Training">
-            <Suspense fallback={<p className="loading">Loading…</p>}>
-              <TrainingHome />
-            </Suspense>
+            <Trouble>
+              <Suspense fallback={<p className="loading">Loading…</p>}>
+                <TrainingHome />
+              </Suspense>
+            </Trouble>
           </section>
         )}
         {tab === "minis" && (

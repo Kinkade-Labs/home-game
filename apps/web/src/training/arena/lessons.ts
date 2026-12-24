@@ -148,7 +148,11 @@ export function findingsOf(p: Played): Finding[] {
       ["bet-or-check.who-pays", "your-hand.six-jobs"],
       ["value-bet", "initiative"],
     );
-  if (n.hands >= 25 && around >= 4.5 && n.vpip / n.hands < 0.13)
+  // Nothing at all in twelve is a one-in-twenty thing for somebody playing a normal amount.
+  if (
+    around >= 4.5 &&
+    ((n.hands >= 25 && n.vpip / n.hands < 0.13) || (n.hands >= 12 && n.vpip === 0))
+  )
     add(
       "tight",
       `You played ${n.vpip} of ${n.hands} hands. That may just be the cards, but this table might have paid for a few more.`,

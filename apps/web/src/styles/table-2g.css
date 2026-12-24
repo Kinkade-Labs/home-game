@@ -3562,7 +3562,31 @@ body:has(.room[data-state]:not([data-away])) {
 }
 .room .amtfield.buyin {
   display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 52px;
   margin-top: var(--s-12);
+  padding: 0 var(--s-16);
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  background: var(--bg-sunk);
+  color: var(--text-3);
+  font: 600 var(--t-24) var(--fig);
+  cursor: text;
+}
+.room .amtfield.buyin:focus-within {
+  border-color: var(--amber-line);
+}
+.room .amtfield.buyin input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
 }
 .room .pm-rows a.row {
   text-decoration: none;
@@ -5573,6 +5597,8 @@ button.nextup:hover {
 
 /* The hand replayer's step controls, where the table's own bar goes (replay-page.tsx). */
 .room .replaybar {
+  /* With the bars waiting under the dock, not in a row of its own that they'd slide over. */
+  grid-area: 1 / 1;
   align-self: start;
   display: grid;
   gap: var(--s-8);

@@ -623,6 +623,7 @@ body {
 }
 .home .net-all {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--s-16);
@@ -641,6 +642,7 @@ body {
   margin-bottom: var(--s-4);
 }
 .home .net-month {
+  margin-left: auto;
   text-align: right;
 }
 .home .net-month .fig {
@@ -2355,6 +2357,15 @@ body:has(.home .scrim) {
 }
 .home .sec-head .starts .btn {
   margin-left: 0;
+}
+/* On a phone there's room for the title and both buttons on one line, and the count can go. */
+@media (max-width: 430px) {
+  .home .a-live .sec-head h2 {
+    white-space: nowrap;
+  }
+  .home .a-live .sec-head:has(.starts) .count {
+    display: none;
+  }
 }
 /* the sit and go: one screen, its preview over the buttons */
 .home .sng .opts + .ng-num {

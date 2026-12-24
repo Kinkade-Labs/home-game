@@ -5,6 +5,7 @@
  */
 import type { Question } from "@home-game/training";
 import { type PointerEvent, useMemo, useRef, useState } from "react";
+import { useDigits } from "./ask";
 import { useDock } from "./dock";
 import { Icon } from "./icons";
 import { countCombos } from "./kit/poker";
@@ -63,6 +64,11 @@ export function AskSort({
     setAt((a) => ({ ...a, [id]: bucket }));
     setHeld(null);
   };
+  // 1 is the first bucket: the one in your fingers goes there.
+  useDigits(question.buckets.length, (i) => {
+    const bucket = question.buckets[i];
+    if (inHand && bucket) place(inHand, bucket.id);
+  });
   const tap = (id: string) => {
     if (dropped.current) return;
     if (at[id] && held === id) {

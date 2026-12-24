@@ -27,6 +27,9 @@ export function PlayPage({ date }: { date?: string }) {
   /** Remounts the hand: a new one, or the same one after a move that didn't go through. */
   const [round, setRound] = useState(0);
 
+  /** Moves that never got there: each one gives the buttons back. */
+  const [lost, setLost] = useState(0);
+
   const load = useCallback(async () => {
     setError(null);
     try {
@@ -67,10 +70,15 @@ export function PlayPage({ date }: { date?: string }) {
       });
       setState({ run: moved.run, now: moved.now, over: moved.over, from });
     } catch (e) {
-      // Another tab got there first, or the move never arrived: ask how things stand.
-      const refused = e instanceof ApiError && e.status !== 409 ? e.message : null;
+      if (!(e instanceof ApiError)) {
+        // No connection. Trying it again is safe: a move that did arrive is refused as an old one.
+        setLost((n) => n + 1);
+        setError("That didn't go through. Try it again.");
+        return;
+      }
+      // Another tab got there first: ask how things stand.
       await load();
-      setError(refused);
+      if (e.status !== 409) setError(e.message);
     }
   };
   const broke = over && run.hand < HANDS && run.stack < STAKE;
@@ -85,6 +93,7 @@ export function PlayPage({ date }: { date?: string }) {
       played={now.played}
       from={from}
       error={error}
+      tries={lost}
       before={
         now.staked > 0 && now.moves === 0
           ? `You're playing on ${money(now.staked)} of somebody else's money.`
@@ -94,9 +103,11 @@ export function PlayPage({ date }: { date?: string }) {
       after={
         over && {
           holds: over.holds,
-          note: broke
-            ? `${run.stack ? "Nearly broke" : "Broke"}. You're staked back up to ${money(STAKE)} for the next hand, and it comes off your score at the end.`
-            : undefined,
+          note: error
+            ? error
+            : broke
+              ? `${run.stack ? "Nearly broke" : "Broke"}. You're staked back up to ${money(STAKE)} for the next hand, and it comes off your score at the end.`
+              : undefined,
           action:
             run.hand < HANDS ? (
               <button type="button" className="tr-btn primary" onClick={load}>

@@ -33,7 +33,7 @@ import {
   toggleTendency,
   toSetup,
 } from "./setup-model";
-import { bb } from "./words";
+import { upOrDown } from "./words";
 import "../../styles/training-arena.css";
 
 export const kindName = (k: Kind) => (k === "mystery" ? "Mystery" : PLAYERS[k].name);
@@ -134,7 +134,7 @@ export default function ArenaSetupPage() {
                   <b>Your seat's still there</b>
                   <small>
                     {table.name} · {table.hands} {table.hands === 1 ? "hand" : "hands"} ·{" "}
-                    {bb(table.net)}
+                    {upOrDown(table.net)}
                   </small>
                 </span>
                 <span className="go">

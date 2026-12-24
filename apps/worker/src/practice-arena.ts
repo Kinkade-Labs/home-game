@@ -4,13 +4,14 @@
  * stays one until its owner guesses or asks.
  */
 import { practice, type Random } from "@home-game/dealer";
-import type {
-  ArenaBot,
-  ArenaInfo,
-  ArenaRangeStreet,
-  ArenaReveal,
-  ArenaSeat,
-  ArenaSetup,
+import {
+  type ArenaBot,
+  type ArenaInfo,
+  type ArenaRangeStreet,
+  type ArenaReveal,
+  type ArenaSeat,
+  type ArenaSetup,
+  AVATARS,
 } from "@home-game/protocol";
 import type { PlayerType, Tendency } from "@home-game/training";
 import {
@@ -105,12 +106,17 @@ export function parseArena(input: unknown): Required<ArenaSetup> {
 /** Sits people in the seats: a name, their quirks and, for a mystery, what they'll turn out to be. */
 export function castArena({ bots, ...setup }: Required<ArenaSetup>, random: Random): StoredArena {
   const cast = castBots(bots, random);
+  // Two strangers with one face are hard to keep a read on: whoever's second takes a free one.
+  const free = AVATARS.filter((a) => !cast.some((bot) => bot.avatar === a));
+  const faces = cast.map(({ avatar }, i) =>
+    cast.findIndex((bot) => bot.avatar === avatar) < i ? (free.shift() ?? avatar) : avatar,
+  );
   return {
     setup,
     bots: cast.map((bot, i) => ({
       player: bot.id,
       name: bot.name,
-      avatar: bot.avatar,
+      avatar: faces[i] as string,
       type: bot.type,
       tendencies: bot.tendencies,
       seed: bot.seed,

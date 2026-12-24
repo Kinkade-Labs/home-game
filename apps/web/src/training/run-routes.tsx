@@ -63,13 +63,14 @@ function WholeLesson({ m, l }: { m: string; l: string }) {
 }
 
 /** A lesson's or a checkpoint's drills, under the ids their answers are kept by. */
-function Reps({ m, l, ...run }: { m: string; l?: string } & Omit<DrillRun, "items">) {
+function Reps({ m, l, ...run }: { m: string; l?: string } & Omit<DrillRun, "items" | "keep">) {
   const module = useModule(m);
   const items = useMemo(() => {
     const list = l ? module.lessons.find((x) => x.id === l)?.drills : module.checkpoint;
     return (list ?? []).map((d) => ({ ...d, id: drillKey(l ?? m, d.id) }));
   }, [module, m, l]);
-  return <DrillPlayer {...run} items={items} />;
+  const keep = useMemo(() => ({ as: l ?? m }), [l, m]);
+  return <DrillPlayer {...run} items={items} keep={keep} />;
 }
 
 function Drills({ m, l }: At) {

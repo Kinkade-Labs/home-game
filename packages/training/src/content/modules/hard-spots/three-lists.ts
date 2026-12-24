@@ -45,6 +45,10 @@ const straight: Spot = {
     river: { card: "2c", acts: "" },
   },
 };
+const straightStranger = vary(straight, {
+  id: "hard-spots.seven-six-stranger",
+  villains: { CO: { type: "unknown" } },
+});
 const straightFolder = vary(straight, {
   id: "hard-spots.seven-six-bets-then-folds",
   villains: {
@@ -284,7 +288,7 @@ export const threeLists: Lesson = {
     step(
       "misses-help",
       "Bluffs lower the bar",
-      { spot: straight },
+      { spot: straightStranger },
       text(
         "If they also bet their misses, each one is worth $30 you'd never have got by leading. Then you can stand more kings folding.",
       ),

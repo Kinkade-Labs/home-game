@@ -17,8 +17,9 @@ import {
 } from "react";
 import { post } from "../../api";
 import type { Connection, TableData } from "../../table/use-table";
+import { Trouble } from "../../trouble";
 import { keepTable, lastTable } from "./setup-model";
-import { bb } from "./words";
+import { upOrDown } from "./words";
 import "../../styles/training-arena.css";
 
 const ArenaTable = lazy(() => import("./table"));
@@ -122,7 +123,7 @@ export function useArena(input: Input): Arena | null {
         played += 1;
         net += mine;
       }
-    return { played, net: info ? net / (info.blinds[1] * 100) : 0 };
+    return { played, net };
   }, [info, you, hands, resting]);
 
   const [name] = useState(() => {
@@ -169,8 +170,8 @@ export function useArena(input: Input): Arena | null {
         onClick={() => open({ t: "session" })}
       >
         {!phone && <b>{name}</b>}
-        <span className="fig" data-n={Math.sign(Math.round(score.net * 2))}>
-          {score.played ? bb(score.net) : "Session"}
+        <span className="fig" data-n={Math.sign(score.net)}>
+          {score.played ? upOrDown(score.net) : "Session"}
         </span>
         {!phone && (
           <span>
@@ -221,21 +222,24 @@ export function useArena(input: Input): Arena | null {
         )}
       </div>
     ),
+    // The table plays on if its panels can't be fetched.
     panel: (
-      <Suspense fallback={null}>
-        <ArenaTable
-          table={id}
-          name={name}
-          data={data}
-          bots={bots}
-          stack={info.stack}
-          phone={phone}
-          view={shown ? view : null}
-          onView={setView}
-          onClose={close}
-          onTold={onTold}
-        />
-      </Suspense>
+      <Trouble instead={null}>
+        <Suspense fallback={null}>
+          <ArenaTable
+            table={id}
+            name={name}
+            data={data}
+            bots={bots}
+            stack={info.stack}
+            phone={phone}
+            view={shown ? view : null}
+            onView={setView}
+            onClose={close}
+            onTold={onTold}
+          />
+        </Suspense>
+      </Trouble>
     ),
   };
 }

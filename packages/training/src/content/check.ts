@@ -92,7 +92,7 @@ export const TOOL_PRESETS: Record<
   odds: { needs: ["pot", "bet"], may: [] },
   equity: { needs: ["hand", "range"], may: ["board"] },
   outs: { needs: ["hand", "board"], may: ["villain"] },
-  spr: { needs: ["stack", "pot"], may: [] },
+  spr: { needs: ["stack", "pot"], may: ["streets"] },
   combos: { needs: ["range"], may: ["dead"] },
 };
 

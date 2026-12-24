@@ -60,6 +60,13 @@ it("stacks: SPR in words, the size that gets it in, and what each bet leaves", a
   }
 });
 
+it("stacks: opens on the street a lesson is talking about", () => {
+  tool(Stacks, { pot: 667, stack: 470, streets: 1 });
+  expect(button("On the river")).toHaveAttribute("aria-pressed", "true");
+  expect(says()).toHaveTextContent(/All in is 70% pot/);
+  expect(screen.queryByRole("rowheader", { name: "Flop" })).toBeNull();
+});
+
 it("outs: real ones by what they make, and the ones that only look like it", () => {
   const read = readOuts(["9h", "8h"], ["Kh", "7c", "6h"], ["Kc", "7d"]);
   expect(read.clean).toBe(14);

@@ -63,7 +63,9 @@ export function runBets(pot: number, stack: number, streets: number, share: numb
 export default function Stacks({ preset }: ToolProps) {
   const [pot, setPot] = useState(() => Math.max(1, Number(preset.pot) || 40));
   const [stack, setStack] = useState(() => Math.max(1, Number(preset.stack) || 380));
-  const [streets, setStreets] = useState(3);
+  const [streets, setStreets] = useState(() =>
+    Math.min(3, Math.max(1, Number(preset.streets) || 3)),
+  );
   const [picked, setPicked] = useState<number | null>(null);
   const ratio = spr(stack, pot);
   const depth = depthWords(ratio);

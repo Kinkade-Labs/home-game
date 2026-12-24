@@ -30,6 +30,7 @@ export const EXTRAS: Extra[] = [
     title: "Drills",
     about: "Reps on whatever's rusty, or whatever you pick",
     Page: lazy(() => import("./drill-hub")),
+    Line: lazy(() => import("./drill-hub/line")),
     full: true,
   },
   {

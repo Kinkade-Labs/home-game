@@ -20,7 +20,7 @@ import { findingsOf, suggest } from "./lessons";
 import { flowsOf, netOf, numbersOf } from "./numbers";
 import { Meters } from "./person-panel";
 import type { AtTable } from "./table";
-import { aType, bb } from "./words";
+import { aType, bb, upOrDown } from "./words";
 
 export function SessionPanel({ at }: { at: AtTable }) {
   const navigate = useNavigate();
@@ -63,10 +63,10 @@ export function SessionPanel({ at }: { at: AtTable }) {
           <>
             <div className="ar-result">
               <b className="fig" data-n={Math.sign(net)}>
-                {bb(net / big)}
+                {upOrDown(net)}
               </b>
               <span>
-                {signed(net)} over {plural(done.length, "hand")}
+                {bb(net / big)} over {plural(done.length, "hand")}
                 {done.length < 200 && (
                   <small>Mostly cards, over this few. How you played says more.</small>
                 )}

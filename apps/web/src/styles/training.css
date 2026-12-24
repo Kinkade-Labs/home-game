@@ -199,6 +199,9 @@
 .tr.tr-wait {
   min-height: 100dvh;
 }
+.tr-wait .tr-btn {
+  color: var(--text);
+}
 
 /* ===== words ===== */
 .tr-prose {

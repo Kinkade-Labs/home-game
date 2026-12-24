@@ -1,4 +1,8 @@
 /** Small wording the arena's screens share. */
+import { signed } from "../../money";
+
+/** How a session's going, in dollars as at any table: "+$51.50", "even". */
+export const upOrDown = (cents: number): string => (cents ? signed(cents) : "even");
 
 /** "+12 bb", "−4.5 bb", "even". In big blinds. */
 export function bb(n: number): string {

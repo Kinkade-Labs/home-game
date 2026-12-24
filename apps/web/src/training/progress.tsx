@@ -23,7 +23,7 @@ import {
   useState,
 } from "react";
 import { ApiError, get, post } from "../api";
-import type { Given } from "./marks";
+import type { Given, Mark } from "./marks";
 
 export interface ProgressApi {
   home: () => Promise<TrainingHome>;
@@ -38,7 +38,7 @@ export const WORKER: ProgressApi = {
 };
 
 export interface Progress {
-  /** False until the first answer from the Worker (or its failure). */
+  /** False until the first answer from the Worker (or its failure); before it, what's here is last time's. */
   ready: boolean;
   lessons: Record<string, TrainingLesson>;
   concepts: ConceptStrength[];
@@ -103,7 +103,9 @@ export function ProgressProvider({
   children: ReactNode;
 }) {
   const key = `training:waiting:${who}`;
-  const [home, setHome] = useState<TrainingHome | null>(null);
+  // What it said last time stands until it answers: offline, that's still where you are.
+  const last = `training:home:${who}`;
+  const [home, setHome] = useState<TrainingHome | null>(() => read(last, null));
   const [ready, setReady] = useState(false);
   const [mine, setMine] = useState<Record<string, TrainingLesson>>({});
   const waiting = useRef<Waiting[] | null>(null);
@@ -216,6 +218,10 @@ export function ProgressProvider({
       answer,
     };
   }, [home, mine, ready, reach, answer]);
+  const { lessons } = value;
+  useEffect(() => {
+    if (home) write(last, { ...home, lessons: Object.values(lessons) });
+  }, [last, home, lessons]);
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
 }
 
@@ -234,3 +240,26 @@ const keptKey = (who: string, run: string) => `training:run:${who}:${run}`;
 export const readRun = (who: string, run: string): Kept | null => read(keptKey(who, run), null);
 export const keepRun = (who: string, run: string, kept: Kept | null) =>
   write(keptKey(who, run), kept);
+
+/** Reps left halfway: the hands by their ids, and what's been said so far. */
+export interface KeptDrills {
+  /** Which run this was, when several share a name. */
+  of?: string;
+  items: string[];
+  queue: string[];
+  results: { id: string; marks: { concepts: string[]; mark: Mark }[] }[];
+  round: number;
+  at: number;
+  q: number;
+  answers: Record<string, Given | null>;
+  marks: { concepts: string[]; mark: Mark }[];
+  ran: boolean;
+  go: string;
+}
+const drillsKey = (who: string, run: string) => `training:reps:${who}:${run}`;
+export const readDrills = (who: string, run: string, of?: string): KeptDrills | null => {
+  const kept = read<KeptDrills | null>(drillsKey(who, run), null);
+  return kept && kept.of === of ? kept : null;
+};
+export const keepDrills = (who: string, run: string, kept: KeptDrills | null) =>
+  write(drillsKey(who, run), kept);

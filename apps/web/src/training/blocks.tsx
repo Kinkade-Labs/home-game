@@ -215,7 +215,7 @@ export function MathBlock({
             // biome-ignore lint/suspicious/noArrayIndexKey: its lines never move, and may say the same thing twice.
             key={i}
             data-last={i === block.lines.length - 1 || undefined}
-            data-long={sumText(l.sum ?? "").length > 18 || undefined}
+            data-long={sumText(l.sum ?? "").length > 15 || undefined}
           >
             <span className="say">
               <Inline text={l.say} />

@@ -650,7 +650,7 @@ export const GLOSSARY: GlossaryEntry[] = [
     term: "4-bet pot",
     aka: [{ id: "four-bet-pot", term: "four-bet pot" }],
     short:
-      "A pot raised four times before the flop. Hardly any hands get there and there's usually about one bet left, so most decisions were made before the flop.",
+      "A pot where the re-raise got raised too. Hardly any hands get there and there's usually about one bet left, so most decisions were made before the flop.",
     example:
       "$95 each at $1/$2 with $105 behind: about $193 in the middle, and the SPR is near a half.",
   },

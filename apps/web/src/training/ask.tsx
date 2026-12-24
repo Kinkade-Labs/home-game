@@ -13,27 +13,27 @@ interface Props<K extends Question["kind"]> {
   onAnswer: (given: Given) => void;
 }
 
-/** 1 to 9 on a desktop pick an option. */
-function useDigits(count: number, pick: (index: number) => void) {
+const LETTERS = "ABCDEFGHI";
+
+/** 1 to 9 on a desktop pick an option, and A to I where that's what the options say. */
+export function useDigits(count: number, pick: (index: number) => void, letters = false) {
   const run = useRef(pick);
   run.current = pick;
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement | null)?.matches?.("input, textarea")) return;
       if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector("dialog[open]")) return;
-      const n = Number(e.key);
+      const n = Number(e.key) || (letters ? LETTERS.indexOf(e.key.toUpperCase()) + 1 : 0);
       if (n >= 1 && n <= count) run.current(n - 1);
     };
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
-  }, [count]);
+  }, [count, letters]);
 }
-
-const LETTERS = "ABCDEFGHI";
 
 export function AskChoice({ question, onAnswer }: Props<"choice">) {
   const [option, setOption] = useState<string | null>(null);
-  useDigits(question.options.length, (i) => setOption(question.options[i]?.id ?? null));
+  useDigits(question.options.length, (i) => setOption(question.options[i]?.id ?? null), true);
   useDock({
     label: option ? "Lock it in" : "Pick one",
     ready: option !== null,
@@ -156,12 +156,30 @@ export function AskSize({
   const steps = useMemo(() => inDollars ?? shareSteps(question), [inDollars, question]);
   const [at, setAt] = useState(0);
   const [moved, setMoved] = useState(false);
+  const slider = useRef<HTMLInputElement>(null);
   const last = steps.length - 1;
   const step = steps[Math.min(at, last)] as SizeStep;
   const set = (to: number) => {
     setAt(Math.max(0, Math.min(last, to)));
     setMoved(true);
   };
+  // The arrows are the slider's while a size is what's asked, wherever you last clicked.
+  const slide = useRef(set);
+  slide.current = (by) => set(at + by);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!by || e.metaKey || e.ctrlKey || e.altKey) return;
+      if ((e.target as HTMLElement | null)?.matches?.("input, textarea, select")) return;
+      if (document.querySelector("dialog[open]")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      slider.current?.focus({ preventScroll: true });
+      slide.current(by);
+    };
+    addEventListener("keydown", key, true);
+    return () => removeEventListener("keydown", key, true);
+  }, []);
   const said = inDollars ? money(step.amount) : `${Math.round(step.share * 100)}%`;
   useDock({
     label: moved ? `Bet ${inDollars ? said : sizeWords(step.share)}` : "Slide to a size",
@@ -190,6 +208,10 @@ export function AskSize({
   const quick = few
     .map((mark) => ({ mark, to: near(mark) }))
     .filter((q, i, all) => all.findIndex((x) => x.to === q.to) === i);
+  useDigits(quick.length, (i) => {
+    const q = quick[i];
+    if (q) set(q.to);
+  });
   return (
     <div className="tr-size" data-idle={!moved || undefined}>
       <p className="out" aria-live="polite">
@@ -201,6 +223,7 @@ export function AskSize({
           −
         </button>
         <input
+          ref={slider}
           type="range"
           min={0}
           max={last}
@@ -262,6 +285,16 @@ export function AskNumber({ question, onAnswer }: Props<"number">) {
     onAnswer({ kind: "number", value });
   };
   useDock({ label: ready ? "Lock it in" : "Type a number", ready, run: send });
+  // Typing a number anywhere types it here.
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement | null)?.matches?.("input, textarea")) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector("dialog[open]")) return;
+      if (/^\d$/.test(e.key)) field.current?.focus();
+    };
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  }, []);
   const unit = UNITS[question.unit];
   return (
     <form

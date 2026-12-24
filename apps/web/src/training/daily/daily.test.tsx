@@ -128,6 +128,23 @@ test("a hand is played on the real table, and their cards turn up when it's over
   expect(screen.getByRole("button", { name: "See how it went" })).toBeInTheDocument();
 });
 
+test("a move that never got there says so, and can be made again", async () => {
+  let online = false;
+  worker.post.mockImplementation(async (path: string, body: { action: Action }) => {
+    if (path.endsWith("/start")) return { run, done: [], now: now([]) } satisfies StackRunView;
+    if (!online) throw new TypeError("Failed to fetch");
+    return { run, now: now([body.action]), over: null } satisfies StackMoved;
+  });
+  const user = open("/training/daily/play");
+  await user.click(await screen.findByRole("button", { name: "Check" }));
+  expect(await screen.findByText(/That didn't go through/)).toBeInTheDocument();
+  await waitFor(() => expect(screen.getByRole("button", { name: "Check" })).toBeEnabled());
+  online = true;
+  await user.click(screen.getByRole("button", { name: "Check" }));
+  await waitFor(() => expect(screen.queryByText(/That didn't go through/)).not.toBeInTheDocument());
+  expect(worker.post).toHaveBeenCalledTimes(3);
+});
+
 test("a hand gone over says what they could have had and what else there was to do", async () => {
   const ended: Action[] = [{ type: "bet", to: 95_000 }];
   const { played, decisions } = runDeal({ deal, dice, actions: ended });

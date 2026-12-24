@@ -159,7 +159,7 @@ export interface LastTable {
   id: string;
   name: string;
   hands: number;
-  /** In big blinds. */
+  /** In cents. */
   net: number;
 }
 interface Kept {

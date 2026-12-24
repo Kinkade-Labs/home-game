@@ -75,6 +75,17 @@
   max-width: 680px;
   margin: 0 auto;
 }
+/* On a phone the words' column goes, so the dock is under your thumb from the start, however tall
+   the table and the reads under it are. */
+@media (max-width: 480px) {
+  .tr-play .tr-cols {
+    display: flex;
+    flex-direction: column;
+  }
+  .tr-play .tr-cols > .tr-words {
+    display: contents;
+  }
+}
 .tr-page {
   flex: 1;
   display: grid;
@@ -246,6 +257,25 @@
     top: 58%;
     left: calc(50% + 66px);
   }
+  /* Clear of a long name ("BB Maniac"). The edge is the seat's side that faces the pot. */
+  .tr .tr-room #room.oval .seat[data-edge="right"] .bet {
+    margin-left: 9px;
+  }
+  .tr .tr-room #room.oval .seat[data-edge="left"] .bet {
+    margin-left: -9px;
+  }
+  /* "Straddle" lines up with its chips' outer end, clear of the stack beside it */
+  .tr .tr-room #room.oval .seat[data-edge="left"] .bet.straddle .tagged {
+    left: auto;
+    right: 0;
+    transform: none;
+    animation: none;
+  }
+  .tr .tr-room #room.oval .seat[data-edge="right"] .bet.straddle .tagged {
+    left: 0;
+    transform: none;
+    animation: none;
+  }
   .tr .tr-room #room.oval[data-count="9"] .seat:not([data-rail])[data-edge="left"] .bet {
     left: calc(50% - 8cqw);
   }
@@ -265,6 +295,36 @@
 }
 .tr [data-changed] {
   filter: drop-shadow(0 0 9px rgba(242, 167, 62, 0.75));
+}
+/* what you've noticed about the people still in: it's half of what decides the spot */
+.tr-reads {
+  order: 1;
+  display: grid;
+  margin: 0;
+  padding: var(--s-8) var(--s-16);
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+.tr .tr-reads button {
+  width: 100%;
+  padding: var(--s-4) 0;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font-size: var(--t-14);
+  line-height: 1.4;
+  text-align: left;
+}
+.tr-reads b {
+  margin-right: 4px;
+  color: var(--text);
+  font-weight: 600;
+}
+.tr .tr-reads [data-changed] {
+  filter: none;
+}
+.tr-reads [data-changed] b {
+  color: var(--amber);
 }
 .tr-bar {
   display: flex;
@@ -361,8 +421,28 @@
   line-height: 1.25;
   text-align: right;
 }
+.tr-strip .money > span {
+  white-space: nowrap;
+}
 .tr-strip .money b {
   color: var(--text);
+}
+/* A full board leaves the money little room on a phone. */
+@media (max-width: 430px) {
+  .tr .tr-strip {
+    gap: var(--s-8);
+  }
+  .tr-strip .board {
+    padding-left: var(--s-8);
+  }
+  .tr-strip .money {
+    font-size: var(--t-12);
+  }
+}
+@media (max-width: 374px) {
+  .tr-strip .tr-cards {
+    font-size: 0.86em;
+  }
 }
 .tr-strip > .tr-i {
   color: var(--text-3);
@@ -1369,6 +1449,9 @@
     border: 0;
     font-size: var(--t-16);
   }
+  .tr-compare[data-wide] tbody th::first-letter {
+    text-transform: uppercase;
+  }
   .tr-compare[data-wide] td {
     display: grid;
     grid-template-columns: 96px minmax(0, 1fr);
@@ -1473,7 +1556,7 @@
   }
   .tr-play[data-table] .tr-cols {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(440px, 540px);
+    grid-template-columns: minmax(0, 1fr) clamp(440px, 37.5vw, 660px);
   }
   .tr-play[data-table] .tr-words {
     max-width: none;
@@ -1494,6 +1577,17 @@
     flex: 1;
     height: auto;
     min-height: 0;
+  }
+  .tr-reads {
+    order: 0;
+    align-self: center;
+    max-width: min(620px, 100%);
+    padding: 0 0 var(--s-12);
+    border: 0;
+  }
+  .tr .tr-reads button {
+    text-align: center;
+    text-wrap: balance;
   }
   .tr-bar {
     align-self: center;
@@ -1563,4 +1657,25 @@
     width: 100%;
     justify-content: space-between;
   }
+}
+
+/* the keys, where there's a keyboard */
+.tr .tr-keys {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 1000px) {
+  .tr .tr-keys {
+    display: block;
+  }
+}
+.tr-keys kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text-2);
+  font: inherit;
+  text-align: center;
 }

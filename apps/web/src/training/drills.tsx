@@ -4,13 +4,14 @@
  * lesson's, a module's checkpoint, or a session picked some other way.
  */
 import type { DrillItem, Question } from "@home-game/training";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useMe } from "../me";
 import { useContent } from "./content";
 import type { Given, Mark } from "./marks";
 import { answerWords } from "./marks";
 import { GoContext, newGo } from "./order";
-import { useProgress } from "./progress";
+import { type KeptDrills, keepDrills, readDrills, useProgress } from "./progress";
 import { QuestionCard, useAmounts, VerdictMark } from "./question";
 import { askedAt, onTo, played, Stage } from "./stage";
 import { Inline } from "./text";
@@ -25,6 +26,8 @@ export interface DrillRun {
   exit: string;
   /** After the score: where to next. */
   then?: { label: string; to: string };
+  /** What a run left halfway is kept as in this browser, and which one it was if that name's shared. */
+  keep?: { as: string; of?: string };
   /** Got to an item; `done` once they've all been through. For a checkpoint's progress. */
   onReach?: (item: number, done: boolean) => void;
 }
@@ -38,19 +41,59 @@ const scoreOf = (r: Result) =>
   r.marks.length ? r.marks.reduce((sum, m) => sum + m.mark.score, 0) / r.marks.length : 0;
 const missed = (r: Result) => r.marks.length === 0 || scoreOf(r) < 0.75;
 
-export function DrillPlayer({ title, items, exit, then, onReach }: DrillRun) {
-  const [queue, setQueue] = useState(items);
-  const [round, setRound] = useState(0);
-  const [at, setAt] = useState(0);
-  const [q, setQ] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, Given | null>>({});
-  const [marks, setMarks] = useState<Result["marks"]>([]);
-  const [results, setResults] = useState<Result[]>([]);
-  const [ran, setRan] = useState(false);
+/** The run as it was left, if every hand in it is still here. */
+function leftAt(kept: KeptDrills | null, items: DrillItem[]) {
+  const find = (id: string) => items.find((i) => i.id === id);
+  if (!kept || kept.items.join() !== items.map((i) => i.id).join()) return null;
+  return {
+    ...kept,
+    queue: kept.queue.flatMap((id) => find(id) ?? []),
+    results: kept.results.flatMap(({ id, marks }) => {
+      const item = find(id);
+      return item ? [{ item, marks }] : [];
+    }),
+  };
+}
+
+export function DrillPlayer({ title, items, exit, then, keep, onReach }: DrillRun) {
+  const { me } = useMe();
+  const who = me?.username ?? "";
+  const [left] = useState(() => (keep ? leftAt(readDrills(who, keep.as, keep.of), items) : null));
+  const [queue, setQueue] = useState(left?.queue ?? items);
+  const [round, setRound] = useState(left?.round ?? 0);
+  const [at, setAt] = useState(left?.at ?? 0);
+  const [q, setQ] = useState(left?.q ?? 0);
+  const [answers, setAnswers] = useState<Record<string, Given | null>>(left?.answers ?? {});
+  const [marks, setMarks] = useState<Result["marks"]>(left?.marks ?? []);
+  const [results, setResults] = useState<Result[]>(left?.results ?? []);
+  const [ran, setRan] = useState(left?.ran ?? false);
   const progress = useProgress();
   const navigate = useNavigate();
   const since = useRef(Date.now());
-  const [go] = useState(newGo);
+  const [go] = useState(() => left?.go ?? newGo());
+
+  // Leaving halfway (a call, a reload, the back button) comes back to the same hand.
+  const slot = keep?.as;
+  const which = keep?.of;
+  useEffect(() => {
+    if (!slot) return;
+    const begun = at > 0 || round > 0 || Object.keys(answers).length > 0;
+    if (at >= queue.length) keepDrills(who, slot, null);
+    else if (begun)
+      keepDrills(who, slot, {
+        of: which,
+        items: items.map((i) => i.id),
+        queue: queue.map((i) => i.id),
+        results: results.map((r) => ({ id: r.item.id, marks: r.marks })),
+        round,
+        at,
+        q,
+        answers,
+        marks,
+        ran,
+        go,
+      });
+  }, [who, slot, which, items, queue, results, round, at, q, answers, marks, ran, go]);
 
   const item = queue[at];
   // Each question at its own point in the hand.

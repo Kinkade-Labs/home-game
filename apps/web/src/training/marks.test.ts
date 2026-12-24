@@ -39,6 +39,13 @@ it("lets an item sit in any of its buckets", () => {
   expect(mark(ASKS.sort, { kind: "sort", at: { ...at, qj: "pays" } })).toEqual(["fine", 0.67]);
 });
 
+it("a wide guess is close only near its slack", () => {
+  const equity = { ...ASKS.number, answer: 48.2, within: 10 };
+  expect(mark(equity, { kind: "number", value: 39 })).toEqual(["best", 1]);
+  expect(mark(equity, { kind: "number", value: 33 })).toEqual(["fine", 0.5]);
+  expect(mark(equity, { kind: "number", value: 25 })).toEqual(["wrong", 0]);
+});
+
 it("checks a painted range by its combos: needed, missed and what shouldn't be there", () => {
   const cells = ["AA", "KK", "22", "AKs"];
   expect(checkRange(ASKS.range, cells)).toEqual({

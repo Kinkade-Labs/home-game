@@ -24,6 +24,12 @@ const GOALS: { id: string; label: string }[] = [
   { id: "out", label: "Lose as little as possible" },
 ];
 
+/** A phone fits three or four of them: whoever it opens on is in sight. */
+const toChosen = (row: HTMLElement | null) => {
+  const chip = row?.querySelector<HTMLElement>("[aria-checked=true]");
+  if (row && chip) row.scrollLeft = chip.offsetLeft - row.offsetLeft - 48;
+};
+
 export function ThinkPanel({ at }: { at: AtTable }) {
   const hand = at.hands.at(-1);
   // Kept as it was when you opened it: the table waits for you, so nothing in it can change.
@@ -63,7 +69,7 @@ export function ThinkPanel({ at }: { at: AtTable }) {
 
         <Ask think="read">
           {f.rivals.length > 1 && (
-            <div className="ar-people" role="radiogroup" aria-label="Who">
+            <div className="ar-people" role="radiogroup" aria-label="Who" ref={toChosen}>
               {f.rivals.map((r) => (
                 // biome-ignore lint/a11y/useSemanticElements: styled as a chip.
                 <button

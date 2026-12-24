@@ -179,10 +179,14 @@ function StageIn({
     const key = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector("dialog[open]")) return;
-      if (t?.matches?.("input, textarea, select")) return;
+      // The slider keeps its arrows; Enter there means that's the size.
+      const slid = e.key === "Enter" && t?.matches?.("input[type=range]");
+      if (!slid && t?.matches?.("input, textarea, select")) return;
       const k = keys.current;
-      // Enter on a button is that button's own.
-      if ((e.key === "Enter" && !t?.closest?.("button, a, summary")) || e.key === "ArrowRight") {
+      // Enter on a button is that button's own, once: on the answer you've already picked, it's in.
+      const own = t?.closest?.("button, a, summary");
+      const picked = own?.matches('[role="radio"][aria-checked="true"]');
+      if ((e.key === "Enter" && (!own || picked)) || e.key === "ArrowRight") {
         if (k.ready) {
           e.preventDefault();
           k.press?.();

@@ -180,14 +180,21 @@ function Changed({ say, change }: { say: string; change: Change }) {
     <div className="tr-changed" data-twist role="status">
       <Prose text={say} />
       <p className="swap">
-        <em>{MOVED[change.moved]}</em>
-        <s>
-          <Inline text={change.from} plain />
-        </s>
-        <Icon name="next" />
-        <b>
-          <Inline text={change.to} plain />
-        </b>
+        <em>
+          {MOVED[change.moved]}
+          {change.moved === "player" && change.spots.length > 1 && "s"}
+        </em>
+        {change.from !== change.to && (
+          <>
+            <s>
+              <Inline text={change.from} plain />
+            </s>
+            <Icon name="next" />
+            <b>
+              <Inline text={change.to} plain />
+            </b>
+          </>
+        )}
       </p>
     </div>
   );

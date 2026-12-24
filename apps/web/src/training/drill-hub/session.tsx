@@ -2,12 +2,16 @@
 import { pickSession } from "@home-game/training/drills";
 import { useState } from "react";
 import { Navigate, useSearchParams } from "react-router-dom";
+import { useMe } from "../../me";
 import { useContent } from "../content";
 import { DrillPlayer } from "../drills";
-import { useProgress } from "../progress";
+import { readDrills, useProgress } from "../progress";
 import { type Catalog, dueIn, filtersIn } from "./catalog";
 import { useItems } from "./index";
 import { filterWords } from "./words";
+
+/** Only the last session is kept. */
+const SLOT = "session";
 
 export const newSeed = () => Math.floor(Math.random() * 1_000_000_000);
 
@@ -30,11 +34,17 @@ function Session({
 }) {
   const { glossary } = useContent();
   const { concepts } = useProgress();
+  const { me } = useMe();
+  const who = me?.username ?? "";
   const due = q.has("due");
   const size = Math.max(1, Math.min(40, Number(q.get("n")) || 10));
   const filters = filtersIn(q);
   // Picked once: answering doesn't deal a different session under you.
   const [items] = useState(() => {
+    // Left halfway: the same hands again, though what's rusty has moved on since.
+    const kept = readDrills(who, SLOT, q.toString())?.items;
+    const same = kept?.flatMap((id) => catalog.byId.get(id) ?? []);
+    if (kept && same?.length === kept.length) return same;
     const now = Date.now();
     if (due) return dueIn(catalog, progress, now).slice(0, size);
     return pickSession({
@@ -54,6 +64,8 @@ function Session({
     <DrillPlayer
       title={due ? "Due for review" : about || "Mixed session"}
       items={items}
+      // What's due is picked again: whatever you've answered isn't due any more.
+      keep={due ? undefined : { as: SLOT, of: q.toString() }}
       exit="/training/drills"
       then={due ? undefined : { label: "Another set", to: `/training/drills/run?${next}` }}
     />

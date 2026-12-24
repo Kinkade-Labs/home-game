@@ -18,13 +18,17 @@ export interface Numbers {
   /** After the flop. */
   bets: number;
   calls: number;
+  /** People at the table, on average, over those hands. */
+  around: number;
 }
 
 export function numbersOf(hands: readonly HandStory[], player: string): Numbers {
-  const n: Numbers = { hands: 0, vpip: 0, pfr: 0, limps: 0, bets: 0, calls: 0 };
+  const n: Numbers = { hands: 0, vpip: 0, pfr: 0, limps: 0, bets: 0, calls: 0, around: 0 };
+  let seats = 0;
   for (const hand of hands) {
     if (!hand.done || !hand.players.some((p) => p.player === player)) continue;
     n.hands += 1;
+    seats += hand.players.length;
     const [pre, ...later] = hand.streets.map((s) => s.acts.filter((a) => a.player === player));
     const chose = (pre ?? []).map((a) => a.did);
     if (chose.some((d) => d === "limp" || d === "call" || d === "bet" || d === "raise"))
@@ -36,6 +40,7 @@ export function numbersOf(hands: readonly HandStory[], player: string): Numbers 
       if (did === "call") n.calls += 1;
     }
   }
+  n.around = n.hands ? seats / n.hands : 0;
   return n;
 }
 
@@ -63,6 +68,13 @@ export const metersOf = (n: Numbers): Meter[] => [
 
 export const bandOf = (type: PlayerType, id: MeterId): Band =>
   id === "aggression" ? PLAYERS[type].spot.aggression.band : PLAYERS[type].spot[id];
+
+/** The usual numbers before the flop are a full table's: with two or three in, everybody plays more. */
+export const shortHanded = (n: Numbers): boolean => n.hands > 0 && n.around < 4.5;
+
+/** What's usual for a type at the table these numbers came from, where we can say. */
+export const usualAt = (type: PlayerType, id: MeterId, n: Numbers): Band | null =>
+  id !== "aggression" && shortHanded(n) ? null : bandOf(type, id);
 
 /**
  * Where their real number could be, given how little you've seen: in percent, right about four
@@ -185,11 +197,12 @@ export function gaveAway(
   const pct = (m: Meter) => (100 * m.times) / Math.max(1, m.of);
   const usual = (id: MeterId) => bandOf(type, id).join("–");
 
-  if (n.hands >= 8 && inBand(pct(vpip), bandOf(type, "vpip")))
+  const full = !shortHanded(n);
+  if (full && n.hands >= 8 && inBand(pct(vpip), bandOf(type, "vpip")))
     out.push(
       `Put money in ${share(vpip.times, vpip.of)} hands. A ${who} usually plays ${usual("vpip")}%.`,
     );
-  if (n.hands >= 12 && inBand(pct(pfr), bandOf(type, "pfr")))
+  if (full && n.hands >= 12 && inBand(pct(pfr), bandOf(type, "pfr")))
     out.push(
       pfr.times === 0
         ? `Never raised before the flop in ${pfr.of} hands.`
@@ -219,7 +232,7 @@ export function gaveAway(
 
   if (guess && guess !== type) {
     // The number that's furthest apart between what you said and what they are.
-    const ids: MeterId[] = ["vpip", "pfr", "aggression"];
+    const ids: MeterId[] = full ? ["vpip", "pfr", "aggression"] : ["aggression"];
     const id = ids.sort(
       (a, b) =>
         Math.abs(middle(bandOf(type, b)) - middle(bandOf(guess, b))) -
@@ -230,8 +243,14 @@ export function gaveAway(
       pfr: "how often they raise before the flop",
       aggression: "how often they bet instead of calling",
     }[id];
+    // Said straight when tonight's number would have sent you the wrong way.
+    const seen = metersOf(n).find((m) => m.id === id);
+    const misled =
+      seen && seen.of > 0 && !inBand(pct(seen), bandOf(type, id))
+        ? ` Tonight's ${share(seen.times, seen.of)} was no help: a few hands can lie.`
+        : "";
     out.push(
-      `To tell a ${who} from a ${PLAYERS[guess].name.toLowerCase()}, watch ${what}: about ${usual(id)}% against ${bandOf(guess, id).join("–")}%.`,
+      `To tell a ${who} from a ${PLAYERS[guess].name.toLowerCase()}, watch ${what}: about ${usual(id)}% against ${bandOf(guess, id).join("–")}%.${misled}`,
     );
   }
   return out;

@@ -1,6 +1,6 @@
 /** Every way to answer: nothing's given away first, then the verdict, the reasons and the rest. */
 import type { Question } from "@home-game/training";
-import { screen, within } from "@testing-library/react";
+import { cleanup, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { beforeEach, vi } from "vitest";
 import { ASKS, topPair } from "./fixture";
@@ -183,4 +183,31 @@ it("say: your words first, then the model answer to tick yourself off against", 
   await user.click(button("I had 1 of 2"));
   expect(got?.given).toEqual({ kind: "say", text: "Bet big", hits: [0] });
   expect(verdict()).toHaveTextContent("Most of the way");
+});
+
+it("answers from the keyboard, wherever you last clicked", async () => {
+  let user = ask(ASKS.choice);
+  // The letters on the options work as well as their numbers.
+  await user.keyboard("b");
+  expect(screen.getAllByRole("radio")[1]).toBeChecked();
+  // Enter on the one you've clicked is an answer, not another click.
+  await user.click(screen.getByRole("radio", { name: /Better hands fold/ }));
+  await user.keyboard("{Enter}");
+  expect(got?.given).toEqual({ kind: "choice", option: expect.any(String) });
+  cleanup();
+
+  user = ask(ASKS.size);
+  await user.keyboard("{ArrowRight}{ArrowRight}{Enter}");
+  expect(got?.given).toMatchObject({ kind: "size" });
+  cleanup();
+
+  user = ask(ASKS.number);
+  await user.keyboard("31{Enter}");
+  expect(got?.given).toEqual({ kind: "number", value: 31 });
+  cleanup();
+
+  user = ask(ASKS.sort);
+  const { items } = ASKS.sort as Extract<Question, { kind: "sort" }>;
+  await user.keyboard(`${"1".repeat(items.length)}{Enter}`);
+  expect(got?.given).toMatchObject({ kind: "sort" });
 });

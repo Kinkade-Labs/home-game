@@ -110,7 +110,9 @@ export function markOf(question: Question, given: Given): Mark {
       const within = Math.max(question.within, 1e-9);
       if (off <= within + 1e-9) return flat("best");
       // Twice as far out again is close: the method was right and the sum slipped.
-      return flat(question.within > 0 && off <= within * 2.5 ? "fine" : "wrong");
+      // A wide guess (an equity, a share) already has its slack: 25 for 48 isn't close.
+      const slack = question.unit === "%" ? Math.min(within * 1.5, 6) : within * 1.5;
+      return flat(question.within > 0 && off <= within + slack ? "fine" : "wrong");
     }
     case "sort": {
       const at = given.kind === "sort" ? given.at : {};
@@ -184,11 +186,11 @@ export function answerWords(
     const o = question.options.find((x) => x.id === given.option);
     return amounts[given.option] ?? (o ? o.act : "");
   }
-  if (question.kind === "pick" && given.kind === "pick")
-    return question.options
-      .filter((o) => given.options.includes(o.id))
-      .map((o) => o.label)
-      .join(", ");
+  if (question.kind === "pick" && given.kind === "pick") {
+    const picked = question.options.filter((o) => given.options.includes(o.id)).map((o) => o.label);
+    // Whole sentences with a comma between them run together.
+    return picked.join(picked.some((l) => /[?.,!”]/.test(l)) ? " · " : ", ");
+  }
   if (given.kind === "size")
     return given.amount === undefined
       ? sizeWords(given.share)

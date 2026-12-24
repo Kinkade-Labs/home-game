@@ -23,8 +23,8 @@ import { reducedMotion, TUNE } from "../table/tune";
 import { Icon } from "./icons";
 import { PlayerSheet } from "./player-sheet";
 import { Sheet } from "./sheet";
-import { type Change, decisionText, holdFor, sharedFrame, stopsOf } from "./story";
-import { Cards } from "./text";
+import { type Change, decisionText, holdFor, readOf, sharedFrame, stopsOf, turnOf } from "./story";
+import { Cards, Inline } from "./text";
 import { typeFace } from "./type-badge";
 import { sizeText } from "./words";
 
@@ -272,6 +272,7 @@ export function SpotTable({
         </div>
         <div className="fx" ref={fx} aria-hidden="true" />
       </div>
+      <Reads played={played} change={change} onSeat={setWho} />
       <div className="tr-bar" data-street={street}>
         <button
           type="button"
@@ -326,6 +327,49 @@ export function SpotTable({
   );
 }
 
+/**
+ * What you've noticed about whoever's still in, where you can see it: two spots in three turn on
+ * it. The whole read is behind it, as it is behind their seat.
+ */
+function Reads({
+  played,
+  change,
+  onSeat,
+}: {
+  played: PlayedSpot;
+  change: Change | null;
+  onSeat: (id: string) => void;
+}) {
+  const { live } = played;
+  const known = Object.entries(played.players)
+    .filter(([, p]) => !p.hero && live.includes(p.position) && readOf(p))
+    .sort(([, a], [, b]) => turnOf(a.position) - turnOf(b.position));
+  if (!known.length) return null;
+  return (
+    <ul className="tr-reads" aria-label="What you've noticed">
+      {known.map(([id, p]) => (
+        <li key={id}>
+          <button
+            type="button"
+            data-changed={
+              (["player", "read"].includes(change?.moved ?? "") &&
+                change?.spots.some((s) => s.includes(`"${id}"`))) ||
+              undefined
+            }
+            onClick={() => onSeat(id)}
+          >
+            <b>
+              {p.position}
+              {p.type !== "unknown" && ` ${capital(p.type)}`}
+            </b>{" "}
+            <Inline text={readOf(p)} plain />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 const capital = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 /** A dash for each action, in its street: where you are in the hand. */
@@ -369,7 +413,7 @@ function turnOver(change: Change, lit: HTMLElement[]) {
   if (change.moved === "cards")
     for (const el of can) [...el.querySelectorAll<HTMLElement>(".pc")].forEach(flip);
   else if (change.moved === "board") can.forEach(flip);
-  else if (change.moved === "player")
+  else if (change.moved === "player" || change.moved === "read")
     for (const el of can) {
       const face = el.querySelector<HTMLElement>(".av");
       if (face) flip(face, 0);

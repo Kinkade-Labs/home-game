@@ -28,6 +28,7 @@ import { useMe } from "./me";
 import { ReplayPage } from "./table/replay-page";
 import { TablePage } from "./table/table-page";
 import { EXTRAS } from "./training/extras";
+import { Trouble } from "./trouble";
 
 /** The Training pages that take the whole screen; the rest are a Home tab. */
 const FULL_TRAINING = [
@@ -88,9 +89,11 @@ export function App() {
             path={path}
             element={
               <SignedIn>
-                <Suspense fallback={null}>
-                  <TrainingRun />
-                </Suspense>
+                <Trouble className="home waiting" back>
+                  <Suspense fallback={<p className="home waiting">Dealing…</p>}>
+                    <TrainingRun />
+                  </Suspense>
+                </Trouble>
               </SignedIn>
             }
           />

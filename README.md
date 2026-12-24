@@ -182,6 +182,10 @@ an id loses everyone's progress on it. A drill is kept as `<lesson>/<drill>`, a 
 `<module>/<drill>`; quick math (`math:<kind>`) counts towards what you're good at and never comes due. A module is finished when its checkpoint is, kept as a lesson
 under the module's own id (no dot).
 
+The browser keeps the rest: a lesson, set of drills or checkpoint left halfway, answers still to send, and
+where you'd got to last time, so the path is right with no connection. A page that can't be fetched (offline,
+or a deploy moved its file) says so and offers a way back (`apps/web/src/trouble.tsx`).
+
 **What comes next** (`packages/training/src/drills`): `schedule` says when an answer comes back, and
 `pickSession` builds a drill session: reviews that are due, then more of what you're weak at, then
 something new, mixed up and with the rivers last.

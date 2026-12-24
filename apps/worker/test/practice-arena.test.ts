@@ -10,6 +10,7 @@ import {
   handView,
   type LogEvent,
   practice,
+  seededRandom,
   type TableState,
 } from "@home-game/dealer";
 import type { ArenaRange, ArenaReveal, ArenaSetup, ServerMessage } from "@home-game/protocol";
@@ -17,7 +18,7 @@ import type { Env } from "../src/env";
 import { testApp } from "./support";
 
 const { PracticeRoom } = await import("../src/practice-room");
-const { ArenaError, parseArena } = await import("../src/practice-arena");
+const { ArenaError, castArena, parseArena } = await import("../src/practice-arena");
 
 /** The parts of a Durable Object's context the table uses, in memory. */
 function objectContext() {
@@ -195,6 +196,16 @@ describe("setting up an arena", () => {
     for (const [input, says] of bad) {
       expect(() => parseArena(input)).toThrow(ArenaError);
       expect(() => parseArena(input)).toThrow(says);
+    }
+  });
+
+  test("no two people at a table have the same face", () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const { bots } = castArena(
+        parseArena({ seats: 9, showTypes: true, bots: Array(8).fill({ type: "mystery" }) }),
+        seededRandom(seed),
+      );
+      expect(new Set(bots.map((b) => b.avatar)).size).toBe(8);
     }
   });
 

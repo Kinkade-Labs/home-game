@@ -390,7 +390,16 @@ function MathCard() {
 
 // ---- what-ifs ----
 
-function WhatIfs({ runs }: { runs: Catalog["whatIfs"] }) {
+type Run = Catalog["whatIfs"][number];
+/** What changes in it, or that nothing does: the same hand, a street at a time. */
+const changesIn = (r: Run) => r.item.whatIf?.twists.filter((t) => !t.next).length ?? 0;
+
+function WhatIfs({ runs: written }: { runs: Catalog["whatIfs"] }) {
+  // Hands that only play on come after the ones where something changes.
+  const runs = useMemo(
+    () => [...written].sort((a, b) => Number(!changesIn(a)) - Number(!changesIn(b))),
+    [written],
+  );
   const [all, setAll] = useState(false);
   const navigate = useNavigate();
   return (
@@ -407,7 +416,7 @@ function WhatIfs({ runs }: { runs: Catalog["whatIfs"] }) {
                 <Inline text={r.title} plain />
               </b>
               <span>
-                {r.from}, {plural(r.item.whatIf?.twists.length ?? 0, "change")}
+                {r.from}, {changesIn(r) ? plural(changesIn(r), "change") : "one hand played on"}
               </span>
               <Icon name="next" />
             </Link>

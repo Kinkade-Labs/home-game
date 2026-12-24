@@ -15,14 +15,15 @@ import { Cards, Inline } from "../text";
 import { TypeBadge } from "../type-badge";
 import { plural } from "../words";
 import {
-  bandOf,
   couldBe,
   gaveAway,
   metersOf,
   type Numbers,
   numbersOf,
+  shortHanded,
   turnedOver,
   turnedText,
+  usualAt,
 } from "./numbers";
 import { SEATABLE } from "./setup-model";
 import type { AtTable } from "./table";
@@ -178,7 +179,7 @@ export function Meters({
       </h3>
       {meters.map((m) => {
         const [from, to] = couldBe(m.times, m.of);
-        const band = against && bandOf(against, m.id);
+        const band = against && usualAt(against, m.id, numbers);
         const pct = m.of ? Math.round((100 * m.times) / m.of) : null;
         return (
           <div className="ar-meter" key={m.id}>
@@ -222,6 +223,12 @@ export function Meters({
           {early ? ", this early" : ""}
         </span>
       </p>
+      {against && shortHanded(numbers) && (
+        <p className="tr-foot-note">
+          With {Math.round(numbers.around)} of you there's no usual number before the flop.
+          Everybody plays more hands.
+        </p>
+      )}
     </section>
   );
 }
@@ -305,8 +312,8 @@ function Answer({
     <section className="ar-answer" data-right={answer.right || undefined} role="status">
       <h3>
         {answer.right
-          ? `Yes. ${answer.name}'s ${aType(PLAYERS[answer.type].name)}.`
-          : `${answer.name}'s ${aType(PLAYERS[answer.type].name)}.${
+          ? `Yes. ${answer.name} is ${aType(PLAYERS[answer.type].name)}.`
+          : `${answer.name} is ${aType(PLAYERS[answer.type].name)}.${
               guess ? ` You said ${PLAYERS[guess].name.toLowerCase()}.` : ""
             }`}
       </h3>

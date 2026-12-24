@@ -1,6 +1,6 @@
 /** A lesson from its opening to its takeaways, the what-if in it, and its drills. */
 import type { DrillItem, Spot, WhatIf } from "@home-game/training";
-import { act, screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, vi } from "vitest";
 import { DrillPlayer } from "./drills";
 import { ASKS, content, lesson, topPair } from "./fixture";
@@ -114,6 +114,33 @@ it("drills: one after another, a score by idea, and the missed ones again", asyn
   await user.click(button("How did I do?"));
   expect(screen.getByRole("heading", { name: "1 of 1" })).toBeVisible();
   expect(button("Done")).toBeEnabled();
+});
+
+it("drills left halfway: back at the same hand, with what's been said and how it's going", async () => {
+  localStorage.clear();
+  const reps = <DrillPlayer title="Reps" items={lesson.drills} exit="/" keep={{ as: "t.reps" }} />;
+  const first = show(reps);
+  await first.user.click(button("Check"));
+  await first.user.click(button("Next hand"));
+  await first.user.click(screen.getByRole("radio", { name: /Worse hands call/ }));
+  await first.user.click(button("Lock it in"));
+  first.unmount();
+
+  const { user, unmount, answers } = show(reps);
+  expect(screen.getByRole("progressbar", { name: "How far along" })).toHaveAttribute(
+    "aria-valuenow",
+    "2",
+  );
+  await user.click(button("Next question"));
+  await user.type(screen.getByLabelText("Your answer"), "33{Enter}");
+  await user.click(button("How did I do?"));
+  expect(screen.getByRole("heading", { name: "1 of 2" })).toBeVisible();
+  expect(answers).toEqual([{ item: "d2", kind: "drill", concepts: ["value"], score: 1 }]);
+  unmount();
+
+  // Finished: next time starts from the top.
+  show(reps);
+  expect(button("Check")).toBeVisible();
 });
 
 const toTheTurn: Spot = {
@@ -233,4 +260,13 @@ it("what can't be sent waits in this browser and goes once it can", async () => 
   });
   await waitFor(() => expect(answers).toHaveLength(1));
   expect(localStorage.getItem("training:waiting:ann")).toBe("[]");
+});
+
+it("what you've noticed about somebody is on show, and opens the rest of the read", async () => {
+  const { user } = player();
+  await user.click(button("Start"));
+  const reads = screen.getByRole("list", { name: "What you've noticed" });
+  expect(reads).toHaveTextContent("BB Station Never folds.");
+  await user.click(within(reads).getByRole("button"));
+  expect(screen.getByRole("heading", { name: "What you've noticed" })).toBeVisible();
 });

@@ -11,6 +11,11 @@ import {
 } from "./spots";
 
 const kingsFirst = jackNine("kings-first", "Kc Kd", "");
+/** The same kings, and nobody you know on the button. */
+const kingsStranger = vary(kingsFirst, {
+  id: "out-of-position.kings-stranger",
+  villains: { BTN: { type: "unknown" } },
+});
 
 const eightSevenButton: Spot = {
   id: "out-of-position.87-button",
@@ -315,7 +320,7 @@ export const whatItCosts: Lesson = {
     {
       id: "count-it",
       title: "And somebody you've never met?",
-      table: { spot: kingsFirst },
+      table: { spot: kingsStranger },
       blocks: [
         {
           kind: "question",

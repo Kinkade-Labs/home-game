@@ -29,6 +29,10 @@ const checkedBehind = vary(kingsOutFront, {
   },
 });
 
+const newRec = vary(kingsOutFront, {
+  id: "bet-or-check.kings-out-front-new-rec",
+  villains: { BTN: { type: "rec", notes: undefined, tendencies: [] } },
+});
 const ninesSet = vary(kingsOutFront, { id: "bet-or-check.nines-out-front", cards: "9c 9d" });
 const comboDraw = vary(kingsOutFront, { id: "bet-or-check.qt-out-front", cards: "Qs Ts" });
 const nothing = vary(kingsOutFront, { id: "bet-or-check.ak-out-front", cards: "Ad Kh" });
@@ -392,7 +396,7 @@ export const CHECK_EVERYTHING: Lesson = {
     {
       id: "who-it-works-on",
       title: "Who does this work on?",
-      table: { spot: kingsOutFront },
+      table: { spot: newRec },
       blocks: [
         {
           kind: "text",
@@ -404,7 +408,7 @@ export const CHECK_EVERYTHING: Lesson = {
           rows: [
             ["{station|Station}", "Hardly ever", "Mostly"],
             ["{rec|Rec}, no read", "Sometimes", "Mostly"],
-            ["This rec", "Nearly always", "Mostly"],
+            ["The rec you've been watching", "Nearly always", "Mostly"],
             ["{reg|Reg}", "More often than not", "Mostly"],
             ["{maniac|Maniac}", "Nearly always", "About half"],
           ],

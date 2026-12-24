@@ -17,3 +17,22 @@
     right: 6px;
   }
 }
+
+/* A page still coming, or one that couldn't (trouble.tsx). Here because it's for when nothing else loaded. */
+.home.waiting {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--s-12);
+  min-height: 100dvh;
+  padding: var(--s-20);
+  color: var(--text-3);
+  text-align: center;
+}
+.home .waiting {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-12);
+  padding: 20dvh 0;
+  color: var(--text-3);
+}

@@ -1263,6 +1263,9 @@
     align-content: stretch;
     padding-bottom: calc(var(--s-20) + env(safe-area-inset-bottom));
   }
+  .dh-run .tr-q:not([data-asking]) {
+    align-content: start;
+  }
   .dh-run .tr-q[data-asking] {
     display: flex;
     flex-direction: column;

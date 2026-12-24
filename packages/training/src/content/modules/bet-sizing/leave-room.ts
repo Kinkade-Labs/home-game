@@ -114,7 +114,7 @@ export const leaveRoom: Lesson = {
           kind: "tool",
           tool: "spr",
           title: "The river you'd be building",
-          preset: { stack: 470, pot: 667 },
+          preset: { stack: 470, pot: 667, streets: 1 },
         },
       ],
     },
