@@ -3,7 +3,8 @@
  * over the act-ahead bar with a clock running down to the table's deadline.
  *
  * - **Sit this one out?** (2A): before each hand that isn't the main game. You're in unless you
- *   tap; tapping again ("I'm in") undoes it until the hand deals.
+ *   tap; tapping again ("I'm in") undoes it until the hand deals. A dealer's-choice pick asks too,
+ *   unless it's Hold'em: once for its whole orbit, or before each hand of a bomb pot.
  * - **Straddle?**: when you may straddle this hand (left of the big blind first, then each next
  *   player, up to the game's limit). Silence is a no. A fuller design is coming (design 4).
  */
@@ -38,6 +39,8 @@ export interface SitOutAsk {
   deadline: number;
   /** You've said you're sitting it out. */
   out: boolean;
+  /** The answer is for the whole orbit. */
+  orbit?: boolean;
 }
 
 export function SitOutBar({
@@ -56,6 +59,7 @@ export function SitOutBar({
   // The answer shows at once; the table's view catches up.
   const [mine, setMine] = useState<boolean | null>(null);
   const out = mine ?? ask?.out ?? false;
+  const it = ask?.orbit ? "this orbit" : "this one";
   const key = ask ? `${ask.what}:${ask.deadline}` : "";
   useEffect(() => {
     void key;
@@ -66,7 +70,7 @@ export function SitOutBar({
       className="ritbar askbar"
       id="sitbar"
       role="dialog"
-      aria-label="Sit this one out?"
+      aria-label={`Sit ${it} out?`}
       data-out={out || undefined}
       inert={!ask || undefined}
     >
@@ -85,12 +89,12 @@ export function SitOutBar({
             onAnswer(!out);
           }}
         >
-          {out ? "I'm in" : "Sit this one out"}
+          {out ? "I'm in" : `Sit ${it} out`}
         </button>
       </div>
       {ask ? <Drain deadline={ask.deadline} offset={offset} total={total} /> : null}
       <p className="ask-fine">
-        {out ? "You're sitting this one out" : "You're in unless you tap"}
+        {out ? `You're sitting ${it} out` : "You're in unless you tap"}
         {left !== null ? (
           <>
             {" · deals in "}

@@ -5,7 +5,7 @@
  */
 
 import type { GameType, LogEvent, PrivateEvent, TableView } from "@home-game/dealer";
-import { GAME_TYPES, SIDE_GAMES } from "@home-game/dealer";
+import { GAME_TYPES, menuShort, SIDE_GAMES } from "@home-game/dealer";
 import {
   CARD_BACKS,
   type ChatMessage,
@@ -1205,7 +1205,7 @@ export function InfoSheet({
                   Dealer’s choice
                   <small>
                     Each player picks the game for their orbit:{" "}
-                    {s.game.gameTypes.map((g) => GAME_TYPES[g]?.short ?? g).join(", ")}
+                    {s.game.gameTypes.map(menuShort).join(", ")}
                   </small>
                 </span>
                 <span className="soft">

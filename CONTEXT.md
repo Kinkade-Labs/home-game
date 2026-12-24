@@ -115,13 +115,15 @@ as the code uses them.
   however many then sit a hand out.
 - **Dealer's choice**: a main game with a menu. When the lineup runs out, the next player picks a
   game type, and an orbit of it (and one more hand, so the pick passes left) joins the lineup.
-  Those hands count as the main game.
+  Those hands count as the main game. **Double-board PLO** bomb pots are a choice of their own on
+  the menu (`packages/dealer/src/menu.ts`), at the table's bomb pot ante.
 - **Hand modifier**: changes one hand's plan. The **bomb pot**: everyone antes, no preflop
   betting, one board or two, playing Hold'em or PLO. The host calls one (it joins the lineup for
   the next hand) or lines up one or more; a **repeating bomb pot** comes back every N hands, joining the
   end of what's queued when it falls due (so one due mid-orbit waits for the orbit).
 - **Sit this one out**: before each hand that isn't the main game, everyone dealt in has a few
-  seconds to sit it out (`SIT_OUT_SECONDS`); in by default. Sitting out skips that hand (no
+  seconds to sit it out (`SIT_OUT_SECONDS`); in by default. A dealer's-choice pick that isn't
+  Hold'em asks too: once for the whole orbit, or before each hand when it's bomb pots. Sitting out skips that hand (no
   blinds or antes); they're dealt back in the next hand they don't sit out. Different from
   **sitting out** (the seat's own switch, until they're back).
 - **Straddle**: a game setting (off, or up to single, double or triple; Hold'em and PLO). Before

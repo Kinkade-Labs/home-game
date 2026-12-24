@@ -84,6 +84,8 @@ it.each([
   ["Screw You", "angst"],
   ["Lisan al-Ghaib", "sandworm"],
   ["Running Cold", "chilly"],
+  ["Suck Out", "vacuum"],
+  ["Sloth", "sloth"],
 ])("sends %s to the seat you tapped", (label, kind) => {
   const { container, command } = renderPractice(true);
   const seat = container.querySelector<HTMLButtonElement>(".seat[data-p]");
@@ -431,7 +433,7 @@ it("your pick in dealer's choice can't be tapped away, and comes back if you put
       ...data.view,
       settings: {
         ...data.view.settings,
-        game: { mode: "dealers-choice", gameTypes: ["nlhe", "plo"] },
+        game: { mode: "dealers-choice", gameTypes: ["nlhe", "plo", "plo-double-board"] },
       },
       hand: {
         ...hand,
@@ -459,6 +461,7 @@ it("your pick in dealer's choice can't be tapped away, and comes back if you put
     act(() => void vi.advanceTimersByTime(600));
     fireEvent.click(screen.getByRole("button", { name: "Pot-limit Omaha" }));
     expect(command).toHaveBeenLastCalledWith({ type: "pick-game", game: "plo" });
+    expect(screen.getByRole("button", { name: "Double-board PLO bomb pot" })).toBeInTheDocument();
   } finally {
     vi.useRealTimers();
   }

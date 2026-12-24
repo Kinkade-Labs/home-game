@@ -10,7 +10,7 @@
  * A player who isn't the host sees it without the controls, and asks the host for an addition with
  * the same pages; the ideas waiting are listed for everyone, and the host says yes or no. Taps only: amounts move in steps.
  */
-import type { GameChoice, GameType } from "@home-game/dealer";
+import { type GameChoice, type GameType, menuBomb, menuOptions } from "@home-game/dealer";
 import { type ReactNode, useEffect, useState } from "react";
 import { tableAmount } from "../money";
 import { BackIcon, ChevronIcon, CloseIcon, DownIcon, UpIcon } from "./icons";
@@ -846,11 +846,24 @@ function MainPage({
   onSave: (c: GameChoice) => void;
 }) {
   const [pick, setPick] = useState<GameChoice>(choice);
-  // Dealer's choice keeps its menu, or offers every game.
-  const menu = choice.mode === "dealers-choice" ? choice.gameTypes : games.map((g) => g.id);
+  // Dealer's choice keeps its menu, or starts with everything on it.
+  const options = menuOptions();
+  const [menu, setMenu] = useState<string[]>(
+    choice.mode === "dealers-choice" ? choice.gameTypes : options.map((g) => g.id),
+  );
+  const toggle = (id: string) => {
+    const next = options
+      .map((g) => g.id)
+      .filter((x) => (x === id ? !menu.includes(x) : menu.includes(x)));
+    setMenu(next);
+    setPick({ mode: "dealers-choice", gameTypes: next });
+  };
   const bombOf = (c: GameChoice) => (c.mode === "fixed" && c.bomb ? c.bomb : null);
   const key = (c: GameChoice) =>
-    c.mode === "fixed" ? `${c.gameType} ${c.bomb?.boards ?? 0} ${c.bomb?.ante ?? 0}` : c.mode;
+    c.mode === "fixed"
+      ? `${c.gameType} ${c.bomb?.boards ?? 0} ${c.bomb?.ante ?? 0}`
+      : `${c.mode} ${[...c.gameTypes].sort().join(" ")}`;
+  const tooFew = pick.mode === "dealers-choice" && menu.length < 2;
   const same = key(pick) === key(choice);
   // Double-board PLO bomb pots, and whatever bomb pots are the main game now.
   const doubleBoard: GameChoice = {
@@ -896,6 +909,24 @@ function MainPage({
           Dealer's choice
         </Choice>
       </div>
+      {pick.mode === "dealers-choice" ? (
+        <>
+          <h3>On the menu</h3>
+          <div className="lu-opts">
+            {options.map((g) => (
+              <Choice
+                key={g.id}
+                on={menu.includes(g.id)}
+                onClick={() => toggle(g.id)}
+                small={menuBomb(g.id) ? `${tableAmount(bombAnte)} ante` : undefined}
+              >
+                {g.name}
+              </Choice>
+            ))}
+          </div>
+          {tooFew ? <p className="lu-fine">Put at least two games on the menu.</p> : null}
+        </>
+      ) : null}
       <h3>Stakes</h3>
       <div className="opt">
         <span className="grow">
@@ -910,7 +941,7 @@ function MainPage({
       <button
         type="button"
         className="btn primary lu-go-btn"
-        disabled={same}
+        disabled={same || tooFew}
         onClick={() => onSave(pick)}
       >
         Save

@@ -1478,6 +1478,7 @@ export function TablePage({
                             what: nextText(view, sitOut.next),
                             deadline: sitOut.deadline,
                             out: you ? sitOut.answers[you] === true : false,
+                            orbit: sitOut.orbit,
                           }
                         : null
                     }

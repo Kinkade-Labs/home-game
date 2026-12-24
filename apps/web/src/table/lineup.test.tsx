@@ -1,4 +1,4 @@
-import { defaultSettings, GAME_TYPES, playableGameTypes, type TableView } from "@home-game/dealer";
+import { defaultSettings, GAME_TYPES, menuOptions, type TableView } from "@home-game/dealer";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { vi } from "vitest";
 import { LineupSheet, NextStrip } from "./lineup";
@@ -407,7 +407,21 @@ describe("the lineup sheet", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(p.onMain).toHaveBeenCalledWith({
       mode: "dealers-choice",
-      gameTypes: playableGameTypes(GAME_TYPES).map((g) => g.id),
+      gameTypes: menuOptions().map((g) => g.id),
+    });
+  });
+
+  it("the host puts games on dealer's choice's menu, and takes them off", () => {
+    const p = sheet();
+    fireEvent.click(screen.getByRole("button", { name: /No-limit Hold'em/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Dealer's choice/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Double-board PLO bomb pot/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(p.onMain).toHaveBeenCalledWith({
+      mode: "dealers-choice",
+      gameTypes: menuOptions()
+        .map((g) => g.id)
+        .filter((id) => id !== "plo-double-board"),
     });
   });
 

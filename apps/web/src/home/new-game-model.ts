@@ -12,6 +12,9 @@ import {
   GAME_TYPES,
   type GameStakes,
   type GameType,
+  menuGameType,
+  menuOptions,
+  menuShort,
   playableGameTypes,
   type SevenDeuceConfig,
   SIDE_GAMES,
@@ -45,7 +48,7 @@ export interface Draft {
   name: string;
   mode: "fixed" | "dealers-choice";
   game: string;
-  /** Dealer's choice: the games on the menu. */
+  /** Dealer's choice: what's on the menu (the dealer's menu.ts). */
   menu: string[];
   smallBlind: string;
   bigBlind: string;
@@ -98,7 +101,7 @@ export function initialDraft(): Draft {
     name: "",
     mode: "fixed",
     game: "nlhe",
-    menu: PLAYABLE.map((g) => g.id),
+    menu: menuOptions().map((g) => g.id),
     smallBlind: asDollars(d.stakes.smallBlind),
     bigBlind: asDollars(d.stakes.bigBlind),
     buyMin: asDollars(d.buyIn.min),
@@ -126,7 +129,8 @@ export function initialDraft(): Draft {
 
 /** The games this draft plays: the main game, or dealer's choice's menu. */
 export function gamesOf(d: Draft): GameType[] {
-  return (d.mode === "fixed" ? [d.game] : d.menu).flatMap((id) => GAME_TYPES[id] ?? []);
+  const ids = d.mode === "fixed" ? [d.game] : [...new Set(d.menu.map(menuGameType))];
+  return ids.flatMap((id) => GAME_TYPES[id] ?? []);
 }
 
 /**
@@ -342,7 +346,9 @@ export function reviewLines(d: Draft): { step: Step; label: string; value: strin
       step: 0,
       label: "Main game",
       value:
-        d.mode === "fixed" ? nameOf(d.game) : `Dealer's choice: ${d.menu.map(shortOf).join(", ")}`,
+        d.mode === "fixed"
+          ? nameOf(d.game)
+          : `Dealer's choice: ${d.menu.map(menuShort).join(", ")}`,
     },
     {
       step: 1,
@@ -407,7 +413,7 @@ export function toSettings(d: Draft): TableSettings {
     game:
       d.mode === "fixed"
         ? { mode: "fixed", gameType: d.game }
-        : { mode: "dealers-choice", gameTypes: games.map((g) => g.id) },
+        : { mode: "dealers-choice", gameTypes: d.menu },
     bombPot: { ...bomb },
     repeatingBombPots: d.bomb.mode === "every" ? [{ ...bomb, every: d.bomb.every }] : [],
     straddles: games.some(straddleGame) ? d.straddles : 0,

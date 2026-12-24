@@ -118,6 +118,20 @@ describe("start a game: stud and triple draw", () => {
     expect(screen.queryByRole("button", { name: "Destino" })).toBeNull();
   });
 
+  it("double-board PLO bomb pots are on dealer's choice's menu, and can come off it", () => {
+    const d = { ...initialDraft(), mode: "dealers-choice" as const };
+    const game = toSettings(d).game;
+    expect(game.mode === "dealers-choice" && game.gameTypes).toContain("plo-double-board");
+    // It plays as PLO: one line of stakes for the two.
+    expect(gameStakes(d).filter((l) => l.game.id === "plo")).toHaveLength(1);
+    sheet();
+    fireEvent.click(screen.getByRole("button", { name: /^Dealer's choice/ }));
+    const option = screen.getByRole("button", { name: "Double-board PLO" });
+    expect(option).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(option);
+    expect(option).toHaveAttribute("aria-pressed", "false");
+  });
+
   it("works their stakes out from the blinds, and the host can change them", () => {
     const d = { ...initialDraft(), name: "Sunday", smallBlind: "1", bigBlind: "2" };
     const text = (draft: typeof d, id: string) =>

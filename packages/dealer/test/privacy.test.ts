@@ -5,11 +5,13 @@
  * rebuys, the host's lineup, sitting lineup hands out, straddles) and checks
  * every step: the log, every seat's view and a watcher's, and where each whisper goes.
  */
+
 import { describe, expect, test } from "bun:test";
 import type { Card } from "../src/cards";
 import { cardsIn, randomLineupCommand, tableChipProblem } from "../src/conformance";
 import type { Whisper } from "../src/events";
 import { type Action, type HandState, options } from "../src/hand";
+import { menuOptions } from "../src/menu";
 import { GAME_TYPES } from "../src/rules/registry";
 import type { GameType } from "../src/rules/types";
 import { type Random, randomBelow, seededRandom } from "../src/shuffle";
@@ -27,6 +29,8 @@ import {
 import { Table } from "./helpers";
 
 /** Every game a table plays hand after hand (¡Destino! only comes up through the lineup). */
+/** Dealer's choice's menu: the playable games and its bomb pots. */
+const MENU = menuOptions().map((o) => o.id);
 const PLAYABLE = Object.values(GAME_TYPES)
   .filter((g) => !g.special)
   .map((g) => g.id);
@@ -62,9 +66,7 @@ function playAndCheck(seed: number, handsWanted: number): Checked {
   const settings = defaultSettings({
     seats: 6,
     stakes: { smallBlind: 100, bigBlind: 200, ante: 100 },
-    game: fixed
-      ? { mode: "fixed", gameType: "nlhe" }
-      : { mode: "dealers-choice", gameTypes: PLAYABLE },
+    game: fixed ? { mode: "fixed", gameType: "nlhe" } : { mode: "dealers-choice", gameTypes: MENU },
     repeatingBombPots: [{ every: 4, gameType: null, boards: seed % 2 === 0 ? 2 : 1, ante: 300 }],
     runItTwice: seed % 4 === 3 ? "off" : "ask",
     straddles: (seed % 4) as 0 | 1 | 2 | 3,
@@ -207,7 +209,7 @@ function playAndCheck(seed: number, handsWanted: number): Checked {
         run({
           type: "pick-game",
           player: state.choice.picker,
-          game: pick(PLAYABLE),
+          game: pick(MENU),
         });
     } else if (hand?.phase === "run-twice") {
       // Everyone still in is asked; mostly yes. Sometimes someone not asked tries, someone

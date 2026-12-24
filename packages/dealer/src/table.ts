@@ -71,6 +71,7 @@ import {
   playLength,
   type RepeatingBombPot,
 } from "./lineup";
+import { menuBomb, menuGameType } from "./menu";
 import { DESTINO } from "./rules/destino";
 import { BOMB_POT } from "./rules/modifiers";
 import { GAME_TYPES } from "./rules/registry";
@@ -272,7 +273,13 @@ export interface TableState {
    * The game the main game is playing (dealer's choice: the last pick), who's picking, and the
    * seat that picked last (the pick passes to the next seat from there).
    */
-  choice: { game: string; picker: string | null; lastPickSeat?: number | null };
+  choice: {
+    game: string;
+    picker: string | null;
+    lastPickSeat?: number | null;
+    /** The last pick, as it's on the menu (menu.ts): what carries on when nobody picks. */
+    lastPick?: string;
+  };
   /** Before a hand that isn't the main game: who's asked to sit it out, and their answers. */
   sitOut: SitOutAsk | null;
   rebuyRequests: { player: string; amount: number }[];
@@ -317,6 +324,8 @@ export interface SitOutAsk {
   deadline: number;
   /** ¡Destino!'s offer: unanswered is out; only those who opt in (answer false) play. */
   optIn?: boolean;
+  /** A dealer's-choice orbit: the answer is for all of it, not just this hand. */
+  orbit?: true;
 }
 
 /** A player's idea for the lineup, waiting for the host's yes or no. */
@@ -417,8 +426,19 @@ export type TableEvent =
   /** The main game changed: the host (`by`), or a "from now on" lineup entry reached (null). */
   | { type: "main-game"; by: string | null; game: GameChoice }
   /** "Sit this one out?" asked of everyone who'd be dealt in to a hand that isn't the main game. */
-  | { type: "sit-out-ask"; hand: number; players: string[]; next: NextHand; text: string }
-  /** A player's answer: sitting the coming hand out (`out`), or in after all. */
+  | {
+      type: "sit-out-ask";
+      hand: number;
+      players: string[];
+      next: NextHand;
+      text: string;
+      /** Asked once, for the whole orbit (a dealer's-choice pick). */
+      orbit?: true;
+    }
+  /**
+   * A player's answer: sitting the coming hand out (`out`), or in after all. Someone sitting out
+   * a whole orbit has one for each of its hands.
+   */
   | { type: "sit-this-out"; player: string; hand: number; out: boolean }
   /**
    * More players in than the game deals (seven in stud): `players` sit this hand out, the player
@@ -1111,7 +1131,10 @@ export function wake(previous: TableState, ctx: TableContext): TableResult {
       // The "sit this one out?" window closed: deal, without whoever said they're out.
       deal(state, r, ctx);
     } else if (state.choice.picker) {
-      const game = state.choice.game || firstChoice(state);
+      const main = state.settings.game;
+      const menu = main.mode === "dealers-choice" ? main.gameTypes : [];
+      const last = [state.choice.lastPick, state.choice.game].find((g) => g && menu.includes(g));
+      const game = last ?? firstChoice(state);
       pick(state, r, state.choice.picker, game, true, ctx);
     } else {
       state.deadline = null;
@@ -1221,10 +1244,25 @@ function deal(state: TableState, r: TableResult, ctx: TableContext) {
     return;
   }
 
-  // Not the main game: everyone who'd be dealt in may sit this one out.
+  // Not the main game: everyone who'd be dealt in may sit this one out. In dealer's choice, any
+  // pick but Hold'em asks too: a bomb pot before each hand, another game once, for the orbit.
   const hand = state.handNumber + 1;
+  const entry = next.entryId ? state.lineup.find((e) => e.id === next.entryId) : undefined;
+  const picked =
+    entry?.source.kind === "pick" && !isHoldem(gameTypeById(state, ctx, next.gameType));
+  const wholeOrbit = picked && !next.bomb;
   let sittingOut: string[] = [];
-  if (!next.main) {
+  if (wholeOrbit && entry?.sittingOut) {
+    // Asked at the start of the orbit.
+    const out = entry.sittingOut;
+    sittingOut = ready
+      .map((i) => (state.seats[i] as SeatState).player)
+      .filter((p) => out.includes(p));
+    if (ready.length - sittingOut.length >= 2) {
+      for (const player of sittingOut)
+        r.events.push({ type: "sit-this-out", player, hand, out: true });
+    }
+  } else if (!next.main || picked) {
     const ask = state.sitOut;
     // ¡Destino!: everyone who can cover the stake is offered it, and plays only if they opt in.
     const optIn = next.stake !== undefined;
@@ -1241,6 +1279,7 @@ function deal(state: TableState, r: TableResult, ctx: TableContext) {
         answers: {},
         deadline: ctx.now + seconds * 1000,
         ...(optIn ? { optIn: true } : {}),
+        ...(wholeOrbit ? { orbit: true } : {}),
       };
       state.deadline = state.sitOut.deadline;
       r.events.push({
@@ -1249,6 +1288,7 @@ function deal(state: TableState, r: TableResult, ctx: TableContext) {
         players,
         next: structuredClone(next),
         text: describeNext(state, ctx, next),
+        ...(wholeOrbit ? { orbit: true } : {}),
       });
       return;
     }
@@ -1258,10 +1298,10 @@ function deal(state: TableState, r: TableResult, ctx: TableContext) {
           .map((i) => (state.seats[i] as SeatState).player)
           .filter((p) => ask.answers[p] !== false)
       : ask.asked.filter((p) => ask.answers[p] === true);
+    if (wholeOrbit && entry) entry.sittingOut = sittingOut;
   }
   closeAsk(state);
 
-  const entry = next.entryId ? state.lineup.find((e) => e.id === next.entryId) : undefined;
   const bombGame = next.bomb ? gameTypeById(state, ctx, next.gameType) : null;
   const bomb = bombGame !== null && BOMB_POT.appliesTo(bombGame);
   const gameType = gameTypeById(state, ctx, next.gameType);
@@ -1270,8 +1310,10 @@ function deal(state: TableState, r: TableResult, ctx: TableContext) {
     .filter((p) => !sittingOut.includes(p.player));
   if (players.filter((p) => p.stack > 0).length < 2) {
     // Too few in for this lineup hand: it's skipped (the hand counts towards the entry).
+    // An orbit too many sit out is skipped whole, and the next player picks.
     if (entry) {
-      playedHand(state, entry, ready.length);
+      if (wholeOrbit) state.lineup = state.lineup.filter((e) => e.id !== entry.id);
+      else playedHand(state, entry, ready.length);
       r.events.push({ type: "lineup-skip", id: entry.id, hand });
     }
     scheduleDeal(state, ctx.now, 0);
@@ -1466,7 +1508,7 @@ function prepareNext(
       return {
         gameType: play.bomb.gameType ?? mainGameNow(state),
         bomb: { boards: play.bomb.boards, ante: play.bomb.ante },
-        main: false,
+        main: head.source.kind === "pick",
         entryId: head.id,
         ...(play.counts ? { counts: true } : {}),
       };
@@ -1491,7 +1533,7 @@ function prepareNext(
 function mainGameNow(state: Pick<TableState, "settings" | "choice">): string {
   const main = state.settings.game;
   if (main.mode === "fixed") return main.gameType;
-  return state.choice.game || (main.gameTypes[0] as string);
+  return state.choice.game || menuGameType(main.gameTypes[0] as string);
 }
 
 function newEntry(
@@ -1704,6 +1746,12 @@ function setMainGame(
   by: string | null,
   game: GameChoice,
 ) {
+  if (game.mode === "dealers-choice" && state.settings.game.mode === "dealers-choice") {
+    // Only its menu changes: the orbit being played, or the pick being made, carries on.
+    state.settings = { ...state.settings, game };
+    if (by !== null) r.events.push({ type: "main-game", by, game: structuredClone(game) });
+    return;
+  }
   state.settings = { ...state.settings, game };
   state.lineup = state.lineup.filter((e) => e.source.kind !== "pick");
   const picking = state.choice.picker !== null;
@@ -2428,15 +2476,25 @@ function pick(
 ) {
   // The pick joins the lineup as an orbit and one more hand (lineup.ts, lengthOf), so the button
   // ends it one seat further on and the pick passes to the left: everyone gets a turn.
-  const entry = newEntry(
-    state,
-    { kind: "game", gameType: game, length: { kind: "orbit" } },
-    { kind: "pick", player },
-  );
+  const bomb = menuBomb(game);
+  const length: LineupLength = { kind: "orbit" };
+  const play: LineupPlay = bomb
+    ? {
+        kind: "bomb-pot",
+        bomb: {
+          gameType: bomb.gameType,
+          boards: bomb.boards,
+          ante: state.settings.bombPot.ante,
+        },
+        length,
+      }
+    : { kind: "game", gameType: game, length };
+  const entry = newEntry(state, play, { kind: "pick", player });
   state.lineup = insertEntry(state.lineup, entry, { kind: "next" }, dealable(state).length);
   state.choice = {
-    game,
+    game: menuGameType(game),
     picker: null,
+    lastPick: game,
     lastPickSeat: seatOf(state, player) ?? state.choice.lastPickSeat ?? null,
   };
   state.deadline = null;
@@ -2524,6 +2582,8 @@ export interface TableView {
   deadline: number | null;
   nextDealAt: number | null;
   picker: string | null;
+  /** The last dealer's-choice pick, as it's on the menu (menu.ts). */
+  lastPick?: string;
   /** The live state of each side game, for the strip. */
   strip: { id: string; icon: string; text: string }[];
   /** Each side game's count per player for their seat (the nit game's buttons), by side game id. */
@@ -2535,7 +2595,8 @@ export interface TableView {
    */
   lineup: LineupView;
   /**
-   * "Sit this one out?": open before a hand that isn't the main game. Everyone in `asked` may
+   * "Sit this one out?": open before a hand that isn't the main game, and for a dealer's-choice
+   * pick that isn't Hold'em (once for its orbit; a bomb pot before each hand). Everyone in `asked` may
    * answer with the `sit-this-out` command until `deadline` (ms since epoch); unanswered is in.
    * `answers[player]` is true for out, false for in. Null when nobody's being asked.
    */
@@ -2547,6 +2608,8 @@ export interface TableView {
     deadline: number;
     /** ¡Destino!'s offer: unanswered is a pass; answer false to opt in. */
     optIn?: boolean;
+    /** The answer is for the whole orbit (a dealer's-choice pick). */
+    orbit?: true;
   } | null;
   /**
    * Every playable game type's stakes at this table, by id: worked out from the blinds, with
@@ -2628,6 +2691,7 @@ export function tableView(
     deadline: state.deadline,
     nextDealAt: state.nextDealAt,
     picker: state.choice.picker,
+    ...(state.choice.lastPick ? { lastPick: state.choice.lastPick } : {}),
     strip: (state.handSideGames ?? state.settings.sideGames).flatMap((entry) => {
       const game = sideGames[entry.id];
       if (!game) return [];
@@ -2800,7 +2864,7 @@ function checkSettings(
     game?.mode === "fixed"
       ? [game.gameType]
       : game?.mode === "dealers-choice" && Array.isArray(game.gameTypes)
-        ? game.gameTypes
+        ? game.gameTypes.map(menuGameType)
         : [];
   if (types.length === 0) throw new TableError("Pick at least one game.");
   for (const t of types) {
@@ -2853,6 +2917,11 @@ function gameTypeById(
   const gameType = (ctx.gameTypes ?? GAME_TYPES)[id];
   if (!gameType) throw new TableError(`No game type ${id} at ${state.name}.`);
   return gameType;
+}
+
+/** Hold'em by its shape: two cards each. The one pick nobody's asked to sit out. */
+function isHoldem(gameType: GameType): boolean {
+  return gameType.holeCards === 2;
 }
 
 /** The game the next hand is, near enough: the lineup's next game or the main game's. */

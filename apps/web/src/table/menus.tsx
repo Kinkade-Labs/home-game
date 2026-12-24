@@ -8,7 +8,7 @@ import {
   estimateMinutes,
   FRIENDS,
   type Friend,
-  GAME_TYPES,
+  menuName,
   type PlayerStats,
   prizesFor,
   type Reaction,
@@ -545,8 +545,10 @@ export function PickDialog({
             }}
           >
             <span className="grow">
-              {GAME_TYPES[g]?.name ?? g}
-              {view.game === g ? <small className="muted"> · last orbit</small> : null}
+              {menuName(g)}
+              {(view.lastPick ?? view.game) === g ? (
+                <small className="muted"> · last orbit</small>
+              ) : null}
             </span>
             <ChevronIcon />
           </button>
