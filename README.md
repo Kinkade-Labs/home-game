@@ -302,8 +302,9 @@ that true, so anyone can check it:
 - The tests play thousands of random games and check every view, log entry and whisper
   (`packages/dealer/test/privacy.test.ts`, `src/conformance.ts`).
 - Shuffles use the Web Crypto API's `crypto.getRandomValues` with an unbiased Fisher-Yates
-  (`packages/dealer/src/shuffle.ts`). Only the tests and the practice table (a separate Durable
-  Object class, `apps/worker/src/practice-room.ts`, that never holds a real game) stack a deck.
+  (`packages/dealer/src/shuffle.ts`). Only the tests, the practice table (a separate Durable
+  Object class, `apps/worker/src/practice-room.ts`, that never holds a real game) and Training's
+  lessons and daily hands (`packages/training`) stack a deck.
 
 The footer shows the commit the site runs, linked to the code and the GitHub Actions run that
 deployed it.
