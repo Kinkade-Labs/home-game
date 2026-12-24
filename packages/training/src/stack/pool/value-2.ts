@@ -390,7 +390,7 @@ const whaleFourStraight: StackSetup = {
             act: "bet",
             size: [0.45, 1.8],
             grade: "strong",
-            say: "A nine calls this without checking the board. You're ahead about three times in four, and this is the street to say so.",
+            say: "A nine calls this without checking the board. You'd win this about three times in four, and this is the street to say so.",
           },
           {
             act: "bet",
@@ -1887,7 +1887,7 @@ const shortTopPairRaise: StackSetup = {
     plan: "Raise, to $45 or more, and put the rest in on the turn. All in now is fine too. If you just call, then bet big the first time they check. Folding isn't part of this one.",
     streets: {
       flop: {
-        they: "More than a third of it is a strong jack or an overpair. The rest is tens, small pairs, ace-high, and a tenth of it big draws. You're ahead of about six in ten of it, and a lot of what you beat is one card away.",
+        they: "More than a third of it is a strong jack or an overpair. The rest is tens, small pairs, ace-high, and a tenth of it big draws. You're ahead of about four in five of it, and a lot of what you beat is one card away.",
         want: "Hearts and tens to put their money in now, when it's still a favour to you.",
         choices: [
           {
@@ -2171,7 +2171,7 @@ const deepAces: StackSetup = {
     plan: "Two bets, in the half-pot to pot range, then slow right down. Aces are worth about that much here. If they raise the flop, one call at a fair price is the most. If they raise later, or make it for stacks, let them have it.",
     streets: {
       flop: {
-        they: "Tens, sixes, small pairs, jacks, queen-jack and ace-jack, straight draws like queen-nine and nine-eight. Two pair and sets are about one hand in ten. You're ahead of nearly eight in ten, and most of the rest can catch you.",
+        they: "Tens, sixes, small pairs, jacks, queen-jack and ace-jack, straight draws like queen-nine and nine-eight. Two pair and sets are about one hand in ten. You're ahead of about nine in ten, and plenty of those can catch you.",
         want: "Calls from jacks, tens and draws, without inviting everything to the party.",
         choices: [
           {

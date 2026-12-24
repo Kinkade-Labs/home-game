@@ -113,7 +113,7 @@ export const fromTheBlinds: Lesson = {
               },
             ],
             explain:
-              "They raised with big cards and good pairs, and this flop has an eight, a six and a three on it. About half of the hands that bet here have no pair at all, and that's from somebody who checks a few of their misses. Sixes win about half the time and you only need 27%.",
+              "They raised with big cards and good pairs, and this flop has an eight, a six and a three on it. About half of the hands that bet here have no pair at all, and that's from somebody who checks a lot of their misses. Sixes win about half the time and you only need 27%.",
           },
         },
       ],
@@ -1192,7 +1192,7 @@ export const fromTheBlinds: Lesson = {
                 },
               ],
               explain:
-                "The A-Qs left on the flop. What called is nines, tens, jacks and an eight or two, and about one time in six you'll have the best hand on the river.",
+                "The A-Qs left on the flop. What called is nines, tens, jacks and an eight or two, and about one time in five you'll have the best hand on the river.",
             },
             shift:
               "Your draw is the same draw with one card to come instead of two. The hands that were going to fold already have.",

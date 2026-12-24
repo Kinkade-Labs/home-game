@@ -436,7 +436,7 @@ export const thePlan: Lesson = {
                     },
                   ],
                   explain:
-                    "The plan for three bets is dead: they've changed the price and shown real strength. But “I'd stop for a raise” meant stop and look. Look, and there are only eight or so hands that have you crushed.\n\nIt's $80 more for a pot of $322, so you need 25%. Against Q-Q, the two monsters and a couple of spade draws you'd have about 23, and that's a fold. Worse *jacks* are what save it, and you've seen this person raise one. Put K-J and Q-J suited in and you're close to 40. Call.\n\nOn a flop like J-8-7, where two pair and sets are easy to have, the same raise from the same person is a very different conversation.",
+                    "The plan for three bets is dead: they've changed the price and shown real strength. But “I'd stop for a raise” meant stop and look. Look, and there are only eight or so hands that have you crushed.\n\nIt's $80 more for a pot of $322, so you need 25%. Against Q-Q, the two monsters and a couple of spade draws you'd have about 23, and that's a fold. Worse *jacks* are what save it, and you've seen this person raise one. Put even half the K-J and Q-J suited in and you're at 40. Call.\n\nOn a flop like J-8-7, where two pair and sets are easy to have, the same raise from the same person is a very different conversation.",
                 },
                 shift:
                   "The number of bets and who they were for both went. What carried over was the range you'd already built, minus the hands that would have just called.",

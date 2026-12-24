@@ -916,7 +916,7 @@ export const deep: Lesson = {
                   id: "call",
                   act: "call",
                   verdict: "best",
-                  why: "$12 to play for $500, last to act, against somebody who pays people off.",
+                  why: "$12 to play for $500, last to act after the flop, against somebody who pays people off.",
                 },
                 {
                   id: "raise",

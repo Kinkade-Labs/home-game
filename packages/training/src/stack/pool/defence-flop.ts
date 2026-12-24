@@ -461,7 +461,7 @@ const regCheckRaiseKings: StackSetup = {
     plan: "Call and keep going on a turn that doesn't fill a draw, or raise and get it in now. Kings are a big hand against this person here. What you can't do is fold because it feels like a set.",
     streets: {
       flop: {
-        they: "Sets and two pair, about one in five. Tens with a good kicker. The rest is draws: spades, nine-eight, eight-six, jack-nine, and some that are both at once. You're ahead about six times in ten and closer to even against the best draws.",
+        they: "Sets and two pair, about one in five. Tens with a good kicker. The rest is draws: spades, nine-eight, eight-six, jack-nine, and some that are both at once. By the river you win about six times in ten, and it's closer to even against the best draws.",
         want: "To keep their draws paying. $31 to win $80 needs 28% and you've got twice that.",
         choices: [
           {
@@ -702,12 +702,12 @@ const smallBetSecondPair: StackSetup = {
   runout: "Ac 7s 2h 9d Kc",
   coach: {
     about:
-      "They raised, the flop has an ace on it, and they've bet $7. Everybody's first thought is \"they have the ace.\" About one time in five, they do. The interesting part is what you do when they bet again.",
+      "They raised, the flop has an ace on it, and they've bet $7. Everybody's first thought is \"they have the ace.\" About one time in three, they do. The interesting part is what you do when they bet again.",
     plan: "Call the $7. Fold if they bet the turn for real. If they check the turn, your seven is probably good: a small bet, or a cheap showdown.",
     streets: {
       flop: {
         they: "Aces, about a fifth of it. Pocket pairs bigger than your seven, another fifth. More than half is king-queen, jack-ten and friends, betting because there's an ace and you might not have it.",
-        want: "A cheap look at whether they bet twice. $7 to win $28 needs one in five, and your seven is the best hand right now about six times in ten.",
+        want: "A cheap look at whether they bet twice. $7 to win $28 needs one in five, and your seven is the best hand right now about half the time.",
         choices: [
           {
             act: "call",
@@ -945,7 +945,7 @@ const whaleLeads: StackSetup = {
     plan: "Raise to $60 to $95, then keep betting while they keep calling. If they put in another big raise on the turn or river, that's when you listen.",
     streets: {
       flop: {
-        they: "Any queen, any eight, a five, seven-six, two overcards, or a feeling. About half of it hasn't got as far as second pair. You beat about three quarters of it.",
+        they: "Any queen, any eight, a five, seven-six, two overcards, or a feeling. About half of it hasn't got as far as second pair. You're ahead of nearly nine in ten.",
         want: "Their $300. You have $288 left and there's $45 out there, so three polite calls won't do it.",
         choices: [
           {

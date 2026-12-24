@@ -945,7 +945,7 @@ export const checkpoint: DrillItem[] = [
             id: "check",
             act: "check",
             verdict: "best",
-            why: "Ahead of about seven in ten, and none of the other three are folding. See a river.",
+            why: "Ahead of a bit over six in ten, and hardly any of the rest are folding. See a river.",
           },
           {
             id: "half",

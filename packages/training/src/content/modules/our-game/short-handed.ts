@@ -398,7 +398,7 @@ export const shortHanded: Lesson = {
                 id: "fold",
                 act: "fold",
                 verdict: "best",
-                why: "You need 29% and have about 20%. Better queens, sevens, threes, queen-seven.",
+                why: "You need 29% and have about 13%. Better queens, sevens, threes, queen-seven.",
               },
               {
                 id: "call",
@@ -1092,7 +1092,7 @@ export const shortHanded: Lesson = {
                 id: "call",
                 act: "call",
                 verdict: "wrong",
-                why: "20% of the time it works out. You need 29%.",
+                why: "About one time in eight it works out. You need 29%.",
               },
             ],
             explain: "Better queens, sets, queen-seven. Short-handed doesn't thin those out much.",

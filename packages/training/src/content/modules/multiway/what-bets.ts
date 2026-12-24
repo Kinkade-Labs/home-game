@@ -212,7 +212,7 @@ export const WHAT_BETS: Lesson = {
             ["[Ks 9d]", "25%", "35%"],
             ["[Js 9s]", "21%", "28%"],
           ],
-          note: "Your share of the pot on [9c 8h 3c] if the rest of the cards came down.",
+          note: "Your share of the pot on [9c 8h 3c] if the rest of the cards came down, against what limpers call a raise with: pairs, suited cards, big cards.",
         },
         {
           kind: "question",

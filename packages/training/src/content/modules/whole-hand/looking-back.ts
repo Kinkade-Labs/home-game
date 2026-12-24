@@ -81,7 +81,7 @@ export const lookingBack: Lesson = {
               },
             ],
             explain:
-              "First raise in two hours, on the card that makes queen-ten a straight. That's a big hand a lot of the time.\n\nThe price on its own doesn't settle it. Against queen-ten, ace-king and fours you win one time in twelve. Put in half the king-jacks and ace-fours and it's more like one in five, against a price of about one in seven. So it's a call that rests on them having those, and it's worth remembering you made it.",
+              "First raise in two hours, on the card that makes queen-ten a straight. That's a big hand a lot of the time.\n\nThe price on its own doesn't settle it. Against queen-ten, ace-king and fours you win one time in twelve. Put in half the king-jacks and ace-fours and it's more like one in four, against a price of about one in seven. So it's a call that rests on them having those, and it's worth remembering you made it.",
           },
         },
       ],

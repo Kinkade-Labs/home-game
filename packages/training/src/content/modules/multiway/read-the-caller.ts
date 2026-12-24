@@ -965,7 +965,7 @@ export const READ_THE_CALLER: Lesson = {
               id: "fold",
               act: "fold",
               verdict: "best",
-              why: "About 20% against his bet by itself, less with company, and the price is 27.",
+              why: "About 25% against his bet by itself, less with company, and the price is 27.",
             },
             {
               id: "call",
@@ -1213,19 +1213,20 @@ export const READ_THE_CALLER: Lesson = {
               think: "choose",
               concepts: ["multiway", "pot-odds"],
               kind: "act",
-              prompt: "$30 to call into $109. Top pair, king kicker, last to act.",
+              prompt:
+                "$30 to call into $109. Top pair, king kicker, and only the big blind, who checked, still to answer.",
               options: [
                 {
                   id: "fold",
                   act: "fold",
                   verdict: "fine",
-                  why: "Tight, and not silly. You're only a couple of points over the price.",
+                  why: "Tight, and not silly. You're over the price today, and there's another bet coming on the turn.",
                 },
                 {
                   id: "call",
                   act: "call",
                   verdict: "best",
-                  why: "Around 25% against both at a 22% price, with the last word on the next two streets. One call, then see.",
+                  why: "Around 30% against both at a 22% price, with the last word on the next two streets. One call, then see.",
                 },
                 {
                   id: "raise",

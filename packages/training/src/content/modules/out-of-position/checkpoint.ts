@@ -363,7 +363,7 @@ export const CHECKPOINT: DrillItem[] = [
           },
           {
             id: "third",
-            label: "Something like one time in three",
+            label: "Somewhere between a third and half the time",
             verdict: "best",
             why: "Eights, a five now and then, and the big pairs. The rest is overcards.",
           },

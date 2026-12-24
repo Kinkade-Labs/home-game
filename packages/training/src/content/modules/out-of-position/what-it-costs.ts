@@ -507,7 +507,7 @@ export const whatItCosts: Lesson = {
               },
             ],
             explain:
-              "The plan was “one normal bet”, made when you were calm. $30 into $63 is a normal bet. If they only bet aces and two pair, you win about one time in twenty. Put in a quarter of their K-J and their eights and you're right on the price. Half of them and you win one time in three. Somebody who'll bet any pair gets you there. If it had been $60, you'd need one in three with a river still to come, and the same plan says fold.",
+              "The plan was “one normal bet”, made when you were calm. $30 into $63 is a normal bet. If they only bet aces and two pair, you win about one time in twelve. Put in a quarter of their K-J and their eights and you're right on the price. Half of them and you win one time in three. Somebody who'll bet any pair gets you there. If it had been $60, you'd need one in three with a river still to come, and the same plan says fold.",
           },
         },
       ],
@@ -870,7 +870,7 @@ export const whatItCosts: Lesson = {
                 id: "call",
                 act: "call",
                 verdict: "best",
-                why: "Last to act, plenty behind, one person who pays people off.",
+                why: "Last to act after the flop, plenty behind, one person who pays people off.",
               },
               {
                 id: "raise",

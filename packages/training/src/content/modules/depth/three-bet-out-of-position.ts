@@ -1055,7 +1055,7 @@ export const threeBetOutOfPosition: Lesson = {
               id: "all-in",
               label: "Wants all $360 in, whatever comes",
               verdict: "wrong",
-              why: "On a deuce, maybe. There are twelve cards bigger than a jack and nine more spades.",
+              why: "On a deuce, maybe. There are twelve cards bigger than a jack and eight more spades.",
             },
           ],
           explain:

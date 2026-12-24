@@ -1020,7 +1020,7 @@ const regJacks: StackSetup = {
   runout: "Kd 7s 4c 2h 2c",
   coach: {
     about:
-      "Jacks under a king. You're ahead of a lot of what called, you're way behind a quarter of it, and there aren't two more streets of worse hands to pay you. Your hand wants to reach the end for a fair price, and this person bets rivers for you when you let them.",
+      "Jacks under a king. You're ahead of a lot of what called, you're way behind a third of it, and there aren't two more streets of worse hands to pay you. Your hand wants to reach the end for a fair price, and this person bets rivers for you when you let them.",
     plan: "Check, and call a normal river bet. A small bet now is just as good: it picks up a little from sevens and small pairs. Whichever you choose, one more bet is what this hand is worth. Not two.",
     streets: {
       turn: {

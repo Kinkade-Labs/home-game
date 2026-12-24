@@ -758,7 +758,7 @@ export const bombPots: Lesson = {
               id: "call",
               act: "call",
               verdict: "best",
-              why: "A fair price, last to act, hoping for a ten or a six that isn't a heart.",
+              why: "A fair price from the best seat, hoping for a ten or a six that isn't a heart.",
             },
             {
               id: "raise",
@@ -897,7 +897,7 @@ export const bombPots: Lesson = {
               id: "fold",
               act: "fold",
               verdict: "best",
-              why: "27% needed, about 15% in hand. This is what they were calling for.",
+              why: "27% needed, about 10% in hand. This is what they were calling for.",
             },
             {
               id: "call",

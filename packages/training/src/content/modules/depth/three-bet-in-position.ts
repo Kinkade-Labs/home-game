@@ -915,7 +915,7 @@ export const threeBetInPosition: Lesson = {
               act: "bet",
               size: 0.75,
               verdict: "wrong",
-              why: "What calls has you beaten five times out of six or better.",
+              why: "You win about one time in five when it's called.",
             },
           ],
           explain:

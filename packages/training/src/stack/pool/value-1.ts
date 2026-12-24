@@ -433,7 +433,7 @@ const stationNutFlush: StackSetup = {
     { holds: { BTN: "7h 6h" } },
     {
       holds: { BTN: "Ah 3h" },
-      luck: "Ace-high, and nothing to pay you with. After that flop call it happens about one time in three. The big bet didn't chase them off, there was just nobody home.",
+      luck: "Ace-high, and nothing to pay you with. After that flop call it happens about one time in four. The big bet didn't chase them off, there was just nobody home.",
     },
   ],
 };

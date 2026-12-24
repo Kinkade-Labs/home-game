@@ -178,7 +178,7 @@ export const twoBehind: Lesson = {
                 act: "bet",
                 size: 0.33,
                 verdict: "wrong",
-                why: "$13 needs one time in four. You need **both** of them to have missed, and that's about one in five.",
+                why: "$13 needs one time in four. You need **both** of them to have missed, and that's about one in six.",
               },
               {
                 id: "big",
@@ -189,7 +189,7 @@ export const twoBehind: Lesson = {
               },
             ],
             explain:
-              "On this flop somebody who called $12 has a pair or a proper draw a bit more than half the time. So one of them's missed nearly half the time, and a small bet at one person is all right. Two of them have missed together about one time in five. It's the same bet, and it stopped working because of a person.",
+              "On this flop somebody who called $12 has a pair or a proper draw about six times in ten. So one of them's missed about four times in ten, and a small bet at one person is all right. Two of them have missed together about one time in six. It's the same bet, and it stopped working because of a person.",
           },
         },
       ],
@@ -381,7 +381,7 @@ export const twoBehind: Lesson = {
                 id: "queens",
                 label: "[Qh Qc]",
                 in: ["raise", "call"],
-                why: "Ahead of both of them together about half the time. Raise because this cutoff calls raises with a ten. If only better hands would pay, call and look at the turn. If somebody comes back over the top, let it go.",
+                why: "Wins against the pair of them a bit more than half the time. Raise because this cutoff calls raises with a ten. If only better hands would pay, call and look at the turn. If somebody comes back over the top, let it go.",
               },
               {
                 id: "ace-ten",

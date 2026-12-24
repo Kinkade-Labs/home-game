@@ -510,7 +510,7 @@ const maniacTurnRaise: StackSetup = {
     plan: "Call, and expect to call the rest on the river unless it's a card that fills the straights. All in now charges the draws, but it lets go of the ones with nothing, and those are why you're still here.",
     streets: {
       turn: {
-        they: "Two pair for real, like queen-six and nine-six, about four in ten. Then ten-eight, jack-ten, jack-eight: draws, with a drawer's optimism. A queen with a worse kicker, and a few that are just noise.",
+        they: "Two pair for real, like queen-six and nine-six, about three in ten. Then ten-eight, jack-ten, jack-eight: draws, with a drawer's optimism. A queen with a worse kicker, and a few that are just noise.",
         want: "To get to the end against all of that. $70 to win $201 needs 26%. If the last $115 always goes in too, it's 37% for the lot. You're ahead of more than half of it, so both are fine.",
         choices: [
           {
@@ -572,7 +572,7 @@ const maniacTurnRaise: StackSetup = {
   again: [
     {
       holds: { BB: "Qc 6c" },
-      luck: "Queen-six. They raised with the thing they were supposed to have. About four times in ten that's what you'll see, and you can afford it: even for the whole stack you only had to be right a bit over one time in three.",
+      luck: "Queen-six. They raised with the thing they were supposed to have. About three times in ten that's what you'll see, and you can afford it: even for the whole stack you only had to be right a bit over one time in three.",
     },
   ],
 };

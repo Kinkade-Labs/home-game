@@ -139,7 +139,7 @@ const nobodysPot: StackSetup = {
     {
       holds: { UTG: "Ah 6h", BB: "Tc 5d" },
       runout: "Kd 6s 2h 4c Qs",
-      luck: "They had a six and it wasn't going anywhere. About four times in ten somebody has a reason to call. You tried it for $4, stopped, and lost $6 in all, which is what this is supposed to cost when it doesn't work.",
+      luck: "They had a six and it wasn't going anywhere. About half the time somebody has a reason to call. You tried it for $4, stopped, and lost $6 in all, which is what this is supposed to cost when it doesn't work.",
     },
   ],
 };
@@ -1377,7 +1377,7 @@ const maniacInTheBlind: StackSetup = {
     plan: "Call the flop, call the turn, and call an ordinary river bet. Don't raise. A raise tells them to stop, and them not stopping is where all the money is. A shove on the river is its own decision, and a close one: look at what the last card filled before you make it.",
     streets: {
       flop: {
-        they: "Half the deck, near enough. A jack or better about one time in six. Six in ten have no pair at all and are betting anyway.",
+        they: "Half the deck, near enough. A jack or better about one time in five. Six in ten have no pair at all and are betting anyway.",
         want: "Another bet from them.",
         choices: [
           {

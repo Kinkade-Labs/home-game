@@ -1010,8 +1010,8 @@ const headsUpKing: StackSetup = {
         ],
       },
       flop: {
-        they: "A queen one time in ten, some fives and deuces, and then a whole lot of king-high, jack-high and ace-high. Seven in ten haven't got a pair.",
-        want: "Seven in ten to fold, or as many of them as you can get.",
+        they: "A queen one time in ten, some fives and deuces, and then a whole lot of king-high, jack-high and ace-high. Nearly two in three haven't got a pair.",
+        want: "The two in three that missed to fold, or as many of them as you can get.",
         choices: [
           {
             act: "bet",
@@ -1028,7 +1028,7 @@ const headsUpKing: StackSetup = {
           {
             act: "bet",
             grade: "fine",
-            say: "Seven in ten have missed, and they fold to half the pot as well. The bigger you go, the more often it has to work, and the queens and fives are the same people at any price.",
+            say: "Nearly two in three have missed, and they fold to half the pot as well. The bigger you go, the more often it has to work, and the queens and fives are the same people at any price.",
           },
           {
             act: "check",

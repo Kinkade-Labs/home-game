@@ -405,7 +405,7 @@ export const fourBetPots: Lesson = {
                       id: "check",
                       act: "check",
                       verdict: "best",
-                      why: "About 34% if you see both cards. Take the free one.",
+                      why: "About 40% if you see both cards. Take the free one.",
                     },
                     {
                       id: "small",
