@@ -216,7 +216,7 @@ export const threeLists: Lesson = {
       "Three lists, not one",
       { spot: straight },
       text(
-        "Most of us ask one thing about the hands we beat: will they pay? There are two more questions, and they have different answers.\n\n**Would it call if I bet? Would it bet if I check?** Then the good one: **would it do both?** That last group bets, gets raised, and calls the raise too.",
+        "Most of us ask one thing about the hands we beat: **would it call if I bet?** There's a second question with a different answer: **would it bet if I check?**\n\nThen the good one: **would it do both?** That last group bets, gets raised, and calls the raise too.",
       ),
       ask(
         sort(
@@ -592,9 +592,9 @@ export const threeLists: Lesson = {
       number(
         "stab-count",
         { think: "predict", on: ["inducing", "combo"] },
-        "You have the nuts, first to act. Lead $40 and 30 combos call. Check, and none of those bet, but they've got 50 combos of missed draws that might bet $40 and then fold to your raise. How many of the 50 have to bet before checking is as good?",
+        "You have the nuts, first to act. Lead $30 and 40 combos call. Check, and none of those bet, but they've got 50 combos of missed draws that might bet $40 and then fold to your raise. How many of the 50 have to bet before checking is as good?",
         [30, 2, "combos"],
-        "30 calls of $40 against so many bluffs of $40. It's one for one, so 30 of the 50: six missed draws in ten. Most people at our table don't bluff that often. Without some third-list hands in there, lead.",
+        "40 calls of $30 is $1,200, and that's 30 bluffs of $40. So 30 of the 50: six missed draws in ten. Most people at our table don't bluff that often. Without some third-list hands in there, lead.",
       ),
     ),
     drill(
@@ -690,6 +690,34 @@ export const threeLists: Lesson = {
           ),
         ],
         "Your straight could raise because of king-queen, which calls. Ask who's on the third list for queen-ten. Queen-nine, perhaps, and that's about it.",
+      ),
+    ),
+    drill(
+      "they-folded",
+      undefined,
+      { level: 1 },
+      choice(
+        "raise-got-folds",
+        { think: "goal", on: ["check-raise", "inducing"] },
+        "You checked a full house on the river, they bet $40, you raised to $130 and they folded ace-high. “Should've just bet,” says the person next to you. Should you?",
+        [
+          best(
+            "forty",
+            "No. Ace-high wasn't going to call",
+            "It was on the second list, and it gave you $40. That's the only way to collect from that one.",
+          ),
+          wrong(
+            "yes",
+            "Yes. You wanted a call and you got a fold",
+            "From a different hand, maybe. This one folds to any bet you make.",
+          ),
+          wrong(
+            "call",
+            "No, but I should have only called their $40",
+            "Same $40 from ace-high. The raise is for the times it's a decent pair.",
+          ),
+        ],
+        "A check-raise that gets a fold still won a bet. Judge it against what your own bet would have won from that hand, which is nothing.",
       ),
     ),
     drill(

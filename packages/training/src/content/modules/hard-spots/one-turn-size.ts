@@ -513,7 +513,7 @@ export const oneTurnSize: Lesson = {
             1,
           ),
         ],
-        "The pairs you beat with a jack don't exist: they all beat you. So the folds are real folds, and this is the street they come on.",
+        "Jack-high doesn't beat a single one of those pairs, so every fold is a better hand leaving. And this is the street they leave on.",
       ),
       act(
         "jack-ten-river",

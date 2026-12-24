@@ -29,6 +29,7 @@ export const MODULE_LOADERS: ModuleLoader[] = [
   { id: "depth", load: async () => (await import("./modules/depth")).DEPTH },
   { id: "our-game", load: async () => (await import("./modules/our-game")).OUR_GAME },
   { id: "whole-hand", load: async () => (await import("./modules/whole-hand")).WHOLE_HAND },
+  { id: "hard-spots", load: async () => (await import("./modules/hard-spots")).HARD_SPOTS },
 ];
 
 const loaded = new Map<string, Promise<Module>>();
