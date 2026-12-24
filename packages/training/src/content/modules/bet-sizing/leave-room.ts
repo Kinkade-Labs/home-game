@@ -61,6 +61,23 @@ const topTwoBluff = vary(topTwo, {
   cards: "Jd Td",
 });
 
+/** The first bet of three, at three depths. */
+const aceKingFlop: Spot = {
+  id: "bet-sizing.ak-first-of-three",
+  stack: 300,
+  hero: "BTN",
+  cards: "Ah Kd",
+  villains: {
+    BB: {
+      type: "rec",
+      notes: "Pays all night with any ace. Small pairs call $20 on a flop and let go of $30.",
+    },
+  },
+  line: { pre: "BTN raise 10, BB call", flop: { cards: "Ac 8d 3s", acts: "BB check" } },
+};
+const aceKingShort = vary(aceKingFlop, { id: "bet-sizing.ak-first-of-three-120", stack: 120 });
+const aceKingDeep = vary(aceKingFlop, { id: "bet-sizing.ak-first-of-three-500", stack: 500 });
+
 export const leaveRoom: Lesson = {
   id: "bet-sizing.leave-room",
   title: "Size it for the next street",
@@ -289,7 +306,7 @@ export const leaveRoom: Lesson = {
               },
             ],
             explain:
-              "Small now, huge later. The turn bet isn't trying to fold a jack. It wants the jack's $185, and then $1,035 on the river to ask for it back.\n\nThe chips fitting is one question. Whether to fire them is another. $1,035 into $737 has to work 58% of the time, and more than that once you count the $185. You've seen this person fold a pair to that kind of bet. If all you knew was the stack sizes, you'd check.",
+              "Small now, huge later. The turn bet isn't trying to fold a jack. It wants the jack's $185, and then $1,035 on the river to ask for it back.\n\nThe chips fitting is one question. Whether to fire them is another. $1,035 into $737 has to work 58% of the time, and more than that once you count the $185. You've seen this person fold a pair to a shove once. That's enough to keep the river open. Before the $1,035 goes in, I'd want to have seen it again.",
           },
         },
         {
@@ -872,6 +889,137 @@ export const leaveRoom: Lesson = {
             "$25, then $75, then $225. That's $325 in total, thirteen times the starting pot. So if you've got around thirteen pots behind and a hand that wants it all, that's the pace. Half pot each time only gets in about $87.",
         },
       ],
+    },
+    {
+      id: "first-of-three",
+      tags: { level: 3, street: "flop", position: "in", pot: "single", players: ["rec"] },
+      questions: [],
+      whatIf: {
+        id: "first-bet",
+        title: "Ace-king, and the first bet of three",
+        start: {
+          table: { spot: aceKingFlop },
+          question: {
+            id: "three-hundred",
+            kind: "act",
+            think: "choose",
+            concepts: ["geometric", "value-target"],
+            prompt:
+              "$21 in the middle, $290 behind, and somebody who pays with any ace. You want all of it by the river. What's the first bet?",
+            hint: "A pot-size bet that gets called makes the pot three times as big.",
+            options: [
+              {
+                id: "usual",
+                act: "bet",
+                size: 0.66,
+                verdict: "wrong",
+                why: "The usual $14. Bet the usual on the turn and river too and you finish with about $190 still in front of you.",
+              },
+              {
+                id: "pot",
+                act: "bet",
+                size: 1,
+                verdict: "best",
+                why: "$20, $60, and a shove an ace can pay. The small pairs come along for the first one.",
+              },
+              {
+                id: "over",
+                act: "bet",
+                size: 1.4,
+                verdict: "fine",
+                why: "Gets it all in as well. It says goodbye to the small pairs to do it.",
+              },
+            ],
+            explain:
+              "$21 becomes $61, then $181, and there's $210 left for the river. Three pots is about $290, so at this depth the pot is exactly what the stack's asking for.",
+          },
+        },
+        twists: [
+          {
+            id: "short",
+            changes: "depth",
+            from: "start",
+            say: "You both sat down with $120.",
+            table: { spot: aceKingShort },
+            question: {
+              id: "short",
+              kind: "act",
+              think: "choose",
+              concepts: ["geometric", "spr"],
+              prompt: "$21 in the middle, $110 behind.",
+              options: [
+                {
+                  id: "usual",
+                  act: "bet",
+                  size: 0.66,
+                  verdict: "best",
+                  why: "$14, about $30, and the rest. It gets there by itself.",
+                },
+                {
+                  id: "pot",
+                  act: "bet",
+                  size: 1,
+                  verdict: "fine",
+                  why: "Gets there early, and a few small pairs start to grumble.",
+                },
+                {
+                  id: "over",
+                  act: "bet",
+                  size: 1.4,
+                  verdict: "wrong",
+                  why: "Nothing needed it, and the pairs are gone.",
+                },
+              ],
+              explain: "Three ordinary bets reach $110, so there's nothing to rush.",
+            },
+            shift:
+              "They pay exactly as before. The need went away, so the bet shrank with the stack.",
+          },
+          {
+            id: "deep",
+            changes: "depth",
+            from: "start",
+            say: "$500 each.",
+            table: { spot: aceKingDeep },
+            question: {
+              id: "deep",
+              kind: "act",
+              think: "choose",
+              concepts: ["geometric", "overbet"],
+              prompt: "$21 in the middle, $490 behind.",
+              options: [
+                {
+                  id: "usual",
+                  act: "bet",
+                  size: 0.66,
+                  verdict: "wrong",
+                  why: "You'd be asking for twice the pot at the end, or stopping short.",
+                },
+                {
+                  id: "pot",
+                  act: "bet",
+                  size: 1,
+                  verdict: "fine",
+                  why: "$20, $60, then $410 into $181. Even an ace has to think about that one.",
+                },
+                {
+                  id: "over",
+                  act: "bet",
+                  size: 1.4,
+                  verdict: "best",
+                  why: "$30, $105, then $355 into $291. The last bet looks like a bet.",
+                },
+              ],
+              explain:
+                "Here's a good reason to bet more than the pot on a flop. It costs you the small pairs, and it's what gets the last couple of hundred in from an ace.",
+            },
+            shift:
+              "Same people, same cards. At $300 the extra $10 bought nothing. At $500 the river needs it.",
+          },
+        ],
+        lesson:
+          "Look at the stack before you pick the flop bet. Of the sizes that get it all in, take the one that loses the fewest callers.",
+      },
     },
     {
       id: "want-left",

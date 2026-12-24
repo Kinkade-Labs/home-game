@@ -1,6 +1,6 @@
 import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
-import { kingJackFlush, tenEight, tenEightBig, tenEightStation } from "./spots";
+import { kingJackFlush, tenEight, tenEightBig, tenEightFolder, tenEightStation } from "./spots";
 
 const polarReg: Spot = {
   id: "facing-bets.ace-jack-polar-reg",
@@ -243,7 +243,7 @@ export const raiseBack: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You can't really call here. Your ten loses to every ten that's betting, to jacks, to queens. Calling $70 wins only when they've got nothing, and people rarely bet nothing for three streets.\n\nSo most of the time it's a fold, and that's fine. But look at who's in there.",
+          text: "You can't really call here. Your ten loses to every ten that's betting, to jacks, to queens. Calling $70 wins only when they've got nothing, and people rarely bet nothing for three streets.\n\nSo it's a fold, and that's fine. But before you let it go, look at who's in there.",
         },
         {
           kind: "question",
@@ -252,11 +252,10 @@ export const raiseBack: Lesson = {
             think: "predict",
             concepts: ["fold-equity", "merged", "combo"],
             kind: "sort",
-            prompt:
-              "You check-raise to $350. This player bets one pair small, and you've seen a big raise put them off a good pair once. What goes?",
+            prompt: "Say you check-raised to $350. Who'd hate it, and who'd be pleased to see you?",
             buckets: [
-              { id: "folds", label: "Mostly folds" },
-              { id: "stays", label: "Stays" },
+              { id: "folds", label: "Hates it" },
+              { id: "stays", label: "Isn't going anywhere" },
             ],
             items: [
               { id: "tens", label: "A-T, K-T, Q-T, J-T", hands: "AT, KT, QT, JT", in: "folds" },
@@ -277,7 +276,7 @@ export const raiseBack: Lesson = {
               { id: "sets", label: "A set that got nervous", hands: "TT, 77", in: "stays" },
             ],
             explain:
-              "56 of the 65 are one pair, and 44 of those really don't want to see $350. Every one of them beats you right now. That's what makes this a real bluff, and not a tidy-up of hands you were beating.",
+              "56 of the 65 are one pair, and 44 of those really don't want to see $350. Every one of them beats you right now. So there's a real bluff here, if this person lets go of hands like that. Hating it and folding aren't the same thing.",
           },
         },
         {
@@ -286,7 +285,8 @@ export const raiseBack: Lesson = {
           lines: [
             { say: "You risk $350 to win what's there", sum: "208 + 70", is: 278, unit: "$" },
             { say: "It has to work", sum: "350 / (350 + 278)", is: 56, unit: "%" },
-            { say: "If only the tens, jacks and queens fold", sum: "44 / 65", is: 68, unit: "%" },
+            { say: "So out of those 65 hands, this many have to go", sum: "0.56 * 65", is: 36 },
+            { say: "And if every ten, jack and queen folds", sum: "44 / 65", is: 68, unit: "%" },
             {
               say: "If they only bet half of those tens a third time",
               sum: "28 / 49",
@@ -304,7 +304,7 @@ export const raiseBack: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "This raise looks clever, so people start seeing it everywhere. It needs all four of these.\n\n1. **The top's missing.** They'd have played a monster differently.\n2. **The size says middling.** Not big, not a token chip.\n3. **You could have it.** You called twice in the big blind. You can have diamonds, nine-eight, a set.\n4. **They can fold.** You've seen *this* one do it, at a price that hurt. Not “anybody would”.\n\nThe second and the fourth are carrying it. If they check most of their tens on this river, or call with half of them, the 56% isn't there.\n\nMiss any one and fold, and be pleased you looked.",
+          text: "This raise looks clever, so people start seeing it everywhere. It needs all four of these.\n\n1. **The top's missing.** They'd have played a monster differently.\n2. **The size says middling.** Not big, not a token chip.\n3. **You could have it.** You called twice in the big blind. You can have diamonds, nine-eight, a set.\n4. **They can fold.** You've seen *this* one do it, more than once, at a price that hurt. Not “anybody would”.\n\nYou've got the first three. The fourth is a blank. 36 hands have to fold and only 44 ever would, so you need more than four in five of their good pairs to go, from somebody you've never seen raised.\n\nMiss any one and fold, and be pleased you looked.",
         },
         {
           kind: "text",
@@ -322,8 +322,8 @@ export const raiseBack: Lesson = {
               {
                 id: "fold",
                 act: "fold",
-                verdict: "fine",
-                why: "A perfectly good fold. Most good players make it and lose nothing.",
+                verdict: "best",
+                why: "Three boxes out of four. Most good players fold here and lose nothing by it.",
               },
               {
                 id: "call",
@@ -342,12 +342,12 @@ export const raiseBack: Lesson = {
                 id: "big",
                 act: "raise",
                 size: 0.8,
-                verdict: "best",
-                why: "All four boxes ticked, against somebody who bets one pair small and hates being raised.",
+                verdict: "wrong",
+                why: "The right size, for the right reason, at somebody you know one thing about. You'd be guessing for $350.",
               },
             ],
             explain:
-              "Fold and raise are both real plays. The call is the trap: it's the one that *feels* like a compromise. You've seen this person let a good hand go once, which isn't a promise, but the raise only has to work a bit more than half the time. If you'd never seen it at all, fold and don't think about it again.",
+              "Fold, and remember what you were missing. The call is the trap: it *feels* like a compromise and it beats nearly nothing. The raise is a real idea waiting for a reason. If somebody raises this person on a river later tonight, watch what they do.",
           },
         },
         {
@@ -365,7 +365,7 @@ export const raiseBack: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Give yourself [Kd Jd] and the bet is exactly as thin. Now you'd like all those one-pair hands to *call*.\n\nSo use the same read with the sign flipped. You know what makes ace-ten fold. Bet less than that.",
+          text: "Give yourself [Kd Jd] and the bet is exactly as thin. Now you'd like all those one-pair hands to *call*.\n\nSo use the same thought with the sign flipped. $350 is a number ace-ten hates. Bet less than that.",
         },
         {
           kind: "question",
@@ -388,7 +388,7 @@ export const raiseBack: Lesson = {
               {
                 upTo: 0.8,
                 verdict: "fine",
-                why: "Some of it calls. This player's known for letting go around here.",
+                why: "Some of it calls. You're getting up to the price where good pairs give in.",
               },
               {
                 upTo: 1.4,
@@ -450,9 +450,14 @@ export const raiseBack: Lesson = {
                 think: "choose",
                 concepts: ["merged", "bluff"],
                 kind: "act",
-                prompt: "$70 into $208, from a rec who folds good hands to big raises.",
+                prompt: "$70 into $208, from a rec who bets one pair small. That's all you know.",
                 options: [
-                  { id: "fold", act: "fold", verdict: "fine", why: "Solid." },
+                  {
+                    id: "fold",
+                    act: "fold",
+                    verdict: "best",
+                    why: "Every pair that bets here beats yours.",
+                  },
                   {
                     id: "call",
                     act: "call",
@@ -463,19 +468,59 @@ export const raiseBack: Lesson = {
                     id: "raise",
                     act: "raise",
                     size: 0.8,
-                    verdict: "best",
-                    why: "Lots of one pair, all of it better than yours, none of it happy.",
+                    verdict: "wrong",
+                    why: "It needs 56%. You'd be hoping for it.",
                   },
                 ],
-                explain: "Four boxes, all ticked.",
+                explain: "Three boxes ticked, and the empty one's the person.",
               },
             },
             twists: [
               {
+                id: "seen-it",
+                changes: "player",
+                from: "start",
+                say: "Now it's somebody you've played with for a year. You've seen them raised big on a river four times. They've folded a good pair every time.",
+                table: { spot: tenEightFolder },
+                question: {
+                  id: "seen-it",
+                  think: "choose",
+                  concepts: ["merged", "bluff", "fold-equity"],
+                  kind: "act",
+                  prompt: "The same $70, the same ten-eight.",
+                  options: [
+                    {
+                      id: "fold",
+                      act: "fold",
+                      verdict: "fine",
+                      why: "Still costs you nothing. It's a lot to know about somebody and not use.",
+                    },
+                    {
+                      id: "small",
+                      act: "raise",
+                      size: 0.25,
+                      verdict: "wrong",
+                      why: "To $155. They fold to numbers that hurt, and that one doesn't.",
+                    },
+                    {
+                      id: "big",
+                      act: "raise",
+                      size: 0.8,
+                      verdict: "best",
+                      why: "36 folds needed, 44 hands that hate this, and somebody who's four for four.",
+                    },
+                  ],
+                  explain:
+                    "The fourth box. It still only has to work 56% of the time, and it was always going to be the fold that decided it. Your cards are the least important thing here: seven-high would do.",
+                },
+                shift:
+                  "What they have, what you have and the sum are all the same. The one thing you didn't know is now the thing you know best.",
+              },
+              {
                 id: "big-bet",
                 changes: "size",
-                from: "start",
-                say: "They bet **$220** instead.",
+                from: "last",
+                say: "Same person, and they bet **$220** instead.",
                 table: { spot: tenEightBig },
                 question: {
                   id: "big-bet",
@@ -505,7 +550,7 @@ export const raiseBack: Lesson = {
                     },
                   ],
                   explain:
-                    "The middle of their range got up and left. What stays can't be bluffed, so your two options are the ordinary ones.",
+                    "Four folds out of four, and it doesn't help. Those were good pairs. There aren't any in this bet, so your two options are the ordinary ones.",
                 },
                 shift:
                   "Your hand and the person are the same. The size changed the shape, and the shape is what made the raise possible.",
@@ -550,56 +595,10 @@ export const raiseBack: Lesson = {
                   "What they've got hardly moved. What they'll *do* about a raise went from “hate it” to “sure”. Three boxes isn't enough.",
               },
               {
-                id: "flush",
-                changes: "cards",
-                from: "start",
-                say: "Back to the first player. You have [Kd Jd].",
-                table: { spot: kingJackFlush },
-                question: {
-                  id: "flush",
-                  think: "choose",
-                  concepts: ["value-target", "elastic"],
-                  kind: "act",
-                  prompt: "$70 to you, with a king-high flush.",
-                  options: [
-                    {
-                      id: "call",
-                      act: "call",
-                      verdict: "wrong",
-                      why: "All that one pair, and you let it off.",
-                    },
-                    {
-                      id: "medium",
-                      act: "raise",
-                      size: 0.35,
-                      verdict: "best",
-                      why: "$190. It's annoying, and it's payable.",
-                    },
-                    {
-                      id: "big",
-                      act: "raise",
-                      size: 0.8,
-                      verdict: "fine",
-                      why: "Some calls. But this size works *because* it folds ace-ten, and tonight you don't want that.",
-                    },
-                    {
-                      id: "shove",
-                      act: "allin",
-                      verdict: "wrong",
-                      why: "Who's calling $897 with one pair? You're only hoping for a smaller flush.",
-                    },
-                  ],
-                  explain:
-                    "One read, two opposite uses. With ten-eight you picked the number they can't pay. With the flush you pick the biggest one they can.",
-                },
-                shift:
-                  "Their habits are the same. You're holding two diamonds, so there are fewer flushes about, but one pair is still most of it. You swapped wanting folds for wanting calls, so $350 became $190.",
-              },
-              {
                 id: "ace-ten",
                 changes: "cards",
                 from: "start",
-                say: "One more. Same player, same $70. You have [Ac Tc].",
+                say: "One more. The first rec again, the one you don't know much about, and the same $70. You have [Ac Tc].",
                 table: { spot: aceTenThin },
                 question: {
                   id: "ace-ten",
@@ -624,15 +623,15 @@ export const raiseBack: Lesson = {
                       id: "raise",
                       act: "raise",
                       size: 0.8,
-                      verdict: "fine",
-                      why: "Jacks and queens go, and that's worth something. So do all the tens that were paying you.",
+                      verdict: "wrong",
+                      why: "Jacks and queens might go. So do all the tens that were paying you.",
                     },
                   ],
                   explain:
-                    "With ten-eight a call was worth nothing, so the raise only had to beat zero. That took 56% folds. Here a call is worth about $80, so $350 has to work about 68% of the time just to match it. They fold about that often. You'd be risking five times as much to end up in the same place.",
+                    "With ten-eight a call was worth nothing, so the raise only had to beat zero. That took 56% folds. Here a call is worth about $80, so $350 has to work about 68% of the time just to match it. Even the one who's four for four only gets you level, for five times the money.",
                 },
                 shift:
-                  "Same bet, same person, same folds. What moved is the bar, because this time you're giving something up when you raise.",
+                  "Same bet, same person. What moved is the bar, because this time you're giving something up when you raise.",
               },
             ],
             lesson:
@@ -645,7 +644,7 @@ export const raiseBack: Lesson = {
   takeaways: [
     "“If they had it, would they bet this little?” Ask it every time a river bet looks small.",
     "Big or nothing: medium hands call or fold. To bluff somebody off a better pair, you need a bet that has pairs in it.",
-    "Bluff-raising needs four things: no top, a middling size, a story you could tell, a person who folds.",
+    "Bluff-raising needs four things: no top, a middling size, a story you could tell, and a person you've seen fold. Three isn't enough.",
     "When you raise for value, size it for the hand that's paying.",
   ],
   drills: [
@@ -871,7 +870,7 @@ export const raiseBack: Lesson = {
     },
     {
       id: "size-the-bluff",
-      table: { spot: tenEight },
+      table: { spot: tenEightFolder },
       tags: {
         level: 2,
         players: ["rec"],
@@ -888,7 +887,7 @@ export const raiseBack: Lesson = {
           concepts: ["fold-equity", "elastic"],
           kind: "size",
           prompt:
-            "Ten-eight again, against the same player. You've decided to raise the $70. How big? (A share of the pot after calling.)",
+            "Ten-eight again, against the one who's folded a good pair to every big river raise you've seen. You've decided to raise the $70. How big? (A share of the pot after calling.)",
           from: 0.2,
           to: 2,
           bands: [
@@ -1162,11 +1161,11 @@ export const raiseBack: Lesson = {
               act: "raise",
               to: 210,
               verdict: "wrong",
-              why: "You've read the hand right and all four boxes are ticked. You also need three folds in four, and you've seen exactly one.",
+              why: "You've read the hand right. You also need three folds in four, and you've seen exactly one, ever.",
             },
           ],
           explain:
-            "Run the boxes. Big hands bet that turn, so the top's gone. $25 is a one-pair size. You could easily have a king or better. And an hour ago they folded queens and showed everyone. That's four, and then there's the price. The boxes tell you a raise *could* work. They don't tell you it works three times in four. For that you'd want to know they do it nearly every time, to about this much.",
+            "Run the boxes. Big hands bet that turn, so the top's gone. $25 is a one-pair size. You could easily have a king or better. That's three. And an hour ago they folded queens and showed everyone, which is half a tick: once is a story. Then there's the price. This one has to work three times in four, so you'd want to know they do it nearly every time, to about this much.",
         },
       ],
     },

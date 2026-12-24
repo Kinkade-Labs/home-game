@@ -204,7 +204,7 @@ export const missedKingTen: Spot = {
   villains: {
     CO: {
       type: "rec",
-      notes: "Bets a flush the moment it gets there. Folded top pair to $550 on a river last week.",
+      notes: "Bets a flush the moment it gets there.",
     },
   },
   line: {
@@ -215,18 +215,31 @@ export const missedKingTen: Spot = {
   },
 };
 
-export const missedNutFlush = vary(missedKingTen, {
+/** The same rec once you've watched them for a while: top pair goes when the river bet is big. */
+export const missedFolder = vary(missedKingTen, {
+  id: "bet-sizing.kt-missed-river-folder",
+  villains: {
+    CO: {
+      tendencies: ["overfolds-to-big-bets"],
+      notes:
+        "Bets a flush the moment it gets there. Three times you've seen them face a big river bet with top pair. Three folds, the last one for $550.",
+    },
+  },
+});
+
+export const missedNutFlush = vary(missedFolder, {
   id: "bet-sizing.a8-flush-river",
   cards: "As 8s",
 });
 
-export const missedTrapper = vary(missedKingTen, {
+export const missedTrapper = vary(missedFolder, {
   id: "bet-sizing.kt-missed-river-trapper",
   villains: {
     CO: {
       type: "rec",
-      tendencies: ["slowplays"],
-      notes: "Checked a rivered flush to you last orbit and waited. Very pleased with it.",
+      tendencies: ["slowplays", "overfolds-to-big-bets"],
+      notes:
+        "Lets top pair go when the river bet is big. Checked a rivered flush to you last orbit and waited. Very pleased with it.",
     },
   },
 });

@@ -8,13 +8,9 @@ import {
   kingQueenManiac,
   kingQueenShort,
   kingTenSmallBlind,
-  ninesThreeWay,
-  queensThreeWay,
-  threeWay,
 } from "./spots";
 
 const kingsFirst = jackNine("kings-first", "Kc Kd", "");
-const threeFirst = { street: "flop", acts: 0 } as const;
 
 const eightSevenButton: Spot = {
   id: "out-of-position.87-button",
@@ -75,39 +71,6 @@ const flushDrawFirst: Spot = {
   line: { pre: "CO raise 10, BB call", flop: { cards: "Kh 9h 4s", acts: "BB check, CO bet 15" } },
 };
 
-/** Queens on ten-eight-four, three-way, before anybody's done anything. */
-const queensStations = vary(queensThreeWay, {
-  id: "out-of-position.qq-3way-stations",
-  villains: {
-    CO: { type: "station", notes: "Hasn't bet a flop tonight. Hasn't folded one either." },
-    BTN: { type: "station", notes: "Calls for as long as there are cards." },
-  },
-});
-const queensLast: Spot = vary(queensThreeWay, {
-  id: "out-of-position.qq-3way-last",
-  hero: "BTN",
-  villains: {
-    BTN: undefined,
-    HJ: {
-      type: "rec",
-      notes: "Bets top pair as soon as it's checked to them. Hates folding one.",
-    },
-    CO: { type: "rec", notes: "Comes along with most things." },
-  },
-  line: { flop: { cards: "Ts 8s 4d", acts: "HJ check, CO check" } },
-});
-const fivesThreeWay = threeWay("55-3way", "5h 5c", "");
-
-/** Checked round, and the turn's a blank. */
-const queensThrough: Spot = {
-  ...threeWay("qq-3way-through", "Qh Qc", "HJ check, CO check, BTN check"),
-  line: {
-    pre: "HJ raise 12, CO call, BTN call",
-    flop: { cards: "Ts 8s 4d", acts: "HJ check, CO check, BTN check" },
-    turn: { card: "2h", acts: "" },
-  },
-};
-
 const acesShort: Spot = {
   id: "out-of-position.aa-short",
   stack: 110,
@@ -121,7 +84,7 @@ export const whatItCosts: Lesson = {
   id: "out-of-position.what-it-costs",
   title: "What the seat costs",
   asks: "What actually gets harder when I'm first?",
-  summary: "What the bad seat charges you, and how to play it against one person or two.",
+  summary: "What the bad seat charges you, and three ways to pay less.",
   teaches: ["out-of-position", "position", "realize-equity"],
   steps: [
     {
@@ -326,22 +289,54 @@ export const whatItCosts: Lesson = {
         },
         {
           kind: "text",
-          text: "It works or it doesn't depending on who's over there. Here's roughly what these kings make if you bet $18, and if you check and raise whenever they bet.",
+          text: "Whether it works depends on who's over there. This button bets most flops you check. Say you get dealt these kings ten times.",
         },
         {
-          kind: "compare",
-          head: ["Behind you", "Bets if you check", "You bet $18", "You check, then raise"],
-          rows: [
-            ["A station", "1 in 8", "$43", "$40"],
-            ["A rec you don't know", "1 in 3", "$35", "$41"],
-            ["This button", "6 in 10", "$35", "$51"],
-            ["A maniac", "3 in 4", "$33", "$50"],
+          kind: "math",
+          title: "Ten times, and somebody who likes to bet",
+          lines: [
+            { say: "You bet $18. Five of the ten call", sum: "5 * 18", is: 90, unit: "$" },
+            { say: "You check. Six of the ten bet about $15", sum: "6 * 15", is: 90, unit: "$" },
+            {
+              say: "You raise those to $60, and half pay the other $45",
+              sum: "3 * 45",
+              is: 135,
+              unit: "$",
+            },
+            { say: "So the check got in", sum: "90 + 135", is: 225, unit: "$" },
           ],
-          note: "Rough averages for the rest of the hand, against the ordinary version of each person. Good to a few dollars, so read the direction and not the cents.",
         },
         {
           kind: "text",
-          text: "So checking is a good habit from the front, and a station is where the habit stops: they'd love to call you and it won't occur to them to bet. Notice what the last column says, too. Check, **then raise**. If you check and only ever call, you've let them set the price with the hand you wanted to charge for. (That's a rule for the small bets. A big one from a careful person is a different conversation, and it gets its own lesson.)",
+          text: "Now make it a station. Eight of the ten call your $18, which is $144. If you check, one of them bets. That's $15, and maybe $45 more. You sat there with kings waiting for $60.",
+        },
+      ],
+    },
+    {
+      id: "count-it",
+      title: "And somebody you've never met?",
+      table: { spot: kingsFirst },
+      blocks: [
+        {
+          kind: "question",
+          question: {
+            id: "how-many-bet",
+            think: "predict",
+            concepts: ["stab", "check-raise"],
+            kind: "number",
+            prompt:
+              "Now somebody new. Six in ten would call your $18, so betting gets $108. If you check, each one who bets puts in $15, and half of them pay another $45. How many of the ten have to bet before checking gets as much?",
+            hint: "$15, plus half of $45, for each one who bets.",
+            answer: 3,
+            within: 1,
+            unit: "",
+            explain:
+              "Each bettor's worth about $37, and three of them make $112. Call it four, because every time they check behind they see a card for nothing. A stranger bets about that often, so with a stranger it's close. Anything you've noticed about them settles it.",
+          },
+        },
+        {
+          kind: "text",
+          text: "So checking is a good habit from the front, and somebody who never bets is where the habit stops. Look at what does the work, though: the **raise**. If you check and only ever call, you've let them set the price with the hand you wanted to charge for. (That's for small bets. A big one from a careful person is a different conversation, and it gets its own lesson.)",
         },
         {
           kind: "callout",
@@ -513,230 +508,6 @@ export const whatItCosts: Lesson = {
       ],
     },
     {
-      id: "two-behind",
-      title: "Now put two people behind you",
-      table: { spot: queensThreeWay, at: threeFirst },
-      blocks: [
-        {
-          kind: "text",
-          text: "This is the pot you actually play. You raised queens to $12, **two** people came along, and it's [Ts 8s 4d]. You're first of three.\n\nThe seat charges for the same thing as before, only now you're missing two answers. And the person on the button gets to hear you *and* the cutoff before saying a word. Here's what that does, one thing at a time.",
-        },
-        {
-          kind: "compare",
-          head: ["", "One behind you", "Two behind you"],
-          rows: [
-            ["Queens win if it's all checked down", "77%", "60%"],
-            ["Somebody bets if you check", "1 in 3", "4 in 10"],
-            ["A bluff they'd each fold to half the time", "Works 1 in 2", "Works 1 in 4"],
-            ["What a small bet means", "Nervous, often", "It had to get past two people"],
-            ["What a call means", "Something", "Something good enough for two"],
-          ],
-          note: "Percentages against the hands two ordinary recs call $12 with. How often they bet is a rough guess.",
-        },
-        {
-          kind: "text",
-          text: "Read down the right-hand column and you've got most of out-of-position {multiway} poker. Your one-pair hands lose value. Your bluffs nearly disappear. Everything they do with chips means **more** than it would heads-up, because each of them did it with another person watching.\n\nOne line hardly moves, and people get it wrong: a second person behind you doesn't make a bet that much likelier. They get shy in company. What matters is still *who* they are.",
-        },
-      ],
-    },
-    {
-      id: "check-to-two",
-      title: "Queens, first of three",
-      table: { spot: queensThreeWay, at: threeFirst },
-      blocks: [
-        {
-          kind: "question",
-          question: {
-            id: "qq-first",
-            think: "choose",
-            concepts: ["multiway", "check-raise"],
-            kind: "act",
-            prompt: "$39 in the middle, $288 behind. Two ordinary recs still to act.",
-            options: [
-              {
-                id: "check",
-                act: "check",
-                verdict: "best",
-                why: "As long as you're going to raise. The cutoff bets a ten for you, and hates folding it to the raise.",
-              },
-              {
-                id: "bet",
-                act: "bet",
-                size: 0.65,
-                verdict: "fine",
-                why: "A perfectly good bet: tens, eights and spades call. It's the better play if you haven't seen either of them bet for themselves, because more than half the time nobody does.",
-              },
-              {
-                id: "pot",
-                act: "bet",
-                size: 1.5,
-                verdict: "wrong",
-                why: "“Get rid of the draws.” The draws are staying. The eights and nines are who you got rid of.",
-              },
-            ],
-            explain:
-              "This is closer than either side will admit at the table, and what tips it is the cutoff's note. If you check and nobody bets, two people get a free card, and that costs you. So you need tens that bet **and** pay the raise. Without that, bet your $25 and be happy. Check and then just **call** is the worst of the three. With two stations behind you it isn't close: bet.",
-          },
-        },
-        {
-          kind: "callout",
-          tone: "key",
-          title: "Two questions before you bet into two people",
-          text: "**Will one of them bet if I don't?** Then check and raise. **Will worse hands call me in more than one seat?** Then bet it yourself. If neither's a yes, you've got a check and a cheap pot.",
-        },
-      ],
-    },
-    {
-      id: "listen",
-      title: "Listen in order",
-      table: { spot: queensThreeWay },
-      blocks: [
-        {
-          kind: "text",
-          text: "You check. The cutoff bets $20, and the button **calls** it. Now it's you.\n\nDon't look at your cards yet. Go round in the order they spoke. The cutoff bet with two people still in, so that's mostly a ten or better. The button heard a bet, knew you were still behind them, and paid anyway. That's a pair, a draw, or something bigger being quiet. Two hands with something in them, and yours has to beat **both**.",
-        },
-        {
-          kind: "compare",
-          head: ["What comes back", "What it says", "You go on with"],
-          rows: [
-            [
-              "Check, check",
-              "Nobody loves it",
-              "Bet the turn yourself with top pair or better. Don't bluff two people",
-            ],
-            [
-              "Bet, fold",
-              "One real hand. It's heads-up now",
-              "Raise big hands and big draws. Call with top pair, other good draws",
-            ],
-            [
-              "Bet, call",
-              "Two real hands",
-              "Raise sets, big overpairs, monster draws. Call with a good draw. Drop the rest",
-            ],
-            [
-              "Check, bet",
-              "The bettor saw two checks, so it can be light",
-              "As heads-up, but look right: the cutoff can still raise you",
-            ],
-          ],
-        },
-      ],
-    },
-    {
-      id: "three-way-sort",
-      title: "Everything you could be holding",
-      table: { spot: queensThreeWay },
-      blocks: [
-        {
-          kind: "question",
-          question: {
-            id: "after-bet-call",
-            think: "choose",
-            concepts: ["multiway", "out-of-position", "check-raise"],
-            kind: "sort",
-            prompt:
-              "Bet $20, call $20, and it's $20 to you with $79 in the middle. What do you do with each of these?",
-            buckets: [
-              { id: "raise", label: "Raise to $100 or so" },
-              { id: "call", label: "Call" },
-              { id: "fold", label: "Fold" },
-            ],
-            items: [
-              {
-                id: "set",
-                label: "[8h 8c]",
-                in: "raise",
-                why: "Two people have already paid. This is what the check was for.",
-              },
-              {
-                id: "queens",
-                label: "[Qh Qc]",
-                in: ["raise", "call"],
-                why: "Ahead of both of them together about half the time. Raise because this cutoff calls raises with a ten. If only better hands would pay, call and look at the turn. If somebody comes back over the top, let it go.",
-              },
-              {
-                id: "ace-ten",
-                label: "[Ah Td]",
-                in: ["call", "raise"],
-                why: "Good enough to go on. Raise if you've seen them pay with K-T, call if you haven't.",
-              },
-              {
-                id: "nut-draw",
-                label: "[As 5s]",
-                in: ["call", "raise"],
-                why: "Needs 20%, has about 40%, and there are two people to pay you when the spade comes.",
-              },
-              {
-                id: "nines",
-                label: "[9h 9c]",
-                in: "fold",
-                why: "About one win in five, if you got to see every card for nothing. You won't.",
-              },
-              {
-                id: "ace-king",
-                label: "[Ac Kd]",
-                in: "fold",
-                why: "Six cards, and some of them give somebody two pair or a straight.",
-              },
-              {
-                id: "fives",
-                label: "[5h 5c]",
-                in: "fold",
-                why: "Needs a five. That's one flop in many and this wasn't it.",
-              },
-            ],
-            explain:
-              "The price is lovely and most of these fold anyway. You need 20%, and nines have about 21% against these two. On paper that's a coin's width in front. But 21% assumes you reach the river for this $20, and you'll be first to act on two more streets with two people who like their hands. From this seat, a price that's **just** good enough isn't.\n\nHeads-up against a small bet you'd have called with nines and never thought about it.",
-          },
-        },
-      ],
-    },
-    {
-      id: "the-approach",
-      title: "The approach, start to finish",
-      table: { spot: queensThreeWay, at: threeFirst },
-      blocks: [
-        {
-          kind: "text",
-          text: "Put together, in the order you'd use it. It's the same list for one person behind you or three.",
-        },
-        {
-          kind: "compare",
-          head: ["Ask", "And then"],
-          rows: [
-            ["1. Should I be in this?", "Ask it before the flop, when the answer's cheapest"],
-            [
-              "2. Who's behind me, and what do they do when I check?",
-              "Bettors: check and raise. Callers: bet the good hands, check the rest",
-            ],
-            [
-              "3. What's my answer to a bet, to a bet and a call, and to nothing?",
-              "Have all three before you tap the table",
-            ],
-            [
-              "4. It's back to me. Who said what?",
-              "Bettor first, then caller, then my cards. I have to beat all of them",
-            ],
-            [
-              "5. How many more times do I go first?",
-              "A lot: keep the pot small. Or get the money in while I'm ahead",
-            ],
-          ],
-        },
-        {
-          kind: "callout",
-          tone: "table",
-          title: "What it sounds like in your head",
-          text: "“Two recs. One of them bets often enough, so I check. If it's bet and called, I make it $100 with these and I'd drop nines. If it's checked round, nobody's got much and I bet the turn.” That took five seconds, and it was all done before the cutoff looked at the flop.",
-        },
-        {
-          kind: "text",
-          text: "Every other lesson here takes one of those lines and slows it down. The next module does the same for the crowd.",
-        },
-      ],
-    },
-    {
       id: "what-if",
       title: "Move one thing",
       blocks: [
@@ -892,7 +663,7 @@ export const whatItCosts: Lesson = {
   takeaways: [
     "Before you bet from the front: will somebody bet if I check? If yes, check and raise. If they only call, bet it yourself.",
     "Name your blank, your bad card and your answer to a raise before the chips go in.",
-    "Two people behind you: listen to the bettor, then the caller, then look at your hand. One pair needs to be a good one.",
+    "You pay for the seat every time you act without their answer. Fewer hands, earlier plans, shorter pots.",
     "The cheapest pot from the worst seat is the one you folded before the flop.",
   ],
   drills: [
@@ -1340,279 +1111,6 @@ export const whatItCosts: Lesson = {
       ],
     },
     {
-      id: "nines-price",
-      table: { spot: ninesThreeWay },
-      tags: {
-        level: 2,
-        players: ["rec"],
-        street: "flop",
-        depth: "deep",
-        position: "out",
-        pot: "single",
-        multiway: true,
-      },
-      questions: [
-        {
-          id: "price",
-          think: "predict",
-          concepts: ["pot-odds"],
-          kind: "number",
-          prompt:
-            "Nines, first of three. The cutoff bet $20 and the button called. There's $79 in the middle. What share of the time do you need to win for a call to break even?",
-          hint: "$20 over what the pot will be once your $20 is in it.",
-          answer: 20,
-          within: 2,
-          unit: "%",
-          explain: "$20 ÷ $99 is 20%. One in five. It sounds like nothing.",
-        },
-        {
-          id: "flop",
-          think: "choose",
-          concepts: ["multiway", "out-of-position"],
-          kind: "act",
-          prompt: "So: $20 to call.",
-          options: [
-            {
-              id: "fold",
-              act: "fold",
-              verdict: "best",
-              why: "One of them has a ten far too often, and there are two more streets to be first on.",
-            },
-            {
-              id: "call",
-              act: "call",
-              verdict: "wrong",
-              why: "Nines win about 21% against these two if there's never another bet. There will be another bet.",
-            },
-            {
-              id: "raise",
-              act: "raise",
-              size: 0.8,
-              verdict: "wrong",
-              why: "You'd need two people to fold, and both have just said they like it.",
-            },
-          ],
-          explain:
-            "The price got good because two people put money in, and that's the same reason nines got bad. Against the cutoff alone, with the button gone, it's a much nearer thing.",
-        },
-      ],
-    },
-    {
-      id: "qq-checked-round",
-      table: { spot: queensThrough },
-      tags: {
-        level: 1,
-        players: ["rec"],
-        street: "turn",
-        depth: "deep",
-        position: "out",
-        pot: "single",
-        multiway: true,
-      },
-      questions: [
-        {
-          id: "what-it-said",
-          think: "read",
-          concepts: ["capped", "multiway"],
-          kind: "choice",
-          prompt:
-            "You checked queens to two people and it went check, check. The turn's the [2h]. What did you learn?",
-          options: [
-            {
-              id: "nothing",
-              label: "Nothing. Nobody did anything",
-              verdict: "wrong",
-              why: "Two people had a chance to bet a good ten on a flop full of draws, and both of them let it go.",
-            },
-            {
-              id: "no-ten",
-              label: "Good tens are mostly gone. Small pairs and draws aren't",
-              verdict: "best",
-              why: "People bet those here. What checks is a pair that isn't sure, a draw being cheap, or nothing.",
-            },
-            {
-              id: "trap",
-              label: "One of them is probably trapping, with two people left to catch",
-              verdict: "wrong",
-              why: "It happens. Two spades and two people in is the board they least often do it on.",
-            },
-          ],
-          explain:
-            "Two checks don't mean two people with nothing. They mean two people without a hand they were proud of, and queens beat all of those.",
-        },
-        {
-          id: "turn",
-          think: "choose",
-          concepts: ["value-target", "multiway"],
-          kind: "act",
-          prompt: "$39 in the middle, and you're first again.",
-          options: [
-            {
-              id: "check",
-              act: "check",
-              verdict: "wrong",
-              why: "They've each passed once. A second free card for two people is how queens lose to a nine.",
-            },
-            {
-              id: "bet",
-              act: "bet",
-              size: 0.65,
-              verdict: "best",
-              why: "Eights, weak tens and spades look you up for $25. It's your turn to do the betting.",
-            },
-            {
-              id: "huge",
-              act: "bet",
-              size: 2,
-              verdict: "wrong",
-              why: "They've just told you they don't have much. Don't ask them for $80 with it.",
-            },
-          ],
-          explain:
-            "The check had a job, which was to get a bet out of them. It didn't, and that's fine. You still found out you're ahead.",
-        },
-      ],
-    },
-    {
-      id: "qq-who-is-behind",
-      tags: { level: 2, pot: "single", multiway: true },
-      questions: [],
-      whatIf: {
-        id: "queens-three-way",
-        title: "Queens on ten-eight-four, three people",
-        start: {
-          table: { spot: queensThreeWay, at: threeFirst },
-          question: {
-            id: "start",
-            think: "choose",
-            concepts: ["multiway", "check-raise"],
-            kind: "act",
-            prompt: "Two ordinary recs behind you. $39 in the middle.",
-            options: [
-              {
-                id: "check",
-                act: "check",
-                verdict: "best",
-                why: "The cutoff bets a ten, and then you raise and get called.",
-              },
-              {
-                id: "bet",
-                act: "bet",
-                size: 0.65,
-                verdict: "fine",
-                why: "Good too, and simpler. If you hadn't seen the cutoff do it, this would be the play.",
-              },
-            ],
-            explain:
-              "Close, and it leans to the check because you're going to raise and the cutoff doesn't like letting a ten go.",
-          },
-        },
-        twists: [
-          {
-            id: "stations",
-            changes: "player",
-            from: "start",
-            say: "Swap both of them for people who call everything and never bet.",
-            table: { spot: queensStations, at: threeFirst },
-            question: {
-              id: "stations",
-              think: "choose",
-              concepts: ["station", "value-target"],
-              kind: "act",
-              prompt: "Same queens, same flop, two {station|stations}.",
-              options: [
-                {
-                  id: "check",
-                  act: "check",
-                  verdict: "wrong",
-                  why: "Neither of them has bet a flop tonight. You'd be waiting for a bus on a Sunday.",
-                },
-                {
-                  id: "bet",
-                  act: "bet",
-                  size: 0.65,
-                  verdict: "best",
-                  why: "Two people who'll call with a pair of fours. Charge them, and again on the turn.",
-                },
-              ],
-              explain:
-                "The check was there to get a bet out of somebody. These two don't have one in them.",
-            },
-            shift:
-              "Your hand and your seat are the same. The money now goes in by calling, and they can't call until you bet.",
-          },
-          {
-            id: "last",
-            changes: "position",
-            from: "start",
-            say: "The two recs again, but you've got the button. The hijack raised this time, the cutoff called, and you came along with your queens. They've both checked to you.",
-            table: { spot: queensLast },
-            question: {
-              id: "last",
-              think: "choose",
-              concepts: ["position", "value-target"],
-              kind: "act",
-              prompt: "$39 in the middle. Nobody's left to act but you.",
-              options: [
-                {
-                  id: "check",
-                  act: "check",
-                  verdict: "wrong",
-                  why: "There's nobody behind you to bet. That's a free card for two people.",
-                },
-                {
-                  id: "bet",
-                  act: "bet",
-                  size: 0.65,
-                  verdict: "best",
-                  why: "They've both said they don't love it. Tens and draws still pay.",
-                },
-              ],
-              explain:
-                "From here it isn't even a question. You've heard both answers, and you hold the best hand.",
-            },
-            shift:
-              "In front it was a close choice between two plans. Behind them there's only one, and you got to it without guessing. That's what the seat was charging you for.",
-          },
-          {
-            id: "fives",
-            changes: "cards",
-            from: "start",
-            say: "First again, same two recs. You raised with [5h 5c].",
-            table: { spot: fivesThreeWay },
-            question: {
-              id: "fives",
-              think: "choose",
-              concepts: ["showdown-value", "multiway"],
-              kind: "act",
-              prompt: "Small pair, no draw, two people behind you.",
-              options: [
-                {
-                  id: "check",
-                  act: "check",
-                  verdict: "best",
-                  why: "And this time, if either of them bets, you're finished with it.",
-                },
-                {
-                  id: "bet",
-                  act: "bet",
-                  size: 0.65,
-                  verdict: "wrong",
-                  why: "They both have to miss. Any ten, eight, spade or nine-something calls, and you've only got two good cards.",
-                },
-              ],
-              explain:
-                "The play is the same as with queens and the plan behind it is the opposite. Queens check to raise. Fives check to give up.",
-            },
-            shift:
-              "Same tap of the table. From across it nobody can tell which one you've got, which is one more thing to like about checking.",
-          },
-        ],
-        lesson:
-          "You bet twice and checked twice, and your cards settled only one of the four. The rest came from who was behind you, and whether anybody was.",
-      },
-    },
-    {
       id: "aa-short",
       table: { spot: acesShort },
       tags: {
@@ -1728,7 +1226,7 @@ export const whatItCosts: Lesson = {
             "You named the bad turn cards before one arrived",
           ],
           explain:
-            "That's the approach against one person. What to do with each size, and how to raise, get a lesson each. First, the seat you're in most: your big blind.",
+            "That's the approach against one person. What to do with each size, and how to raise, get a lesson each. First, the pot we mostly play, with somebody else in it.",
         },
       ],
     },

@@ -1,5 +1,6 @@
 import type { Module } from "../../types";
 import { AGAINST_A_RANGE } from "./against-a-range";
+import { BEAT_THE_CHECK } from "./beat-the-check";
 import { BETS_LEFT } from "./bets-left";
 import { BREAK_EVEN } from "./break-even";
 import { CHECKPOINT } from "./checkpoint";
@@ -23,6 +24,7 @@ export const MATH: Module = {
     AGAINST_A_RANGE,
     COMBOS,
     BREAK_EVEN,
+    BEAT_THE_CHECK,
     LATER_MONEY,
     BETS_LEFT,
   ],

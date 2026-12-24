@@ -1,11 +1,13 @@
 import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
-import { missedKingTen, missedNutFlush, missedStation, missedTrapper, tag } from "./spots";
-
-const missedStranger = vary(missedKingTen, {
-  id: "bet-sizing.kt-missed-river-stranger",
-  villains: { CO: { type: "unknown" } },
-});
+import {
+  missedFolder,
+  missedKingTen,
+  missedNutFlush,
+  missedStation,
+  missedTrapper,
+  tag,
+} from "./spots";
 
 const nutFlushTrapper = vary(missedNutFlush, {
   id: "bet-sizing.a8-flush-river-trapper",
@@ -86,7 +88,7 @@ const deadBoard: Spot = {
   },
 };
 
-/** Our stakes: a rec who has already shown you where one pair gives up. */
+/** Our stakes: the same missed draw before and after you know something about their top pairs. */
 const queenJackHome: Spot = {
   id: "bet-sizing.qj-missed-home",
   stack: 300,
@@ -95,9 +97,7 @@ const queenJackHome: Spot = {
   villains: {
     BB: {
       type: "rec",
-      tendencies: ["overfolds-to-big-bets"],
-      notes:
-        "Raises two pair and better the moment they make it. Let top pair go for $125 earlier.",
+      notes: "Raises two pair and better the moment they make it.",
     },
   },
   line: {
@@ -107,7 +107,17 @@ const queenJackHome: Spot = {
     river: { card: "2s", acts: "BB check" },
   },
 };
-const eightsFullHome = vary(queenJackHome, { id: "bet-sizing.88-full-home", cards: "8c 8d" });
+const queenJackFolder = vary(queenJackHome, {
+  id: "bet-sizing.qj-missed-home-folder",
+  villains: {
+    BB: {
+      tendencies: ["overfolds-to-big-bets"],
+      notes:
+        "Raises two pair and better the moment they make it. Folds top pair face up when a river bet gets past $120 or so. You've seen it most Fridays.",
+    },
+  },
+});
+const eightsFullHome = vary(queenJackFolder, { id: "bet-sizing.88-full-home", cards: "8c 8d" });
 
 export const overbets: Lesson = {
   id: "bet-sizing.overbet",
@@ -132,13 +142,13 @@ export const overbets: Lesson = {
             kind: "act",
             think: "choose",
             concepts: ["overbet", "fold-equity"],
-            prompt: "Mostly, they have a queen. Have a go.",
+            prompt: "Mostly, they have a queen. You haven't seen them face a really big bet.",
             options: [
               {
                 id: "check",
                 act: "check",
-                verdict: "fine",
-                why: "You lose the pot and sleep well. With what you know about this person, there's a good bluff here.",
+                verdict: "best",
+                why: "King-high loses, and it loses only what's already out there. You don't know enough yet to spend $600.",
               },
               {
                 id: "half",
@@ -151,12 +161,12 @@ export const overbets: Lesson = {
                 id: "over",
                 act: "bet",
                 to: 600,
-                verdict: "best",
-                why: "That's a question they haven't been asked yet.",
+                verdict: "wrong",
+                why: "It might be the best bet of the night. It might be $600 to a queen that wasn't going anywhere. You'd want to know which.",
               },
             ],
             explain:
-              "$200 is the next installment of something they've already agreed to pay. $600 is new. And they've shown you what happens to top pair at a price like that.\n\nA bet bigger than the pot is an {overbet}, and it isn't bravery. It's a count: how many of their hands fold at this price? Two questions get you there.",
+              "$200 is the next installment of something they've already agreed to pay. $600 is a question they haven't been asked before, and that's the only kind of bet that could win this.\n\nA bet bigger than the pot is an {overbet}, and it isn't bravery. It's a count: how many of their hands fold at this price? Two questions get you there. Tonight you can answer one of them.",
           },
         },
       ],
@@ -222,10 +232,11 @@ export const overbets: Lesson = {
             kind: "sort",
             think: "predict",
             concepts: ["elastic", "fold-equity", "combo"],
-            prompt: "$600 into $407. This rec let top pair go for a bet about that size last week.",
+            prompt:
+              "$600 into $407. Which of these are you sure about, and which are you guessing at?",
             buckets: [
               { id: "folds", label: "Folds" },
-              { id: "mostly", label: "Folds more often than not" },
+              { id: "mostly", label: "I'd be guessing" },
             ],
             items: [
               { id: "queens", label: "A-Q, K-Q, Q-J suited", hands: "AQ, KQ, QJs", in: "mostly" },
@@ -258,7 +269,7 @@ export const overbets: Lesson = {
         },
         {
           kind: "text",
-          text: "Eleven only gets you level with losing the pot. Checking does a hair better than that, because their two K-T hands split with you. So call it 12: half their queens. If you think K-J and K-T had already gone home on the turn, it's 13.\n\nFor a rec you've never seen fold a queen, half is a wild guess, and you check. This one has done it, for about this much. One fold isn't a promise. It's the difference between a wild guess and a fair one, and here that's worth a dozen hands.",
+          text: "Eleven only gets you level with losing the pot. Checking does a hair better than that, because their two K-T hands split with you. So call it 12: **half their queens**. If you think K-J and K-T had already gone home on the turn, it's 13.\n\nNow you know what you'd have to believe. An ordinary rec at an ordinary table calls too much, so half is a hope, and you check. If you've watched this one fold top pair to a big river bet, and then watched it again, half is a modest guess and you bet. Once isn't enough. Everybody folds a queen once.",
         },
         {
           kind: "compare",
@@ -317,12 +328,12 @@ export const overbets: Lesson = {
     },
     {
       id: "as-big-as-the-job",
-      title: "As big as the job",
-      table: { spot: missedKingTen },
+      title: "Now they've got a history",
+      table: { spot: missedFolder },
       blocks: [
         {
           kind: "text",
-          text: "If $600 is good, isn't $800 better? You've got it right there.\n\nWhat's the last $200 for? A queen that folds to $800 and calls $600 would have to be a very particular queen. If there's hardly one of those, you're risking $200 more and buying nothing.",
+          text: "Same hand, and this time you've been paying attention. Three big river bets into their top pair, three folds, the last for $550. Half the queens looks easy now. So you bet.\n\nIf $600 is good, isn't $800 better? You've got it right there. But what's the last $200 for? A queen that folds to $800 and calls $600 would have to be a very particular queen. If there's hardly one of those, you're risking $200 more and buying nothing.",
         },
         {
           kind: "math",
@@ -339,7 +350,7 @@ export const overbets: Lesson = {
             kind: "size",
             think: "choose",
             concepts: ["overbet", "break-even"],
-            prompt: "They folded top pair to $550 last week. Set your bluff.",
+            prompt: "The last top pair they folded was to $550. Set your bluff.",
             from: 0.25,
             to: 1.95,
             bands: [
@@ -377,7 +388,7 @@ export const overbets: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Same river, and now you've got [As 8s]. The nuts. You just worked out that this person folds a queen to $600 often enough to bluff them.\n\nSo you know what not to bet.",
+          text: "Same river, same person, and now you've got [As 8s]. The nuts. You just worked out that they fold a queen to $600 often enough to be bluffed.\n\nSo you know what not to bet.",
         },
         {
           kind: "question",
@@ -437,71 +448,71 @@ export const overbets: Lesson = {
                 kind: "choice",
                 think: "read",
                 concepts: ["capped", "fold-equity"],
-                prompt: "Before you bet $600: which fact are you leaning on hardest?",
+                prompt:
+                  "Back to the start, before you knew them. You'd like to bet $600 with king-high. Which piece of the case haven't you got?",
                 options: [
                   {
-                    id: "both",
-                    label: "They'd have bet a flush, and they fold top pair",
+                    id: "top",
+                    label: "That they'd have bet a flush",
+                    verdict: "wrong",
+                    why: "You've seen that. Spades came, they checked, and that isn't how they play spades.",
+                  },
+                  {
+                    id: "folds",
+                    label: "That a queen folds at that price",
                     verdict: "best",
-                    why: "One for each condition. Take either away and it's a different bet.",
+                    why: "Half of 24 queens have to go. All you know is that they called $80.",
                   },
                   {
                     id: "no-showdown",
-                    label: "King-high never wins if I check",
+                    label: "That king-high can't win by checking",
                     verdict: "wrong",
-                    why: "Near enough true, and it's a reason to want to bluff. It isn't a reason it works.",
-                  },
-                  {
-                    id: "story",
-                    label: "I've bet every street, so it looks strong",
-                    verdict: "fine",
-                    why: "Helps. But people who can't fold don't read stories.",
+                    why: "You've got that, near enough. It's a reason to want to bluff. It isn't a reason it works.",
                   },
                 ],
-                explain:
-                  "Top missing, and the rest able to fold. You've got something you saw behind each.",
+                explain: "The top's missing. The second question has no answer yet, so you check.",
               },
             },
             twists: [
               {
-                id: "stranger",
+                id: "folder",
                 changes: "player",
                 from: "start",
-                say: "The same hand, against somebody who sat down ten minutes ago. You've never seen them play a river.",
-                table: { spot: missedStranger },
+                say: "Now you've sat with them for a few months. Top pair, big river bet: you've seen it three times, and they've folded all three. The last was $550.",
+                table: { spot: missedFolder },
                 question: {
-                  id: "stranger",
+                  id: "folder",
                   kind: "act",
                   think: "choose",
-                  concepts: ["overbet", "read"],
+                  concepts: ["overbet", "fold-equity"],
                   prompt: "They check. $407 in the middle, and you have king-high.",
                   options: [
                     {
                       id: "check",
                       act: "check",
-                      verdict: "best",
-                      why: "Both halves of the case are guesses now. Guessing is fine for $40.",
+                      verdict: "fine",
+                      why: "Costs nothing. You've been waiting three months to use this, though.",
+                    },
+                    {
+                      id: "half",
+                      act: "bet",
+                      size: 0.5,
+                      verdict: "wrong",
+                      why: "What you've seen is that they fold to a *big* bet. This is the other kind.",
                     },
                     {
                       id: "over",
                       act: "bet",
                       to: 600,
-                      verdict: "wrong",
-                      why: "Half their queens have to fold, and most people don't fold queens until you've seen them do it.",
-                    },
-                    {
-                      id: "third",
-                      act: "bet",
-                      size: 0.33,
-                      verdict: "wrong",
-                      why: "Cheaper, and no queen has ever minded $135.",
+                      verdict: "best",
+                      why: "The 18 small hands go, and you need 12 queens out of 24 from somebody who's three for three.",
                     },
                   ],
                   explain:
-                    "They'd probably have bet a flush, because most people do. The queens are the trouble. You need a dozen of the 24 to go, and an ordinary player at an ordinary table calls too much, not too little. So you give up the pot, and keep an eye on this person's rivers from now on.",
+                    "$600 has to work 60% of the time. That's still the number. What's different is that you've got a reason to believe it.",
                 },
                 shift:
-                  "Your cards, the board and the money are what they were. All you lost was one thing you'd seen, and the bluff went with it.",
+                  "The cards, the money and the sum are what they were. One thing you'd seen, more than once, turned a check into the biggest bet you'll make all night.",
               },
               {
                 id: "trapper",
@@ -629,7 +640,7 @@ export const overbets: Lesson = {
               },
             ],
             lesson:
-              "Two questions, asked separately. With a stranger you can't answer them, so you don't bluff. The trapper fails the first, the station fails the second, and with the nuts the second one turns inside out.",
+              "Two questions, asked separately. Until you could answer the second, you checked. The trapper fails the first, the station fails the second, and with the nuts the second one turns inside out.",
           },
         },
       ],
@@ -805,8 +816,8 @@ export const overbets: Lesson = {
               {
                 id: "check",
                 act: "check",
-                verdict: "fine",
-                why: "Reasonable. You've got two good facts about this person, though.",
+                verdict: "best",
+                why: "Two in five of their hands is a ten, and you've no idea what makes one fold.",
               },
               {
                 id: "half",
@@ -819,25 +830,65 @@ export const overbets: Lesson = {
                 id: "over",
                 act: "bet",
                 size: 1.35,
-                verdict: "best",
-                why: "Past the price that folded top pair. It needs to work 58% of the time.",
-              },
-              {
-                id: "shove",
-                act: "allin",
                 verdict: "wrong",
-                why: "The tens left at $130. The other $123 is only for people who have you beat.",
+                why: "It needs to work 58% of the time. You'd get there only if everything but a ten folds, with nothing to spare.",
               },
             ],
             explain:
-              "Check one: two pair and better would have raised, so the top is missing. Check two: what's left is a ten or an eight, and you've watched top pair fold for this much. Both hold, so go just past the line.",
+              "Check one passes: two pair and better would have raised, so the top is missing. Check two is a blank. Say every eight, small pair and missed draw folds to $130. That gets you level with giving up, and queen-high was beating those missed draws anyway. So you need some tens too, and nobody's told you anything about their tens.",
           },
         },
         twists: [
           {
+            id: "folder",
+            changes: "player",
+            from: "start",
+            say: "Same hand, and it's somebody you know. They fold top pair face up when a river bet gets past $120 or so. You've seen it most Fridays.",
+            table: { spot: queenJackFolder },
+            question: {
+              id: "folder",
+              kind: "act",
+              think: "choose",
+              concepts: ["overbet", "fold-equity"],
+              prompt: "$95 in the middle, queen-high.",
+              options: [
+                {
+                  id: "check",
+                  act: "check",
+                  verdict: "fine",
+                  why: "Safe. You'd be throwing away something it took weeks to learn.",
+                },
+                {
+                  id: "half",
+                  act: "bet",
+                  size: 0.5,
+                  verdict: "wrong",
+                  why: "Under their number, so a ten pays it.",
+                },
+                {
+                  id: "over",
+                  act: "bet",
+                  size: 1.35,
+                  verdict: "best",
+                  why: "$130, just past the price. One ten in five folding is enough, and theirs mostly do.",
+                },
+                {
+                  id: "shove",
+                  act: "allin",
+                  verdict: "wrong",
+                  why: "The tens left at $130. The other $123 is only for people who have you beat.",
+                },
+              ],
+              explain:
+                "You were about level before a single ten folded. All you needed was a few on top, and this is somebody who lets most of them go.",
+            },
+            shift:
+              "The sum still says 58%. The guess about their tens turned into something you know.",
+          },
+          {
             id: "boat",
             changes: "cards",
-            from: "start",
+            from: "last",
             say: "Same person, same river. You have [8c 8d]: eights full.",
             table: { spot: eightsFullHome },
             question: {
@@ -875,7 +926,8 @@ export const overbets: Lesson = {
               "The first check gave the same answer and the second one flipped, because what you want from their tens flipped.",
           },
         ],
-        lesson: "“They're capped” was true twice and picked neither bet.",
+        lesson:
+          "“They're capped” was true all three times and didn't pick a single bet. What their tens do picked all three.",
       },
     },
     {
@@ -1163,8 +1215,8 @@ export const overbets: Lesson = {
                 {
                   id: "check",
                   act: "check",
-                  verdict: "fine",
-                  why: "Not a crime. It gives up on a pot this person lets go of more often than not.",
+                  verdict: "best",
+                  why: "You've found out they can't have much. You haven't found out that a queen folds.",
                 },
                 {
                   id: "eighty",
@@ -1177,19 +1229,59 @@ export const overbets: Lesson = {
                   id: "over",
                   act: "bet",
                   to: 600,
+                  verdict: "wrong",
+                  why: "Half their queens have to go. That's a lot to ask of somebody you've only seen call.",
+                },
+              ],
+              explain:
+                "Half the case is there: small, small, and no raise, so the top's missing. The other half is about this person, and you'd be making it up.",
+            },
+            shift:
+              "On the turn you wanted queens to call. Now you'd like them gone, and wanting it isn't a read.",
+          },
+          {
+            id: "seen-it",
+            changes: "player",
+            from: "last",
+            say: "The same river, against somebody whose top pairs you've watched. Three big river bets, three folds.",
+            table: { spot: missedFolder },
+            question: {
+              id: "seen-it",
+              kind: "act",
+              think: "choose",
+              concepts: ["overbet", "capped"],
+              prompt: "$407 in the middle, $800 behind, king-high.",
+              options: [
+                {
+                  id: "check",
+                  act: "check",
+                  verdict: "fine",
+                  why: "Not a crime. You've given up on a pot this person usually lets go of.",
+                },
+                {
+                  id: "eighty",
+                  act: "bet",
+                  size: 0.35,
+                  verdict: "wrong",
+                  why: "They fold to big ones. A queen calls this from the next room.",
+                },
+                {
+                  id: "over",
+                  act: "bet",
+                  to: 600,
                   verdict: "best",
                   why: "All that small betting was so that this one means something.",
                 },
               ],
               explain:
-                "Small, small, then very big. The first two found out what they didn't have. The third asks one pair for more than one pair has.",
+                "Small, small, then very big. The first two found out what they didn't have. The third asks one pair for more than one pair has, and you've seen what this one says to that.",
             },
             shift:
-              "On the turn you wanted queens to call. On the river you want them gone, and it's the same queens.",
+              "Now both halves are there. The turn bet gave you the first and three Fridays gave you the second.",
           },
         ],
         lesson:
-          "An overbet on the river is often won on the flop and turn, by finding out cheaply that nobody has anything.",
+          "The small bets tell you nobody has a monster. Only the person tells you whether the rest folds. You need both before you reach for the big one.",
       },
     },
   ],

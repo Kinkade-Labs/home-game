@@ -119,14 +119,66 @@ export const withWhat: Lesson = {
               },
             ],
             explain:
-              "Two questions sort them out. What does it beat if you check? And is it holding the cards of a hand that would fold? We'll do both properly.",
+              "Two questions sort them out, and neither needs a calculator. What does this hand beat if I check? And is it one of the hands I'm hoping he has?",
+          },
+        },
+      ],
+    },
+    {
+      id: "one-of-his",
+      title: "Don't hold the hand you want him to have",
+      table: { spot: sevenFiveSpades },
+      blocks: [
+        {
+          kind: "text",
+          text: "What folds to $80 here? Mostly a flush draw that missed. He'd love an excuse to throw one of those away.\n\nSo here you are with [7s 5s], a flush draw that missed. There are only so many spades, and two of the ones he'd be folding are in your hand. Every missed draw you hold is one he can't have. With [6h 5h] all of his are still out there, waiting to be folded.\n\nThe other filter's simpler. If your hand can win by checking, leave it alone. Nine-eight already beats those missed spades. Why pay $80 to make them go away?",
+        },
+        {
+          kind: "callout",
+          tone: "key",
+          title: "The hand you want",
+          text: "Beats nothing he'd check. Holds nothing he'd fold. That's {air} in the right suits, and it's usually uglier than the hand you felt like bluffing.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "what-is-wrong-with-it",
+            think: "choose",
+            concepts: ["unblock", "showdown-value"],
+            kind: "sort",
+            prompt: "Same river, six more hands. What's wrong with bluffing each one?",
+            buckets: [
+              { id: "his", label: "It's one of his folds" },
+              { id: "wins", label: "It can win by checking" },
+              { id: "nothing", label: "Nothing. Bluff it" },
+            ],
+            items: [
+              { id: "nine-seven", label: "[9s 7s]", in: "his" },
+              { id: "ace-eight", label: "[Ac 8c]", in: "wins" },
+              { id: "seven-six", label: "[7h 6h]", in: "nothing" },
+              {
+                id: "ace-trey",
+                label: "[As 3s]",
+                in: "his",
+                why: "The best flush draw he could have missed.",
+              },
+              {
+                id: "sevens",
+                label: "[7c 7d]",
+                in: "wins",
+                why: "A small pair, and it beats every draw.",
+              },
+              { id: "seven-five", label: "[7d 5d]", in: "nothing" },
+            ],
+            explain:
+              "You can do this at the table in the time it takes him to look at his cards. The next few screens put numbers on it, to show you how much it's worth. It's a few points: enough to choose between two bluffs, not enough to make a bad one good.",
           },
         },
       ],
     },
     {
       id: "who-goes",
-      title: "Start with who's folding",
+      title: "Now count it: who's folding?",
       table: { spot: sixFive },
       blocks: [
         {
@@ -181,13 +233,9 @@ export const withWhat: Lesson = {
     },
     {
       id: "holding-his-folds",
-      title: "You're holding his folds",
+      title: "And what your two cards take away",
       table: { spot: sevenFiveSpades },
       blocks: [
-        {
-          kind: "text",
-          text: "Swap [6h 5h] for [7s 5s]. Same nothing. But he can't have any hand with the seven or the five of spades in it now, and look at which hands those are: ace-seven, ace-five, queen-seven, ten-seven, nine-seven, seven-six. All spades, all folding.",
-        },
         {
           kind: "question",
           question: {
@@ -218,18 +266,7 @@ export const withWhat: Lesson = {
         },
         {
           kind: "text",
-          text: "Four points doesn't sound like much. But 47 against 43 was all the profit there was, and [7s 5s] just spent it. The seven of spades doesn't know it's a bad card. It looks like any other missed flush draw.",
-        },
-      ],
-    },
-    {
-      id: "what-a-check-wins",
-      title: "And what does it beat for free?",
-      table: { spot: nineEightPair },
-      blocks: [
-        {
-          kind: "text",
-          text: "The other filter's easier. [9h 8h] is a pair of eights. Of the hands that fold to $80, it was already beating most: the spades, the sevens, the sixes, the fives, the eight-sevens.",
+          text: "Four points doesn't sound like much. But 47 against 43 was all the profit there was, and [7s 5s] just spent it.\n\nNine-eight gets its folds as well. It gives up more to get them, because a check was winning 37% of the time.",
         },
         {
           kind: "math",
@@ -243,16 +280,6 @@ export const withWhat: Lesson = {
               unit: "$",
             },
           ],
-        },
-        {
-          kind: "text",
-          text: "The bluff “works” 46% of the time and costs you about $34 against checking. That's why {showdown-value} checks and rubbish bets. Six-high gives up nothing when it bets, because it had nothing.",
-        },
-        {
-          kind: "callout",
-          tone: "key",
-          title: "The hand you want",
-          text: "Beats nothing he'd check. Holds nothing he'd fold. That's {air} in the right suits, and it's usually uglier than the hand you felt like bluffing.",
         },
       ],
     },

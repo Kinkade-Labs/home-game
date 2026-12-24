@@ -2,7 +2,7 @@ import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
 import { kingTenBig as bigBet, callCall, kingTen, recThreeBet, tags } from "./spots";
 
-const bigBetAceSeven = vary(bigBet, { id: "ranging.ace-seven-big", cards: "Ah 7h" });
+const bigBetDeuces = vary(bigBet, { id: "ranging.deuces-big", cards: "2s 2c" });
 const stationBets = vary(kingTen, {
   id: "ranging.king-ten-station",
   villains: { BB: { type: "station", notes: "Has bet one river tonight. He had a straight." } },
@@ -38,12 +38,13 @@ const wholeHand: Spot = {
     river: { card: "Kd", acts: "BB bet 15, CO raise 90" },
   },
 };
+
 export const SHAPES: Lesson = {
   id: "ranging.shapes",
-  title: "Linear, merged, condensed, polar",
+  title: "Is the middle still in there?",
   asks: "What shape is their range?",
   summary:
-    "Four ways strength gets spread out, how to see which one you're facing, and what it makes your hand worth.",
+    "Why top pair can be worth no more than second pair, and the four words for when that happens.",
   teaches: ["linear", "merged", "condensed", "polar"],
   needs: ["ranging.capped"],
   steps: [
@@ -85,72 +86,176 @@ export const SHAPES: Lesson = {
               },
             ],
             explain:
-              "King-ten wins about 56% against the hands he'd bet $20 with. Ace-seven wins 14%. Hold on to those two numbers. We're going to change the bet and watch them do something odd.",
+              "King-ten wins about 56% against the hands he'd bet $20 with. Ace-seven wins 14%. That's how it should be: better pair, better hand. Hold on to those two numbers and we'll change the bet.",
           },
         },
       ],
     },
     {
-      id: "four-pictures",
-      title: "Four pictures",
+      id: "eighty-dollars",
+      title: "Now eighty",
+      table: { spot: bigBet },
       blocks: [
         {
           kind: "text",
-          text: "Line up every hand someone could have been dealt, best on the left, worst on the right. Now color in the ones they'd take this action with. Nearly always it's one of these four pictures. Gray means that part is missing.",
+          text: "Same river, same reg, same cards. This time he bets **$80** into $41.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "which-now",
+            think: "read",
+            concepts: ["range", "bluff-catcher"],
+            kind: "choice",
+            prompt:
+              "Top pair with a king, or second pair with an ace. Which would you rather have now?",
+            hint: "Which of his hands would bet this much? Which of those does each one beat?",
+            options: [
+              {
+                id: "king-ten",
+                label: "King-ten, by a mile again",
+                verdict: "wrong",
+                why: "It was miles ahead because it beat his worse tens. Would he bet $80 with a ten?",
+              },
+              {
+                id: "level",
+                label: "Hardly matters. Ace-seven, if anything",
+                verdict: "best",
+                why: "Top pair wins 38%. Second pair wins 41%.",
+              },
+              {
+                id: "neither",
+                label: "Neither. A bet that size is never a bluff",
+                verdict: "wrong",
+                why: "From some people. This is a reg, with a few straight draws that missed.",
+              },
+            ],
+            explain:
+              "Yes, really. For $20 your king-ten was four times as good as ace-seven. For $80 it's a shade worse. Your cards didn't change and neither did the board. Something left his range, and it was the thing king-ten was beating.",
+          },
+        },
+      ],
+    },
+    {
+      id: "where-did-the-tens-go",
+      title: "Where did the tens go?",
+      table: { spot: bigBet },
+      blocks: [
+        {
+          kind: "text",
+          text: "Put yourself in his seat with [Qs Td]. Would you bet $80? What would call you that you beat?",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "which-size",
+            think: "read",
+            concepts: ["polar", "merged", "combo"],
+            kind: "sort",
+            prompt: "Which of his hands would bet either amount, and which would only bet the $20?",
+            buckets: [
+              { id: "both", label: "$20 or $80" },
+              { id: "small", label: "Only the $20" },
+              { id: "check", label: "Checks" },
+            ],
+            items: [
+              {
+                id: "tens",
+                label: "Tens: A-T, K-T, Q-T, J-T, T-9",
+                hands: "AT, KT, QT, JT, T9",
+                in: "small",
+                why: "$20 gets paid by sevens. $80 only gets paid by hands that beat a ten.",
+              },
+              {
+                id: "missed",
+                label: "Missed draws: J-9, J-8 suited",
+                hands: "J9s, J8s",
+                in: "both",
+                why: "The only way they win is if you fold, and some go bigger to make sure.",
+              },
+              {
+                id: "sevens",
+                label: "Sevens: A-7, 8-7 suited",
+                hands: "A7s, 87s",
+                in: "check",
+                why: "Good enough to win a showdown for free. Not good enough to charge for it.",
+              },
+              {
+                id: "straights",
+                label: "Straights: 9-8 and 5-4 suited",
+                hands: "98s, 54s",
+                in: "both",
+              },
+              { id: "sets", label: "7-7, 6-6, 3-3", hands: "77, 66, 33", in: "both" },
+              { id: "two-pair", label: "T-7 and 7-6 suited", hands: "T7s, 76s", in: "both" },
+            ],
+            explain:
+              "Look at the tens. At $20 they're in, 38 combos of them. At $80 they've gone and nothing's come in to replace them. Straights, sets and air. Same man, same river. The *middle* got up and left.",
+          },
+        },
+      ],
+    },
+    {
+      id: "two-ends",
+      title: "The first word: polar",
+      table: { spot: bigBet },
+      blocks: [
+        {
+          kind: "text",
+          text: "Line his hands up from best to worst and color in the ones that bet.",
         },
         {
           kind: "spectrum",
-          title: "Where the hands are",
+          title: "What's behind each bet",
           rows: [
             {
-              label: "Linear",
+              label: "The $20",
               parts: [
-                { label: "The best", share: 12, tone: "value" },
-                { label: "The next best", share: 13, tone: "medium" },
-                { label: "Missing", share: 75, tone: "gone" },
+                { label: "Straights, sets, two pair", share: 28, tone: "value" },
+                { label: "All his tens", share: 55, tone: "medium" },
+                { label: "Misses", share: 17, tone: "air" },
               ],
             },
             {
-              label: "Merged",
+              label: "The $80",
               parts: [
-                { label: "The best", share: 12, tone: "value" },
-                { label: "Good and medium hands too", share: 28, tone: "medium" },
-                { label: "Missing", share: 60, tone: "gone" },
-              ],
-            },
-            {
-              label: "Condensed",
-              parts: [
-                { label: "Missing", share: 12, tone: "gone" },
-                { label: "The middle", share: 46, tone: "medium" },
-                { label: "Missing", share: 42, tone: "gone" },
-              ],
-            },
-            {
-              label: "Polar",
-              parts: [
-                { label: "The best", share: 13, tone: "value" },
-                { label: "Missing", share: 69, tone: "gone" },
-                { label: "Nothing much", share: 18, tone: "air" },
+                { label: "Straights, sets, two pair", share: 28, tone: "value" },
+                { label: "Gone", share: 55, tone: "gone" },
+                { label: "Misses", share: 17, tone: "air" },
               ],
             },
           ],
-          note: "Drawn to show the shape. The exact shares change from hand to hand.",
+          note: "About 70 combos for the $20 and 32 for the $80.",
         },
         {
           kind: "text",
-          text: "**Linear** starts at the top and works down with no gaps. **Merged** is its cousin after the flop: someone betting for value and carrying on into the medium hands. **Condensed** is all middle. **Polar** is the two ends with a hole where the middle should be.\n\n{capped|Capped} isn't a fifth one. It's a remark about the left-hand edge. A condensed range is capped by definition. A polar one hardly ever is.",
+          text: "Two ends with a hole where the middle should be: that's {polar}. You've built one yourself, re-raising with aces and a few small suited cards. Now you're on the receiving end, so look at what it does to four of your hands.",
+        },
+        {
+          kind: "compare",
+          head: ["You hold", "Vs the $20", "Vs the $80"],
+          rows: [
+            ["[Kh Th], top pair", "56%", "38%"],
+            ["[9s Th], top pair, small kicker", "19%", "35%"],
+            ["[Ah 7h], second pair", "14%", "41%"],
+            ["[2s 2c], a set", "82%", "49%"],
+          ],
+          note: "The small gaps in the last column come from the cards you hold. Your seven takes three real hands away from him.",
+        },
+        {
+          kind: "text",
+          text: "Every pair does the same job: it beats all his misses and none of his real hands. They've become {bluff-catcher|bluff-catchers}. So “but I've got top pair” isn't an argument any more. How often he bluffs is. The $80 needs 40%, so you're right on the edge with any of them.",
         },
       ],
     },
     {
       id: "same-size-linear",
-      title: "Seventy combos, from the top",
+      title: "The second word: linear",
       table: { spot: recThreeBet },
       blocks: [
         {
           kind: "text",
-          text: "Preflop is the easiest place to see it, because the grid does the drawing. You met these two shapes when you were picking your own re-raises. Now you're on the other end: you raise, and someone re-raises *you*.\n\nHere's a {linear} way to do it: tens and up, A-J suited and up, K-Q suited, A-Q and A-K. Strong, then good, then decent, then stop. Most recs do it like this without ever having heard the word. They re-raise when they like their cards, and that's top down.",
+          text: "Polar has an opposite, and it's easiest to see before the flop, where the grid does the drawing. You raise, and a rec re-raises.\n\nHe does it with tens and up, A-J suited and up, K-Q suited, A-Q and A-K. Strong, then good, then decent, then stop. No gaps. That's {linear}. Most recs do it like this without ever having heard the word: they re-raise when they like their cards.",
         },
         {
           kind: "range",
@@ -201,7 +306,7 @@ export const SHAPES: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Now do it the other way. A thinking player re-raising someone who *does* fold might keep only the very best, and then add a few hands that would like you to go away: small suited aces and suited connectors.\n\nTens and ace-queen don't get thrown out. They *call*, because a re-raise folds everything they beat and gets called by everything that beats them.",
+          text: "Now do the same re-raise the other way. A thinking player, up against someone who *does* fold, might keep only the very best, and add a few hands that would like you to go away: small suited aces and suited connectors.\n\nTens and ace-queen don't get thrown out. They *call*, because a re-raise folds everything they beat and gets called by everything that beats them.",
         },
         {
           kind: "question",
@@ -224,18 +329,62 @@ export const SHAPES: Lesson = {
           kind: "callout",
           tone: "key",
           title: "Look for the hole",
-          text: "To tell the two apart, don't look at the best hands. Both have those. Ask what the **medium** hands did. If they're in there, it's linear or merged. If they went somewhere else, it's polar.",
+          text: "Don't look at the best hands to tell the two apart. Both have those. Ask what the **medium** hands did. Still in there: linear. Gone somewhere else: polar.",
+        },
+      ],
+    },
+    {
+      id: "merged",
+      title: "The third: merged, which you've met",
+      table: { spot: kingTen },
+      blocks: [
+        {
+          kind: "text",
+          text: "Back to the $20. Straights, sets, then ace-ten, king-ten, queen-ten, jack-ten, all the way down. That's top-down too. After the flop, when somebody's betting for value and keeps going into the medium hands, people say {merged} instead of linear. Same picture, and you deal with it the same way.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "trade-up",
+            think: "read",
+            concepts: ["merged", "kicker"],
+            kind: "choice",
+            prompt:
+              "You're facing the $20 with king-ten and somebody offers you a swap. Which one do you take?",
+            options: [
+              {
+                id: "ace-ten",
+                label: "[Ad Ts]",
+                verdict: "best",
+                why: "56% goes to 67%. It beats every other ten, and tens are most of the bet.",
+              },
+              {
+                id: "ace-seven",
+                label: "[As 7s]",
+                verdict: "wrong",
+                why: "That was a good trade against the $80. Here it drops you to 14%.",
+              },
+              {
+                id: "none",
+                label: "No swap. Pairs are all bluff-catchers",
+                verdict: "wrong",
+                why: "Only when there's a hole. His worse tens are sitting right there for you to beat.",
+              },
+            ],
+            explain:
+              "Against linear or merged, your kicker earns money. Against polar it's decoration. That's what the words are for.",
+          },
         },
       ],
     },
     {
       id: "all-middle",
-      title: "And the one that's all middle",
+      title: "And the last: condensed",
       table: { spot: callCall },
       blocks: [
         {
           kind: "text",
-          text: "Where did the medium hands go? They called. So calling lists look like the piece the polar list is missing. That's {condensed}.\n\nYou've built one like this already. She called the flop on [Qh 8h 3c], called the [4s], and checked the [2d]. The sets raised. The nothing-hands folded. Twice.",
+          text: "Where do medium hands go when they don't bet? They call. So a calling list looks like the piece that's missing from a polar one: no top, no bottom, all middle. That's {condensed}.\n\nYou've built one already. She called the flop on [Qh 8h 3c], called the [4s], and checked the [2d]. The sets raised. The nothing-hands folded. Twice.",
         },
         {
           kind: "question",
@@ -276,121 +425,7 @@ export const SHAPES: Lesson = {
               { id: "queens", label: "K-Q, Q-J, Q-T", hands: "KQ, QJ, QT", in: "middle" },
             ],
             explain:
-              "One pair, nearly all of it, plus hearts that missed. She has very little you're afraid of, and very little that's giving up either. You'll see this picture a lot. Nearly everyone who checks and calls ends up holding it.",
-          },
-        },
-      ],
-    },
-    {
-      id: "what-did-the-middle-do",
-      title: "Ask what the middle did",
-      table: { spot: bigBet },
-      blocks: [
-        {
-          kind: "text",
-          text: "Back to king-ten. Same hand, same everything, except this time he bets **$80** into $41.\n\nPut yourself in his seat with [Qs Td]. Would you bet $80? What would call you that you beat?",
-        },
-        {
-          kind: "question",
-          question: {
-            id: "which-size",
-            think: "read",
-            concepts: ["polar", "merged", "combo"],
-            kind: "sort",
-            prompt: "Which of his hands would bet either amount, and which would only bet the $20?",
-            buckets: [
-              { id: "both", label: "$20 or $80" },
-              { id: "small", label: "Only the $20" },
-              { id: "check", label: "Checks" },
-            ],
-            items: [
-              {
-                id: "tens",
-                label: "Tens: A-T, K-T, Q-T, J-T, T-9",
-                hands: "AT, KT, QT, JT, T9",
-                in: "small",
-                why: "$20 gets paid by sevens. $80 only gets paid by hands that beat a ten.",
-              },
-              {
-                id: "missed",
-                label: "Missed draws: J-9, J-8 suited",
-                hands: "J9s, J8s",
-                in: "both",
-                why: "The only way they win is if you fold, and some go bigger to make sure.",
-              },
-              {
-                id: "sevens",
-                label: "Sevens: A-7, 8-7 suited",
-                hands: "A7s, 87s",
-                in: "check",
-                why: "Good enough to win a showdown for free. Not good enough to charge for it.",
-              },
-              {
-                id: "straights",
-                label: "Straights: 9-8 and 5-4 suited",
-                hands: "98s, 54s",
-                in: "both",
-              },
-              { id: "sets", label: "7-7, 6-6, 3-3", hands: "77, 66, 33", in: "both" },
-              { id: "two-pair", label: "T-7 and 7-6 suited", hands: "T7s, 76s", in: "both" },
-            ],
-            explain:
-              "Look at the tens. At $20 they're in, 38 combos of them, and the bet is {merged}. At $80 they've gone, and nothing's come in to replace them. Straights, sets and air. Same man, same river, and the shape changed because the *middle* got up and left.",
-          },
-        },
-      ],
-    },
-    {
-      id: "what-its-worth",
-      title: "So what's your hand worth?",
-      table: { spot: bigBet },
-      blocks: [
-        {
-          kind: "text",
-          text: "Here are those two numbers from the start, with a couple more, against each bet.",
-        },
-        {
-          kind: "compare",
-          head: ["You hold", "Vs the $20", "Vs the $80"],
-          rows: [
-            ["[Kh Th], top pair", "56%", "38%"],
-            ["[9s Th], top pair, small kicker", "19%", "35%"],
-            ["[Ah 7h], second pair", "14%", "41%"],
-            ["[2s 2c], a set", "82%", "49%"],
-          ],
-          note: "Both bets have straights, sets, two pair, and J-9, J-8 and Q-9 suited as bluffs. The $20 has all his tens in it too: about 70 combos against 32. The gaps in the last column come only from the cards you hold: your seven takes three real hands away from him.",
-        },
-        {
-          kind: "question",
-          question: {
-            id: "read-the-table",
-            think: "read",
-            concepts: ["polar", "bluff-catcher"],
-            kind: "choice",
-            prompt:
-              "Read down the right-hand column. Why is ace-seven as good as king-ten all of a sudden?",
-            options: [
-              {
-                id: "ace",
-                label: "The ace kicker matters more on a big bet",
-                verdict: "wrong",
-                why: "Nobody in his range has a seven with a worse kicker. The ace plays against nobody.",
-              },
-              {
-                id: "same-job",
-                label: "Both beat all his bluffs and none of his real hands",
-                verdict: "best",
-                why: "There's nothing in between for the king-ten to beat. Its extra strength has no customers.",
-              },
-              {
-                id: "looser",
-                label: "He's bluffing more, so everything goes up",
-                verdict: "wrong",
-                why: "Then king-ten would've gone up too. It went down.",
-              },
-            ],
-            explain:
-              "Against a {polar} bet your top pair and your second pair are the same hand with different pictures on it. They're {bluff-catcher|bluff-catchers}. So “but I've got top pair” isn't an argument there, and the question is how many bluffs he has. The $80 needs 40%, so you're right on the edge with either of them. Against the merged bet the rank was everything.",
+              "One pair, nearly all of it, plus hearts that missed. She has very little you're afraid of, and very little that's giving up either. You'll see this picture a lot: nearly everyone who checks and calls ends up holding it.\n\n({capped|Capped} isn't a fifth shape. It says the top's missing, and a condensed range always has that.)",
           },
         },
       ],
@@ -499,40 +534,40 @@ export const SHAPES: Lesson = {
                 id: "cards",
                 changes: "cards",
                 from: "last",
-                say: "Still $80. But you've got [Ah 7h].",
-                table: { spot: bigBetAceSeven },
+                say: "Still $80. But you've got [2s 2c], and the river gave you a set.",
+                table: { spot: bigBetDeuces },
                 question: {
                   id: "cards",
-                  think: "read",
+                  think: "choose",
                   concepts: ["polar", "bluff-catcher"],
-                  kind: "choice",
-                  prompt:
-                    "Second pair instead of top pair. Say he really does fire all twelve misses. How different is this spot?",
+                  kind: "act",
+                  prompt: "A set was 82% against his $20. What do you do with it here?",
                   options: [
                     {
-                      id: "worse",
-                      label: "Much worse. This one's an easy fold now",
+                      id: "fold",
+                      act: "fold",
                       verdict: "wrong",
-                      why: "It beats every hand K-T beat. The pair got smaller and the job didn't change.",
+                      why: "You win about half the time and you need 40%.",
                     },
                     {
-                      id: "slightly",
-                      label: "A bit worse, since some of his tens now beat you",
-                      verdict: "wrong",
-                      why: "His tens aren't betting $80. That's what makes it polar.",
-                    },
-                    {
-                      id: "same",
-                      label: "Hardly at all. If anything, a touch better",
+                      id: "call",
+                      act: "call",
                       verdict: "best",
-                      why: "It beats the same twelve misses. And your seven makes 7-7, T-7 and 7-6 rarer.",
+                      why: "It beats the misses and the two pairs. It loses to the straights and to every bigger set.",
+                    },
+                    {
+                      id: "raise",
+                      act: "raise",
+                      size: 0.8,
+                      verdict: "wrong",
+                      why: "The misses fold and the straights don't. Only ten-seven and seven-six would pay you off, and there are four of those.",
                     },
                   ],
                   explain:
-                    "Second pair comes out ahead: 41% against a price of 40, where K-T had 38. So on these numbers the worse hand calls and the better one folds. Don't get attached to it. If he gives up on just one of the twelve misses, this one folds too.",
+                    "49%. It's a better call than king-ten, and it's still nowhere near what a set feels like. Against his $20 you'd raise it, because there were 38 tens in there to pay you. Now there's nobody between his misses and his monsters.",
                 },
                 shift:
-                  "You dropped a whole pair and lost nothing by it. That's how you can tell you're facing a polar bet. What little moved came from the cards you're holding, and what would move it a lot is how often he bluffs.",
+                  "You went from one pair to three of a kind and picked up eleven points. That's how you can tell the middle's missing.",
               },
               {
                 id: "station",
@@ -581,12 +616,57 @@ export const SHAPES: Lesson = {
     },
   ],
   takeaways: [
-    "To find the shape, ask what their medium hands just did.",
-    "Linear or merged: your kicker matters. Polar: top pair and third pair are nearly the same hand.",
+    "Before you decide what your pair's worth, ask what their medium hands just did.",
+    "Still in there (linear, merged): your kicker matters. Gone (polar): top pair and third pair are nearly the same hand.",
     "Calls make condensed ranges. All middle, no monsters, not much rubbish.",
     "The size hints at the shape. The person confirms it.",
   ],
   drills: [
+    {
+      id: "does-the-kicker-work",
+      tags: tags(1, "river", "in", [], { depth: undefined }),
+      questions: [
+        {
+          id: "sort",
+          think: "read",
+          concepts: ["merged", "polar", "kicker"],
+          kind: "sort",
+          prompt: "You've got top pair. In which of these does a better kicker win you more?",
+          buckets: [
+            { id: "helps", label: "Kicker earns money" },
+            { id: "idle", label: "Kicker does nothing" },
+          ],
+          items: [
+            {
+              id: "any-top-pair",
+              label: "A rec bets a third of the pot with any top pair",
+              in: "helps",
+              why: "Their worse kickers are in the bet.",
+            },
+            {
+              id: "overbet",
+              label: "A reg who checks one pair bets twice the pot",
+              in: "idle",
+              why: "Straights or a miss. Neither has a kicker.",
+            },
+            {
+              id: "called-twice",
+              label: "She called two bets with some top pair, and you're betting again",
+              in: "helps",
+              why: "All middle, so there are worse ones to pay you.",
+            },
+            {
+              id: "nit",
+              label: "A nit raises the river",
+              in: "idle",
+              why: "One end of the picture, and it isn't the end you beat.",
+            },
+          ],
+          explain:
+            "Look for hands like yours, only worse. If they're in there, your kicker has somebody to beat.",
+        },
+      ],
+    },
     {
       id: "name-that-shape",
       tags: tags(1, "river", "in", [], { depth: undefined }),

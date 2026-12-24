@@ -53,7 +53,8 @@ const kingJackScared = vary(kingJack, {
     BB: {
       type: "rec",
       tendencies: ["overfolds-to-big-bets"],
-      notes: "Slid top pair into the muck for $90 an hour ago, and sighed.",
+      notes:
+        "Slides top pair into the muck whenever a river bet gets near $90. Sighs. You've seen it four or five times.",
     },
   },
 });
@@ -780,7 +781,7 @@ export const twoShapes: Lesson = {
             id: "scared",
             changes: "player",
             from: "start",
-            say: "Now it's somebody who mucked top pair to $90 an hour ago.",
+            say: "Now it's somebody who mucks top pair when a river bet gets near $90. You've seen it four or five times.",
             table: { spot: kingJackScared },
             question: {
               id: "scared",

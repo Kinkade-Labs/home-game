@@ -257,8 +257,8 @@ export const checkpoint: DrillItem[] = [
               {
                 id: "check",
                 act: "check",
-                verdict: "fine",
-                why: "Free. Queen-high only beats a busted draw, so you're mostly giving up.",
+                verdict: "best",
+                why: "Free. You don't know enough about their kings to spend $170 on them.",
               },
               {
                 id: "under",
@@ -271,15 +271,15 @@ export const checkpoint: DrillItem[] = [
                 id: "over",
                 act: "bet",
                 size: 1.5,
-                verdict: "best",
-                why: "Where king-queen gave up.",
+                verdict: "fine",
+                why: "The right size: it's where king-queen gave up. Whether to do it is another matter.",
               },
             ],
             explain:
-              "You need it to work a bit over 60% of the time, counting the odd busted club draw you'd beat by checking. Try it with numbers. Say 40 kings got here, and 45 tens, nines and misses that all fold: you need about ten of the kings to go. If only 25 of the others got here, it's about sixteen.\n\nYou've seen king-queen fold at this price, and most of these kings are worse than that. It's one hand, and it's enough to have a go. If you'd never seen it, you'd check.",
+              "You need it to work a bit over 60% of the time, counting the odd busted club draw you'd beat by checking. Try it with numbers. Say 40 kings got here, and 45 tens, nines and misses that all fold: you need about ten of the kings to go. If only 25 of the others got here, it's about sixteen.\n\nYou've seen king-queen fold at this price, and most of these kings are worse than that. It's also one hand, on one night. Check. See it a second time and that's the bet to make, at that size.",
           },
           shift:
-            "You're looking at a king's two numbers again. This time you want the far side of them.",
+            "You're looking at a king's two numbers again. A bluff would need the far side of them, and more than one fold to go on.",
         },
         {
           id: "station",
@@ -554,7 +554,7 @@ export const checkpoint: DrillItem[] = [
             act: "bet",
             size: 0.5,
             verdict: "best",
-            why: "Top pair pays it, and there's $280 left for a river they've shown they can fold.",
+            why: "Top pair pays it, a few small pairs don't, and there's $280 left for when you get there.",
           },
           {
             id: "pot",
@@ -571,7 +571,7 @@ export const checkpoint: DrillItem[] = [
           },
         ],
         explain:
-          "They don't fold top pair on the turn and they have folded it on the river. So get a call now that still leaves a bet they hate. If a club or an ace comes, change plans and get paid.\n\nIf you miss, $280 into $243 has to work a bit more than half the time. You've seen them let top pair go for that, which is why you'd fire it. Against someone you haven't seen fold, take the free card and stop there.",
+          "They don't fold top pair on the turn and they have folded it on the river. So don't spend the big bet on the street where it gets called. If a club or an ace comes, get paid.\n\nIf you miss, $280 into $243 has to work a bit more than half the time. You've seen them let top pair go once. That's a reason to keep watching, and to give up the river unless you see it again. The half-pot bet is good without it: ten-high pairs pay, some small ones leave, and you've got a dozen cards or more to win with.",
       },
     ],
   },

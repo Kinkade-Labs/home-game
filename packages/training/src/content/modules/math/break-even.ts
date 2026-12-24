@@ -2,14 +2,10 @@ import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
 import { missed } from "./spots";
 
-/** The same hand on the turn, checked to you. */
-const onTurn = { street: "turn", acts: 1 } as const;
-
 const againstStation = vary(missed, {
   id: "math.missed-station",
   villains: { HJ: { type: "station", notes: "Called a river bet with ace-high tonight. Won." } },
 });
-const eightSeven = vary(missed, { id: "math.missed-87", cards: "8s 7s" });
 const sevenRiver = vary(missed, {
   id: "math.missed-seven",
   line: { river: { card: "7c", acts: "HJ check" } },
@@ -32,40 +28,28 @@ export const aceHighNit: Spot = {
   },
 };
 
-export const openEndTurn: Spot = {
-  id: "math.bluff-jt-turn",
-  hero: "CO",
-  cards: "Jd Td",
+/** Lots of draws and nobody hit: the folds are there already. */
+const sevenSixStation: Spot = {
+  id: "math.missed-76-station",
+  hero: "BTN",
+  cards: "7h 6h",
   villains: {
-    BB: {
-      type: "rec",
-      notes: "Calls flops with any pair. Lets go of small ones when it gets expensive.",
-    },
+    BB: { type: "station", notes: "Never folds a pair. Never pays with nothing, either." },
   },
   line: {
-    pre: "CO raise 10, BB call",
-    flop: { cards: "Qc 9s 3h", acts: "BB check, CO bet 12, BB call" },
-    turn: { card: "2d", acts: "BB check" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Ts 9s 4d", acts: "BB check, BTN bet 12, BB call" },
+    turn: { card: "2c", acts: "BB check, BTN bet 30, BB call" },
+    river: { card: "3h", acts: "BB check" },
   },
 };
-const openEndRiver = vary(openEndTurn, {
-  id: "math.bluff-jt-river",
-  line: {
-    turn: { card: "2d", acts: "BB check, CO check" },
-    river: { card: "4c", acts: "BB check" },
-  },
-});
-const openEndShort = vary(openEndTurn, {
-  id: "math.bluff-jt-short",
-  villains: { BB: { stack: 45 } },
-});
 
 export const BREAK_EVEN: Lesson = {
   id: "math.break-even",
-  title: "How often does this bluff have to work?",
-  asks: "What does this bet need?",
-  summary: "Count bets in the pot, add one. Then ask if you believe it about this person.",
-  teaches: ["break-even", "fold-equity", "semi-bluff", "mdf"],
+  title: "How often does this have to work?",
+  asks: "I've got nothing. What does a bluff need?",
+  summary: "Count your bets in the pot and add one. Then ask if you believe it about this person.",
+  teaches: ["break-even", "fold-equity"],
   needs: ["math.price", "math.combos"],
   steps: [
     {
@@ -102,20 +86,7 @@ export const BREAK_EVEN: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Remember the rule for a call: what's in the middle, counted in what you're about to put in, plus one. A bluff is the same rule. How many of **your** bets are in the pot already? Add one. It has to work one time in that many.",
-        },
-        {
-          kind: "math",
-          title: "$15 into $45",
-          lines: [
-            { say: "Three $15s in there, plus one", sum: "1 / 4", is: 25, unit: "%" },
-            {
-              say: "The long way: your bet, over the pot plus your bet",
-              sum: "15 / (45 + 15)",
-              is: 25,
-              unit: "%",
-            },
-          ],
+          text: "Remember the rule for a call: what's in the middle, counted in what you're about to put in, plus one. A bluff is the same rule. How many of **your** bets are in the pot already? Add one. It has to work one time in that many.\n\n$15 into $45: three of them in there, plus one. One in four. Count the odd bits too: $60 into $85 is 1.4 bets, so one in 2.4, or 42%.",
         },
         {
           kind: "compare",
@@ -128,10 +99,6 @@ export const BREAK_EVEN: Lesson = {
             ["Twice the pot", "2 in 3", "2 in 5"],
           ],
           note: "Why's their number always the smaller one? Same rule, but by the time it's their turn your bet is sitting in the middle too, so there's more to win.",
-        },
-        {
-          kind: "text",
-          text: "One warning. For a call you could round to the nearest half a bet and be fine. A bluff is touchier: the same rounding costs you up to five points, and more once you bet over the pot. So count a little closer. $60 into $85 is 1.4 bets, so 1 in 2.4, or 42%.",
         },
         {
           kind: "callout",
@@ -214,174 +181,17 @@ export const BREAK_EVEN: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Cheaper bar, one in four. But go back to the piles and ask again at $15. The missed hearts fold. The sixes and fives might. The sevens, eights, nines and tens all have a look, because $15 isn't enough to make anybody sad.\n\nThat's something like one fold in four, so you'd be bluffing for nothing. The lower bar came with fewer people jumping over it.\n\nOne thing would change that. We've got him folding ace-high to your flop bet, as most people would. If he's the sort who calls with it, there's a pile of ace-queens and ace-tens in there that fold to anything, and $15 does fine.",
+          text: "Cheaper bar, one in four. So go back to the piles and ask again at $15. The missed hearts fold. The sixes and fives might. The sevens, eights, nines and tens all have a look, because $15 isn't enough to make anybody sad.\n\nThat's something like one fold in four, so you'd be bluffing for nothing. The lower bar came with fewer people jumping over it.",
         },
         {
           kind: "callout",
           tone: "key",
           title: "Bar and belief, at each size",
-          text: "Every size has a number it needs and a number you think you'll get. Clear the first with the second, then turn it into dollars: what you win when he folds, less what you lose when he doesn't. $45 that works 62% of the time makes about $11. $15 that works one time in four makes nothing, and neither does checking.",
-        },
-        {
-          kind: "question",
-          question: {
-            id: "he-called",
-            think: "choose",
-            concepts: ["break-even", "variance"],
-            kind: "choice",
-            prompt:
-              "You bet the $45, he thinks, and calls with king-ten. What do you do about it next time?",
-            options: [
-              {
-                id: "stop",
-                label: "Stop: he doesn't fold enough for this",
-                verdict: "wrong",
-                why: "He was always calling with king-ten. It was on your list. By your own count this gets called about four times in ten.",
-              },
-              {
-                id: "again",
-                label: "The same again, unless he showed me something off the list",
-                verdict: "best",
-                why: "A pot-size bluff that works 60% of the time fails 40%. If he'd called with fives, that's news.",
-              },
-              {
-                id: "smaller",
-                label: "Bet smaller, so it costs less when it fails",
-                verdict: "wrong",
-                why: "It costs less and fails far more often. You'd be saving money on the way to losing it.",
-              },
-            ],
-            explain:
-              "Good bluffs get called all the time. What matters is **what** called. King-ten was in the pile you'd already given up on. Pocket fives would mean the pile was wrong.",
-          },
-        },
-      ],
-    },
-    {
-      id: "with-outs",
-      title: "It needs less when you have outs",
-      table: { spot: missed, at: onTurn },
-      blocks: [
-        {
-          kind: "text",
-          text: "Back up one street. It's the turn, he's just checked, and you've still got nine hearts coming. If you bet the pot here and he calls, you're not dead. You win about one of those in five.\n\nThat's a {semi-bluff}, and the outs pay part of the bill.",
-        },
-        {
-          kind: "math",
-          title: "$45 into $45 with a one-in-five draw",
-          lines: [
-            { say: "The pot if he calls", sum: "45 * 3", is: 135, unit: "$" },
-            { say: "Your fifth of it", sum: "135 / 5", is: 27, unit: "$" },
-            { say: "So a call really costs you", sum: "45 - 27", is: 18, unit: "$" },
-            { say: "It has to work", sum: "18 / (45 + 18)", is: 29, unit: "%" },
-          ],
+          text: "Every size has a number it needs and a number you think you'll get. Clear the first with the second. Then turn it into dollars: what you win when he folds, less what you lose when he doesn't. $45 that works 62% of the time makes about $11. $15 that works one time in four makes nothing.",
         },
         {
           kind: "text",
-          text: "From one time in two to under one in three, just for holding a draw. (This pretends there's no river betting. If a heart comes and he pays you, it's lower still. If you'd have to fold to a raise, it's higher.)\n\nThe five-second version: with one card to come, a flush draw takes about 20 points off the bar. For a half-pot bet that leaves only about 10.",
-        },
-        {
-          kind: "question",
-          question: {
-            id: "why-lower",
-            think: "predict",
-            concepts: ["semi-bluff", "break-even"],
-            kind: "choice",
-            prompt: "On the river the same bet with the same cards needs 50% again. What happened?",
-            options: [
-              {
-                id: "no-cards",
-                label: "No more cards: when he calls, I lose all of it",
-                verdict: "best",
-                why: "The fifth of the pot you owned on the turn is gone.",
-              },
-              {
-                id: "stronger",
-                label: "His {range} got stronger on the way",
-                verdict: "wrong",
-                why: "He checked again. If anything it's weaker. The bar doesn't care, though, only the belief does.",
-              },
-              {
-                id: "bigger",
-                label: "The pot got bigger, so the bluff costs more",
-                verdict: "wrong",
-                why: "It's the same $45 on both streets.",
-              },
-            ],
-            explain:
-              "Bluffs are cheapest while there are still cards to come. That's most of the argument for betting your draws early, and there's an argument on the other side: sometimes the next card is {free-card|free}.",
-          },
-        },
-      ],
-    },
-    {
-      id: "free-card",
-      title: "But the next card was free",
-      table: { spot: missed, at: onTurn },
-      blocks: [
-        {
-          kind: "text",
-          text: "That 29% keeps you from losing money, and it's compared with giving up. You weren't going to give up. He's checked, you're on the button, and you can check behind and look at the river for nothing.\n\nSo what's checking worth? A fifth of the $45 is yours if nobody bets again.",
-        },
-        {
-          kind: "math",
-          title: "Bet, or take the free card?",
-          lines: [
-            { say: "Checking: a fifth of the pot", sum: "45 / 5", is: 9, unit: "$" },
-            { say: "Betting, when he folds", sum: "45", is: 45, unit: "$" },
-            { say: "Betting, when he calls: you're down", sum: "45 - 27", is: 18, unit: "$" },
-            {
-              say: "Folds you need for the bet to be better",
-              sum: "(9 + 18) / (45 + 18)",
-              is: 43,
-              unit: "%",
-            },
-          ],
-        },
-        {
-          kind: "text",
-          text: "Two bars, then. Above 29% the bet makes money. Above 43% or so it makes **more** than the free card does, and that's the one you want when you're last to act.\n\nFirst to act it's different. Check and he'll often bet, so your card was never free. Then the lower bar is closer to the truth.",
-        },
-        {
-          kind: "callout",
-          tone: "key",
-          title: "Beat the check, not zero",
-          text: "A bluff has to earn more than checking would. With nine-high on the river checking earns nothing, so the simple sum is the whole story. Any time your hand could win by checking, the bar goes up.",
-        },
-      ],
-    },
-    {
-      id: "whole-plan",
-      title: "Three bets is one big bluff",
-      blocks: [
-        {
-          kind: "text",
-          text: "One more place people get caught. You bluff the flop, the turn and the river, and each time you ask what **this** bet needs. The last one always looks fine, because the pot's huge by then. Some of that pot is you.",
-        },
-        {
-          kind: "math",
-          title: "$12, then $30, then $80, starting from $23",
-          lines: [
-            { say: "The river bet alone, into $107", sum: "80 / (107 + 80)", is: 43, unit: "%" },
-            { say: "All you put in", sum: "12 + 30 + 80", is: 122, unit: "$" },
-            { say: "All that isn't yours by then", sum: "23 + 12 + 30", is: 65, unit: "$" },
-            {
-              say: "The plan, if he only ever folds rivers",
-              sum: "122 / (65 + 122)",
-              is: 65,
-              unit: "%",
-            },
-          ],
-        },
-        {
-          kind: "text",
-          text: "On the river itself, 43% is the right question, because the first $42 is gone either way. On the **flop**, when you're deciding whether to start, the question is 65%. Real people fold on every street, which helps. But don't start a three-street bluff on the strength of what the last bet needs.",
-        },
-        {
-          kind: "callout",
-          tone: "table",
-          title: "If someone says “minimum defence”",
-          text: "They mean the other side of this sum. If a pot-size bluff needs half, then to stop you profiting with any two cards they'd have to keep half their hands. It's called {mdf}, it's what a solver does, and nobody you play with is doing it. That gap is where bluffs make their money.",
+          text: "So bigger is better? Only when it buys folds. If he'd called the flop with ace-high, there'd be a pile of ace-queens and ace-tens in there that fold to anything, and $15 would do the same job for a third of the money.",
         },
       ],
     },
@@ -477,47 +287,6 @@ export const BREAK_EVEN: Lesson = {
                   "Not one number in the sum changed. The belief did, and it took every size with it.",
               },
               {
-                id: "eight-seven",
-                changes: "cards",
-                from: "start",
-                say: "The rec again. You have [8s 7s] this time: a pair of sevens.",
-                table: { spot: eightSeven },
-                question: {
-                  id: "eight-seven",
-                  think: "choose",
-                  concepts: ["break-even", "showdown-value"],
-                  kind: "act",
-                  prompt:
-                    "He's checked three times and there's $45 out there. Look down his list again, now that you have a seven.",
-                  options: [
-                    {
-                      id: "check",
-                      act: "check",
-                      verdict: "best",
-                      why: "Sixes, fives, threes and every missed heart lose to you. That's about four hands in ten, and checking wins them all for free.",
-                    },
-                    {
-                      id: "small",
-                      act: "bet",
-                      size: 0.33,
-                      verdict: "wrong",
-                      why: "Who calls and loses? A few sixes and fives. Everyone else who calls has you beaten.",
-                    },
-                    {
-                      id: "pot",
-                      act: "bet",
-                      size: 1,
-                      verdict: "wrong",
-                      why: "He still folds about 60%. But most of what folds was losing to you anyway.",
-                    },
-                  ],
-                  explain:
-                    "Winning four times in ten makes checking worth about $19. The bet has to beat that, not zero, so the bar goes from 50% to about 71%, and he's still folding 60. A bet that was a good idea with nine-high costs you about $10 with a pair.",
-                },
-                shift:
-                  "His list hardly moved. What moved is what you give up by betting. Nine-high had nothing to lose.",
-              },
-              {
                 id: "seven",
                 changes: "board",
                 from: "start",
@@ -559,7 +328,7 @@ export const BREAK_EVEN: Lesson = {
               },
             ],
             lesson:
-              "The size sets the bar, and a hand that can win by checking raises it. Whether you get over it is up to him. A scary card on the river turned out to matter less than either.",
+              "The size sets the bar and he decides whether you get over it. The station moved the answer without touching the arithmetic. The scary card touched nothing.",
           },
         },
       ],
@@ -568,8 +337,7 @@ export const BREAK_EVEN: Lesson = {
   takeaways: [
     "How many of your bets are in the pot? Add one. It has to work one time in that many.",
     "Do the sum in five seconds, then spend a minute on which hands really fold.",
-    "Outs pay part of the bill. A flush draw takes about 20 points off.",
-    "A bluff has to beat what checking would have won, not zero.",
+    "A bigger bluff needs more folds. It's only better if it gets them.",
   ],
   drills: [
     {
@@ -660,6 +428,51 @@ export const BREAK_EVEN: Lesson = {
           ],
           explain:
             "If the size really doesn't change how often he folds, bet the smallest one. That's rare. Usually a bigger bet buys more folds and you're asking whether it buys enough.",
+        },
+      ],
+    },
+    {
+      id: "he-called",
+      table: { spot: missed },
+      tags: {
+        level: 1,
+        players: ["rec"],
+        street: "river",
+        depth: "normal",
+        position: "in",
+        pot: "single",
+        multiway: false,
+      },
+      questions: [
+        {
+          id: "he-called",
+          think: "choose",
+          concepts: ["break-even", "variance"],
+          kind: "choice",
+          prompt:
+            "You bet the $45, he thinks, and calls with king-ten. What do you do about it next time?",
+          options: [
+            {
+              id: "stop",
+              label: "Stop: he doesn't fold enough for this",
+              verdict: "wrong",
+              why: "He was always calling with king-ten. It was on your list. By your own count this gets called about four times in ten.",
+            },
+            {
+              id: "again",
+              label: "The same again, unless he showed me something off the list",
+              verdict: "best",
+              why: "A pot-size bluff that works 60% of the time fails 40%. If he'd called with fives, that's news.",
+            },
+            {
+              id: "smaller",
+              label: "Bet smaller, so it costs less when it fails",
+              verdict: "wrong",
+              why: "It costs less and fails far more often. You'd be saving money on the way to losing it.",
+            },
+          ],
+          explain:
+            "Good bluffs get called all the time. What matters is **what** called. King-ten was in the pile you'd already given up on. Pocket fives would mean the pile was wrong.",
         },
       ],
     },
@@ -782,12 +595,12 @@ export const BREAK_EVEN: Lesson = {
       ],
     },
     {
-      id: "straight-draw-turn",
-      table: { spot: openEndTurn },
+      id: "seven-high-and-a-station",
+      table: { spot: sevenSixStation },
       tags: {
         level: 3,
-        players: ["rec"],
-        street: "turn",
+        players: ["station"],
+        street: "river",
         depth: "normal",
         position: "in",
         pot: "single",
@@ -795,229 +608,73 @@ export const BREAK_EVEN: Lesson = {
       },
       questions: [
         {
-          id: "outs-first",
+          id: "what-goes",
           think: "predict",
-          concepts: ["open-ender", "rule-of-2-and-4"],
-          kind: "number",
+          concepts: ["fold-equity", "combo"],
+          kind: "sort",
           prompt:
-            "Kings and eights finish your straight. If you bet and he calls, how often do you get there?",
-          answer: 17,
-          within: 2,
-          unit: "%",
-          explain: "Eight outs, one card: double it, add one.",
-        },
-        {
-          id: "bar-with-outs",
-          think: "predict",
-          concepts: ["semi-bluff", "break-even"],
-          kind: "choice",
-          prompt:
-            "You're thinking about $45 into $45. A pure bluff would need 50%. What does this one need, roughly?",
-          options: [
+            "Your gutshot missed. So did a lot of other things on this board. “Never folds a pair. Never pays with nothing, either.” You're thinking about $35 into $105.",
+          buckets: [
+            { id: "calls", label: "Calls" },
+            { id: "folds", label: "Folds" },
+          ],
+          items: [
+            { id: "tens", label: "Any ten", hands: "AT, KT, QT, JT, T8s", in: "calls" },
+            { id: "nines", label: "Any nine", hands: "A9, K9s, Q9s, J9s, 98s", in: "calls" },
             {
-              id: "fifty",
-              label: "Still 50%: he folds or he doesn't",
-              verdict: "wrong",
-              why: "When he doesn't, you still win one time in six.",
+              id: "small",
+              label: "8-8 down to 5-5, and ace-four",
+              hands: "88, 77, 66, 55, A4s",
+              in: "calls",
+            },
+            { id: "big", label: "Two pair and sets", hands: "T9s, 44, 22, 33", in: "calls" },
+            {
+              id: "straights",
+              label: "Straight draws: Q-J, and K-Q, K-J, J-8 suited",
+              hands: "QJ, J8s, KQs, KJs",
+              in: "folds",
             },
             {
-              id: "thirty-three",
-              label: "About a third",
-              verdict: "best",
-              why: "A sixth of $135 is $23, so being called costs you $22. 22 over 67 is 33%.",
-            },
-            {
-              id: "ten",
-              label: "About 10%",
-              verdict: "wrong",
-              why: "You'd need a lot more outs than eight for that.",
+              id: "spades",
+              label: "Spades that missed",
+              hands:
+                "As8s, As7s, As6s, As5s, As3s, As2s, Ks8s, Ks7s, Ks6s, Ks5s, Qs8s, 8s7s, 8s6s, 7s6s, 7s5s, 6s5s",
+              in: "folds",
             },
           ],
           explain:
-            "The pot if he calls is $135 and about a sixth of it's yours. So you're really risking $22 to win $45: one in three.",
+            "44 folds out of about 150, so 29%. They're all hands with no pair, and none of them cares whether you bet $35 or $105.",
         },
         {
-          id: "free-card",
-          think: "predict",
-          concepts: ["semi-bluff"],
-          kind: "number",
-          prompt:
-            "He's checked and you're last. If you check too and the river gets checked, what's that worth to you, on average?",
-          hint: "One time in six you win the $45.",
-          answer: 8,
-          within: 2,
-          unit: "$",
-          explain:
-            "About a sixth of $45: $7.50 or $8. So the bet has two bars. A third of him folding makes it profitable. To be better than the {free-card} it needs (8 + 22) ÷ (45 + 22), about 45%.",
-        },
-      ],
-    },
-    {
-      id: "draw-run",
-      tags: { level: 3, players: ["rec"], street: "turn", pot: "single", position: "in" },
-      questions: [],
-      whatIf: {
-        id: "jack-ten",
-        title: "Jack-ten, betting without a pair",
-        start: {
-          table: { spot: openEndTurn },
-          question: {
-            id: "start",
-            think: "choose",
-            concepts: ["semi-bluff", "fold-equity"],
-            kind: "act",
-            prompt: "He checks the turn. $45 in the middle, and any king or eight is yours.",
-            options: [
-              {
-                id: "check",
-                act: "check",
-                verdict: "fine",
-                why: "The free card's worth about $8. You're also letting threes and nines off the hook.",
-              },
-              {
-                id: "third",
-                act: "bet",
-                size: 0.33,
-                verdict: "wrong",
-                why: "“When it gets expensive” is the whole read. $15 isn't.",
-              },
-              {
-                id: "pot",
-                act: "bet",
-                size: 1,
-                verdict: "best",
-                why: "It wants about 45% folds to beat the free card, and most of what he has is smaller than a queen.",
-              },
-            ],
-            explain:
-              "He called the flop with any pair, so split those. Queens are about 50 of his hands. Nines, threes and little pairs are about 100. If the threes and little pairs go, and half the nines with them, that's half of him, and you needed 45%. A king or an eight pays for some of the times you're wrong.",
-          },
-        },
-        twists: [
-          {
-            id: "river",
-            changes: "action",
-            next: true,
-            from: "start",
-            say: "You check instead. The river's the [4c] and he checks again.",
-            table: { spot: openEndRiver },
-            question: {
-              id: "river",
-              think: "predict",
-              concepts: ["break-even"],
-              kind: "choice",
-              prompt:
-                "$45 into $45, same as you were thinking of a minute ago. What does it need now?",
-              options: [
-                {
-                  id: "third",
-                  label: "Still about a third",
-                  verdict: "wrong",
-                  why: "That included eight cards that could save you. There aren't any cards.",
-                },
-                {
-                  id: "half",
-                  label: "Half",
-                  verdict: "best",
-                  why: "One bet in the pot, plus one.",
-                },
-                {
-                  id: "two-thirds",
-                  label: "Two-thirds",
-                  verdict: "wrong",
-                  why: "That's for twice the pot.",
-                },
-              ],
-              explain:
-                "Fifty. You took the free card, it missed, and the bluff now costs full price. It might still be a good one: he's checked three times. It just has to clear a higher bar than the turn bet did.",
-            },
-            shift:
-              "It's still $45 at the same person. On the turn your outs were paying for 17 points of it, and they've run out.",
-          },
-          {
-            id: "short",
-            changes: "depth",
-            from: "start",
-            say: "Back on the turn. He started with $45, so he has $23 left.",
-            table: { spot: openEndShort },
-            question: {
-              id: "short",
-              think: "choose",
-              concepts: ["fold-equity"],
-              kind: "act",
-              prompt: "$45 in the middle and $23 behind him.",
-              options: [
-                {
-                  id: "check",
-                  act: "check",
-                  verdict: "best",
-                  why: "For $23 into $45 he isn't folding a pair. Take the card.",
-                },
-                {
-                  id: "shove",
-                  act: "allin",
-                  verdict: "wrong",
-                  why: "It only needs about 14% to break even, which sounds great. It needs nearly 30% to beat the free card, and he's calling with everything.",
-                },
-              ],
-              explain:
-                "He'd be getting three to one on his last $23. Betting costs you $23 for a card you can have for free. A bluff needs somebody with room to fold.",
-            },
-            shift:
-              "The bar dropped and so did the folds, further. Short stacks don't fold, so what you have left is the draw.",
-          },
-        ],
-        lesson:
-          "Two things pay for a bet like this: cards to come and hands that fold. The river took away the first, the short stack took away the second.",
-      },
-    },
-    {
-      id: "plan-total",
-      tags: { level: 3 },
-      questions: [
-        {
-          id: "risk",
-          think: "predict",
-          concepts: ["break-even"],
-          kind: "number",
-          prompt:
-            "You plan to bluff $15 on the flop, $35 on the turn and $85 on the river. If it goes all the way and fails, what did the plan cost?",
-          answer: 135,
-          within: 0,
-          unit: "$",
-          explain:
-            "$15 + $35 + $85. That's the number to have in mind before the first $15 goes in.",
-        },
-        {
-          id: "need",
-          think: "predict",
-          concepts: ["break-even"],
-          kind: "choice",
-          prompt:
-            "The pot was $21 to start. Say this person only ever folds on the river. Is the river bet's own bar the one to judge the plan by?",
+          id: "move",
+          think: "choose",
+          concepts: ["break-even", "station"],
+          kind: "act",
+          prompt: "Seven-high. $105 in the middle.",
           options: [
             {
-              id: "no",
-              label:
-                "No: from the flop you're risking $135 to win $71, so nearly two times in three",
+              id: "check",
+              act: "check",
+              verdict: "fine",
+              why: "Nobody ever went broke giving up on a station. It's a small profit you're leaving.",
+            },
+            {
+              id: "third",
+              act: "bet",
+              size: 0.33,
               verdict: "best",
-              why: "$21, plus his $15 and $35. 135 ÷ 206 is 66%.",
+              why: "Needs one in four and has a little more than that, all of it hands that missed.",
             },
             {
-              id: "yes",
-              label: "Yes: $85 into $121 needs 41%, and that's what decides it",
+              id: "pot",
+              act: "bet",
+              size: 1,
               verdict: "wrong",
-              why: "It does decide it, once you're on the river. You're on the flop.",
-            },
-            {
-              id: "zero",
-              label: "Neither: early bets are cheap, so they don't count",
-              verdict: "wrong",
-              why: "$50 of your $135 is the cheap part.",
+              why: "Needs one in two. The same 44 hands fold, so you've tripled the price of nothing.",
             },
           ],
           explain:
-            "Same plan, two honest numbers. The flop asks if you should start: 66%. The river asks if you should finish: 41%. People who only ask the second question start far too many.",
+            "“Never bluff a station” is about pairs, and they won't fold one. But the draws missed, and you can't beat most of those by checking. When the folds are there at any price, pay the lowest one. It's worth about $5, so if you think they'd have let some of those draws go on the turn, just check.",
         },
       ],
     },

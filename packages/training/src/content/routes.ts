@@ -39,10 +39,17 @@ export const DOORS: { you: string; lessons: string[] }[] = [
     you: "You lose it all back on rivers",
     lessons: ["facing-bets.what-you-beat", "facing-bets.would-they", "bet-or-check.last-bet"],
   },
-  { you: "You bet two-thirds of the pot, always", lessons: ["bet-sizing.does-price-matter"] },
+  {
+    you: "You bet two-thirds of the pot, always",
+    lessons: ["bet-sizing.does-price-matter", "bet-sizing.big-or-small"],
+  },
   { you: "You know the charts and the solver", lessons: ["players.the-rec", "ranging.capped"] },
   { you: "You hate the blinds", lessons: ["out-of-position.what-it-costs", "preflop.blinds"] },
   { you: "Everybody limps in your game", lessons: ["preflop.limpers", "multiway.limped"] },
+  {
+    you: "You raise, and two people always call",
+    lessons: ["out-of-position.two-behind", "multiway.will-they-stab"],
+  },
   {
     you: "You get lost in re-raised pots",
     lessons: ["math.bets-left", "depth.three-bet-in-position"],

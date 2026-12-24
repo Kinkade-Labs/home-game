@@ -1,4 +1,4 @@
-import type { Spot } from "../../../spot";
+import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
 import {
   aceJackShort,
@@ -14,7 +14,6 @@ import {
 const RAISED = "CO check, BTN bet 10, CO raise 80, BTN call";
 
 const kingQueenTurn = jackNine("kq-turn", "Kd Qd", RAISED, { turn: { card: "3d", acts: "" } });
-const kingsTen = jackNine("kk-ten-turn", "Kc Kd", RAISED, { turn: { card: "Td", acts: "" } });
 const kingQueenRiver = jackNine("kq-river-stop", "Kd Qd", RAISED, {
   turn: { card: "3d", acts: "CO check, BTN check" },
   river: { card: "5h", acts: "" },
@@ -76,19 +75,69 @@ const jackTenStop: Spot = {
   },
 };
 
-const ninesBothCall: Spot = {
-  id: "out-of-position.nines-both-call",
+const foursBothCall: Spot = {
+  id: "out-of-position.44-both-call",
   stack: 300,
   hero: "HJ",
-  cards: "9c 9d",
+  cards: "4h 4d",
   villains: { CO: { type: "rec" }, BTN: { type: "rec" } },
   line: {
     pre: "HJ raise 12, CO call, BTN call",
     flop: {
-      cards: "Js 9s 2c",
+      cards: "Kc Jc 4s",
       acts: "HJ check, CO bet 20, BTN call, HJ raise 130, CO call, BTN call",
     },
-    turn: { card: "4d", acts: "" },
+    turn: { card: "7h", acts: "" },
+  },
+};
+
+/** Aces on a low wet board, and three different turns. */
+const acesBlank: Spot = {
+  id: "out-of-position.aa-low-turn-blank",
+  stack: 300,
+  hero: "HJ",
+  cards: "As Ac",
+  villains: {
+    BTN: { type: "rec", notes: "Calls a flop raise with top pair, and then hates folding it." },
+  },
+  line: {
+    pre: "HJ raise 12, BTN call",
+    flop: { cards: "8h 7h 3c", acts: "HJ check, BTN bet 12, HJ raise 70, BTN call" },
+    turn: { card: "2s", acts: "" },
+  },
+};
+const acesSix = vary(acesBlank, {
+  id: "out-of-position.aa-low-turn-six",
+  line: { turn: { card: "6d", acts: "" } },
+});
+const acesHeart = vary(acesBlank, {
+  id: "out-of-position.aa-low-turn-heart",
+  line: { turn: { card: "Jh", acts: "" } },
+});
+
+const fivesFull: Spot = {
+  id: "out-of-position.55-full-turn",
+  stack: 300,
+  hero: "CO",
+  cards: "5s 5h",
+  villains: { BTN: { type: "rec" } },
+  line: {
+    pre: "CO raise 12, BTN call",
+    flop: { cards: "Qd 9c 5d", acts: "CO check, BTN bet 15, CO raise 75, BTN call" },
+    turn: { card: "Qc", acts: "" },
+  },
+};
+
+const jackTenDeep: Spot = {
+  id: "out-of-position.jt-clubs-deep",
+  stack: 600,
+  hero: "HJ",
+  cards: "Jc Tc",
+  villains: { BTN: { type: "rec" } },
+  line: {
+    pre: "HJ raise 12, BTN call",
+    flop: { cards: "Qc 9c 4d", acts: "HJ check, BTN bet 15, HJ raise 90, BTN call" },
+    turn: { card: "2h", acts: "" },
   },
 };
 
@@ -907,7 +956,7 @@ export const afterTheRaise: Lesson = {
     },
     {
       id: "both-called",
-      table: { spot: ninesBothCall },
+      table: { spot: foursBothCall },
       tags: {
         level: 2,
         players: ["rec"],
@@ -924,19 +973,19 @@ export const afterTheRaise: Lesson = {
           concepts: ["multiway", "blocker"],
           kind: "choice",
           prompt:
-            "Your set, a raise to $130, and **both** of them called. What does that usually look like?",
+            "A set of fours on [Kc Jc 4s], a raise to $130, and **both** of them called. What does that usually look like?",
           options: [
             {
               id: "beat",
               label: "I'm beaten: one of them has a bigger set",
               verdict: "wrong",
-              why: "Only pocket jacks does that, and they'd often have re-raised those before the flop.",
+              why: "Kings or jacks. They'd often have re-raised those before the flop, and there are six ways in all.",
             },
             {
-              id: "jack-and-draw",
-              label: "A jack and a draw, or two draws in each other's way",
+              id: "king-and-draw",
+              label: "A king and a draw, or two draws in each other's way",
               verdict: "best",
-              why: "There aren't enough jacks for everyone, so somebody's chasing.",
+              why: "There aren't enough kings for everyone, so somebody's chasing.",
             },
             {
               id: "nothing",
@@ -953,7 +1002,7 @@ export const afterTheRaise: Lesson = {
           think: "choose",
           concepts: ["equity-denial", "multiway"],
           kind: "act",
-          prompt: "The [4d]. $429 in the middle, $158 behind.",
+          prompt: "The [7h]. $429 in the middle, $158 behind.",
           options: [
             {
               id: "check",
@@ -981,82 +1030,137 @@ export const afterTheRaise: Lesson = {
       ],
     },
     {
-      id: "kings-and-a-ten",
-      table: { spot: kingsTen },
+      id: "aces-three-turns",
       tags: {
         level: 3,
         players: ["rec"],
         street: "turn",
-        depth: "deep",
-        position: "out",
         pot: "single",
-        multiway: false,
+        position: "out",
+        depth: "deep",
       },
-      questions: [
-        {
-          id: "got-there",
-          think: "read",
-          concepts: ["scare-card", "range"],
-          kind: "pick",
-          prompt:
-            "You raised kings, they called, and it's the [Td]. Which hands just went past you?",
-          options: [
-            {
-              id: "kq",
-              label: "[Kh Qh]",
-              right: true,
-              why: "Nine to the king. It called with a gutshot and here it is.",
-            },
-            { id: "jt", label: "[Jh Th]", right: true, why: "Two pair." },
-            {
-              id: "q8s",
-              label: "[Qs 8s]",
-              right: true,
-              why: "The spades didn't come, and it made a straight anyway: eight to queen.",
-            },
-            {
-              id: "qt",
-              label: "[Qh Tc]",
-              right: false,
-              why: "A pair of tens and a straight draw. Still behind.",
-            },
-            { id: "aj", label: "[Ah Jh]", right: false, why: "One pair of jacks, same as before." },
-            { id: "a7s", label: "[As 7s]", right: false, why: "Still a flush draw." },
-          ],
-          explain:
-            "More hands got there than it looks: any K-Q, any Q-8, any 8-7, suited in spades or not. Most of the jacks and most of the spade draws didn't. You're no longer way ahead. You're about level with the ones that will put more money in.",
+      questions: [],
+      whatIf: {
+        id: "aces",
+        title: "Aces on eight-seven-trey, three turns",
+        start: {
+          table: { spot: acesBlank },
+          question: {
+            id: "blank",
+            think: "choose",
+            concepts: ["equity-denial", "value-bet"],
+            kind: "act",
+            prompt:
+              "You made it $70 on [8h 7h 3c] and they called. The [2s]. $167 in the middle, $218 behind.",
+            options: [
+              {
+                id: "check",
+                act: "check",
+                verdict: "wrong",
+                why: "Hearts, nines, tens, fives and sixes would all like to thank you.",
+              },
+              {
+                id: "small",
+                act: "bet",
+                size: 0.33,
+                verdict: "wrong",
+                why: "$55 is a bargain for every draw out there, and it leaves $163 to argue about on an ugly river.",
+              },
+              {
+                id: "shove",
+                act: "allin",
+                verdict: "best",
+                why: "Eights don't fold and the draws hate to. You win about four in five.",
+              },
+            ],
+            explain:
+              "One pair, lots of cards that can catch it, one good bet left. So make it now.",
+          },
         },
-        {
-          id: "turn",
-          think: "choose",
-          concepts: ["equity-denial", "commitment"],
-          kind: "act",
-          prompt: "$187 in the middle, $208 behind.",
-          options: [
-            {
-              id: "check",
-              act: "check",
-              verdict: "fine",
-              why: "Reasonable. It gives the spades a free card, and it keeps the pot where it is when a K-Q was waiting.",
+        twists: [
+          {
+            id: "six",
+            changes: "board",
+            from: "start",
+            say: "The turn's the [6d] instead. Eight-seven-six on the board.",
+            table: { spot: acesSix },
+            question: {
+              id: "six",
+              think: "choose",
+              concepts: ["scare-card", "range"],
+              kind: "act",
+              prompt: "It looks horrible. Count who it helped, then decide.",
+              hint: "Which hands with a nine or a five called $70?",
+              options: [
+                {
+                  id: "check",
+                  act: "check",
+                  verdict: "fine",
+                  why: "Reasonable if you think they call raises with a lot of ten-nine. You're giving a free card to a crowd that needs one.",
+                },
+                {
+                  id: "small",
+                  act: "bet",
+                  size: 0.33,
+                  verdict: "wrong",
+                  why: "Nine-eight and ten-eight have a straight draw to go with the pair now. Don't charge them $55.",
+                },
+                {
+                  id: "shove",
+                  act: "allin",
+                  verdict: "best",
+                  why: "Ten-nine got there, and that's a handful. Eights and hearts didn't, and there are ten times as many.",
+                },
+              ],
+              explain:
+                "You're still about two to one against everything that called. The straights are ten-nine and the odd five-four. Some of the eights picked up a draw to go with the pair, which makes them *more* likely to call and more important to charge.",
             },
-            {
-              id: "half",
-              act: "bet",
-              size: 0.55,
-              verdict: "fine",
-              why: "Worse jacks and draws pay it, and $103 stays behind. If an eight, a seven or a spade comes and they shove, you'd need 17%, and you might not have it.",
+            shift:
+              "You win less often than on the deuce, and the bet's the same. The card looked like it hit everybody. It hit four or five hands.",
+          },
+          {
+            id: "heart",
+            changes: "board",
+            from: "start",
+            say: "And now the [Jh].",
+            table: { spot: acesHeart },
+            question: {
+              id: "heart",
+              think: "choose",
+              concepts: ["scare-card", "showdown-value"],
+              kind: "act",
+              prompt: "Three hearts, and you haven't got one.",
+              options: [
+                {
+                  id: "check",
+                  act: "check",
+                  verdict: "best",
+                  why: "The hands that would pay you just got scared, and the ones that aren't scared beat you.",
+                },
+                {
+                  id: "small",
+                  act: "bet",
+                  size: 0.33,
+                  verdict: "fine",
+                  why: "Eights might still pay $55. You then have to fold to a shove, and mean it.",
+                },
+                {
+                  id: "shove",
+                  act: "allin",
+                  verdict: "wrong",
+                  why: "Which worse hand puts in $218 now? Say it out loud.",
+                },
+              ],
+              explain:
+                "This one did hit. Flush draws were a quarter or so of what called you, and they're all home. You're about even with their whole range and well behind the part of it that calls a big bet.",
             },
-            {
-              id: "shove",
-              act: "allin",
-              verdict: "best",
-              why: "Jacks, nines and draws still call this person's way of playing, and kings beat all of those. The K-Qs get you.",
-            },
-          ],
-          explain:
-            "The ten looks awful, so count it. Against the straights, two pairs, jacks and big draws that call, kings win about half the time, and that's enough with $187 already out there. It leans on plain jacks calling. If this one would fold a jack now, check instead. Start with $600 and it's different: then half the pot is plenty, and you can still get away from a raise.",
-        },
-      ],
+            shift:
+              "Your aces are the same aces. What changed is who's left to call: eights that were paying are now hoping you'll check.",
+          },
+        ],
+        lesson:
+          "Two ugly cards. One helped a few hands and one helped a crowd. Go through the hands that called the raise before you decide which kind you're looking at.",
+      },
     },
     {
       id: "river-after-stopping",
@@ -1135,7 +1239,7 @@ export const afterTheRaise: Lesson = {
     },
     {
       id: "deep-draw-size",
-      table: { spot: queenTenDeepTurn },
+      table: { spot: jackTenDeep },
       tags: {
         level: 3,
         players: ["rec"],
@@ -1152,19 +1256,19 @@ export const afterTheRaise: Lesson = {
           concepts: ["spr", "semi-bluff"],
           kind: "size",
           prompt:
-            "$600 stacks this time. You raised [Qs Ts] to $80, got called, and the turn's a blank. $187 in the middle, $508 behind. Pick a bet with the river in mind.",
+            "$600 each. You raised [Jc Tc] to $90 on [Qc 9c 4d], got called, and the [2h] changed nothing. Fifteen cards make a straight or a flush. $207 in the middle, $498 behind. Pick a bet with the river in mind.",
           from: 0.2,
           to: 2,
           bands: [
             {
               upTo: 0.65,
               verdict: "best",
-              why: "$80 leaves $428 for a $347 pot. That's a river bet that gets jacks folding.",
+              why: "$90 leaves $408 for a $387 pot. That's a river bet a queen won't enjoy.",
             },
             {
               upTo: 1.1,
               verdict: "fine",
-              why: "Decent pressure now. The river bet it leaves is about the pot or less, which they've been known to call.",
+              why: "Decent pressure now. The river bet it leaves is well under the pot, and queens have been known to call those.",
             },
             {
               upTo: 2,
@@ -1173,15 +1277,15 @@ export const afterTheRaise: Lesson = {
             },
           ],
           explain:
-            "Shallow, there was one bet left so you used it. Here there are two, and the frightening one belongs on the river, when their draws have missed and a jack has to call for everything.",
+            "With one bet left you'd use all of it. Here there are two, and the frightening one belongs on the river, when their draws have missed and a queen has to call for everything. If you get there instead, that's a big bet you're happy to make.",
         },
       ],
     },
     {
-      id: "who-are-you-chasing",
-      table: { spot: ninesPaired },
+      id: "fives-full",
+      table: { spot: fivesFull },
       tags: {
-        level: 1,
+        level: 2,
         players: ["rec"],
         street: "turn",
         depth: "deep",
@@ -1191,46 +1295,66 @@ export const afterTheRaise: Lesson = {
       },
       questions: [
         {
-          id: "two-jacks",
-          think: "predict",
-          concepts: ["out"],
-          kind: "number",
-          prompt: "They have [Ad Jh] here. How many cards in the deck still win it for them?",
-          hint: "They need to beat nines full.",
-          answer: 2,
-          within: 0,
-          unit: "outs",
+          id: "who-is-drawing",
+          think: "read",
+          concepts: ["out", "paired-board"],
+          kind: "sort",
+          prompt:
+            "Fives full of queens. They called $75 on [Qd 9c 5d], and the turn's the [Qc]. What does each of these think of a bet now?",
+          buckets: [
+            { id: "stuck", label: "Pays anything" },
+            { id: "small", label: "Pays a small one" },
+            { id: "beats", label: "Raises, and it's ahead" },
+          ],
+          items: [
+            { id: "queens", label: "A-Q, K-Q, Q-J, Q-T", hands: "AQ, KQ, QJ, QT", in: "stuck" },
+            {
+              id: "nines",
+              label: "A-9, K-9, J-9, T-9 suited",
+              hands: "A9s, K9s, J9s, T9s",
+              in: "small",
+            },
+            {
+              id: "diamonds",
+              label: "Two diamonds",
+              hands: "AdKd, AdJd, AdTd, Ad8d, Ad4d, KdJd, KdTd, JdTd, Td8d, 8d7d",
+              in: "small",
+              why: "Every flush loses to you. They don't know that, though they've started to wonder.",
+            },
+            { id: "boats", label: "9-9, Q-9 suited", hands: "99, Q9s", in: "beats" },
+          ],
           explain:
-            "The last two jacks, for jacks full. An ace only gives them two pair. So when you bet, you want this hand to call.",
+            "Half of what called has three queens and isn't leaving. The other half would pay a little. Nobody much is catching you.",
         },
         {
-          id: "chasing",
-          think: "goal",
-          concepts: ["value-target"],
-          kind: "choice",
-          prompt:
-            "Somebody at the table says you should shove “so they can't draw out on you”. Who's drawing?",
+          id: "turn",
+          think: "choose",
+          concepts: ["value-target", "elastic"],
+          kind: "act",
+          prompt: "$177 in the middle, $213 behind.",
           options: [
             {
-              id: "spades",
-              label: "The spades. There are nine of them",
+              id: "check",
+              act: "check",
               verdict: "wrong",
-              why: "They can have all nine. A flush loses to you. Only [Qs Ts] can do better than a flush, with two cards.",
+              why: "A queen might bet it for you. The nines and diamonds won't, and they were good for something.",
             },
             {
-              id: "nobody",
-              label: "Hardly anyone: two jacks, or two cards for one hand",
+              id: "small",
+              act: "bet",
+              size: 0.33,
               verdict: "best",
-              why: "You'd be protecting your full house from a 4% problem.",
+              why: "$60 from everybody, and $153 left into about $300. The queens pay that on the river.",
             },
             {
-              id: "straights",
-              label: "Q-T. Eight cards make a straight",
-              verdict: "wrong",
-              why: "And then they've got a straight against a full house. Let them.",
+              id: "shove",
+              act: "allin",
+              verdict: "fine",
+              why: "The queens call. You didn't need to hurry them, and the diamonds would've come along.",
             },
           ],
-          explain: "“Protect your hand” is good advice about hands that need it.",
+          explain:
+            "The hands that would pay a shove pay it in two goes just as well. The small bet costs you nothing with them and picks up the rest. If you had [Qs Js] here it would be the other way round: a diamond beats you, so charge for it.",
         },
       ],
     },

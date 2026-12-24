@@ -12,7 +12,7 @@ const sixFive: Spot = {
       type: "rec",
       tendencies: ["overfolds-to-big-bets"],
       notes:
-        "Called $13, called $35, then folded top pair face up to a pot-sized bet. Looked proud of it.",
+        "Calls two ordinary bets, then folds one pair face up to a pot-sized one. You've seen it three times. Looks proud every time.",
     },
   },
   line: {
@@ -726,7 +726,7 @@ export const stealingOne: Lesson = {
             },
           ],
           explain:
-            "Who called twice? Jacks, eights, pairs like tens, and draws. The king didn't help many of those, and you'd bet a king here. Against a person who's shown you a big fold, that's a pot-sized bet. Against a station it's a check, with the same cards and the same king.\n\nThe help ran out, so the reason had to change, and the new one came from watching a hand you weren't in.",
+            "Who called twice? Jacks, eights, pairs like tens, and draws. The king didn't help many of those, and you'd bet a king here. Against a person who's shown you that fold three times, it's a pot-sized bet. Against somebody you've never seen do it, you'd need them to let a good few jacks go on trust, and you'd check. Against a station it's a check, with the same cards and the same king.\n\nThe help ran out, so the reason had to change, and the new one came from watching a hand you weren't in.",
         },
       ],
     },

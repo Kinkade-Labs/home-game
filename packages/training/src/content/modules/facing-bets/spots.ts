@@ -346,9 +346,7 @@ export const tenEight: Spot = {
   villains: {
     CO: {
       type: "rec",
-      tendencies: ["overfolds-to-big-bets"],
-      notes:
-        "Bets big hands big and one pair small. Folded a good pair to a big raise earlier, and didn't enjoy it.",
+      notes: "Bets big hands big and one pair small.",
     },
   },
   line: {
@@ -359,7 +357,18 @@ export const tenEight: Spot = {
   },
 };
 
-export const tenEightBig = vary(tenEight, {
+/** The same person once you've watched them get raised on a few rivers. */
+export const tenEightFolder = vary(tenEight, {
+  id: "facing-bets.ten-eight-folder",
+  villains: {
+    CO: {
+      tendencies: ["overfolds-to-big-bets"],
+      notes:
+        "Bets big hands big and one pair small. Raised big on the river four times that you've seen. Folded a good pair every time.",
+    },
+  },
+});
+export const tenEightBig = vary(tenEightFolder, {
   id: "facing-bets.ten-eight-big-bet",
   line: { river: { card: "6d", acts: "BB check, CO bet 220" } },
 });

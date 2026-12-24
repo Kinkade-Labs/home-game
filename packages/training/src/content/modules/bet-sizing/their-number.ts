@@ -254,7 +254,7 @@ export const theirNumber: Lesson = {
             within: 3,
             unit: "%",
             explain:
-              "150 ÷ (150 + 121) is 55%. They have about 88 hands. A dozen or so are flushes that aren't leaving, and 33 are small pairs that are. Then it's down to the 42 jacks: if 16 of those fold too, you're level. If they'd also play 8-5 or 5-3 suited there are a few straights out there, and you need nearer 20.\n\nYou've seen them drop a queen to a bet like this, and a queen is a better pair than most of what they've got here. That's the reason to fire. Without it, check.",
+              "150 ÷ (150 + 121) is 55%. They have about 88 hands. A dozen or so are flushes that aren't leaving, and 33 are small pairs that are. Then it's down to the 42 jacks: if 16 of those fold too, you're level. If they'd also play 8-5 or 5-3 suited there are a few straights out there, and you need nearer 20.\n\nSo the sum isn't asking “would a jack ever fold?” It's asking whether 16 or 20 of them do. You've seen this person drop a pair to a bet like that once. It's a good sign and it isn't a habit yet, so check, and watch for the next one. Two or three of those and you fire.",
           },
         },
         {
@@ -465,8 +465,8 @@ export const theirNumber: Lesson = {
                     {
                       id: "check",
                       act: "check",
-                      verdict: "fine",
-                      why: "Nobody goes broke checking, and against someone you hadn't watched it's the play. You've watched this one fold a queen.",
+                      verdict: "best",
+                      why: "You've got ace-high and one fold to go on. That's a hunch, and it costs $150.",
                     },
                     {
                       id: "under",
@@ -479,15 +479,15 @@ export const theirNumber: Lesson = {
                       id: "over",
                       act: "bet",
                       size: 1.25,
-                      verdict: "best",
-                      why: "Past the price a jack pays, and you need it to work about 55% of the time.",
+                      verdict: "fine",
+                      why: "The right size for the bluff: past what a jack pays. It needs about 16 of their 42 jacks to go, and you've seen one queen.",
                     },
                   ],
                   explain:
-                    "You bet when the spade came, so a flush is easy to believe, and the best one can't be over there because you're holding the [As]. Most of what they have is one pair, and $150 is more than they've paid with one pair.",
+                    "The story's good. You bet when the spade came, and the best flush can't be over there because you're holding the [As]. What's missing is a habit. If you'd watched them let a pair go at this price two or three times, $150 would be the bet, and you'd make it without a second look.",
                 },
                 shift:
-                  "Their hands didn't change and neither did their number. You stepped to the other side of it.",
+                  "Their hands didn't change and neither did their number. For value you need them to do what they've done before. For a bluff you need them to do it at least 16 times in 42, and that wants more evidence.",
               },
               {
                 id: "station",

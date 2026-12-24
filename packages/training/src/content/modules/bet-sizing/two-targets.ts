@@ -1,4 +1,4 @@
-import { type Spot, vary } from "../../../spot";
+import type { Spot } from "../../../spot";
 import type { Lesson } from "../../types";
 import { eightSevenHearts, eightSevenNit, nutHeartsRiver, queenJackRiver, tag } from "./spots";
 
@@ -21,25 +21,20 @@ const ninesFull: Spot = {
   },
 };
 
-/** The last screens: the whole path on one hand, a blank turn and then the worst river. */
-const kingsPath: Spot = {
-  id: "bet-sizing.kk-whole-path",
+/** The cheap customers mostly left on the turn, so the few dear ones are worth more. */
+const foursFull: Spot = {
+  id: "bet-sizing.44-full-river",
+  stack: 300,
   hero: "BTN",
-  cards: "Ks Kc",
-  villains: {
-    BB: { type: "rec" },
-  },
+  cards: "4s 4c",
+  villains: { BB: { type: "rec", notes: "Loose. Pays about $80 on a river with a king." } },
   line: {
     pre: "BTN raise 10, BB call",
-    flop: { cards: "Th 9h 4s", acts: "BB check, BTN bet 15, BB call" },
-    turn: { card: "2c", acts: "BB check, BTN bet 55, BB call" },
-    river: { card: "Jh", acts: "BB check" },
+    flop: { cards: "Kc 8s 4d", acts: "BB check, BTN bet 15, BB call" },
+    turn: { card: "8h", acts: "BB check, BTN bet 60, BB call" },
+    river: { card: "2s", acts: "BB check" },
   },
 };
-const kingsPathBlank = vary(kingsPath, {
-  id: "bet-sizing.kk-whole-path-blank",
-  line: { river: { card: "5d", acts: "BB check" } },
-});
 
 const kingsSplit: Spot = {
   id: "bet-sizing.kk-split-river",
@@ -408,221 +403,6 @@ export const twoTargets: Lesson = {
       ],
     },
     {
-      id: "whole-path-turn",
-      title: "All of it, on one hand",
-      table: { spot: kingsPath, at: { street: "turn", acts: 1 } },
-      blocks: [
-        {
-          kind: "text",
-          text: "Last one, using everything: the board, their shape, the piles, then your size. Kings, a wet flop, a blank turn. You bet $15 on the flop and they called. $51 in the middle.",
-        },
-        {
-          kind: "question",
-          question: {
-            id: "path-shape",
-            kind: "choice",
-            think: "read",
-            concepts: ["capped", "wet", "condensed"],
-            prompt:
-              "Board first, then shape. They just called on [Th 9h 4s]. What have they got left?",
-            options: [
-              {
-                id: "middle",
-                label: "Mostly pairs and draws, with few big hands",
-                verdict: "best",
-                why: "On a board like that their sets and two pairs mostly raised.",
-              },
-              {
-                id: "split",
-                label: "Big hands or nothing",
-                verdict: "wrong",
-                why: "That's a shape for later, once the draws have hit or missed.",
-              },
-              {
-                id: "everything",
-                label: "Anything: a call doesn't say much",
-                verdict: "wrong",
-                why: "From a station it wouldn't. Most recs raise the good ones here, so a call takes most of them out.",
-              },
-            ],
-            explain:
-              "Wet board, so good hands hurry and draws are still paying. A call means {capped}, with a lot of tens, hearts and straight draws.",
-          },
-        },
-        {
-          kind: "question",
-          question: {
-            id: "path-piles",
-            kind: "sort",
-            think: "predict",
-            concepts: ["elastic", "inelastic"],
-            prompt: "Now the piles. $20 or $60?",
-            buckets: [
-              { id: "both", label: "Calls both" },
-              { id: "changes", label: "Changes its mind" },
-            ],
-            items: [
-              { id: "tens", label: "A-T, Q-T, J-T", hands: "AT, QT, JT", in: "both" },
-              {
-                id: "hearts",
-                label: "Two hearts",
-                hands:
-                  "AhQh, AhJh, Ah8h, Ah7h, Ah6h, Ah5h, Ah3h, Ah2h, KhQh, KhJh, QhJh, 8h7h, 7h6h",
-                in: "both",
-              },
-              {
-                id: "straight-draws",
-                label: "Q-J and 8-7 suited",
-                hands:
-                  "QcJc, QdJd, QsJs, QcJd, QcJs, QcJh, QdJc, QdJs, QdJh, QsJc, QsJd, QsJh, QhJc, QhJd, QhJs, 8c7c, 8d7d, 8s7s",
-                in: "both",
-              },
-              { id: "nines", label: "A-9 and 9-8 suited", hands: "A9s, 98s", in: "changes" },
-              { id: "small", label: "8-8 and 6-6", hands: "88, 66", in: "changes" },
-            ],
-            explain:
-              "The stubborn pile is three or four times the listening one, and you beat nearly all of it. One street left for the draws to pay on.",
-          },
-        },
-        {
-          kind: "question",
-          question: {
-            id: "path-size",
-            kind: "act",
-            think: "choose",
-            concepts: ["inelastic", "value-target"],
-            prompt: "So?",
-            options: [
-              {
-                id: "small",
-                act: "bet",
-                size: 0.35,
-                verdict: "wrong",
-                why: "A sale for nines and sixes.",
-              },
-              {
-                id: "big",
-                act: "bet",
-                size: 1.1,
-                verdict: "best",
-                why: "Tens and draws, full price, today.",
-              },
-              {
-                id: "check",
-                act: "check",
-                verdict: "wrong",
-                why: "And hope the river isn't a heart, queen, jack, eight, seven or six?",
-              },
-            ],
-            explain:
-              "Wet, capped, mostly stubborn, and behind you: four short answers and the size is just the last of them.",
-          },
-        },
-      ],
-    },
-    {
-      id: "whole-path-river",
-      title: "And then the river",
-      table: { spot: kingsPath },
-      blocks: [
-        {
-          kind: "text",
-          text: "They called $55 and the river is the [Jh]. The hearts got there, 8-7 made a straight and J-T made two pair. Not your card. $161 in the middle, $120 behind.\n\nDo it again from the top. Don't carry the turn's answer over.",
-        },
-        {
-          kind: "question",
-          question: {
-            id: "path-river",
-            kind: "act",
-            think: "choose",
-            concepts: ["showdown-value", "value-target", "scare-card"],
-            prompt: "They check.",
-            options: [
-              {
-                id: "check",
-                act: "check",
-                verdict: "best",
-                why: "The draws that got there beat you, and the tens may have gone shy. Show the kings.",
-              },
-              {
-                id: "small",
-                act: "bet",
-                size: 0.25,
-                verdict: "best",
-                why: "$40, for A-T, Q-T and Q-J. It's a real target. You fold to a raise.",
-              },
-              {
-                id: "shove",
-                act: "allin",
-                verdict: "wrong",
-                why: "Yesterday's bet. A ten folds now, a flush doesn't.",
-              },
-            ],
-            explain:
-              "Take the 58 hands that called the turn. 22 beat you now: ten flushes, nine J-T, three 8-7. You beat the other 36: A-T, Q-T, and Q-J with its new pair.\n\nSo $40 comes down to those 36. If they all look you up, it's 36 against 22 and a good bet. If 22 or fewer do, checking is as good or better. The scarier this card looks to them, and the more K-Q or Q-8 they play, the closer you are to checking. These two are close. $120 isn't.\n\nSame questions as a minute ago, and one card turned a big bet into a small one or none.",
-          },
-        },
-        {
-          kind: "callout",
-          tone: "key",
-          title: "The path",
-          text: "**Board:** who's in a hurry, and who pays now or never? **Shape:** what's missing, what's left? **Piles:** two real prices, who moves? **Size:** the most the group I picked will pay, or past the group I want gone. **Mine:** does this hand beat what calls that size, or need the fold? If neither, check.",
-        },
-      ],
-    },
-    {
-      id: "big-or-small",
-      title: "So when is it big?",
-      blocks: [
-        {
-          kind: "text",
-          text: "That's a lot of words for one bet: wet, elastic, capped, linear, polar. You won't be thinking any of them with your hand on your chips. But each one answers a plain question, and the questions come in order.\n\n**{wet|Wet} or {dry}: who's in a hurry?** On a wet board draws pay today and not on the river, and big hands raise. On a dry one it's pairs and nothing, and nobody's in a rush.\n\n**{elastic|Elastic} or {inelastic}: is anybody looking at the price?** If the hands you're betting at would do the same thing for $40 and for $110, the size won't choose who calls. It only decides what they pay, or what you risk. If they'd change their mind, the size chooses.",
-        },
-        {
-          kind: "text",
-          text: "**{linear|Linear} or {polar}: which of my hands belong at this price?** If worse hands still pay it, bet everything good, from the top down. If only their best hands pay, bet your great ones, add some nothing if they can fold, and let the decent ones check or go small.",
-        },
-        {
-          kind: "compare",
-          head: ["You want", "And they", "So bet"],
-          rows: [
-            ["A call", "Aren't looking: queens and draws on a wet turn, a station anywhere", "Big"],
-            [
-              "A call",
-              "Are looking: small pairs, a nit, one pair on a river",
-              "Just under their number",
-            ],
-            ["A fold", "Have already missed: a dry flop, two big cards", "Small, once"],
-            ["A fold", "Can let one pair go, and have no monsters", "Big, past their number"],
-            ["A fold", "Never fold", "Nothing. Check"],
-          ],
-          note: "Your own hand only fills in the first column.",
-        },
-        {
-          kind: "question",
-          question: {
-            id: "when-big",
-            kind: "say",
-            think: "choose",
-            concepts: ["elastic", "inelastic", "polar", "linear"],
-            prompt:
-              "Somebody asks you on the drive home: “When do you bet big, and when do you bet small?” You've got until the next light.",
-            model:
-              "I look at who I'm betting at. If I want a call and they don't care about the price, I bet big: top pair and draws on a wet turn, or a station any time. If they do care, I find what they'll pay and stay under it. If I want a fold and they've already missed, I bet small, because they're leaving anyway. If they've got a pair they could let go, I go past the price that folds it. And if they don't fold, I don't bluff.",
-            points: [
-              "You started from what they'll do, not from how good your hand is",
-              "Big for value: they pay either way, and you named a hand that does",
-              "Small for a reason: to keep a weaker hand in, or because the folds are already there",
-              "Big as a bluff: they can fold, and small wouldn't do it",
-              "You had somebody you wouldn't bluff at any size",
-            ],
-            explain:
-              "Most people answer with their own cards: “big when I've got it”. That's how the other half of the table can tell.",
-          },
-        },
-      ],
-    },
-    {
       id: "what-if",
       title: "Change one thing",
       blocks: [
@@ -715,13 +495,14 @@ export const twoTargets: Lesson = {
                   kind: "act",
                   think: "choose",
                   concepts: ["bluff", "fold-equity", "break-even"],
-                  prompt: "Which group are you trying to fold?",
+                  prompt:
+                    "They hold just what they held before: 42 pairs, and about 28 hands that aren't folding to anybody.",
                   options: [
                     {
                       id: "check",
                       act: "check",
-                      verdict: "fine",
-                      why: "Reasonable. But there are a lot of pairs here that don't like this board.",
+                      verdict: "best",
+                      why: "Nearly every pair would have to go, and you've seen this person fold one once.",
                     },
                     {
                       id: "under",
@@ -734,8 +515,8 @@ export const twoTargets: Lesson = {
                       id: "over",
                       act: "bet",
                       size: 1.05,
-                      verdict: "best",
-                      why: "$460 folds the pairs, about 42 of their 70 hands. You need 51%.",
+                      verdict: "fine",
+                      why: "The right size, if you're going to. It needs 36 of their 70 hands to fold, so only six of the 42 pairs can say no.",
                     },
                     {
                       id: "shove",
@@ -745,10 +526,10 @@ export const twoTargets: Lesson = {
                     },
                   ],
                   explain:
-                    "The bet that was wrong with the eight-high flush is right with nothing. There, folding the pairs was the problem. Here it's the point. 60% folds against the 51% you need isn't a landslide, so if they're stickier than you think, check.",
+                    "Now you'd like the pairs gone, so the bet you'd want is the one you threw out with the flush: past $275, past the pairs, $460 or so. It needs to work 51% of the time, and that takes six pairs in seven. They let jacks go to $500 once. Once is a story. If you'd seen it most times it came up, fire.",
                 },
                 shift:
-                  "The groups and their prices are where you left them. You just stopped wanting them to pay.",
+                  "The groups and their prices are where you left them. You want the far side of the same number, and you'd need to be surer of it.",
               },
               {
                 id: "nit",
@@ -799,7 +580,7 @@ export const twoTargets: Lesson = {
               },
             ],
             lesson:
-              "The nut flush kept the same size. Queen-high wanted the size we'd just thrown out. The nit had one group instead of two. The question each time was which group, and it never was how good your hand is.",
+              "The nut flush kept the same size. Queen-high wanted the size we'd just thrown out, and a better reason to use it. The nit had one group instead of two. The question each time was which group, and it never was how good your hand is.",
           },
         },
       ],
@@ -1089,7 +870,8 @@ export const twoTargets: Lesson = {
           kind: "size",
           think: "choose",
           concepts: ["bluff", "fold-equity"],
-          prompt: "Queen-high, and you want 9-9 through Q-Q to fold. $437 in the middle.",
+          prompt:
+            "Queen-high. Say you've watched this person long enough to be sure their pairs go when the bet is big, and you've decided to fire. $437 in the middle. How much?",
           from: 0.2,
           to: 1.75,
           bands: [
@@ -1112,164 +894,71 @@ export const twoTargets: Lesson = {
       ],
     },
     {
-      id: "whole-path-drill",
-      tags: tag(3, "flop", "in", "single", "normal", "rec"),
-      questions: [],
-      whatIf: {
-        id: "kings",
-        title: "Kings, all the way through",
-        start: {
-          table: { spot: kingsPath, at: { street: "flop", acts: 1 } },
-          question: {
-            id: "flop",
-            kind: "act",
-            think: "choose",
-            concepts: ["wet", "elastic"],
-            prompt: "[Th 9h 4s], $21 in the middle, check to you.",
-            options: [
-              {
-                id: "check",
-                act: "check",
-                verdict: "wrong",
-                why: "Half the deck is bad for you. Charge for looking at it.",
-              },
-              {
-                id: "good",
-                act: "bet",
-                size: 0.7,
-                verdict: "best",
-                why: "Every pair and draw calls, and their big hands raise.",
-              },
-              {
-                id: "over",
-                act: "bet",
-                size: 2,
-                verdict: "wrong",
-                why: "Tens and draws stay, everything lighter goes, and you've got two more streets to get paid on.",
-              },
-            ],
-            explain:
-              "Wet board, lots of undecided hands. $15 gets calls from those and a raise from two pair, which is worth finding out.",
-          },
+      id: "when-the-turn-was-dear",
+      table: { spot: foursFull },
+      tags: tag(3, "river", "in", "single", "deep", "rec"),
+      questions: [
+        {
+          id: "groups",
+          kind: "sort",
+          think: "predict",
+          concepts: ["value-target", "inelastic", "combo"],
+          prompt:
+            "Fours full. They called $60 on the turn, so king-ten and king-nine have probably gone. $80, or all in for $215?",
+          buckets: [
+            { id: "both", label: "Calls both" },
+            { id: "changes", label: "Calls $80 only" },
+          ],
+          items: [
+            { id: "kings", label: "K-Q and K-J", hands: "KQ, KJ", in: "changes" },
+            {
+              id: "eights",
+              label: "Three eights: A-8, and 9-8, 8-7, 8-6, T-8 suited",
+              hands: "A8, 98s, 87s, 86s, T8s",
+              in: "both",
+            },
+            {
+              id: "beats",
+              label: "K-8 and 8-8",
+              hands: "K8, 88",
+              in: "both",
+              why: "These have you beat. They'd usually have raised by now, but not always.",
+            },
+          ],
+          explain:
+            "24 kings against 16 eights you beat and 7 hands that beat you. On most rivers one pair is a much bigger crowd than that. The $60 thinned it out.",
         },
-        twists: [
-          {
-            id: "turn",
-            changes: "action",
-            next: true,
-            from: "last",
-            say: "$15, called. The [2c]. $51 in the middle.",
-            table: { spot: kingsPath, at: { street: "turn", acts: 1 } },
-            question: {
-              id: "turn",
-              kind: "size",
-              think: "choose",
-              concepts: ["inelastic", "spr"],
-              prompt: "$175 behind. Size it, and glance at what it leaves.",
-              from: 0.2,
-              to: 2.5,
-              bands: [
-                {
-                  upTo: 0.6,
-                  verdict: "wrong",
-                  why: "Draws at a bargain, on their last paying street.",
-                },
-                { upTo: 0.85, verdict: "fine", why: "Solid. They'd pay more." },
-                {
-                  upTo: 1.4,
-                  verdict: "best",
-                  why: "$50 to $70. Leaves about the pot or less, which suits an overpair on a good river.",
-                },
-                { upTo: 2.5, verdict: "fine", why: "Draws still come. Q-T starts to have doubts." },
-              ],
-              explain:
-                "$55 makes a pot of $161 with $120 behind. If the river's quiet, that's an easy last bet.",
+        {
+          id: "which",
+          kind: "choice",
+          think: "choose",
+          concepts: ["value-target"],
+          prompt: "Worse hands that call, less better ones, times the bet. Which wins?",
+          hint: "40 less 7, at $80. 16 less 7, at $215.",
+          options: [
+            {
+              id: "eighty",
+              label: "$80, by a bit",
+              verdict: "best",
+              why: "33 × $80 is $2,640. 9 × $215 is $1,935.",
             },
-            shift:
-              "The undecided hands have mostly left. What's here is tens and draws, so the price went from two-thirds to over the pot.",
-          },
-          {
-            id: "bad-river",
-            changes: "action",
-            next: true,
-            from: "last",
-            say: "$55, called. The river is the [Jh]. $161 in the middle, $120 behind.",
-            table: { spot: kingsPath },
-            question: {
-              id: "bad-river",
-              kind: "choice",
-              think: "predict",
-              concepts: ["value-target", "scare-card"],
-              prompt: "They check. You think about $100. Who calls it?",
-              options: [
-                {
-                  id: "beats",
-                  label: "Hearts, straights, J-T: things that beat you",
-                  verdict: "best",
-                  why: "And a brave A-T, on a good day.",
-                },
-                {
-                  id: "tens",
-                  label: "All the tens that called the turn",
-                  verdict: "wrong",
-                  why: "J-T does, with two pair. The others hate this card more than you do.",
-                },
-                {
-                  id: "nobody",
-                  label: "Nobody: it's too scary",
-                  verdict: "wrong",
-                  why: "It's only scary if you haven't got there.",
-                },
-              ],
-              explain:
-                "So $100 isn't a value bet with kings any more. Check, or $40 for a stubborn ten.",
+            {
+              id: "jam",
+              label: "All in, for the three eights",
+              verdict: "fine",
+              why: "If you're sure K-8 raised long ago it's 16 × $215, which is $3,440, and this is the bet.",
             },
-            shift:
-              "Your hand didn't change. The hands that would pay $100 are now the ones that beat it.",
-          },
-          {
-            id: "good-river",
-            changes: "board",
-            from: "last",
-            say: "Try that river again. It's the [5d]. Nothing got there.",
-            table: { spot: kingsPathBlank },
-            question: {
-              id: "good-river",
-              kind: "act",
-              think: "choose",
-              concepts: ["value-target"],
-              prompt: "$161 in the middle, $120 behind.",
-              options: [
-                {
-                  id: "check",
-                  act: "check",
-                  verdict: "wrong",
-                  why: "Tens are still in there, and they paid $55.",
-                },
-                {
-                  id: "small",
-                  act: "bet",
-                  size: 0.3,
-                  verdict: "fine",
-                  why: "$50, paid. Tens go higher than that for this person.",
-                },
-                {
-                  id: "shove",
-                  act: "allin",
-                  verdict: "best",
-                  why: "Three-quarters of the pot, at someone who pays with top pair.",
-                },
-              ],
-              explain:
-                "The draws have gone and the tens haven't. $120 into $161 is a bet a ten can call, and it's only that size because the turn bet was $55.",
+            {
+              id: "between",
+              label: "$150, so they both feel tempted",
+              verdict: "wrong",
+              why: "Kings aren't. The eights are, and they had $65 more.",
             },
-            shift:
-              "One card's difference and it went from check to all in. The turn bet was right in both worlds.",
-          },
-        ],
-        lesson:
-          "Board, shape, piles, size. Four times over, and never the same answer twice in a row for the same reason.",
-      },
+          ],
+          explain:
+            "Two things to be honest about: how many cheap ones are left, and how many of the dear ones beat you. Take the seven out and the answer flips. Raises matter as well. If three eights would raise your $80, the small bet gets the big money anyway.",
+        },
+      ],
     },
   ],
 };
