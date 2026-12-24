@@ -7,7 +7,8 @@ import { LAST_TO_ACT, queenNineDiamonds } from "./spots";
  * call both turn sizes / TT, 99, 88, 77, 55, 44, A6, 76s, 86s, 65s (54) and AQ, AT (28) call $40
  * and fold to $90. A9, A8, A7 fold to either, so they're left out of the comparison.
  *
- * The averages ($39 for one shot; $57, $40 and $4 for two bets) play that range over every river
+ * The averages (about $39 for one shot; $57 to $65, $40 to $47 and $4 to $11 for two bets, by how
+ * you count the queens and tens) play that range over every river
  * card: you give up on queens and jacks, a ten is your straight, on the rest you bet $120 and the
  * small pairs call one time in ten; the jacks fold three times in four, half the time, or never.
  */
@@ -266,10 +267,10 @@ export const overStreets: Lesson = {
           kind: "compare",
           head: ["Plan", "Worth, on average"],
           rows: [
-            ["One shot, $90", "$39"],
-            ["Two bets, he folds 3 jacks in 4", "$57"],
-            ["Two bets, he folds half his jacks", "$40"],
-            ["Two bets, he pays with all of them", "$4"],
+            ["One shot, $90", "About $40"],
+            ["Two bets, he folds 3 jacks in 4", "About $60"],
+            ["Two bets, he folds half his jacks", "Low forties"],
+            ["Two bets, he pays with all of them", "Under $10"],
           ],
           note: "Rough numbers. The order is what matters.",
         },
