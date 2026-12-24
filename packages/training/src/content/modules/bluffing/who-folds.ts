@@ -124,7 +124,7 @@ export const whoFolds: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "**Loose** is how many hands somebody comes in with. **Sticky** is whether they'll put down the one they've got.\n\nThey get said in the same breath because one kind of player is both. But they do opposite things to your bluff. A loose player drags a sack of rubbish to the river: sevens, threes, missed gutshots, king-high that liked its suit. That's more to fold, so it's **good**. A sticky one won't drop any of it, so it doesn't matter how much there is.",
+          text: "**Loose** is how many hands somebody comes in with. **Sticky** is whether they'll put down the one they've got.\n\nThey get said in the same breath because one kind of player is both. But they do opposite things to your bluff. A loose player drags a sack of rubbish to the river: sevens, threes, missed {gutshot|gutshots}, king-high that liked its suit. That's more to fold, so it's **good**. A sticky one won't drop any of it, so it doesn't matter how much there is.",
         },
         {
           kind: "compare",
@@ -158,7 +158,7 @@ export const whoFolds: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "So ask the useful question: what does he have **here**, and does **that** fold?\n\nOn a flop like nine-seven-deuce with two clubs, he raises sets and two pair straight away. He just called. Then he called $150 with a four on the turn, which cost him the {gutshot|gutshots} and the bottom pairs. What's left is nines, sevens, and draws. And the river didn't complete the clubs.",
+          text: "So ask the useful question: what does he have **here**, and does **that** fold?\n\nOn a flop like nine-seven-deuce with two clubs, he raises sets and two pair straight away. He just called. Then he called $150 with a four on the turn, which cost him most of the gutshots and the bottom pairs. What's left is nines, sevens, and draws. And the river didn't complete the clubs.",
         },
         {
           kind: "question",
@@ -275,7 +275,7 @@ export const whoFolds: Lesson = {
               },
             ],
             explain:
-              "The target is a nine that doesn't like itself. Four hundred talks to it. Two hundred doesn't, and eight hundred is shouting.",
+              "The target is a nine that doesn't like itself. Four hundred moves it. Two hundred doesn't, and eight hundred is shouting.",
           },
         },
       ],
@@ -372,7 +372,7 @@ export const whoFolds: Lesson = {
               },
             ],
             explain:
-              "A range that can't fold is the worst news your bluff can get and the best news your next good hand can get. It's the same news.",
+              "A range that can't fold is the worst news your bluff can get and the best news your next good hand can get.",
           },
         },
         {
@@ -602,7 +602,7 @@ export const whoFolds: Lesson = {
           concepts: ["scare-card", "fold-equity"],
           kind: "pick",
           prompt:
-            "He called $12 on king-eight-trey. The turn's an ace and he checks. You bet about $32. Which of these go away?",
+            "He called $12 on king-eight-trey. The turn's an ace and he checks. You bet about $30. Which of these go away?",
           options: [
             {
               id: "eights",
@@ -652,7 +652,7 @@ export const whoFolds: Lesson = {
               id: "shove",
               act: "allin",
               verdict: "wrong",
-              why: "$178 into $45 folds the same eights that $32 folds. The hands that call have you drawing to four outs.",
+              why: "$178 into $45 folds the same eights that $30 folds. The hands that call have you drawing to four outs.",
             },
           ],
           explain:
@@ -710,7 +710,7 @@ export const whoFolds: Lesson = {
           concepts: ["paired-board", "scare-card"],
           kind: "pick",
           prompt:
-            "Rewind: he's just called your $150 on the turn, and the river isn't out yet (never mind the trey). The plan is a big bet to fold his nines and sevens. Which rivers spoil it?",
+            "Rewind: he's just called your $150 on the turn, and the river isn't out yet. The plan is a big bet to fold his nines and sevens. Which rivers spoil it?",
           options: [
             {
               id: "nine",
@@ -785,6 +785,7 @@ export const whoFolds: Lesson = {
           {
             id: "turn",
             changes: "action",
+            next: true,
             from: "last",
             say: "He calls. The [2s] comes and he checks.",
             table: { spot: tenNineRiverFolder, at: { street: "turn", acts: 1 } },
@@ -823,6 +824,7 @@ export const whoFolds: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
             say: "He calls $30. The river is the [Kc] and he checks again.",
             table: { spot: tenNineRiverFolder },

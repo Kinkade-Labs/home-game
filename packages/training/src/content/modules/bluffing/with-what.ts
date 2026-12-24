@@ -4,7 +4,7 @@ import { LAST_TO_ACT, sixFive } from "./spots";
 
 /**
  * The river range behind the counts: 15 missed spade draws, A8, 98, 87 (36) and 77, 66, 55 fold to
- * $165; TT, 99, four suited jacks, KQ, KT, K9, K7s, KJ, 44 and 22 call. With 6h5h in your hand
+ * $80; TT, 99, four suited jacks, KQ, KT, K9, K7s, KJ, 44 and 22 call. With 6h5h in your hand
  * that's 63 against 70. The same range is counted again for each of the other hands, with their
  * cards taken out: 7s5s 53/70, As7s 48/69, 9h8h 55/64, QsTs 62/59.
  */
@@ -82,7 +82,7 @@ export const withWhat: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "King-eight-four with two spades, a deuce, a jack. He's called $25 and $65. The spades didn't come. $222 in the middle.\n\nYou could get here with a lot of hands that didn't work out. Here are four of them.",
+          text: "King-eight-four with two spades, a deuce, a jack. He's called $12 and $30. The spades didn't come. $105 in the middle.\n\nYou could get here with a lot of hands that didn't work out. Here are four of them.",
         },
         {
           kind: "question",
@@ -91,7 +91,7 @@ export const withWhat: Lesson = {
             think: "choose",
             concepts: ["bluff", "unblock"],
             kind: "choice",
-            prompt: "You're going to bluff $165 with exactly one of these. Which?",
+            prompt: "You're going to bluff $80 with exactly one of these. Which?",
             options: [
               {
                 id: "sixfive",
@@ -136,7 +136,7 @@ export const withWhat: Lesson = {
             think: "predict",
             concepts: ["fold-equity", "combo"],
             kind: "sort",
-            prompt: "$165 into $222. It needs 43%. Who goes?",
+            prompt: "$80 into $105. It needs 43%. Who goes?",
             buckets: [
               { id: "folds", label: "Folds" },
               { id: "calls", label: "Calls" },
@@ -229,24 +229,24 @@ export const withWhat: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "The other filter's easier. [9h 8h] is a pair of eights. Of the hands that fold to $165, it was already beating most: the spades, the sevens, the sixes, the fives, the eight-sevens.",
+          text: "The other filter's easier. [9h 8h] is a pair of eights. Of the hands that fold to $80, it was already beating most: the spades, the sevens, the sixes, the fives, the eight-sevens.",
         },
         {
           kind: "math",
           title: "Nine-eight, two ways",
           lines: [
-            { say: "Check: win 37% of a $222 pot", sum: "0.37 * 222", is: 82, unit: "$" },
+            { say: "Check: win 37% of a $105 pot", sum: "0.37 * 105", is: 39, unit: "$" },
             {
-              say: "Bet $165, get 46% folds, lose when called",
-              sum: "0.46 * 222 - 0.54 * 165",
-              is: 13,
+              say: "Bet $80, get 46% folds, lose when called",
+              sum: "0.46 * 105 - 0.54 * 80",
+              is: 5,
               unit: "$",
             },
           ],
         },
         {
           kind: "text",
-          text: "The bluff “works” 46% of the time and costs you about $70 against checking. That's why {showdown-value} checks and rubbish bets. It isn't about bravery. Six-high gives up nothing when it bets, because it had nothing.",
+          text: "The bluff “works” 46% of the time and costs you about $34 against checking. That's why {showdown-value} checks and rubbish bets. Six-high gives up nothing when it bets, because it had nothing.",
         },
         {
           kind: "callout",
@@ -387,7 +387,7 @@ export const withWhat: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You now know how to choose the best bluff on a river. That isn't permission. First somebody has to fold often enough; then you ask which hand.\n\nGo back to king-eight-four. If you bluff every hand that missed, you'll be betting $165 with half your range at a man who folds 47% of the time with the *right* one. The queens-high and the seven-five of spades and the ace-highs all go in the muck, and that's fine. They got to see a river.",
+          text: "You now know how to choose the best bluff on a river. That isn't permission. First somebody has to fold often enough; then you ask which hand.\n\nGo back to king-eight-four. If you bluff every hand that missed, you'll be betting $80 with half your range at a man who folds 47% of the time with the *right* one. The queens-high and the seven-five of spades and the ace-highs all go in the muck, and that's fine. They got to see a river.",
         },
         {
           kind: "callout",
@@ -428,7 +428,7 @@ export const withWhat: Lesson = {
                   {
                     id: "bet",
                     act: "bet",
-                    size: 0.75,
+                    to: 80,
                     verdict: "best",
                     why: "His spades, eights and small pairs are all where you left them.",
                   },
@@ -454,12 +454,12 @@ export const withWhat: Lesson = {
                       id: "check",
                       act: "check",
                       verdict: "best",
-                      why: "Seven of his fifteen spade draws are impossible now. It's break-even at best, and break-even isn't worth $165 of nerves.",
+                      why: "Seven of his fifteen spade draws are impossible now. It's break-even at best, and break-even isn't worth $80 of nerves.",
                     },
                     {
                       id: "bet",
                       act: "bet",
-                      size: 0.75,
+                      to: 80,
                       verdict: "fine",
                       why: "About zero, on our count. If you think he folds tens too, go ahead.",
                     },
@@ -486,14 +486,14 @@ export const withWhat: Lesson = {
                       id: "check",
                       act: "check",
                       verdict: "best",
-                      why: "It beats the queen-high and ten-high spades that are left. More to the point, you're holding the ace that most of his draws had.",
+                      why: "It beats the queen-high and ten-high spades that are left. More to the point, twelve of his fifteen spade draws have your ace or your seven in them.",
                     },
                     {
                       id: "bet",
                       act: "bet",
-                      size: 0.75,
+                      to: 80,
                       verdict: "wrong",
-                      why: "41% now, under the bar. The ace of spades was in seven of his fifteen draws by itself.",
+                      why: "41% now, under the bar. The ace of spades takes seven of his fifteen draws by itself, and the seven takes five more.",
                     },
                   ],
                   explain:
@@ -530,15 +530,15 @@ export const withWhat: Lesson = {
                     {
                       id: "bet",
                       act: "bet",
-                      size: 0.75,
+                      to: 80,
                       verdict: "wrong",
                       why: "It folds the hands you beat.",
                     },
                   ],
                   explain:
-                    "He folds just as often as he did to six-high. You'd be paying $165 to get rid of your own customers.",
+                    "He folds just as often as he did to six-high. You'd be paying $80 to get rid of your own customers.",
                 },
-                shift: "The fold count hardly moved. The value of checking went from zero to $82.",
+                shift: "The fold count hardly moved. The value of checking went from zero to $39.",
               },
             ],
             lesson:
@@ -620,7 +620,7 @@ export const withWhat: Lesson = {
               act: "bet",
               size: 1.5,
               verdict: "fine",
-              why: "In a $21 pot $32 isn't crazy, and it folds eights. It's also triple the risk for a few more.",
+              why: "In a $21 pot $30 isn't crazy, and it folds eights. It's also triple the risk for a few more.",
             },
           ],
           explain:
@@ -643,7 +643,7 @@ export const withWhat: Lesson = {
           options: [
             {
               id: "spades",
-              label: "Mostly missed spades",
+              label: "Mostly draws that missed",
               verdict: "best",
               why: "Queens are trips. Sevens and pocket pairs have two pair and aren't scared of a queen you'd be lucky to have.",
             },
@@ -747,7 +747,7 @@ export const withWhat: Lesson = {
               act: "bet",
               size: 1.5,
               verdict: "wrong",
-              why: "The people folding would have gone for $11. A seven isn't going for $32 either.",
+              why: "The people folding would have gone for $11. A seven isn't going for $30 either.",
             },
           ],
           explain:
@@ -911,7 +911,7 @@ export const withWhat: Lesson = {
                   act: "bet",
                   size: 0.8,
                   verdict: "wrong",
-                  why: "It needs 44% and he folds about a third.",
+                  why: "It needs 45% and he folds about a third.",
                 },
               ],
               explain:
@@ -974,7 +974,7 @@ export const withWhat: Lesson = {
           think: "choose",
           concepts: ["blocker", "unblock"],
           kind: "act",
-          prompt: "Queen-ten of spades on K-8-4-2-J. $222, he's checked, and it's thin.",
+          prompt: "Queen-ten of spades on K-8-4-2-J. $105, he's checked, and it's thin.",
           options: [
             {
               id: "check",
@@ -985,7 +985,7 @@ export const withWhat: Lesson = {
             {
               id: "bet",
               act: "bet",
-              size: 0.75,
+              to: 80,
               verdict: "best",
               why: "You've lost seven of his spades and also a pile of king-queen and king-ten. He folds a touch over half.",
             },
@@ -994,7 +994,7 @@ export const withWhat: Lesson = {
               act: "bet",
               size: 0.2,
               verdict: "wrong",
-              why: "It folds the spades you haven't got a card of and nobody else. Eights call $44.",
+              why: "It folds the spades you haven't got a card of and nobody else. Eights call $20.",
             },
           ],
           explain:
@@ -1015,14 +1015,14 @@ export const withWhat: Lesson = {
           prompt:
             "Explain to somebody why you're checking the nut flush draw that missed, when you'd have bet [6h 5h].",
           model:
-            "I want him to fold missed spades, and I'm holding the ace of them, so he has about half as many. Plus ace-high beats the ones he's got left. Six-five of hearts beats nothing and leaves all his spades in there.",
+            "I want him to fold missed spades, and with the ace and the seven in my hand there are only three left out of fifteen. Plus ace-high beats the ones he's got left. Six-five of hearts beats nothing and leaves all his spades in there.",
           points: [
             "You named the hands you wanted him to fold",
-            "You said what your ace of spades does to that group",
+            "You said what your two spades do to that group",
             "You mentioned that ace-high wins a few by checking",
           ],
           explain:
-            "If you came up with “because I might get called”, that's true of all four hands. What separates them is who's left to fold.",
+            "“Because I might get called” is true of all four hands, so it can't be the reason. What separates them is who's left to fold.",
         },
       ],
       tags: { level: 2, players: ["rec"], street: "river", depth: "deep", ...LAST_TO_ACT },

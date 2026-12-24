@@ -11,12 +11,11 @@ const REG_CALLS =
 const tenEightSix: Spot = {
   id: "boards.ak-t86",
   players: 9,
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "UTG",
   cards: "Ad Ks",
   villains: { BB: { type: "reg" } },
-  line: { pre: "UTG raise 20, BB call", flop: { cards: "Th 8s 6d", acts: "BB check" } },
+  line: { pre: "UTG raise 12, BB call", flop: { cards: "Th 8s 6d", acts: "BB check" } },
 };
 const kingQueenFour = vary(tenEightSix, {
   id: "boards.ak-kq4",
@@ -25,7 +24,7 @@ const kingQueenFour = vary(tenEightSix, {
 const fromTheButton = vary(tenEightSix, {
   id: "boards.ak-t86-button",
   hero: "BTN",
-  line: { pre: "BTN raise 20, BB call" },
+  line: { pre: "BTN raise 12, BB call" },
 });
 const againstStation = vary(tenEightSix, {
   id: "boards.ak-t86-station",
@@ -59,14 +58,13 @@ const aceKingSeven: Spot = {
 const kingsUpHand: Spot = {
   id: "boards.aq-kq4-hand",
   players: 9,
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "UTG",
   cards: "As Qs",
   villains: { BB: { type: "reg", notes: "Check-raised a flop earlier with two pair." } },
   line: {
-    pre: "UTG raise 20, BB call",
-    flop: { cards: "Qd 8h 3c", acts: "BB check, UTG bet 25, BB raise 90" },
+    pre: "UTG raise 12, BB call",
+    flop: { cards: "Qd 8h 3c", acts: "BB check, UTG bet 15, BB raise 55" },
   },
 };
 
@@ -91,12 +89,12 @@ export const whoseFlop: Lesson = {
           concepts: ["nut-advantage", "range"],
           kind: "choice",
           prompt:
-            "Think of all the hands you raise from here, and all the hands they call with. Who has more hands that would happily play for $980 on this flop?",
+            "Think of all the hands you raise from here, and all the hands they call with. Who has more hands that would happily play for $288 on this flop?",
           options: [
             wrong(
               "me",
               "I do: aces, kings, queens and jacks are mine",
-              "They're yours, and they're ahead right now. Would you be happy to put $980 in with one pair on ten-eight-six? Who's calling?",
+              "They're yours, and they're ahead right now. Would you be happy to put $288 in with one pair on ten-eight-six? Who's calling?",
             ),
             best(
               "them",
@@ -110,7 +108,7 @@ export const whoseFlop: Lesson = {
             ),
           ],
           explain:
-            "Go by the ranks. The flop is made of a ten, an eight and a six, so ask who plays tens, eights and sixes *together*. Under the gun, hardly ever. In the big blind for $15 more, quite a lot.",
+            "Go by the ranks. The flop is made of a ten, an eight and a six, so ask who plays tens, eights and sixes *together*. Under the gun, hardly ever. In the big blind for $10 more, quite a lot.",
         }),
       ],
     },
@@ -178,35 +176,73 @@ export const whoseFlop: Lesson = {
       title: "It's the ranks",
       blocks: [
         text(
-          "You'll hear that wet boards help the caller. Try it on [Kd Qs Jh]. It's about as wet as a flop gets, and it's yours: you raise kings and queens and jacks for a living.\n\nThe flops that help a caller are made of the cards a caller plays. Sevens, sixes, fives. Eights and nines, sometimes.",
+          "You'll hear that wet boards help the caller. Forget wet. Ask which of you plays those three cards *together*.\n\nKings, aces and queens together: that's what a first seat is made of. Eights, sixes and fives together: you threw those away before the flop, and the big blind didn't.",
         ),
         ask({
           id: "sort-flops",
           think: "read",
-          concepts: ["range-advantage"],
+          concepts: ["nut-advantage"],
           kind: "sort",
           prompt:
-            "Same two people: first-seat raiser, big-blind caller. Is this one of your best flops, or one of your worst?",
+            "Same two people. Think only about the top: two pair, sets, straights. Whose range has more of it, hand for hand?",
           buckets: [
-            { id: "mine", label: "One of my best" },
-            { id: "theirs", label: "One of my worst" },
+            { id: "mine", label: "Mine" },
+            { id: "theirs", label: "Theirs" },
           ],
           items: [
-            { id: "kq4", label: "[Kd Qh 4s]", in: "mine" },
-            { id: "765", label: "[7s 6h 5d]", in: "theirs" },
-            {
-              id: "kqj",
-              label: "[Kd Qs Jh]",
-              in: "mine",
-              why: "Wet, and made of your cards.",
-            },
-            { id: "654", label: "[6h 5c 4d]", in: "theirs" },
             { id: "ak7", label: "[Ac Kd 7s]", in: "mine" },
-            { id: "987", label: "[9s 8h 7d]", in: "theirs" },
+            { id: "865", label: "[8s 6d 5h]", in: "theirs" },
+            {
+              id: "qjt",
+              label: "[Qh Jh Td]",
+              in: "mine",
+              why: "About as wet as it gets, and ace-king, queens and jacks are yours.",
+            },
+            { id: "753", label: "[7s 5h 3d]", in: "theirs" },
+            { id: "aq6", label: "[Ad Qc 6s]", in: "mine" },
+            { id: "654", label: "[6h 5c 4d]", in: "theirs" },
           ],
           explain:
-            "You're 61% to 63% on the paint and 54% or 55% on the low ones. Notice that you're ahead everywhere: you folded your junk before the flop, so you start every hand like this around 58%. A “bad” flop is one where the lead shrinks and the best hands move across the table.",
+            "On your three, 15 to 29 in every 100 of your hands are two pair or better, and 2 to 9 of theirs. On the other three it's 2 to 5 of yours and 7 to 10 of theirs.\n\nThe average doesn't flip like that. You're ahead on all six, from 53% up to 64%, because you folded your junk before the flop. Your seat did that. The three cards decide who gets the top.",
         }),
+      ],
+    },
+    {
+      id: "king-queen-jack",
+      title: "The one that looks like yours",
+      blocks: [
+        text(
+          "[Kd Qs Jh]. You raise kings, queens and jacks for a living, so this must be yours too.\n\nThis time the big blind isn't the reg. It's somebody loose, one of the friends who calls with any two cards that look nice together. Before you claim the flop, find the straights.",
+        ),
+        ask({
+          id: "straights-on-kqj",
+          think: "read",
+          concepts: ["nut-advantage", "combo"],
+          kind: "choice",
+          prompt: "Ace-ten and ten-nine are both straights here. Who's holding them?",
+          options: [
+            wrong(
+              "me",
+              "Mostly me: it's three big cards",
+              "You raise the suited ones. In the first seat you fold ace-ten offsuit and ten-nine offsuit. Your friend doesn't.",
+            ),
+            best(
+              "both",
+              "Both of us: 8 combos for me, 32 for them",
+              "They have every ace-ten and every ten-nine. You have the suited ones.",
+            ),
+            wrong(
+              "nobody",
+              "Nobody, really: it's a big-pair flop",
+              "Your big pairs just turned into one pair or a set, with a straight sitting on top of them.",
+            ),
+          ],
+          explain:
+            "They play four times as many hands as you do, so 32 against 8 comes out level: about 1 hand in 16 for each of you. You're still ahead on average, 59%, and you've got more of the sets.\n\nSo it's a good flop for one bet. It isn't a flop where you get to say “I've got everything here and you've got nothing”. Against the reg, who folds the offsuit ones, it's closer to that.",
+        }),
+        text(
+          "That goes for loose callers everywhere. They have a bit of everything, on every flop. What they don't have is a range that misses a whole kind of board.",
+        ),
       ],
     },
     {
@@ -241,7 +277,7 @@ export const whoseFlop: Lesson = {
             ),
           ],
           explain:
-            "“Whose flop is it?” has no answer until you say who raised from where. It's also why a raise from up front deserves more respect on a king-high flop and less on a six-high one.",
+            "“Whose flop is it?” has no answer until you say who raised from where.\n\nYour average drops as well. From the first seat you were 57% here. From the button it's about even, because now your range has rubbish in it too.",
         }),
       ],
     },
@@ -360,7 +396,7 @@ export const whoseFlop: Lesson = {
                     ),
                   ],
                   explain:
-                    "And yet your play gets even clearer: check. Ace-king wants folds or a free card, and there are no folds at that seat.",
+                    "And yet your play gets even clearer: check. Ace-king wants folds or a free card, and there aren't many folds at that seat.",
                 },
                 shift:
                   "The board read stayed put. The prediction moved, and that's the part you act on.",
@@ -415,7 +451,7 @@ export const whoseFlop: Lesson = {
   ],
   takeaways: [
     "Go by the ranks: who plays these three cards together?",
-    "Average and top are two different counts. Big pairs win the first, the hands you folded win the second.",
+    "Two counts. The raiser's seat mostly decides who's ahead on average, and the three cards decide who has the top.",
     "Whose flop it is has no person in it. The first thing they do counts for more.",
   ],
   drills: [
@@ -487,7 +523,7 @@ export const whoseFlop: Lesson = {
       concepts: ["combo", "nut-advantage"],
       kind: "number",
       prompt:
-        "They call before the flop with nine-seven suited and not offsuit. How many straights can they have here?",
+        "This reg calls before the flop with nine-seven suited and folds it offsuit. How many straights can they have here?",
       answer: 4,
       within: 0,
       unit: "combos",
@@ -565,7 +601,13 @@ export const whoseFlop: Lesson = {
           "best",
           "Aces, kings and sevens aren't folding, and that's what this person keeps.",
         ),
-        move("small", "bet", "wrong", "It folds ten-high. You needed it to fold a seven.", 0.33),
+        move(
+          "small",
+          "bet",
+          "fine",
+          "$7 needs a fold 1 time in 4 and gets one a bit more often, because even this person misses. It's worth pennies, and then you're done.",
+          0.33,
+        ),
         move(
           "big",
           "bet",
@@ -575,7 +617,7 @@ export const whoseFlop: Lesson = {
         ),
       ],
       explain:
-        "It would be a good small bet against a reg who folds what missed. Same cards, same flop, different person, and the person decides.",
+        "Against a reg who folds what missed, the small bet is clearly good. Same cards, same flop, different person, and the person decides.",
     }),
     drill(
       "paint-the-top",
@@ -667,7 +709,7 @@ export const whoseFlop: Lesson = {
         think: "read",
         concepts: ["check-raise", "static"],
         kind: "choice",
-        prompt: "You bet $25 and this reg makes it $90. What now has more weight?",
+        prompt: "You bet $15 and this reg makes it $55. What now has more weight?",
         options: [
           wrong(
             "board",
@@ -693,7 +735,7 @@ export const whoseFlop: Lesson = {
         think: "choose",
         concepts: ["pot-odds", "reg"],
         kind: "act",
-        prompt: "$65 to call into $157, and you're last to act from here on.",
+        prompt: "$40 to win $95, and you're last to act from here on.",
         options: [
           move(
             "fold",
@@ -705,7 +747,7 @@ export const whoseFlop: Lesson = {
             "call",
             "call",
             "best",
-            "You need 29%, you beat their bluffs and worse queens, and the board won't move much.",
+            "You need 30%, you beat their bluffs and worse queens, and the board won't move much.",
           ),
           move("shove", "allin", "wrong", "Everything worse folds and everything better doesn't."),
         ],

@@ -37,8 +37,8 @@ const fiveWays: Spot = {
     turn: { card: "Ks", acts: "SB check, UTG bet 60, BTN fold, SB raise 125" },
   },
 };
-/** Two calls in, one fold to come: a finished street would show the turn. */
-const CALLS = { street: "flop", acts: 6 } as const;
+/** Two calls and a fold: the flop betting's over and the turn isn't out. */
+const CALLS = { street: "flop", acts: 7 } as const;
 const withFours = vary(fiveWays, { id: "boards.fours-five-ways", cards: "4h 4d" });
 const buttonOnly = vary(fiveWays, {
   id: "boards.aj-button-only",
@@ -87,15 +87,26 @@ const acesUp: Spot = {
 };
 const topPairTwoTone: Spot = {
   id: "boards.ak-k85",
-  blinds: [2, 5],
-  stack: 800,
   hero: "CO",
   cards: "Ac Kd",
+  villains: { BB: { type: "rec", notes: "Led into someone once tonight. Turned over a flush." } },
+  line: {
+    pre: "CO raise 10, BB call",
+    flop: { cards: "Ks 8s 5d", acts: "BB check, CO bet 15, BB call" },
+    turn: { card: "4s", acts: "BB bet 35" },
+  },
+};
+/** A turn that looks like a stranger and pairs the best draw. */
+const aceJackQueen: Spot = {
+  id: "boards.aj-jt6-queen",
+  stack: 300,
+  hero: "BTN",
+  cards: "Ah Jc",
   villains: { BB: { type: "rec" } },
   line: {
-    pre: "CO raise 20, BB call",
-    flop: { cards: "Ks 8s 5d", acts: "BB check, CO bet 30, BB call" },
-    turn: { card: "4s", acts: "BB bet 60" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Jd Tc 6d", acts: "BB check, BTN bet 15, BB call" },
+    turn: { card: "Qs", acts: "BB check" },
   },
 };
 
@@ -381,7 +392,7 @@ export const nameTheCard: Lesson = {
                 changes: "players",
                 from: "start",
                 say: "Aces and jacks again. The small blind never came along, so only the button called your $35.",
-                table: { spot: buttonOnly, at: { street: "flop", acts: 4 } },
+                table: { spot: buttonOnly, at: { street: "flop", acts: 5 } },
                 question: {
                   id: "one-caller",
                   think: "predict",
@@ -443,7 +454,7 @@ export const nameTheCard: Lesson = {
           yes("js", "[Js]", "Queen-eight, eight-seven, and jack-ten just made two pair."),
         ],
         explain:
-          "They called with tens, nines, straight draws and diamonds. Jacks, queens, eights and sevens finish something, and so does any diamond. The low black cards are yours.",
+          "They called with tens, nines, straight draws and diamonds. Queens, jacks, eights, sevens and sixes all finish somebody, and so does any diamond. The low black cards are yours.",
       },
     ),
     drill(
@@ -479,39 +490,71 @@ export const nameTheCard: Lesson = {
           wrong("aces", "Ace-ten", "Same pair as before."),
         ],
         explain:
-          "It doesn't look like much, and that's how it gets people. Ten-seven with a nine in between is four in a row for anyone with an eight and a jack or a six.",
+          "It doesn't look like much, and that's how it gets people. Ten, nine, seven: anyone with an eight had a gap to fill, and the nine filled it for jack-eight and eight-six.",
       },
     ),
     drill(
       "why-not-the-ace",
-      undefined,
-      { level: 1, street: "flop" },
+      { spot: aceJackQueen },
+      tags(2, "turn", "in", "rec", { depth: "deep" }),
       {
         id: "queen-turn",
-        think: "read",
-        concepts: ["runout", "overcard"],
-        kind: "choice",
+        at: CALLED,
+        think: "predict",
+        concepts: ["runout", "combo"],
+        kind: "sort",
         prompt:
-          "You have ace-jack on [Jd Tc 6d], you bet, and one loose player calls. The turn is the [Qs]. Which hands does it really help?",
+          "Ace-jack, and they called your $15. If a queen comes, which of these gets past you?",
+        buckets: [
+          { id: "past", label: "Gets past me" },
+          { id: "behind", label: "Still behind" },
+        ],
+        items: [
+          {
+            id: "kq",
+            label: "K-Q",
+            hands: "KQ",
+            in: "past",
+            why: "It was hoping for an ace or a nine. A pair of queens will do.",
+          },
+          { id: "q9", label: "Q-9", hands: "Q9", in: "past" },
+          { id: "straights", label: "K-9 and 9-8", hands: "K9, 98", in: "past" },
+          { id: "jacks", label: "K-J, J-9, J-8", hands: "KJ, J9, J8", in: "behind" },
+          { id: "tens", label: "A-T, K-T, T-9", hands: "AT, KT, T9", in: "behind" },
+        ],
+        explain:
+          "The straights are easy to spot. King-queen and queen-nine are easy to miss: they called because they were one card from a straight, and the queen paired them instead. That's how an overcard hurts on a board like this. The hands waiting for a straight are made of overcards.",
+      },
+      {
+        id: "queen-came",
+        think: "choose",
+        concepts: ["runout", "overcard"],
+        kind: "act",
+        prompt: "It's the [Qs]. They check, $51 in the middle.",
         options: [
-          best(
-            "draws",
-            "King-nine, nine-eight and queens with a diamond draw",
-            "Nine-eight and king-nine make straights. A queen-high diamond draw just paired up.",
+          move(
+            "check",
+            "check",
+            "fine",
+            "Keeps it small, which is fair. It also gives every diamond and every ten a free river.",
           ),
-          wrong(
-            "nobody",
-            "Nobody, it's an overcard to a board I'm beating anyway",
-            "Jack-ten-six is full of hands that wanted a queen.",
+          move(
+            "small",
+            "bet",
+            "best",
+            "Tens, weaker jacks and diamonds still pay this. If you're raised, it's a hand off your list and you can go.",
+            0.4,
           ),
-          wrong(
-            "everyone",
-            "Everybody: they play all the queens",
-            "They'd need to have called $15 with a bare queen. Most of those left.",
+          move(
+            "big",
+            "bet",
+            "wrong",
+            "Now the tens and jacks leave, and the list you just made stays.",
+            1.2,
           ),
         ],
         explain:
-          "Same card, two reactions. “Overcard, oh no” is about the picture. “King-nine and nine-eight” is about them, and it tells you how worried to be.",
+          "You were beating more than nine in ten of the hands that called. Now it's about seven in ten. That's still a bet, just a smaller one than you had planned for a deuce, and you know exactly who you're afraid of.",
       },
     ),
     drill(
@@ -568,14 +611,14 @@ export const nameTheCard: Lesson = {
     drill(
       "spade-lands",
       { spot: topPairTwoTone },
-      tags(3, "turn", "in", "rec", { depth: "deep" }),
+      tags(3, "turn", "in", "rec", { depth: "normal" }),
       {
         id: "ordered",
         think: "read",
         concepts: ["donk-bet", "runout"],
         kind: "choice",
         prompt:
-          "On the flop you told yourself “not a spade”. The [4s] lands, and a rec who's only checked and called so far bets $60 into $102. What is it?",
+          "On the flop you told yourself “not a spade”. The [4s] lands, and a rec who's only checked and called so far bets $35 into $51. What is it?",
         options: [
           best(
             "flush",
@@ -601,7 +644,7 @@ export const nameTheCard: Lesson = {
         think: "choose",
         concepts: ["pot-odds"],
         kind: "act",
-        prompt: "$60 to call, one card to come. You have no spade.",
+        prompt: "$35 to call, one card to come. You have no spade.",
         options: [
           move(
             "fold",
@@ -613,12 +656,12 @@ export const nameTheCard: Lesson = {
             "call",
             "call",
             "wrong",
-            "You need 27%, and against a flush you're drawing dead. Then they bet the river.",
+            "You need 29%, and against a flush you're drawing dead. Then they bet the river.",
           ),
           move("raise", "allin", "wrong", "Flushes call. Nothing better folds."),
         ],
         explain:
-          "It would be a call with the ace of spades in your hand, or against someone who bets every time a scary card shows up. Neither is here. Naming the card on the flop is what makes this a three-second fold.",
+          "Take the note away and it's closer: some recs lead a king here because the spade frightens them. The one lead you've seen from this person was the real thing. With the ace of spades in your hand you'd call whoever it was.",
       },
     ),
     drill(
@@ -665,7 +708,7 @@ export const nameTheCard: Lesson = {
         prompt:
           "Kings on ten-nine-four, called once. Say who called, and then what you don't want and what you'll do if it's quiet.",
         model:
-          "They've got tens, nines, queen-jack, jack-eight, eight-seven, and diamonds. I don't want a diamond, a queen, a jack, an eight or a seven. If it's a low black card I bet again, about $40, because all of those are still paying.",
+          "They've got tens, nines, queen-jack, jack-eight, eight-seven, and diamonds. I don't want a diamond, or anything from a six to a queen. If it's a low black card I bet again, about $40, because all of those are still paying.",
         points: [
           "You started with hands, before you mentioned a card",
           "You had the straight cards as well as the diamonds",

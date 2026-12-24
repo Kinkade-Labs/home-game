@@ -342,7 +342,7 @@ export const CHECKPOINT: DrillItem[] = [
             act: "bet",
             size: 0.33,
             verdict: "fine",
-            why: "Called. It's $30 less than it could have been.",
+            why: "Called. It could have been $30 more.",
           },
           {
             id: "big",
@@ -503,7 +503,7 @@ export const CHECKPOINT: DrillItem[] = [
             act: "bet",
             size: 0.3,
             verdict: "wrong",
-            why: "$36 is one more small call. Scarf's good at those.",
+            why: "$35 is one more small call. Scarf's good at those.",
           },
           {
             id: "big",
@@ -678,7 +678,7 @@ export const CHECKPOINT: DrillItem[] = [
             id: "huge",
             act: "allin",
             verdict: "wrong",
-            why: "$276 to win $49. Ace-queen folds for $37.",
+            why: "$276 to win $49. Ace-queen folds for $35.",
           },
         ],
         explain:

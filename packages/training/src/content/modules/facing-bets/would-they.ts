@@ -744,7 +744,7 @@ export const wouldThey: Lesson = {
               why: "They'd have to raise it before the flop first. A nit's suited hands are a short list.",
             },
           ],
-          explain: "So the first answer isn't zero. Keep going.",
+          explain: "So there's something to bluff with, just not much. Keep going.",
         },
         {
           id: "capable",
@@ -1251,11 +1251,11 @@ export const wouldThey: Lesson = {
     },
     {
       id: "nines-again",
-      table: { spot: ninesStab, at: { street: "turn", acts: 1 } },
+      table: { spot: ninesStab },
       tags: {
         level: 3,
         players: ["rec"],
-        street: "turn",
+        street: "river",
         depth: "normal",
         position: "in",
         pot: "single",
@@ -1266,6 +1266,7 @@ export const wouldThey: Lesson = {
           id: "turn",
           think: "predict",
           concepts: ["giving-rope", "showdown-value"],
+          at: { street: "turn", acts: 1 },
           kind: "choice",
           prompt:
             "Go back a street. You have nines on [Qs 8s 4d 3h], checked to you again. If you check a second time, what are you buying?",
@@ -1298,7 +1299,7 @@ export const wouldThey: Lesson = {
           concepts: ["pot-odds", "underbluff"],
           kind: "number",
           prompt:
-            "You check, the river's a [3c], they bet $11 into $21. What share of the time do your nines need to win?",
+            "You checked. The river's a [3c] and they bet $11 into $21. What share of the time do your nines need to win?",
           answer: 26,
           within: 2,
           unit: "%",

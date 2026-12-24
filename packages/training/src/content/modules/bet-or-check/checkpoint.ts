@@ -1,6 +1,6 @@
 import { type Spot, vary } from "../../../spot";
 import type { DrillItem } from "../../types";
-import { IN, IN_3BET, IN_100, OUT, OUT_100 } from "./spots";
+import { IN_3BET, IN_100, OUT, OUT_100 } from "./spots";
 
 const acesManiac: Spot = {
   id: "bet-or-check.cp-aces-ten-high",
@@ -16,13 +16,12 @@ const acesStation = vary(acesManiac, {
 
 const sevensReraised: Spot = {
   id: "bet-or-check.cp-sevens-reraised",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "7s 7d",
   villains: { CO: { type: "rec", notes: "Folds when they miss. Hasn't raised after a flop yet." } },
   line: {
-    pre: "CO raise 20, BTN raise 70, CO call",
+    pre: "CO raise 10, BTN raise 35, CO call",
     flop: { cards: "Kd 8s 3c", acts: "CO check" },
   },
 };
@@ -112,23 +111,23 @@ const jacksFront: Spot = {
 
 const aceKing: Spot = {
   id: "bet-or-check.cp-ak-ace-high",
-  blinds: [2, 5],
-  stack: 1000,
   hero: "BTN",
   cards: "Ac Ks",
   villains: { BB: { type: "rec" } },
-  line: { pre: "BTN raise 20, BB call", flop: { cards: "Ah 8d 3s", acts: "BB check" } },
+  line: { pre: "BTN raise 10, BB call", flop: { cards: "Ah 8d 3s", acts: "BB check" } },
 };
 const aceKingReg = vary(aceKing, {
   id: "bet-or-check.cp-ak-ace-high-reg",
   villains: {
     BB: {
       type: "reg",
+      tendencies: ["stabs-when-checked-to"],
       notes:
         "Three times tonight you've checked behind, and three times they've bet the pot at you.",
     },
   },
 });
+const tenNineAceHigh = vary(aceKing, { id: "bet-or-check.cp-t9-ace-high", cards: "Tc 9c" });
 const tensAceHigh = vary(aceKing, { id: "bet-or-check.cp-tens-ace-high", cards: "Td Th" });
 
 const tensLed: Spot = {
@@ -140,7 +139,7 @@ const tensLed: Spot = {
     pre: "BTN raise 10, BB call",
     flop: { cards: "9h 5s 2d", acts: "BB check, BTN bet 14, BB call" },
     turn: { card: "7c", acts: "BB check, BTN bet 30, BB call" },
-    river: { card: "Kh", acts: "BB bet 85" },
+    river: { card: "Kh", acts: "BB bet 110" },
   },
 };
 
@@ -226,7 +225,7 @@ export const CHECKPOINT: DrillItem[] = [
         think: "choose",
         concepts: ["range-bet", "equity-denial"],
         kind: "act",
-        prompt: "You re-raised before the flop and they called. $147. Sevens.",
+        prompt: "You re-raised before the flop and they called. $73. Sevens.",
         options: [
           {
             id: "check",
@@ -237,7 +236,7 @@ export const CHECKPOINT: DrillItem[] = [
           {
             id: "small",
             act: "bet",
-            size: 0.3,
+            size: 0.34,
             verdict: "best",
             why: "Queen-jack gives up its six live cards some of the time, fives call, and nobody raises you. You'd make this bet with nearly anything.",
           },
@@ -246,7 +245,7 @@ export const CHECKPOINT: DrillItem[] = [
             act: "bet",
             size: 0.75,
             verdict: "wrong",
-            why: "The hands that fold to $110 were folding to $45, and kings aren't folding to either.",
+            why: "Most of what folds to $55 was folding to $25, and kings aren't folding to either.",
           },
         ],
         explain:
@@ -267,9 +266,9 @@ export const CHECKPOINT: DrillItem[] = [
           },
           {
             id: "bigger",
-            label: "You'd both had $1,500 instead of $1,000",
+            label: "You'd both had $600 instead of $300",
             verdict: "wrong",
-            why: "A $45 bet doesn't care about the extra $500.",
+            why: "A $25 bet doesn't care about the extra $300.",
           },
           {
             id: "suit",
@@ -308,10 +307,11 @@ export const CHECKPOINT: DrillItem[] = [
             why: "Tens, sixes, worse kings, queen-jack. The deuce sent nobody home.",
           },
           {
-            id: "shove",
-            act: "allin",
-            verdict: "wrong",
-            why: "$176 is enough to make even this one count their tens.",
+            id: "token",
+            act: "bet",
+            size: 0.2,
+            verdict: "fine",
+            why: "It's a bet, and they call it. They'd have called three of these.",
           },
         ],
         explain:
@@ -453,7 +453,7 @@ export const CHECKPOINT: DrillItem[] = [
             act: "bet",
             size: 3,
             verdict: "wrong",
-            why: "$63 for the same folds you'd get at $14.",
+            why: "$65 for the same folds you'd get at $14.",
           },
         ],
         explain:
@@ -528,13 +528,6 @@ export const CHECKPOINT: DrillItem[] = [
               verdict: "fine",
               why: "Eights, nines and hearts all call. A good bet, with a slightly better check next to it.",
             },
-            {
-              id: "big",
-              act: "bet",
-              size: 2,
-              verdict: "wrong",
-              why: "That's a bet to make the board go away. It stays.",
-            },
           ],
           explain: "You'd check a set here, and ace-queen too. It's not about the jacks.",
         },
@@ -543,6 +536,7 @@ export const CHECKPOINT: DrillItem[] = [
         {
           id: "river",
           changes: "action",
+          next: true,
           from: "start",
           say: "They bet $25, you call. The turn is the [2c] and you both check. The river is the [4d].",
           table: { spot: jacksFront },
@@ -579,7 +573,7 @@ export const CHECKPOINT: DrillItem[] = [
   },
   {
     id: "ace-high-three",
-    tags: { ...IN, level: 3, street: "flop", players: ["rec"] },
+    tags: { ...IN_100, level: 3, street: "flop", players: ["rec"] },
     questions: [],
     whatIf: {
       id: "ace-high",
@@ -591,7 +585,7 @@ export const CHECKPOINT: DrillItem[] = [
           think: "choose",
           concepts: ["value-target", "hand-category"],
           kind: "act",
-          prompt: "Ace-king, and the rec checks. $42.",
+          prompt: "Ace-king, and the rec checks. $21.",
           options: [
             {
               id: "check",
@@ -602,7 +596,7 @@ export const CHECKPOINT: DrillItem[] = [
             {
               id: "tiny",
               act: "bet",
-              size: 0.25,
+              size: 0.33,
               verdict: "fine",
               why: "Called, and then you've got two streets to make up for it.",
             },
@@ -640,7 +634,7 @@ export const CHECKPOINT: DrillItem[] = [
               {
                 id: "tiny",
                 act: "bet",
-                size: 0.25,
+                size: 0.33,
                 verdict: "fine",
                 why: "King-queen gives up six live cards and an eight pays. So does every ace.",
               },
@@ -656,6 +650,45 @@ export const CHECKPOINT: DrillItem[] = [
           },
           shift:
             "The people and the board stood still. Your hand went from having customers to having competitors.",
+        },
+        {
+          id: "nine-eight",
+          changes: "cards",
+          from: "start",
+          say: "Now it's [Tc 9c], which has nothing.",
+          table: { spot: tenNineAceHigh },
+          question: {
+            id: "nine-eight",
+            think: "choose",
+            concepts: ["air", "showdown-value"],
+            kind: "act",
+            prompt: "They check. Ten-high.",
+            options: [
+              {
+                id: "check",
+                act: "check",
+                verdict: "fine",
+                why: "You can try the turn if they check again. Ten-high isn't winning on its own, though.",
+              },
+              {
+                id: "tiny",
+                act: "bet",
+                size: 0.33,
+                verdict: "best",
+                why: "King-queen, queen-jack and king-ten all beat you and all go. $7 needs them to do that one time in four.",
+              },
+              {
+                id: "bet",
+                act: "bet",
+                size: 0.75,
+                verdict: "wrong",
+                why: "More money at the same missed hands. An ace doesn't fold to either.",
+              },
+            ],
+            explain: "One cheap shot. If they call, you're done with this pot.",
+          },
+          shift:
+            "The hands that fold are the ones that folded a moment ago. Tens were already beating them, and ten-high wasn't.",
         },
         {
           id: "reg",
@@ -695,11 +728,11 @@ export const CHECKPOINT: DrillItem[] = [
               "Against the rec, a check has nobody on its list. This one bets the pot whenever you look uninterested, on a flop that can't hurt you.",
           },
           shift:
-            "Same cards and same board as the first question, and the best play went from betting to checking. Only the note changed.",
+            "Same cards and same board as the first question, and the best play went from betting to checking. Only the person changed.",
         },
       ],
       lesson:
-        "Cards, board, person. You changed two of the three, and each one changed the answer.",
+        "One flop, four answers. Big with ace-king, nothing with tens, small with ten-high, and a trap for the one who can't leave a check alone.",
     },
   },
   {
@@ -712,7 +745,7 @@ export const CHECKPOINT: DrillItem[] = [
         think: "choose",
         concepts: ["bluff-catcher", "giving-rope"],
         kind: "act",
-        prompt: "You bet the flop and the turn. The river's the [Kh] and they bet $85 into $109.",
+        prompt: "You bet the flop and the turn. The river's the [Kh] and they bet $110 into $109.",
         options: [
           {
             id: "fold",
@@ -724,7 +757,7 @@ export const CHECKPOINT: DrillItem[] = [
             id: "call",
             act: "call",
             verdict: "wrong",
-            why: "It wants you to be good three times in ten. For that you need missed draws that bet big into strength, and this isn't who does it.",
+            why: "It wants you to be good one time in three. For that you need missed draws that bet the pot into strength, and this isn't who does it.",
           },
         ],
         explain:

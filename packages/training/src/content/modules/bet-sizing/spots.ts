@@ -64,22 +64,20 @@ export const aceQueenShorter = vary(aceQueenWet, {
 /** The nut flush, and a rec with one pair. What's the most that pair pays? */
 export const nutFlush: Spot = {
   id: "bet-sizing.ak-nut-flush",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "As Ks",
   villains: {
-    CO: {
+    BB: {
       type: "rec",
-      notes:
-        "Can lay down one pair when the bet gets silly. Showed a queen and folded it to $500 last week.",
+      notes: "Paid $80 on a river last week with a jack. Folded a queen face up to $140.",
     },
   },
   line: {
-    pre: "CO raise 20, BTN raise 70, CO call",
-    flop: { cards: "Js 7s 6h", acts: "CO check, BTN bet 70, CO call" },
-    turn: { card: "4s", acts: "CO check, BTN bet 100, CO call" },
-    river: { card: "2c", acts: "CO check" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Js 7s 6h", acts: "BB check, BTN bet 15, BB call" },
+    turn: { card: "4s", acts: "BB check, BTN bet 35, BB call" },
+    river: { card: "2c", acts: "BB check" },
   },
 };
 
@@ -91,7 +89,7 @@ export const nutFlushMissed = vary(nutFlush, {
 export const nutFlushReg = vary(nutFlush, {
   id: "bet-sizing.ak-nut-flush-reg",
   villains: {
-    CO: {
+    BB: {
       type: "reg",
       notes: "Has played with you for a year and talks about your bet sizes. Accurately.",
     },
@@ -101,20 +99,19 @@ export const nutFlushReg = vary(nutFlush, {
 export const nutFlushStation = vary(nutFlush, {
   id: "bet-sizing.ak-nut-flush-station",
   villains: {
-    CO: { type: "station", notes: "Called an all in with second pair on Friday. Was right, too." },
+    BB: { type: "station", notes: "Called an all in with second pair on Friday. Was right, too." },
   },
 });
 
 /** The nuts on a board where everybody hurries. */
 export const floppedNuts: Spot = {
   id: "bet-sizing.jt-flopped-nuts",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "Jd Td",
   villains: { CO: { type: "rec", notes: "Raises two pair and sets on wet boards straight away." } },
   line: {
-    pre: "CO raise 20, BTN raise 70, CO call",
+    pre: "CO raise 10, BTN raise 35, CO call",
     flop: { cards: "Qs 9s 8c", acts: "CO check" },
   },
 };
@@ -134,17 +131,35 @@ export const middlePairSmall = vary(floppedNuts, {
   cards: "Ad 9h",
 });
 
+/** The flop nobody hurries on, with nothing and then with a good ace. */
+export const jackTenDryAce: Spot = {
+  id: "bet-sizing.jt-dry-ace",
+  hero: "BTN",
+  cards: "Js Ts",
+  villains: {
+    BB: { type: "rec", notes: "Calls raises with anything pretty. Never folds an ace." },
+  },
+  line: {
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Ad 7s 2h", acts: "BB check" },
+  },
+};
+
+export const aceQueenDryAce = vary(jackTenDryAce, {
+  id: "bet-sizing.aq-dry-ace-button",
+  cards: "Ah Qc",
+});
+
 /** A set and a blank turn: queens and hearts that aren't going anywhere. */
 export const setBlankTurn: Spot = {
   id: "bet-sizing.66-blank-turn",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "6s 6c",
   villains: { BB: { type: "rec", notes: "Raises sets and two pair early. Calls with the rest." } },
   line: {
-    pre: "BTN raise 25, BB call",
-    flop: { cards: "Qh 6h 4d", acts: "BB check, BTN bet 25, BB call" },
+    pre: "BTN raise 12, BB call",
+    flop: { cards: "Qh 6h 4d", acts: "BB check, BTN bet 12, BB call" },
     turn: { card: "2s", acts: "BB check" },
   },
 };
@@ -157,7 +172,7 @@ export const setHeartTurn = vary(setBlankTurn, {
 export const setNit = vary(setBlankTurn, {
   id: "bet-sizing.66-blank-turn-nit",
   villains: {
-    BB: { type: "nit", notes: "Folded king-queen face up on a queen-high board to a $140 bet." },
+    BB: { type: "nit", notes: "Folded king-queen face up on a queen-high board to a $70 bet." },
   },
 });
 
@@ -177,7 +192,7 @@ export const missedKingTen: Spot = {
     CO: {
       type: "rec",
       notes:
-        "Bets the river the moment a flush gets there for them. Folded top pair to $550 earlier and said so.",
+        "Bets the river the moment a flush gets there for them. Has folded top pair to a big river bet twice tonight, once to $550.",
     },
   },
   line: {
@@ -229,15 +244,14 @@ export const aceJackRiver: Spot = {
 /** Top set in a four-bet pot, against pairs that hate this flop. */
 export const acesFourBet: Spot = {
   id: "bet-sizing.aa-four-bet-flop",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "CO",
   cards: "Ad Ah",
   villains: {
     BTN: { type: "rec", notes: "Never lets a big pair go before the flop. Hates seeing an ace." },
   },
   line: {
-    pre: "CO raise 20, BTN raise 70, CO raise 250, BTN call",
+    pre: "CO raise 10, BTN raise 30, CO raise 90, BTN call",
     flop: { cards: "As 9c 2d", acts: "" },
   },
 };
@@ -267,6 +281,18 @@ export const comboDrawDeep = vary(comboDrawTurn, {
   stack: 1400,
 });
 
+/** The same hand on an ordinary night: $200 stacks, and one bet left after the raise. */
+export const comboDrawHome = vary(comboDrawTurn, {
+  id: "bet-sizing.qt-combo-turn-200",
+  blinds: [1, 2],
+  stack: 200,
+  line: {
+    pre: "CO raise 10, BTN call",
+    flop: { cards: "Js 9s 2c", acts: "CO check, BTN bet 10, CO raise 60, BTN call" },
+    turn: { card: "3d", acts: "" },
+  },
+});
+
 export const ninesTurn = vary(comboDrawTurn, {
   id: "bet-sizing.99-set-turn",
   cards: "9c 9d",
@@ -282,7 +308,8 @@ export const eightSevenHearts: Spot = {
   villains: {
     CO: {
       type: "rec",
-      notes: "Loose: calls a re-raise with any pair and most suited aces. Raises sets on the flop.",
+      notes:
+        "Loose: calls a re-raise with any pair and most suited aces. Raises sets on the flop. Paid $260 with tens on an ugly river last month, and folded jacks to $500.",
     },
   },
   line: {

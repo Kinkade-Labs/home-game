@@ -817,6 +817,7 @@ export const theMiddle: Lesson = {
           {
             id: "turn",
             changes: "action",
+            next: true,
             from: "last",
             say: "Say you bet $10 and they called. The turn is the [9s]. $41 in the middle.",
             table: { spot: aceJackRiver, at: { street: "turn", acts: 1 } },
@@ -857,6 +858,7 @@ export const theMiddle: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
             say: "They called $30. The river is the [2h]. $101 in the middle.",
             table: { spot: aceJackRiver },

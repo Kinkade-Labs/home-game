@@ -13,13 +13,12 @@ const regCalls = vary(twoCallers, {
 /** One nit, one call, for the what-if. */
 const nitAlone: Spot = {
   id: "ranging.nit-call",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "HJ",
   cards: "Ac Kc",
   villains: { CO: { type: "nit" } },
   line: {
-    pre: "HJ raise 20, CO call, BTN fold, SB fold, BB fold",
+    pre: "HJ raise 10, CO call, BTN fold, SB fold, BB fold",
     flop: { cards: "9s 6d 2c", acts: "" },
   },
 };
@@ -27,13 +26,13 @@ const nitAloneReg = vary(nitAlone, {
   id: "ranging.nit-call-reg",
   villains: { CO: { type: "reg", notes: "Has re-raised four times in the last hour." } },
 });
-const nitShort = vary(nitAlone, { id: "ranging.nit-call-short", villains: { CO: { stack: 140 } } });
+const nitShort = vary(nitAlone, { id: "ranging.nit-call-short", villains: { CO: { stack: 70 } } });
 const nitBlind: Spot = {
   ...nitAlone,
   id: "ranging.nit-call-blind",
   hero: "BTN",
   villains: { BB: { type: "nit" } },
-  line: { pre: "BTN raise 20, SB fold, BB call", flop: { cards: "9s 6d 2c", acts: "BB check" } },
+  line: { pre: "BTN raise 10, SB fold, BB call", flop: { cards: "9s 6d 2c", acts: "BB check" } },
 };
 
 const openAfterTrap: Spot = {
@@ -119,7 +118,7 @@ export const STARTING_POINT: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You make it $20 with [Ac Kc]. The cutoff, a {nit}, looks at his cards, counts out four red chips and calls.\n\nThere's no flop yet. He could have folded, called or raised, and he called. That's already most of what you'll ever know about his hand.",
+          text: "You make it $10 with [Ac Kc]. The cutoff, a {nit}, looks at his cards, counts out two red chips and calls.\n\nThere's no flop yet. He could have folded, called or raised, and he called. That's already most of what you'll ever know about his hand.",
         },
         {
           kind: "question",
@@ -140,7 +139,7 @@ export const STARTING_POINT: Lesson = {
                 id: "aq",
                 label: "A-Q suited",
                 right: false,
-                why: "He likes it. He doesn't like it enough to make it $65.",
+                why: "He likes it. He doesn't like it enough to make it $35.",
               },
               {
                 id: "eight-five",
@@ -178,7 +177,7 @@ export const STARTING_POINT: Lesson = {
         },
         {
           kind: "range",
-          title: "A nit, facing your $20",
+          title: "A nit, facing your $10",
           layers: [
             { label: "Calls", range: "22-JJ, AJs-AQs, KQs, AQo", tone: "medium" },
             { label: "Re-raises, so not here", range: "QQ+, AK", tone: "gone" },
@@ -200,7 +199,7 @@ export const STARTING_POINT: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Same seat, same $20, different person. This is a {reg} who's re-raised four times in the last hour. He plays about twice as many hands as the nit here, and they're all painted in below: calls and re-raises together.\n\nThen he just calls.",
+          text: "Same seat, same $10, different person. This is a {reg} who's re-raised four times in the last hour. He plays about twice as many hands as the nit here, and they're all painted in below: calls and re-raises together.\n\nThen he just calls.",
         },
         {
           kind: "question",
@@ -236,7 +235,7 @@ export const STARTING_POINT: Lesson = {
             think: "read",
             concepts: ["capped", "closing-the-action"],
             kind: "choice",
-            prompt: "Two people called the same $20. Who can have pocket kings?",
+            prompt: "Two people called the same $10. Who can have pocket kings?",
             options: [
               {
                 id: "her",
@@ -274,7 +273,69 @@ export const STARTING_POINT: Lesson = {
             { label: "Everything else she calls with", range: REC_CALLS_ALL, tone: "medium" },
             { label: "Big hands she didn't raise", range: "QQ+, AK", tone: "value" },
           ],
-          note: "About 30% of all hands. She was last to act, so nobody could raise behind her and the price was good. That lets in a lot of pretty, hopeless cards.",
+          note: "As it was before the flop: about 30% of all hands. She was last to act, so nobody could raise behind her and the price was good. That lets in a lot of pretty, hopeless cards.",
+        },
+      ],
+    },
+    {
+      id: "in-words",
+      title: "Say it in one breath",
+      blocks: [
+        {
+          kind: "text",
+          text: "Nobody's drawing grids at the table. What you carry to the flop is a sentence, and four of them cover most of the room when you've raised.",
+        },
+        {
+          kind: "compare",
+          head: ["Who called you", "Say", "About"],
+          rows: [
+            ["A nit", "pairs and big cards", "1 hand in 15"],
+            ["A reg on the button", "pairs, suited aces, suited neighbors", "1 in 8"],
+            [
+              "A rec in the big blind",
+              "any pair, any suited ace, pretty suited cards, two face cards",
+              "1 in 4 up to 1 in 2",
+            ],
+            ["A {station} or a {whale}", "an ace, a suit, a pair, a hunch", "half, or more"],
+          ],
+          note: "The rec's list is the one people argue about. In this module she plays about a quarter of her hands from there. At a loose Friday game it can be nearly half, and then every list below gets longer at the bottom.",
+        },
+        {
+          kind: "text",
+          text: "Then add half a sentence about the top: “and no big pairs, he'd have raised”, or “and she can still have aces”. That's a whole starting range in about four seconds.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "station-sentence",
+            think: "read",
+            concepts: ["range", "station"],
+            kind: "choice",
+            prompt:
+              "You make it $10 and the station on your left calls, as he has all night. Which sentence do you take to the flop?",
+            options: [
+              {
+                id: "nit-list",
+                label: "“Pairs and big cards. It was a raise, after all”",
+                verdict: "wrong",
+                why: "That's the nit's sentence. For this man, calling a raise isn't a big step.",
+              },
+              {
+                id: "anything",
+                label: "“Could be anything”",
+                verdict: "wrong",
+                why: "It feels honest and it's useless. J-4 offsuit did fold. And if you start with “anything”, you've got nothing to cut when he calls the flop.",
+              },
+              {
+                id: "wide-list",
+                label: "“Pairs, aces, most suited stuff, big pairs still in”",
+                verdict: "best",
+                why: "Wide, with a shape, and with the top left on because he never raises it.",
+              },
+            ],
+            explain:
+              "A wide list is still a list. You'll cut it on the flop, and you can only cut something you've said.",
+          },
         },
       ],
     },
@@ -292,8 +353,8 @@ export const STARTING_POINT: Lesson = {
           rows: [
             [
               "limp first in, up front",
-              "folding, with five people still to act",
-              "a real hand, now and then a trap",
+              "folding, with everyone still to act",
+              "something they like the look of, now and then a trap",
             ],
             ["limp on the button", "folding for one more dollar", "nearly anything"],
             ["raise two limpers", "a cheap flop with everyone", "stronger than a normal open"],
@@ -488,7 +549,8 @@ export const STARTING_POINT: Lesson = {
                 think: "read",
                 concepts: ["capped"],
                 kind: "choice",
-                prompt: "The nit calls your $20 with $1,000 behind. What's the middle of his list?",
+                prompt:
+                  "The nit calls your $10 with $300 in front of him. What does he have most often?",
                 options: [
                   {
                     id: "broadway",
@@ -525,7 +587,7 @@ export const STARTING_POINT: Lesson = {
                   think: "read",
                   concepts: ["capped", "reg"],
                   kind: "choice",
-                  prompt: "He calls the same $20. What's different about his list?",
+                  prompt: "He calls the same $10. What's different about his list?",
                   options: [
                     {
                       id: "stronger",
@@ -556,7 +618,7 @@ export const STARTING_POINT: Lesson = {
                 id: "short",
                 changes: "depth",
                 from: "start",
-                say: "The nit's back, but he's had a bad night. He started this hand with $140.",
+                say: "The nit's back, but he's had a bad night. He started this hand with $70.",
                 table: { spot: nitShort, at: afterCall },
                 question: {
                   id: "short",
@@ -564,7 +626,7 @@ export const STARTING_POINT: Lesson = {
                   concepts: ["set-mining", "effective-stack"],
                   kind: "choice",
                   prompt:
-                    "He calls $20 and leaves himself $120. Which part of his usual call shrinks most?",
+                    "He calls $10 and leaves himself $60. Which part of his usual call shrinks most?",
                   options: [
                     {
                       id: "big-cards",
@@ -576,13 +638,13 @@ export const STARTING_POINT: Lesson = {
                       id: "nothing",
                       label: "None of it. He looks at his cards, not his chips",
                       verdict: "fine",
-                      why: "True of a lot of recs. This nit does the sums before he puts in $20.",
+                      why: "True of a lot of recs. This nit does the sums before he puts in $10.",
                     },
                     {
                       id: "small-pairs",
                       label: "The small pairs: 2-2 through 7-7 or so",
                       verdict: "best",
-                      why: "They call to flop a set and win a stack. Seven times out of eight they don't, and $120 doesn't cover the misses. A careful player knows that.",
+                      why: "They call to flop a set and win a stack. Seven times out of eight they don't, and $60 doesn't cover the misses. A careful player knows that.",
                     },
                   ],
                   explain:
@@ -595,7 +657,7 @@ export const STARTING_POINT: Lesson = {
                 id: "blind",
                 changes: "position",
                 from: "start",
-                say: "Everyone has $1,000 again. This time you raise from the button and the nit calls in the big blind.",
+                say: "Everyone has $300 again. This time you raise from the button and the nit calls in the big blind.",
                 table: { spot: nitBlind, at: { street: "pre", acts: 3 } },
                 question: {
                   id: "blind",
@@ -608,7 +670,7 @@ export const STARTING_POINT: Lesson = {
                       id: "tighter",
                       label: "He's tighter: the blinds are the worst seats",
                       verdict: "wrong",
-                      why: "They are, and that would make him pickier about paying full price. He's already $5 in and nobody can raise him off it.",
+                      why: "They are, and that would make him pickier about paying full price. He's already $2 in and nobody can raise him off it.",
                     },
                     {
                       id: "uncapped",
@@ -646,17 +708,19 @@ export const STARTING_POINT: Lesson = {
   takeaways: [
     "Before the flop comes, say two things: what they'd have folded, and what they'd have raised.",
     "A call only rules out aces if this person re-raises aces.",
+    "Take a sentence to the flop: what's in it, and whether the top's still on. “Anything” isn't a sentence.",
     "Same nine sets. One time in eight for the nit, one in thirty-five for the rec. The list they came from is the difference.",
   ],
   drills: [
     {
       id: "paint-the-nit",
-      table: { spot: nitFacesUtg, at: { street: "pre", acts: 2 } },
-      tags: tags(1, "pre", "out", ["nit"], { depth: "normal" }),
+      table: { spot: nitFacesUtg },
+      tags: tags(1, "flop", "out", ["nit"], { depth: "normal" }),
       questions: [
         {
           id: "paint",
           think: "read",
+          at: { street: "pre", acts: 2 },
           concepts: ["range", "capped", "nit"],
           kind: "range",
           prompt:
@@ -673,7 +737,7 @@ export const STARTING_POINT: Lesson = {
           concepts: ["overpair", "set"],
           kind: "choice",
           prompt:
-            "The flop will be [8c 5d 2s]. With the list you just painted, what's he holding most often?",
+            "The flop is [8c 5d 2s]. With the list you just painted, what's he holding most often?",
           options: [
             {
               id: "set",
@@ -720,7 +784,7 @@ export const STARTING_POINT: Lesson = {
           options: [
             {
               id: "stronger-up-front",
-              label: "Shorter and better, with a trap in it now and then",
+              label: "A bit shorter and a bit better, with a trap in it now and then",
               verdict: "best",
               why: "He chose to pay $2 with five people still to speak.",
             },
@@ -734,11 +798,11 @@ export const STARTING_POINT: Lesson = {
               id: "weaker",
               label: "Weaker. Good hands raise from up front",
               verdict: "wrong",
-              why: "His very best ones might. But A-J, K-Q and nines limp all night in this game.",
+              why: "His very best ones do. But A-9, K-J and sevens limp all night in this game, and that's better than what limps the button.",
             },
           ],
           explain:
-            "Up front he had a good reason to fold rubbish and he still came in. On the button he'd limp nearly a third of the deck. You can still raise him with A-J here. Just expect better company when he calls.",
+            "Loose as he is, J-4 and 9-3 went in the muck up front, and on the button he limps those too. The early limp also hides better hands: a K-Q or eights that he'd have raised from a later seat. The difference is real and it isn't huge. A-J is worth a raise against both, because it wins about six times in ten.",
         },
       ],
     },
@@ -951,6 +1015,7 @@ export const STARTING_POINT: Lesson = {
         {
           id: "before-the-flop",
           think: "read",
+          at: { street: "pre", acts: 7 },
           concepts: ["limp", "capped"],
           kind: "sort",
           prompt:
@@ -990,6 +1055,7 @@ export const STARTING_POINT: Lesson = {
         {
           id: "flop-call",
           think: "read",
+          at: { street: "flop", acts: 3 },
           concepts: ["combo", "range"],
           kind: "choice",
           prompt:
@@ -1057,12 +1123,11 @@ export const STARTING_POINT: Lesson = {
           table: {
             spot: {
               id: "ranging.nit-reraise",
-              blinds: [2, 5],
-              stack: 1000,
+              stack: 300,
               hero: "CO",
               cards: "Jd Jh",
               villains: { BTN: { type: "nit" } },
-              line: { pre: "CO raise 20, BTN raise 70, SB fold, BB fold" },
+              line: { pre: "CO raise 10, BTN raise 35, SB fold, BB fold" },
             },
           },
           question: {
@@ -1070,7 +1135,7 @@ export const STARTING_POINT: Lesson = {
             think: "read",
             concepts: ["3-bet", "nit"],
             kind: "choice",
-            prompt: "The nit makes it $70. What is his list?",
+            prompt: "The nit makes it $35. What is his list?",
             options: [
               {
                 id: "good",
@@ -1100,16 +1165,15 @@ export const STARTING_POINT: Lesson = {
             id: "maniac",
             changes: "player",
             from: "start",
-            say: "Same $70. Now it's the maniac.",
+            say: "Same $35. Now it's the maniac.",
             table: {
               spot: {
                 id: "ranging.maniac-reraise",
-                blinds: [2, 5],
-                stack: 1000,
+                stack: 300,
                 hero: "CO",
                 cards: "Jd Jh",
                 villains: { BTN: { type: "maniac" } },
-                line: { pre: "CO raise 20, BTN raise 70, SB fold, BB fold" },
+                line: { pre: "CO raise 10, BTN raise 35, SB fold, BB fold" },
               },
             },
             question: {

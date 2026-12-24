@@ -50,7 +50,7 @@ export const lookingBack: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Here's a hand to be honest about. You raised under the gun with [As Jh], got four callers, and flopped two pair. Two of them paid $35. On the [Ks] you bet $60, and the small blind, who hasn't raised after the flop all evening, makes it $125.",
+          text: "You've met this one before, a $2/$5 night with eight of you and everybody deep. Now it's yours to be honest about. You raised under the gun with [As Jh], got four callers, and flopped two pair. Two of them paid $35. On the [Ks] you bet $60, and the small blind, who hasn't raised after the flop all evening, makes it $125.",
         },
         {
           kind: "question",
@@ -609,9 +609,9 @@ export const lookingBack: Lesson = {
             },
             {
               id: "often",
-              label: "The $25 you call and fold away in the big blind, most orbits",
+              label: "The $8 you call in the big blind and give up on the flop, most orbits",
               verdict: "best",
-              why: "It comes up fifteen times a night. A small mistake you make all the time is a big one.",
+              why: "It comes up maybe ten times a night. That's $80, in a hand you don't remember playing.",
             },
             {
               id: "worst",

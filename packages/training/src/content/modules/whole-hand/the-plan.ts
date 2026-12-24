@@ -55,31 +55,29 @@ const queensRaised = vary(queens, {
 
 const kingsUpNit: Spot = {
   id: "whole-hand.ak-nit-turn-raise",
-  blinds: [2, 5],
-  stack: 700,
+  stack: 300,
   hero: "CO",
   cards: "Ac Kh",
   villains: {
     BTN: { type: "nit", notes: "Has raised after the flop once tonight. It was a set." },
   },
   line: {
-    pre: "CO raise 20, BTN call",
-    flop: { cards: "Kd 9s 5c", acts: "CO bet 30, BTN call" },
-    turn: { card: "3h", acts: "CO bet 80, BTN raise 240" },
+    pre: "CO raise 10, BTN call",
+    flop: { cards: "Kd 9s 5c", acts: "CO bet 15, BTN call" },
+    turn: { card: "3h", acts: "CO bet 40, BTN raise 120" },
   },
 };
 
 const nutDraw: Spot = {
   id: "whole-hand.a5-hearts",
-  blinds: [2, 5],
-  stack: 600,
+  stack: 250,
   hero: "BTN",
   cards: "Ah 5h",
   villains: {
     BB: { type: "rec", notes: "Calls a flop bet with any pair. Lets a few go on the turn." },
   },
   line: {
-    pre: "BTN raise 20, BB call",
+    pre: "BTN raise 10, BB call",
     flop: { cards: "Qh 8h 3c", acts: "BB check" },
   },
 };
@@ -114,7 +112,7 @@ export const thePlan: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "They raised to $15, you made it $75 from the small blind, they called. Now there's $155 out there, you've got top pair with the best kicker, and you have to go first.\n\nYou're going to bet. Fine. What happens after that?",
+          text: "They raised to $8, you made it $40 from the small blind, they called. Now there's $82 out there, you've got top pair with the best kicker, and you have to go first.\n\nYou're going to bet. Fine. What happens after that? Earlier on we looked one street ahead. This time say the whole hand, all three streets, before you touch a chip.",
         },
         {
           kind: "question",
@@ -135,9 +133,9 @@ export const thePlan: Lesson = {
               },
               {
                 id: "see",
-                label: "“Bet $75 and see what they do. I'll work the turn out when it gets here.”",
+                label: "“Bet $40 and see what they do. I'll work the turn out when it gets here.”",
                 verdict: "wrong",
-                why: "It's what most of us do. The trouble is you'll be working it out with $300 in the pot and your heart going, instead of now.",
+                why: "It's what most of us do. The trouble is you'll be working it out with $160 in the pot and your heart going, instead of now.",
               },
               {
                 id: "strong",
@@ -167,7 +165,7 @@ export const thePlan: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "How many bets you get comes out of the middle part, so start there. This is a rec who raised and then called $60 more. They'd have put in another raise with aces or kings most of the time. What they've got left is pairs, big cards and a few good-looking suited hands.",
+          text: "How many bets you get comes out of the middle part, so start there. This is a rec who raised and then called $32 more. They'd have put in another raise with aces or kings most of the time. What they've got left is pairs, big cards and a few good-looking suited hands.",
         },
         {
           kind: "question",
@@ -230,14 +228,14 @@ export const thePlan: Lesson = {
           kind: "math",
           title: "Half the pot, three times",
           lines: [
-            { say: "You bet $75 and they call", sum: "155 + 75 + 75", is: 305, unit: "$" },
-            { say: "You bet $155 and they call", sum: "305 + 155 + 155", is: 615, unit: "$" },
-            { say: "What's left for the river", sum: "525 - 75 - 155", is: 295, unit: "$" },
+            { say: "You bet $40 and they call", sum: "82 + 40 + 40", is: 162, unit: "$" },
+            { say: "You bet $80 and they call", sum: "162 + 80 + 80", is: 322, unit: "$" },
+            { say: "What's left for the river", sum: "260 - 40 - 80", is: 140, unit: "$" },
           ],
         },
         {
           kind: "text",
-          text: "So the river bet is the rest of it, $295 into $615. Three ordinary sizes, no drama, and the whole stack is in.\n\nPeople check this flop “to keep the pot small”, then see a safe turn and wish they hadn't. You can still catch up from there, with $155 on the turn and $370 on the river. But that's two big scary bets where you could have had three polite ones, and tens call polite bets.",
+          text: "So the river bet is the rest of it, $140 into $322. Three ordinary sizes, no drama, and the whole stack is in.\n\nPeople check this flop “to keep the pot small”, then see a safe turn and wish they hadn't. You can still catch up from there, with $80 on the turn and $180 on the river. But that's two big scary bets where you could have had three polite ones, and tens call polite bets.",
         },
         {
           kind: "question",
@@ -266,7 +264,7 @@ export const thePlan: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Plans go wrong in two ways, and they're opposites. You drop a good one because the last call made you nervous. Or you keep a dead one because you've already put $200 in.\n\nThe test is the same for both. Did something happen that changes what they have? A raise did. A card that helps the hands they called with did. Your stomach didn't, and neither did the money, which isn't yours any more.",
+          text: "Plans go wrong in two ways, and they're opposites. You drop a good one because the last call made you nervous. Or you keep a dead one because you've already put $120 in.\n\nThe test is the same for both. Did something happen that changes what they have? A raise did. A card that helps the hands they called with did. Your stomach didn't, and neither did the money, which isn't yours any more.",
         },
         {
           kind: "question",
@@ -295,7 +293,7 @@ export const thePlan: Lesson = {
                 in: "news",
                 why: "Third spade, and K-Q, A-Q and Q-J all just passed you.",
               },
-              { id: "in-deep", label: "You've put $150 in already", in: "nerves" },
+              { id: "in-deep", label: "You've put $80 in already", in: "nerves" },
               {
                 id: "last-hand",
                 label: "Top pair lost you a stack at nine o'clock",
@@ -304,7 +302,7 @@ export const thePlan: Lesson = {
               },
               {
                 id: "lead",
-                label: "The river comes and you hear they folded tens on the last hand like this",
+                label: "Somebody mentions they folded tens on the river the last time you did this",
                 in: "news",
                 why: "It's about them, and it's about this spot. One fewer group pays the third bet.",
               },
@@ -338,7 +336,7 @@ export const thePlan: Lesson = {
                 concepts: ["line", "barrel", "value-target"],
                 kind: "act",
                 prompt:
-                  "You bet $75 and they called. The turn's the [3h]. $305 in the middle, $450 behind.",
+                  "You bet $40 and they called. The turn's the [3h]. $162 in the middle, $220 behind.",
                 options: [
                   {
                     id: "check",
@@ -376,7 +374,7 @@ export const thePlan: Lesson = {
                   think: "choose",
                   concepts: ["line", "scare-card", "blocker"],
                   kind: "act",
-                  prompt: "Third spade, and an ace. $305 in the middle.",
+                  prompt: "Third spade, and an ace. $162 in the middle.",
                   options: [
                     {
                       id: "check",
@@ -394,8 +392,8 @@ export const thePlan: Lesson = {
                     {
                       id: "shove",
                       act: "allin",
-                      verdict: "wrong",
-                      why: "Three spades out and $450 to call: worse aces start to feel sick. You want them comfortable.",
+                      verdict: "fine",
+                      why: "A-Q probably can't help itself. A-T with no spade might, for $220, and there's no rush: you've still got a river.",
                     },
                   ],
                   explain:
@@ -408,7 +406,7 @@ export const thePlan: Lesson = {
                 id: "raised-flop",
                 changes: "action",
                 from: "start",
-                say: "Rewind to the flop. You bet $75 and they make it $225.",
+                say: "Rewind to the flop. You bet $40 and they make it $120.",
                 table: { spot: aceJackRaised },
                 question: {
                   id: "what-died",
@@ -422,23 +420,23 @@ export const thePlan: Lesson = {
                       id: "trips",
                       label: "An eight. A raise on a paired board means trips.",
                       verdict: "wrong",
-                      why: "In a cheap pot, yes. Which eights called a re-raise to $75, though? Pocket eights is one hand, and most of the others were folded before the flop.",
+                      why: "In a cheap pot, yes. Which eights called a re-raise to $40, though? Pocket eights is one hand. After that it's a few suited ones, on a night when they felt like it.",
                     },
                     {
                       id: "bluff",
                       label: "Nothing much. They're trying to push you off it.",
                       verdict: "wrong",
-                      why: "Recs don't often wake up with a pure bluff for $225. It's a real hand or a big draw. The question is whether it's a better hand than yours.",
+                      why: "Recs don't often wake up with a pure bluff for $120. It's a real hand or a big draw. The question is whether it's a better hand than yours.",
                     },
                     {
                       id: "few-monsters",
-                      label: "Q-Q, a few jacks and spades. Trips are nearly impossible.",
+                      label: "Q-Q, some jacks and big spades. Hardly any eights.",
                       verdict: "best",
-                      why: "Two eights and a jack are on the board and you hold another jack. 8-8 and J-J are one combo each, and they don't call $60 more with 8-7.",
+                      why: "Two eights and a jack are on the board and you hold another jack. 8-8 and J-J are one combo each, and $32 more before the flop saw off most of the 8-7s.",
                     },
                   ],
                   explain:
-                    "The plan for three bets is dead: they've changed the price and shown real strength. But “I'd stop for a raise” meant stop and look. Look, and the hands you were scared of mostly aren't there. You're not folding for $150 more into $455, and you've got $450 behind, so call or get it in.\n\nOn a flop like J-8-7, where two pair and sets are easy to have, the same raise from the same person is a very different conversation.",
+                    "The plan for three bets is dead: they've changed the price and shown real strength. But “I'd stop for a raise” meant stop and look. Look, and the hands you were scared of mostly aren't there. You're not folding for $80 more into $242, and you've got $220 behind, so call or get it in.\n\nOn a flop like J-8-7, where two pair and sets are easy to have, the same raise from the same person is a very different conversation.",
                 },
                 shift:
                   "The number of bets and who they were for both went. What carried over was the range you'd already built, minus the hands that would have just called.",
@@ -460,7 +458,7 @@ export const thePlan: Lesson = {
           lines: [
             {
               think: "read",
-              text: "Start with who called before the flop. Take out what would have just called $75. What's left is Q-Q, some jacks, big spades.",
+              text: "Start with who called before the flop. Take out what would have just called $40. What's left is Q-Q, some jacks, big spades.",
             },
             {
               think: "goal",
@@ -594,105 +592,89 @@ export const thePlan: Lesson = {
     },
     {
       id: "kings-quietly",
+      table: { spot: aceKing },
       tags: {
         level: 1,
         players: ["rec"],
-        street: "turn",
+        street: "river",
         depth: "deep",
         position: "in",
         pot: "single",
         multiway: false,
       },
-      questions: [],
-      whatIf: {
-        id: "ak-down-to-river",
-        title: "Ace-king, street by street",
-        start: {
-          table: stop(aceKing, "turn", 1),
-          question: {
-            id: "ak-turn",
-            think: "choose",
-            concepts: ["barrel", "value-target"],
-            kind: "act",
-            prompt:
-              "You bet $15 and they called. The turn's the [2h] and they check. $55 in the middle.",
-            options: [
-              {
-                id: "check",
-                act: "check",
-                verdict: "wrong",
-                why: "One street from kings and eights, skipped. They weren't about to bet for you.",
-              },
-              {
-                id: "small",
-                act: "bet",
-                size: 0.33,
-                verdict: "fine",
-                why: "Called by all the same hands that call $40.",
-              },
-              {
-                id: "good",
-                act: "bet",
-                size: 0.73,
-                verdict: "best",
-                why: "A king pays this. So does an eight that likes itself, and you're setting up a proper river bet.",
-              },
-            ],
-            explain:
-              "Nothing came in, nobody raised, and the hands you were betting for are all still there. Second of three.",
-          },
-        },
-        twists: [
-          {
-            id: "ak-river-jack",
-            changes: "action",
-            from: "last",
-            say: "You bet $40 and they called. The river's the [Jc]. They check a third time.",
-            table: { spot: aceKing },
-            question: {
-              id: "ak-river",
-              think: "choose",
-              concepts: ["value-target", "elastic", "line"],
-              kind: "act",
-              prompt: "$135 in the middle, $233 behind.",
-              options: [
-                {
-                  id: "check",
-                  act: "check",
-                  verdict: "wrong",
-                  why: "K-J got there. That's a few hands. All the other kings are waiting to be asked.",
-                },
-                {
-                  id: "third",
-                  act: "bet",
-                  size: 0.33,
-                  verdict: "fine",
-                  why: "Gets eights as well as kings. Not a bad idea; you're just giving the kings a discount.",
-                },
-                {
-                  id: "most",
-                  act: "bet",
-                  size: 0.67,
-                  verdict: "best",
-                  why: "Kings call $90. A few eights do too.",
-                },
-                {
-                  id: "shove",
-                  act: "allin",
-                  verdict: "wrong",
-                  why: "$233 into $135 is where K-5 finally finds the fold button, and K-J doesn't.",
-                },
-              ],
-              explain:
-                "The jack makes two pair for K-J and J-8 and does nothing for the other kings. Two hands improving isn't a cancelled plan. If they'd bet into you or raised, that's when you look again.",
+      questions: [
+        {
+          id: "ak-turn",
+          at: { street: "turn", acts: 1 },
+          think: "choose",
+          concepts: ["barrel", "value-target"],
+          kind: "act",
+          prompt:
+            "You bet $15 and they called. The turn's the [2h] and they check. $55 in the middle.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "wrong",
+              why: "One street from kings and eights, skipped. They weren't about to bet for you.",
             },
-            shift:
-              "A card came that you'd notice, and the answer was still “do what you said”. What moved is the size: on the last street there are no draws paying, so you're choosing a price for kings.",
-          },
-        ],
-        lesson:
-          "Three bets, planned on the flop, each one taking a few seconds. Most good value hands should feel this dull.",
-      },
+            {
+              id: "small",
+              act: "bet",
+              size: 0.33,
+              verdict: "fine",
+              why: "Called by all the same hands that call $40.",
+            },
+            {
+              id: "good",
+              act: "bet",
+              size: 0.73,
+              verdict: "best",
+              why: "A king pays this. So does an eight that likes itself, and you're setting up a proper river bet.",
+            },
+          ],
+          explain:
+            "Nothing came in, nobody raised, and the hands you were betting for are all still there. Second of three.",
+        },
+        {
+          id: "ak-river",
+          think: "choose",
+          concepts: ["value-target", "elastic", "line"],
+          kind: "act",
+          prompt:
+            "You bet $40 and they called. The river's the [Jc]. They check a third time. $135 in the middle, $233 behind.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "wrong",
+              why: "K-J got there. That's a few hands. All the other kings are waiting to be asked.",
+            },
+            {
+              id: "third",
+              act: "bet",
+              size: 0.33,
+              verdict: "fine",
+              why: "Gets eights as well as kings. Not a bad idea; you're just giving the kings a discount.",
+            },
+            {
+              id: "most",
+              act: "bet",
+              size: 0.67,
+              verdict: "best",
+              why: "Kings call $90. A few eights do too.",
+            },
+            {
+              id: "shove",
+              act: "allin",
+              verdict: "wrong",
+              why: "$233 into $135 is where K-5 finally finds the fold button, and K-J doesn't.",
+            },
+          ],
+          explain:
+            "The jack makes two pair for K-J and J-8 and does nothing for the other kings. Two hands improving isn't a cancelled plan. If they'd bet into you or raised, that's when you look again.\n\nWhat's different about this street is the size. No draws are left to pay you, so you're picking a price for kings.\n\nThree bets, planned on the flop, a few seconds each. Most good value hands should feel this dull.",
+        },
+      ],
     },
     {
       id: "jacks-and-the-nit",
@@ -823,6 +805,7 @@ export const thePlan: Lesson = {
           {
             id: "qq-river",
             changes: "action",
+            next: true,
             from: "last",
             say: "You bet $30 and they called. The river's the [8h] and they check.",
             table: { spot: queens },
@@ -928,7 +911,7 @@ export const thePlan: Lesson = {
               in: "nerves",
               why: "Taking ages to call usually means a hand that nearly folded.",
             },
-            { id: "sunk", label: "“I'd put $150 in, I couldn't fold then.”", in: "nerves" },
+            { id: "sunk", label: "“I'd put $120 in, I couldn't fold then.”", in: "nerves" },
             {
               id: "quit",
               label:
@@ -955,7 +938,7 @@ export const thePlan: Lesson = {
         level: 1,
         players: ["nit"],
         street: "turn",
-        depth: "normal",
+        depth: "deep",
         position: "out",
         pot: "single",
         multiway: false,
@@ -967,7 +950,7 @@ export const thePlan: Lesson = {
           concepts: ["nit", "range"],
           kind: "choice",
           prompt:
-            "Your plan was three bets for worse kings. You bet $80 on the turn and the nit makes it $240. What's that, mostly?",
+            "Your plan was three bets for worse kings. You bet $40 on the turn and the nit makes it $120. What's that, mostly?",
           options: [
             {
               id: "kings",
@@ -996,13 +979,13 @@ export const thePlan: Lesson = {
           think: "choose",
           concepts: ["nit", "line", "pot-odds"],
           kind: "act",
-          prompt: "$160 more to call, $427 in the middle, $130 of that yours.",
+          prompt: "$80 more to call, $213 in the middle, $65 of that yours.",
           options: [
             {
               id: "fold",
               act: "fold",
               verdict: "best",
-              why: "Against sets you win about one time in fifty. The $130 was a fine investment that didn't work.",
+              why: "Against sets you win about one time in fifty. The $65 was a fine investment that didn't work.",
             },
             {
               id: "call",

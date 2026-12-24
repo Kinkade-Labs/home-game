@@ -24,7 +24,7 @@ export const ninesNit = vary(nines, {
   villains: {
     BTN: {
       type: "nit",
-      notes: "Three hands played in an hour. All three went to showdown looking healthy.",
+      notes: "Three hands played in an hour. Missed one of the flops and checked it.",
     },
   },
 });
@@ -37,8 +37,7 @@ export const ninesTurn = vary(nines, {
 });
 export const eightSeven: Spot = {
   id: "facing-bets.eight-seven-float",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "8c 7c",
   villains: {
@@ -50,18 +49,18 @@ export const eightSeven: Spot = {
     },
   },
   line: {
-    pre: "CO raise 20, BTN call",
-    flop: { cards: "9h 5c 2s", acts: "CO bet 25, BTN call" },
+    pre: "CO raise 10, BTN call",
+    flop: { cards: "9h 5c 2s", acts: "CO bet 12, BTN call" },
     turn: { card: "Qc", acts: "CO check" },
   },
 };
 export const eightSevenBetAgain = vary(eightSeven, {
   id: "facing-bets.eight-seven-bet-again",
-  line: { turn: { card: "Qc", acts: "CO bet 75" } },
+  line: { turn: { card: "Qc", acts: "CO bet 35" } },
 });
 export const eightSevenBlank = vary(eightSeven, {
   id: "facing-bets.eight-seven-blank",
-  line: { turn: { card: "2d", acts: "CO bet 75" } },
+  line: { turn: { card: "2d", acts: "CO bet 35" } },
 });
 export const eightSevenTrapper = vary(eightSeven, {
   id: "facing-bets.eight-seven-trapper",
@@ -78,15 +77,14 @@ export const eightSevenBigBlind: Spot = {
   id: "facing-bets.eight-seven-big-blind",
   hero: "BB",
   line: {
-    pre: "CO raise 20, BB call",
-    flop: { cards: "9h 5c 2s", acts: "BB check, CO bet 25, BB call" },
+    pre: "CO raise 10, BB call",
+    flop: { cards: "9h 5c 2s", acts: "BB check, CO bet 12, BB call" },
     turn: { card: "Qc", acts: "" },
   },
 };
 export const threeClubs: Spot = {
   id: "facing-bets.second-pair-three-clubs",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "Ah 8h",
   villains: {
@@ -96,15 +94,15 @@ export const threeClubs: Spot = {
     },
   },
   line: {
-    pre: "BTN raise 25, BB call",
-    flop: { cards: "Jc 8c 6c", acts: "BB bet 25, BTN call" },
-    turn: { card: "3d", acts: "BB bet 50, BTN call" },
-    river: { card: "2s", acts: "BB bet 100" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Jc 8c 6c", acts: "BB bet 10, BTN call" },
+    turn: { card: "3d", acts: "BB bet 20, BTN call" },
+    river: { card: "2s", acts: "BB bet 40" },
   },
 };
 export const threeClubsNoFlush = vary(threeClubs, {
   id: "facing-bets.second-pair-no-flush",
-  line: { flop: { cards: "Jc 8d 6h", acts: "BB bet 25, BTN call" } },
+  line: { flop: { cards: "Jc 8d 6h", acts: "BB bet 10, BTN call" } },
 });
 export const threeClubsAce = vary(threeClubs, {
   id: "facing-bets.second-pair-ace-of-clubs",
@@ -173,8 +171,9 @@ export const jacks: Spot = {
   cards: "Js Jc",
   villains: {
     MP: {
-      type: "nit",
-      notes: "Two hours in. Has re-raised before the flop once before this, and it was kings.",
+      type: "reg",
+      notes:
+        "Re-raises an early opener with queens or better and ace-king. You've paid to see three river shoves in pots like this: aces, ace-king, ace-king.",
     },
   },
   line: {
@@ -184,17 +183,16 @@ export const jacks: Spot = {
     river: { card: "2s", acts: "UTG check, MP bet 700" },
   },
 };
-export const jacksManiac = vary(jacks, {
-  id: "facing-bets.jacks-shove-maniac",
+export const jacksNit = vary(jacks, {
+  id: "facing-bets.jacks-shove-nit",
   villains: {
     MP: {
-      type: "maniac",
-      notes:
-        "Has re-raised nine times tonight. Turned over ace-queen and eight-seven after shoving.",
+      type: "nit",
+      notes: "Two hours in. One other re-raise before the flop, and it was kings.",
     },
   },
 });
-export const jacksSmall = vary(jacks, {
+export const jacksSmall = vary(jacksNit, {
   id: "facing-bets.jacks-bet-120",
   line: { river: { card: "2s", acts: "UTG check, MP bet 120" } },
 });
@@ -213,7 +211,7 @@ export const flopRaise: Spot = {
     BB: {
       type: "rec",
       notes:
-        "Plays a lot of hands and mostly calls. Lost with a flopped set an hour ago and is still talking about it.",
+        "Plays a lot of hands and mostly calls. Raised one flop tonight, with two pair. Lost with a set an hour ago and is still talking about it.",
     },
   },
   line: {
@@ -235,10 +233,17 @@ export const flopRaiseManiac = vary(flopRaise, {
     BB: { type: "maniac", notes: "Third raise of a flop bet in half an hour. One was a gutshot." },
   },
 });
-export const flopRaiseShort = vary(flopRaise, {
-  id: "facing-bets.ace-queen-flop-raise-short",
-  stack: 250,
-});
+/** The same hand at our game, from somebody who started with $100. */
+export const flopJam: Spot = {
+  id: "facing-bets.ace-queen-short-jam",
+  hero: "BTN",
+  cards: "Ad Qh",
+  villains: { BB: { type: "rec", stack: 100, notes: "Bought in for $100 an hour ago." } },
+  line: {
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Qs Ts 4h", acts: "BB check, BTN bet 15, BB allin" },
+  },
+};
 export const lateRaise: Spot = {
   id: "facing-bets.top-two-turn-raise",
   players: 8,
@@ -298,7 +303,11 @@ export const lead: Spot = {
   hero: "BTN",
   cards: "Ac Qc",
   villains: {
-    CO: { type: "rec", notes: "Checks to the raiser. Hasn't bet into anyone all night." },
+    CO: {
+      type: "rec",
+      notes:
+        "Checks to the raiser. Bet into somebody once tonight, on a river that made their straight.",
+    },
   },
   line: {
     pre: "CO raise 20, BTN raise 70, CO call",

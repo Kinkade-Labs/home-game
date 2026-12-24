@@ -15,7 +15,8 @@ export const weakKing: Spot = {
     BB: {
       type: "station",
       tendencies: ["calls-any-size"],
-      notes: "Called $85 on a river with a pair of fives an hour ago. Looked pleased.",
+      notes:
+        "Two river calls tonight: $40 with third pair, then $85 with a pair of fives. Looked pleased both times. No raises.",
     },
   },
   line: {
@@ -34,7 +35,8 @@ export const secondPair: Spot = {
   villains: {
     BB: {
       type: "station",
-      notes: "Called $85 on a river with a pair of fives an hour ago. No raises yet tonight.",
+      notes:
+        "Two river calls tonight: $40 with third pair, then $85 with a pair of fives. No raises yet.",
     },
   },
   line: {
@@ -70,15 +72,14 @@ const secondPairRaised = vary(secondPair, {
 
 const tenEight: Spot = {
   id: "players.station-ten-eight",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "Td 8d",
   villains: { BB: { type: "station", notes: "Has called four rivers. Won one of them." } },
   line: {
-    pre: "BTN raise 25, BB call",
+    pre: "BTN raise 10, BB call",
     flop: { cards: "Qs 6s 5c", acts: "BB check, BTN check" },
-    turn: { card: "Th", acts: "BB check, BTN bet 35, BB call" },
+    turn: { card: "Th", acts: "BB check, BTN bet 14, BB call" },
     river: { card: "Qd", acts: "BB check" },
   },
 };
@@ -127,7 +128,7 @@ export const THE_STATION: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Top pair, terrible kicker. You've bet the flop and the turn and got two cheerful calls. Now they check the river, and there's $127 in the middle.\n\nAgainst most people you'd check and hope. This person called $85 with a pair of *fives*.",
+          text: "Top pair, terrible kicker. You've bet the flop and the turn and got two cheerful calls. Now they check the river, and there's $127 in the middle.\n\nAgainst most people you'd check and hope. But you've watched this person call two rivers tonight, and the second one was $85 with a pair of *fives*.",
         },
         {
           kind: "question",
@@ -160,7 +161,7 @@ export const THE_STATION: Lesson = {
               },
             ],
             explain:
-              "Count who calls. Better kings, yes. Also every nine, most sevens, tens and jacks, and eights that have been hoping since the flop. Against a player like this you're ahead roughly six times in ten when the call comes, whether you bet $42 or $127.",
+              "Count who calls. Better kings, yes. Also every nine, most sevens, tens and jacks, and eights that have been hoping since the flop. Against a player like this you're ahead roughly six times in ten when the call comes, whether you bet $40 or $125.",
           },
         },
       ],
@@ -186,7 +187,7 @@ export const THE_STATION: Lesson = {
         },
         {
           kind: "text",
-          text: "Rough numbers, but look at the shape. You lost five callers and earned more. It's called an {inelastic} range everywhere else. Here it's just Tuesday.\n\nThis was a weak king. With ace-king the gap is enormous.",
+          text: "Rough numbers, but look at what they do. Five callers left, and the rest paid double. That's what {inelastic} means: the price goes up and the calls hardly go down.\n\nNotice too that the better kings call either size, so the bigger bet costs you more when you're beaten. It still wins, because the worse hands outnumber them. That's the part you have to check each time, and with ace-king there's hardly anything to check.",
         },
         {
           kind: "callout",
@@ -202,7 +203,7 @@ export const THE_STATION: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "All of that starts before the flop. You're going to show this hand down, so bring hands that make **big pairs**: ace-queen, king-jack, tens. Seven-six suited wants to win a few pots by betting people off them. This person isn't available for that.\n\nAnd get used to the {gutshot} arriving. If they're going to pay $50 to chase four cards, it'll come in about one time in twelve on each street, and you'll remember that one and forget the other eleven.",
+          text: "All of that starts before the flop. You're going to show this hand down, so bring hands that make **big pairs**: ace-queen, king-jack, tens. Seven-six suited wins part of its money by betting people off pots. This person isn't available for that.\n\nAnd get used to the {gutshot} arriving. If they pay $50 to chase four cards, it comes in about one time in twelve on each street. You'll remember that one and forget the other eleven.",
         },
         {
           kind: "question",
@@ -256,7 +257,7 @@ export const THE_STATION: Lesson = {
                 label: "A-5 and K-5",
                 hands: "A5, K5",
                 in: "worse",
-                why: "They called $85 with a pair of fives an hour ago. Take them at their word.",
+                why: "They called $85 with a pair of fives tonight. Take them at their word.",
               },
               { id: "queens", label: "A-Q, K-Q, Q-T, Q-9", hands: "AQ, KQ, QT, Q9", in: "better" },
               {
@@ -268,7 +269,7 @@ export const THE_STATION: Lesson = {
               { id: "ace-jack", label: "A-J", hands: "AJ", in: "better" },
             ],
             explain:
-              "83 worse against 62 better. So when they call you're ahead a bit under six times in ten, and that's a bet.\n\nTwo things made it one. The fives, which nobody else pays with. And the second queen: with two on the board there are only two left for them to hold.",
+              "83 worse against 62 better. So when they call you're ahead a bit under six times in ten. You need more than half, so it's a bet, and a thin one.\n\nTwo things made it one. The fives, which hardly anybody else pays with. And the second queen: with two on the board there are only two left for them to hold.",
           },
         },
         {
@@ -340,11 +341,11 @@ export const THE_STATION: Lesson = {
                 id: "shove",
                 act: "allin",
                 verdict: "wrong",
-                why: "Into the one time they have it.",
+                why: "They call, and seven times in a hundred you get there. The other ninety-three it's your stack.",
               },
             ],
             explain:
-              "They call with everything, so there's no reason to raise unless it's special. Ace-queen folds here too, and it isn't a tough decision. It's the cheapest information in the building.",
+              "They're happy calling with almost everything, so a raise is a hand that calling felt too small for. Ace-queen folds here too, and it isn't a tough decision.",
           },
         },
       ],
@@ -355,7 +356,7 @@ export const THE_STATION: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "“Station” covers two people, and you play them in opposite ways on the river.\n\nOne calls the flop, calls the turn and calls the river. That's the real thing.\n\nThe other calls the flop, calls the turn and **stops**. They got tired of losing big rivers years ago. All that early calling means they get to the end with a pile of tens, nines and missed draws, and then they fold most of it.",
+          text: "“Station” gets used for two different people, and you play them in opposite ways on the river.\n\nOne calls the flop, calls the turn and calls the river. That's the real thing.\n\nThe other calls the flop, calls the turn and **stops**. They got tired of losing big rivers years ago. All that early calling means they get to the end with a pile of tens, nines and missed draws, and then they fold most of it.\n\nUntil you've seen a river, you don't know which one you've got. Bet your good hands, because both of them pay on the flop and the turn. Leave the thin river bet and the river bluff until you've seen one.",
         },
         {
           kind: "question",
@@ -392,7 +393,7 @@ export const THE_STATION: Lesson = {
               },
             ],
             explain:
-              "One light river call might have been curiosity. Two is a habit. The word you're after isn't “loose”: it's the street where they stop.",
+              "One light river call might have been curiosity. Two is a habit. “Loose” won't tell you what to do on a river. The street where they stop will.",
           },
         },
       ],
@@ -426,12 +427,12 @@ export const THE_STATION: Lesson = {
             ["Size", "Up. The price doesn't bother them"],
             ["Bluffs", "Close to none"],
             ["They bet", "A good hand, nearly every time"],
-            ["They raise", "Fold one pair, and usually two"],
+            ["They raise", "Fold one pair. Think hard with two"],
           ],
         },
         {
           kind: "text",
-          text: "**How sure?** Two light river calls and you can lean on it. Until then you've got somebody who calls flops, and that isn't the same thing. And don't trap them: they were going to call.",
+          text: "**How sure?** None seen: they're somebody who calls flops. One light river call: could be curiosity, so go up a size and no further. Two: lean on it. And if they fold a pair to a normal river bet, start again, because that was the whole read.",
         },
       ],
     },
@@ -448,26 +449,17 @@ export const THE_STATION: Lesson = {
               table: { spot: secondPair },
               question: {
                 id: "start",
-                think: "choose",
-                concepts: ["thin-value"],
-                kind: "act",
-                prompt: "[Kd Jd] on [Qc Jh 5s 3d Qd]. The station checks.",
-                options: [
-                  {
-                    id: "check",
-                    act: "check",
-                    verdict: "fine",
-                    why: "Safe. You had a customer, though.",
-                  },
-                  {
-                    id: "bet",
-                    act: "bet",
-                    size: 0.55,
-                    verdict: "best",
-                    why: "Jacks and tens pay.",
-                  },
-                ],
-                explain: "Only two queens left for them to have.",
+                think: "predict",
+                concepts: ["thin-value", "combo"],
+                kind: "number",
+                prompt:
+                  "[Kd Jd] on [Qc Jh 5s 3d Qd]. You counted 83 worse hands that call and 62 better ones. When they call, how often are you ahead?",
+                hint: "Worse hands, divided by all the hands that call.",
+                answer: 57,
+                within: 4,
+                unit: "%",
+                explain:
+                  "83 ÷ 145 is about 57%. Over half, so the bet makes money. Now watch what one card does to that number.",
               },
             },
             twists: [
@@ -495,7 +487,7 @@ export const THE_STATION: Lesson = {
                       act: "bet",
                       size: 0.33,
                       verdict: "wrong",
-                      why: "They'd call with worse, true. They'd call with better almost twice as often.",
+                      why: "They'd call with worse, true. They'd call with better nearly twice as often.",
                     },
                     {
                       id: "big",
@@ -506,7 +498,7 @@ export const THE_STATION: Lesson = {
                     },
                   ],
                   explain:
-                    "With a queen gone from the board there's one more for each of their hands: A-Q goes from 8 combos to 12, and so do Q-T and Q-9. Eight-jack made two pair as well. When they call you're ahead about one time in three. “They call too much” is only good news if you beat the calls.",
+                    "With a queen gone from the board there's one more for each of their hands: A-Q goes from 8 combos to 12, and so do Q-T and Q-9. Eight-jack made two pair as well. When they call you're ahead about one time in three, down from 57%. “They call too much” is only good news if you beat the calls.",
                 },
                 shift:
                   "They're exactly as loose as before. One card changed how many of their calls beat you, and that's the only thing a value bet cares about.",
@@ -528,7 +520,7 @@ export const THE_STATION: Lesson = {
                       id: "check",
                       act: "check",
                       verdict: "best",
-                      why: "It won't win. Nothing you can bet will either.",
+                      why: "It won't win. Betting won't win often enough either.",
                     },
                     {
                       id: "half",
@@ -545,8 +537,7 @@ export const THE_STATION: Lesson = {
                       why: "A bigger bluff is scarier to people who get scared.",
                     },
                   ],
-                  explain:
-                    "The same habit that pays your king-six kills this. You can't have both, and you get the good half far more often.",
+                  explain: "The habit that pays your king-six kills this one.",
                 },
                 shift: "Their calls didn't move. You went from wanting them to needing folds.",
               },
@@ -567,7 +558,7 @@ export const THE_STATION: Lesson = {
                       id: "check",
                       act: "check",
                       verdict: "wrong",
-                      why: "They've shown you three times what they do here.",
+                      why: "Three river folds out of three, and you've got king-high. This is what the note was for.",
                     },
                     {
                       id: "small",
@@ -598,8 +589,8 @@ export const THE_STATION: Lesson = {
         {
           kind: "callout",
           tone: "trap",
-          title: "Trying to teach them",
-          text: "They call with rubbish, get there, and you spend the next hour trying to bluff them because “they have to fold eventually”. They don't. They'd rather lose a hand than miss one.",
+          title: "“They have to fold eventually”",
+          text: "They call with rubbish, get there, and you spend the next hour trying to bluff them off a hand. They'd rather lose one than wonder about it.",
         },
       ],
     },
@@ -635,7 +626,7 @@ export const THE_STATION: Lesson = {
               id: "check",
               act: "check",
               verdict: "wrong",
-              why: "You're setting a trap for somebody who's already sitting in it.",
+              why: "A trap is for people who'd fold now. This one was going to pay you $20.",
             },
             {
               id: "small",
@@ -649,7 +640,7 @@ export const THE_STATION: Lesson = {
               act: "bet",
               size: 1,
               verdict: "best",
-              why: "Any king, any pocket pair, probably ace-high. $21 now makes the next two big enough to matter.",
+              why: "Any king, any pocket pair, probably ace-high. $20 now makes the next two big enough to matter.",
             },
           ],
           explain:
@@ -676,19 +667,19 @@ export const THE_STATION: Lesson = {
           concepts: ["station", "range"],
           kind: "choice",
           prompt:
-            "The flop checked through, they called $35 on the ten, and the river pairs the queen. Which is the biggest group they've got?",
+            "The flop checked through, they called $14 on the ten, and the river pairs the queen. Which is the biggest group they've got?",
           options: [
             {
               id: "queens",
               label: "Queens that just became three of a kind",
               verdict: "wrong",
-              why: "Two queens left, and half of these players would have bet one by now.",
+              why: "Two queens left, and some of these players would have bet one by now.",
             },
             {
               id: "small-pairs",
               label: "Tens, sixes, fives and pocket pairs",
               verdict: "best",
-              why: "That's what a $35 call with a shrug looks like.",
+              why: "That's what a $14 call with a shrug looks like.",
             },
             {
               id: "missed",
@@ -704,7 +695,7 @@ export const THE_STATION: Lesson = {
           think: "choose",
           concepts: ["thin-value", "station"],
           kind: "act",
-          prompt: "They check. You have [Td 8d]. $122 in the middle.",
+          prompt: "They check. You have [Td 8d]. $49 in the middle.",
           options: [
             {
               id: "check",
@@ -717,7 +708,7 @@ export const THE_STATION: Lesson = {
               act: "bet",
               size: 0.5,
               verdict: "best",
-              why: "Sixes, fives and nines call $61 from this person. It's thin, and it's a bet.",
+              why: "Sixes, fives and nines call half the pot from this person. It's thin, and it's a bet.",
             },
             {
               id: "over",
@@ -751,7 +742,7 @@ export const THE_STATION: Lesson = {
           concepts: ["thin-value", "nit"],
           kind: "act",
           prompt:
-            "The same ten-eight, the same board, a different chair. They called $35 and check the river.",
+            "The same ten-eight, the same board, a different chair. They called $14 and check the river.",
           options: [
             {
               id: "check",
@@ -843,7 +834,7 @@ export const THE_STATION: Lesson = {
               id: "fold",
               act: "fold",
               verdict: "best",
-              why: "Ten-seven got there, jack-nine and nine-eight made two pair. That's what a first bet looks like.",
+              why: "Queen-ten and ten-seven got there, jack-nine and nine-eight made two pair. That's what a first bet looks like.",
             },
             {
               id: "call",
@@ -859,7 +850,7 @@ export const THE_STATION: Lesson = {
             },
           ],
           explain:
-            "All evening the plan was “they call too much, so I bet”. When they take over the betting, the plan's finished. Folding here isn't giving up on the plan. It *is* the plan.",
+            "All evening the plan was “they call too much, so I bet”. Now they're the one betting, so that plan's no use to you. Fold, and go back to it next hand.",
         },
       ],
     },
@@ -884,14 +875,14 @@ export const THE_STATION: Lesson = {
             {
               id: "flop-small",
               label: "A small flop bet with nothing on a dry board",
-              verdict: "wrong",
-              why: "It folds queen-high and gets called by everything that matters.",
+              verdict: "fine",
+              why: "It picks up the hands with nothing at all. When they call, though, you've got no plan.",
             },
             {
               id: "nut-draw",
               label: "A turn bet with the nut flush draw and two overcards",
               verdict: "best",
-              why: "It makes a big hand about a third of the time, and then they pay it off. The folds you do get are a bonus.",
+              why: "One card improves it about a third of the time, and the flush gets paid in full. The few folds you do get are a bonus.",
             },
             {
               id: "triple",
@@ -985,11 +976,11 @@ export const THE_STATION: Lesson = {
                 why: "Any nine, any four, any pocket pair, any gutshot. Start now.",
               },
               {
-                id: "huge",
+                id: "shy",
                 act: "bet",
-                size: 2.5,
-                verdict: "wrong",
-                why: "There's a price for everyone. You'd rather find it on the river.",
+                size: 0.25,
+                verdict: "fine",
+                why: "They call, and at $5 a time you'll never get the pot anywhere.",
               },
             ],
             explain:
@@ -1038,47 +1029,57 @@ export const THE_STATION: Lesson = {
                 },
               ],
               explain:
-                "Three-street value hand to muck, in one action. It doesn't feel consistent. It's one read, used twice.",
+                "You need 27% and you've got about 11%. A minute ago this was a hand to bet three times. Both of those come from the same read.",
             },
             shift:
               "“Calls with anything” got you betting. “Never raises” gets you out. You learned both by watching the same three hours.",
           },
           {
-            id: "quiet",
-            changes: "action",
+            id: "gutshot",
+            changes: "cards",
             from: "start",
-            say: "Rewind. They just call the flop, you bet $38 on the [7s], they call, and the [2c] comes. Check.",
-            table: { spot: weakKing },
+            say: "Rewind to their check on [Kh 9c 4d]. Now you have [Qs Ts]: no pair, and a jack makes a straight.",
+            table: {
+              spot: vary(weakKing, { id: "players.station-queen-ten", cards: "Qs Ts" }),
+              at: { street: "flop", acts: 1 },
+            },
             question: {
-              id: "quiet",
+              id: "gutshot",
               think: "choose",
-              concepts: ["thin-value", "inelastic"],
+              concepts: ["c-bet", "station"],
               kind: "act",
-              prompt: "$127.",
+              prompt: "You raised before the flop and they've checked to you. $21.",
               options: [
                 {
                   id: "check",
                   act: "check",
-                  verdict: "wrong",
-                  why: "Two streets of evidence, and you stop at the one that pays the most.",
-                },
-                { id: "third", act: "bet", size: 0.33, verdict: "fine", why: "Paid, politely." },
-                {
-                  id: "pot",
-                  act: "bet",
-                  size: 1,
                   verdict: "best",
-                  why: "The last bet's the biggest one. Same callers.",
+                  why: "A free card, and you save the bet for a jack.",
+                },
+                {
+                  id: "good",
+                  act: "bet",
+                  size: 0.7,
+                  verdict: "wrong",
+                  why: "It has to work about two times in five by itself. They let go of maybe one flop in three, and then you're on a turn with queen-high and a caller.",
+                },
+                {
+                  id: "third",
+                  act: "bet",
+                  size: 0.33,
+                  verdict: "fine",
+                  why: "Cheap, and the hands with nothing at all do leave. Just don't follow it with another.",
                 },
               ],
-              explain: "A blank river, a person who pays rivers, and a king.",
+              explain:
+                "Against most people you'd bet this flop out of habit, and they'd fold their queen-seven. This one keeps ace-high and every little pair, so there's less to win and a turn you won't like.",
             },
             shift:
-              "No raise, no reason to slow down. A kicker problem is only a problem against people who fold the hands you beat.",
+              "Nothing about them changed. With the king you wanted all those calls. With queen-ten the same calls are the problem.",
           },
         ],
         lesson:
-          "Three bets unless they raise, and none after they do. It isn't subtle and it doesn't need to be.",
+          "Bet the king three times, muck it to a raise, and check when you've got nothing. All three plans come from two habits you watched: calls nearly everything, raises nearly nothing.",
       },
     },
   ],

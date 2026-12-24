@@ -3,15 +3,14 @@ import type { Lesson } from "../../types";
 
 const jacksCold: Spot = {
   id: "preflop.jacks-cold-four-bet",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "CO",
   cards: "Jc Js",
   villains: {
     BTN: { type: "rec" },
     SB: { type: "nit", notes: "Coffee, clean stack, about one hand an hour." },
   },
-  line: { pre: "CO raise 20, BTN raise 60, SB raise 180, BB fold" },
+  line: { pre: "CO raise 10, BTN raise 30, SB raise 90, BB fold" },
 };
 const jacksManiac = vary(jacksCold, {
   id: "preflop.jacks-cold-four-bet-maniac",
@@ -24,25 +23,23 @@ const queensCold = vary(jacksCold, { id: "preflop.queens-cold-four-bet", cards: 
 
 const bigOpen: Spot = {
   id: "preflop.aces-big-open",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "Ac Ah",
-  villains: { HJ: { type: "rec", notes: "Every raise tonight has been $20. This one's $45." } },
-  line: { pre: "HJ raise 45" },
+  villains: { HJ: { type: "rec", notes: "Every raise tonight has been $10. This one's $22." } },
+  line: { pre: "HJ raise 22" },
 };
 const ninesBigOpen = vary(bigOpen, { id: "preflop.ace-jack-big-open", cards: "Ac Jh" });
 
 const queensFortyPercent: Spot = {
   id: "preflop.queens-forty-percent",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "Qh Qd",
   villains: {
     CO: { type: "rec", notes: "Shoved tens over a re-raise earlier and said “I hate flops”." },
   },
-  line: { pre: "CO raise 25, BTN raise 85, SB fold, BB fold, CO raise 400" },
+  line: { pre: "CO raise 12, BTN raise 40, SB fold, BB fold, CO raise 120" },
 };
 
 const queensRegLate: Spot = {
@@ -113,7 +110,7 @@ export const IT_IS_ACES: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "$2/$5, $1,000 stacks. You open jacks, the button re-raises to $60. Then the {nit} in the small blind, who wasn't in the hand, puts his coffee down and makes it $180.\n\nThat's called a cold {4-bet}: the fourth bet, from someone who had only his blind in there.",
+          text: "$300 stacks. You open jacks to $10, the button re-raises to $30. Then the {nit} in the small blind, who wasn't in the hand, puts his coffee down and makes it $90.\n\nThat's called a cold {4-bet}: the fourth bet, from someone who had only his blind in there.",
         },
         {
           kind: "question",
@@ -122,7 +119,7 @@ export const IT_IS_ACES: Lesson = {
             think: "choose",
             concepts: ["4-bet", "nit", "population-read"],
             kind: "act",
-            prompt: "$265 in the middle, $160 to you.",
+            prompt: "$132 in the middle, $80 to you.",
             options: [
               {
                 id: "fold",
@@ -162,7 +159,7 @@ export const IT_IS_ACES: Lesson = {
           kind: "compare",
           head: ["If he had…", "He'd have…"],
           rows: [
-            ["J-J or T-T", "Called the $60, or folded"],
+            ["J-J or T-T", "Called the $30, or folded"],
             ["A-Q", "Folded, and mentioned it later"],
             ["A-K", "Mostly called"],
             ["Q-Q", "Called, or raised and felt ill"],
@@ -249,20 +246,20 @@ export const IT_IS_ACES: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You re-raise queens to $85. The original raiser thinks about it and makes it **$400**. Not all in, though he shoved tens an hour ago.",
+          text: "You re-raise queens to $40. The original raiser thinks about it and makes it **$120**. Not all in, though he shoved tens an hour ago.",
         },
         {
           kind: "question",
           question: {
-            id: "why-four-hundred",
+            id: "why-not-all-in",
             think: "read",
             concepts: ["bet-sizing-tell", "4-bet"],
             kind: "choice",
-            prompt: "Why $400 and not the whole thousand?",
+            prompt: "Why $120 and not the whole $300?",
             options: [
               {
                 id: "careful",
-                label: "He's keeping $600 back in case you shove",
+                label: "He's keeping $180 back in case you shove",
                 verdict: "wrong",
                 why: "He's put in 40% of his stack. He isn't folding, and he knows it.",
               },
@@ -270,7 +267,7 @@ export const IT_IS_ACES: Lesson = {
                 id: "bluff",
                 label: "It's a bluff that saves money when it fails",
                 verdict: "wrong",
-                why: "$400 is an expensive way to save money.",
+                why: "$120 is an expensive way to save money.",
               },
               {
                 id: "wants-call",
@@ -285,7 +282,7 @@ export const IT_IS_ACES: Lesson = {
         },
         {
           kind: "text",
-          text: "It happens in single raises too. Someone who's made it $20 all night makes it $45. That's a {bet-sizing-tell|sizing tell}: either a hand like jacks that he doesn't want to play a flop with, or something better that he wants paid. Whichever it is, it isn't K-T, so your A-J can go.",
+          text: "It happens in single raises too. Someone who's made it $10 all night makes it $22. That's a {bet-sizing-tell|sizing tell}: either a hand like jacks that he doesn't want to play a flop with, or something better that he wants paid. Whichever it is, it isn't K-T, so your A-J can go.",
         },
       ],
     },
@@ -296,7 +293,7 @@ export const IT_IS_ACES: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Turn it round. The same man has just told everybody that he's got a hand he isn't folding. $45, when it's always $20. And you look down at [Ac Ah].",
+          text: "Turn it round. The same man has just told everybody that he's got a hand he isn't folding. $22, when it's always $10. And you look down at [Ac Ah].",
         },
         {
           kind: "question",
@@ -305,7 +302,7 @@ export const IT_IS_ACES: Lesson = {
             think: "choose",
             concepts: ["3-bet", "value-bet", "inelastic"],
             kind: "act",
-            prompt: "$52 in the middle.",
+            prompt: "$25 in the middle, $300 each.",
             options: [
               {
                 id: "call",
@@ -316,14 +313,14 @@ export const IT_IS_ACES: Lesson = {
               {
                 id: "normal",
                 act: "raise",
-                to: 135,
+                to: 66,
                 verdict: "fine",
                 why: "The usual three times. It's a fair price for someone who might fold. He won't.",
               },
               {
                 id: "huge",
                 act: "raise",
-                to: 240,
+                to: 120,
                 verdict: "best",
                 why: "Queens call it. Ace-king calls it. The flop hasn't come yet to scare them.",
               },
@@ -342,13 +339,13 @@ export const IT_IS_ACES: Lesson = {
     },
     {
       id: "what-if",
-      title: "The same $180",
+      title: "The same $90",
       blocks: [
         {
           kind: "what-if",
           whatIf: {
             id: "jacks",
-            title: "$20, $60, $180",
+            title: "$10, $30, $90",
             start: {
               table: { spot: jacksCold },
               question: {
@@ -368,7 +365,7 @@ export const IT_IS_ACES: Lesson = {
                     id: "call",
                     act: "call",
                     verdict: "wrong",
-                    why: "$160 for a one in eight chance of a jack.",
+                    why: "$80 for a one in eight chance of a jack.",
                   },
                   {
                     id: "shove",
@@ -392,7 +389,7 @@ export const IT_IS_ACES: Lesson = {
                   think: "choose",
                   concepts: ["4-bet", "nit"],
                   kind: "act",
-                  prompt: "Third-best hand in the deck. Same nit, same $180.",
+                  prompt: "Third-best hand in the deck. Same nit, same $90.",
                   options: [
                     {
                       id: "fold",
@@ -410,7 +407,7 @@ export const IT_IS_ACES: Lesson = {
                       id: "shove",
                       act: "allin",
                       verdict: "wrong",
-                      why: "Worse hands fold and better hands don't. The usual problem, for $820 more.",
+                      why: "Worse hands fold and better hands don't. The usual problem, for the whole $300.",
                     },
                   ],
                   explain:
@@ -430,7 +427,7 @@ export const IT_IS_ACES: Lesson = {
                   think: "choose",
                   concepts: ["maniac", "4-bet"],
                   kind: "act",
-                  prompt: "$160 to you, a rec on the button behind.",
+                  prompt: "$80 to you, a rec on the button behind.",
                   options: [
                     {
                       id: "fold",
@@ -468,7 +465,7 @@ export const IT_IS_ACES: Lesson = {
                   think: "choose",
                   concepts: ["value-bet", "4-bet"],
                   kind: "act",
-                  prompt: "$160 to call, $980 in front of you.",
+                  prompt: "$80 to call, $290 in front of you.",
                   options: [
                     {
                       id: "call",
@@ -479,7 +476,7 @@ export const IT_IS_ACES: Lesson = {
                     {
                       id: "small",
                       act: "raise",
-                      to: 420,
+                      to: 190,
                       verdict: "best",
                       why: "Leaves him room to do something with kings, and it's all going in after that.",
                     },
@@ -604,7 +601,7 @@ export const IT_IS_ACES: Lesson = {
               id: "shove",
               act: "allin",
               verdict: "best",
-              why: "Jacks, tens, A-K and A-Q all call sometimes, and you're around 60% against the lot.",
+              why: "You're about 67% against everything he does this with. When he calls it's jacks, tens, A-Q, A-K and the two pairs that beat you, and you're still a bit ahead.",
             },
           ],
           explain:
@@ -659,13 +656,13 @@ export const IT_IS_ACES: Lesson = {
           think: "read",
           concepts: ["bet-sizing-tell"],
           kind: "choice",
-          prompt: "It's been $20 every time, and this one's $45. What's the likeliest story?",
+          prompt: "It's been $10 every time, and this one's $22. What's the likeliest story?",
           options: [
             {
               id: "steal",
               label: "He's trying to steal the blinds",
               verdict: "wrong",
-              why: "$20 has been stealing them fine.",
+              why: "$10 has been stealing them fine.",
             },
             {
               id: "strong",
@@ -681,7 +678,7 @@ export const IT_IS_ACES: Lesson = {
             },
           ],
           explain:
-            "It's the change that talks. $45 from someone who always makes it $45 says nothing.",
+            "It's the change that talks. $22 from someone who always makes it $22 says nothing.",
         },
         {
           id: "move",
@@ -705,12 +702,12 @@ export const IT_IS_ACES: Lesson = {
             {
               id: "raise",
               act: "raise",
-              to: 135,
+              to: 66,
               verdict: "wrong",
               why: "He's just told you he isn't folding.",
             },
           ],
-          explain: "At $20 you'd have re-raised this. The extra $25 told you not to.",
+          explain: "At $10 you'd have re-raised this or called it. The extra $12 told you not to.",
         },
       ],
     },

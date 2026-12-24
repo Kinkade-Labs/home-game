@@ -1,6 +1,6 @@
 import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
-import { comboDrawDeep, comboDrawTurn, ninesTurn, tag } from "./spots";
+import { comboDrawDeep, comboDrawHome, comboDrawTurn, ninesTurn, tag } from "./spots";
 
 const sevensPlan: Spot = {
   id: "bet-sizing.77-three-streets",
@@ -46,14 +46,13 @@ const ninesAwkward: Spot = {
 
 const topTwo: Spot = {
   id: "bet-sizing.ak-top-two-turn",
-  blinds: [2, 5],
-  stack: 700,
+  stack: 300,
   hero: "CO",
   cards: "Ad Kd",
   villains: { BTN: { type: "rec", notes: "Any ace, any king, to the end." } },
   line: {
-    pre: "CO raise 25, BTN call",
-    flop: { cards: "Ah Kc 6s", acts: "CO bet 40, BTN call" },
+    pre: "CO raise 10, BTN call",
+    flop: { cards: "Ah Kc 6s", acts: "CO bet 20, BTN call" },
     turn: { card: "4h", acts: "" },
   },
 };
@@ -76,7 +75,7 @@ export const leaveRoom: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You check-raised the flop with a flush draw and an {open-ender}, and they called. The [3d] is nothing. $367 in the middle, $620 behind, your turn.\n\nYou haven't got a pair, so you'd be happy with a fold. $150 looks like a sensible bet. Before you make it, look one street on.",
+          text: "You checked the flop, they bet, and you raised with a flush draw and an {open-ender}. Never mind why yet; that's a later module. They called, and the [3d] is nothing. $367 in the middle, $620 behind, your turn.\n\nYou haven't got a pair, so you'd be happy with a fold. $150 looks like a sensible bet. Before you make it, look one street on.",
         },
         {
           kind: "question",
@@ -197,6 +196,51 @@ export const leaveRoom: Lesson = {
         {
           kind: "text",
           text: "Forty-one dollars, on average, when it goes wrong. When it goes right you win $367. If they fold even one time in ten it's level, and a rec with jack-ten folds a good deal more than that. That's what fifteen outs do for you, and next street you won't have them.",
+        },
+      ],
+    },
+    {
+      id: "at-our-table",
+      title: "The same hand on a Friday",
+      table: { spot: comboDrawHome },
+      blocks: [
+        {
+          kind: "text",
+          text: "Most nights nobody has $800. Here it is at $1/$2 with $200 each: you raise, they call, they bet $10, you make it $60, they call. Look what one raise did. $143 in the middle and $130 behind.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "home-turn",
+            kind: "act",
+            think: "choose",
+            concepts: ["semi-bluff", "spr", "commitment"],
+            prompt: "Same draw, same blank [3d]. You're first.",
+            hint: "Bet $60, get called: what's left, and what's it going into?",
+            options: [
+              {
+                id: "check",
+                act: "check",
+                verdict: "wrong",
+                why: "They put the $130 in, and now you're the one deciding whether to call it with ten-high hopes.",
+              },
+              {
+                id: "sixty",
+                act: "bet",
+                size: 0.42,
+                verdict: "wrong",
+                why: "Leaves $70 for a pot of $263. Nobody folds a jack to that, and you wouldn't either.",
+              },
+              {
+                id: "shove",
+                act: "allin",
+                verdict: "best",
+                why: "There's one bet left in the stack. Make it while they can still fold and you can still hit.",
+              },
+            ],
+            explain:
+              "And it isn't even brave. Called by jacks, sets and better draws you win about 37% of a $403 pot, which is $149 back for your $130. Each fold is a $143 bonus on top.\n\nSo at our stacks this whole lesson gets short: after a raise on the flop, count what's left. It's usually one bet, and the turn is where it goes.",
+          },
         },
       ],
     },
@@ -505,7 +549,7 @@ export const leaveRoom: Lesson = {
     "Decide the last bet first. Then size this one to fit it.",
     "Pot plus twice the bet. Stack minus the bet. Do it before the chips go in.",
     "With a bluff you want the pot or more left. With a big hand, the pot or less.",
-    "Not enough left to frighten anybody next street? Use it now or don't bluff.",
+    "Not enough left to frighten anybody next street? Use it now or don't bluff. With $200 stacks that's most raised pots.",
   ],
   drills: [
     {
@@ -593,6 +637,7 @@ export const leaveRoom: Lesson = {
           {
             id: "turn",
             changes: "action",
+            next: true,
             from: "last",
             say: "$20, called. The turn is the [2c]. $61 in the middle, $270 behind.",
             table: { spot: sevensPlan, at: { street: "turn", acts: 1 } },
@@ -636,6 +681,7 @@ export const leaveRoom: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
             say: "Say you bet $55 and got called. The river is the [9d]. $171 in the middle, $215 behind.",
             table: { spot: sevensPlan },
@@ -694,8 +740,8 @@ export const leaveRoom: Lesson = {
             {
               id: "check",
               act: "check",
-              verdict: "wrong",
-              why: "They bet, and now you're calling with a draw instead of betting with one.",
+              verdict: "fine",
+              why: "Good if they check too. If they bet, you're calling with a draw instead of betting with one.",
             },
             {
               id: "half",
@@ -718,7 +764,7 @@ export const leaveRoom: Lesson = {
     },
     {
       id: "same-turn-two-hands",
-      tags: tag(3, "turn", "out", "single", "normal", "rec"),
+      tags: tag(3, "turn", "out", "single", "deep", "rec"),
       questions: [],
       whatIf: {
         id: "ace-king-board",
@@ -730,21 +776,21 @@ export const leaveRoom: Lesson = {
             kind: "act",
             think: "choose",
             concepts: ["spr", "inelastic"],
-            prompt: "Top two. $137 in the middle, $635 behind. They don't fold aces or kings.",
+            prompt: "Top two. $63 in the middle, $270 behind. They don't fold aces or kings.",
             options: [
               {
                 id: "small",
                 act: "bet",
                 size: 0.35,
                 verdict: "wrong",
-                why: "$50 makes a pot of $237 with $585 to go. You can't get there from here.",
+                why: "$20 makes a pot of $103 with $250 to go. You can't get there from here.",
               },
               {
                 id: "pot",
                 act: "bet",
                 size: 1.1,
                 verdict: "best",
-                why: "$150 makes $437 with $485 behind. One more like it and it's all in.",
+                why: "$70 makes $203 with $200 behind. One more like it and it's all in.",
               },
               {
                 id: "check",

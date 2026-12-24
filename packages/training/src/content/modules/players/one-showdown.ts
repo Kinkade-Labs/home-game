@@ -4,15 +4,14 @@ import type { Lesson } from "../../types";
 /** The river you shoved. They call with a set of nines: a finished hand, so it's told in words. */
 export const shoved: Spot = {
   id: "players.shoved-into-nines",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "8d 7d",
   villains: { BB: { type: "rec", notes: "Nothing yet. You've played with them for an hour." } },
   line: {
-    pre: "BTN raise 25, BB call",
-    flop: { cards: "Js 9s 2c", acts: "BB check, BTN bet 25, BB call" },
-    turn: { card: "4h", acts: "BB check, BTN bet 150, BB call" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Js 9s 2c", acts: "BB check, BTN bet 10, BB call" },
+    turn: { card: "4h", acts: "BB check, BTN bet 60, BB call" },
     river: { card: "3d", acts: "BB check" },
   },
 };
@@ -23,14 +22,13 @@ const SHOWED_NINES =
 /** An orbit later: same person, quiet turn, you have a hand. */
 export const quietTurn: Spot = {
   id: "players.trapper-quiet-turn",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "6c 5c",
-  villains: { BB: { type: "rec", tendencies: ["slowplays"], notes: SHOWED_NINES } },
+  villains: { BB: { type: "rec", notes: SHOWED_NINES } },
   line: {
-    pre: "BTN raise 25, BB call",
-    flop: { cards: "Qh Th 4c", acts: "BB check, BTN bet 30, BB call" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Qh Th 4c", acts: "BB check, BTN bet 12, BB call" },
     turn: { card: "2s", acts: "BB check" },
   },
 };
@@ -38,21 +36,19 @@ export const quietTurn: Spot = {
 /** The same person raises this time. The other side of what they showed. */
 export const trapperRaises: Spot = {
   id: "players.trapper-raises",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "Kd Jd",
-  villains: { BB: { type: "rec", tendencies: ["slowplays"], notes: SHOWED_NINES } },
+  villains: { BB: { type: "rec", notes: SHOWED_NINES } },
   line: {
-    pre: "BTN raise 25, BB call",
-    flop: { cards: "Js 9s 2c", acts: "BB check, BTN bet 25, BB raise 75" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Js 9s 2c", acts: "BB check, BTN bet 10, BB raise 30" },
   },
 };
 const raisesMonsters = vary(trapperRaises, {
   id: "players.monster-raiser",
   villains: {
     BB: {
-      tendencies: ["raises-only-the-nuts"],
       notes:
         "Raised two flops tonight. Showed a set both times. Just called with top pair and with a flush draw.",
     },
@@ -61,13 +57,13 @@ const raisesMonsters = vary(trapperRaises, {
 const trapperBetsAgain = vary(trapperRaises, {
   id: "players.trapper-bets-again",
   line: {
-    flop: { cards: "Js 9s 2c", acts: "BB check, BTN bet 25, BB raise 75, BTN call" },
-    turn: { card: "4h", acts: "BB bet 110" },
+    flop: { cards: "Js 9s 2c", acts: "BB check, BTN bet 10, BB raise 30, BTN call" },
+    turn: { card: "4h", acts: "BB bet 50" },
   },
 });
 const trapperNutTurn = vary(trapperBetsAgain, {
   id: "players.trapper-spade-turn",
-  line: { turn: { card: "4s", acts: "BB bet 110" } },
+  line: { turn: { card: "4s", acts: "BB bet 50" } },
 });
 
 const limpRaiser: Spot = {
@@ -86,8 +82,7 @@ const limpRaiser: Spot = {
 
 const coldFourBet: Spot = {
   id: "players.cold-four-bet",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "Qh Qd",
   villains: {
@@ -98,26 +93,25 @@ const coldFourBet: Spot = {
     },
     CO: { type: "rec" },
   },
-  line: { pre: "CO raise 20, BTN raise 70, SB fold, BB raise 240, CO fold" },
+  line: { pre: "CO raise 10, BTN raise 35, SB fold, BB raise 110, CO fold" },
 };
 
 const bigWithSets: Spot = {
   id: "players.small-into-four",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 250,
   hero: "BTN",
   cards: "8h 7h",
   villains: {
     CO: {
       type: "rec",
       notes:
-        "Four ways last hour they bet $70 into $80 on the flop, kept betting, and showed top set.",
+        "Four ways last hour they bet $35 into $41 on the flop, kept betting, and showed top set.",
     },
     BB: { type: "station" },
   },
   line: {
-    pre: "CO raise 20, BTN call, SB fold, BB call",
-    flop: { cards: "Ad 9h 6s", acts: "BB check, CO bet 15" },
+    pre: "CO raise 10, BTN call, SB fold, BB call",
+    flop: { cards: "Ad 9h 6s", acts: "BB check, CO bet 7" },
   },
 };
 
@@ -131,7 +125,7 @@ const paidBluff: Spot = {
       type: "rec",
       tendencies: ["barrels-too-much"],
       notes:
-        "You called them down an hour ago. Three bets, and they turned over a flush draw that missed.",
+        "You've called them down twice tonight. Three bets both times, and both times a flush draw that missed.",
     },
   },
   line: {
@@ -147,7 +141,7 @@ const shownForFree = vary(paidBluff, {
     BTN: {
       tendencies: [],
       notes:
-        "Everyone folded to their river bet an hour ago. They turned over a missed flush draw, for the whole table to enjoy.",
+        "Twice tonight everyone folded to their river bet, and both times they turned over a missed flush draw for the whole table to enjoy.",
     },
   },
 });
@@ -158,20 +152,18 @@ const paidBluffHeart = vary(paidBluff, {
 
 const checkedSet: Spot = {
   id: "players.checked-a-set",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BB",
   cards: "Th 9h",
   villains: {
     BTN: {
       type: "rec",
-      tendencies: ["slowplays"],
       notes: "Raised from the button, checked back a wet flop, and it was a set of nines.",
     },
   },
   line: {
-    pre: "BTN raise 20, SB fold, BB call",
-    flop: { cards: "Qh 8h 3d", acts: "BB check, BTN bet 30" },
+    pre: "BTN raise 10, SB fold, BB call",
+    flop: { cards: "Qh 8h 3d", acts: "BB check, BTN bet 12" },
   },
 };
 
@@ -189,7 +181,7 @@ export const ONE_SHOWDOWN: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Eight-seven, and it never got there. But people usually raise their sets and two pairs on a flop with this many draws, and this person just called twice. So you figured one pair, shoved $800, and waited for the sigh.\n\nThey called before your chips had settled. [9h 9d]. A set of nines, the whole way.",
+          text: "Eight-seven, and it never got there. But people usually raise their sets and two pairs on a flop with this many draws, and this person just called twice. So you figured one pair, shoved $220, and waited for the sigh.\n\nThey called before your chips had settled. [9h 9d]. A set of nines, the whole way.",
         },
         {
           kind: "question",
@@ -222,7 +214,7 @@ export const ONE_SHOWDOWN: Lesson = {
                 id: "no-bluff",
                 label: "Bluffing big pots is a mistake",
                 verdict: "wrong",
-                why: "On what you knew it was a fine bluff. Most people would have folded a jack. What you knew was wrong, and now it's fixed.",
+                why: "Maybe this one was. Whether a rec folds a jack for $220 is a fair question, and it's a different question. They didn't have a jack.",
               },
             ],
             explain:
@@ -238,7 +230,7 @@ export const ONE_SHOWDOWN: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "An orbit later, same person, similar flop. They call $30 and the turn is a deuce.\n\nAgainst most people you'd now say: sets and two pair would have raised that flop, so this is pairs and draws, and a huge bet gets rid of a lot of it. Against this one you can't start that sentence. The top never left.",
+          text: "An orbit later, same person, similar flop. They call $12 and the turn is a deuce.\n\nAgainst most people you'd now say: sets and two pair would have raised that flop, so this is pairs and draws, and a huge bet gets rid of a lot of it. Against this one you can't start that sentence. The top never left.",
         },
         {
           kind: "spectrum",
@@ -282,7 +274,7 @@ export const ONE_SHOWDOWN: Lesson = {
             concepts: ["slowplay", "overbet", "bluff"],
             kind: "act",
             prompt:
-              "You have [6c 5c]: six-high, and a three would give you a straight. $112 in the middle.",
+              "You have [6c 5c]: six-high, and a three would give you a straight. $45 in the middle.",
             options: [
               {
                 id: "check",
@@ -302,11 +294,11 @@ export const ONE_SHOWDOWN: Lesson = {
                 act: "bet",
                 size: 1.5,
                 verdict: "wrong",
-                why: "The start of the same $800 as last time. Queens don't love it, sure. The sets do, and now you know they're in there.",
+                why: "The start of the same $220 as last time. Queens don't love it, sure. The sets do, and now you know they can be in there.",
               },
             ],
             explain:
-              "Against somebody who raises their monsters, the big bet has a case. Here you'd be risking a stack on a sentence they've already shown you isn't true.",
+              "The case for the big bet was one sentence: “with a set they'd have raised”. It was never a great case against a rec, who hangs on to queens as well. Now they've shown you the sentence isn't true for them either.",
           },
         },
       ],
@@ -318,7 +310,7 @@ export const ONE_SHOWDOWN: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Here's the half people leave on the table.\n\nSame board as the painful one, twenty minutes on. You've got [Kd Jd], you bet $25, and this time they **raise**. The usual feeling is “uh-oh, a set”. But you know where this person puts a set. You watched them. It goes in the call.\n\nSo take it out of the raise.",
+          text: "Here's the half people leave on the table.\n\nSame board as the painful one, twenty minutes on. You've got [Kd Jd], you bet $10, and this time they **raise**. The usual feeling is “uh-oh, a set”. But you know where this person puts a set. You watched them. It goes in the call.\n\nSo take it out of the raise.",
         },
         {
           kind: "question",
@@ -380,7 +372,7 @@ export const ONE_SHOWDOWN: Lesson = {
               think: "predict",
               text: "If I raise back, the draws that are strong go with it and the queen-jacks leave. If I call, most of it bets again or checks the turn.",
             },
-            { think: "choose", text: "Call $50, and don't panic on a quiet turn." },
+            { think: "choose", text: "Call $20, and don't panic on a quiet turn." },
           ],
         },
         {
@@ -390,7 +382,7 @@ export const ONE_SHOWDOWN: Lesson = {
             think: "choose",
             concepts: ["line", "slowplay"],
             kind: "act",
-            prompt: "$50 more to call, $152 in the middle.",
+            prompt: "$20 more to call, $61 in the middle.",
             options: [
               {
                 id: "fold",
@@ -479,22 +471,33 @@ export const ONE_SHOWDOWN: Lesson = {
               table: { spot: trapperRaises },
               question: {
                 id: "start",
-                think: "choose",
-                concepts: ["slowplay"],
-                kind: "act",
-                prompt: "They called with a set last time. Now they raise you to $75.",
+                think: "predict",
+                concepts: ["slowplay", "range"],
+                kind: "choice",
+                prompt:
+                  "You've called the $20 with king-jack. Say the turn's a blank. What's the most useful thing to expect?",
                 options: [
-                  { id: "fold", act: "fold", verdict: "wrong", why: "Their sets don't live here." },
-                  { id: "call", act: "call", verdict: "best", why: "One pair and draws, mostly." },
                   {
-                    id: "shove",
-                    act: "allin",
+                    id: "over",
+                    label: "They check and fold: the raise was a one-off",
                     verdict: "wrong",
-                    why: "$975 to win $152 with one pair. They aren't that weak.",
+                    why: "Some of the draws do give up. Ace-jack and queen-jack haven't gone anywhere.",
+                  },
+                  {
+                    id: "again",
+                    label: "Another bet, from the same jacks and draws",
+                    verdict: "best",
+                    why: "They liked their hand a card ago and nothing's happened to it. If you've planned for it, it won't feel like a set.",
+                  },
+                  {
+                    id: "set",
+                    label: "If they bet again, it's a set after all",
+                    verdict: "wrong",
+                    why: "Then you've quietly put the sets back in. You took them out for a reason.",
                   },
                 ],
                 explain:
-                  "Call. The scary part of a raise is the part this person shows you by calling.",
+                  "Decide it now, while it's $20. A second bet is the ordinary thing for this range to do. We'll come back to it.",
               },
             },
             twists: [
@@ -509,7 +512,7 @@ export const ONE_SHOWDOWN: Lesson = {
                   think: "choose",
                   concepts: ["line", "read"],
                   kind: "act",
-                  prompt: "$50 more.",
+                  prompt: "$20 more.",
                   options: [
                     {
                       id: "fold",
@@ -540,15 +543,16 @@ export const ONE_SHOWDOWN: Lesson = {
               {
                 id: "bets-again",
                 changes: "action",
+                next: true,
                 from: "start",
-                say: "Back to the first person, the one who trapped. You call. The turn is the [4h] and they bet $110 into $177.",
+                say: "Back to the first person, the one who trapped. You call. The turn is the [4h] and they bet $50 into $81.",
                 table: { spot: trapperBetsAgain },
                 question: {
                   id: "bets-again",
                   think: "choose",
                   concepts: ["line", "slowplay"],
                   kind: "act",
-                  prompt: "$110 to call, and the four didn't help anybody.",
+                  prompt: "$50 to call, and the four didn't help anybody.",
                   options: [
                     {
                       id: "fold",
@@ -560,7 +564,7 @@ export const ONE_SHOWDOWN: Lesson = {
                       id: "call",
                       act: "call",
                       verdict: "best",
-                      why: "Ace-jack, a few worse jacks, and draws that are still draws. You need 27%.",
+                      why: "Ace-jack, a few worse jacks, and draws that are still draws. You need 28%.",
                     },
                     {
                       id: "raise",
@@ -587,7 +591,7 @@ export const ONE_SHOWDOWN: Lesson = {
                   think: "choose",
                   concepts: ["scare-card", "flush-draw"],
                   kind: "act",
-                  prompt: "Three spades out there. $110 to call. You have [Kd Jd].",
+                  prompt: "Three spades out there. $50 to call. You have [Kd Jd].",
                   options: [
                     {
                       id: "fold",
@@ -713,7 +717,7 @@ export const ONE_SHOWDOWN: Lesson = {
           concepts: ["4-bet", "range"],
           kind: "choice",
           prompt:
-            "Last time there was a raise and a re-raise, they just called with jacks. Tonight they make it $240 over your $70. What's left for them to have?",
+            "Last time there was a raise and a re-raise, they just called with jacks. Now they make it $110 over your $35. What's left for them to have?",
           options: [
             {
               id: "jacks-again",
@@ -742,19 +746,19 @@ export const ONE_SHOWDOWN: Lesson = {
           think: "choose",
           concepts: ["4-bet", "overpair"],
           kind: "act",
-          prompt: "Queens. $170 more to call.",
+          prompt: "Queens. $75 more to call.",
           options: [
             {
               id: "fold",
               act: "fold",
               verdict: "best",
-              why: "Against kings and aces you win about 18%. With some ace-king in there it gets better, and still not good enough.",
+              why: "Against kings and aces you win about 18%. Add a quarter of the ace-kings and it's 28%. The call needs 32%.",
             },
             {
               id: "call",
               act: "call",
               verdict: "wrong",
-              why: "To spike a queen one time in eight, for $170, with maybe $760 more to win. And on every nine-high flop you'll be sick.",
+              why: "To spike a queen one time in eight, for $75, with $190 more to win. And on every nine-high flop you'll be sick.",
             },
             {
               id: "shove",
@@ -764,7 +768,7 @@ export const ONE_SHOWDOWN: Lesson = {
             },
           ],
           explain:
-            "It's the third best hand in poker and it's a fold, because of a pair of jacks you saw an hour ago.",
+            "It's the third best hand in poker and it's a fold, because of a pair of jacks you saw an hour ago. What would change it is ace-king: if you'd seen them do this with ace-king every time, queens would be a call.",
         },
       ],
     },
@@ -775,7 +779,7 @@ export const ONE_SHOWDOWN: Lesson = {
         level: 2,
         players: ["rec"],
         street: "flop",
-        depth: "deep",
+        depth: "normal",
         position: "in",
         pot: "single",
         multiway: true,
@@ -787,7 +791,7 @@ export const ONE_SHOWDOWN: Lesson = {
           concepts: ["bet-sizing-tell", "line"],
           kind: "choice",
           prompt:
-            "Three ways, $62 in the middle, ace on board. They bet $15. What does it probably mean from this person?",
+            "Three ways, $31 in the middle, ace on board. They bet $7. What does it probably mean from this person?",
           options: [
             {
               id: "trap",
@@ -809,7 +813,7 @@ export const ONE_SHOWDOWN: Lesson = {
             },
           ],
           explain:
-            "People lean one way. Someone who bets big with big hands seldom has enough big hands left over to bet small with as well. So call or even raise this a bit more freely, and go quietly when the $70 comes out.",
+            "People lean one way. Someone who bets big with big hands seldom has enough big hands left over to bet small with as well. So call or even raise this a bit more freely, and go quietly when the $30 comes out.",
         },
       ],
     },
@@ -832,7 +836,7 @@ export const ONE_SHOWDOWN: Lesson = {
           concepts: ["line", "slowplay"],
           kind: "choice",
           prompt:
-            "You've seen this person keep quiet with a set on a flop like this. This time they bet $30. Compared with other people's bets here, this one has…",
+            "You've seen this person keep quiet with a set on a flop like this. This time they bet $12. Compared with other people's bets here, this one has…",
           options: [
             {
               id: "more",
@@ -861,7 +865,7 @@ export const ONE_SHOWDOWN: Lesson = {
           think: "choose",
           concepts: ["combo-draw", "check-raise", "semi-bluff"],
           kind: "act",
-          prompt: "You have [Th 9h] on [Qh 8h 3d]: nine hearts, three more jacks, and $30 to call.",
+          prompt: "You have [Th 9h] on [Qh 8h 3d]: nine hearts, three more jacks, and $12 to call.",
           hint: "Which hands of theirs would hate a raise?",
           options: [
             {
@@ -1004,13 +1008,13 @@ export const ONE_SHOWDOWN: Lesson = {
             concepts: ["bluff-catcher", "showdown"],
             kind: "act",
             prompt:
-              "An hour ago you called them down and they showed a missed flush draw. Now they've bet all three streets again. You have second pair. $80 to call, $201 in the middle.",
+              "Twice tonight you've called them down and been shown a missed flush draw. Now they've bet all three streets again. You have second pair. $80 to call, $201 in the middle.",
             options: [
               {
                 id: "fold",
                 act: "fold",
                 verdict: "fine",
-                why: "The usual answer to three bets, and one hand of evidence isn't a mountain. But you've seen what this line can be, and hearts missed again.",
+                why: "The usual answer to three bets, and two hands aren't a mountain of evidence. But you've seen what this line can be, and the hearts missed again.",
               },
               {
                 id: "call",
@@ -1026,7 +1030,7 @@ export const ONE_SHOWDOWN: Lesson = {
               },
             ],
             explain:
-              "You paid to see that bluff and here's where you get the money back. It isn't a lock: kings are still the biggest group.",
+              "You paid to see those two and here's where you get some of it back. It isn't a lock: kings are still the biggest group. With one showdown instead of two, it's a coin flip between calling and folding.",
           },
         },
         twists: [
@@ -1034,7 +1038,7 @@ export const ONE_SHOWDOWN: Lesson = {
             id: "free",
             changes: "player",
             from: "start",
-            say: "Change one detail. An hour ago nobody called. Everyone folded and they flipped the missed draw over with a grin.",
+            say: "Change one detail. Nobody called them. Both times everyone folded, and they flipped the missed draw over with a grin.",
             table: { spot: shownForFree },
             question: {
               id: "free",
@@ -1085,8 +1089,8 @@ export const ONE_SHOWDOWN: Lesson = {
                 {
                   id: "call",
                   act: "call",
-                  verdict: "wrong",
-                  why: "Queen-jack still missed. It's not enough by itself.",
+                  verdict: "fine",
+                  why: "Queen-jack still missed, and somebody who fires twice with nothing may fire that. You're leaning on one hand now, not a whole pile of hearts.",
                 },
                 { id: "raise", act: "allin", verdict: "wrong", why: "Into a flush." },
               ],
@@ -1097,7 +1101,7 @@ export const ONE_SHOWDOWN: Lesson = {
           },
         ],
         lesson:
-          "A read about bluffing missed draws is worth a call when you paid for it *and* the draws missed. Take either one away and it's a fold.",
+          "A read about bluffing missed draws is worth a call when you paid for it *and* the draws missed. Take either one away and folding's the better habit.",
       },
     },
     {

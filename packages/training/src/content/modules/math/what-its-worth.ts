@@ -12,7 +12,8 @@ const maniacShoves = vary(nutDraw, {
   villains: {
     BB: {
       type: "maniac",
-      notes: "Third turn he's shoved tonight. The other two were queen-ten and pocket fives.",
+      notes:
+        "Third turn he's shoved tonight. The other two were queen-ten and jack-nine, without a pair either time.",
     },
   },
 });
@@ -87,7 +88,7 @@ export const WHAT_ITS_WORTH: Lesson = {
               },
             ],
             explain:
-              "Twelve cards out of the 46 you can't see win it for you. That's 26%, or about one in four. So the question isn't whether it's a good draw. It is. The question is what one win in four is worth when it costs $80 to find out.",
+              "Twelve cards out of the 46 you can't see win it for you. That's 26%, or about one in four. (The aces are only good because he's mostly got king-and-something. If he turns over ace-king you're down to the nine hearts.)\n\nSo the question isn't whether it's a good draw. It is. The question is what one win in four is worth when it costs $80 to find out.",
           },
         },
       ],
@@ -284,25 +285,33 @@ export const WHAT_ITS_WORTH: Lesson = {
               table: { spot: nutDraw },
               question: {
                 id: "run-start",
-                think: "choose",
+                think: "predict",
                 concepts: ["ev"],
-                kind: "act",
-                prompt: "The rec shoves $80 into $41.",
+                kind: "pick",
+                prompt:
+                  "You're folding ace-queen of hearts to $80 into $41. Three changes are coming, one at a time. Before you see them: which ones do you think turn this into a call?",
                 options: [
                   {
-                    id: "fold",
-                    act: "fold",
-                    verdict: "best",
-                    why: "Four calls: win $121, lose $240.",
+                    id: "shorter",
+                    label: "He only had $20 left to shove",
+                    right: true,
+                    why: "Same cards, much smaller bill.",
                   },
                   {
-                    id: "call",
-                    act: "call",
-                    verdict: "wrong",
-                    why: "About $28 lost every time you do it.",
+                    id: "bigger-draw",
+                    label: "You have a bigger draw: fifteen good cards, not twelve",
+                    right: false,
+                    why: "The tempting one. Do the sum when you get there.",
+                  },
+                  {
+                    id: "looser",
+                    label: "The one shoving is a maniac who turns up with nothing",
+                    right: true,
+                    why: "Then ace-high is sometimes winning already.",
                   },
                 ],
-                explain: "One win in four at this price loses. Fold.",
+                explain:
+                  "What it costs, and how often you win. Every change you'll ever meet at a table moves one of those two. The trick is seeing how far. Play each one out.",
               },
             },
             twists: [
@@ -387,7 +396,7 @@ export const WHAT_ITS_WORTH: Lesson = {
                       id: "fold",
                       act: "fold",
                       verdict: "wrong",
-                      why: "He shows up here with queen-ten and jack-ten. You have those beaten already.",
+                      why: "He shows up here with queen-ten and jack-nine. You have those beaten already.",
                     },
                     {
                       id: "call",
@@ -397,7 +406,7 @@ export const WHAT_ITS_WORTH: Lesson = {
                     },
                   ],
                   explain:
-                    "Now ace-high is sometimes the best hand as it stands. Three-quarters kings at 26% and one-quarter junk at 93% averages out to 43%, and you needed 40%. Somebody who's shown you two of these has plenty more junk than that.",
+                    "Now ace-high is sometimes the best hand as it stands. Three-quarters kings at 26% and one-quarter junk at 92% averages out to about 42%, and you needed 40%. Somebody who's shown you two of these has plenty more junk than that.",
                 },
                 shift:
                   "The price is the same $80 and the hearts are the same hearts. What he can have changed, so how often you win changed.",
@@ -624,24 +633,6 @@ export const WHAT_ITS_WORTH: Lesson = {
           explain:
             "The long way: 15 of 46 is 32.6%, and 32.6% of $121 is $39.50 for a $38 call. About $1.50 up. The shortcut said $2.",
         },
-        {
-          id: "move",
-          think: "choose",
-          concepts: ["ev"],
-          kind: "act",
-          prompt: "So?",
-          options: [
-            {
-              id: "fold",
-              act: "fold",
-              verdict: "fine",
-              why: "It costs you about a dollar and a half. Small mistake.",
-            },
-            { id: "call", act: "call", verdict: "best", why: "Thin, and on the right side." },
-          ],
-          explain:
-            "Call. You'll lose it two times in three and you should do it again tomorrow. When a decision is this close, neither answer costs much. Save your worrying for the ones that do.",
-        },
       ],
     },
     {
@@ -668,7 +659,8 @@ export const WHAT_ITS_WORTH: Lesson = {
                 why: "Win $83 once, lose $76 over the other two.",
               },
             ],
-            explain: "A thin call.",
+            explain:
+              "Call. You'll lose it two times in three and you should do it again tomorrow. When it's this close, though, neither answer costs you much. Save your worrying for the ones that do.",
           },
         },
         twists: [

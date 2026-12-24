@@ -2,7 +2,7 @@ import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
 
 /*
- * Fast against slow was played out 6,000 deals a cell against the app's own practice players:
+ * Fast against slow was played out 8,000 deals a cell against the app's own practice players:
  * "fast" bets the pot on each street and gets it in if raised; "slow" checks the flop, then bets.
  * Dollars won from the flop on, the $21 included.
  */
@@ -105,7 +105,7 @@ const eightsFillUp: Spot = {
   villains: { BB: { type: "rec", notes: "Loves top pair. Has told you so." } },
   line: {
     pre: "BTN raise 10, BB call",
-    flop: { cards: "9d 8h 3h", acts: "BB check, BTN bet 21, BB call" },
+    flop: { cards: "9d 8h 3h", acts: "BB check, BTN bet 20, BB call" },
     turn: { card: "9s", acts: "BB check" },
   },
 };
@@ -165,7 +165,7 @@ export const gettingItIn: Lesson = {
                 act: "bet",
                 size: 1,
                 verdict: "best",
-                why: "Nines, hearts, jack-ten and pocket pairs all call. Now the pot's $63 and you're on schedule.",
+                why: "Nines, hearts, jack-ten and pocket pairs all call. Now the pot's $61 and you're on schedule.",
               },
               {
                 id: "shove",
@@ -308,7 +308,7 @@ export const gettingItIn: Lesson = {
               },
             ],
             explain:
-              "Two of the five will do your betting. The other three are happy to look at a free card with you, and at the end of it you've won a small pot with a huge hand.",
+              "Two of the five will do your betting. The other three are happy to look at a {free-card} with you, and at the end of it you've won a small pot with a huge hand.",
           },
         },
       ],
@@ -320,30 +320,30 @@ export const gettingItIn: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "We dealt this out six thousand times for each line, against the same practice players you'll meet in the arena. **Fast** means betting the pot each street. **Slow** means checking the flop, then betting.",
+          text: "We dealt this out thousands of times for each line, against the same practice players you'll meet in the arena. **Fast** means betting the pot each street. **Slow** means checking the flop, then betting.",
         },
         {
           kind: "compare",
           head: ["Three eights on", "Against", "Fast", "Slow"],
           rows: [
-            ["[9d 8h 3h]", "Rec", "$64", "$35"],
-            ["[9d 8h 3h]", "Station", "$69", "$34"],
-            ["[9d 8h 3h]", "Maniac", "$52", "$43"],
-            ["[Ad 8h 2c]", "Rec", "$93", "$55"],
-            ["[Ad 8h 2c]", "Station", "$91", "$47"],
-            ["[Ad 8h 2c]", "Maniac", "$38", "$43"],
+            ["[9d 8h 3h]", "Rec", "$64", "$38"],
+            ["[9d 8h 3h]", "Station", "$72", "$42"],
+            ["[9d 8h 3h]", "Maniac", "$54", "$40"],
+            ["[Ad 8h 2c]", "Rec", "$91", "$57"],
+            ["[Ad 8h 2c]", "Station", "$90", "$58"],
+            ["[Ad 8h 2c]", "Maniac", "$39", "$40"],
           ],
           note: "Average won from the flop on, with the $21. Bots, not people, so trust the direction more than the dollar.",
         },
         {
           kind: "text",
-          text: "One line out of six likes the slowplay: the sleepy board with the maniac, where both answers were yes. Against the station, checking gives away about forty dollars every time you flop a set. He was already in the trap. You just forgot to close it.",
+          text: "The slowplay wins one row out of six: the sleepy board with the maniac, where both answers were yes. It wins it by a dollar. Every other row loses fourteen to thirty-four.\n\nThat's a poor bet to be making on a hunch. Wait when it's wrong and you've paid thirty dollars. Bet when waiting was right and it's cost you about one. So if you can't answer both questions, put the chips in.",
         },
         {
           kind: "callout",
           tone: "trap",
           title: "“I didn't want to scare him off”",
-          text: "Scare off which hand? If you can name one that folds to a bet and would've put in money later on its own, wait for it. Usually you can't. You've got a nervous feeling, and a man with ace-nine who'd have called $21.",
+          text: "Scare off which hand? If you can name one that folds to a bet and would've put in money later on its own, wait for it. Usually you can't. You've got a nervous feeling, and a man with ace-nine who'd have called $20.",
         },
       ],
     },
@@ -360,25 +360,30 @@ export const gettingItIn: Lesson = {
           kind: "math",
           title: "$290 behind, starting at $21",
           lines: [
-            { say: "Bet the pot, $21. He calls, and there's", sum: "21 * 3", is: 63, unit: "$" },
             {
-              say: "Bet the pot again, $63. He calls, and there's",
-              sum: "63 * 3",
-              is: 189,
+              say: "Bet the pot, $20. He calls, and there's",
+              sum: "21 + 20 * 2",
+              is: 61,
               unit: "$",
             },
-            { say: "You've got left", sum: "290 - 21 - 63", is: 206, unit: "$" },
+            {
+              say: "Bet the pot again, $60. He calls, and there's",
+              sum: "61 + 60 * 2",
+              is: 181,
+              unit: "$",
+            },
+            { say: "You've got left", sum: "290 - 20 - 60", is: 210, unit: "$" },
             {
               say: "So the river shove, against the pot, is",
-              sum: "206 / 189",
-              is: 109,
+              sum: "210 / 181",
+              is: 116,
               unit: "%",
             },
           ],
         },
         {
           kind: "text",
-          text: "Pot, pot, shove. Now try it with half-pot bets: $10, then $20, and at the river there's $81 out there and $260 behind. You did everything right, he called everything, and the biggest hand you'll see tonight is stuck in an $81 pot.",
+          text: "Pot, pot, shove. Now try it with half-pot bets: $11, then $20, and at the river there's $83 out there and $259 behind. You did everything right, he called everything, and the biggest hand you'll see tonight is stuck in an $83 pot.",
         },
         {
           kind: "question",
@@ -516,7 +521,7 @@ export const gettingItIn: Lesson = {
                     },
                   ],
                   explain:
-                    "Both answers are finally yes. A lot of what he holds here can't call a bet and can absolutely make one.",
+                    "Both answers are finally yes. A lot of what he holds here can't call a bet and can absolutely make one. It's still close, because the aces he does have would pay you from the start.",
                 },
                 shift:
                   "The board stayed asleep. The person changed the second answer, and that was the last thing in the way.",
@@ -552,11 +557,11 @@ export const gettingItIn: Lesson = {
                     "He'd happily bet it for you. But 29 of the next 47 cards help one of his draws, and he plays draws like made hands anyway. Bet, and let him lose his temper now.",
                 },
                 shift:
-                  "The person says wait, the board says go. When the two disagree with a hand this big, take the money that's on offer. It's close, and it's the reverse of the last one.",
+                  "The person says wait, the board says go. When the two disagree with a hand this big, take the money that's on offer. It was worth about $14 more, where the last one was nearly a tie.",
               },
             ],
             lesson:
-              "Bet, bet, check, bet. The only check came when the deck was harmless **and** he was the one holding the chips.",
+              "Bet, bet, check, bet. The only check came when the deck was harmless **and** he was itching to bet. That's one half of the slowplay question, what a card can do to you. Two later lessons take the rest: whether this person really will bet for you, and whether the money still fits if you skip a street.",
           },
         },
       ],
@@ -694,7 +699,7 @@ export const gettingItIn: Lesson = {
               id: "he-checks",
               label: "He checks, and the turn costs him nothing",
               verdict: "best",
-              why: "It's what he does. He'd have called $21 with the same face.",
+              why: "It's what he does. He'd have called $20 with the same face.",
             },
             {
               id: "he-folds",
@@ -729,7 +734,7 @@ export const gettingItIn: Lesson = {
             },
           ],
           explain:
-            "Against our practice station, betting the pot all the way with this hand made more than twice what checking the flop did.",
+            "Against our practice station, betting the pot all the way with this hand made $83 a time and checking the flop made $46.",
         },
       ],
     },
@@ -793,19 +798,19 @@ export const gettingItIn: Lesson = {
               id: "pot",
               act: "bet",
               size: 1,
-              verdict: "wrong",
-              why: "Ends most hands right here, for $21.",
+              verdict: "fine",
+              why: "Four times in five it ends right here, for $21. The fifth time, with the king or a four, he pays a lot. It averaged about $5 less than checking.",
             },
             {
               id: "third",
               act: "bet",
               size: 0.33,
               verdict: "wrong",
-              why: "A pocket pair or ace-high might look you up for $7. Left alone he'd have bet three times that.",
+              why: "The worst of the three. It still folds out the junk he was about to bet, and when he calls you've only got $7.",
             },
           ],
           explain:
-            "Both answers are yes. This is the real thing, the slowplay people think they're making the other nine times.",
+            "Both answers are yes, and there's a third thing: you're holding the kings, so there's hardly anybody who can call. When you've got the cards he'd pay you with, all that's left is his bluffs. This is the slowplay people think they're making the other nine times.",
         },
       ],
     },
@@ -843,15 +848,14 @@ export const gettingItIn: Lesson = {
               why: "Sixes and ace-king might peel for $7. It's what you'd do with your whole range against him, so it hides well.",
             },
             {
-              id: "pot",
-              act: "bet",
-              size: 1,
+              id: "shove",
+              act: "allin",
               verdict: "wrong",
               why: "What does he call it with? All four eights are spoken for.",
             },
           ],
           explain:
-            "The one hand a rec could pay you with is a hand nobody can have. Against a station you'd bet anyway and hope for a four. A reg who picks up loose pots is worth a check.",
+            "The one hand a rec could pay you with is a hand nobody can have. Against a station you'd bet anyway and hope for a four. Checking to a reg who picks up loose pots is a little better than a small bet, a dollar or two. The big bet is the only real mistake.",
         },
       ],
     },
@@ -887,7 +891,7 @@ export const gettingItIn: Lesson = {
             {
               upTo: 1.2,
               verdict: "best",
-              why: "Around $17 now, $47 on the turn, and the last $126 goes into a pot of about $149.",
+              why: "Around $17 now, $45 on the turn, and the last $128 goes into a pot of $145.",
             },
             {
               upTo: 2.5,
@@ -958,7 +962,7 @@ export const gettingItIn: Lesson = {
           concepts: ["value-target", "paired-board"],
           kind: "sort",
           prompt:
-            "You bet $21 on [9d 8h 3h] and he called. The turn is the [9s], and now you're full. Who's still happy to pay?",
+            "You bet $20 on [9d 8h 3h] and he called. The turn is the [9s], and now you're full. Who's still happy to pay?",
           buckets: [
             { id: "happier", label: "Happier than before" },
             { id: "nervous", label: "More nervous than before" },
@@ -996,7 +1000,7 @@ export const gettingItIn: Lesson = {
           think: "choose",
           concepts: ["value-target", "commitment"],
           kind: "act",
-          prompt: "$63 in the middle, $269 behind. He checks.",
+          prompt: "$61 in the middle, $270 behind. He checks.",
           options: [
             {
               id: "check",
@@ -1022,7 +1026,7 @@ export const gettingItIn: Lesson = {
               id: "shove",
               act: "allin",
               verdict: "wrong",
-              why: "Even three nines take a breath at $269 into $63. Two bites.",
+              why: "Even three nines take a breath at $270 into $61. Two bites.",
             },
           ],
           explain:

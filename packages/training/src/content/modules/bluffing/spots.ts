@@ -62,36 +62,34 @@ export const queenNineSpades: Spot = {
 
 export const sixFive: Spot = {
   id: "bluffing.65-king-high",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "CO",
   cards: "6h 5h",
   villains: { BB: { type: "rec" } },
   line: {
-    pre: "CO raise 20, BB call",
-    flop: { cards: "Ks 8s 4d", acts: "BB check, CO bet 25, BB call" },
-    turn: { card: "2h", acts: "BB check, CO bet 65, BB call" },
+    pre: "CO raise 10, BB call",
+    flop: { cards: "Ks 8s 4d", acts: "BB check, CO bet 12, BB call" },
+    turn: { card: "2h", acts: "BB check, CO bet 30, BB call" },
     river: { card: "Jc", acts: "BB check" },
   },
 };
 
 export const sevenSix: Spot = {
   id: "bluffing.76-flush-card",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "7d 6d",
   villains: {
     BB: {
       type: "rec",
       notes:
-        "Raises two pair and better on wet flops. When a flush comes in he calls one more bet with one pair, then lets it go.",
+        "Raises two pair and sets on wet flops, and flushes the moment he makes one. When a flush comes in he calls one more bet with one pair, then lets it go.",
     },
   },
   line: {
-    pre: "BTN raise 20, BB call",
-    flop: { cards: "Jc 9c 2s", acts: "BB check, BTN bet 25, BB call" },
-    turn: { card: "5c", acts: "BB check, BTN bet 40, BB call" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Jc 9c 2s", acts: "BB check, BTN bet 12, BB call" },
+    turn: { card: "5c", acts: "BB check, BTN bet 20, BB call" },
     river: { card: "3h", acts: "BB check" },
   },
 };
@@ -174,7 +172,7 @@ export const aceEight: Spot = {
     HJ: {
       type: "rec",
       notes:
-        "Bets about $50 on rivers with one pair. Twice tonight somebody raised him big and he folded, showing tens and then queens.",
+        "Bets about $50 on rivers with one pair, and checks them when he's missed. Twice tonight somebody raised him big and he folded, showing tens and then queens.",
     },
   },
   line: {

@@ -8,8 +8,7 @@ import type { Lesson } from "../../types";
  */
 export const aceKingFour: Spot = {
   id: "multiway.ak-four-ways",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "UTG",
   cards: "As Kd",
   villains: {
@@ -18,7 +17,7 @@ export const aceKingFour: Spot = {
     BB: { type: "reg" },
   },
   line: {
-    pre: "UTG raise 25, CO call, BTN call, BB call",
+    pre: "UTG raise 12, CO call, BTN call, BB call",
     flop: { cards: "9d 5s 2d", acts: "BB check" },
   },
 };
@@ -26,23 +25,26 @@ export const aceKingFour: Spot = {
 const aceKingHeadsUp = vary(aceKingFour, {
   id: "multiway.ak-heads-up",
   villains: { CO: undefined, BTN: undefined },
-  line: { pre: "UTG raise 25, BB call" },
+  line: { pre: "UTG raise 12, BB call" },
 });
 const acesFour = vary(aceKingFour, { id: "multiway.aa-four-ways", cards: "Ah Ac" });
 const aceKingLed = vary(aceKingFour, {
   id: "multiway.ak-bet-into",
-  line: { flop: { cards: "9d 5s 2d", acts: "BB bet 35" } },
+  line: { flop: { cards: "9d 5s 2d", acts: "BB bet 17" } },
 });
 
-const sixFive: Spot = {
-  id: "multiway.65-good-price",
-  stack: 300,
+/**
+ * A rec's bet here is mostly a king or a big pair, and sevens have 14% against it, 10% with one
+ * caller and 9% with both (our bots' ranges).
+ */
+const sevensPrice: Spot = {
+  id: "multiway.77-good-price",
   hero: "BB",
-  cards: "6h 5h",
+  cards: "7h 7c",
   villains: { HJ: { type: "rec" }, CO: { type: "rec" }, BTN: { type: "station" } },
   line: {
     pre: "HJ raise 10, CO call, BTN call, BB call",
-    flop: { cards: "Ks 6d 2c", acts: "BB check, HJ bet 20, CO call, BTN call" },
+    flop: { cards: "Ks 9d 4c", acts: "BB check, HJ bet 25, CO call, BTN call" },
   },
 };
 
@@ -150,7 +152,7 @@ export const WHAT_FLIPS: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "$2/$5. You raise [As Kd] to $25 from under the gun. Two {rec|recs} call, then the {reg} in the big blind. Four of you, $102 in the middle, and the flop is [9d 5s 2d].\n\nThe big blind checks. One on one you'd slide out a small bet here without thinking about it, and you'd be right to. So do that?",
+          text: "You raise [As Kd] to $12 from under the gun. Two {rec|recs} call, then the {reg} in the big blind. Four of you, $49 in the middle, and the flop is [9d 5s 2d].\n\nThe big blind checks. One on one you'd slide out a small bet here without thinking about it, and you'd be right to. So do that?",
         },
         {
           kind: "question",
@@ -172,18 +174,18 @@ export const WHAT_FLIPS: Lesson = {
                 act: "bet",
                 size: 0.33,
                 verdict: "wrong",
-                why: "This is the reflex. $34 has to get through all three, and the ones who call have a pair or a draw. You're building a pot for them.",
+                why: "This is the reflex. $16 has to get through all three, and the ones who call have a pair or a draw. You're building a pot for them.",
               },
               {
                 id: "two-thirds",
                 act: "bet",
                 size: 0.67,
                 verdict: "wrong",
-                why: "A few more folds for twice the money, and when somebody does call you've paid $68 to find out you have ace-high.",
+                why: "A few more folds for twice the money, and when somebody does call you've paid $35 to find out you have ace-high.",
               },
             ],
             explain:
-              "Check. Nobody worse is excited to call and too many people have to fold. For a bet to be right you'd need them gone about two times in three *each*, and on nine-high three recs' hands aren't that bad. The next screen has the sum.",
+              "Check. Nobody worse is excited to call and too many people have to fold. For a bet to be right you'd need them gone about two times in three *each*, and nine-five-deuce doesn't miss people quite that often. The next screen has the sum.",
           },
         },
       ],
@@ -195,13 +197,13 @@ export const WHAT_FLIPS: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Take the hands a rec calls $25 with: small pairs, suited cards, any two face cards, most aces. On [9d 5s 2d] about six in ten of those have no pair and no real draw. Say all of those fold to $34 and nothing else does.\n\nAgainst one of them that's a lovely bet. Now watch.",
+          text: "Take the hands a rec calls $12 with: small pairs, suited cards, any two face cards, most aces. On [9d 5s 2d] about six in ten of those have no pair and no real draw. Say all of those fold to $16 and nothing else does.\n\nAgainst one of them that's a lovely bet. Now watch.",
         },
         {
           kind: "math",
-          title: "$34 into $102 as a bluff",
+          title: "$16 into $49 as a bluff",
           lines: [
-            { say: "It breaks even if everyone folds", sum: "34 / (102 + 34)", is: 25, unit: "%" },
+            { say: "It breaks even if everyone folds", sum: "16 / (49 + 16)", is: 25, unit: "%" },
             { say: "One person: folds six in ten", sum: "0.6", is: 60, unit: "%" },
             { say: "Two people both fold", sum: "0.6 ^ 2", is: 36, unit: "%" },
             { say: "Three people all fold", sum: "0.6 ^ 3", is: 22, unit: "%" },
@@ -247,7 +249,7 @@ export const WHAT_FLIPS: Lesson = {
             ["[As Kd]", "58%", "36%", "24%"],
             ["[Ah Ac]", "85%", "72%", "60%"],
           ],
-          note: "Counted against the hands people really call $25 with, not random cards.",
+          note: "Counted against the hands people really call a raise with, not random cards.",
         },
         {
           kind: "text",
@@ -353,57 +355,62 @@ export const WHAT_FLIPS: Lesson = {
     {
       id: "good-price",
       title: "The price got better. So did their hands",
-      table: { spot: sixFive },
+      table: { spot: sevensPrice },
       blocks: [
         {
           kind: "text",
-          text: "Here's the one that gets everybody. $1/$2, you're in the big blind with [6h 5h] on [Ks 6d 2c]. The raiser bets $20 and two people call before it gets to you. You close the betting and you're getting better than five to one.\n\n“I have to call, look at the pot.” Do you?",
+          text: "Here's the one that gets everybody. You're in the big blind with [7h 7c] on [Ks 9d 4c]. The raiser bets $25 and two people call before it gets to you. You close the betting, and there's $116 out there for your $25.\n\n“I have to call, look at the pot.” Do you?",
         },
         {
           kind: "math",
           title: "What you need, and what you've got",
           lines: [
-            { say: "The pot, with their three $20s in", sum: "41 + 60", is: 101, unit: "$" },
-            { say: "So your $20 needs to win", sum: "20 / (101 + 20)", is: 17, unit: "%" },
-            {
-              say: "Fives that make two pair, plus sixes for trips",
-              sum: "3 + 2",
-              is: 5,
-            },
-            { say: "One card to hit one of them", sum: "5 / 47", is: 11, unit: "%" },
+            { say: "The pot, with their three $25s in", sum: "41 + 75", is: 116, unit: "$" },
+            { say: "So your $25 needs to win", sum: "25 / (116 + 25)", is: 18, unit: "%" },
+            { say: "One card to hit one of two sevens", sum: "2 / 47", is: 4, unit: "%" },
           ],
+        },
+        {
+          kind: "compare",
+          head: ["$25 to call, against", "You need", "You have"],
+          rows: [
+            ["The bettor", "27%", "14%"],
+            ["The bettor and one caller", "22%", "10%"],
+            ["All three of them", "18%", "9%"],
+          ],
+          note: "Your share if the rest of the cards came down with no more betting.",
         },
         {
           kind: "question",
           question: {
-            id: "sixes-price",
+            id: "sevens-price",
             think: "choose",
             concepts: ["pot-odds", "multiway"],
             kind: "act",
-            prompt: "$20 to you. $101 in the middle.",
+            prompt: "$25 to you. $116 in the middle.",
             options: [
               {
                 id: "fold",
                 act: "fold",
                 verdict: "best",
-                why: "A bet into three people and two calls. Somebody has a king, maybe two of them do, and a pair of sixes isn't winning this unimproved.",
+                why: "A bet into three people and two calls. Somebody has a king, somebody else has a nine, and sevens aren't winning this without help.",
               },
               {
                 id: "call",
                 act: "call",
                 verdict: "wrong",
-                why: "Close to the price if they all promised to check it down. Your share is about 14%, and most of that you can't collect, since you'd fold to the next bet whenever you miss.",
+                why: "You need 18% and you've got about half that. And you'd have to fold to the next bet anyway, unless the turn's a seven.",
               },
               {
                 id: "raise",
                 act: "raise",
                 size: 0.8,
                 verdict: "wrong",
-                why: "Three people who've each just put in $20 aren't going to fold together so that you can have a pot with sixes.",
+                why: "Three people who've each just put in $25 aren't going to fold together so that you can have a pot with sevens.",
               },
             ],
             explain:
-              "Each caller made your price better and your hand worse, and the second one happens faster. Against the bettor alone, sixes are worth about 19%. Against all three it's 14%. A great price on a hand that isn't winning is just a cheap way to lose $20. If you had [7h 7c] on a [Ks 7d 2c] flop, you'd love every one of those calls.",
+              "Read down the table. Each caller knocks a few points off what you need *and* off what you've got, so the gap never closes. It only looks better because the pot's bigger.\n\n“But if I hit the seven I get paid.” You hit it one time in 23. To make $25 back on that alone you'd have to win nearly $600 each time. If you had [4h 4d] here, you'd love every one of those calls.",
           },
         },
       ],
@@ -529,7 +536,7 @@ export const WHAT_FLIPS: Lesson = {
           kind: "callout",
           tone: "trap",
           title: "“But the solver bets here”",
-          text: "The charts and solver answers you've seen are nearly all for two people. Nobody has properly solved our kind of five-way pot, so “that's the standard bet” is a heads-up answer to a question you weren't asked.",
+          text: "The charts and solver answers you've seen are nearly all for two people. People have made a rough start on three-way pots. Five ways with two stations in it, nobody at our table has solved, whatever they tell you. “That's the standard bet” is usually a heads-up answer to a question you weren't asked.",
         },
       ],
     },
@@ -549,7 +556,7 @@ export const WHAT_FLIPS: Lesson = {
                 think: "choose",
                 concepts: ["multiway"],
                 kind: "act",
-                prompt: "Back to where we started. Two recs behind you, $102 in the middle.",
+                prompt: "Back to where we started. Two recs behind you, $49 in the middle.",
                 options: [
                   {
                     id: "check",
@@ -573,7 +580,7 @@ export const WHAT_FLIPS: Lesson = {
                 id: "just-the-reg",
                 changes: "players",
                 from: "start",
-                say: "The two recs fold before the flop. It's you and the big blind, and there's $52 in there.",
+                say: "The two recs fold before the flop. It's you and the big blind, and there's $25 in there.",
                 table: { spot: aceKingHeadsUp },
                 question: {
                   id: "heads-up",
@@ -593,18 +600,18 @@ export const WHAT_FLIPS: Lesson = {
                       act: "bet",
                       size: 0.33,
                       verdict: "best",
-                      why: "$17 to win $52. About half his hands have nothing and go away, and you're behind most of the ones that don't.",
+                      why: "$8 to win $25. About half his hands have nothing and go away, and you're behind most of the ones that don't.",
                     },
                     {
                       id: "pot",
                       act: "bet",
                       size: 1,
                       verdict: "wrong",
-                      why: "The hands that fold to $52 mostly fold to $17 too. The nines call either one.",
+                      why: "The hands that fold to $25 mostly fold to $8 too. The nines call either one.",
                     },
                   ],
                   explain:
-                    "A quarter of the time is all $17 needs, and about half his hands have no pair and no draw. One person has to fold, once.",
+                    "A quarter of the time is all $8 needs, and about half his hands have no pair and no draw. One person has to fold, once.",
                 },
                 shift:
                   "His hands are the same as they were in the four-way pot. So are yours. What moved is how many people have to say no.",
@@ -620,7 +627,7 @@ export const WHAT_FLIPS: Lesson = {
                   think: "choose",
                   concepts: ["value-bet", "multiway"],
                   kind: "act",
-                  prompt: "Big blind checks to you. $102, three opponents.",
+                  prompt: "Big blind checks to you. $49, three opponents.",
                   options: [
                     {
                       id: "check",
@@ -633,14 +640,14 @@ export const WHAT_FLIPS: Lesson = {
                       act: "bet",
                       size: 0.5,
                       verdict: "best",
-                      why: "Nines, small pairs that don't believe you, and diamonds all pay $51, and there are three people to have them.",
+                      why: "Nines, small pairs that don't believe you, and diamonds all pay $25, and there are three people to have them.",
                     },
                     {
                       id: "double",
                       act: "bet",
                       size: 2,
                       verdict: "wrong",
-                      why: "$205 folds every hand you were hoping would call and keeps the sets.",
+                      why: "$100 folds most of the hands you were hoping would call and keeps the sets.",
                     },
                   ],
                   explain:
@@ -653,14 +660,14 @@ export const WHAT_FLIPS: Lesson = {
                 id: "he-bets",
                 changes: "action",
                 from: "start",
-                say: "Ace-king again. This time the big blind doesn't check. He bets $35 into the three of you.",
+                say: "Ace-king again. This time the big blind doesn't check. He bets $17 into the three of you.",
                 table: { spot: aceKingLed },
                 question: {
                   id: "he-bets",
                   think: "choose",
                   concepts: ["multiway", "pot-odds"],
                   kind: "act",
-                  prompt: "$35 to call into $137. The recs still act after you.",
+                  prompt: "$17 to call into $66. The recs still act after you.",
                   options: [
                     {
                       id: "fold",
@@ -671,8 +678,8 @@ export const WHAT_FLIPS: Lesson = {
                     {
                       id: "call",
                       act: "call",
-                      verdict: "wrong",
-                      why: "The price is 20%, and against him alone you'd have it. Then a rec calls or raises behind and you don't.",
+                      verdict: "fine",
+                      why: "Close, on the price alone: you need about 20% and have about 18. But there are two people left who can call and share your outs, or raise and take your $17.",
                     },
                     {
                       id: "raise",
@@ -683,7 +690,7 @@ export const WHAT_FLIPS: Lesson = {
                     },
                   ],
                   explain:
-                    "Heads-up against a small bet you'd call once with two {overcard|overcards} and a couple of backdoors. Here you're in the middle, and the bettor has more than usual. With both recs still in you're down to about 18%.",
+                    "Heads-up against a small bet you'd call once with two {overcard|overcards} and a couple of backdoors. Here you're in the middle, and the bettor has more than usual. With both recs still in you're down to about 18%, a shade under the price before anyone raises.",
                 },
                 shift:
                   "You didn't put money in at the start and you still don't. The reason changed, though. Then it was “too many people to fold out”. Now it's “he told me he's got something, and two people haven't spoken”.",
@@ -848,7 +855,7 @@ export const WHAT_FLIPS: Lesson = {
                   act: "bet",
                   size: 1,
                   verdict: "wrong",
-                  why: "An ace doesn't fold for $41 any more than it does for $20.",
+                  why: "An ace doesn't fold for $40 any more than it does for $20.",
                 },
               ],
               explain:
@@ -1193,6 +1200,7 @@ export const WHAT_FLIPS: Lesson = {
           {
             id: "turn",
             changes: "action",
+            next: true,
             from: "last",
             say: "They both call your $15. The turn is the [5s] and the big blind checks again. $82 in there.",
             table: { spot: aceQueenHand, at: { street: "turn", acts: 1 } },

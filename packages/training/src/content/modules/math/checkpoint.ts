@@ -16,15 +16,13 @@ export const straightShoved: Spot = {
 
 export const spadesTurn: Spot = {
   id: "math.check-spades",
-  blinds: [2, 5],
-  stack: 500,
   hero: "BTN",
   cards: "As Js",
   villains: { CO: { type: "rec", notes: "Bets his kings until somebody stops him." } },
   line: {
-    pre: "CO raise 20, BTN call",
-    flop: { cards: "Ks 8s 4d", acts: "CO bet 30, BTN call" },
-    turn: { card: "Th", acts: "CO bet 60" },
+    pre: "CO raise 10, BTN call",
+    flop: { cards: "Ks 8s 4d", acts: "CO bet 15, BTN call" },
+    turn: { card: "Th", acts: "CO bet 30" },
   },
 };
 
@@ -54,7 +52,7 @@ export const queenRiver: Spot = {
   cards: "As Qh",
   villains: {
     HJ: {
-      type: "reg",
+      type: "rec",
       notes:
         "Bets flops and turns with his draws. He's bet two big rivers tonight and had it both times.",
     },
@@ -75,10 +73,10 @@ export const sixesReRaised: Spot = {
   line: { pre: "HJ raise 10, BTN raise 35, SB fold, BB fold" },
 };
 
-export const kingQueenRiver: Spot = {
-  id: "math.check-kq-river",
+export const eightSevenRiver: Spot = {
+  id: "math.check-87-river",
   hero: "BTN",
-  cards: "Kc Qc",
+  cards: "8c 7c",
   villains: {
     BB: {
       type: "rec",
@@ -213,7 +211,7 @@ export const CHECKPOINT: DrillItem[] = [
         think: "choose",
         concepts: ["pot-odds", "rule-of-2-and-4", "implied-odds"],
         kind: "act",
-        prompt: "He bets $60 into $107. $390 behind.",
+        prompt: "He bets $30 into $53. $145 behind.",
         options: [
           {
             id: "fold",
@@ -230,13 +228,13 @@ export const CHECKPOINT: DrillItem[] = [
           {
             id: "raise",
             act: "raise",
-            to: 180,
+            to: 90,
             verdict: "fine",
             why: "Lots of outs behind it. But he likes his kings, so mostly you'd be paying more for the same card.",
           },
         ],
         explain:
-          "A bit over half pot: 60 ÷ 227 is 26%. Twelve outs doubled plus one is 25, really 26. Dead level on the cards, with $390 behind and next to nothing that beats you when it comes in.",
+          "A bit over half pot: 30 ÷ 113 is 26 or 27%. Twelve outs doubled plus one is 25, really 26. Dead level on the cards, with $145 behind and next to nothing that beats you when it comes in.",
       },
     ],
   },
@@ -290,7 +288,7 @@ export const CHECKPOINT: DrillItem[] = [
     table: { spot: queenRiver },
     tags: {
       level: 3,
-      players: ["reg"],
+      players: ["rec"],
       street: "river",
       depth: "deep",
       position: "in",
@@ -351,7 +349,7 @@ export const CHECKPOINT: DrillItem[] = [
             id: "call",
             act: "call",
             verdict: "fine",
-            why: "If you think he fires all of them it's right, and against some regs it is. You've got no evidence of it tonight.",
+            why: "If he fires all of them it's right, and there are players who do: a reg with some nerve, any maniac. Nothing tonight says he's one.",
           },
           {
             id: "shove",
@@ -402,8 +400,8 @@ export const CHECKPOINT: DrillItem[] = [
     ],
   },
   {
-    id: "king-high-river",
-    table: { spot: kingQueenRiver },
+    id: "eight-high-river",
+    table: { spot: eightSevenRiver },
     tags: {
       level: 2,
       players: ["rec"],
@@ -431,31 +429,31 @@ export const CHECKPOINT: DrillItem[] = [
         think: "choose",
         concepts: ["fold-equity", "break-even"],
         kind: "act",
-        prompt: "He called the flop and has checked twice since. King-high.",
+        prompt: "He called the flop and has checked twice since. You have eight-high.",
         options: [
           {
             id: "check",
             act: "check",
-            verdict: "fine",
-            why: "You beat a few missed draws. It gives up on a pot that he's shown you how to win.",
+            verdict: "wrong",
+            why: "Eight-high wins nothing. It gives up on a pot that he's shown you how to win.",
           },
           {
             id: "third",
             act: "bet",
             size: 0.33,
-            verdict: "wrong",
-            why: "That's the $15 he calls with third pair.",
+            verdict: "fine",
+            why: "His missed draws and ace-highs go, and that's enough to show a small profit. The tens and little pairs call, because that's the $15 he calls with third pair.",
           },
           {
             id: "pot",
             act: "bet",
             size: 1,
             verdict: "best",
-            why: "Tens and small pairs are more than half of what he has, and they're what he folded to $60.",
+            why: "The missed draws and ace-highs go, and so do most of the tens and small pairs. You needed half.",
           },
         ],
         explain:
-          "Jacks call and a stray four calls. Tens, nines and down are the biggest group, and he's told you their price: $15 yes, $60 no. The small bet needs fewer folds and gets hardly any.",
+          "Split him three ways. Jacks and the odd four call, and that's about a quarter of it. Missed straights and ace-highs fold to anything. Tens and down are the ones listening to your number, and he's told you theirs: $15 yes, $60 no.",
       },
     ],
   },
@@ -505,7 +503,7 @@ export const CHECKPOINT: DrillItem[] = [
             id: "fold",
             act: "fold",
             verdict: "best",
-            why: "You need 40%. You've got about 19 against the hands he's shown.",
+            why: "You need 40%. You've got about 18 against the hands he's shown.",
           },
           {
             id: "call",

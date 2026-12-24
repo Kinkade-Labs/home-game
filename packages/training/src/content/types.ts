@@ -3,7 +3,7 @@
  * explain, show it on the table and ask; drills are the reps after it. All of it is data: the
  * screens draw it, `content/check.ts` proves it (every spot deals, every number adds up).
  */
-import type { PlayerType, Position, SpotAt } from "../spot/types";
+import type { PlayerType, Position, SpotAt, SpotPoint } from "../spot/types";
 
 /**
  * Words on a screen. A small Markdown: blank-line paragraphs, **bold**, *italic*, "- " lists,
@@ -64,7 +64,17 @@ export type Block =
   /** The four questions answered out loud for the spot above. Use the ones that matter. */
   | { kind: "thinking"; lines: { think: Think; text: Text }[] }
   /** 13×13 grid. Layers paint in order (later wins). Notation: "TT+, AQs+, KQo, 76s:0.5". */
-  | { kind: "range"; title: string; layers: RangeLayer[]; board?: string; note?: Text }
+  /**
+   * `board` and `dead` (your own cards, "Jd Td") come out of the count, as they do in a `sort`.
+   */
+  | {
+      kind: "range";
+      title: string;
+      layers: RangeLayer[];
+      board?: string;
+      dead?: string;
+      note?: Text;
+    }
   /** A range as a strip from strongest to weakest, cut into parts: for shape, caps, elasticity. */
   | { kind: "spectrum"; title: string; rows: SpectrumRow[]; note?: Text }
   | { kind: "compare"; head: string[]; rows: string[][]; note?: Text }
@@ -101,6 +111,12 @@ interface QuestionBase {
   id: string;
   think: Think;
   concepts: ConceptId[];
+  /**
+   * Where in the table's hand this is asked: { street: "flop", acts: 1 }. The table stops there and
+   * plays on to the next question's stop, so one line can ask about the flop, the turn and the
+   * river. Stops go forward. Without it, the table as it's given. Not inside a what-if.
+   */
+  at?: SpotPoint;
   /** Must not give the answer away. */
   prompt: Text;
   hint?: Text;
@@ -156,7 +172,14 @@ export type Question =
       items: { id: string; label: Text; hands?: string; in: string | string[]; why?: Text }[];
     })
   /** Paint a range on the grid. In `must`: needed. In neither: free. In `not`: a mistake. */
-  | (QuestionBase & { kind: "range"; start?: string; must: string; not: string })
+  | (QuestionBase & {
+      kind: "range";
+      start?: string;
+      must: string;
+      not: string;
+      /** Cards that can't be in it ("Jd Td Qs 9h 2c"): taken out of the count. */
+      dead?: string;
+    })
   /** Say it in your own words, then mark yourself against the points. */
   | (QuestionBase & { kind: "say"; model: Text; points: Text[] });
 
@@ -177,6 +200,11 @@ export interface WhatIf {
 export interface Twist {
   id: string;
   changes: "cards" | "depth" | "player" | "board" | "size" | "position" | "players" | "action";
+  /**
+   * With `changes: "action"`: not a change at all, just the same hand a street later. The player
+   * says "Next street", and the run reads as a hand.
+   */
+  next?: true;
   /** "Now you have 6♥5♥." */
   say: Text;
   from: "start" | "last";
@@ -201,7 +229,7 @@ export interface DrillTags {
   street?: "pre" | "flop" | "turn" | "river";
   depth?: "short" | "normal" | "deep";
   position?: "in" | "out" | "middle";
-  pot?: "limped" | "single" | "3bet" | "4bet";
+  pot?: "limped" | "single" | "3bet" | "4bet" | "bomb";
   multiway?: boolean;
 }
 
@@ -212,8 +240,8 @@ export interface GlossaryEntry {
   short: Text;
   /** An example at the table. */
   example?: Text;
-  /** Taught in this lesson. */
-  lesson?: string;
+  /** Other words for the same thing, each with an id a `{link}` can use: "protection". */
+  aka?: { id: ConceptId; term: string }[];
 }
 
-export type { PlayerType, Position, SpotAt };
+export type { PlayerType, Position, SpotAt, SpotPoint };

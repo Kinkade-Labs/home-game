@@ -74,14 +74,13 @@ const straddled: Spot = {
 
 const tensInFront: Spot = {
   id: "preflop.tens-on-queen-high",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BB",
   cards: "Tc Td",
   villains: { BTN: { type: "reg" } },
   line: {
-    pre: "BTN raise 20, BB call",
-    flop: { cards: "Qs 8h 4c", acts: "BB check, BTN bet 25" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Qs 8h 4c", acts: "BB check, BTN bet 12" },
   },
 };
 const tensBehind = vary(tensInFront, {
@@ -89,8 +88,8 @@ const tensBehind = vary(tensInFront, {
   hero: "BTN",
   villains: { BTN: undefined, CO: { type: "reg" } },
   line: {
-    pre: "CO raise 20, BTN call",
-    flop: { cards: "Qs 8h 4c", acts: "CO bet 25" },
+    pre: "CO raise 10, BTN call",
+    flop: { cards: "Qs 8h 4c", acts: "CO bet 12" },
   },
 });
 
@@ -641,7 +640,7 @@ export const LAST_TO_ACT: Lesson = {
             think: "choose",
             concepts: ["out-of-position", "showdown-value"],
             kind: "act",
-            prompt: "Big blind, a reg on the button. $25 into $42.",
+            prompt: "Big blind, a reg on the button. $12 into $21.",
             options: [
               {
                 id: "fold",
@@ -658,13 +657,13 @@ export const LAST_TO_ACT: Lesson = {
               {
                 id: "raise",
                 act: "raise",
-                to: 85,
+                to: 42,
                 verdict: "wrong",
                 why: "Ace-high folds, queens call. You've turned a decent hand into a bluff.",
               },
             ],
             explain:
-              "One call is easy. The trouble starts on the turn: you check, they can bet $70, and you're guessing.",
+              "One call is easy. The trouble starts on the turn: you check, they can bet $35, and you're guessing.",
           },
         },
         twists: [
@@ -736,7 +735,7 @@ export const LAST_TO_ACT: Lesson = {
               act: "bet",
               size: 0.33,
               verdict: "fine",
-              why: "It works. It also leaves $24 behind, which is an awkward amount to ask anybody about later.",
+              why: "It works. It also leaves $25 behind, which is an awkward amount to ask anybody about later.",
             },
             {
               id: "shove",
@@ -842,6 +841,7 @@ export const LAST_TO_ACT: Lesson = {
           {
             id: "turn",
             changes: "action",
+            next: true,
             from: "last",
             say: "You call. The turn is the [4s] and he checks.",
             table: { spot: drawTurn },
@@ -880,6 +880,7 @@ export const LAST_TO_ACT: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
             say: "Check, check. The river is the [3h] and he checks again.",
             table: { spot: drawRiver },

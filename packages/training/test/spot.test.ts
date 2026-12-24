@@ -7,6 +7,8 @@ import {
   firstToActPostflop,
   firstToActPreflop,
   inPosition,
+  money,
+  nextProblem,
   type Position,
   playSpot,
   postflopOrder,
@@ -149,9 +151,92 @@ describe("playing a spot", () => {
     expect(facing).toMatchObject({ toAct: "BB", pot: 35, toCall: 14 });
     expect(facing.price).toBeCloseTo(14 / 49, 6);
     expect(facing.spr).toBeCloseTo(190 / 21, 6);
-    // The end of a street is the start of the next.
-    expect(at("flop", 3)).toMatchObject({ street: "turn", toAct: "BB", pot: 49 });
     expect(() => at("turn", 2)).toThrow("There are 1");
+  });
+
+  test("stopped on the act that ends a street, the next card isn't out and it's nobody's turn", () => {
+    const flop = playSpot({ spot: jackTen, at: { street: "flop", acts: 3 } });
+    expect(flop).toMatchObject({
+      closed: true,
+      street: "flop",
+      toAct: null,
+      heroToAct: false,
+      toCall: 0,
+      pot: 49,
+      effective: 190,
+      board: ["Qs", "9h", "2c"],
+      stacks: { HJ: 176, BB: 176 },
+    });
+    expect(flop.view.hand).toMatchObject({ toAct: null, options: null, pot: 4900, potTotal: 4900 });
+    expect(flop.history.map((h) => h.pot)).toEqual([21, 49]);
+    expect(JSON.stringify(flop)).not.toContain('"street":"turn"');
+    // Before the flop, whoever nobody wrote down folds first.
+    const pre = playSpot({
+      spot: { ...jackTen, line: { ...jackTen.line, pre: "HJ raise 10, CO call, BB call" } },
+      at: { street: "pre", acts: 3 },
+    });
+    expect(pre).toMatchObject({ closed: true, street: "pre", pot: 31, board: [], spr: null });
+    // With no more line written, too.
+    const { turn: _, ...line } = jackTen.line;
+    expect(playSpot({ spot: { ...jackTen, line }, at: { street: "flop", acts: 3 } }).closed).toBe(
+      true,
+    );
+  });
+
+  test("all in and called stops before anybody shows, with what nobody can match handed back", () => {
+    const line = {
+      pre: "HJ raise 10, BB call",
+      flop: { cards: "Qs 9h 2c", acts: "BB check, HJ allin, BB call" },
+    };
+    const p = playSpot({
+      spot: { ...jackTen, line, villains: { BB: { type: "station", stack: 90 } } },
+      at: { street: "flop", acts: 3 },
+    });
+    expect(p).toMatchObject({
+      closed: true,
+      pot: 181,
+      stacks: { HJ: 110, BB: 0 },
+      live: ["BB", "HJ"],
+    });
+    expect(p.view.hand?.seats.every((seat) => seat.shown === null)).toBe(true);
+    expect(p.frames.at(-1)?.events.map((e) => e.type)).toEqual(["call", "return"]);
+    const river = {
+      ...line,
+      flop: { cards: "Qs 9h 2c", acts: "BB check, HJ check" },
+      turn: { card: "3d", acts: "BB check, HJ check" },
+      river: { card: "4d", acts: "BB check, HJ check" },
+    };
+    expect(() =>
+      playSpot({ spot: { ...jackTen, line: river }, at: { street: "river", acts: 2 } }),
+    ).toThrow("river betting is finished");
+  });
+
+  test("a bomb pot: everyone antes, no preflop, one board", () => {
+    const bomb: Spot = {
+      id: "test.bomb",
+      players: 4,
+      bombPot: 10,
+      hero: "BTN",
+      cards: "Jd Td",
+      villains: { SB: { type: "rec" } },
+      line: { pre: "", flop: { cards: "Qs 9h 2c", acts: "SB check, BB check, CO check" } },
+    };
+    const p = playSpot({ spot: bomb });
+    expect(p).toMatchObject({
+      street: "flop",
+      heroToAct: true,
+      pot: 40,
+      effective: 190,
+      spr: 4.75,
+    });
+    expect(p.view.hand).toMatchObject({ modifiers: ["bomb-pot"], boards: [["Qs", "9h", "2c"]] });
+    expect(p.history[0]?.lines).toEqual(["Everyone antes $10", "pot $40"]);
+    expect(sizeToAmount(p, 0.5)).toBe(20);
+    expect(why({ spot: { ...bomb, line: { ...bomb.line, pre: "CO call" } } })).toContain(
+      "no betting before the flop",
+    );
+    expect(why({ spot: { ...bomb, line: { pre: "" } } })).toContain("starts on the flop");
+    expect(diffSpots({ spot: bomb }, { spot: { ...bomb, bombPot: 5 } })[0]?.field).toBe("blinds");
   });
 
   test("a frame for each act, from before the deal, with the table as you see it", () => {
@@ -368,7 +453,9 @@ describe("bet sizes", () => {
     const p = playSpot({ spot: jackTen });
     expect(sizeToAmount(p, 0.5)).toBe(25);
     expect(sizeToAmount(p, 0.001)).toBe(2);
-    expect(sizeToAmount(p, 1)).toBe(49);
+    expect(sizeToAmount(p, 1)).toBe(50);
+    expect(sizeToAmount(p, 0.3)).toBe(15);
+    expect(sizeToAmount(p, 0.8)).toBe(40);
     expect(sizeToAmount(p, 2.5)).toBe(125);
     expect(sizeToAmount(p, 50)).toBe(176);
     expect(
@@ -387,13 +474,39 @@ describe("bet sizes", () => {
     ]);
   });
 
+  test("two sizes that would round to one bet stay two", () => {
+    const labels = actAmounts(
+      playSpot({ spot: jackTen }),
+      act([
+        ["bet", "best", 0.5],
+        ["bet", "fine", 0.55],
+      ]),
+    ).map((a) => a.label);
+    expect(labels).toEqual(["Bet $25", "Bet $27"]);
+  });
+
+  test("a bet they can't cover says what it's for", () => {
+    const short = vary(jackTen, { id: "test.short", villains: { BB: { stack: 86 } } });
+    const p = playSpot({ spot: short });
+    expect(p.stacks.BB).toBe(62);
+    const labels = actAmounts(
+      p,
+      act([
+        ["bet", "fine", 0.5],
+        ["bet", "fine", 1.5],
+        ["allin", "best"],
+      ]),
+    ).map((a) => a.label);
+    expect(labels).toEqual(["Bet $25", "All in: $62 plays", "All in: $62 plays"]);
+  });
+
   test("a raise calls first, then adds the share", () => {
     const p = playSpot(
       spot({ pre: "HJ raise 10, BB call", flop: { cards: "Qs 9h 2c", acts: "BB bet 20" } }),
     );
     expect(p.pot).toBe(41);
     // Call 20 for a 61 pot, then the pot on top.
-    expect(sizeToAmount(p, 1)).toBe(81);
+    expect(sizeToAmount(p, 1)).toBe(80);
     expect(
       actAmounts(
         p,
@@ -405,7 +518,7 @@ describe("bet sizes", () => {
       ),
     ).toMatchObject([
       { amount: 20, label: "Call $20" },
-      { amount: 81, label: "Raise to $81", size: "pot" },
+      { amount: 80, label: "Raise to $80", size: "pot" },
       { amount: 60, label: "Raise to $60", size: "" },
     ]);
     expect(whyIllegal(p, "check")).toContain("$20");
@@ -414,6 +527,10 @@ describe("bet sizes", () => {
     expect(() =>
       sizeToAmount(playSpot({ spot: jackTen, at: { street: "flop", acts: 0 } }), 1),
     ).toThrow("isn't your turn");
+  });
+
+  test("money in words", () => {
+    expect([10, 2.5, 1200, -119].map(money)).toEqual(["$10", "$2.50", "$1,200", "−$119"]);
   });
 
   test("shares in words", () => {
@@ -487,6 +604,27 @@ describe("what-ifs", () => {
       const other = kind === "cards" ? "depth" : "cards";
       expect(twistProblem(from, { spot: to }, other)).toContain("also changes");
     }
+  });
+
+  test("the next street of the same hand, and nothing else", () => {
+    const flop = { spot: jackTen, at: { street: "flop", acts: 1 } } as const;
+    expect(nextProblem(flop, from)).toBeNull();
+    // Another id, with more of the line written.
+    const { turn: _, ...line } = jackTen.line;
+    const short = {
+      ...jackTen,
+      id,
+      line: { ...line, flop: { cards: "Qs 9h 2c", acts: "BB check" } },
+    };
+    expect(nextProblem({ spot: short }, from)).toBeNull();
+    expect(nextProblem(from, flop)).toContain("doesn't get to a later street");
+    const bigger = vary(jackTen, {
+      id,
+      line: { flop: { cards: "Qs 9h 2c", acts: "BB bet 14, HJ call" } },
+    });
+    expect(nextProblem(flop, { spot: bigger })).toContain("the hand so far isn't the same");
+    const richer = { spot: vary(jackTen, { id, stack: 400 }) };
+    expect(nextProblem(flop, richer)).toContain("isn't the same");
   });
 
   test("a twist that changes two things, or none, is caught", () => {

@@ -581,7 +581,7 @@ export const stop: Lesson = {
                     },
                   ],
                   explain:
-                    "His raises have air in them, and air didn't fill up when the ten came. A small bet finally has somebody to talk to.",
+                    "His raises have air in them, and air didn't fill up when the ten came. A small bet finally has a customer.",
                 },
                 shift:
                   "The card did just as much to queen-ten as before. The difference is all the hands he raises that aren't queen-ten.",
@@ -698,7 +698,7 @@ export const stop: Lesson = {
               act: "bet",
               size: 1.5,
               verdict: "wrong",
-              why: "$68 folds the nines and then you're playing for a flush against queens in a big pot. The smaller one does nearly as well.",
+              why: "$70 folds the nines and then you're playing for a flush against queens in a big pot. The smaller one does nearly as well.",
             },
           ],
           explain:
@@ -740,7 +740,7 @@ export const stop: Lesson = {
                 act: "bet",
                 size: 0.85,
                 verdict: "wrong",
-                why: "To fold whom? $200 is a price for eights and jacks, and they've stopped listening.",
+                why: "To fold whom? $195 is a price for eights and jacks, and they aren't for sale any more.",
               },
             ],
             explain:

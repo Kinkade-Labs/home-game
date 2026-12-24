@@ -9,7 +9,7 @@ export const NIT_CALL = "22-JJ, AJs-AQs, KQs, AQo";
 /** Everything a reg on the button side doesn't fold to a middle-seat raise: 214 combos. */
 export const REG_PLAYS = "22+, A2s+, KTs+, QTs+, JTs, T9s, 98s, 87s, 76s, AJo+, KQo";
 
-/** A rec in the big blind against $20 who just calls with everything, aces included: 398 combos. */
+/** A rec in the big blind against a raise who just calls with everything, aces included: 398 combos. */
 export const REC_CALLS_ALL =
   "22+, A2s+, K5s+, Q8s+, J8s+, T8s+, 97s+, 86s+, 75s+, 64s+, 54s, A7o+, KTo+, QTo+, JTo, T9o";
 

@@ -51,6 +51,11 @@ export interface Spot {
   players?: number;
   /** Default [1, 2]. */
   blinds?: [number, number];
+  /**
+   * A bomb pot: everyone at the table antes this many dollars and it starts on the flop, one board.
+   * `line.pre` is empty. Without `players` that's all six, so write each of them after the flop.
+   */
+  bombPot?: number;
   /** Everyone's stack before the hand unless they say otherwise, in dollars. Default 200. */
   stack?: number;
   hero: Position;
@@ -69,6 +74,7 @@ export interface SpotChange {
   stack?: number;
   players?: number;
   blinds?: [number, number];
+  bombPot?: number;
   /** Merged by seat. */
   villains?: Partial<Record<Position, Partial<SpotPlayer>>>;
   /** Replaces whole streets; `null` removes one (and every street after it). */
@@ -80,7 +86,10 @@ export interface SpotChange {
   };
 }
 
-/** Where in the hand to stop: after this many acts of a street. Default: the end of the line. */
+/**
+ * Where in the hand to stop: after this many acts of a street. Default: the end of the line. After
+ * the act that ends a street, the next card isn't out and it's nobody's turn.
+ */
 export interface SpotPoint {
   street: "pre" | "flop" | "turn" | "river";
   acts: number;

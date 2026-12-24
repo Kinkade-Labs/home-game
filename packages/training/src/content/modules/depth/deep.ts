@@ -2,7 +2,7 @@ import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
 import { aceQueen, aceQueen80, aceQueen500, aceQueen1200, gutshot } from "./spots";
 
-const gutshot500 = vary(gutshot, { id: "depth.gutshot-500", stack: 500 });
+const gutshot200 = vary(gutshot, { id: "depth.gutshot-200", stack: 200 });
 const gutshotLow = vary(gutshot, { id: "depth.gutshot-low", cards: "8s 7s" });
 /** The same hand from the big blind: you bet, the button raised. */
 const gutshotFirst: Spot = {
@@ -13,62 +13,69 @@ const gutshotFirst: Spot = {
     BTN: { type: "rec", notes: "Two raises after the flop tonight. Showed two pair both times." },
   },
   line: {
-    pre: "BTN raise 25, BB call",
-    flop: { cards: "Jh 9c 2d", acts: "BB bet 25, BTN raise 85" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Jh 9c 2d", acts: "BB bet 10, BTN raise 34" },
   },
 };
 
 const nineHighFlush: Spot = {
   id: "depth.nine-high-flush",
-  blinds: [2, 5],
-  stack: 1500,
+  stack: 600,
   hero: "BTN",
   cards: "9s 8s",
-  villains: { BB: { type: "rec" } },
+  villains: {
+    BB: { type: "rec", notes: "Check-raised two pair an hour ago, on the card that made a flush." },
+  },
   line: {
-    pre: "BTN raise 20, BB call",
-    flop: { cards: "Ks 6s 2d", acts: "BB check, BTN bet 25, BB call" },
-    turn: { card: "4s", acts: "BB check, BTN bet 70, BB raise 230" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Ks 6s 2d", acts: "BB check, BTN bet 12, BB call" },
+    turn: { card: "4s", acts: "BB check, BTN bet 30, BB raise 100" },
   },
 };
 const aceHighFlush = vary(nineHighFlush, { id: "depth.ace-high-flush", cards: "As 8s" });
-const nineHighShort = vary(nineHighFlush, { id: "depth.nine-high-flush-short", stack: 300 });
+const nineHighShort: Spot = {
+  ...nineHighFlush,
+  id: "depth.nine-high-flush-short",
+  stack: 120,
+  line: {
+    ...nineHighFlush.line,
+    turn: { card: "4s", acts: "BB check, BTN bet 30, BB allin" },
+  },
+};
 
 const acesRaised: Spot = {
   id: "depth.aces-raised",
-  blinds: [2, 5],
-  stack: 1500,
+  stack: 600,
   hero: "BTN",
   cards: "Ah Ac",
   villains: { BB: { type: "rec" } },
   line: {
-    pre: "BTN raise 20, BB call",
-    flop: { cards: "9s 7s 3d", acts: "BB check, BTN bet 30, BB call" },
-    turn: { card: "6h", acts: "BB check, BTN bet 80, BB raise 260" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "9s 7s 3d", acts: "BB check, BTN bet 13, BB call" },
+    turn: { card: "6h", acts: "BB check, BTN bet 35, BB raise 110" },
   },
 };
 
 const riverBluff: Spot = {
   id: "depth.deep-river-bluff",
-  blinds: [2, 5],
-  stack: 1500,
+  stack: 600,
   hero: "BTN",
   cards: "7d 6d",
   villains: {
     BB: {
       type: "rec",
       tendencies: ["overfolds-to-big-bets"],
-      notes: "Called $80 on a turn with top pair, then folded it to $450 on the river and showed.",
+      notes: "Called $40 on a turn with top pair, then folded it to $200 on the river and showed.",
     },
   },
   line: {
-    pre: "BTN raise 20, BB call",
-    flop: { cards: "Ks 8s 3d", acts: "BB check, BTN bet 30, BB call" },
-    turn: { card: "5c", acts: "BB check, BTN bet 80, BB call" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Ks 8s 3d", acts: "BB check, BTN bet 12, BB call" },
+    turn: { card: "5c", acts: "BB check, BTN bet 35, BB call" },
     river: { card: "2h", acts: "BB check" },
   },
 };
-const riverBluffShort = vary(riverBluff, { id: "depth.short-river-bluff", stack: 300 });
+const riverBluffShort = vary(riverBluff, { id: "depth.short-river-bluff", stack: 120 });
 
 /** Seven-six suited facing a raise, at the module's four stacks. */
 const sevenSix: Spot = {
@@ -85,22 +92,20 @@ const sevenSix1200 = vary(sevenSix, { id: "depth.76-1200", stack: 1200 });
 
 const kingTen: Spot = {
   id: "depth.kt-deep-first",
-  blinds: [2, 5],
-  stack: 1500,
+  stack: 600,
   hero: "BB",
   cards: "Kd Tc",
   villains: { CO: { type: "reg" } },
-  line: { pre: "CO raise 20, BTN fold, SB fold" },
+  line: { pre: "CO raise 10, BTN fold, SB fold" },
 };
 
 const fives: Spot = {
   id: "depth.55-deep-set",
-  blinds: [2, 5],
-  stack: 1500,
+  stack: 600,
   hero: "BTN",
   cards: "5s 5h",
   villains: { BB: { type: "rec" } },
-  line: { pre: "BTN raise 20, BB call", flop: { cards: "Th 9h 5d", acts: "BB check" } },
+  line: { pre: "BTN raise 10, BB call", flop: { cards: "Th 9h 5d", acts: "BB check" } },
 };
 
 export const deep: Lesson = {
@@ -112,12 +117,12 @@ export const deep: Lesson = {
   steps: [
     {
       id: "gutshot",
-      title: "Four outs and a thousand dollars",
+      title: "Four outs and six hundred dollars",
       table: { spot: gutshot },
       blocks: [
         {
           kind: "text",
-          text: "$2/$5, $1,000 each. You raise [Ks Ts] on the button, the big blind calls, and the flop gives you a {gutshot}: any queen is a straight, and the best one there is. You bet $25. They check-raise to $85.\n\nYou've seen this rec raise twice after the flop. Two pair, both times.",
+          text: "Late in the evening, two people have run it up and you're both sitting on $600. You raise [Ks Ts] on the button, the big blind calls, and the flop gives you a {gutshot}: any queen is a straight, and the best one there is. You bet $10. They check-raise to $34.\n\nYou've seen this rec raise twice after the flop. Two pair, both times.",
         },
         {
           kind: "question",
@@ -126,7 +131,7 @@ export const deep: Lesson = {
             think: "choose",
             concepts: ["implied-odds", "deep"],
             kind: "act",
-            prompt: "It's $60 more. The pot's $162 and they have $890 behind.",
+            prompt: "It's $24 more. The pot's $65 and they have $556 behind.",
             options: [
               {
                 id: "fold",
@@ -138,18 +143,18 @@ export const deep: Lesson = {
                 id: "call",
                 act: "call",
                 verdict: "best",
-                why: "You're a long way behind and you have the button, the best draw of its kind, and $890 to aim at.",
+                why: "You're a long way behind and you have the button, the best draw of its kind, and $556 to aim at.",
               },
               {
                 id: "raise",
                 act: "raise",
-                to: 260,
+                to: 100,
                 verdict: "wrong",
                 why: "The two hands you've seen them do this with were two pair. Those don't fold on the flop.",
               },
             ],
             explain:
-              "This isn't a call because of the $162. On the pot alone it's a bad one: you need 27% and you'll hit the turn 9% of the time. It's a call because of what's behind the pot. Let's see how much that has to be.",
+              "This isn't a call because of the $65. On the pot alone it's a bad one: you need 27% and you'll hit the turn 9% of the time. It's a call because of what's behind the pot. Let's see how much that has to be.",
           },
         },
       ],
@@ -161,18 +166,18 @@ export const deep: Lesson = {
       blocks: [
         {
           kind: "math",
-          title: "Calling $60 to see one card",
+          title: "Calling $24 to see one card",
           lines: [
             { say: "Four queens in the 47 cards you can't see", sum: "4 / 47", is: 8.5, unit: "%" },
             { say: "Misses for each hit", sum: "43 / 4", is: 10.75, unit: ":1" },
-            { say: "So each queen has to win back", sum: "60 * 10.75", is: 645, unit: "$" },
-            { say: "There's this much in the pot already", sum: "162", is: 162, unit: "$" },
-            { say: "The rest has to come later", sum: "645 - 162", is: 483, unit: "$" },
+            { say: "So each queen has to win back", sum: "24 * 10.75", is: 258, unit: "$" },
+            { say: "There's this much in the pot already", sum: "65", is: 65, unit: "$" },
+            { say: "The rest has to come later", sum: "258 - 65", is: 193, unit: "$" },
           ],
         },
         {
           kind: "text",
-          text: "$483 more, on average, every time the queen lands. They have $890. If they really have jack-nine or a set, a queen doesn't scare them much, and $180 on the turn and $400 on the river gets you there.\n\nNow the same hand with $500 each. After the raise they'd have $390 left. You need $483. They could hand you every chip in front of them, on every queen, and you'd still have lost money.\n\nSame cards, same bet, same person. One is a call and one can't be.",
+          text: "$193 more, on average, every time the queen lands. They have $556. If they really have jack-nine or a set, a queen doesn't scare them much, and $70 on the turn and $170 on the river gets you there with some to spare. You need the spare: sometimes they fold the river, and sometimes the set fills up.\n\nNow the same hand on an ordinary night, $200 each. After the raise they'd have $156 left. You need $193. They could hand you every chip in front of them, on every queen, and you'd still have lost money.\n\nSame cards, same bet, same person. One is a call and one can't be.",
         },
         {
           kind: "callout",
@@ -188,7 +193,7 @@ export const deep: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "That's money you win by hitting. Depth does something else, too. When somebody bets $60 with $60 behind, you're being asked for $120. When they bet $60 with $890 behind, you're being asked a longer question: *are you ready for $200, and then $600?*\n\nSo a deep bet leans on you with money that hasn't been bet. Whoever can make that threat gains. Whoever has to sit there wondering loses.",
+          text: "That's money you win by hitting. Depth does something else, too. When somebody bets $25 with $25 behind, you're being asked for $50. When they bet $25 with $550 behind, you're being asked a longer question: *are you ready for $80, and then $250?*\n\nSo a deep bet leans on you with money that hasn't been bet. Whoever can make that threat gains. Whoever has to sit there wondering loses.",
         },
         {
           kind: "question",
@@ -248,7 +253,7 @@ export const deep: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "One question sorts deep hands faster than anything: **if a whole stack went in right now, would I be glad?**\n\n$1,500 each. You bet twice with [9s 8s], the flush got there on the turn, and the rec check-raised you to $230. There's another $1,225 behind that.",
+          text: "One question sorts deep hands faster than anything: **if a whole stack went in right now, would I be glad?**\n\n$600 each. You bet twice with [9s 8s], the flush got there on the turn, and the rec check-raised you to $100. There's another $478 behind that.",
         },
         {
           kind: "question",
@@ -257,20 +262,20 @@ export const deep: Lesson = {
             think: "choose",
             concepts: ["reverse-implied-odds", "nuts", "deep"],
             kind: "act",
-            prompt: "You have a flush. It's $160 to call, with $392 in the middle.",
+            prompt: "You have a flush. It's $70 to call, with $175 in the middle.",
             hint: "Which hands call if you put it all in?",
             options: [
               {
                 id: "fold",
                 act: "fold",
                 verdict: "wrong",
-                why: "Sets, two pair and a few smaller flushes are in that raise too. You're ahead of it a bit more than half the time.",
+                why: "Right against somebody who only ever raises a flush here. This one raised two pair an hour ago, on a card just like that.",
               },
               {
                 id: "call",
                 act: "call",
                 verdict: "best",
-                why: "You beat plenty that raises. You have the button, and you've kept the next $1,225 as their problem.",
+                why: "You need 29% and it's close to an even split. You have the button, and the next $478 hasn't gone anywhere.",
               },
               {
                 id: "all-in",
@@ -280,12 +285,12 @@ export const deep: Lesson = {
               },
             ],
             explain:
-              "Ahead of the raise, behind the call. Every better flush puts $1,225 in, and most of what you beat doesn't. Winning small and losing big with a hand that *got there* has a name: {reverse-implied-odds}.",
+              "Count it. Thirteen of the flushes a loose big blind can have here beat a nine, and three don't. Sets, two pair and five-three make up another twenty or so, and this person raises some of them. So you're about even with the raise. Now put the $478 in: all thirteen better flushes call, and most of the rest goes home. About even against the raise, buried by the call. Winning small and losing big with a hand that *got there* has a name: {reverse-implied-odds}.",
           },
         },
         {
           kind: "text",
-          text: "With [As 8s] in the same seat the answer's a raise, and you'd be thrilled about every dollar. With [9s 8s] and only $300 to start, also get it in: at that depth top pair with a big spade is in there too.\n\nSo “do I have a flush?” is the $80 question. The $1,500 question is **which flush?**",
+          text: "With [As 8s] in the same seat the answer's a raise, and you'd be thrilled about every dollar. With [9s 8s] and only $120 to start, get it in too: at that depth top pair with a big spade is in there with you.\n\nSo “do I have a flush?” is the $120 question. The $600 question is **which flush?**",
         },
       ],
     },
@@ -295,7 +300,7 @@ export const deep: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Here's the run to keep. One hand, one board, one opponent who has shown up with real raises and silly ones on the turn. Only the stacks move.",
+          text: "Here's the run to keep. One hand, one board, one opponent: a rec who called your $15 on the flop and pays off with any queen. Only the stacks move.",
         },
         {
           kind: "what-if",
@@ -310,7 +315,7 @@ export const deep: Lesson = {
                 concepts: ["commitment", "effective-stack"],
                 kind: "act",
                 prompt:
-                  "$80 each to start. You bet the flop, the reg called, and checks the turn. $51 in the middle, $55 left.",
+                  "$80 each to start. You bet the flop, the rec called, and checks the turn. $51 in the middle, $55 left.",
                 options: [
                   {
                     id: "check",
@@ -323,16 +328,17 @@ export const deep: Lesson = {
                     act: "bet",
                     size: 0.5,
                     verdict: "fine",
-                    why: "Most of the way there. $29 behind is an odd little leftover.",
+                    why: "Most of the way there. $30 behind is an odd little leftover.",
                   },
                   {
                     id: "all-in",
                     act: "allin",
                     verdict: "best",
-                    why: "The pot, once. Queens and eights call, and draws pay full price.",
+                    why: "The pot, once. Queens and eights call, and the draws pay for their card.",
                   },
                 ],
-                explain: "Your question about their raises never comes up. They can't make one.",
+                explain:
+                  "One bet left, a hand that's ahead, and somebody who calls. There's nothing to plan.",
               },
             },
             twists: [
@@ -360,7 +366,7 @@ export const deep: Lesson = {
                       act: "bet",
                       size: 0.75,
                       verdict: "best",
-                      why: "It leaves $137 into $127 on the river. And if they shove now, you call.",
+                      why: "It leaves $135 into $131 on the river. Worse queens pay both.",
                     },
                     {
                       id: "all-in",
@@ -370,10 +376,10 @@ export const deep: Lesson = {
                     },
                   ],
                   explain:
-                    "The shove is possible now, so decide before you bet: $137 more into $264 needs 34%. Against all their sets and two pairs plus all their draws you have about 43%. If they only do it with half the draws, 32%. Somewhere around break-even, and never a disaster. That's a stack where top pair can bet and stop worrying.",
+                    "$40 now, and the last $135 on a quiet river is about the size of the pot. When a rec calls that, you're ahead more than eight times in ten. So at 100 blinds top pair can still play for the lot against this person. It just takes two bets.",
                 },
                 shift:
-                  "Same reasons to bet. It takes two bets instead of one, and you had to answer the question about a raise in advance.",
+                  "Same hands paying you, for the same reasons. It takes two bets instead of one.",
               },
               {
                 id: "five-hundred",
@@ -384,36 +390,35 @@ export const deep: Lesson = {
                 question: {
                   id: "five-hundred",
                   think: "choose",
-                  concepts: ["pot-control", "check-raise", "deep"],
-                  kind: "act",
-                  prompt: "Same check, from the person who check-raises turns.",
+                  concepts: ["value-target", "deep"],
+                  kind: "choice",
+                  prompt:
+                    "You bet $40 again and they call again. Say the river's a harmless deuce: $131 in the middle, $435 behind. How much of it are you putting in?",
                   options: [
                     {
-                      id: "check",
-                      act: "check",
+                      id: "one-more",
+                      label: "One more normal bet, around $75",
                       verdict: "best",
-                      why: "They can't raise a check. You get to the river with a good hand and call or bet once there.",
+                      why: "It's what a worse queen has in it. When they call, you win nine times in ten.",
                     },
                     {
-                      id: "half",
-                      act: "bet",
-                      size: 0.5,
-                      verdict: "fine",
-                      why: "The queens and eights still pay. You'll hate it when they make it $90, and with this reg that comes up.",
-                    },
-                    {
-                      id: "big",
-                      act: "bet",
-                      size: 1.5,
+                      id: "rest",
+                      label: "The $435. It was right at $200 to put in the rest",
                       verdict: "wrong",
-                      why: "It loses the eights and builds the pot you didn't want.",
+                      why: "At $200 “the rest” was $135. When a rec calls $435 here, you lose more often than you win.",
+                    },
+                    {
+                      id: "check",
+                      label: "None. One pair is nervous this deep",
+                      verdict: "wrong",
+                      why: "They've called twice with queens and eights and they'll call again. Collect.",
                     },
                   ],
                   explain:
-                    "Bet $26, get raised to $90, and there's $385 more waiting for the river. You can't call that down happily and you can't fold it happily, and they have both hands. Against somebody who only calls, keep betting. Against this one, one street of checking costs you a little and takes away their best move.",
+                    "The turn bet is the same $40, for the same people. The end of the hand is what's different. Their queen was good for about $75 on this river when there was $135 behind, and it's good for about $75 now.",
                 },
                 shift:
-                  "Your hand didn't get worse. The raise did: at $200 it was all their chips, and now it's a down payment.",
+                  "Nothing changed about what they'll pay. At $200 their limit and their stack were nearly the same number, so you could aim at the stack.",
               },
               {
                 id: "twelve-hundred",
@@ -426,55 +431,73 @@ export const deep: Lesson = {
                   think: "goal",
                   concepts: ["deep", "pot-control"],
                   kind: "choice",
-                  prompt:
-                    "They check again. What's the most you'd like to put in with this hand from here, if they keep calling?",
+                  prompt: "Same turn, same check. What do you do differently from the $500 game?",
                   options: [
                     {
-                      id: "stack",
-                      label: "All of it, I've got top pair and top kicker",
+                      id: "bigger",
+                      label: "Bet more on each street, there's more to win",
                       verdict: "wrong",
-                      why: "Name the worse hand that puts in $1,175 here.",
+                      why: "More to win from whom? The same rec has the same queen-ten.",
                     },
                     {
-                      id: "one-bet",
-                      label: "One more decent bet, now or on the river",
+                      id: "same",
+                      label: "Nothing. $40, one more on the river, stop",
                       verdict: "best",
-                      why: "One bet's worth of worse queens and eights is what's out there. They won't call you for 23 pots.",
+                      why: "The $700 you both added was never going to go in with one pair.",
                     },
                     {
-                      id: "nothing",
-                      label: "Nothing, check it down",
+                      id: "check",
+                      label: "Check, it's too deep to bet one pair",
                       verdict: "wrong",
-                      why: "You still beat most of what called the flop. Collect once.",
-                    },
-                    {
-                      id: "half-stack",
-                      label: "About half my stack, to keep them honest",
-                      verdict: "wrong",
-                      why: "$600 is a number in search of a hand. What are they calling it with?",
+                      why: "You still beat most of what called the flop. Being deep doesn't make a $40 bet dangerous.",
                     },
                   ],
                   explain:
-                    "The same as at $500, and for the same reasons. That's worth noticing: once the stack is bigger than the hand is worth, adding another $700 changes nothing about what the hand wants. It only makes the mistake bigger.",
+                    "Once the stack is bigger than the hand is worth, another $700 changes nothing about what the hand wants. It only makes the mistake bigger. The one thing to watch is a raise: with this much behind, a rec who suddenly wants more has you beat.",
                 },
                 shift:
-                  "The number doubled and the play didn't move. Top pair was finished growing at about $250.",
+                  "The number more than doubled and the play didn't move. Top pair was finished growing at about 100 blinds.",
               },
             ],
             lesson:
-              "All in, then bet and don't fold, then keep it small, then keep it small. One pair is worth a certain amount of money. When the stack is less than that, get it in. When it's more, stop where the hand stops.",
+              "One pair is worth a certain amount of money against a certain person. When the stack is less than that, get it in. When it's more, stop where the hand stops.",
           },
         },
       ],
     },
     {
+      id: "worth",
+      title: "What one pair is worth",
+      table: { spot: aceQueen500 },
+      blocks: [
+        {
+          kind: "text",
+          text: "We dealt that turn out a few thousand times at each stack against the arena's rec. **Stop** means $40, then a bit over half the pot on the river, and fold if they come alive. **All of it** means $40, then whatever's left.",
+        },
+        {
+          kind: "compare",
+          head: ["Started with", "Stop", "All of it"],
+          rows: [
+            ["$200", "$66", "$66"],
+            ["$500", "$66", "$39"],
+            ["$1,200", "$66", "Loses a little"],
+          ],
+          note: "Average won from the turn on, with the $51 that was there. Bots, not people, so trust the direction more than the dollar.",
+        },
+        {
+          kind: "text",
+          text: "Read down the middle column. Ace-queen earned the same money at every stack. The extra chips weren't an opportunity, because the hands that lose to ace-queen don't have any more to give it.\n\nThe right-hand column is what it costs to feel obliged to use them. That's most of what people mean when they say deep poker is dangerous. The hand didn't get worse. They stopped noticing where it ended.",
+        },
+      ],
+    },
+    {
       id: "river",
-      title: "Folding top pair for $400",
+      title: "Folding top pair for $175",
       table: { spot: riverBluff },
       blocks: [
         {
           kind: "text",
-          text: "If one pair is nervous when you have it, it's nervous when they have it. This is the part of deep poker that pays.\n\nYou had seven-six on [Ks 8s 3d], picked up a straight draw on the five, and missed. The rec has called twice. People call $80 on a turn without much thought, because there's a card to come. On the river there isn't one, and the number has a hundred in it.",
+          text: "If one pair is nervous when you have it, it's nervous when they have it. This is the part of deep poker that pays.\n\nYou had seven-six on [Ks 8s 3d], picked up a straight draw on the five, and missed. The rec has called twice. People call $35 on a turn without much thought, because there's a card to come. On the river there isn't one, and the number has a hundred in it.",
         },
         {
           kind: "spectrum",
@@ -488,7 +511,7 @@ export const deep: Lesson = {
                   label: "One king",
                   share: 44,
                   tone: "medium",
-                  does: "Calls $170, folds a lot to $400",
+                  does: "Calls $60, folds a lot to $175",
                 },
                 {
                   label: "Eights, nines to jacks",
@@ -510,20 +533,20 @@ export const deep: Lesson = {
             concepts: ["fold-equity", "overbet", "break-even"],
             kind: "act",
             prompt:
-              "They check. $262 in the middle, $1,370 behind. You've seen this person fold a king to a big river bet and show it.",
+              "They check. $115 in the middle, $543 behind. You've seen this person fold a king to a big river bet and show it.",
             options: [
               {
                 id: "check",
                 act: "check",
                 verdict: "fine",
-                why: "Seven-high wins nothing at showdown. Without that note on them, this would be the best play.",
+                why: "Seven-high wins nothing at showdown. Against somebody who's never folded a king to you, this is the play.",
               },
               {
                 id: "half",
                 act: "bet",
                 size: 0.5,
                 verdict: "wrong",
-                why: "The kings call $130 the way they called $80. You'd be bluffing the hands that already fold.",
+                why: "The kings call $60 the way they called $35. You'd be bluffing the hands that already fold.",
               },
               {
                 id: "big",
@@ -536,11 +559,11 @@ export const deep: Lesson = {
                 id: "all-in",
                 act: "allin",
                 verdict: "wrong",
-                why: "It folds a few more kings than $400 does and risks another $970 to do it.",
+                why: "It folds a few more kings than $175 does and risks another $368 to do it.",
               },
             ],
             explain:
-              "This is a bluff you can only make with money behind. Start the hand with $300 and there's $170 left for a $262 pot. A king calls that before you've finished putting it in.",
+              "This is a bluff you can only make with money behind. Start the hand with $120 and there's $63 left for a $115 pot. A king calls that before you've finished putting it in.",
           },
         },
       ],
@@ -562,7 +585,7 @@ export const deep: Lesson = {
                 concepts: ["implied-odds"],
                 kind: "choice",
                 prompt:
-                  "$60 to call with $890 behind. What has to be true for the call to be right?",
+                  "$24 to call with $556 behind. What has to be true for the call to be right?",
                 options: [
                   {
                     id: "price",
@@ -572,9 +595,9 @@ export const deep: Lesson = {
                   },
                   {
                     id: "paid",
-                    label: "A queen has to win you a good part of the $890",
+                    label: "A queen has to win you a good part of the $556",
                     verdict: "best",
-                    why: "About $480 of it on average.",
+                    why: "About $193 of it on average.",
                   },
                   {
                     id: "fold",
@@ -589,23 +612,23 @@ export const deep: Lesson = {
             },
             twists: [
               {
-                id: "five-hundred",
+                id: "ordinary-night",
                 changes: "depth",
                 from: "start",
-                say: "$500 each. After their raise they have $390.",
-                table: { spot: gutshot500 },
+                say: "$200 each. After their raise they have $156.",
+                table: { spot: gutshot200 },
                 question: {
-                  id: "gutshot-five-hundred",
+                  id: "gutshot-two-hundred",
                   think: "choose",
                   concepts: ["implied-odds", "effective-stack"],
                   kind: "act",
-                  prompt: "Still $60 to call, still $162 in the middle.",
+                  prompt: "Still $24 to call, still $65 in the middle.",
                   options: [
                     {
                       id: "fold",
                       act: "fold",
                       verdict: "best",
-                      why: "You need $483 and there's $390 in the shop.",
+                      why: "You need $193 and there's $156 in the shop.",
                     },
                     {
                       id: "call",
@@ -617,33 +640,33 @@ export const deep: Lesson = {
                       id: "all-in",
                       act: "allin",
                       verdict: "wrong",
-                      why: "Two pair calls $390 a lot faster than it calls $890.",
+                      why: "Two pair calls $156 before you've let go of the chips.",
                     },
                   ],
                   explain:
                     "Nothing on the felt is different. The part that made it a call was never on the felt.",
                 },
                 shift:
-                  "Your odds of hitting are the same and so is the pot. The prize got cut in half.",
+                  "Your odds of hitting are the same and so is the pot. The prize got cut by nearly three quarters.",
               },
               {
                 id: "first",
                 changes: "position",
                 from: "start",
-                say: "$1,000 again. You're in the big blind and it's the button who raised.",
+                say: "$600 again. You're in the big blind and it's the button who raised.",
                 table: { spot: gutshotFirst },
                 question: {
                   id: "first",
                   think: "choose",
                   concepts: ["out-of-position", "implied-odds"],
                   kind: "act",
-                  prompt: "Same $60, same $890, and you act first from now on.",
+                  prompt: "Same $24, same $556, and you act first from now on.",
                   options: [
                     {
                       id: "fold",
                       act: "fold",
                       verdict: "best",
-                      why: "When the queen comes you have to guess: check and hope, or bet and warn them. $483 gets hard to find.",
+                      why: "When the queen comes you have to guess: check and hope, or bet and warn them. $193 gets hard to find.",
                     },
                     {
                       id: "call",
@@ -654,9 +677,9 @@ export const deep: Lesson = {
                     {
                       id: "raise",
                       act: "raise",
-                      to: 260,
+                      to: 100,
                       verdict: "wrong",
-                      why: "Two pair again, and now you're out of position with king-high and $700 behind.",
+                      why: "Two pair again, and now you're out of position with king-high and $490 behind.",
                     },
                   ],
                   explain:
@@ -669,7 +692,7 @@ export const deep: Lesson = {
                 id: "low-end",
                 changes: "cards",
                 from: "start",
-                say: "Back on the button with $1,000. Your gutshot is [8s 7s] now.",
+                say: "Back on the button with $600. Your gutshot is [8s 7s] now.",
                 table: { spot: gutshotLow },
                 question: {
                   id: "low-end",
@@ -694,7 +717,7 @@ export const deep: Lesson = {
                     {
                       id: "raise",
                       act: "raise",
-                      to: 260,
+                      to: 100,
                       verdict: "wrong",
                       why: "Eight-high against somebody who's raised two pair twice.",
                     },
@@ -905,7 +928,7 @@ export const deep: Lesson = {
           think: "goal",
           concepts: ["nuts", "deep"],
           kind: "act",
-          prompt: "The flush came in and they check-raise to $230. $1,225 behind.",
+          prompt: "The flush came in and they check-raise to $100. $478 behind.",
           options: [
             { id: "fold", act: "fold", verdict: "wrong", why: "You have the best hand there is." },
             {
@@ -917,7 +940,7 @@ export const deep: Lesson = {
             {
               id: "raise",
               act: "raise",
-              to: 600,
+              to: 260,
               verdict: "best",
               why: "Smaller flushes and sets have to make a big mistake now. It leaves a pot-size-or-less river.",
             },
@@ -925,7 +948,7 @@ export const deep: Lesson = {
               id: "all-in",
               act: "allin",
               verdict: "fine",
-              why: "The other flushes may still call. Sets find it easier to fold $1,225 than $370.",
+              why: "The other flushes may still call. Sets find it easier to fold $478 than $160.",
             },
           ],
           explain:
@@ -952,7 +975,7 @@ export const deep: Lesson = {
           concepts: ["commitment", "reverse-implied-odds"],
           kind: "act",
           prompt:
-            "Same board, a smaller game: you both started with $300. They raise your $70 to $230 and have $25 left.",
+            "Same board, a smaller game: you both started with $120. They've put in all $98 they had left, over your $30.",
           options: [
             {
               id: "fold",
@@ -963,14 +986,8 @@ export const deep: Lesson = {
             {
               id: "call",
               act: "call",
-              verdict: "fine",
-              why: "The last $25 goes in on the river anyway. Unless a spade comes and they get to feel clever.",
-            },
-            {
-              id: "all-in",
-              act: "allin",
               verdict: "best",
-              why: "It's $25 more. Charge the lone spades and stop thinking.",
+              why: "$68 to play for $241 is 28%, and you've got a good deal more than that.",
             },
           ],
           explain:
@@ -1028,7 +1045,7 @@ export const deep: Lesson = {
           think: "choose",
           concepts: ["deep", "overpair"],
           kind: "act",
-          prompt: "$180 to call, $442 in the middle, and $1,190 still behind them.",
+          prompt: "$75 to call, $192 in the middle, and $467 still behind them.",
           options: [
             {
               id: "fold",
@@ -1040,7 +1057,7 @@ export const deep: Lesson = {
               id: "call",
               act: "call",
               verdict: "wrong",
-              why: "You need 29% and the river bet hasn't even arrived.",
+              why: "You need 28% and the river bet hasn't even arrived.",
             },
             {
               id: "all-in",
@@ -1050,7 +1067,7 @@ export const deep: Lesson = {
             },
           ],
           explain:
-            "Aces were the best hand before the flop. They're one pair now. With $260 left instead, a rec might do this with tens or king-nine as well, and you'd shrug and call. At $1,450 they don't.",
+            "Aces were the best hand before the flop. They're one pair now. With $100 left instead, a rec might do this with tens or king-nine as well, and you'd shrug and call. At $577 they don't.",
         },
       ],
     },
@@ -1073,14 +1090,14 @@ export const deep: Lesson = {
           concepts: ["dynamic", "geometric", "spr"],
           kind: "size",
           prompt:
-            "$42 in the middle, $1,480 behind each of you, and you've flopped a set on ten-nine-five with two hearts.",
+            "$21 in the middle, $590 behind each of you, and you've flopped a set on ten-nine-five with two hearts.",
           from: 0.25,
           to: 2,
           bands: [
             {
               upTo: 0.55,
               verdict: "wrong",
-              why: "At this rate you'll finish the river with $1,200 still in front of you, and half the deck kills the action.",
+              why: "At this rate you'll finish the river with $500 still in front of you, and half the deck kills the action.",
             },
             {
               upTo: 0.8,
@@ -1090,7 +1107,7 @@ export const deep: Lesson = {
             {
               upTo: 1.3,
               verdict: "best",
-              why: "Tens, draws and overpairs all call around the pot, and three bets like that move $550 of your stack.",
+              why: "Tens, draws and overpairs all call around the pot, and three bets like that move about $270.",
             },
             {
               upTo: 2,
@@ -1099,7 +1116,7 @@ export const deep: Lesson = {
             },
           ],
           explain:
-            "35 pots behind. Three pot-size bets only add up to 13 pots, so you can't get it all in politely, and you can't start late. It's also a board where a heart, an eight or a queen shuts the shop. Deep and moving: bet early, bet big.",
+            "28 pots behind. Three pot-size bets only add up to 13 pots, so you can't get it all in politely, and you can't start late. It's also a board where a heart, an eight or a queen shuts the shop. Deep and moving: bet early, bet big.",
         },
       ],
     },
@@ -1122,41 +1139,40 @@ export const deep: Lesson = {
           concepts: ["break-even"],
           kind: "number",
           prompt:
-            "You missed with seven-high. There's $262 in the middle and $170 behind. If you shove, how often does it have to work?",
-          answer: 39,
+            "You sat down with $120 this time. You missed with seven-high, there's $115 in the middle and $63 behind. If you shove, how often does it have to work?",
+          answer: 35,
           within: 3,
           unit: "%",
-          explain: "$170 ÷ ($170 + $262) = 39%.",
+          explain: "$63 ÷ ($63 + $115) = 35%.",
         },
         {
           id: "move",
-          think: "choose",
+          think: "predict",
           concepts: ["fold-equity", "effective-stack"],
-          kind: "act",
-          prompt: "It's the person who folded a king to $450 last week.",
+          kind: "choice",
+          prompt: "It's the person who folded a king to $200 last week. What does your $63 fold?",
           options: [
             {
-              id: "check",
-              act: "check",
+              id: "busted",
+              label: "Missed spades and a good share of the eights",
               verdict: "best",
-              why: "They folded a king to $450. This is $170 with $262 out there.",
+              why: "That's around a third of what they have, which is about what you needed. No better than a coin toss of a bluff.",
             },
             {
-              id: "half",
-              act: "bet",
-              size: 0.4,
+              id: "kings",
+              label: "Kings too. They've shown they can fold one",
               verdict: "wrong",
-              why: "$105 folds missed spades and a few eights. That's not enough of them.",
+              why: "To $200. This is $63 with $115 lying there.",
             },
             {
-              id: "all-in",
-              act: "allin",
+              id: "nobody",
+              label: "Nobody. Nobody folds for $63",
               verdict: "wrong",
-              why: "39% sounds easy. Missed draws and most of the eights only come to about 30%, and no king folds for this.",
+              why: "The spades that missed do. They can't beat anything.",
             },
           ],
           explain:
-            "The read is real, and it's a read about **big** bets. You haven't got one to make.",
+            "The read is real, and it's a read about **big** bets. You haven't got one to make. Without the kings, the shove works about as often as it needs to, so shoving and checking come out nearly the same. With $600 you had a bluff worth making.",
         },
       ],
     },
@@ -1170,7 +1186,7 @@ export const deep: Lesson = {
           think: "choose",
           concepts: ["reverse-implied-odds", "out-of-position", "domination"],
           kind: "act",
-          prompt: "$1,500 each. A solid reg makes it $20 from the cutoff. $15 more to you.",
+          prompt: "$600 each. A solid reg makes it $10 from the cutoff. $8 more to you.",
           options: [
             {
               id: "fold",
@@ -1181,19 +1197,19 @@ export const deep: Lesson = {
             {
               id: "call",
               act: "call",
-              verdict: "wrong",
-              why: "“I'm getting a price and we're deep.” Deep is the reason not to.",
+              verdict: "fine",
+              why: "The price is good: you need 38% and you have about 46% if you could see all five cards. You won't. With $100 each I'd call.",
             },
             {
               id: "raise",
               act: "raise",
-              to: 90,
+              to: 40,
               verdict: "wrong",
               why: "Now you're deep, out of position, in a big pot, with king-ten.",
             },
           ],
           explain:
-            "Extra money helps hands that make the best straight or flush. This one mostly makes a pair of kings and wonders. Against a loose player at $300 stacks it's a much better hand than it is here.",
+            "It's close, and depth is what tips it. Extra money helps hands that make the best straight or flush. This one mostly makes a pair of kings and wonders whose is better, first to act, with $590 behind. The deeper you are, the more of that 46% you'll never see. Against a loose player, or at $100 each, it's a fine call.",
         },
       ],
     },

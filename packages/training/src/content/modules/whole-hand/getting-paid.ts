@@ -386,7 +386,7 @@ export const gettingPaid: Lesson = {
                 act: "bet",
                 size: 0.33,
                 verdict: "wrong",
-                why: "$23 when queens, nines and draws were going to call $50. There's nobody here who needs the discount.",
+                why: "$25 when queens, nines and draws were going to call $50. There's nobody here who needs the discount.",
               },
               {
                 id: "good",
@@ -399,8 +399,8 @@ export const gettingPaid: Lesson = {
                 id: "over",
                 act: "bet",
                 size: 1.5,
-                verdict: "wrong",
-                why: "You'd get the queens. You'd lose the nines, and there are twice as many of those.",
+                verdict: "fine",
+                why: "The queens still call and the draws pay far too much. But you start losing nines, and there are twice as many of those.",
               },
             ],
             explain:
@@ -516,14 +516,14 @@ export const gettingPaid: Lesson = {
                 why: "You get nearly all the nines. The queens would have paid double.",
               },
               {
-                upTo: 0.68,
+                upTo: 0.8,
                 verdict: "best",
-                why: "Queens call, and a good few nines sigh and call too. That's as much as those two groups will pay together.",
+                why: "Queens call, and a good few nines sigh and call too. Anywhere in here comes to about the same money.",
               },
               {
-                upTo: 0.95,
+                upTo: 1,
                 verdict: "fine",
-                why: "Mostly queens now. It earns about as much as a smaller bet if they're in a calling mood.",
+                why: "Queens only now, and you need nearly all of them to be brave.",
               },
               {
                 upTo: 1.2,
@@ -532,9 +532,50 @@ export const gettingPaid: Lesson = {
               },
             ],
             explain:
-              "Somewhere around half the pot, $85 or so. Say half the nines call that: you're getting paid by about 48 hands and losing to 16. Bet the whole $216 and you'd need the queens to be braver than they are.",
+              "Say $85 and half the nines call it. Then 48 hands pay you and 16 take it off you. That's a good bet, and so are the ones either side of it.",
           },
         },
+        {
+          kind: "math",
+          title: "Hands that pay, less hands that beat you, times the bet",
+          lines: [
+            {
+              say: "$60: all 24 queens and three nines in four",
+              sum: "(24 + 36 - 16) * 60",
+              is: 2640,
+              unit: "$",
+            },
+            {
+              say: "$85: the queens and half the nines",
+              sum: "(24 + 24 - 16) * 85",
+              is: 2720,
+              unit: "$",
+            },
+            {
+              say: "$130: the queens and a quarter of the nines",
+              sum: "(24 + 12 - 16) * 130",
+              is: 2600,
+              unit: "$",
+            },
+            {
+              say: "$216: half the queens, no nines",
+              sum: "(12 - 16) * 216",
+              is: -864,
+              unit: "$",
+            },
+          ],
+        },
+        {
+          kind: "text",
+          text: "Those are totals over every hand they could have, so only compare them with each other. The first three are nearly level. You can stop agonizing about $70 or $90.\n\nThe last one falls off a cliff, because once half the queens give up, the sixteen hands that beat you are the bigger group. If you've watched this person call a stack with top pair, change the 12 to a 24 and it's a different answer.",
+        },
+      ],
+    },
+    {
+      id: "before-you-bet",
+      title: "Before your chips go in",
+      table: { spot: aceQueen },
+      blocks: [
         {
           kind: "question",
           question: {
@@ -543,7 +584,7 @@ export const gettingPaid: Lesson = {
             concepts: ["line", "rec"],
             kind: "choice",
             prompt:
-              "One more thing, before your chips go in. If they shove over your $85, what are you doing?",
+              "You've got $85 in your hand. Suppose you bet it and they shove. What are you doing?",
             options: [
               {
                 id: "call",
@@ -724,7 +765,7 @@ export const gettingPaid: Lesson = {
                       act: "bet",
                       size: 0.33,
                       verdict: "best",
-                      why: "Big hands often bet that jack themselves, so a check is good news. Queens, a pair of jacks and some nines still call $56.",
+                      why: "Big hands often bet that jack themselves, so a check is good news. Queens, a pair of jacks and some nines still call $55.",
                     },
                     {
                       id: "big",
@@ -757,407 +798,336 @@ export const gettingPaid: Lesson = {
   drills: [
     {
       id: "set-of-sevens",
+      table: { spot: sevens },
       tags: {
         level: 2,
         players: ["rec"],
-        street: "flop",
+        street: "river",
         depth: "deep",
         position: "in",
         pot: "single",
         multiway: false,
       },
-      questions: [],
-      whatIf: {
-        id: "sevens-run",
-        title: "A set on a wet board",
-        start: {
-          table: stop(sevens, "flop", 1),
-          question: {
-            id: "sevens-flop",
-            think: "choose",
-            concepts: ["set", "wet", "slowplay"],
-            kind: "act",
-            prompt:
-              "You flop three sevens on [Jh 7h 6c]. They check. $21 in the middle, $290 behind.",
-            options: [
-              {
-                id: "check",
-                act: "check",
-                verdict: "wrong",
-                why: "They came to call. Letting hearts and straight draws look for free is a gift to the wrong people.",
-              },
-              {
-                id: "small",
-                act: "bet",
-                size: 0.33,
-                verdict: "fine",
-                why: "Gets calls. Then you're trying to put $280 in over two streets.",
-              },
-              {
-                id: "big",
-                act: "bet",
-                size: 0.85,
-                verdict: "best",
-                why: "A jack, a six, hearts, nine-eight: they all call this, and you need to start early to get $290 in.",
-              },
-            ],
-            explain:
-              "Deep, wet, and against someone who can't fold a jack. All three say bet, and bet properly.",
-          },
+      questions: [
+        {
+          id: "sevens-flop",
+          at: { street: "flop", acts: 1 },
+          think: "choose",
+          concepts: ["set", "wet", "slowplay"],
+          kind: "act",
+          prompt:
+            "You flop three sevens on [Jh 7h 6c]. They check. $21 in the middle, $290 behind.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "wrong",
+              why: "They came to call. Letting hearts and straight draws look for free is a gift to the wrong people.",
+            },
+            {
+              id: "small",
+              act: "bet",
+              size: 0.33,
+              verdict: "fine",
+              why: "Gets calls. Then you're trying to put $280 in over two streets.",
+            },
+            {
+              id: "big",
+              act: "bet",
+              size: 0.85,
+              verdict: "best",
+              why: "A jack, a six, hearts, nine-eight: they all call this, and you need to start early to get $290 in.",
+            },
+          ],
+          explain:
+            "Deep, wet, and against someone who can't fold a jack. All three say bet, and bet properly.",
         },
-        twists: [
-          {
-            id: "sevens-turn",
-            changes: "action",
-            from: "last",
-            say: "You bet $18 and they called. The turn's the [2s]. They check.",
-            table: stop(sevens, "turn", 1),
-            question: {
-              id: "sevens-turn",
-              think: "choose",
-              concepts: ["barrel", "value-target"],
-              kind: "act",
-              prompt: "$57 in the middle, $272 behind.",
-              options: [
-                {
-                  id: "check",
-                  act: "check",
-                  verdict: "wrong",
-                  why: "This is the last street where the draws will pay you.",
-                },
-                {
-                  id: "good",
-                  act: "bet",
-                  size: 0.8,
-                  verdict: "best",
-                  why: "Jacks, hearts and straight draws are all still paying, and next street half of them won't be.",
-                },
-                {
-                  id: "small",
-                  act: "bet",
-                  size: 0.35,
-                  verdict: "wrong",
-                  why: "$20 gives a flush draw close to the right price and leaves you $250 short of all in.",
-                },
-              ],
-              explain:
-                "Nobody left on a deuce. You're ahead of everything except the odd set of jacks, so the only mistake here is modesty.",
+        {
+          id: "sevens-turn",
+          at: { street: "turn", acts: 1 },
+          think: "choose",
+          concepts: ["barrel", "value-target"],
+          kind: "act",
+          prompt:
+            "You bet $18 and they called. The turn's the [2s]. They check. $57 in the middle, $272 behind.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "wrong",
+              why: "This is the last street where the draws will pay you.",
             },
-            shift:
-              "Nothing moved. It's worth noticing when that's true, because the answer is quick: same people, bigger pot, same share of it.",
-          },
-          {
-            id: "sevens-river",
-            changes: "action",
-            from: "last",
-            say: "They call $45. The river's the [Kh], and they check.",
-            table: { spot: sevens },
-            question: {
-              id: "sevens-river",
-              think: "choose",
-              concepts: ["scare-card", "thin-value"],
-              kind: "act",
-              prompt: "The hearts got there. $147 in the middle, $227 behind.",
-              options: [
-                {
-                  id: "check",
-                  act: "check",
-                  verdict: "wrong",
-                  why: "One hand in eight or so is a flush. You're letting all the others off.",
-                },
-                {
-                  id: "third",
-                  act: "bet",
-                  size: 0.4,
-                  verdict: "best",
-                  why: "A jack can still call $60. It might fold $150 with that board out there.",
-                },
-                {
-                  id: "shove",
-                  act: "allin",
-                  verdict: "wrong",
-                  why: "On the turn a jack would have called nearly anything. With a king and three hearts up, it's flushes that call $227.",
-                },
-              ],
-              explain:
-                "The card you didn't want, and it still didn't put you behind. They've got far more jacks than flushes. It did change what jacks will pay, so the bet comes down. If they raise, let it go.",
+            {
+              id: "good",
+              act: "bet",
+              size: 0.8,
+              verdict: "best",
+              why: "Jacks, hearts and straight draws are all still paying, and next street half of them won't be.",
             },
-            shift:
-              "You're still ahead most of the time. The price moved: your customers have seen the hearts as well.",
-          },
-        ],
-        lesson:
-          "Big early while the draws are paying, then a size a nervous jack can call. Monsters don't have to go all in to have done well.",
-      },
+            {
+              id: "small",
+              act: "bet",
+              size: 0.35,
+              verdict: "wrong",
+              why: "$20 gives a flush draw close to the right price and leaves you $250 short of all in.",
+            },
+          ],
+          explain:
+            "Nobody left on a deuce. You're ahead of everything except the odd set of jacks, so the only mistake here is modesty.",
+        },
+        {
+          id: "sevens-river",
+          think: "choose",
+          concepts: ["scare-card", "thin-value"],
+          kind: "act",
+          prompt:
+            "They call $45. The river's the [Kh], and they check. The hearts got there. $147 in the middle, $227 behind.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "wrong",
+              why: "One hand in eight or so is a flush. You're letting all the others off.",
+            },
+            {
+              id: "third",
+              act: "bet",
+              size: 0.4,
+              verdict: "best",
+              why: "A jack can still call $60. It might fold $150 with that board out there.",
+            },
+            {
+              id: "shove",
+              act: "allin",
+              verdict: "wrong",
+              why: "On the turn a jack would have called nearly anything. With a king and three hearts up, it's flushes that call $227.",
+            },
+          ],
+          explain:
+            "The card you didn't want, and it still didn't put you behind. They've got far more jacks than flushes. It did change what jacks will pay, so the bet comes down. If they raise, let it go.\n\nMonsters don't have to go all in to have done well.",
+        },
+      ],
     },
     {
       id: "kings-from-the-front",
+      table: { spot: kings },
       tags: {
         level: 3,
         players: ["rec"],
-        street: "turn",
+        street: "river",
         depth: "deep",
         position: "out",
         pot: "single",
         multiway: false,
       },
-      questions: [],
-      whatIf: {
-        id: "kings-run",
-        title: "Kings on a dry board, first to act",
-        start: {
-          table: stop(kings, "turn", 0),
-          question: {
-            id: "kings-turn",
-            think: "choose",
-            concepts: ["overpair", "barrel"],
-            kind: "act",
-            prompt:
-              "You bet $18 on 8-4-2 and the button called. The turn's the [Js]. $63 in the middle, $270 behind.",
-            options: [
-              {
-                id: "check",
-                act: "check",
-                verdict: "wrong",
-                why: "They mostly bet when they like their hand, so sevens and eights will happily check it back.",
-              },
-              {
-                id: "good",
-                act: "bet",
-                size: 0.7,
-                verdict: "best",
-                why: "Eights, middle pairs and now some jacks. Nineteen hands in twenty that called are worse than kings.",
-              },
-              {
-                id: "over",
-                act: "bet",
-                size: 1.5,
-                verdict: "wrong",
-                why: "Folds the sevens and nines you were charging.",
-              },
-            ],
-            explain:
-              "First to act, you can't wait for them to bet it for you unless they're a person who does. This one isn't.",
-          },
+      questions: [
+        {
+          id: "kings-turn",
+          at: { street: "turn", acts: 0 },
+          think: "choose",
+          concepts: ["overpair", "barrel"],
+          kind: "act",
+          prompt:
+            "You bet $18 on 8-4-2 and the button called. The turn's the [Js]. $63 in the middle, $270 behind.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "wrong",
+              why: "They mostly bet when they like their hand, so sevens and eights will happily check it back.",
+            },
+            {
+              id: "good",
+              act: "bet",
+              size: 0.7,
+              verdict: "best",
+              why: "Eights, middle pairs and now some jacks. Nineteen hands in twenty that called are worse than kings.",
+            },
+            {
+              id: "over",
+              act: "bet",
+              size: 1.5,
+              verdict: "wrong",
+              why: "Folds the sevens and nines you were charging.",
+            },
+          ],
+          explain:
+            "First to act, you can't wait for them to bet it for you unless they're a person who does. This one isn't.",
         },
-        twists: [
-          {
-            id: "kings-ace",
-            changes: "action",
-            from: "last",
-            say: "They call $45. The river's the [Ad].",
-            table: stop(kings, "river", 0),
-            question: {
-              id: "kings-ace",
-              think: "choose",
-              concepts: ["scare-card", "showdown-value"],
-              kind: "act",
-              prompt: "$153 in the middle, $225 behind. You're first.",
-              options: [
-                {
-                  id: "check",
-                  act: "check",
-                  verdict: "best",
-                  why: "A-8, A-J, A-4 and the A-5 and A-3 that came along with a gutshot: more than a third of what's left has you beat.",
-                },
-                {
-                  id: "third",
-                  act: "bet",
-                  size: 0.33,
-                  verdict: "fine",
-                  why: "Eights and nines might pay $50, and it stops them picking a bigger number. It's close.",
-                },
-                {
-                  id: "big",
-                  act: "bet",
-                  size: 0.75,
-                  verdict: "wrong",
-                  why: "Now nines are folding, and the ones who call $115 have an ace.",
-                },
-              ],
-              explain:
-                "People either ignore this card or panic at it. Count instead. On 8-4-2 a rec calls with plenty of aces: a pair and an ace, or a gutshot and an ace. That's a real group. You still win nearly two times in three, which makes kings a hand that wants a cheap showdown.",
+        {
+          id: "kings-ace",
+          at: { street: "river", acts: 0 },
+          think: "choose",
+          concepts: ["scare-card", "showdown-value"],
+          kind: "act",
+          prompt:
+            "They call $45. The river's the [Ad]. $153 in the middle, $225 behind. You're first.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "best",
+              why: "A-8, A-J, A-4 and the A-5 and A-3 that came along with a gutshot: more than a third of what's left has you beat.",
             },
-            shift:
-              "Two bets for eights and nines became a hand that hopes nobody bets. Same kings, new job, and it took one card.",
-          },
-          {
-            id: "kings-facing",
-            changes: "action",
-            from: "last",
-            say: "You check. They bet $60.",
-            table: { spot: kings },
-            question: {
-              id: "kings-facing",
-              think: "choose",
-              concepts: ["bluff-catcher", "pot-odds"],
-              kind: "act",
-              prompt: "$60 into $153.",
-              options: [
-                {
-                  id: "fold",
-                  act: "fold",
-                  verdict: "fine",
-                  why: "Aces do bet here, and this person mostly has it. You only need to be right about one time in five, though.",
-                },
-                {
-                  id: "call",
-                  act: "call",
-                  verdict: "best",
-                  why: "22% is the price. Busted seven-six and queen-ten, an eight that got ideas, a jack for thin value: that's enough.",
-                },
-                {
-                  id: "raise",
-                  act: "allin",
-                  verdict: "wrong",
-                  why: "Aces call and everything you beat folds.",
-                },
-              ],
-              explain:
-                "The size does it. At $60 you can be wrong three times out of four and not mind. If they'd bet $150, those same hands aren't enough and kings go in the muck.",
+            {
+              id: "third",
+              act: "bet",
+              size: 0.33,
+              verdict: "fine",
+              why: "Eights and nines might pay $50, and it stops them picking a bigger number. It's close.",
             },
-            shift:
-              "You already knew what they had. The only new thing was the price, and it was a good one.",
-          },
-        ],
-        lesson:
-          "Value, then showdown, then bluff-catcher. The cards in your hand were the same all along. Ask what they're for again each time something lands.",
-      },
+            {
+              id: "big",
+              act: "bet",
+              size: 0.75,
+              verdict: "wrong",
+              why: "Now nines are folding, and the ones who call $115 have an ace.",
+            },
+          ],
+          explain:
+            "People either ignore this card or panic at it. Count instead. On 8-4-2 a rec calls with plenty of aces: a pair and an ace, or a gutshot and an ace. That's a real group. You still win nearly two times in three, which makes kings a hand that wants a cheap showdown.\n\nSame kings, new job, and it took one card.",
+        },
+        {
+          id: "kings-facing",
+          think: "choose",
+          concepts: ["bluff-catcher", "pot-odds"],
+          kind: "act",
+          prompt: "You check. They bet $60 into $153.",
+          options: [
+            {
+              id: "fold",
+              act: "fold",
+              verdict: "fine",
+              why: "Aces do bet here, and this person mostly has it. You only need to be right about one time in five, though.",
+            },
+            {
+              id: "call",
+              act: "call",
+              verdict: "best",
+              why: "22% is the price. Busted seven-six and queen-ten, an eight that got ideas, a jack for thin value: that's enough.",
+            },
+            {
+              id: "raise",
+              act: "allin",
+              verdict: "wrong",
+              why: "Aces call and everything you beat folds.",
+            },
+          ],
+          explain:
+            "The size does it. At $60 you can be wrong three times out of four and not mind. If they'd bet $150, those same hands aren't enough and kings go in the muck.",
+        },
+      ],
     },
     {
       id: "second-pair-two-streets",
+      table: { spot: secondPair },
       tags: {
         level: 2,
         players: ["station"],
-        street: "flop",
+        street: "river",
         depth: "normal",
         position: "in",
         pot: "single",
         multiway: false,
       },
-      questions: [],
-      whatIf: {
-        id: "second-pair-run",
-        title: "Second pair and a station",
-        start: {
-          table: stop(secondPair, "flop", 1),
-          question: {
-            id: "sp-flop",
-            think: "choose",
-            concepts: ["thin-value", "station"],
-            kind: "act",
-            prompt: "Ace-jack on [Qc Jd 4s]. They check. $21 in the middle.",
-            options: [
-              {
-                id: "check",
-                act: "check",
-                verdict: "fine",
-                why: "Against most people, a decent plan. Against this one it's a missed payday.",
-              },
-              {
-                id: "bet",
-                act: "bet",
-                size: 0.6,
-                verdict: "best",
-                why: "Worse jacks, fours, small pairs, any gutshot. They'd call with a photo of a queen.",
-              },
-              {
-                id: "big",
-                act: "bet",
-                size: 1.5,
-                verdict: "wrong",
-                why: "You'd still like the fours to come.",
-              },
-            ],
-            explain:
-              "More than four in five of their hands are worse than yours, and a big share of those call a bet.",
-          },
+      questions: [
+        {
+          id: "sp-flop",
+          at: { street: "flop", acts: 1 },
+          think: "choose",
+          concepts: ["thin-value", "station"],
+          kind: "act",
+          prompt: "Ace-jack on [Qc Jd 4s]. They check. $21 in the middle.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "fine",
+              why: "Against most people, a decent plan. Against this one it's a missed payday.",
+            },
+            {
+              id: "bet",
+              act: "bet",
+              size: 0.6,
+              verdict: "best",
+              why: "Worse jacks, fours, small pairs, any gutshot. They'd call with a photo of a queen.",
+            },
+            {
+              id: "big",
+              act: "bet",
+              size: 1.5,
+              verdict: "wrong",
+              why: "You'd still like the fours to come.",
+            },
+          ],
+          explain:
+            "More than four in five of their hands are worse than yours, and a big share of those call a bet.",
         },
-        twists: [
-          {
-            id: "sp-turn",
-            changes: "action",
-            from: "last",
-            say: "They call $12. The turn's the [6h]. They check.",
-            table: stop(secondPair, "turn", 1),
-            question: {
-              id: "sp-turn",
-              think: "choose",
-              concepts: ["thin-value", "barrel"],
-              kind: "act",
-              prompt: "$45 in the middle.",
-              options: [
-                {
-                  id: "check",
-                  act: "check",
-                  verdict: "fine",
-                  why: "Keeps it small. You're still ahead of about seven in ten, though, and they still call.",
-                },
-                {
-                  id: "bet",
-                  act: "bet",
-                  size: 0.55,
-                  verdict: "best",
-                  why: "Jacks, fours, pocket pairs and all the straight draws pay $25.",
-                },
-                {
-                  id: "pot",
-                  act: "bet",
-                  size: 1,
-                  verdict: "wrong",
-                  why: "Queens love it. A pair of fours has its limits, even here.",
-                },
-              ],
-              explain:
-                "The queens in there are why it's $25 and not $45. The draws are why it isn't a check.",
+        {
+          id: "sp-turn",
+          at: { street: "turn", acts: 1 },
+          think: "choose",
+          concepts: ["thin-value", "barrel"],
+          kind: "act",
+          prompt: "They call $12. The turn's the [6h]. They check. $45 in the middle.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "fine",
+              why: "Keeps it small. You're still ahead of about seven in ten, though, and they still call.",
             },
-            shift:
-              "Queens are a bigger slice than they were on the flop, since they always call. You're still in front, by less.",
-          },
-          {
-            id: "sp-river",
-            changes: "action",
-            from: "last",
-            say: "They call again. The river's the [2c], and they check.",
-            table: { spot: secondPair },
-            question: {
-              id: "sp-river",
-              think: "choose",
-              concepts: ["thin-value", "showdown-value"],
-              kind: "act",
-              prompt: "$95 in the middle, $153 behind.",
-              options: [
-                {
-                  id: "check",
-                  act: "check",
-                  verdict: "best",
-                  why: "The straight draws missed and won't pay. What does pay is about half queens or better.",
-                },
-                {
-                  id: "third",
-                  act: "bet",
-                  size: 0.33,
-                  verdict: "fine",
-                  why: "About a coin flip when they call. You're not losing much, and you're not making much.",
-                },
-                {
-                  id: "big",
-                  act: "bet",
-                  size: 0.75,
-                  verdict: "wrong",
-                  why: "Second pair for three big bets, into somebody whose queens never leave.",
-                },
-              ],
-              explain:
-                "You win this pot most of the time by turning your hand over. That isn't the same as winning most of the time **when a bet gets called**, and the bet only cares about the second one.",
+            {
+              id: "bet",
+              act: "bet",
+              size: 0.55,
+              verdict: "best",
+              why: "Jacks, fours, pocket pairs and all the straight draws pay $25.",
             },
-            shift:
-              "The hands that made the turn bet good were draws. The river took them away, and that left worse jacks against queens, about level.",
-          },
-        ],
-        lesson:
-          "Two streets of value from second pair is a fine result. Knowing the station calls three isn't a reason to bet three. It has to be worse hands calling.",
-      },
+            {
+              id: "pot",
+              act: "bet",
+              size: 1,
+              verdict: "wrong",
+              why: "Queens love it. A pair of fours has its limits, even here.",
+            },
+          ],
+          explain:
+            "The queens in there are why it's $25 and not $45. The draws are why it isn't a check.",
+        },
+        {
+          id: "sp-river",
+          think: "choose",
+          concepts: ["thin-value", "showdown-value"],
+          kind: "act",
+          prompt:
+            "They call again. The river's the [2c], and they check. $95 in the middle, $153 behind.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "best",
+              why: "The straight draws missed and won't pay. What does pay is about half queens or better.",
+            },
+            {
+              id: "third",
+              act: "bet",
+              size: 0.33,
+              verdict: "fine",
+              why: "About a coin flip when they call. You're not losing much, and you're not making much.",
+            },
+            {
+              id: "big",
+              act: "bet",
+              size: 0.75,
+              verdict: "wrong",
+              why: "Second pair for three big bets, into somebody whose queens never leave.",
+            },
+          ],
+          explain:
+            "You win this pot most of the time by turning your hand over. That isn't the same as winning most of the time **when a bet gets called**, and the bet only cares about the second one.\n\nTwo streets from second pair is a fine result. They'd have called a third. It has to be worse hands calling.",
+        },
+      ],
     },
     {
       id: "let-them-do-it",
@@ -1212,6 +1182,7 @@ export const gettingPaid: Lesson = {
           {
             id: "rope-river",
             changes: "action",
+            next: true,
             from: "last",
             say: "You check, they bet $45, you call. The river's the [4s]. You check, and they're all in for $125.",
             table: { spot: letThem },
@@ -1271,7 +1242,7 @@ export const gettingPaid: Lesson = {
                   id: "shove",
                   act: "allin",
                   verdict: "wrong",
-                  why: "$170 into $61. They'll fold everything that was going to pay.",
+                  why: "$170 into $61. A king might call. The sevens and tens you wanted to charge are gone.",
                 },
               ],
               explain: "If they'll bet it, check. If they'll only call it, bet.",
@@ -1493,7 +1464,7 @@ export const gettingPaid: Lesson = {
             },
           ],
           explain:
-            "People agonise over the river size and shrug at the flop size. It's worth a bit of the agonising the other way round.",
+            "People agonize over the river size and shrug at the flop size. It's worth a bit of the agonizing the other way round.",
         },
       ],
     },

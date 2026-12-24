@@ -53,8 +53,6 @@ const eightsBehind: Spot = {
   id: "think.88-under-king",
   hero: "BTN",
   cards: "8h 8c",
-  blinds: [2, 5],
-  stack: 500,
   villains: {
     HJ: {
       type: "rec",
@@ -62,8 +60,8 @@ const eightsBehind: Spot = {
     },
   },
   line: {
-    pre: "HJ raise 20, BTN call",
-    flop: { cards: "Ks 7d 2c", acts: "HJ bet 25, BTN call" },
+    pre: "HJ raise 10, BTN call",
+    flop: { cards: "Ks 7d 2c", acts: "HJ bet 12, BTN call" },
     turn: { card: "5h", acts: "HJ check, BTN check" },
     river: { card: "3s", acts: "HJ check" },
   },
@@ -149,7 +147,7 @@ export const WHAT_CAN_THEY_HAVE: Lesson = {
               },
             ],
             explain:
-              "The first answer is a fear, the second's a guess and the third's a shrug.\n\nA {read} passes three tests. It has **more than one group** in it. It says **which group is biggest**. And you can ask **what each group does next**. Let's build this one from the start.",
+              "The set is a fear, king-ten's a guess and “anything” is a shrug.\n\nA {read} you can use has **more than one group** in it, says **which group is biggest**, and lets you ask **what each group does next**. Let's build this one from the start.",
           },
         },
       ],
@@ -180,7 +178,7 @@ export const WHAT_CAN_THEY_HAVE: Lesson = {
             { label: "Pairs", range: "22-JJ", tone: "value" },
             { label: "Would have re-raised, mostly", range: "QQ+, AK", tone: "gone" },
           ],
-          note: "Not far off half of all hands. A guess, but a fair one until they show you otherwise.",
+          note: "This is from before the flop, and it's not far off half of all hands. A guess, but a fair one until they show you otherwise.",
         },
         {
           kind: "question",
@@ -402,13 +400,72 @@ export const WHAT_CAN_THEY_HAVE: Lesson = {
       ],
     },
     {
-      id: "uncover",
-      title: "Now look at your hand",
+      id: "last-card",
+      title: "One more card, one more look",
       table: { spot: aceTen },
       blocks: [
         {
           kind: "text",
-          text: "The river's the [6c]. The hearts missed. It's a good card for nine-seven and seven-five, and a dull one for the rest. They check.\n\nYou've got [As Ts]. Against that list, it's a very good hand.",
+          text: "The river's the [6c], and they check. Before you do anything, run the list past that card. Who did it help, who did it finish off, and who doesn't care?",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "river-sort",
+            think: "read",
+            concepts: ["range", "combo"],
+            kind: "sort",
+            prompt: "Now you can uncover [As Ts]. Where does each group stand against it?",
+            buckets: [
+              { id: "pay", label: "Worse, might call" },
+              { id: "gone", label: "Worse, can't call" },
+              { id: "beats", label: "Beats you" },
+            ],
+            items: [
+              { id: "tens", label: "K-T, Q-T, J-T, T-9", hands: "KT, QT, JT, T9", in: "pay" },
+              {
+                id: "eights",
+                label: "Eights with a decent card",
+                hands: "A8, K8, Q8, J8, 98, 87",
+                in: "pay",
+              },
+              {
+                id: "hearts",
+                label: "Two hearts, no pair",
+                hands:
+                  "AhQh, AhJh, Ah9h, Ah7h, Ah5h, Ah3h, KhQh, KhJh, Kh9h, Kh7h, Kh5h, QhJh, Qh9h, Qh7h, Jh7h",
+                in: "gone",
+              },
+              { id: "jack-nine", label: "J-9", hands: "J9", in: "gone" },
+              {
+                id: "straights",
+                label: "9-7 and 7-5 suited",
+                hands: "97s, 75s",
+                in: "beats",
+                why: "Six-seven-eight-nine-ten, and four to eight. They were drawing, and this was the card.",
+              },
+              {
+                id: "slow",
+                label: "8-8, 6-6, 4-4, 2-2, T-8",
+                hands: "88, 66, 44, 22, T8",
+                in: "beats",
+                why: "Most of the ones that were already there would have raised by now, so count these for less than they look.",
+              },
+            ],
+            explain:
+              "About a hundred worse pairs against 26 hands that beat you, and about half of those 26 would usually have raised you before now. The draws were a quarter of the list on the turn. Now they're worth nothing to you: they lose, and they can't pay.",
+          },
+        },
+      ],
+    },
+    {
+      id: "uncover",
+      title: "So what's ace-ten worth?",
+      table: { spot: aceTen },
+      blocks: [
+        {
+          kind: "text",
+          text: "Notice how late your own cards arrived. You've done the whole read without them, and that's why you can trust it: nothing in it was bent to make ace-ten look good or bad.\n\nNow use it.",
         },
         {
           kind: "question",
@@ -433,21 +490,21 @@ export const WHAT_CAN_THEY_HAVE: Lesson = {
                 why: "Nearly all the eights call it, which is nice. The tens were good for more.",
               },
               {
-                id: "half",
+                id: "two-thirds",
                 act: "bet",
-                size: 0.5,
+                size: 0.67,
                 verdict: "best",
-                why: "Worse tens call nearly always and a good share of the eights still can't help it.",
+                why: "Worse tens nearly all call, and a good share of the eights still can't help it.",
               },
               {
                 id: "shove",
                 act: "allin",
-                verdict: "wrong",
-                why: "The eights are gone, the weak tens are sweating, and nine-seven is delighted.",
+                verdict: "fine",
+                why: "Closer than it looks, because plenty of recs won't fold a ten. But most of the eights go, and there are twice as many eights.",
               },
             ],
             explain:
-              "Ask each group. Tens: call. Eights: some call. Missed hearts: fold to any bet. Straights and sets: they'd raise, and you'd let it go.\n\nYou didn't bet because you had top pair. You bet because most of the list is worse and a good part of it pays.",
+              "Ask each group. Tens call. Some of the eights call. Missed draws fold to any bet. Straights and sets raise, and then you let it go.\n\nTop pair was never the reason. Most of the list is worse than you and a good part of it pays, and that's a reason you could give out loud.",
           },
         },
       ],
@@ -458,7 +515,7 @@ export const WHAT_CAN_THEY_HAVE: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "All of this works by crossing off what would have acted differently. So it only works if the action was a choice.",
+          text: "All of this works by crossing off what would have acted differently. So it only works if the action was a choice.\n\nCompare the rec with a {station}, the friend who calls because calling is what they came to do.",
         },
         {
           kind: "compare",
@@ -469,7 +526,7 @@ export const WHAT_CAN_THEY_HAVE: Lesson = {
             ["call $30", "Small stuff goes", "Not a lot goes"],
             ["check the river", "Nothing they love", "Nothing they love, probably"],
           ],
-          note: "A {station} calls because calling is what they do. A nit is the other way round: each call takes a big bite.",
+          note: "A {nit} is the other way round: they fold so much that each call takes a big bite.",
         },
         {
           kind: "text",
@@ -494,29 +551,29 @@ export const WHAT_CAN_THEY_HAVE: Lesson = {
                 concepts: ["range"],
                 kind: "choice",
                 prompt:
-                  "The rec's river again. You bet $53 and get called. Whose money is it, mostly?",
+                  "The rec's river again, and you bet $70. Which group is really deciding, one hand at a time?",
                 options: [
                   {
-                    id: "sets",
-                    label: "A set or a straight",
+                    id: "tens",
+                    label: "The tens",
                     verdict: "wrong",
-                    why: "There aren't many, and they'd be more likely to raise.",
+                    why: "Top pair calls this. They might sigh first.",
                   },
                   {
-                    id: "tens",
-                    label: "A worse ten",
+                    id: "eights",
+                    label: "The eights",
                     verdict: "best",
-                    why: "They're the ones who nearly all call.",
+                    why: "Second pair, a real bet, and nothing left to hope for. Some call, some don't.",
                   },
                   {
                     id: "hearts",
-                    label: "Missed hearts",
+                    label: "The missed hearts",
                     verdict: "wrong",
-                    why: "Jack-high doesn't call $53. Usually.",
+                    why: "Queen-high isn't calling $70. It isn't calling $7.",
                   },
                 ],
                 explain:
-                  "There are more eights than tens on the list, but the tens call more often. Now keep the board and change the rest.",
+                  "The eights are the biggest group **and** the one that could go either way, so they decide how much this bet is worth. Now keep the board, and change who's holding them.",
               },
             },
             twists: [
@@ -553,7 +610,7 @@ export const WHAT_CAN_THEY_HAVE: Lesson = {
                     },
                   ],
                   explain:
-                    "A nit calling $30 has something: A-T, a suited ten, nines or jacks, a set that decided to wait. Your ace-ten went from “way ahead” to “ahead of some, level with some”. If you bet, bet small.",
+                    "A nit who calls $30 has something: A-T like yours, K-T, jacks, a set that decided to wait. Your ace-ten went from “way ahead” to “ahead of some, level with some”. The tens you beat don't like paying three times either, so against this person checking the river is fine.",
                 },
                 shift:
                   "The groups are the same. Their sizes aren't, and the sizes are what you play against.",
@@ -638,7 +695,7 @@ export const WHAT_CAN_THEY_HAVE: Lesson = {
               },
             ],
             lesson:
-              "The person sets how long the list is and how big each group is. What they do next moves hands on and off it. Your own cards came last each time.",
+              "The person sets how long the list is and how big each group is. What they do next moves hands on and off it. Your ace-ten was the same in all four, and you played it three different ways.",
           },
         },
       ],
@@ -994,7 +1051,7 @@ export const WHAT_CAN_THEY_HAVE: Lesson = {
             concepts: ["range"],
             kind: "choice",
             prompt:
-              "$2/$5. The rec raised to $20, you called, and they bet $25 into $47 straight away. What's in there?",
+              "The rec raised to $10, you called on the button, and they bet $12 into $23 straight away. What's in there?",
             options: [
               {
                 id: "kings-and-more",
@@ -1023,6 +1080,7 @@ export const WHAT_CAN_THEY_HAVE: Lesson = {
           {
             id: "turn-check",
             changes: "action",
+            next: true,
             from: "last",
             say: "You call. The turn is the [5h], and they check.",
             table: { spot: eightsBehind, at: { street: "turn", acts: 1 } },
@@ -1054,6 +1112,7 @@ export const WHAT_CAN_THEY_HAVE: Lesson = {
           {
             id: "river-check",
             changes: "action",
+            next: true,
             from: "last",
             say: "You check too. The river is the [3s] and they check again.",
             table: { spot: eightsBehind },
@@ -1062,7 +1121,7 @@ export const WHAT_CAN_THEY_HAVE: Lesson = {
               think: "choose",
               concepts: ["value-bet", "range"],
               kind: "act",
-              prompt: "$97 in the middle. Now you can look at your eights.",
+              prompt: "$47 in the middle. Now you can look at your eights.",
               options: [
                 {
                   id: "check",
@@ -1075,7 +1134,7 @@ export const WHAT_CAN_THEY_HAVE: Lesson = {
                   act: "bet",
                   size: 0.5,
                   verdict: "wrong",
-                  why: "A-Q folds, jacks look you up. You've paid $49 to find the hands that beat you.",
+                  why: "A-Q folds, jacks look you up. You've paid $25 to find the hands that beat you.",
                 },
                 {
                   id: "big",
@@ -1086,14 +1145,14 @@ export const WHAT_CAN_THEY_HAVE: Lesson = {
                 },
               ],
               explain:
-                "Nines, tens, jacks and queens are ahead: 24 ways. A-Q, A-J and A-T are behind and won't pay. Neither group gives a bet anything to do.",
+                "Nines, tens, jacks and queens are ahead: 24 ways. A-Q, A-J and A-T are behind and won't pay. Neither group gives a bet anything to do. If you'd watched this person fold jacks to a big river bet, the big one would be worth a think.",
             },
             shift:
               "The list barely changed on the river. The question changed, from “what have they got” to “does any of it pay me”.",
           },
         ],
         lesson:
-          "The best read of the three streets ended in a check. A good read doesn't owe you a big bet.",
+          "You knew more on the river than on the flop, and what you knew said check. Reading someone well often saves you a bet instead of winning you one.",
       },
     },
     {

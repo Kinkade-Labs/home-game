@@ -19,22 +19,27 @@ import {
 
 export const queensEights: Spot = {
   id: "boards.qq-885",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "HJ",
   cards: "Qs Qc",
-  villains: { BB: { type: "rec" } },
+  villains: {
+    BB: {
+      type: "rec",
+      notes:
+        "An hour ago the board paired, somebody bet big, and they folded a flush draw face up.",
+    },
+  },
   line: {
-    pre: "HJ raise 20, BB call",
-    flop: { cards: "8s 8d 5d", acts: "BB check, HJ bet 20, BB call" },
-    turn: { card: "6c", acts: "BB check, HJ bet 30, BB raise 110" },
+    pre: "HJ raise 10, BB call",
+    flop: { cards: "8s 8d 5d", acts: "BB check, HJ bet 10, BB call" },
+    turn: { card: "6c", acts: "BB check, HJ bet 15, BB raise 55" },
   },
 };
 const fullHouse = vary(queensEights, { id: "boards.66-8856", cards: "6d 6h" });
 const unpaired = vary(queensEights, {
   id: "boards.qq-875",
   line: {
-    flop: { cards: "8s 7d 5d", acts: "BB check, HJ bet 20, BB call" },
+    flop: { cards: "8s 7d 5d", acts: "BB check, HJ bet 10, BB call" },
     turn: { card: "2c", acts: "BB check" },
   },
 });
@@ -95,12 +100,28 @@ const trips: Spot = {
   stack: 300,
   hero: "BB",
   cards: "Ah 7h",
-  villains: { CO: { type: "reg" } },
+  villains: { CO: { type: "rec" } },
   line: {
     pre: "CO raise 10, BB call",
-    flop: { cards: "7d 7s 4c", acts: "BB check, CO bet 7, BB call" },
+    flop: { cards: "7d 7s 4c", acts: "BB check, CO bet 10, BB call" },
     turn: { card: "Qh", acts: "BB check, CO bet 22, BB call" },
-    river: { card: "2s", acts: "BB check, CO bet 60" },
+    river: { card: "2s", acts: "BB check, CO bet 45" },
+  },
+};
+/** Trips with a bad kicker, bet three times in a limped pot, then raised by someone who doesn't. */
+const badKicker: Spot = {
+  id: "boards.86-885-limped",
+  hero: "BB",
+  cards: "8h 6h",
+  villains: {
+    UTG: { type: "station", notes: "One raise all night. It was a full house." },
+    CO: { type: "rec" },
+  },
+  line: {
+    pre: "UTG call, HJ fold, CO call, BTN fold, SB fold",
+    flop: { cards: "8s 8d 5d", acts: "BB bet 5, UTG call, CO fold" },
+    turn: { card: "Kc", acts: "BB bet 12, UTG call" },
+    river: { card: "2s", acts: "BB bet 25, UTG raise 90" },
   },
 };
 
@@ -164,29 +185,33 @@ export const paired: Lesson = {
       table: { spot: queensEights, at: FLOP },
       blocks: [
         text(
-          "A paired flop has only two ranks on it, so there's less to hit. On eight-eight-five, two thirds of a loose caller's hands have no pair of their own and no draw worth the name.\n\nThat's why small bets do well here. There's a lot of nothing about, and nothing folds to $15 as happily as it folds to $40.",
+          "A paired flop has only two ranks on it, so there's less to hit. On eight-eight-five, two thirds of a loose caller's hands have no pair of their own and no draw worth the name.\n\nThat's why small bets do well here. There's a lot of nothing about, and nothing folds to $7 as happily as it folds to $20.",
         ),
         ask({
           id: "after-the-call",
           think: "read",
           concepts: ["paired-board", "range"],
           kind: "choice",
-          prompt: "You bet $20 into $42 and they call. How often do they have an eight now?",
+          prompt: "You bet $10 into $21 and they call. How often do they have an eight now?",
           options: [
-            wrong("same", "Still about 1 in 9", "All the nothing just left. The eights didn't."),
+            wrong(
+              "same",
+              "Still about 1 in 9",
+              "Half of what they had just left, and it was the half with nothing.",
+            ),
             best(
-              "three-in-ten",
-              "About 3 in 10",
-              "Eights, fives, pocket pairs and diamonds are what's left, and the eights are a real chunk of that.",
+              "one-in-five",
+              "About 1 in 5",
+              "Eights, fives, pocket pairs, diamonds and some ace-highs are what's left. The eights are a real chunk of that.",
             ),
             wrong(
               "mostly",
               "Most of the time: nobody calls without one",
-              "Fives, sevens, tens and diamond draws all call $20. That's still the bigger pile.",
+              "Fives, sevens, tens, diamonds and a stubborn ace all call $10. That's still the bigger pile.",
             ),
           ],
           explain:
-            "The number of eights never changed, 51 combos before and after. What it's sitting next to shrank from 477 to about 175. So “they never have it” is right before you bet, and a bit dangerous after two calls.",
+            "Say they only call with an eight. That's 51 combos before your bet and 51 after it. What they're sitting next to shrank from 477 to about 240, so 1 in 9 became 1 in 5. If this is somebody who raises an eight on the flop, the call means it's less.\n\nSo “they never have it” is a fair guess before you bet and a worse one after every call.",
         }),
       ],
     },
@@ -196,14 +221,14 @@ export const paired: Lesson = {
       table: { spot: queensEights, at: TURN },
       blocks: [
         text(
-          "The turn's a six. You're beating nines, tens, sevens, fives, all the diamonds. You'd like to be paid by those, and the diamond draws are the big group.\n\nSo you think: charge them. On most boards you'd be right. A flush draw on a blank turn calls anything.\n\nHere there's a pair out there. A flush might come and lose to a full house. They can't do the maths and they don't try. They just get a bad feeling, and a bad feeling plus a big bet is a fold.",
+          "The turn's a six. You're beating nines, tens, sevens, fives, all the diamonds. You'd like to be paid by those, and the diamond draws are the big group.\n\nSo you think: charge them. On most boards you'd be right. A flush draw on a blank turn calls anything.\n\nHere there's a pair out there. A flush might come and lose to a full house. Most people don't work that out. They just get a bad feeling, and a bad feeling plus a big bet is often a fold.",
         ),
         ask({
           id: "who-stays-for-100",
           think: "predict",
           concepts: ["paired-board", "elastic"],
           kind: "choice",
-          prompt: "They check, with $82 in the middle. Say you bet $100. Who's still here?",
+          prompt: "They check, with $41 in the middle. Say you bet $50. Who's still here?",
           options: [
             best(
               "eights",
@@ -218,11 +243,11 @@ export const paired: Lesson = {
             wrong(
               "all",
               "Everything that called the flop",
-              "They called $20. A hundred is a different conversation.",
+              "They called $10. Fifty is a different conversation.",
             ),
           ],
           explain:
-            "The size picks your opponent. $100 plays against eights. $30 plays against everything: diamonds, nines, tens and fives can all say yes to it.",
+            "The size picks your opponent. $50 plays mostly against eights. $15 plays against everything: diamonds, nines, tens and fives can all say yes to it.\n\nThis isn't true of everybody. You've got it in the note for this one. Someone who calls draws for any price gets charged the usual amount, pair or no pair.",
         }),
       ],
     },
@@ -282,7 +307,7 @@ export const paired: Lesson = {
                 think: "choose",
                 concepts: ["paired-board", "elastic"],
                 kind: "act",
-                prompt: "They called the flop, the [6c] came, they check. $82 in the middle.",
+                prompt: "They called the flop, the [6c] came, they check. $41 in the middle.",
                 options: [
                   move("check", "check", "fine", "Fine and safe."),
                   move("small", "bet", "best", "Everything you beat can call this.", 0.37),
@@ -296,14 +321,14 @@ export const paired: Lesson = {
                 id: "raised",
                 changes: "action",
                 from: "start",
-                say: "You bet $30 and the rec makes it $110.",
+                say: "You bet $15 and the rec makes it $55.",
                 table: { spot: queensEights },
                 question: {
                   id: "raised",
                   think: "choose",
                   concepts: ["check-raise", "trips"],
                   kind: "act",
-                  prompt: "$80 more to you.",
+                  prompt: "$40 more to you.",
                   options: [
                     move(
                       "fold",
@@ -320,7 +345,7 @@ export const paired: Lesson = {
                     move("raise", "allin", "wrong", "Queens beat nothing that raises."),
                   ],
                   explain:
-                    "That's what the small bet was for. It cost $30 to hear this, and it would have cost $100 the other way.",
+                    "The small bet kept this cheap. It cost $15 to hear it, and it would have cost $50 the other way.",
                 },
                 shift:
                   "The board and your hand are what they were. A rec raised a paired turn, and the hands that do that all beat queens.",
@@ -336,7 +361,7 @@ export const paired: Lesson = {
                   think: "choose",
                   concepts: ["paired-board", "value-bet"],
                   kind: "act",
-                  prompt: "Sixes full, $82 in the middle.",
+                  prompt: "Sixes full, $41 in the middle.",
                   options: [
                     move(
                       "check",
@@ -360,7 +385,7 @@ export const paired: Lesson = {
                     ),
                   ],
                   explain:
-                    "Same $30. With queens you were keeping the price down in case they had it. With sixes you're hoping they do.",
+                    "Same $15. With queens you were keeping the price down in case they had it. With sixes you're hoping they do.",
                 },
                 shift:
                   "The play didn't move an inch and the reason turned over completely. A raise would have been terrible news a minute ago.",
@@ -418,9 +443,9 @@ export const paired: Lesson = {
   ],
   takeaways: [
     "Before anyone bets, the third one is rare. After they call, not so rare.",
-    "High pairs are everybody's, middle pairs are the caller's, low pairs are nobody's.",
+    "High pairs are everybody's, middle pairs are the caller's, low pairs are hardly anyone's.",
     "Draws care about the price once the board pairs. Bet a number they'll say yes to.",
-    "Nobody folds trips. When a rec raises a paired board, they've got it.",
+    "People don't fold trips, and that includes you. When a rec raises a paired board, look at your kicker.",
   ],
   drills: [
     drill(
@@ -664,51 +689,130 @@ export const paired: Lesson = {
     drill(
       "your-own-trips",
       { spot: trips },
-      tags(2, "river", "out", "reg", { depth: "deep" }),
+      tags(2, "river", "out", "rec", { depth: "deep" }),
       {
         id: "what-bets-three",
         think: "read",
         concepts: ["trips", "range"],
         kind: "pick",
         prompt:
-          "This time the seven's yours, with an ace. A reg bets flop, turn and river. Which of these could they be doing it with?",
+          "This time the seven's yours, with an ace. A rec raised before the flop and bets all three streets. Which of these could they be doing it with?",
         options: [
           yes("aq", "[As Qd]"),
           yes("aa", "[Ac Ad]"),
-          yes(
+          no(
             "missed",
             "[Kh Jh]",
-            "Two big cards that kept betting and got nowhere. Regs do this.",
+            "King-high fires the flop. From most recs it doesn't fire three times.",
           ),
           no("77", "7-7", "You have one and two are on the board. They can't."),
           yes("44", "[4d 4h]", "Yes, and it's one of the few that beat you."),
         ],
-        explain: "Mostly queens, big pairs and a few misses. Very little beats ace-seven.",
+        explain:
+          "Mostly queens and big pairs. Very little beats ace-seven: fours, queens full, and that's about it.",
       },
       {
         id: "trips-river",
         think: "choose",
         concepts: ["trips", "value-bet"],
         kind: "act",
-        prompt: "$79 in the middle before their $60. Your move.",
+        prompt: "$85 in the middle before their $45. Your move.",
         options: [
           move("fold", "fold", "wrong", "Then what are you waiting for?"),
-          move(
-            "call",
-            "call",
-            "fine",
-            "It beats almost everything they've got, and it lets ace-queen off lightly.",
-          ),
+          move("call", "call", "fine", "You win nearly always, and ace-queen gets off lightly."),
           move(
             "raise",
             "raise",
             "best",
-            "Ace-queen, kings and aces don't believe in the seven until they see it.",
-            0.75,
+            "Ace-queen, kings and aces pay it. Recs don't believe in the seven until they see it.",
+            0.6,
           ),
         ],
         explain:
-          "Everyone puts the other person on nothing when the board's paired. This time it's them doing it.",
+          "“He can't have the seven” is what everyone thinks, and it's usually true. This time it's them thinking it. Against a careful reg it's much closer: they fold the queens to a raise, so you'd just call and let them have bet.",
+      },
+    ),
+    drill(
+      "bad-kicker",
+      { spot: badKicker },
+      tags(3, "river", "out", "station", { pot: "limped", players: ["station", "rec"] }),
+      {
+        id: "lead-trips",
+        at: { street: "flop", acts: 0 },
+        think: "choose",
+        concepts: ["trips", "value-bet"],
+        kind: "act",
+        prompt:
+          "Two people limped, you checked your blind, and look what came. $7 in the middle, you're first.",
+        options: [
+          move(
+            "check",
+            "check",
+            "fine",
+            "Fine if one of them always bets for you. Limpers mostly don't, and then nobody's put a dollar in.",
+          ),
+          move("bet", "bet", "best", "Fives, diamonds and pocket pairs all call $5.", 0.7),
+          move(
+            "huge",
+            "bet",
+            "fine",
+            "The station calls that as well, with any pair. The rec doesn't, and three times the pot tells everyone awake what you've got.",
+            2.9,
+          ),
+        ],
+        explain:
+          "Nobody raised, so nobody's told you anything. Bet your good hand and find out who's interested.",
+      },
+      {
+        id: "raised-by-who",
+        think: "read",
+        concepts: ["trips", "station"],
+        kind: "choice",
+        prompt:
+          "They called $5 and $12. You bet $25 on the river and the one who never raises makes it $90. Suppose they've got trips too. How do you feel about that?",
+        options: [
+          best(
+            "kicker",
+            "Bad: their other card is nearly always better",
+            "Two eights are on the board and one's in your hand, so there's one left. Look at what sits next to it: an ace, a queen, a jack, a ten, a nine, a seven.",
+          ),
+          wrong(
+            "any",
+            "Fine: we've both got trips",
+            "You do, and then the next card counts. Yours is a six. And king-eight isn't trips here, it's a full house.",
+          ),
+          wrong(
+            "none",
+            "Better than if it's a king",
+            "You beat a king. A station with a king calls you, and doesn't raise.",
+          ),
+        ],
+        explain:
+          "Count the lot. Ace, queen, jack, ten, nine or seven with the last eight, plus the full houses: 42 combos beat you if they play them all. Eight-six splits with you, 3 combos. The eights you beat are eight-four and eight-three, 8 combos, and that's if they play those.",
+      },
+      {
+        id: "fold-trips",
+        think: "choose",
+        concepts: ["trips", "pot-odds", "station"],
+        kind: "act",
+        prompt: "$65 more to win $156.",
+        options: [
+          move(
+            "fold",
+            "fold",
+            "best",
+            "You need 29%. With 42 combos ahead of you and 8 behind, you've got about 18, and that's giving them every bad eight.",
+          ),
+          move(
+            "call",
+            "call",
+            "wrong",
+            "“I can't fold trips” is the sentence they're counting on, or would be if they were the counting kind.",
+          ),
+          move("shove", "allin", "wrong", "It might fold eight-four. Everything else says yes."),
+        ],
+        explain:
+          "You've read this hand from the other side already: nobody folds trips. The kicker is the part people forget to look at. Three bets with it were fine. They were getting called by fives, kings and diamonds. A raise from this seat isn't any of those.",
       },
     ),
     drill(
@@ -721,9 +825,9 @@ export const paired: Lesson = {
         concepts: ["paired-board"],
         kind: "say",
         prompt:
-          "They call your $20. Before the turn comes, say what they have, how often it's an eight, and how much you'll bet if it's a blank.",
+          "They call your $10. Before the turn comes, say what they have, how often it's an eight, and how much you'll bet if it's a blank.",
         model:
-          "Fives, sevens, nines, tens, diamonds, and an eight maybe three times in ten. If it's quiet I bet about $30. If they raise, it's the eight and I'm gone.",
+          "Fives, sevens, nines, tens, diamonds, some ace-highs, and an eight maybe one time in five. If it's quiet I bet about $15. If they raise, it's the eight or better and I'm gone.",
         points: [
           "The eight was part of your list and not the whole list",
           "You kept the next bet small because of the draws and small pairs",

@@ -4,14 +4,13 @@ import type { Lesson } from "../../types";
 /**
  * A station who limps under the gun and calls $30 has about 135 combos of one pair of jacks or nines
  * on Js 9c 2c (AJ, KJ, QJ, JT, J8, J7s, J6s; A9, K9, Q9, T9, 98, 97s-95s), and 22 has three jacks and
- * three nines still live. Played by our own bots, she calls a $60 lead about two times in three and
- * the rec about 55%; checked to, the reg bets this flop into three people a bit over a third of the
+ * three nines still live. Played by our own bots, she calls a $30 lead about 60% of the time and
+ * the rec about half; checked to, the reg bets this flop into three people a bit over a third of the
  * time.
  */
 export const deucesFishBetween: Spot = {
   id: "multiway.22-money-in-between",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BB",
   cards: "2s 2h",
   villains: {
@@ -20,24 +19,27 @@ export const deucesFishBetween: Spot = {
     CO: { type: "reg", notes: "Careful in big pots. With people in, he bets when he has it." },
   },
   line: {
-    pre: "UTG call, HJ call, CO raise 30, BTN fold, SB fold, BB call, UTG call, HJ call",
+    pre: "UTG call, HJ call, CO raise 15, BTN fold, SB fold, BB call, UTG call, HJ call",
     flop: { cards: "Js 9c 2c", acts: "" },
   },
 };
 
 export const deucesFishBehind: Spot = {
   id: "multiway.22-money-behind",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BB",
   cards: "2s 2h",
   villains: {
     UTG: { type: "reg", notes: "Careful in big pots. With people in, he bets when he has it." },
     HJ: { type: "rec" },
-    CO: { type: "whale", notes: "Has a go at most pots that get checked to him." },
+    CO: {
+      type: "whale",
+      tendencies: ["stabs-when-checked-to"],
+      notes: "Has a go at most pots that get checked to him.",
+    },
   },
   line: {
-    pre: "UTG raise 30, HJ call, CO call, BB call",
+    pre: "UTG raise 15, HJ call, CO call, BB call",
     flop: { cards: "Js 9c 2c", acts: "" },
   },
 };
@@ -47,7 +49,11 @@ const whaleRaised = vary(deucesFishBetween, {
   villains: {
     UTG: { type: "nit" },
     HJ: { type: "nit" },
-    CO: { type: "whale", notes: "Has a go at most pots that get checked to him." },
+    CO: {
+      type: "whale",
+      tendencies: ["stabs-when-checked-to"],
+      notes: "Has a go at most pots that get checked to him.",
+    },
   },
 });
 const nutDrawBetween = vary(deucesFishBetween, {
@@ -57,13 +63,13 @@ const nutDrawBetween = vary(deucesFishBetween, {
 const justTheReg = vary(deucesFishBetween, {
   id: "multiway.22-just-the-reg",
   villains: { UTG: undefined, HJ: undefined },
-  line: { pre: "CO raise 30, BTN fold, SB fold, BB call" },
+  line: { pre: "CO raise 15, BTN fold, SB fold, BB call" },
 });
 const deucesHand = vary(deucesFishBetween, {
   id: "multiway.22-led-and-called",
   line: {
-    flop: { cards: "Js 9c 2c", acts: "BB bet 60, UTG call, HJ call, CO fold" },
-    turn: { card: "7d", acts: "BB bet 180, UTG call, HJ fold" },
+    flop: { cards: "Js 9c 2c", acts: "BB bet 30, UTG call, HJ call, CO fold" },
+    turn: { card: "7d", acts: "BB bet 90, UTG call, HJ fold" },
     river: { card: "Qh", acts: "" },
   },
 });
@@ -75,7 +81,11 @@ const foursNitRaised: Spot = {
   cards: "4s 4h",
   villains: {
     UTG: { type: "nit" },
-    BTN: { type: "whale", notes: "Bets three flops in four when nobody else does." },
+    BTN: {
+      type: "whale",
+      tendencies: ["stabs-when-checked-to"],
+      notes: "Bets three flops in four when nobody else does.",
+    },
   },
   line: {
     pre: "UTG raise 10, BTN call, SB fold, BB call",
@@ -140,7 +150,7 @@ export const WHERE_THEY_SIT: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "$2/$5. A {station} limps, a {rec} limps, and a good {reg} makes it $30. You call in the big blind with [2s 2h] and both limpers come along. $122.\n\nThe flop is [Js 9c 2c]. You've hit the smallest, prettiest set there is, and you act first. Before you do anything with it, look round the table.",
+          text: "A {station} limps, a {rec} limps, and a good {reg} makes it $15. You call in the big blind with [2s 2h] and both limpers come along. $61.\n\nThe flop is [Js 9c 2c]. You've hit the smallest, prettiest set there is, and you act first. Before you do anything with it, look round the table.",
         },
         {
           kind: "question",
@@ -187,10 +197,10 @@ export const WHERE_THEY_SIT: Lesson = {
         },
         {
           kind: "compare",
-          head: ["", "You check", "You bet $60"],
+          head: ["", "You check", "You bet $30"],
           rows: [
             ["Station", "Checks", "Calls with any piece"],
-            ["Rec", "Checks", "Calls with most of his"],
+            ["Rec", "Checks", "Calls with about half of his"],
             ["Reg", "Bets if he has it. Mostly checks", "Has to get past all that"],
             [
               "Then you",
@@ -201,7 +211,7 @@ export const WHERE_THEY_SIT: Lesson = {
         },
         {
           kind: "text",
-          text: "Checking fails in both directions. If he checks, and with three people in he usually does, you've won nothing. If he *does* bet, say $80, your raise to $250 lands on the two limpers cold, before they've put in a penny. The people you wanted go home, and you're alone with the one who can fold.\n\nBet into them, and they've called before he gets a vote.",
+          text: "Checking fails in both directions. If he checks, and with three people in he usually does, you've won nothing. If he *does* bet, say $40, your raise to $125 lands on the two limpers cold, before they've put in a penny. The people you wanted go home, and you're alone with the one who can fold.\n\nBet into them, and they've called before he gets a vote.",
         },
         {
           kind: "question",
@@ -210,7 +220,7 @@ export const WHERE_THEY_SIT: Lesson = {
             think: "choose",
             concepts: ["donk-bet", "value-bet"],
             kind: "act",
-            prompt: "First to act, $122 in the middle, $970 behind.",
+            prompt: "First to act, $61 in the middle, $285 behind.",
             options: [
               {
                 id: "check",
@@ -223,18 +233,18 @@ export const WHERE_THEY_SIT: Lesson = {
                 act: "bet",
                 size: 0.5,
                 verdict: "best",
-                why: "$61. The station calls with any pair, the rec with most of his, and the pot's grown before the reg can do anything about it.",
+                why: "$30. The station calls with any pair, the rec with about half of what he's got, and the pot's grown before the reg can do anything about it.",
               },
               {
                 id: "big",
                 act: "bet",
                 size: 1.25,
                 verdict: "wrong",
-                why: "$155 makes their nines think. You were doing this *because* they don't.",
+                why: "$75 makes their nines think. You were doing this *because* they don't.",
               },
             ],
             explain:
-              "Lead. Say she calls two times in three and he calls a bit more than half: one or both come along about 85% of the time. What if the reg folds ace-jack? Fine. You weren't here for him.",
+              "Lead. Say she calls six times in ten and he calls half the time: at least one of them comes along 80% of the time. What if the reg folds ace-jack? Fine. You weren't here for him.",
           },
         },
       ],
@@ -246,7 +256,7 @@ export const WHERE_THEY_SIT: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Same cards, same flop, same $122. This time the reg raised from under the gun, and the loose ones called *behind* him: a rec, and a {whale} who has a go at most things.\n\nWalk it round again. You check, the reg acts. Then the rec. Then the whale.",
+          text: "Same cards, same flop, same $61. This time the reg raised from under the gun, and the loose ones called *behind* him: a rec, and a {whale} who has a go at most things.\n\nWalk it round again. You check, the reg acts. Then the rec. Then the whale.",
         },
         {
           kind: "question",
@@ -363,7 +373,7 @@ export const WHERE_THEY_SIT: Lesson = {
                 think: "choose",
                 concepts: ["donk-bet"],
                 kind: "act",
-                prompt: "Station and rec next, the reg last. $122.",
+                prompt: "Station and rec next, the reg last. $61.",
                 options: [
                   {
                     id: "check",
@@ -434,7 +444,7 @@ export const WHERE_THEY_SIT: Lesson = {
                   think: "choose",
                   concepts: ["flush-draw", "free-card"],
                   kind: "act",
-                  prompt: "First to act, $122.",
+                  prompt: "First to act, $61.",
                   options: [
                     {
                       id: "check",
@@ -473,7 +483,7 @@ export const WHERE_THEY_SIT: Lesson = {
                   think: "choose",
                   concepts: ["check-raise", "heads-up"],
                   kind: "act",
-                  prompt: "$62 in the middle, first to act.",
+                  prompt: "$31 in the middle, first to act.",
                   options: [
                     {
                       id: "check",
@@ -610,14 +620,14 @@ export const WHERE_THEY_SIT: Lesson = {
               act: "bet",
               size: 0.6,
               verdict: "best",
-              why: "$23. The whale calls with a ten, a nine, a five, queen-jack, eight-seven or a hunch.",
+              why: "$25. The whale calls with a ten, a nine, a five, queen-jack, eight-seven or a hunch.",
             },
             {
               id: "pot",
               act: "bet",
               size: 2,
               verdict: "wrong",
-              why: "$76 from nowhere. Tens call. You wanted fives and hunches.",
+              why: "$75 from nowhere. Tens call. You wanted fives and hunches.",
             },
           ],
           explain:
@@ -644,7 +654,7 @@ export const WHERE_THEY_SIT: Lesson = {
           concepts: ["check-raise"],
           kind: "pick",
           prompt:
-            "Say you check, the limpers check, and the reg bets $80. You raise to $250. Which of the limpers' hands do you lose that a $60 bet would have kept?",
+            "Say you check, the limpers check, and the reg bets $40. You raise to $125. Which of the limpers' hands do you lose that a $30 bet would have kept?",
           options: [
             {
               id: "weak-jack",
@@ -656,14 +666,14 @@ export const WHERE_THEY_SIT: Lesson = {
               id: "nothing",
               label: "[Ad 6s]",
               right: false,
-              why: "It was folding to $60 as well.",
+              why: "It was folding to $30 as well.",
             },
             { id: "tens", label: "[Th Ts]", right: true, why: "One call was there to be had." },
             {
               id: "nines",
               label: "[Kd 9d]",
               right: true,
-              why: "Calls $60 in its sleep. Not $250 cold.",
+              why: "Calls $30 in its sleep. Not $125 cold.",
             },
             {
               id: "gutshot",
@@ -673,7 +683,7 @@ export const WHERE_THEY_SIT: Lesson = {
             },
           ],
           explain:
-            "A raise makes people who haven't put anything in decide about the whole amount at once. If they'd already called $60, a lot of them would've found a reason to stay.",
+            "A raise makes people who haven't put anything in decide about the whole amount at once. If they'd already called $30, a lot of them would've found a reason to stay.",
         },
       ],
     },
@@ -720,7 +730,7 @@ export const WHERE_THEY_SIT: Lesson = {
               act: "bet",
               size: 0.65,
               verdict: "best",
-              why: "$24. He calls with any pair, the rest goes in on the turn, and top pair is plenty for a $63 stack.",
+              why: "$25. He calls with any pair, the rest goes in on the turn, and top pair is plenty for a $63 stack.",
             },
             {
               id: "shove",
@@ -843,7 +853,7 @@ export const WHERE_THEY_SIT: Lesson = {
             concepts: ["donk-bet"],
             kind: "choice",
             prompt:
-              "You're about to bet $60 with your set of deuces. What are you hoping the *reg* does?",
+              "You're about to bet $30 with your set of deuces. What are you hoping the *reg* does?",
             options: [
               {
                 id: "raise",
@@ -872,15 +882,16 @@ export const WHERE_THEY_SIT: Lesson = {
           {
             id: "turn",
             changes: "action",
+            next: true,
             from: "last",
-            say: "Exactly that. Both limpers call, the reg folds. The turn's the [7d]. $302.",
+            say: "Exactly that. Both limpers call, the reg folds. The turn's the [7d]. $151.",
             table: { spot: deucesHand, at: { street: "turn", acts: 0 } },
             question: {
               id: "turn",
               think: "choose",
               concepts: ["value-bet", "multiway"],
               kind: "act",
-              prompt: "You're first again. $910 behind.",
+              prompt: "You're first again. $255 behind.",
               options: [
                 {
                   id: "check",
@@ -893,14 +904,14 @@ export const WHERE_THEY_SIT: Lesson = {
                   act: "bet",
                   size: 0.6,
                   verdict: "best",
-                  why: "$180. Clubs, jacks, nines and tens all pay it.",
+                  why: "$90. Clubs, jacks, nines and tens all pay it, and it leaves an easy bet for the river.",
                 },
                 {
                   id: "small",
                   act: "bet",
                   size: 0.2,
                   verdict: "fine",
-                  why: "They call $60 again. You've got $910 behind and one more street after this.",
+                  why: "They call $30 again. Then you've got $225 behind, a $241 pot and one street to do it in. It can be done. It didn't need to be that hard.",
                 },
               ],
               explain:
@@ -912,8 +923,9 @@ export const WHERE_THEY_SIT: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
-            say: "The station calls $180, the rec folds. The river's the [Qh], and the board reads [Js 9c 2c 7d Qh]. $662.",
+            say: "The station calls $90, the rec folds. The river's the [Qh], and the board reads [Js 9c 2c 7d Qh]. $331.",
             table: { spot: deucesHand },
             question: {
               id: "river",
@@ -921,32 +933,33 @@ export const WHERE_THEY_SIT: Lesson = {
               concepts: ["value-bet", "station"],
               kind: "act",
               prompt:
-                "$730 behind, one station. Ten-eight and king-ten have straights now. Clubs missed.",
+                "$165 behind, one station. Ten-eight and king-ten have straights now. Clubs missed.",
               options: [
                 {
                   id: "check",
                   act: "check",
                   verdict: "wrong",
-                  why: "Two straights beat you. All her jacks, queens, nines and two pairs don't, and she'd check every one of those back.",
+                  why: "Two straights beat you. Her jacks, queens, nines and two pairs don't, and she'd check nearly all of those back.",
                 },
                 {
-                  id: "half",
+                  id: "small",
                   act: "bet",
-                  size: 0.55,
-                  verdict: "best",
-                  why: "$365. Jacks, queens, nines and two pairs. If she raises, she's got the straight and you can fold.",
+                  size: 0.25,
+                  verdict: "fine",
+                  why: "She pays it with everything. She'd have paid the other $80 with most of it.",
                 },
                 {
                   id: "shove",
                   act: "allin",
-                  verdict: "fine",
-                  why: "A lot of stations call a jack here. The ones with a limit fold it, and ten-eight doesn't.",
+                  verdict: "best",
+                  why: "Half the pot. Jacks, queens, nines and two pairs look at $165, look at the pile in the middle, and call.",
                 },
               ],
-              explain: "Get paid by one pair, at a price one pair pays. Bet, and trust a raise.",
+              explain:
+                "Ten-eight and king-ten beat you, and she has about three times as many hands that don't. With half a pot left there's nothing to save it for.",
             },
             shift:
-              "The set went from almost certainly best to usually best. That's worth a slightly smaller bet, not a check.",
+              "The set went from almost certainly best to usually best. With $500 more behind that would matter, and you'd bet half of it and fold to a raise. With $165 it doesn't.",
           },
         ],
         lesson:

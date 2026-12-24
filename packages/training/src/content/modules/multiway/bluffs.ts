@@ -2,36 +2,45 @@ import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
 
 /**
- * What a rec calls $20 with (see what-flips.ts), on Kd 7c 2s Kc with 9h 8h out: 329 combos, 45 with
+ * What a rec calls the raise with (see what-flips.ts), on Kd 7c 2s Kc with 9h 8h out: 329 combos, 45 with
  * a king, 79 with a smaller pair, 175 with nothing and about 22 with a turned club draw. On
  * As Kd Qc Ac: 280 combos, 28 straights or better, 61 with three aces, 138 with a king, a queen or a
  * pocket pair, 53 with none of those (a third of them gutshots, a quarter club draws).
  */
 export const nobodyHasAKing: Spot = {
   id: "multiway.98-second-king",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "UTG",
   cards: "9h 8h",
   villains: { HJ: { type: "rec" }, SB: { type: "rec" }, BB: { type: "rec" } },
   line: {
-    pre: "UTG raise 20, HJ call, SB call, BB call",
+    pre: "UTG raise 10, HJ call, SB call, BB call",
     flop: { cards: "Kd 7c 2s", acts: "SB check, BB check, UTG check, HJ check" },
     turn: { card: "Kc", acts: "SB check, BB check" },
   },
 };
 
-const stationInThere = vary(nobodyHasAKing, {
+/** The same hand with the small blind out. Each of them folds about 60% to a small bet, by our bots. */
+const twoOfThem = vary(nobodyHasAKing, {
+  id: "multiway.98-two-of-them",
+  villains: { SB: undefined },
+  line: {
+    pre: "UTG raise 10, HJ call, BB call",
+    flop: { cards: "Kd 7c 2s", acts: "BB check, UTG check, HJ check" },
+    turn: { card: "Kc", acts: "BB check" },
+  },
+});
+const stationInThere = vary(twoOfThem, {
   id: "multiway.98-station-in",
   villains: { BB: { type: "station" } },
 });
-const aceTurns = vary(nobodyHasAKing, {
+const aceTurns = vary(twoOfThem, {
   id: "multiway.98-ace-turn",
-  line: { turn: { card: "Ac", acts: "SB check, BB check" } },
+  line: { turn: { card: "Ac", acts: "BB check" } },
 });
-const somebodyBet = vary(nobodyHasAKing, {
+const somebodyBet = vary(twoOfThem, {
   id: "multiway.98-somebody-bet",
-  line: { turn: { card: "Kc", acts: "SB check, BB bet 25" } },
+  line: { turn: { card: "Kc", acts: "BB bet 10" } },
 });
 const nobodyHasAnAce = vary(nobodyHasAKing, {
   id: "multiway.98-second-ace",
@@ -40,10 +49,10 @@ const nobodyHasAnAce = vary(nobodyHasAKing, {
     turn: { card: "Ac", acts: "SB check, BB check" },
   },
 });
-const bluffCalled = vary(nobodyHasAKing, {
+const bluffCalled = vary(twoOfThem, {
   id: "multiway.98-bluff-called",
   line: {
-    turn: { card: "Kc", acts: "SB check, BB check, UTG bet 30, HJ call, SB fold, BB fold" },
+    turn: { card: "Kc", acts: "BB check, UTG bet 12, HJ call, BB fold" },
     river: { card: "5d", acts: "" },
   },
 });
@@ -64,16 +73,15 @@ const bigDraw: Spot = {
 
 const someoneBehind: Spot = {
   id: "multiway.ak-river-someone-behind",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "UTG",
   cards: "As Kd",
   villains: { CO: { type: "rec" }, BTN: { type: "rec" }, BB: { type: "reg" } },
   line: {
-    pre: "UTG raise 25, CO call, BTN call, BB call",
+    pre: "UTG raise 12, CO call, BTN call, BB call",
     flop: { cards: "9d 5s 2d", acts: "BB check, UTG check, CO check, BTN check" },
-    turn: { card: "Ks", acts: "BB bet 75, UTG call, CO fold, BTN call" },
-    river: { card: "3s", acts: "BB bet 150" },
+    turn: { card: "Ks", acts: "BB bet 35, UTG call, CO fold, BTN call" },
+    river: { card: "3s", acts: "BB bet 75" },
   },
 };
 
@@ -141,17 +149,17 @@ export const BLUFFS: Lesson = {
   id: "multiway.bluffs",
   title: "Bluffing a crowd",
   asks: "Nobody wants this pot. Can I have it?",
-  summary: "Mostly no. Two good times to try, and one person who cancels both.",
+  summary: "Mostly no. Two good times to try, and one person who can cancel both.",
   teaches: ["fold-equity", "semi-bluff"],
   steps: [
     {
       id: "nobody-wants-it",
-      title: "$80, and nobody's touching it",
+      title: "$40, and nobody's touching it",
       table: { spot: nobodyHasAKing },
       blocks: [
         {
           kind: "text",
-          text: "You raised [9h 8h] to $20 and got three callers. The flop came [Kd 7c 2s] and all four of you checked. The turn's the [Kc]. Both blinds check again.\n\nYou have nine-high. There's $80 in the middle and one person still behind you.",
+          text: "You raised [9h 8h] to $10 and got three callers. The flop came [Kd 7c 2s] and all four of you checked. The turn's the [Kc]. Both blinds check again.\n\nYou have nine-high. There's $40 in the middle and one person still behind you.",
         },
         {
           kind: "question",
@@ -182,7 +190,7 @@ export const BLUFFS: Lesson = {
               },
             ],
             explain:
-              "With two of them on the board, about one hand in seven that calls $20 has a king in it. A shy one might check the flop. Checking *again* with three of a kind is hard to do. So the blinds hardly ever have it, and the hijack, who's only checked once, has it now and then.",
+              "With two of them on the board, about one hand in seven that calls your raise has a king in it. A shy one might check the flop. Checking *again* with three of a kind is hard to do. So the blinds hardly ever have it, and the hijack, who's only checked once, has it now and then.",
           },
         },
       ],
@@ -194,15 +202,15 @@ export const BLUFFS: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "“Nobody has a king” is only half of a bluff. The other half: do the hands they *do* have fold?\n\nTake away the kings and somewhere around six in ten of each person's hands have no pair at all. Nearly three in ten have a smaller pair: a seven, pocket fives, pocket nines. Some of those give up against a bet on this board and some don't. The last few picked up a club draw.",
+          text: "“Nobody has a king” is only half of a bluff. The other half: do the hands they *do* have fold?\n\nTake away the kings and about six in ten of each person's hands have no pair at all. Nearly three in ten have a smaller pair: a seven, pocket fives, pocket nines. The last few picked up a club draw.\n\nThe empty hands mostly go, though one or two will want to see it with ace-high. The pairs mostly don't. Call it 60% folds from each of them, which is a *lot*. Now multiply.",
         },
         {
           kind: "math",
-          title: "$30 into $80",
+          title: "$15 into $40",
           lines: [
-            { say: "It has to work", sum: "30 / (80 + 30)", is: 27, unit: "%" },
-            { say: "If each of them folds 65%", sum: "0.65 ^ 3", is: 27, unit: "%" },
-            { say: "If each of them folds 70%", sum: "0.7 ^ 3", is: 34, unit: "%" },
+            { say: "It has to work", sum: "15 / (40 + 15)", is: 27, unit: "%" },
+            { say: "One person folds", sum: "0.6", is: 60, unit: "%" },
+            { say: "All three fold", sum: "0.6 ^ 3", is: 22, unit: "%" },
           ],
         },
         {
@@ -217,26 +225,81 @@ export const BLUFFS: Lesson = {
               {
                 id: "check",
                 act: "check",
-                verdict: "fine",
-                why: "No shame in it. Nine-high isn't winning, but it's free to be wrong.",
+                verdict: "best",
+                why: "You've found the perfect board, and three people are still one too many.",
               },
               {
-                id: "thirty",
+                id: "fifteen",
                 act: "bet",
                 size: 0.38,
-                verdict: "best",
-                why: "$30 needs about two folds in three from each. On a board this dead, against hands this empty, they're there.",
+                verdict: "fine",
+                why: "It isn't a blunder. It needs about 65% from each of them, and if these three are tighter than most you might get it.",
               },
               {
                 id: "pot",
                 act: "bet",
                 size: 1,
                 verdict: "wrong",
-                why: "$80 has to work half the time, so each of them has to fold about 80%. The empty hands were going for $30.",
+                why: "$40 has to work half the time, so each of them has to fold about 80%. The empty hands were going for $15.",
               },
             ],
             explain:
-              "Bet the $30, and understand how thin it is. This is about the *best* board you'll get for bluffing three people: dry, paired at the top, checked round, checked again. And it still only just clears the bar. That should tell you about all the others.",
+              "Check, but only just. This is about the *best* board you'll get for bluffing three people: dry, paired at the top, checked round, checked again. And it still comes up a few points short. That should tell you about all the others.",
+          },
+        },
+      ],
+    },
+    {
+      id: "send-one-home",
+      title: "Send one of them home",
+      table: { spot: twoOfThem },
+      blocks: [
+        {
+          kind: "text",
+          text: "Same nine-high, same dead board, same silence. The only difference is that the small blind folded before the flop. $31 in the middle, two people to get through.\n\nNothing about *your* hand or *your* story got better. Do the sum again.",
+        },
+        {
+          kind: "compare",
+          head: ["Each folds", "One left", "Two", "Three"],
+          rows: [
+            ["50%", "50%", "25%", "13%"],
+            ["60%", "60%", "36%", "22%"],
+            ["70%", "70%", "49%", "34%"],
+          ],
+          note: "How often a bet gets through all of them. A small bet, a bit over a third of the pot, needs about 28%.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "two-left",
+            think: "choose",
+            concepts: ["bluff", "fold-equity"],
+            kind: "act",
+            prompt: "The big blind checks. The hijack's behind you. $31.",
+            options: [
+              {
+                id: "check",
+                act: "check",
+                verdict: "fine",
+                why: "Safe. You're walking past a bet that wins a bit more than it costs.",
+              },
+              {
+                id: "twelve",
+                act: "bet",
+                size: 0.38,
+                verdict: "best",
+                why: "$12 needs 28%, and two people who each fold six in ten both go 36% of the time.",
+              },
+              {
+                id: "pot",
+                act: "bet",
+                size: 1.5,
+                verdict: "wrong",
+                why: "$45 needs 60%. The sevens might think harder. The empty hands were going anyway.",
+              },
+            ],
+            explain:
+              "One fewer person and it goes from a slight loser to a slight winner. Keep it small, do it once. If you remember one line of that table, make it the middle one: 60, 36, 22.",
           },
         },
       ],
@@ -248,7 +311,7 @@ export const BLUFFS: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Here's the one that catches people who've just learned the last one. Same hand, same three callers. The flop's [As Kd Qc], checked all round. The turn is another ace. The blinds check.\n\n“An ace would've bet. So nobody has one. So I bet $30.” Everything up to the last sentence is decent thinking.",
+          text: "Here's the one that catches people who've just learned the last one. Same hand, same three callers. The flop's [As Kd Qc], checked all round. The turn is another ace. The blinds check.\n\n“An ace would've bet. So nobody has one. So I bet $15.” Everything up to the last sentence is decent thinking.",
         },
         {
           kind: "question",
@@ -263,7 +326,7 @@ export const BLUFFS: Lesson = {
                 id: "air",
                 label: "Not much. If they had something they'd have bet it",
                 verdict: "wrong",
-                why: "A king on ace-king-queen doesn't bet into three people. It checks and hopes, and then it calls $30.",
+                why: "A king on ace-king-queen doesn't bet into three people. It checks and hopes, and then it calls $15.",
               },
               {
                 id: "draws",
@@ -273,13 +336,13 @@ export const BLUFFS: Lesson = {
               },
               {
                 id: "pairs",
-                label: "A king or a queen, and not keen to let it go for $30",
+                label: "A king or a queen, and not keen to let it go for $15",
                 verdict: "best",
-                why: "King-jack, king-ten, queen-jack, queen-ten, king-nine. These are exactly the hands people call $20 with.",
+                why: "King-jack, king-ten, queen-jack, queen-ten, king-nine. These are exactly the hands people call a raise with.",
               },
             ],
             explain:
-              "Take the aces out of what a {rec} calls $20 with, and only about one hand in four has no pair and no straight on this board. You need all three of them to be holding one of those. That's a couple of times in a hundred. Check.",
+              "Take the aces out of what a {rec} calls you with, and only about one hand in four has no pair and no straight on this board. You need all three of them to be holding one of those. That's a couple of times in a hundred. Check.",
           },
         },
         {
@@ -329,14 +392,21 @@ export const BLUFFS: Lesson = {
                 act: "bet",
                 size: 0.4,
                 verdict: "best",
-                why: "$26. If they all fold, great. If two call, you're the favourite, and one of them has worse spades.",
+                why: "$25. If they all fold, great. If two call, you're the favourite, and one of them may have worse spades.",
               },
               {
-                id: "pot",
+                id: "fifty",
                 act: "bet",
-                size: 1.25,
+                size: 0.75,
+                verdict: "fine",
+                why: "More money in with half the pot is no bad thing. You start to lose the weak pairs and the little spades, who were paying your way.",
+              },
+              {
+                id: "huge",
+                act: "bet",
+                size: 2,
                 verdict: "wrong",
-                why: "Now the smaller flush draws and weak pairs go, and what's left is good tens and sets.",
+                why: "$130 into $65. Now the smaller flush draws and weak pairs go, and what's left is good tens and sets.",
               },
             ],
             explain:
@@ -352,7 +422,7 @@ export const BLUFFS: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Ace-king again, from the start of all this. You checked the flop, the turn was a king, the big blind bet $75, and you and the button called. The river's the [3s]: three spades out there. The big blind bets $150.\n\nYou have the [As]. Nobody can have the best flush. A clever person might be thinking about a raise.",
+          text: "Ace-king again, from the start of all this. You checked the flop, the turn was a king, the big blind bet $35, and you and the button called. The river's the [3s]: three spades out there. The big blind bets $75.\n\nYou have the [As]. Nobody can have the best flush. A clever person might be thinking about a raise.",
         },
         {
           kind: "question",
@@ -361,7 +431,7 @@ export const BLUFFS: Lesson = {
             think: "choose",
             concepts: ["blocker", "multiway"],
             kind: "act",
-            prompt: "$477 in the middle, $150 to you. The button still has cards.",
+            prompt: "$229 in the middle, $75 to you. The button still has cards.",
             options: [
               {
                 id: "fold",
@@ -373,7 +443,7 @@ export const BLUFFS: Lesson = {
                 id: "call",
                 act: "call",
                 verdict: "wrong",
-                why: "Closer than the raise. You need 24%, against someone who bet a scary river into two callers, with a third person who can still turn up with a flush.",
+                why: "Closer than the raise. You need 25%, against someone who bet a scary river into two callers, with a third person who can still turn up with a flush.",
               },
               {
                 id: "shove",
@@ -383,14 +453,14 @@ export const BLUFFS: Lesson = {
               },
             ],
             explain:
-              "You could be dead right about the bettor and still lose the lot. He folds, the button looks down at queen-eight of spades, and that's $900. A bluff-raise needs the bettor to fold *and* everyone behind him, including people who haven't told you a thing yet.",
+              "You could be dead right about the bettor and still lose the lot. He folds, the button looks down at queen-eight of spades, and that's your last $250. A bluff-raise needs the bettor to fold *and* everyone behind him, including people who haven't told you a thing yet.",
           },
         },
         {
           kind: "callout",
           tone: "key",
           title: "The person who cancels the bluff",
-          text: "Before you bluff more than one person, find the one *least* likely to fold and ask only about them. If it's a {station}, you're finished. If they haven't acted yet, you nearly always are.",
+          text: "Before you bluff more than one person, find the one *least* likely to fold and ask only about them. If it's a {station}, you're finished. And if you're thinking of *raising* a bet, with somebody behind who hasn't spoken, you nearly always are too.",
         },
       ],
     },
@@ -404,13 +474,13 @@ export const BLUFFS: Lesson = {
             id: "second-king",
             title: "The king nobody has",
             start: {
-              table: { spot: nobodyHasAKing },
+              table: { spot: twoOfThem },
               question: {
                 id: "start",
                 think: "choose",
                 concepts: ["bluff"],
                 kind: "act",
-                prompt: "K-7-2, checked round. Another king, and the blinds check. $80.",
+                prompt: "K-7-2, checked round. Another king, and the big blind checks. $31.",
                 options: [
                   {
                     id: "check",
@@ -419,14 +489,14 @@ export const BLUFFS: Lesson = {
                     why: "Safe, and it gives up a shot that just about pays.",
                   },
                   {
-                    id: "thirty",
+                    id: "twelve",
                     act: "bet",
                     size: 0.38,
                     verdict: "best",
                     why: "They've got very little and you're not asking for much.",
                   },
                 ],
-                explain: "$30, once. If someone calls, that's the end of it.",
+                explain: "$12, once. If someone calls, that's the end of it.",
               },
             },
             twists: [
@@ -441,20 +511,20 @@ export const BLUFFS: Lesson = {
                   think: "choose",
                   concepts: ["station", "fold-equity"],
                   kind: "act",
-                  prompt: "Still $80, still two checks.",
+                  prompt: "Still $31, still a check.",
                   options: [
                     {
                       id: "check",
                       act: "check",
                       verdict: "best",
-                      why: "She calls with a seven, a deuce, pocket threes and sometimes ace-high. One of the three folds you need isn't for sale.",
+                      why: "She calls with a seven, a deuce, pocket threes and sometimes ace-high. One of the two folds you need isn't for sale.",
                     },
                     {
-                      id: "thirty",
+                      id: "twelve",
                       act: "bet",
                       size: 0.38,
                       verdict: "wrong",
-                      why: "The other two do exactly what you wanted, and she calls.",
+                      why: "The other one does exactly what you wanted, and she calls.",
                     },
                     {
                       id: "bigger",
@@ -465,16 +535,16 @@ export const BLUFFS: Lesson = {
                     },
                   ],
                   explain:
-                    "Suppose the recs fold 70% each and she folds 40%. That's under 20% all together, and you needed 27. One person did that.",
+                    "Suppose the rec folds 60% and she folds 40%. That's 24% together, and you needed 28. One person did that, on the best board there is.",
                 },
                 shift:
-                  "The board's as good as it was and two of them are as weak as they were. You need everyone, so the least foldable person sets the price.",
+                  "The board's as good as it was, and so is your story. You need everyone, so the least foldable person sets the odds.",
               },
               {
                 id: "ace-instead",
                 changes: "board",
                 from: "start",
-                say: "Three recs again. The turn is the [Ac] instead of the second king.",
+                say: "Two recs again. The turn is the [Ac] instead of the second king.",
                 table: { spot: aceTurns },
                 question: {
                   id: "ace-instead",
@@ -513,20 +583,20 @@ export const BLUFFS: Lesson = {
                 id: "he-bets",
                 changes: "action",
                 from: "start",
-                say: "The second king again. The small blind checks and the big blind bets $25.",
+                say: "The second king again. This time the big blind bets $10.",
                 table: { spot: somebodyBet },
                 question: {
                   id: "he-bets",
                   think: "choose",
                   concepts: ["multiway"],
                   kind: "act",
-                  prompt: "$25 to you, $105 in the middle.",
+                  prompt: "$10 to you, $41 in the middle.",
                   options: [
                     {
                       id: "fold",
                       act: "fold",
                       verdict: "best",
-                      why: "Somebody wants it. You've got nine-high and two more people to hear from.",
+                      why: "Somebody wants it. You've got nine-high and one more person to hear from.",
                     },
                     {
                       id: "call",
@@ -539,7 +609,7 @@ export const BLUFFS: Lesson = {
                       act: "raise",
                       size: 0.6,
                       verdict: "wrong",
-                      why: "He bet into three people. You'd need him to be bluffing and the other two to be out of it.",
+                      why: "He bet into two people. You'd need him to be bluffing and the hijack to be out of it.",
                     },
                   ],
                   explain:
@@ -556,10 +626,10 @@ export const BLUFFS: Lesson = {
     },
   ],
   takeaways: [
-    "You need all of them to fold, so only ask about the one least likely to.",
+    "Folds multiply: 60, 36, 22. The best board there is gets a small bluff through two people, and not quite through three.",
+    "Ask only about the person least likely to fold. If it's a station, you're done.",
     "The good card pairs something they'd already have bet. A brand-new ace isn't that card.",
-    "If you want to fire at a crowd, do it with a big draw.",
-    "No bluff-raises with somebody still to act.",
+    "If you want to fire at a crowd, do it with a big draw, and never as a raise with somebody still to act.",
   ],
   drills: [
     {
@@ -937,14 +1007,14 @@ export const BLUFFS: Lesson = {
         id: "one-shot",
         title: "You took your shot. Now what?",
         start: {
-          table: { spot: nobodyHasAKing },
+          table: { spot: twoOfThem },
           question: {
             id: "plan",
             think: "predict",
             concepts: ["bluff"],
             kind: "choice",
             prompt:
-              "You're about to bet $30 with nine-eight. If the hijack calls and the blinds fold, what does he have most often?",
+              "You're about to bet $12 with nine-eight. If the hijack calls and the big blind folds, what does he have most often?",
             options: [
               {
                 id: "pair",
@@ -956,7 +1026,7 @@ export const BLUFFS: Lesson = {
                 id: "ace-high",
                 label: "Ace-high, being stubborn",
                 verdict: "wrong",
-                why: "Sometimes. Most ace-highs do let it go against a bet into three people.",
+                why: "Sometimes. Most ace-highs do let it go against a bet with someone else still in.",
               },
               {
                 id: "king",
@@ -973,15 +1043,16 @@ export const BLUFFS: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
-            say: "He calls, they fold, and the river's the [5d]. $140 in there, and you're first.",
+            say: "He calls, the big blind folds, and the river's the [5d]. $55 in there, and you're first.",
             table: { spot: bluffCalled },
             question: {
               id: "river",
               think: "choose",
               concepts: ["bluff", "barrel"],
               kind: "act",
-              prompt: "Nine-high, one opponent, $950 behind.",
+              prompt: "Nine-high, one opponent, $278 behind.",
               options: [
                 {
                   id: "check",
@@ -992,20 +1063,20 @@ export const BLUFFS: Lesson = {
                 {
                   id: "big",
                   act: "bet",
-                  size: 0.85,
+                  size: 0.75,
                   verdict: "fine",
-                  why: "$120 might get sevens and pocket nines to fold, against a rec who can let go of those. It's a new bluff that needs its own reasons, though, and tonight you haven't got any.",
+                  why: "$40 needs 42%. If you've seen him call a turn with ace-high or a club draw and then give up, he's got enough of those. It's a new bluff that needs its own reason, though, and tonight you haven't seen one.",
                 },
                 {
-                  id: "small",
+                  id: "huge",
                   act: "bet",
-                  size: 0.3,
+                  size: 2,
                   verdict: "wrong",
-                  why: "He called $30 with this hand. He'll call $42 with it too.",
+                  why: "$110 to win $55. It has to work two times in three, against a man who's just said he has something.",
                 },
               ],
               explain:
-                "One shot was the plan. Three-way or four-way, the caller's hand is stronger than a heads-up caller's, so the second barrel starts from further back.",
+                "One shot was the plan. He called with somebody still behind him, so his hand is a bit stronger than a heads-up caller's, and the second barrel starts from further back.",
             },
             shift:
               "On the turn you were betting at a crowd with nothing. Now you're looking at the one person who had something.",
@@ -1021,7 +1092,7 @@ export const BLUFFS: Lesson = {
               think: "choose",
               concepts: ["value-bet", "value-target"],
               kind: "act",
-              prompt: "$140 in there. He called $30.",
+              prompt: "$55 in there. He called $12.",
               options: [
                 {
                   id: "check",
@@ -1034,14 +1105,14 @@ export const BLUFFS: Lesson = {
                   act: "bet",
                   size: 0.5,
                   verdict: "best",
-                  why: "$70. Sevens and pocket pairs don't believe you about the king. Let them check.",
+                  why: "$30. Sevens and pocket pairs don't believe you about the king. Let them look.",
                 },
                 {
-                  id: "overbet",
+                  id: "pot",
                   act: "bet",
-                  size: 2,
-                  verdict: "wrong",
-                  why: "They'll believe that.",
+                  size: 1,
+                  verdict: "fine",
+                  why: "More from the stubborn ones, nothing from the rest. Against a station you'd go here straight away.",
                 },
               ],
               explain:
@@ -1057,7 +1128,7 @@ export const BLUFFS: Lesson = {
     },
     {
       id: "say-the-crowd-bluff",
-      table: { spot: nobodyHasAKing },
+      table: { spot: twoOfThem },
       tags: {
         level: 3,
         players: ["rec"],
@@ -1076,7 +1147,7 @@ export const BLUFFS: Lesson = {
           prompt:
             "Talk yourself into this bluff properly: who might have it, what folds, who worries you, and what you do if you're called.",
           model:
-            "Two kings are out and the blinds have checked twice, so I'm not worried about them. The hijack's only checked once, so it's him if it's anyone. Most of what's left has no pair on this board, and I only need each of them gone about two times in three. None of them's a station. I bet $30. If anybody calls, I check the river and lose $50 on the hand.",
+            "Two kings are out and the big blind has checked twice, so I'm not worried about him. The hijack's only checked once, so it's him if it's anyone. Most of what's left has no pair on this board, and there are only two of them to get through. Neither's a station. I bet $12 and I need it to work a bit over one time in four. If anybody calls, I check the river and I've lost $22 on the hand.",
           points: [
             "You said why a king is unlikely, for each of them",
             "You named the hands that fold",

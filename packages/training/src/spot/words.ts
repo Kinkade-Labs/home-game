@@ -1,7 +1,8 @@
 /** Amounts and bet sizes in the words people use at a table. */
 
-/** "$10", "$2.50", "$1,200". */
+/** "$10", "$2.50", "$1,200", "−$119". */
 export function money(dollars: number): string {
+  if (dollars < 0) return `−${money(-dollars)}`;
   const cents = Math.round(dollars * 100);
   const whole = cents % 100 === 0;
   return `$${(cents / 100).toLocaleString("en-US", {

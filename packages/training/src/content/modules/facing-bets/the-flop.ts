@@ -257,7 +257,7 @@ export const theFlop: Lesson = {
                 id: "eight-seven",
                 label: "[8s 7s]",
                 in: "go",
-                why: "No pair, no draw. About 18% if they let you see everything for free, which they won't.",
+                why: "No pair, no draw, and one spade out there. About 18% if they let you see everything for free, which they won't.",
               },
               {
                 id: "queen-six",
@@ -354,12 +354,12 @@ export const theFlop: Lesson = {
               },
             ],
             explain:
-              "You'd find out, all right: the only hands left would be the ones that beat you. A raise wants one of two things. Either it folds better hands, or worse hands pay it and you'd love the money in now, before the board changes. Second pair on king-high gets neither. A call keeps the 117 around.",
+              "A queen-jack or two will pay to see a card. Otherwise you'd find out, all right: the hands left are the ones that beat you. That's $35 for an answer you didn't want. A call keeps the 117 around, and most of them check the turn.",
           },
         },
         {
           kind: "text",
-          text: "Give yourself [5s 5d] on [Jh 9h 5c] instead and it flips. Jacks and draws will pay you now, and any heart could stop them. Raise that.",
+          text: "So who does raise? Two kinds of hand.\n\n**One that gets paid today.** [8s 8c] on [Kd 8d 7s]. Kings and diamonds will put money in now, and the next card might talk one of them out of it.\n\n**One that wins either way.** [Td 9d] on [Js 8d 3d], against somebody who bets every flop. Ace-king folds. If they call, fifteen cards make you a straight or a flush.\n\nNine-eight here folds nothing better and gets paid by nothing worse. When that's the answer, call or fold.",
         },
       ],
     },
@@ -577,7 +577,7 @@ export const theFlop: Lesson = {
                       id: "fold",
                       act: "fold",
                       verdict: "best",
-                      why: "Kings, big pairs, the odd ace-queen. Your nine beats almost none of what they open and then bet.",
+                      why: "Kings, sets, bigger pairs. Your nine beats almost none of what they open and then bet.",
                     },
                     {
                       id: "call",
@@ -594,14 +594,14 @@ export const theFlop: Lesson = {
                     },
                   ],
                   explain:
-                    "Against kings, sets, the bigger pairs and a little ace-queen you have about 19%, and the price is 24%. The same chips from a different person.",
+                    "This one checked the flop they missed, so ace-queen mostly isn't in here. Against kings, sets and the bigger pairs you have about 16%, and the price is 24%. If they bet all their ace-queens too, it would be close.",
                 },
                 shift:
-                  "The $10 is identical and so is your nine. All that moved is who put it there, and that was enough to take 48% down to 19%.",
+                  "The $10 is identical and so is your nine. All that moved is who put it there, and that took 48% down to 16%.",
               },
             ],
             lesson:
-              "You had second pair or ace-high every time, and the decision came from somewhere else: the size, the seat, the person. Your hand is the last thing you look at.",
+              "Three of those four were the same nine-eight against the same flop. $10 from a rec was a call, $25 from him was a fold, and so was $10 from the nit.",
           },
         },
       ],
@@ -700,7 +700,7 @@ export const theFlop: Lesson = {
             },
           ],
           explain:
-            "About 7% against an ordinary button range. Lots of flops are like this, and the whole job is to be quick and cheerful about it.",
+            "About 10% against an ordinary button range. Lots of flops are like this, and the whole job is to be quick and cheerful about it.",
         },
       ],
     },
@@ -979,11 +979,11 @@ export const theFlop: Lesson = {
     },
     {
       id: "second-barrel",
-      table: { spot: bottomPair, at: { street: "flop", acts: 1 } },
+      table: { spot: bottomPair },
       tags: {
         level: 2,
         players: ["rec"],
-        street: "flop",
+        street: "turn",
         depth: "normal",
         position: "in",
         pot: "single",
@@ -994,6 +994,7 @@ export const theFlop: Lesson = {
           id: "flop",
           think: "choose",
           concepts: ["pot-odds"],
+          at: { street: "flop", acts: 1 },
           kind: "act",
           prompt: "You have [Kd 9d] on [9s 6h 3d]. $12 into $23.",
           options: [
@@ -1014,7 +1015,7 @@ export const theFlop: Lesson = {
               act: "raise",
               size: 0.8,
               verdict: "fine",
-              why: "Tens and jacks aren't folding, and neither is anything you'd like them to. But worse pairs do pay some of the time.",
+              why: "Worse nines and sixes do pay some of the time. Tens and jacks pay too, and you'd rather they didn't.",
             },
           ],
           explain:
@@ -1024,27 +1025,28 @@ export const theFlop: Lesson = {
           id: "queen",
           think: "choose",
           concepts: ["bet-sizing-tell", "scare-card"],
-          kind: "choice",
+          kind: "act",
           prompt:
-            "You call. The turn is the [Qc] and they bet $40 into $47. You've noticed they bet bigger when they like it. Your move?",
+            "You called. The turn is the [Qc] and they bet $40 into $47. You've noticed they bet bigger when they like it.",
           options: [
             {
               id: "call",
-              label: "Call. It's still only one overcard to my nine",
+              act: "call",
               verdict: "wrong",
-              why: "One overcard that sits in half the hands they raise, plus tens, jacks and kings that already had you.",
+              why: "It's only one overcard, but it sits in half the hands they raise, and tens, jacks and kings already had you.",
             },
             {
               id: "fold",
-              label: "Fold. The hands I was beating don't bet this",
+              act: "fold",
               verdict: "best",
               why: "Ace-high and pocket sevens have slowed down. What's left is a queen or a bigger pair.",
             },
             {
               id: "raise",
-              label: "Raise, and make a queen prove it",
+              act: "raise",
+              size: 0.8,
               verdict: "wrong",
-              why: "They've just told you, with $40, that they'd be delighted to.",
+              why: "To make a queen prove it? They've just told you, with $40, that they'd be delighted to.",
             },
           ],
           explain:

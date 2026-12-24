@@ -15,7 +15,10 @@ const eightSix = blind("86", "8s 6s", facing("8h 6c 3s", 12));
 
 const jackTen = blind("jt-open", "Jc Td", facing("9s 8d 3c", 10));
 const kingEight = blind("k8-ace", "Kh 8h", facing("Ad Jc 5s", 12));
-const sixes = blind("66-king", "6d 6s", facing("Ks 7h 2c", 10));
+const sixes = blind("66-king", "6d 6s", {
+  flop: { cards: "Ks 7h 2c", acts: "BB check, CO bet 10, BB call" },
+  turn: { card: "Jd", acts: "BB check, CO bet 30" },
+});
 const threes = blind("33-set", "3c 3d", facing("9s 7s 3h", 14));
 const eightsAce = blind("t8-ace", "Tc 8c", {
   flop: { cards: "Ah 8d 4s", acts: "BB check, CO check" },
@@ -30,7 +33,8 @@ const aceJackNit: Spot = {
   villains: { UTG: { type: "nit", notes: "Second raise they've made tonight." } },
   line: {
     pre: "UTG raise 10, BB call",
-    flop: { cards: "Js 7c 2d", acts: "BB check, UTG bet 15" },
+    flop: { cards: "Js 7c 2d", acts: "BB check, UTG bet 15, BB call" },
+    turn: { card: "4h", acts: "BB check, UTG bet 45" },
   },
 };
 
@@ -61,16 +65,16 @@ export const fromTheBlinds: Lesson = {
   asks: "I defended. Now I'm first with a bad hand. What's the plan?",
   summary: "Fold the high dry flops, fight for the low ones, and pick up what they give away.",
   teaches: ["probe"],
-  needs: ["out-of-position.check-raise", "out-of-position.bet-first"],
+  needs: ["out-of-position.what-it-costs"],
   steps: [
     {
       id: "defended",
-      title: "Your home address",
+      title: "The seat you're in most",
       table: { spot: sixFive },
       blocks: [
         {
           kind: "text",
-          text: "Most of your life out of position is spent here. You had $2 in, someone made it $10, the price was all right, and you called with something like [6h 5h]. Now you're first, and they've got the better cards on average.\n\nSo far in this module you did the raising. This is the other seat: **they** raised, you came along. You check nearly everything to them, and the flop is [8h 6c 3s]. They bet $12.",
+          text: "You can choose not to raise from up front. You can't choose not to have a big blind. Every orbit you put in $2, somebody makes it $10, the price is all right, and you call with something like [6h 5h]. Now you're first, and they've got the better cards on average.\n\nSo it's the last lesson with one thing turned round: **they** raised and you came along. They'll usually bet if you check, so you check nearly everything. The flop is [8h 6c 3s], and they bet $12.",
         },
         {
           kind: "question",
@@ -85,7 +89,7 @@ export const fromTheBlinds: Lesson = {
                 id: "fold",
                 act: "fold",
                 verdict: "wrong",
-                why: "It feels small. It's ahead of most of the hands that raise from the cutoff and bet this.",
+                why: "It feels small. It beats about half of what bets here, and you only need a bit over a quarter.",
               },
               {
                 id: "call",
@@ -102,7 +106,7 @@ export const fromTheBlinds: Lesson = {
               },
             ],
             explain:
-              "They raised with big cards and good pairs, and this flop has an eight, a six and a three on it. About six in ten of the hands that bet here have no pair at all.",
+              "They raised with big cards and good pairs, and this flop has an eight, a six and a three on it. About half of the hands that bet here have no pair at all, and that's from somebody who checks a few of their misses. Sixes win about half the time and you only need 27%.",
           },
         },
       ],
@@ -128,7 +132,7 @@ export const fromTheBlinds: Lesson = {
         },
         {
           kind: "text",
-          text: "On ace-queen-three they hit, over and over. That's {range-advantage}, and it means their bet is mostly telling the truth.\n\nOn eight-six-three nobody's thrilled. The difference is that they'll often bet it anyway, because they raised, and now more than half of those bets have nothing behind them.",
+          text: "On ace-queen-three they hit, over and over. That's {range-advantage}, and it means their bet is mostly telling the truth.\n\nOn eight-six-three nobody's thrilled. The difference is that they'll often bet it anyway, because they raised, and now about half of those bets have nothing behind them.",
         },
         {
           kind: "question",
@@ -216,7 +220,7 @@ export const fromTheBlinds: Lesson = {
               },
             ],
             explain:
-              "If it got checked down you'd win a bit over four times in ten, and you need 27%. So call this one, and on a blank turn with a second real bet, fold. People who bet twice on ace-queen-three aren't usually telling a story.",
+              "It's close. If it got checked down you'd win four times in ten, and you need 27%. Then the seat takes most of that back, because quite often there's a second bet and you're folding to it. Call the first one from somebody who bets most flops. On a blank turn with another real bet, let it go: people who bet twice on ace-queen-three aren't usually making it up.",
           },
         },
       ],
@@ -228,7 +232,7 @@ export const fromTheBlinds: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Back to [8h 6c 3s], this time with [7h 5h]. Any nine or any four makes a straight. They bet $12, as they do.",
+          text: "Back to [8h 6c 3s], this time with [7h 5h]. Any nine or any four makes a straight. They bet $12, as they do.\n\nYou've been on the wrong end of a {check-raise}: you bet your missed ace-queen, the quiet person in the blind makes it four times as much, and you hate it. This is the board to do that to somebody else.",
         },
         {
           kind: "question",
@@ -257,16 +261,16 @@ export const fromTheBlinds: Lesson = {
                 act: "raise",
                 size: 0.73,
                 verdict: "best",
-                why: "Six in ten of the hands that bet have nothing. Make them say so.",
+                why: "About half of the hands that bet have nothing. Make them say so.",
               },
             ],
             explain:
-              "Do the sum. $45 to win $33 has to work 58% of the time with no help at all, and against this bettor it's somewhere near that already. Then add a straight one time in three by the river. That's a very good raise with seven-high.",
+              "Do the sum. $45 to win $33 has to work 58% of the time if you can never win when they call. Our rec folds a bit over half, so it nearly pays for itself with nothing. And you do win when they call, about a third of the time. In our bots' hands the raise makes about twice what the call does.",
           },
         },
         {
           kind: "text",
-          text: "The big hands do the same thing here: [8s 6s], a set of threes, sometimes an eight with an ace. They raise too, for the other reason. It keeps you honest without even trying: on this board you really do have it quite often.\n\nIt depends on one habit, betting flops they missed. Somebody who checks A-Q on this board and bets nines has already done the sorting for you. Against them, the seven-five just calls.\n\nA balanced player does roughly this from the big blind too, with more bluffs mixed in. Add those when you meet someone who folds nines.",
+          text: "The big hands do the same thing here: [8s 6s], a set of threes, sometimes an eight with an ace. They raise too, for the other reason. It keeps you honest without even trying: on this board you really do have it quite often.\n\nIt depends on one habit, betting flops they missed. Somebody who checks A-Q on this board and bets nines has already done the sorting for you. Against them, the seven-five just calls.\n\nWhat happens after they call your raise gets its own lesson. The short version: with no pair and no straight on the turn, you're usually done.",
         },
       ],
     },
@@ -349,14 +353,14 @@ export const fromTheBlinds: Lesson = {
                 act: "bet",
                 size: 0.65,
                 verdict: "best",
-                why: "$14 to win $21 has to work four times in ten. K-J, A-T and friends fold more than that.",
+                why: "$14 to win $21 has to work four times in ten. K-J, A-T and friends let go a lot more often than that.",
               },
               {
                 id: "big",
                 act: "bet",
                 size: 2,
                 verdict: "wrong",
-                why: "The hands that fold to $42 fold to $14. The sevens were calling both.",
+                why: "The hands that fold to $40 fold to $14. The sevens were calling both.",
               },
             ],
             explain:
@@ -393,7 +397,7 @@ export const fromTheBlinds: Lesson = {
                 id: "call",
                 act: "call",
                 verdict: "fine",
-                why: "The price is 22% and nobody can raise behind you. You'll usually need a six or a five, and you'll have to guess when you get one.",
+                why: "It's close. The price is 22%, you'd win about 27% if it got checked down, and nobody can raise behind you. You'll have to guess on the turn, though.",
               },
               {
                 id: "raise",
@@ -404,14 +408,14 @@ export const fromTheBlinds: Lesson = {
               },
             ],
             explain:
-              "The check-raise still exists in a crowd, with 8-6 and threes. The bluffs mostly don't, since everyone has to miss at once. Three-way from the blind you play your good hands hard, your best draws for a price, and you let the little pairs go. The next module starts right here.",
+              "This is line four of the approach: beat both of them, not the one you're looking at.\n\nThe check-raise still exists in a crowd, with 8-6 and threes. The bluffs mostly don't, since two people have to miss at once. So [7h 5h], which was a raise a minute ago, is now a **call**: it wins a third of the time for a fifth of the money, and there are two people to pay for the straight. Play the good hands hard, take the draws at the price, and let the little pairs go.",
           },
         },
       ],
     },
     {
       id: "three-jobs",
-      title: "The whole seat on one card",
+      title: "The big blind on one page",
       table: { spot: sixFive },
       blocks: [
         {
@@ -595,7 +599,7 @@ export const fromTheBlinds: Lesson = {
                       act: "bet",
                       size: 1.5,
                       verdict: "wrong",
-                      why: "A pair of sixes isn't a $32 hand. Only better ones call that.",
+                      why: "A pair of sixes isn't a $30 hand. Only better ones call that.",
                     },
                   ],
                   explain:
@@ -726,11 +730,11 @@ export const fromTheBlinds: Lesson = {
               act: "raise",
               size: 0.75,
               verdict: "best",
-              why: "About $41. Half of what they have folds, and you've got plenty when they don't.",
+              why: "About $40. Four in ten of these bets fold, and you win four in ten of the rest.",
             },
           ],
           explain:
-            "A good draw, their bad flop, and a habit of betting it regardless. All three were on your side.",
+            "It has to work 57% of the time with nothing behind it, and it won't. It doesn't need to, with eight outs and two overcards. Against somebody who can't fold a pair of eights it goes back to being a call.",
         },
       ],
     },
@@ -740,7 +744,7 @@ export const fromTheBlinds: Lesson = {
       tags: {
         level: 2,
         players: ["rec"],
-        street: "flop",
+        street: "turn",
         depth: "deep",
         position: "out",
         pot: "single",
@@ -749,6 +753,7 @@ export const fromTheBlinds: Lesson = {
       questions: [
         {
           id: "flop",
+          at: { street: "flop", acts: 2 },
           think: "choose",
           concepts: ["showdown-value"],
           kind: "act",
@@ -781,7 +786,7 @@ export const fromTheBlinds: Lesson = {
           think: "choose",
           concepts: ["showdown-value", "barrel"],
           kind: "choice",
-          prompt: "The turn's a jack, you check, and they bet $30. Now?",
+          prompt: "You called. The turn's a jack, you check, and they bet $30. Now?",
           options: [
             {
               id: "fold",
@@ -836,18 +841,18 @@ export const fromTheBlinds: Lesson = {
               why: "They all call. You've got a lot of stack and only two streets left to move it.",
             },
             {
-              upTo: 1.7,
+              upTo: 2.4,
               verdict: "best",
-              why: "$50 to $95. Tens, a nine and spades pay that once, and it sets up two normal bets.",
+              why: "$50 to $130. Overpairs and spades pay that once, and it sets up two normal bets.",
             },
             {
               upTo: 3,
-              verdict: "wrong",
-              why: "You had them, and then you asked for $140.",
+              verdict: "fine",
+              why: "Ten times their bet. A few still pay. You've told all of them what you have.",
             },
           ],
           explain:
-            "Overpairs, nines and spade draws are the customers, and it's a wet board. Four or five times their bet is about right: enough to build it, not enough to wake anybody up.",
+            "Overpairs, top pair and spade draws are the customers, it's a wet board, and there's $290 to move. People who like a pair of tens here pay $100 almost as often as they pay $50. So don't be shy with it.",
         },
       ],
     },
@@ -933,7 +938,7 @@ export const fromTheBlinds: Lesson = {
       tags: {
         level: 2,
         players: ["nit"],
-        street: "flop",
+        street: "turn",
         depth: "deep",
         position: "out",
         pot: "single",
@@ -942,6 +947,7 @@ export const fromTheBlinds: Lesson = {
       questions: [
         {
           id: "flop",
+          at: { street: "flop", acts: 2 },
           think: "choose",
           concepts: ["nit", "check-raise"],
           kind: "act",
@@ -976,7 +982,7 @@ export const fromTheBlinds: Lesson = {
           think: "choose",
           concepts: ["nit", "bluff-catcher"],
           kind: "choice",
-          prompt: "A blank turn, and they bet $45 more. Ace-king has checked by now. What's left?",
+          prompt: "You called. It's a blank turn, and they bet $45 more. What's left?",
           options: [
             {
               id: "fold",
@@ -1136,7 +1142,7 @@ export const fromTheBlinds: Lesson = {
                 act: "raise",
                 size: 0.73,
                 verdict: "best",
-                why: "$45. Six in ten of these bets fold, and a jack or a six makes a straight.",
+                why: "$45. About half of these bets fold, and a jack or a six makes a straight.",
               },
             ],
             explain:
@@ -1147,6 +1153,7 @@ export const fromTheBlinds: Lesson = {
           {
             id: "turn",
             changes: "action",
+            next: true,
             from: "last",
             say: "You made it $45 and they called. The turn is the [Kh].",
             table: { spot: tenNine, at: { street: "turn", acts: 0 } },
@@ -1186,6 +1193,7 @@ export const fromTheBlinds: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
             say: "You checked and they checked. The river is the [6d].",
             table: { spot: tenNine },
@@ -1206,25 +1214,32 @@ export const fromTheBlinds: Lesson = {
                   id: "half",
                   act: "bet",
                   size: 0.55,
+                  verdict: "fine",
+                  why: "$60, and most of what's left calls. They'd have paid more than that to see it.",
+                },
+                {
+                  id: "pot",
+                  act: "bet",
+                  size: 1,
                   verdict: "best",
-                  why: "$61. Nines and jacks called a raise and never folded. They'll call this.",
+                  why: "Nines and jacks called a raise and never folded. About half of them call $110, and that beats seven in ten calling $60.",
                 },
                 {
                   id: "shove",
                   act: "allin",
                   verdict: "wrong",
-                  why: "One pair doesn't call $245 on 8-7-2-K-6. You're charging jacks for a set.",
+                  why: "More than twice the pot on 8-7-2-K-6. Somebody who can't fold will call it. Most people find a fold with jacks.",
                 },
               ],
               explain:
-                "They won't bet one pair here and they won't bluff, so lead it. Price it for a pair that's been quiet since the flop.",
+                "They won't bet one pair here and they won't bluff, so bet it yourself, and don't be modest. They've already called one scary number in this hand.",
             },
             shift:
-              "It's a straight now, and you still have to go first. But this time you know they'll call and won't bet, and that's all the seat was ever hiding.",
+              "You still have to go first. This time you know what they'll do, though: they call and they don't bet.",
           },
         ],
         lesson:
-          "Raise their bad flop, stop when the folds run out, lead when it gets there. That's most of this module in one hand.",
+          "You raised their bad flop, stopped when the folds ran out, and bet when it got there. The rest of this module goes back over those three one at a time.",
       },
     },
   ],

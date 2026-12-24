@@ -38,10 +38,10 @@ const tinyLeadTopPair: Spot = {
   line: { pre: "CO raise 10, SB call", flop: { cards: "Jh 8c 4h", acts: "SB bet 5" } },
 };
 const leadIntoThree: Spot = {
-  id: "facing-bets.jack-ten-lead-into-three",
+  id: "facing-bets.nines-lead-into-three",
   stack: 300,
   hero: "HJ",
-  cards: "Jc Tc",
+  cards: "9c 9s",
   villains: { BB: { type: "rec" }, CO: { type: "rec" }, BTN: { type: "station" } },
   line: {
     pre: "HJ raise 10, CO call, BTN call, BB call",
@@ -50,17 +50,25 @@ const leadIntoThree: Spot = {
 };
 const jacksReraised: Spot = {
   id: "facing-bets.jacks-lead-reraised-pot",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "BTN",
   cards: "Js Jd",
   villains: { CO: { type: "rec" } },
   line: {
-    pre: "CO raise 20, BTN raise 65, CO call",
-    flop: { cards: "Td 6c 4h", acts: "CO bet 70" },
+    pre: "CO raise 10, BTN raise 32, CO call",
+    flop: { cards: "Td 6c 4h", acts: "CO bet 35" },
   },
 };
-const kingTenMissed = vary(leadChecked, { id: "facing-bets.king-ten-no-lead", cards: "Kd Td" });
+const kingTenMissed = vary(leadChecked, {
+  id: "facing-bets.king-ten-no-lead",
+  cards: "Kd Td",
+  villains: {
+    CO: {
+      notes:
+        "Checks to the raiser. Bet into somebody once tonight, on a river that made their straight. Folded jacks face up to a big river bet an hour ago.",
+    },
+  },
+});
 const habitLeader: Spot = {
   id: "facing-bets.ace-nine-habit-leader",
   hero: "BTN",
@@ -160,7 +168,7 @@ export const leads: Lesson = {
               },
             ],
             explain:
-              "You're about 77% against that sort of hand, and it isn't folding to $31. Act as if they'd checked, and bet your hand.",
+              "You're about 77% against that sort of hand, and plenty of it pays $30. Act as if they'd checked, and bet your hand.",
           },
         },
       ],
@@ -220,7 +228,7 @@ export const leads: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "This is the one that costs people money.\n\n$2/$5. The cutoff opens, you make it $70 with [Ac Qc], they call. On [Qs 9s 3c] they check, you bet $50, they call. The [8h] comes, they check, you bet $80, they call. The river's the [2s]. And they bet $250 into $407.\n\nThey haven't bet into anyone all night.",
+          text: "This is the one that costs people money.\n\n$2/$5. The cutoff opens, you make it $70 with [Ac Qc], they call. On [Qs 9s 3c] they check, you bet $50, they call. The [8h] comes, they check, you bet $80, they call. The river's the [2s]. And they bet $250 into $407.\n\nYou've seen them bet into somebody once tonight. It was a river, and it had just made their straight.",
         },
         {
           kind: "question",
@@ -252,7 +260,7 @@ export const leads: Lesson = {
               },
             ],
             explain:
-              "They passed up leading the flop and leading the turn. Then the one card arrives that changes which hand is best, and *now* they want to bet, and bet big. They thought you'd check behind if they waited. That's somebody who's just got there.",
+              "They passed up leading the flop and leading the turn. Then the one card arrives that changes which hand is best, and *now* they want to bet, and bet big. They thought you'd check behind if they waited. That's somebody who's just got there, and you've watched them do it before.",
           },
         },
       ],
@@ -299,7 +307,7 @@ export const leads: Lesson = {
               },
             ],
             explain:
-              "Eight flushes, maybe a few straights, and nothing on that side you beat. What would the bluffs even be? A bare ace of spades, at a stretch. Most people with nothing check to somebody who's bet twice.",
+              "Eight flushes, maybe a few straights, and nothing on that side you beat. You'd need three or four bluffs for this to be a call. A bare ace of spades, at a stretch? Most people with nothing check to somebody who's bet twice.",
           },
         },
         {
@@ -315,13 +323,13 @@ export const leads: Lesson = {
                 id: "fold",
                 act: "fold",
                 verdict: "best",
-                why: "This is about as unbluffed as poker gets. Top pair, a set, it's all the same fold.",
+                why: "Nothing you beat wants to bet here. A set would be the same fold.",
               },
               {
                 id: "call",
                 act: "call",
                 verdict: "wrong",
-                why: "It's three or four bluffs you need. Name one that this person leads for $250.",
+                why: "Name the hand this person leads for $250 that loses to ace-queen.",
               },
               {
                 id: "raise",
@@ -331,7 +339,7 @@ export const leads: Lesson = {
               },
             ],
             explain:
-              "Solvers almost never lead rivers in this spot, so there isn't a clever reason they might be doing it. It's a habit, and a very honest one.",
+              "Solvers almost never lead rivers in this spot, so there isn't a clever reason they might be doing it. It's a habit, and an honest one. Somebody who leads busted draws too would be a call. You'd have to have seen it.",
           },
         },
       ],
@@ -343,7 +351,7 @@ export const leads: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Rewind. Same hand, same [2s], and this time they check.\n\nIf they lead when they get there, then a check says they *didn't*. The dog that didn't bark. Most people see the third spade, get nervous and check behind. They've just been told it's fine.",
+          text: "Rewind. Same hand, same [2s], and this time they check.\n\nIf they lead when they get there, then a check says they probably *didn't*. Most people see the third spade, get nervous and check behind, right after being told it's fine.\n\nIt only works on somebody who does lead. You've seen this one do it. Against a person who checks everything to the bettor, the flushes are all still there.",
         },
         {
           kind: "question",
@@ -352,7 +360,8 @@ export const leads: Lesson = {
             think: "read",
             concepts: ["capped", "donk-bet"],
             kind: "pick",
-            prompt: "This person leads their flushes. They've checked. What's now mostly gone?",
+            prompt:
+              "They bet the river that made their straight. They've checked this one. What's now mostly gone?",
             options: [
               { id: "ajss", label: "[As Js]", right: true },
               { id: "ktss", label: "[Ks Ts]", right: true },
@@ -400,7 +409,7 @@ export const leads: Lesson = {
               },
             ],
             explain:
-              "And if you had [Kd Td] here, with nothing? Same read, other size. They can't have the flush and you can, so make it big enough that a pair hates it.",
+              "And if you had [Kd Td] here, with nothing? Same read, other size, and one more thing to know: can this person fold a pair? That one's in the drills.",
           },
         },
       ],
@@ -486,7 +495,7 @@ export const leads: Lesson = {
                     why: "You only beat a bluff, and this line hardly has any.",
                   },
                 ],
-                explain: "You bet twice, they waited, the flush came, they bet.",
+                explain: "You bet twice, they waited, the flush came, and then they bet.",
               },
             },
             twists: [
@@ -507,7 +516,7 @@ export const leads: Lesson = {
                       id: "check",
                       act: "check",
                       verdict: "wrong",
-                      why: "You just learned they haven't got it. Use it.",
+                      why: "You've just learned they probably haven't got it. Use it.",
                     },
                     {
                       id: "third",
@@ -527,7 +536,7 @@ export const leads: Lesson = {
                     "A fold and a value bet, with the same two cards, on the same board. Their action was the only thing that moved.",
                 },
                 shift:
-                  "Your hand didn't change and neither did the scary card. The flushes moved from “certainly” to “almost gone”.",
+                  "Your hand didn't change and neither did the scary card. The flushes went from nearly all of it to hardly any.",
               },
               {
                 id: "checked-through",
@@ -563,7 +572,7 @@ export const leads: Lesson = {
                     },
                   ],
                   explain:
-                    "They have the flushes here as well. They also have everything that would have folded to your two bets, and a reason to bet it. You need 28%, and top pair, top kicker is far better than that.",
+                    "They have the flushes here as well. They also have everything that would have folded to your two bets, and a reason to bet it. You need 28%, and against all of that top pair, top kicker wins something like half the time.",
                 },
                 shift:
                   "Same card, same flushes. This time you'd shown no strength, so betting didn't take any courage, and a bet that takes no courage says a lot less.",
@@ -609,7 +618,7 @@ export const leads: Lesson = {
               },
             ],
             lesson:
-              "Their lead says “I got there”. Fold what loses to that, shove what beats it. And when they *don't* say it, start betting again.",
+              "After you've bet twice, their lead says “I got there”. Fold what loses to that and shove what beats it. If you haven't bet, it doesn't say much at all.",
           },
         },
       ],
@@ -617,8 +626,8 @@ export const leads: Lesson = {
   ],
   takeaways: [
     "A tiny lead before you've done anything is a check with a tip. Raise your good hands.",
-    "You bet twice, the draw comes, they lead big: they've got it. Even a set can go.",
-    "If they'd lead when they get there, a check means they didn't. Bet thin, or bluff big.",
+    "You bet twice, the draw comes, they lead big: they've nearly always got it. Even a set can go.",
+    "If this person leads when they get there, a check means they probably didn't. Bet thin. Bluff big only if they fold pairs.",
     "None of that counts if you hadn't been betting.",
   ],
   drills: [
@@ -657,7 +666,8 @@ export const leads: Lesson = {
               why: "Eights, hearts, worse jacks and queen-ten all come along for the ride.",
             },
           ],
-          explain: "Pretend they checked. You'd have bet about $17. So make it that much more.",
+          explain:
+            "Pretend they checked. You'd have bet about $17. Raise by about that much instead.",
         },
       ],
     },
@@ -789,15 +799,15 @@ export const leads: Lesson = {
             {
               id: "check",
               act: "check",
-              verdict: "fine",
-              why: "With a six or a jack making a straight, plenty of good players tap the table.",
+              verdict: "best",
+              why: "You win about two times in three if you turn them over now. A bet mostly changes who's left.",
             },
             {
               id: "small",
               act: "bet",
               size: 0.33,
-              verdict: "best",
-              why: "Tens and two pair call $40. If they raise, you've got an easy fold.",
+              verdict: "fine",
+              why: "Right against somebody who calls with any ten. Most people fold one pair on this board, even for $40.",
             },
             {
               id: "big",
@@ -808,7 +818,7 @@ export const leads: Lesson = {
             },
           ],
           explain:
-            "Close, and small is what makes it work. You're betting to be called by ten-nine and ace-ten on a frightening board.",
+            "Compare it with ace-queen and the third spade. There, king-queen and jacks could look at $120 and pay. Here every worse hand is looking at four to a straight, and the hands that aren't scared have a jack or a six. Their check took some of those away, but it didn't make anybody worse want to call.",
         },
       ],
     },
@@ -894,32 +904,32 @@ export const leads: Lesson = {
         {
           id: "move",
           think: "choose",
-          concepts: ["multiway", "domination"],
+          concepts: ["multiway", "pot-odds"],
           kind: "act",
-          prompt: "You have [Jc Tc], and two people behind you.",
+          prompt: "You have [9c 9s], and two people behind you.",
           options: [
             {
               id: "fold",
               act: "fold",
               verdict: "best",
-              why: "Behind the better tens, two pair and sets, and roughly even with the draws. And someone might raise.",
+              why: "Behind every ten, two pair and set, and only a bit ahead of the draws. And someone might raise.",
             },
             {
               id: "call",
               act: "call",
-              verdict: "fine",
-              why: "Heads-up I'd call. With two still to act it's a $30 ticket to a harder decision.",
+              verdict: "wrong",
+              why: "You need 30% and have about 22, before the other two get a say.",
             },
             {
               id: "raise",
               act: "raise",
               size: 0.8,
               verdict: "wrong",
-              why: "If they lead into four people, they aren't folding to one of you.",
+              why: "If they lead into three people, they aren't folding to one of you.",
             },
           ],
           explain:
-            "Top pair, medium kicker, somebody showing real strength, and company behind. Four players turn a good hand into a so-so one.",
+            "Heads-up, against a $6 lead, nines are a raise. Same pair here and it's a fold. With [Ac Tc] you'd call and see what the others do.",
         },
       ],
     },
@@ -941,7 +951,7 @@ export const leads: Lesson = {
           think: "choose",
           concepts: ["donk-bet", "3-bet-pot", "overpair"],
           kind: "act",
-          prompt: "You re-raised jacks. On [Td 6c 4h] they lead $70 into $137.",
+          prompt: "You re-raised jacks. On [Td 6c 4h] they lead $35 into $67.",
           options: [
             {
               id: "fold",
@@ -964,7 +974,7 @@ export const leads: Lesson = {
             },
           ],
           explain:
-            "“Strength” doesn't mean fold. It means don't treat it like the $6 one. You win about 58% here and need 25%. If they fire again on the turn, bigger, think again.",
+            "“Strength” doesn't mean fold. It means don't treat it like the $6 one. You win about 60% here and need 26%. If they fire again on the turn, bigger, think again.",
         },
       ],
     },
@@ -1005,7 +1015,8 @@ export const leads: Lesson = {
             },
             { id: "sets", label: "9-9, 8-8, 3-3", hands: "99, 88, 33", in: "calls" },
           ],
-          explain: "More of it goes than stays, and $300 only has to work about 42% of the time.",
+          explain:
+            "48 go and 33 stay, and $300 has to work about 42% of the time. But look where the 48 come from: 28 are ace-highs that called you twice. If this person doesn't get here with those, it's 20 against 33, and you'd need some queens to fold as well.",
         },
         {
           id: "move",
@@ -1028,15 +1039,21 @@ export const leads: Lesson = {
               why: "$120 is the price a pair says yes to. That's what you'd bet with ace-queen.",
             },
             {
+              id: "shove",
+              act: "allin",
+              verdict: "wrong",
+              why: "$800 has to work two times in three. For that you'd need most of their queens to go, and you've seen them fold jacks, not queens.",
+            },
+            {
               id: "big",
               act: "bet",
               size: 0.75,
               verdict: "best",
-              why: "They've told you no flush. You've bet all the way like somebody who could have one.",
+              why: "No flush, most likely, and somebody you've seen fold a pair to this. You've bet all the way like you could have it.",
             },
           ],
           explain:
-            "The missing lead did the hard work. It took out the hands that would have snapped you off.",
+            "Two reads make this, and you need both. The missing lead took out the hands that would have snapped you off. The folded jacks say the pairs can go. With only the first one, check and lose quietly.",
         },
       ],
     },
@@ -1136,7 +1153,7 @@ export const leads: Lesson = {
           concepts: ["donk-bet", "underbluff"],
           kind: "say",
           prompt:
-            "Your friend folds nothing. He says: “He bet into you. Donk bets are always weak.” Explain this $250 one to him in a few sentences.",
+            "Your friend folds nothing. He says: “He bet into you. Donk bets are weak.” Explain this $250 one to him in a few sentences.",
           model:
             "“They're weak when nobody's shown anything. I re-raised, bet the flop and bet the turn, and he checked to me every time. Then the third spade comes and *that's* when he wants to bet $250. If he had a set or king-queen he'd check again. He's worried I'll check behind his flush.”",
           points: [

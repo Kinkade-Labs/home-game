@@ -4,7 +4,7 @@ import { jackTenMissed, LAST_TO_ACT } from "./spots";
 
 /**
  * The rec's river hands here, as the sort counts them: QT, Q9 / A8, K8s, T8, 98, 87 / TT, 99 /
- * 77, 66, 44 / A3, A5s, 43s / AT, A9, A7 / KT, J9, T9. 194 combos. 98 fold to $27, 78 call and
+ * 77, 66, 44 / A3, A5s, 43s / AT, A9, A7 / KT, J9, T9. 194 combos. 98 fold to $25, 78 call and
  * the 18 small pairs go either way.
  */
 export const jackTenStation = vary(jackTenMissed, {
@@ -116,7 +116,7 @@ export const why: Lesson = {
               },
             ],
             explain:
-              "He bets when he likes his hand, and he hasn't bet. A lot of what's left is ace-high and small stuff that beats jack-high and doesn't want to pay $27 to prove it. We'll count it in a minute.",
+              "He bets when he likes his hand, and he hasn't bet. A lot of what's left is ace-high and small stuff that beats jack-high and doesn't want to pay $25 to prove it. We'll count it in a minute.",
           },
         },
       ],
@@ -136,23 +136,23 @@ export const why: Lesson = {
           lines: [
             { say: "Check: you win about 12% of the time", sum: "0.12 * 41", is: 5, unit: "$" },
             {
-              say: "Bet $27 and get 55% folds: the pot, that often",
+              say: "Bet $25 and get 55% folds: the pot, that often",
               sum: "0.55 * 41",
               is: 22.6,
               unit: "$",
             },
             {
-              say: "Less the $27 you lose the rest of the time",
-              sum: "0.45 * 27",
-              is: 12.2,
+              say: "Less the $25 you lose the rest of the time",
+              sum: "0.45 * 25",
+              is: 11.3,
               unit: "$",
             },
-            { say: "So the bet makes", sum: "0.55 * 41 - 0.45 * 27", is: 10.4, unit: "$" },
+            { say: "So the bet makes", sum: "0.55 * 41 - 0.45 * 25", is: 11.3, unit: "$" },
           ],
         },
         {
           kind: "text",
-          text: "A $5 difference. It won't make a story. But you play a dozen of these a night and most people check every one, so that's $60 a night left on the felt, five dollars at a time, and nobody will ever mention it to you.",
+          text: "That's $6 better than checking. It won't make a story. But you play a dozen of these a night and most people check every one, so call it $70 a night left on the felt, six dollars at a time, and nobody will ever mention it to you.",
         },
       ],
     },
@@ -172,7 +172,7 @@ export const why: Lesson = {
             think: "predict",
             concepts: ["fold-equity", "range"],
             kind: "sort",
-            prompt: "You bet $27 into $41. Which pile does each group go in?",
+            prompt: "You bet $25 into $41. Which pile does each group go in?",
             buckets: [
               { id: "folds", label: "Folds" },
               { id: "calls", label: "Calls" },
@@ -228,12 +228,12 @@ export const why: Lesson = {
       blocks: [
         {
           kind: "math",
-          title: "How often $27 has to work",
+          title: "How often $25 has to work",
           lines: [
             {
               say: "What you risk, over what you risk plus what's there",
-              sum: "27 / (27 + 41)",
-              is: 40,
+              sum: "25 / (25 + 41)",
+              is: 38,
               unit: "%",
             },
             { say: "What you counted", sum: "107 / 194", is: 55, unit: "%" },
@@ -374,7 +374,7 @@ export const why: Lesson = {
                 id: "info",
                 label: "Good either way, since information is worth paying for",
                 verdict: "wrong",
-                why: "Not either way. Fire into someone who never folds and the raise isn't information, it's the bill you ordered.",
+                why: "Not either way. Fire into someone who never folds and all the raise tells you is what you already knew.",
               },
             ],
             explain:
@@ -449,7 +449,7 @@ export const why: Lesson = {
                     },
                   ],
                   explain:
-                    "The same list of names, and now half of them call. Nobody to fold means no bluff, whatever you're holding.",
+                    "The same list of names, and now half of them call. You're down to jack-nines, king-highs and some of the aces, and that comes out a hair under the bar. A hair under, against somebody who loves to call, is a check.",
                 },
                 shift:
                   "Your hand, the pot and the bar didn't move. The list got shorter than the bar, and that's enough.",
@@ -482,7 +482,7 @@ export const why: Lesson = {
                     },
                   ],
                   explain:
-                    "The hands that fold to $27 are nearly the same hands you beat for free. Ace-high has some {showdown-value}, and a bluff has to earn more than that.",
+                    "The hands that fold to $25 are nearly the same hands you beat for free. Ace-high has some {showdown-value}, and a bluff has to earn more than that.",
                 },
                 shift:
                   "He folds exactly as often as before. What changed is who you're folding out: people who had you beat, or people you had beat.",
@@ -511,7 +511,7 @@ export const why: Lesson = {
                       act: "bet",
                       size: 0.66,
                       verdict: "best",
-                      why: "His ace-ten folds to $27 with $980 behind just as it did with $280.",
+                      why: "His ace-ten folds to $25 with $980 behind just as it did with $280.",
                     },
                     {
                       id: "huge",
@@ -705,7 +705,7 @@ export const why: Lesson = {
               act: "bet",
               size: 0.75,
               verdict: "best",
-              why: "$34 with two kings out there. Pocket nines from a nit is a fold, and he'll be fine about it.",
+              why: "$35 with two kings out there. Pocket nines from a nit is a fold, and he'll be fine about it.",
             },
           ],
           explain:
@@ -730,14 +730,14 @@ export const why: Lesson = {
               id: "check",
               act: "check",
               verdict: "best",
-              why: "Ten-high loses. So does ten-high with $76 on top.",
+              why: "Ten-high loses. So does ten-high with $75 on top.",
             },
             {
               id: "half",
               act: "bet",
               size: 0.5,
               verdict: "wrong",
-              why: "It needs one fold in three. Someone who calls with king-high isn't folding a seven.",
+              why: "It needs one fold in three. He's called a river with king-high, so what's left to fold is busted diamonds, and you're holding two of them.",
             },
             {
               id: "shove",
@@ -788,6 +788,7 @@ export const why: Lesson = {
           {
             id: "turn",
             changes: "action",
+            next: true,
             from: "last",
             say: "He calls $12. The turn is the [5d] and he checks.",
             table: { spot: kingTenStreets, at: { street: "turn", acts: 1 } },
@@ -821,6 +822,7 @@ export const why: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
             say: "You check. The river's the [3c]. He checks for the third time.",
             table: { spot: kingTenStreets },
@@ -937,7 +939,7 @@ export const why: Lesson = {
             },
           ],
           explain:
-            "Being caught a lot isn't shameful, it's data. Look for the ones where you couldn't have said who was folding.",
+            "Getting caught is nothing to be ashamed of, and it's worth writing down. Look for the ones where you couldn't have said who was folding.",
         },
       ],
       tags: { level: 2 },
@@ -954,7 +956,7 @@ export const why: Lesson = {
           prompt:
             "One more time with jack-ten. Someone asks why on earth you'd bet jack-high. Give them the answer in two or three sentences.",
           model:
-            "He bets when he likes his hand and he's checked twice, so it's mostly eights, small pairs and ace-high. I bet $27, ace-high and king-high and the threes fold, and that's more than half of it. I only need four in ten.",
+            "He bets when he likes his hand and he's checked twice, so it's mostly eights, small pairs and ace-high. I bet $25, ace-high and king-high and the threes fold, and that's more than half of it. I only need four in ten.",
           points: [
             "You said what he has left, from what he did",
             "You named at least two hands that fold and beat you",

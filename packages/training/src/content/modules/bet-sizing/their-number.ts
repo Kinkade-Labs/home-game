@@ -24,19 +24,18 @@ const missedRiver = vary(fivesRiver, { id: "bet-sizing.76-missed-river", cards: 
 
 const tenEightRiver: Spot = {
   id: "bet-sizing.t8-second-pair-river",
-  blinds: [2, 5],
-  stack: 950,
+  stack: 300,
   hero: "BTN",
   cards: "Tc 8c",
   villains: {
     BB: {
       type: "station",
-      notes: "Would have bet a queen by now. Called $160 with pocket sevens an orbit ago.",
+      notes: "Would have bet a queen by now. Called $65 with pocket sevens an orbit ago.",
     },
   },
   line: {
-    pre: "BTN raise 25, BB call",
-    flop: { cards: "Qs 6s 5c", acts: "BB check, BTN bet 25, BB call" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Qs 6s 5c", acts: "BB check, BTN bet 10, BB call" },
     turn: { card: "Th", acts: "BB check, BTN check" },
     river: { card: "Qd", acts: "BB check" },
   },
@@ -60,17 +59,16 @@ const acesQuiet: Spot = {
 
 const tripsRiver: Spot = {
   id: "bet-sizing.a8-trips-flop",
-  blinds: [2, 5],
-  stack: 600,
+  stack: 300,
   hero: "CO",
   cards: "Ad 8d",
   villains: {
-    BB: { type: "rec", notes: "Called $150 with top pair tonight. Let one go for $240." },
+    BB: { type: "rec", notes: "Called $75 with top pair tonight. Let one go for $130." },
   },
   line: {
-    pre: "CO raise 20, BB call",
-    flop: { cards: "Jh 8s 8c", acts: "BB check, CO bet 20, BB call" },
-    turn: { card: "4d", acts: "BB check, CO bet 50, BB call" },
+    pre: "CO raise 10, BB call",
+    flop: { cards: "Jh 8s 8c", acts: "BB check, CO bet 10, BB call" },
+    turn: { card: "4d", acts: "BB check, CO bet 25, BB call" },
     river: { card: "2s", acts: "BB check" },
   },
 };
@@ -89,7 +87,7 @@ export const theirNumber: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You have the nuts. $487 in the middle, $760 behind, and they've checked. They've been calling along with one pair, mostly a jack.\n\nBefore you think about getting paid, try something backwards.",
+          text: "You have the best flush there is. $121 in the middle, $240 behind, and they've checked. They've been calling along with one pair, mostly a jack.\n\nBefore you think about getting paid, try something backwards.",
         },
         {
           kind: "question",
@@ -99,25 +97,25 @@ export const theirNumber: Lesson = {
             think: "predict",
             concepts: ["elastic", "fold-equity"],
             prompt: "Pretend you *want* [Ah Jd] to fold. What would you bet?",
-            hint: "They put down a queen for $500 last week.",
+            hint: "They've paid $80 and they've folded to $140.",
             from: 0.2,
-            to: 1.55,
+            to: 1.95,
             bands: [
-              { upTo: 0.6, verdict: "wrong", why: "A jack pays this without much of a speech." },
+              { upTo: 0.5, verdict: "wrong", why: "A jack pays this without much of a speech." },
               {
                 upTo: 0.88,
                 verdict: "wrong",
                 why: "Longer speech. Still pays, more often than not.",
               },
               {
-                upTo: 1.25,
+                upTo: 1.35,
                 verdict: "best",
-                why: "Around $450 to $600 is where a jack on a three-spade board gives up.",
+                why: "Somewhere from $110 to $160 is where one pair on a three-spade board gives up.",
               },
-              { upTo: 1.55, verdict: "fine", why: "It folds. It was already folding at $500." },
+              { upTo: 1.95, verdict: "fine", why: "It folds. It was already folding at $140." },
             ],
             explain:
-              "Somewhere near $450 a jack stops calling. You can't know it to the dollar. You do know it isn't $150 and it isn't $900.\n\nThat's their number for this hand, and you just found it by asking the question most people never ask with the nuts.",
+              "Somewhere near $110 a jack stops calling. You can't know it to the dollar. You do know it isn't $40 and it isn't $240.\n\nThat's their number for this hand, and you just found it by asking the question most people never ask with the nuts.",
           },
         },
       ],
@@ -129,7 +127,7 @@ export const theirNumber: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "“How much should I bet for value?” is a hard question. It's vague, and greed and nerves both get a vote. “How much would make them fold?” is easier, because you've been on the other end of it your whole life. You know what $500 with one pair feels like.\n\nSo answer the easy one, then take a step down.",
+          text: "“How much should I bet for value?” is a hard question. It's vague, and greed and nerves both get a vote. “How much would make them fold?” is easier, because you've been on the other end of it your whole life. You know what $140 with one pair feels like.\n\nSo answer the easy one, then take a step down.",
         },
         {
           kind: "question",
@@ -140,18 +138,18 @@ export const theirNumber: Lesson = {
             concepts: ["value-target", "value-bet"],
             prompt: "Same jack, honest question this time. You want the call.",
             from: 0.2,
-            to: 1.55,
+            to: 1.95,
             bands: [
               {
                 upTo: 0.45,
                 verdict: "wrong",
-                why: "It calls, and you've left a couple of hundred dollars in their stack.",
+                why: "It calls, and you've left fifty dollars in their stack.",
               },
-              { upTo: 0.68, verdict: "fine", why: "Called. There was another hundred in it." },
+              { upTo: 0.65, verdict: "fine", why: "Called. There was a bit more in it." },
               {
                 upTo: 0.87,
                 verdict: "best",
-                why: "$350 to $425. Just short of where it hurts.",
+                why: "$80 to $105. Just short of where it hurts.",
               },
               {
                 upTo: 1.05,
@@ -159,20 +157,20 @@ export const theirNumber: Lesson = {
                 why: "Right on the edge. When they pay, lovely, and they won't as often.",
               },
               {
-                upTo: 1.55,
+                upTo: 1.95,
                 verdict: "wrong",
                 why: "You've just told us this is the price that folds a jack.",
               },
             ],
             explain:
-              "If $450 or so folds a jack, $350 to $400 is what a jack is worth to you. A lot of players bet $200 here, “so they'll call”. They'd have called twice that.",
+              "If $110 or so folds a jack, $80 to $100 is what a jack is worth to you. A lot of players bet $45 here, “so they'll call”. They'd have called twice that.",
           },
         },
         {
           kind: "callout",
           tone: "trap",
           title: "The scared value bet",
-          text: "You wait an hour for the nut flush and then bet $150 so it won't get away. If they were folding to $400 with a jack you'd have a point. Ask what folds them first. It's usually more than your nerves say.",
+          text: "You wait an hour for the nut flush and then bet $30 so it won't get away. If they were folding a jack to $90 you'd have a point. Ask what folds them first. It's usually more than your nerves say.",
         },
       ],
     },
@@ -183,7 +181,7 @@ export const theirNumber: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Every hand has its own. Tens, nines and eights came along for $100 on the turn. They won't come for $400. So there are two numbers on this river, one near $200 and one near $450, and you only get to bet once.",
+          text: "Every hand has its own. Tens and nines and sevens came along for $35 on the turn. They won't come for $90. So there are two numbers on this river, one near $50 and one near $110, and you only get to bet once.",
         },
         {
           kind: "question",
@@ -192,37 +190,42 @@ export const theirNumber: Lesson = {
             kind: "sort",
             think: "read",
             concepts: ["value-target", "elastic", "combo"],
-            prompt: "Two bets to try on: $200 and $400. Who pays what?",
+            prompt: "Two bets to try on: $45 and $90. Who pays what?",
             buckets: [
-              { id: "both", label: "Pays $400" },
-              { id: "small", label: "Pays $200, not $400" },
+              { id: "both", label: "Pays $90" },
+              { id: "small", label: "Pays $45, not $90" },
             ],
             items: [
-              { id: "jacks", label: "A-J, K-J, Q-J, J-T", hands: "AJ, KJs, QJs, JTs", in: "both" },
-              { id: "queens", label: "Q-Q", hands: "QQ", in: "both" },
+              { id: "jacks", label: "A-J, K-J, Q-J, J-T", hands: "AJ, KJ, QJ, JT", in: "both" },
               { id: "tens", label: "T-T, 9-9, 8-8", hands: "TT-88", in: "small" },
+              {
+                id: "sevens",
+                label: "A-7, and suited sevens like 8-7",
+                hands: "A7, 97s, 87s",
+                in: "small",
+              },
               {
                 id: "flushes",
                 label: "A smaller flush",
-                hands: "QsTs, Ts9s, 9s8s",
+                hands: "QsTs, Qs9s, Qs8s, Ts9s, Ts8s, 9s8s, 6s5s, 5s3s",
                 in: "both",
-                why: "These pay anything. There are three of them, so don't build the bet around them.",
+                why: "These pay anything. There are eight of them, so don't build the bet around them.",
               },
             ],
-            explain: "27 hands pay $400 and all 45 pay $200. So: more callers, or more from each?",
+            explain: "50 hands pay $90 and all 83 pay $45. So: more callers, or more from each?",
           },
         },
         {
           kind: "math",
-          title: "Over all 45",
+          title: "Over all 83",
           lines: [
-            { say: "$200, everybody", sum: "200 * 45", is: 9000, unit: "$" },
-            { say: "$400, jacks and better", sum: "400 * 27", is: 10800, unit: "$" },
+            { say: "$45, everybody", sum: "45 * 83", is: 3735, unit: "$" },
+            { say: "$90, jacks and better", sum: "90 * 50", is: 4500, unit: "$" },
           ],
         },
         {
           kind: "text",
-          text: "Close-ish, and $400 wins. If tens and nines were most of what they had, it'd go the other way.\n\nThe hand you choose to bet for is your {value-target}. Pick it out loud. A size without one is just a number you've seen other people use.",
+          text: "Close-ish, and $90 wins. If tens and sevens were most of what they had, it'd go the other way.\n\nThe hand you choose to bet for is your {value-target}. Pick it out loud. A size without one is just a number you've seen other people use.",
         },
       ],
     },
@@ -233,7 +236,7 @@ export const theirNumber: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Now it's [Kc Qc]. You raised, bet the flop, bet the turn when the spade came, and you have king-high. They have what they had a minute ago, and a jack still quits near $450.\n\nSo you already know your bluff size.",
+          text: "Now it's [Kc Qc]. You raised, bet the flop, bet the turn when the spade came, and you have king-high. They have what they had a minute ago, and a jack still quits near $110.\n\nSo you already know your bluff size.",
         },
         {
           kind: "question",
@@ -243,18 +246,18 @@ export const theirNumber: Lesson = {
             think: "predict",
             concepts: ["break-even", "fold-equity"],
             prompt:
-              "Say you bet $600 into the $487. How often do they have to fold for that to break even?",
+              "Say you bet $150 into the $121. How often do they have to fold for that to break even?",
             hint: "What you risk, over what you risk plus what's out there.",
             answer: 55,
             within: 3,
             unit: "%",
             explain:
-              "600 ÷ (600 + 487) is 55%. They have about 46 hands, and six are flushes that aren't leaving. Let 14 of the 22 jacks and queens find a call as well, and you're still about level.",
+              "150 ÷ (150 + 121) is 55%. They have about 86 hands. Eight are flushes that aren't leaving, and 36 are small pairs that are. Then it's down to the 42 jacks: if a dozen of those fold too, you're level, and they've told you they fold more than that.",
           },
         },
         {
           kind: "text",
-          text: "Under the number for value, over it for a bluff. It's one piece of information used twice, which is why a good value bet and a good bluff on the same river are often different sizes. A bet of $400 with king-high would be the worst of the lot: big enough to hurt, and exactly what a jack pays.",
+          text: "Under the number for value, over it for a bluff. It's one piece of information used twice, which is why a good value bet and a good bluff on the same river are often different sizes. A bet of $90 with king-high would be the worst of the lot: big enough to hurt, and exactly what a jack pays.",
         },
       ],
     },
@@ -275,7 +278,7 @@ export const theirNumber: Lesson = {
             think: "predict",
             concepts: ["inelastic", "thin-value", "station"],
             prompt:
-              "They called $160 with sevens an orbit ago. $102 in the middle. What does that make a big bet with your ten?",
+              "They called $65 with sevens an orbit ago. $41 in the middle. What does that make a big bet with your ten?",
             options: [
               {
                 id: "bluff",
@@ -291,13 +294,13 @@ export const theirNumber: Lesson = {
               },
               {
                 id: "thin",
-                label: "A value bet, but keep it to $30",
+                label: "A value bet, but keep it to $15",
                 verdict: "wrong",
-                why: "Thin is about how often you're ahead. It isn't about the size. Sevens pays $150 with the same face.",
+                why: "Thin is about how often you're ahead. It isn't about the size. Sevens pays $60 with the same face.",
               },
             ],
             explain:
-              "“Nothing folds” isn't a dead end, it's the answer. Whatever you're holding, if it beats what's calling, bet, and bet what they'll stand. Second pair for one and a half times the pot feels ridiculous until pocket sevens calls it.",
+              "“Nothing folds” is an answer. Whatever you're holding, if it beats what's calling, bet, and bet what they'll stand. Second pair for one and a half times the pot feels ridiculous until pocket sevens calls it.",
           },
         },
         {
@@ -313,7 +316,7 @@ export const theirNumber: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Under with the good ones, over with the bad ones. You can see the hole in that. If somebody writes it down, your $400 means a flush and your $600 means king-high, and they'll never pay the first or fold to the second.\n\nWhat stops it being a problem is that somebody has to notice. Most of the room is thinking about their own two cards. The regular in this seat has played with you for a year.",
+          text: "Under with the good ones, over with the bad ones. You can see the hole in that. If somebody writes it down, your $90 means a flush and your $150 means king-high, and they'll stop paying the first and start calling the second.\n\nWhat stops it being a problem is that somebody has to notice. Most of the room is thinking about their own two cards. The regular in this seat has played with you for a year.",
         },
         {
           kind: "question",
@@ -326,15 +329,15 @@ export const theirNumber: Lesson = {
             options: [
               {
                 id: "as-before",
-                label: "$375, same as against the rec",
+                label: "$90, same as against the rec",
                 verdict: "wrong",
-                why: "Only if you'd bet $375 with the king-high as well. Would you?",
+                why: "Only if you'd bet $90 with the king-high as well. Would you?",
               },
               {
                 id: "one-size",
                 label: "One size here, whatever I have",
                 verdict: "best",
-                why: "Say $450 with the flush and $450 with nothing. Each is a bit off its best number. That's the fee for being watched.",
+                why: "Say $115 with the flush and $115 with nothing. Each is a bit off its best number. That's the fee for being watched.",
               },
               {
                 id: "reverse",
@@ -344,7 +347,7 @@ export const theirNumber: Lesson = {
               },
             ],
             explain:
-              "A solver uses one size for both everywhere, since it assumes it's being watched. You only pay that fee when you are. Tonight that's probably one seat out of eight, and you know which one.",
+              "A solver uses one size for both everywhere, since it assumes it's being watched. You only pay that fee when you are. Tonight that's probably one seat, and you know which one.",
           },
         },
       ],
@@ -413,19 +416,19 @@ export const theirNumber: Lesson = {
                 kind: "act",
                 think: "choose",
                 concepts: ["value-target"],
-                prompt: "Nut flush. $487 out there, $760 behind.",
+                prompt: "Nut flush. $121 out there, $240 behind.",
                 options: [
                   {
                     id: "small",
                     act: "bet",
                     size: 0.3,
                     verdict: "wrong",
-                    why: "They're paying $400.",
+                    why: "They're paying $90.",
                   },
                   {
                     id: "under",
                     act: "bet",
-                    size: 0.77,
+                    size: 0.75,
                     verdict: "best",
                     why: "A jack's number, less a bit.",
                   },
@@ -433,11 +436,10 @@ export const theirNumber: Lesson = {
                     id: "shove",
                     act: "allin",
                     verdict: "wrong",
-                    why: "Only the three small flushes pay it. Everyone else has an easy fold.",
+                    why: "The eight small flushes pay it. Everyone else has an easy fold.",
                   },
                 ],
-                explain:
-                  "Jacks and queens are the target and they give up near $450. Come in under it.",
+                explain: "Jacks are the target and they give up near $110. Come in under it.",
               },
             },
             twists: [
@@ -463,7 +465,7 @@ export const theirNumber: Lesson = {
                     {
                       id: "under",
                       act: "bet",
-                      size: 0.77,
+                      size: 0.75,
                       verdict: "wrong",
                       why: "The best value size on this river. So it's the worst bluff size.",
                     },
@@ -476,7 +478,7 @@ export const theirNumber: Lesson = {
                     },
                   ],
                   explain:
-                    "You bet when the spade came, so a flush is easy to believe. Forty of their 46 hands are one pair, and $600 is more than one pair wants to spend.",
+                    "You bet when the spade came, so a flush is easy to believe. Nearly everything they have is one pair, and $150 is more than one pair wants to spend.",
                 },
                 shift:
                   "Their hands didn't change and neither did their number. You stepped to the other side of it.",
@@ -485,7 +487,7 @@ export const theirNumber: Lesson = {
                 id: "station",
                 changes: "player",
                 from: "start",
-                say: "Nut flush again. The cutoff is a station who called an all in with second pair on Friday.",
+                say: "Nut flush again. The big blind is a station who called an all in with second pair on Friday.",
                 table: { spot: nutFlushStation },
                 question: {
                   id: "station",
@@ -504,9 +506,9 @@ export const theirNumber: Lesson = {
                     {
                       id: "under",
                       act: "bet",
-                      size: 0.77,
+                      size: 0.75,
                       verdict: "fine",
-                      why: "Paid. By people who'd have paid $760.",
+                      why: "Paid. By someone who'd have paid $240.",
                     },
                     {
                       id: "shove",
@@ -519,7 +521,7 @@ export const theirNumber: Lesson = {
                     "Run the same question: what folds a jack? Nothing you can put in the middle. When the number is bigger than your stack, your stack is the bet.",
                 },
                 shift:
-                  "Same cards, same board, same question. The answer came back “no number”, and that's worth another $360.",
+                  "Same cards, same board, same question. The answer came back “no number”, and that's worth another $150.",
               },
               {
                 id: "reg",
@@ -544,7 +546,7 @@ export const theirNumber: Lesson = {
                     "The exact number matters less than its being the same number. If they stop watching, go back to under and over.",
                 },
                 shift:
-                  "The number near $450 still exists. What changed is that using it perfectly would give you away.",
+                  "The number near $110 still exists. What changed is that using it perfectly would give you away.",
               },
             ],
             lesson:
@@ -669,26 +671,26 @@ export const theirNumber: Lesson = {
     {
       id: "trips-under",
       table: { spot: tripsRiver },
-      tags: tag(1, "river", "in", "single", "normal", "rec"),
+      tags: tag(1, "river", "in", "single", "deep", "rec"),
       questions: [
         {
           id: "trips",
           kind: "size",
           think: "choose",
           concepts: ["value-target"],
-          prompt: "Three eights. $182 in the middle and you're betting for a jack. How much?",
+          prompt: "Three eights. $91 in the middle and you're betting for a jack. How much?",
           hint: "What have they paid with top pair, and what have they folded?",
           from: 0.2,
           to: 2,
           bands: [
-            { upTo: 0.5, verdict: "wrong", why: "They called $150 with this hand tonight." },
+            { upTo: 0.5, verdict: "wrong", why: "They called $75 with this hand tonight." },
             { upTo: 0.75, verdict: "fine", why: "Paid, a little light." },
-            { upTo: 1.05, verdict: "best", why: "$140 to $190. In reach of what you've seen." },
-            { upTo: 1.3, verdict: "fine", why: "Closing in on the $240 they let go." },
+            { upTo: 1.05, verdict: "best", why: "$70 to $95. In reach of what you've seen." },
+            { upTo: 1.3, verdict: "fine", why: "Closing in on the $130 they let go." },
             { upTo: 2, verdict: "wrong", why: "That's the bet they folded top pair to." },
           ],
           explain:
-            "$150 got a yes and $240 got a no. Bet nearer the yes. This would be the same bet with jacks full, since the hand paying you is the same.",
+            "$75 got a yes and $130 got a no. Bet nearer the yes. It'd be the same bet with jacks full, since the hand paying you is the same.",
         },
       ],
     },
@@ -833,7 +835,7 @@ export const theirNumber: Lesson = {
           kind: "act",
           think: "choose",
           concepts: ["thin-value", "station", "inelastic"],
-          prompt: "Second pair, $102 in the middle. They've checked twice.",
+          prompt: "Second pair, $41 in the middle. They've checked twice.",
           options: [
             {
               id: "check",
@@ -857,7 +859,7 @@ export const theirNumber: Lesson = {
             },
           ],
           explain:
-            "What would make sevens fold? Nothing sensible. So charge. Now and then a better ten calls and you lose $155, and it's still right. If they check-raise, you're done with the hand: that's a queen or better every time you'll remember.",
+            "What would make sevens fold? Nothing sensible. So charge. Now and then a better ten calls and you lose $60, and it's still right. If they check-raise, you're done with the hand: that's a queen or better every time you'll remember.",
         },
       ],
     },
@@ -947,6 +949,7 @@ export const theirNumber: Lesson = {
           {
             id: "turn",
             changes: "action",
+            next: true,
             from: "last",
             say: "$15 got called. The turn is the [2h]. $51 in the middle.",
             table: { spot: fivesRiver, at: { street: "turn", acts: 1 } },
@@ -987,6 +990,7 @@ export const theirNumber: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
             say: "$45, called. The river is the [Jd]. $141 in the middle.",
             table: { spot: fivesRiver },

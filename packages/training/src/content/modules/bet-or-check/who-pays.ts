@@ -92,16 +92,15 @@ const secondPairNit = vary(secondPair, {
 
 const missedSpades: Spot = {
   id: "bet-or-check.missed-spades-reg",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "8s 7s",
   villains: {
     BB: { type: "reg", notes: "Showed the table a folded top pair last week. Proud of it, too." },
   },
   line: {
-    pre: "BTN raise 15, BB call",
-    flop: { cards: "Ks Ts 4d", acts: "BB check, BTN bet 20, BB call" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Ks Ts 4d", acts: "BB check, BTN bet 10, BB call" },
     turn: { card: "Ad", acts: "BB check" },
   },
 };
@@ -115,12 +114,12 @@ export const WHO_PAYS: Lesson = {
   steps: [
     {
       id: "chips-in-hand",
-      title: "You're reaching for chips",
-      table: { spot: kingQueen, at: onFlop },
+      title: "The second bet",
+      table: { spot: kingQueen },
       blocks: [
         {
           kind: "text",
-          text: "Somebody limped, you made it $40 with king-queen, and two people came along. You flop top pair. The big blind checks and your hand is already moving toward $75.\n\nHold it there for a second.",
+          text: "Somebody limped, you made it $40 with king-queen, and you flopped top pair. You bet $75, the button called, the big blind left. The turn is the [4c] and your hand is already moving toward another $140.\n\nHold it there for a second. The first bet had a job: worse kings and jacks could pay it. The second one needs a job of its own, and plenty of people never ask. They bet the flop, so they bet the turn.",
         },
         {
           kind: "question",
@@ -130,13 +129,13 @@ export const WHO_PAYS: Lesson = {
             concepts: ["value-target", "value-bet"],
             kind: "choice",
             prompt:
-              "“I'm betting $75 so that ___.” Which ending would you want to hear yourself say?",
+              "“I'm betting $140 so that ___.” Which ending would you want to hear yourself say?",
             options: [
               {
                 id: "kt-qj",
-                label: "king-ten and queen-jack put $75 in",
+                label: "king-ten and queen-jack put $140 in",
                 verdict: "best",
-                why: "Two hands they really can have, both worse than yours, both calling. That's a reason.",
+                why: "Two hands that called the flop, both worse than yours, both likely to call again. That's a reason.",
               },
               {
                 id: "top-pair",
@@ -148,13 +147,13 @@ export const WHO_PAYS: Lesson = {
                 id: "know",
                 label: "I find out where I stand",
                 verdict: "wrong",
-                why: "They call with a jack, a king, a straight draw and a set. You'd pay $75 and still not know.",
+                why: "They call with a jack, a king, a straight draw and a set. You'd pay $140 and still not know.",
               },
               {
                 id: "over",
-                label: "everyone folds and I win the $127",
+                label: "they fold and I win the $277",
                 verdict: "wrong",
-                why: "A fine result with seven-high. With top pair you've just asked the people who owe you money to leave.",
+                why: "A fine result with seven-high. With top pair you've just asked the person who owes you money to leave.",
               },
             ],
             explain:
@@ -166,7 +165,7 @@ export const WHO_PAYS: Lesson = {
     {
       id: "two-endings",
       title: "Two endings make money",
-      table: { spot: kingQueen, at: onFlop },
+      table: { spot: kingQueen },
       blocks: [
         {
           kind: "text",
@@ -188,7 +187,7 @@ export const WHO_PAYS: Lesson = {
         },
         {
           kind: "text",
-          text: "That last one is the reason for the whole exercise. It never feels like a gift. It feels like “protecting my hand”, or like $75 because $75 is what you bet. And you can't fix it by betting a different amount, since the same hands are still on both ends of it.",
+          text: "That last one is the reason for the whole exercise. It never feels like a gift. It feels like “protecting my hand”, or like $140 because $140 is what comes after $75. And you can't fix it by betting a different amount, since the same hands are still on both ends of it.",
         },
       ],
     },
@@ -199,7 +198,7 @@ export const WHO_PAYS: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You bet $75. The button calls, the big blind goes away, and the turn is a quiet [4c].\n\nBefore you write another sentence, work out which names you're allowed to use. The button is a {rec}: calls raises with plenty, re-raises aces, kings and ace-king, and raises two pair or a set on the flop more often than not.",
+          text: "You can only put a name in the sentence if that hand is still sitting there. So before you bet $140, work out who called the $75. The button is a {rec}: calls raises with plenty, re-raises aces, kings and ace-king, and raises two pair or a set on the flop more often than not.",
         },
         {
           kind: "question",
@@ -272,7 +271,7 @@ export const WHO_PAYS: Lesson = {
               think: "read",
               text: "King-ten, king-nine, any jack with a decent kicker, queen-ten.",
             },
-            { think: "goal", text: "One more bet out of all of those." },
+            { think: "goal", text: "Another bet out of all of those." },
             {
               think: "predict",
               text: "The four helped nobody who calls $75. Whoever liked their jack a minute ago still likes it.",
@@ -526,7 +525,7 @@ export const WHO_PAYS: Lesson = {
                       id: "shove",
                       act: "allin",
                       verdict: "wrong",
-                      why: "It might get the jacks out. It also bets $885 that a rec can fold a king.",
+                      why: "It gets most jacks out. It also bets $885 that a rec can fold a king, to win $277.",
                     },
                   ],
                   explain:
@@ -559,7 +558,7 @@ export const WHO_PAYS: Lesson = {
                       id: "big-only",
                       label: "Only big hands. A set should be trying to trap a king",
                       verdict: "wrong",
-                      why: "Jacks are more than a third of the hands that pay, and they pay you just as gladly.",
+                      why: "Jacks are half of the hands that pay, and they pay you just as gladly.",
                     },
                     {
                       id: "nobody",
@@ -963,6 +962,7 @@ export const WHO_PAYS: Lesson = {
           {
             id: "turn",
             changes: "action",
+            next: true,
             from: "start",
             say: "You bet $15 and they call. The turn is the [9s].",
             table: { spot: aceQueenWhole, at: { street: "turn", acts: 0 } },
@@ -1000,6 +1000,7 @@ export const WHO_PAYS: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
             say: "You bet $30, they call, and the river is the [2h]. Jack-ten missed.",
             table: { spot: aceQueenWhole },
@@ -1083,7 +1084,7 @@ export const WHO_PAYS: Lesson = {
           think: "choose",
           concepts: ["bluff", "semi-bluff"],
           kind: "act",
-          prompt: "$72 in the middle. You have eight-high and nine spades to come.",
+          prompt: "$41 in the middle. You have eight-high and nine spades to come.",
           options: [
             {
               id: "check",
@@ -1096,7 +1097,7 @@ export const WHO_PAYS: Lesson = {
               act: "bet",
               size: 0.25,
               verdict: "wrong",
-              why: "$18 doesn't fold a pair of tens. The sentence needs a number that makes it true.",
+              why: "$10 doesn't fold a pair of tens. The sentence needs a number that makes it true.",
             },
             {
               id: "big",
@@ -1107,7 +1108,7 @@ export const WHO_PAYS: Lesson = {
             },
           ],
           explain:
-            "Bluffs go in the same sentence as value bets, just with a different verb. Against a station the same bet is a gift, because the names don't fold.",
+            "Bluffs go in the same sentence as value bets, just with a different verb. It's $35 to win $41, so they need to fold a bit less than half the time, and the nine spades cover some of that. Against a station the same bet is a gift, because the names don't fold.",
         },
       ],
     },
@@ -1171,7 +1172,7 @@ export const WHO_PAYS: Lesson = {
           prompt:
             "Say your turn sentence out loud. Then say the one card on the river that would make you stop and write a new one.",
           model:
-            "I'm betting so that queen-jack, queen-ten, sevens and pocket tens call. If a seven comes I start again, because the sevens go from paying me to beating me. An ace is the other one: ace-seven gets there and the smaller pairs go quiet.",
+            "I'm betting so that queen-jack, queen-ten, sevens and pocket tens call. If a seven comes I start again, because the sevens go from paying me to beating me. An ace is the other one: ace-seven gets there, and tens stop liking their hand.",
           points: [
             "You named at least two hands, and they were theirs",
             "Every hand you named called a flop bet without raising",

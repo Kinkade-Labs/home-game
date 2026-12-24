@@ -194,7 +194,7 @@ export const AFTER_THEY_CHECK: Lesson = {
                 act: "bet",
                 size: 1.4,
                 verdict: "wrong",
-                why: "$29 chases off everything you beat and keeps the shy kings. You had the right idea and the wrong number.",
+                why: "$30 chases off everything you beat and keeps the shy kings. You had the right idea and the wrong number.",
               },
             ],
             explain:
@@ -324,7 +324,7 @@ export const AFTER_THEY_CHECK: Lesson = {
                 act: "bet",
                 size: 3,
                 verdict: "wrong",
-                why: "$63 to win $21. The ace-highs were leaving for $17.",
+                why: "$65 to win $21. The ace-highs were leaving for $17.",
               },
             ],
             explain:
@@ -391,7 +391,7 @@ export const AFTER_THEY_CHECK: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "It works from the other side as well. You raised the button and checked back [Ac 7s 2h], sensibly, with queen-high. Now the turn's a [4d] and the big blind checks **again**.\n\nA rec with an ace usually bets the turn once you've shown no interest. So now you try it. That's a {delayed-c-bet}: the flop bet you didn't make, a street later, with better information.",
+          text: "It works from the other side as well. You raised the button with queen-ten, the flop came [Ac 7s 2h], and you didn't take your one cheap shot at it. That's all right, it keeps. Now the turn's a [4d] and the big blind checks **again**.\n\nA rec with an ace usually bets the turn once you've shown no interest. So now you try it. That's a {delayed-c-bet}: the flop bet you didn't make, a street later, with better information.",
         },
         {
           kind: "question",
@@ -420,11 +420,11 @@ export const AFTER_THEY_CHECK: Lesson = {
                 act: "bet",
                 size: 2,
                 verdict: "wrong",
-                why: "$42 to move the hands that were moving for $14.",
+                why: "$40 to move the hands that were moving for $14.",
               },
             ],
             explain:
-              "On the flop they'd shown you one check, and everybody checks to the raiser. The second one is information. If they call, you're done: no third try at an ace.",
+              "On the flop they'd shown you one check, and everybody checks to the raiser. The second one is information. If they call, you're done: no second try at an ace.",
           },
         },
       ],
@@ -624,7 +624,7 @@ export const AFTER_THEY_CHECK: Lesson = {
                       act: "bet",
                       size: 1.5,
                       verdict: "wrong",
-                      why: "$32 to win $21, when waiting a street makes it cheaper and likelier.",
+                      why: "$30 to win $21, when waiting a street makes it cheaper and likelier.",
                     },
                   ],
                   explain:
@@ -736,7 +736,7 @@ export const AFTER_THEY_CHECK: Lesson = {
               act: "bet",
               size: 3,
               verdict: "wrong",
-              why: "A nine doesn't have $63 of curiosity in it.",
+              why: "A nine doesn't have $65 of curiosity in it.",
             },
           ],
           explain:
@@ -761,7 +761,7 @@ export const AFTER_THEY_CHECK: Lesson = {
               id: "check",
               act: "check",
               verdict: "wrong",
-              why: "They've got ace-king or ace-queen and they've given up on it. That beats you, for free.",
+              why: "They've got ace-king or ace-queen and they've given up on it. That beats you, and you're letting it.",
             },
             {
               id: "bet",

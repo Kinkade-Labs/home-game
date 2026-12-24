@@ -41,7 +41,7 @@ const ORDER = {
   depth: ["short", "normal", "deep"],
   position: ["in", "middle", "out"],
   street: ["pre", "flop", "turn", "river"],
-  pot: ["limped", "single", "3bet", "4bet"],
+  pot: ["limped", "single", "3bet", "4bet", "bomb"],
   level: [1, 2, 3],
   multiway: [false, true],
 } as const;

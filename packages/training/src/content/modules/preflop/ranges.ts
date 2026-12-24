@@ -1,7 +1,10 @@
 /**
  * The ranges this module teaches, in one place so its lessons can't drift apart. Rounded so a
- * person can remember them, for live $1/$2 and $2/$5 at about 100 big blinds. Later modules start
- * people on these too.
+ * person can remember them, for live $1/$2 and $2/$5 at about 100 big blinds, no rake. Later
+ * modules start people on these too.
+ *
+ * To learn: one opening range that grows as fewer people are left behind you, and two short lists
+ * for when somebody's already in. The strong list is 1 hand in 20 and the stretched list 1 in 10.
  */
 
 /** Six or more people still to act: the front of a full table. 11%. */
@@ -15,14 +18,15 @@ export const CUTOFF =
 export const BUTTON =
   "22+, A2s+, K2s+, Q5s+, J7s+, T7s+, 96s+, 86s+, 75s+, 64s+, 54s, A5o+, K9o+, Q9o+, J9o+, T9o, 98o";
 
-/** The strong list, 70 combos, 5%: re-raises an ordinary raise, and squeezes. */
+/** The strong list, 70 combos, 5%: re-raises an ordinary raise, squeezes, and raises a nit's limp. */
 export const STRONG = "TT+, AJs+, KQs, AQo+";
-/** The strong list stretched, 10%: against somebody who raises a lot, or calls too much. */
-export const STRETCHED = "77+, ATs+, KTs+, QJs, AJo+, KQo";
+/**
+ * The stretched list, 132 combos, 10%: raises an ordinary limper, and re-raises somebody who
+ * raises a third of what they're dealt. 62% against the package's rec's limps.
+ */
+export const STRETCHED = "77+, A9s+, KTs+, QJs, AJo+, KQo";
 
-/** Raising a limp from up front. 8%. */
-export const ISO_EARLY = "88+, ATs+, A5s, KJs+, QTs+, JTs, AQo+";
-/** Raising a late limp from the button. 25%. */
+/** On the button against somebody who limps the late seats with half the deck. 25%. */
 export const ISO_LATE = "22+, A2s+, K5s+, Q8s+, J8s+, T8s+, 98s, 87s, 76s, A8o+, KTo+, QJo";
 
 /** Calls behind an ordinary raise when you have the button. */

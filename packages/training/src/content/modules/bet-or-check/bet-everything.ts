@@ -2,22 +2,21 @@ import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
 import { IN_3BET, IN_100, kingTenDiamonds } from "./spots";
 
-/** They call the re-raise with 22-QQ, A-T suited and up, A-J and up, K-Q, suited broadways. */
 const raisedBack: Spot = vary(kingTenDiamonds, {
   id: "bet-or-check.kt-raised-back",
-  line: { flop: { cards: "Qs 9s 3c", acts: "CO check, BTN bet 50, CO raise 170" } },
+  line: { flop: { cards: "Qd 7c 2s", acts: "CO check, BTN bet 25, CO raise 80" } },
 });
-const lowFlop = vary(kingTenDiamonds, {
-  id: "bet-or-check.kt-low-flop",
-  line: { flop: { cards: "7h 6h 5c", acts: "CO check" } },
+/** Queen-high again, with a nine and two spades: hardly anybody misses it. */
+const busyFlop = vary(kingTenDiamonds, {
+  id: "bet-or-check.kt-busy-flop",
+  line: { flop: { cards: "Qs 9s 3c", acts: "CO check" } },
 });
 const hitsBack = vary(kingTenDiamonds, {
   id: "bet-or-check.kt-check-raiser",
   villains: {
     CO: {
       type: "reg",
-      notes:
-        "Has check-raised three flops in the last hour. Showed a set once and a flush draw twice.",
+      notes: "Has check-raised three flops in the last hour. Showed a set once and a draw twice.",
     },
   },
 });
@@ -25,16 +24,15 @@ const acesHere = vary(kingTenDiamonds, { id: "bet-or-check.aces-same-flop", card
 
 const kingHigh: Spot = {
   id: "bet-or-check.qj-king-high-raised",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "Qd Jd",
   villains: {
     CO: { type: "rec", notes: "Quiet. This is the first time they've raised after a flop." },
   },
   line: {
-    pre: "CO raise 20, BTN raise 70, CO call",
-    flop: { cards: "Kh 7c 2d", acts: "CO check, BTN bet 50, CO raise 160" },
+    pre: "CO raise 10, BTN raise 35, CO call",
+    flop: { cards: "Kh 7c 2d", acts: "CO check, BTN bet 25, CO raise 80" },
   },
 };
 const kingHighAK = vary(kingHigh, { id: "bet-or-check.ak-king-high-raised", cards: "Ac Ks" });
@@ -48,47 +46,29 @@ const stealNit: Spot = {
   line: { pre: "BTN raise 10, BB call", flop: { cards: "Kc 8h 3s", acts: "BB check" } },
 };
 
-const lowStation: Spot = {
-  id: "bet-or-check.ak-low-station",
-  blinds: [2, 5],
-  stack: 1000,
+const wetStation: Spot = {
+  id: "bet-or-check.a4-wet-station",
   hero: "BTN",
-  cards: "As Kd",
-  villains: { CO: { type: "station" } },
-  line: {
-    pre: "CO raise 20, BTN raise 70, CO call",
-    flop: { cards: "6h 5h 4c", acts: "CO check" },
-  },
+  cards: "Ad 4d",
+  villains: { BB: { type: "station" } },
+  line: { pre: "BTN raise 10, BB call", flop: { cards: "Jh 9h 7c", acts: "BB check" } },
 };
 
-const turnAfter: Spot = {
+const turnAfter = vary(kingTenDiamonds, {
   id: "bet-or-check.a5-second-street",
-  blinds: [2, 5],
-  stack: 1000,
-  hero: "BTN",
   cards: "Ah 5h",
-  villains: { CO: { type: "rec" } },
   line: {
-    pre: "CO raise 20, BTN raise 70, CO call",
-    flop: { cards: "Kc Jd 4s", acts: "CO check, BTN bet 50, CO call" },
-    turn: { card: "9c", acts: "CO check" },
+    flop: { cards: "Qd 7c 2s", acts: "CO check, BTN bet 25, CO call" },
+    turn: { card: "Jc", acts: "CO check" },
   },
-};
+});
 
-const sixesFlop: Spot = {
-  id: "bet-or-check.sixes-jack-paired",
-  blinds: [2, 5],
-  stack: 1000,
-  hero: "BTN",
-  cards: "6s 6c",
-  villains: { CO: { type: "rec" } },
-  line: {
-    pre: "CO raise 20, BTN raise 70, CO call",
-    flop: { cards: "Jd Jh 4c", acts: "CO check" },
-  },
-};
-const sixesManiac = vary(sixesFlop, {
-  id: "bet-or-check.sixes-jack-paired-maniac",
+const eightsFlop = vary(kingTenDiamonds, {
+  id: "bet-or-check.eights-queen-high",
+  cards: "8h 8c",
+});
+const eightsManiac = vary(eightsFlop, {
+  id: "bet-or-check.eights-queen-high-maniac",
   villains: { CO: { type: "maniac", notes: "Raised the flop in five of the last eight hands." } },
 });
 
@@ -106,7 +86,7 @@ export const BET_EVERYTHING: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You re-raised a {rec|rec's} open with [Kd Td] on the button and they called. The flop is [Qs 9s 3c]. You have king-high and four jacks to a straight. They check.",
+          text: "You re-raised a {rec|rec's} open with [Kd Td] on the button and they called. The flop is [Qd 7c 2s]. You have king-high and not much of a plan. They check.",
         },
         {
           kind: "question",
@@ -115,13 +95,13 @@ export const BET_EVERYTHING: Lesson = {
             think: "choose",
             concepts: ["c-bet", "range-bet"],
             kind: "act",
-            prompt: "$147 in the middle, $930 behind.",
+            prompt: "$73 in the middle, $265 behind.",
             options: [
               {
                 id: "check",
                 act: "check",
                 verdict: "fine",
-                why: "You see a free card, which isn't nothing. You also let ace-jack and pocket fives see one, and they were about to leave.",
+                why: "You see a free card, which isn't nothing. You also let ace-ten and king-jack see one, and they beat you and were about to leave.",
               },
               {
                 id: "small",
@@ -135,42 +115,36 @@ export const BET_EVERYTHING: Lesson = {
                 act: "bet",
                 size: 0.75,
                 verdict: "wrong",
-                why: "Ace-jack was leaving for $50. The extra $60 is only talking to queens, and they're not listening.",
+                why: "King-jack was leaving for $25. The extra $30 is mostly talking to queens, and they're not listening.",
               },
             ],
             explain:
-              "So you bet $50 with king-high. Now the odd part: with aces here you'd bet $50 as well. And with nines, and with ace-five of spades. You could make this bet **without looking at your cards**.\n\nThat's called a {range-bet|range bet}. You hear people say “I just bet my whole range there”. Sometimes they're right, and it's worth knowing exactly when.",
+              "So you bet $25 with king-high. Now the odd part: with aces here you'd bet $25 as well. And with eights, and with ace-five. You could make this bet **without looking at your cards**.\n\nThat's called a {range-bet|range bet}. You hear people say “I just bet my whole range there”. Sometimes they're right, and it's worth knowing exactly when.",
           },
         },
       ],
     },
     {
-      id: "what-fifty-does",
-      title: "What $50 does to them",
+      id: "what-it-does",
+      title: "What $25 does to them",
       table: { spot: kingTenDiamonds },
       blocks: [
         {
           kind: "range",
-          title: "The rec's calls before the flop, facing $50 now",
-          board: "Qs 9s 3c",
+          title: "The rec's calls before the flop, facing $25 now",
+          board: "Qd 7c 2s",
+          dead: "Kd Td",
           layers: [
-            {
-              label: "Folds, mostly",
-              range: "AJo, AJs-ATs, 55-44, 22",
-              tone: "air",
-            },
-            {
-              label: "Calls",
-              range: "AQ, KQ, QJs, JJ-TT, 88-66, JTs, T9s, AK, KJs",
-              tone: "medium",
-            },
-            { label: "Raises, or should", range: "QQ, 99, 33", tone: "value" },
+            { label: "Folds", range: "KJ, KTs, JTs, T9s", tone: "air" },
+            { label: "Some fold, some look once", range: "AK, AJ, AT, A9s", tone: "draw" },
+            { label: "Calls", range: "QQ, AQ, KQ, QJs, JJ-88, 66-33", tone: "medium" },
+            { label: "Raises, or should", range: "77, 22", tone: "value" },
           ],
-          note: "Suits don't show on a grid. The two-spade versions of those folding hands call, so count a few of those as staying.",
+          note: "They play some of these less often than others, so don't count squares too carefully.",
         },
         {
           kind: "text",
-          text: "Aces and kings would mostly have raised you back before the flop, so the top is thin. In the middle are pairs that call and don't love it. At the bottom is a decent pile that missed: ace-jack, ace-ten, small pairs under two big cards.\n\nCall it a little over one hand in four that folds.",
+          text: "Look at the top first. Aces and kings would mostly have raised you back before the flop, so there isn't much up there. The middle is queens, which are happy, and pairs, which aren't.\n\nThen there's everything that came along for the big cards. King-jack, jack-ten and ten-nine have nothing and no draw, and they go. So does about a third of the ace-highs. Add it up and roughly **one hand in four** folds to $25.",
         },
         {
           kind: "question",
@@ -180,13 +154,13 @@ export const BET_EVERYTHING: Lesson = {
             concepts: ["break-even", "fold-equity"],
             kind: "number",
             prompt:
-              "Forget your cards. You're betting $50 to win $147. How often do they have to fold for that to break even on its own?",
+              "Forget your cards. You're betting $25 to win $73. For that to break even on its own, they have to fold one time in how many?",
             hint: "What you risk, divided by what you risk plus what's there.",
-            answer: 25,
-            within: 3,
-            unit: "%",
+            answer: 4,
+            within: 0.4,
+            unit: "",
             explain:
-              "$50 ÷ $197 is about 25%, and they fold about that often. So the bet roughly pays for itself with two blank pieces of card.\n\nYou don't have blanks. You have a gutshot and a king, or an ace, or aces. Whatever your hand is worth goes on top. And if this rec is stickier than you thought? Your good hands get paid more, and you lose a little with the worst few.",
+              "$25 ÷ $98 is about 25%, and they fold about that often. So the bet roughly pays for itself with two blank pieces of card.\n\nYou don't have blanks. You have a king to pair, or an ace, or aces. Whatever your hand is worth goes on top. And if this rec turns out to be stickier than you thought? Your good hands get paid more, and you lose a little with the worst few.",
           },
         },
       ],
@@ -198,7 +172,7 @@ export const BET_EVERYTHING: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "“Bet everything” doesn't mean every hand is betting for the same reason. Each one still has to finish the sentence. What makes this flop special is that they all can, with the same $50.",
+          text: "“Bet everything” doesn't mean every hand is betting for the same reason. Each one still has to finish the sentence. What makes this flop special is that they all can, with the same $25.",
         },
         {
           kind: "question",
@@ -207,32 +181,32 @@ export const BET_EVERYTHING: Lesson = {
             think: "goal",
             concepts: ["range-bet", "value-target"],
             kind: "sort",
-            prompt: "You could be holding any of these. What's the $50 for?",
+            prompt: "You could be holding any of these. What's the $25 for?",
             buckets: [
               { id: "paid", label: "To get called" },
               { id: "folds", label: "To get folds" },
               { id: "both", label: "Happy either way" },
             ],
             items: [
-              { id: "aces", label: "[Ad Ac]", in: "paid", why: "Queens, jacks, tens, spades." },
-              { id: "aq", label: "[Ac Qd]", in: "paid" },
+              { id: "aces", label: "[Ad Ac]", in: "paid", why: "Queens, jacks, tens, eights." },
+              { id: "aq", label: "[Ac Qh]", in: "paid" },
               {
                 id: "a5",
                 label: "[Ah 5h]",
                 in: "folds",
-                why: "Ace-jack folds, and it was beating you.",
+                why: "Ace-ten folds sometimes, and it was beating you.",
               },
               {
                 id: "eights",
                 label: "[8h 8c]",
                 in: ["folds", "both"],
-                why: "Ace-jack had six live cards. Pocket sevens might even pay you.",
+                why: "King-jack had six live cards and it's gone. Pocket sixes might even pay you.",
               },
               {
-                id: "spades",
-                label: "[As Ts]",
-                in: "both",
-                why: "Take it now, or build a pot you'll win when a spade comes.",
+                id: "sevens",
+                label: "[7h 6h]",
+                in: ["both", "folds"],
+                why: "Every hand with two bigger cards that folds was live against you. Sixes and fives pay.",
               },
             ],
             explain:
@@ -248,7 +222,7 @@ export const BET_EVERYTHING: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Here's the half people leave out. A bet being good doesn't settle it. You have to look at what a check would have made.\n\nCheck this flop and an ordinary rec bets the turn with a queen, checks everything else, and sees two free cards on the way. They don't bluff at you much and they don't get carried away with tens. There's very little on the check's list.",
+          text: "Here's the half people leave out. A bet being good doesn't settle it. You have to look at what a check would have made.\n\nCheck this flop and an ordinary rec bets the turn with a queen, checks everything else, and sees two free cards on the way. They don't bluff at you much, and they don't get carried away with tens. There's very little on the check's list.",
         },
         {
           kind: "thinking",
@@ -259,7 +233,7 @@ export const BET_EVERYTHING: Lesson = {
             },
             {
               think: "predict",
-              text: "If I bet: one in four folds and the rest mostly just call. If I check: they check too.",
+              text: "If I bet, one in four folds and the rest mostly just call. If I check, they check too.",
             },
             {
               think: "choose",
@@ -277,7 +251,7 @@ export const BET_EVERYTHING: Lesson = {
     },
     {
       id: "why-small",
-      title: "Why $50 and not $110?",
+      title: "Why $25 and not $55?",
       table: { spot: kingTenDiamonds },
       blocks: [
         {
@@ -288,13 +262,13 @@ export const BET_EVERYTHING: Lesson = {
           kind: "math",
           title: "What the fold has to do",
           lines: [
-            { say: "Bet $50: needs folds", sum: "50 / (147 + 50)", is: 25, unit: "%" },
-            { say: "Bet $110: needs folds", sum: "110 / (147 + 110)", is: 43, unit: "%" },
+            { say: "Bet $25: needs folds", sum: "25 / (73 + 25)", is: 26, unit: "%" },
+            { say: "Bet $55: needs folds", sum: "55 / (73 + 55)", is: 43, unit: "%" },
           ],
         },
         {
           kind: "text",
-          text: "Do they fold enough extra to pay for that? Ace-jack folds to both. Queens call both. A few tens and eights change their minds, and that's it. You've doubled the bill and bought very little.\n\nIt's also why a range bet stops being right when your **good** hands badly want a bigger one. If aces need $110 because the next card could ruin them, a $50 bet with everything is costing you money at the top. On king-seven-deuce they can wait. Here, with two spades about, it's a toss-up. On seven-six-five they can't wait, and you're back to choosing.",
+          text: "Do they fold enough extra to pay for that? King-jack folds to both. Queens call both. A few more ace-highs change their minds, and that gets you from one in four to about one in three. You needed closer to one in two.\n\nIt costs you something at the other end, though. Aces would rather bet $55, because the people who pay $25 mostly pay $55 as well. On this flop you can live with that: nothing much is coming to spoil them, and there are two more streets to charge for. On seven-six-five you can't. The good hands need a proper bet **now**, the bad ones want to spend nothing, and you're back to choosing.",
         },
         {
           kind: "question",
@@ -304,7 +278,7 @@ export const BET_EVERYTHING: Lesson = {
             concepts: ["range-bet", "break-even"],
             kind: "choice",
             prompt:
-              "Suppose you bet $110 with your whole range anyway. Which part of it loses the most?",
+              "Suppose you bet $55 with your whole range anyway. Which part of it loses the most?",
             options: [
               {
                 id: "bottom",
@@ -316,11 +290,11 @@ export const BET_EVERYTHING: Lesson = {
                 id: "top",
                 label: "Aces and ace-queen, by frightening people",
                 verdict: "wrong",
-                why: "Queens, spades and most tens still call. The top's fine. It might even like it.",
+                why: "Queens, jacks and tens mostly still call. The top's fine. It likes it.",
               },
               {
                 id: "middle",
-                label: "Queen-jack and jacks, by getting raised",
+                label: "King-queen and jacks, by getting raised",
                 verdict: "wrong",
                 why: "You'd be raised about as often, by the same few hands. That isn't what the size changes.",
               },
@@ -337,7 +311,7 @@ export const BET_EVERYTHING: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "1. **You act last.** You see their check first, and if they call you can take a free card.\n2. **There's one of them.** Two people miss together far less often than one does.\n3. **They pay or they fold.** They don't {check-raise} much, and they don't sit there trapping.\n4. **When you check, not much happens.** No bluffs, no big stabs.\n\nPlus a flop calm enough that one small bet suits your good hands and your bad ones. A re-raised pot against a rec, on an ordinary flop, has all of it.",
+          text: "1. **You act last.** You see their check first, and if they call you can take a free card.\n2. **There's one of them.** Two people miss together far less often than one does.\n3. **They pay or they fold.** They don't {check-raise} much, and they don't sit there trapping.\n4. **When you check, not much happens.** No bluffs, no big stabs.\n\nPlus a flop calm enough that one small bet suits your good hands and your bad ones. A re-raised pot against a rec, on a flop that missed their big cards, has all of it.",
         },
         {
           kind: "question",
@@ -355,10 +329,10 @@ export const BET_EVERYTHING: Lesson = {
             items: [
               { id: "k72", label: "Re-raised pot, rec, [Kh 7c 2d]", in: "all" },
               {
-                id: "jj4",
-                label: "Re-raised pot, rec, [Jd Jh 4c]",
+                id: "a72-reraised",
+                label: "Re-raised pot, rec, [Ad 7s 2h]",
                 in: "all",
-                why: "Six times in seven they don't have a jack, and eights hate this flop.",
+                why: "Fewer aces out there, and king-queen and king-jack have nothing.",
               },
               {
                 id: "765",
@@ -370,7 +344,7 @@ export const BET_EVERYTHING: Lesson = {
                 id: "a72",
                 label: "One raise, rec in the big blind, [Ad 7s 2h]",
                 in: "pick",
-                why: "Your good aces want more than a small bet and your middling pairs want none.",
+                why: "Same three cards as the one above. But now they have every weak ace there is, so your good aces want a proper bet and your middling pairs want none.",
               },
               {
                 id: "k83nit",
@@ -386,12 +360,12 @@ export const BET_EVERYTHING: Lesson = {
               },
             ],
             explain:
-              "The first and the last have the same three cards. A range bet is a claim about **the person** as much as the flop, which is why “I always bet king-high” isn't a plan.",
+              "Two of these flops came up twice and got two different answers. A range bet is a claim about **the people** and how they got here, as much as about the cards, which is why “I always bet king-high” isn't a plan.",
           },
         },
         {
           kind: "text",
-          text: "Solvers do this too, on flops that suit them, because it's close to right against someone defending perfectly. You've got a lazier reason and a better one: this person hardly defends at all.",
+          text: "Solvers do this too, on flops that suit them, because it's close to right against someone defending perfectly. You've got a lazier reason and a better one: this person hardly ever fights back.",
         },
       ],
     },
@@ -402,7 +376,7 @@ export const BET_EVERYTHING: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "“Bet everything” is a plan for one bet. The moment they make it $170, you've got two particular cards again and an ordinary decision.",
+          text: "“Bet everything” is a plan for one bet. The moment they make it $80, you've got two particular cards again and an ordinary decision.",
         },
         {
           kind: "question",
@@ -411,19 +385,19 @@ export const BET_EVERYTHING: Lesson = {
             think: "choose",
             concepts: ["check-raise", "pot-odds"],
             kind: "act",
-            prompt: "A quiet rec makes it $170. You have a gutshot and a king.",
+            prompt: "A quiet rec makes it $80. You have king-high.",
             options: [
               {
                 id: "fold",
                 act: "fold",
                 verdict: "best",
-                why: "They have you beat with everything they do this with. It cost $50 to hear about it, and you were bluffing anyway.",
+                why: "They have you beat with everything they do this with. It cost $25 to hear about it, and you were bluffing anyway.",
               },
               {
                 id: "call",
                 act: "call",
                 verdict: "wrong",
-                why: "$120 to hit four jacks, one of which brings a spade. The price wants one in four. You're about one in six to get there with two cards coming, if they let you see both.",
+                why: "$55 more for a king that might not even be good when it comes. You win this about one time in seven and the price wants one in four.",
               },
               {
                 id: "raise",
@@ -450,7 +424,7 @@ export const BET_EVERYTHING: Lesson = {
           kind: "callout",
           tone: "trap",
           title: "Signs you should be choosing again",
-          text: "- You've been check-raised twice and one of them was a draw.\n- They call the flop and then bet the turn themselves.\n- They've started checking big hands to you.\n- A second person came along.\n- The flop is seven-six-five and you're reaching for $50 because that's what you do.",
+          text: "- You've been check-raised twice and one of them was a draw.\n- They call the flop and then bet the turn themselves.\n- They've started checking big hands to you.\n- A second person came along.\n- The flop is seven-six-five and you're reaching for $25 because that's what you do.",
         },
         {
           kind: "question",
@@ -503,7 +477,7 @@ export const BET_EVERYTHING: Lesson = {
                 think: "choose",
                 concepts: ["range-bet"],
                 kind: "act",
-                prompt: "[Qs 9s 3c], the rec checks.",
+                prompt: "[Qd 7c 2s], the rec checks.",
                 options: [
                   {
                     id: "check",
@@ -524,43 +498,48 @@ export const BET_EVERYTHING: Lesson = {
             },
             twists: [
               {
-                id: "low",
+                id: "busy",
                 changes: "board",
                 from: "start",
-                say: "Same everything. The flop comes [7h 6h 5c].",
-                table: { spot: lowFlop },
+                say: "Same everything, and it's queen-high again. This time the queen brought friends: [Qs 9s 3c].",
+                table: { spot: busyFlop },
                 question: {
-                  id: "low",
-                  think: "choose",
+                  id: "busy",
+                  think: "predict",
                   concepts: ["range-bet", "board-texture"],
-                  kind: "act",
-                  prompt: "They check to your king-ten.",
+                  kind: "choice",
+                  prompt: "They check. Is it still $25 with everything?",
                   options: [
                     {
-                      id: "check",
-                      act: "check",
+                      id: "no",
+                      label: "No. Not enough of their hands missed this one",
                       verdict: "best",
-                      why: "Two overcards and no draw. Half their hands are pairs that like this flop, and the turn can only help you if it's a king or a ten.",
+                      why: "King-jack, jack-ten, ten-nine and every pair of spades just found a reason to stay.",
                     },
                     {
-                      id: "small",
-                      act: "bet",
-                      size: 0.34,
-                      verdict: "fine",
-                      why: "Ace-queen folds some of the time, so it isn't silly. It just isn't automatic: when you're called here you're usually in a hole.",
+                      id: "yes",
+                      label: "Yes. Queen-high, same person, same seat, same bet",
+                      verdict: "wrong",
+                      why: "It's the same top card. The nine and the spades are what the folding hands were missing a minute ago.",
+                    },
+                    {
+                      id: "check-all",
+                      label: "No. It's too dangerous, so I check everything",
+                      verdict: "wrong",
+                      why: "Your aces and queens have never had so many customers. Somebody should be charging them.",
                     },
                   ],
                   explain:
-                    "Think about your **good** hands first. Aces and tens don't want to bet $50 on this flop. They want a proper bet, because half the deck is about to spoil things. King-ten wants to spend as little as possible. When your hands want different bets, one bet for all of them is wrong for most of them. So you're back to picking.",
+                    "On the first flop about one in four folded. Here it's closer to **one in eight**, and they raise a bit more as well. Twenty-five dollars with six-five is just a donation.\n\nSo choose. Aces and ace-queen bet, and bigger than $25. King-ten can bet too, since any jack makes a straight now, but that's king-ten's own reason. Six-five and ace-five check.",
                 },
                 shift:
-                  "Same seat, same person, same cards. The flop went from fairly calm to a minefield, so your strong hands and your weak hands stopped wanting the same thing.",
+                  "Your seat and the person didn't move, and neither did the top card. What moved is how much of their hand list has nothing. That was paying for the bad half of your bets.",
               },
               {
                 id: "raiser",
                 changes: "player",
                 from: "start",
-                say: "Back to [Qs 9s 3c], but it's a {reg} who's been check-raising flops all evening.",
+                say: "Back to [Qd 7c 2s], but it's a {reg} who's been check-raising flops all evening.",
                 table: { spot: hitsBack },
                 question: {
                   id: "raiser",
@@ -573,18 +552,18 @@ export const BET_EVERYTHING: Lesson = {
                       id: "check",
                       act: "check",
                       verdict: "best",
-                      why: "You keep your gutshot and your king, and you don't pay $50 to be pushed off them.",
+                      why: "You see a card with king-high and you don't pay $25 to be pushed off it.",
                     },
                     {
                       id: "small",
                       act: "bet",
                       size: 0.34,
                       verdict: "fine",
-                      why: "They'll still fold ace-jack a lot of the time. You just can't do it with everything any more, and this is one of the hands that hates a raise.",
+                      why: "They'll still fold king-jack. You just can't do it with everything any more, and this hand can't stand a raise.",
                     },
                   ],
                   explain:
-                    "Now go hand by hand. Ace-queen bets and calls a raise. Nothing-at-all bets and folds without tears. The hands to check are the ones with something to lose and no wish to play for more: king-ten, eights, a thin queen.",
+                    "Now go hand by hand. Ace-queen bets and calls a raise. Some of your nothing-hands bet and fold without tears. The ones to check are hands with something to lose and no wish to play for more: eights, a thin queen, ace-king.",
                 },
                 shift:
                   "The flop still suits you and they still miss it as often. But “they pay or they fold” isn't true of this person, and it was holding everything up.",
@@ -604,25 +583,25 @@ export const BET_EVERYTHING: Lesson = {
                   options: [
                     {
                       id: "same",
-                      label: "Bet the same $50, for the opposite reason",
+                      label: "Bet the same $25, for the opposite reason",
                       verdict: "best",
-                      why: "King-ten was hoping ace-jack folds. Aces are hoping jacks call. One bet does both.",
+                      why: "King-ten was hoping king-jack folds. Aces are hoping jacks call. One bet does both.",
                     },
                     {
                       id: "check",
                       label: "Check, so I don't scare them off",
                       verdict: "wrong",
-                      why: "Queens, jacks, tens and spades all call $50. Who's scared?",
+                      why: "Queens, jacks, tens and eights all call $25. Who's scared?",
                     },
                     {
                       id: "big",
-                      label: "Bet $150, because now I've got something",
+                      label: "Bet $55, because now I've got something",
                       verdict: "fine",
-                      why: "On a flop with draws and a rec who pays, a bigger bet with aces makes money too. The next module makes that case. You give up the simple plan to do it.",
+                      why: "Against a rec who pays, a bigger bet with aces makes more. The next module makes that case. You give up the simple plan to do it.",
                     },
                   ],
                   explain:
-                    "If you're only ever betting $50 with everything, they can't learn anything from it, and you don't have to act. Against someone who isn't watching you could go bigger with your aces. The simple version is right behind it, and it never gets tired.",
+                    "If you're betting $25 with everything, they can't learn anything from it, and you don't have to act. Against someone who isn't watching, going bigger with your aces earns more. The simple version isn't far behind, and it still works at 1 a.m.",
                 },
                 shift:
                   "The cards couldn't have changed more, and the play didn't. That's what betting your range means: the decision was made before you looked.",
@@ -657,10 +636,10 @@ export const BET_EVERYTHING: Lesson = {
             { id: "no", label: "Something's missing" },
           ],
           items: [
-            { id: "one", label: "Last to act, one rec, [Ks 9d 4c], re-raised pot", in: "yes" },
+            { id: "one", label: "Last to act, one rec, [Ks 7d 2c], re-raised pot", in: "yes" },
             {
               id: "three",
-              label: "Last to act, three callers, [Ks 9d 4c]",
+              label: "Last to act, three callers, [Ks 7d 2c]",
               in: "no",
               why: "Too many people to all miss.",
             },
@@ -767,7 +746,7 @@ export const BET_EVERYTHING: Lesson = {
               act: "bet",
               size: 1,
               verdict: "wrong",
-              why: "The hands that fold to $21 fold most of the time to $7. The kings aren't folding to either.",
+              why: "The hands that fold to $20 fold most of the time to $7. The kings aren't folding to either.",
             },
           ],
           explain:
@@ -789,19 +768,19 @@ export const BET_EVERYTHING: Lesson = {
             think: "choose",
             concepts: ["check-raise"],
             kind: "act",
-            prompt: "You bet $50 on [Kh 7c 2d] with queen-jack. The quiet rec makes it $160.",
+            prompt: "You bet $25 on [Kh 7c 2d] with queen-jack. The quiet rec makes it $80.",
             options: [
               {
                 id: "fold",
                 act: "fold",
                 verdict: "best",
-                why: "It was a $50 idea and it didn't work.",
+                why: "It was a $25 idea and it didn't work.",
               },
               {
                 id: "call",
                 act: "call",
                 verdict: "wrong",
-                why: "Nothing to draw to. You'd be paying $110 to watch them bet again.",
+                why: "Nothing to draw to. You'd be paying $55 to watch them bet again.",
               },
               {
                 id: "shove",
@@ -825,13 +804,13 @@ export const BET_EVERYTHING: Lesson = {
               think: "choose",
               concepts: ["check-raise", "domination"],
               kind: "act",
-              prompt: "$110 more. Top pair, top kicker.",
+              prompt: "$55 more. Top pair, top kicker.",
               options: [
                 {
                   id: "fold",
                   act: "fold",
-                  verdict: "fine",
-                  why: "Tight, and against a really silent player not crazy. But king-queen feels like a raise to a lot of recs, and there's plenty of that about.",
+                  verdict: "wrong",
+                  why: "You need one in four. That would take somebody who only ever raises sets, and there are six combos of those against eight of king-queen. If three of those kings raise too, you're fine.",
                 },
                 {
                   id: "call",
@@ -892,66 +871,74 @@ export const BET_EVERYTHING: Lesson = {
           },
         ],
         lesson:
-          "Betting everything is one decision. Being raised splits it back into dozens. That's what you paid the $50 to put off.",
+          "Betting everything is one decision. Being raised splits it back into dozens. That's what you paid the $25 to put off.",
       },
     },
     {
-      id: "ak-low",
-      table: { spot: lowStation },
-      tags: { ...IN_3BET, level: 2, street: "flop", players: ["station"] },
+      id: "a4-station",
+      table: { spot: wetStation },
+      tags: { ...IN_100, level: 2, street: "flop", players: ["station"] },
       questions: [
         {
-          id: "whose",
-          think: "read",
+          id: "how-many-fold",
+          think: "predict",
           concepts: ["board-texture", "station"],
           kind: "choice",
-          prompt: "The station called your re-raise. How do they feel about [6h 5h 4c]?",
+          prompt:
+            "You raised the button, the station called and checked [Jh 9h 7c]. If you bet $7, how much of their range goes away?",
           options: [
             {
-              id: "great",
-              label: "Good: small pairs, medium pairs, hearts, straight draws",
+              id: "fifth",
+              label: "About a fifth",
               verdict: "best",
-              why: "Every pocket pair they own is now an overpair, a set or a pair with a straight draw.",
+              why: "Any pair, any heart draw, any eight or ten. It's hard to miss this flop, and this person needs less than most.",
             },
             {
-              id: "missed",
-              label: "Bad: they called a re-raise, so they have big cards",
+              id: "half",
+              label: "About half",
               verdict: "wrong",
-              why: "They have some. But this person calls re-raises with fives too, and wouldn't fold either one here.",
+              why: "On king-seven-deuce, maybe. This board gave everybody a present.",
+            },
+            {
+              id: "most",
+              label: "Most of it, they only called because it was cheap",
+              verdict: "wrong",
+              why: "They called because they like seeing what happens next, and they still do.",
             },
           ],
-          explain: "Low, wet, and in front of somebody who doesn't fold pairs.",
+          explain:
+            "$7 into $21 needs one fold in four. You won't quite get it, and when they do let go it's usually a hand you were beating.",
         },
         {
           id: "move",
           think: "choose",
           concepts: ["range-bet"],
           kind: "act",
-          prompt: "You have ace-king and it's checked to you. $147.",
+          prompt: "You have [Ad 4d]. $21 in the middle.",
           options: [
             {
               id: "check",
               act: "check",
               verdict: "best",
-              why: "Six cards might make you a good pair. Look at one for nothing.",
+              why: "Three aces might help you. Look for one at no charge.",
             },
             {
               id: "small",
               act: "bet",
               size: 0.34,
               verdict: "wrong",
-              why: "It needs folds from the one person who doesn't do them.",
+              why: "It needs folds from the one person who doesn't do them, on the one board where they're right.",
             },
             {
               id: "big",
               act: "bet",
               size: 0.75,
               verdict: "wrong",
-              why: "Same trouble, for $110.",
+              why: "Same trouble, for twice the money.",
             },
           ],
           explain:
-            "The dull play is right. You raised before the flop and you're allowed to stop. Tens and up would be betting big here, for value.",
+            "The dull play is right. You raised before the flop and you're allowed to stop. With a jack or better you'd be betting, and not small.",
         },
       ],
     },
@@ -966,13 +953,13 @@ export const BET_EVERYTHING: Lesson = {
           concepts: ["range-bet", "barrel"],
           kind: "choice",
           prompt:
-            "You bet everything on [Kc Jd 4s] and the rec called. The turn is the [9c] and they check. Is it still a bet-everything spot?",
+            "You bet everything on [Qd 7c 2s] and the rec called. The turn is the [Jc] and they check. Is it still a bet-everything spot?",
           options: [
             {
               id: "no",
               label: "No: the hands that made it cheap have folded",
               verdict: "best",
-              why: "Pocket fives and ace-nine paid for that flop bet by leaving. What's left has a piece of the board.",
+              why: "King-ten and ten-nine paid for that flop bet by leaving. What's left mostly has a pair.",
             },
             {
               id: "yes",
@@ -984,7 +971,7 @@ export const BET_EVERYTHING: Lesson = {
               id: "bigger",
               label: "Yes, but bigger, to finish the job",
               verdict: "wrong",
-              why: "Bigger can be right with some hands. “Everything” isn't, against kings, jacks and ace-queen.",
+              why: "Bigger can be right with some hands. “Everything” isn't, against queens, jacks and pocket pairs.",
             },
           ],
           explain:
@@ -995,59 +982,59 @@ export const BET_EVERYTHING: Lesson = {
           think: "choose",
           concepts: ["barrel", "air"],
           kind: "act",
-          prompt: "You're holding [Ah 5h]. $247 in the middle.",
+          prompt: "You're holding [Ah 5h]. $123 in the middle.",
           options: [
             {
               id: "check",
               act: "check",
               verdict: "best",
-              why: "No pair, no draw, and a caller who has one or the other. It was a good $50 and it's spent.",
+              why: "No pair, no draw, and a caller who has one or the other. It was a good $25 and it's spent.",
             },
             {
               id: "half",
               act: "bet",
               size: 0.5,
               verdict: "wrong",
-              why: "So that who folds? A jack isn't leaving yet, and a king isn't leaving at all.",
+              why: "So that who folds? Ace-jack just got there, a queen isn't going anywhere, and $60 needs one fold in three.",
             },
           ],
           explain:
-            "With ace-king or a set you'd bet again. With this you let it go. You've stopped betting your range and started playing your hand.",
+            "With ace-queen or a set you'd bet again. With this you let it go. You've stopped betting your range and started playing your hand.",
         },
       ],
     },
     {
-      id: "sixes-two-people",
+      id: "eights-two-people",
       tags: { level: 2, players: ["rec"] },
       questions: [],
       whatIf: {
-        id: "sixes",
-        title: "Sixes on two jacks",
+        id: "eights",
+        title: "Eights under a queen",
         start: {
-          table: { spot: sixesFlop },
+          table: { spot: eightsFlop },
           question: {
             id: "rec",
             think: "choose",
-            concepts: ["range-bet", "paired-board"],
+            concepts: ["range-bet"],
             kind: "act",
-            prompt: "Re-raised pot. The rec checks [Jd Jh 4c]. $147.",
+            prompt: "Re-raised pot. The rec checks [Qd 7c 2s]. $73.",
             options: [
               {
                 id: "check",
                 act: "check",
                 verdict: "fine",
-                why: "You'll get to showdown sometimes. But ace-queen has six cards to beat you and it'll happily see two more for free.",
+                why: "You'll get to showdown sometimes. But king-jack has six cards to beat you and it'll happily see two more for free.",
               },
               {
                 id: "small",
                 act: "bet",
-                size: 0.3,
+                size: 0.34,
                 verdict: "best",
-                why: "Ace-ten and king-queen fold some of the time. Fives call. A jack is rare.",
+                why: "King-jack and ace-ten let go of live cards. Sixes and fives call.",
               },
             ],
             explain:
-              "Two jacks showing leaves two in the deck, so about six times in seven they don't have one. Neither do you, usually. You're the one betting.",
+              "Middling pairs usually like to check. They bet here because the bet is small, some of what folds could have caught you, and nobody's going to raise you off it without a real hand.",
           },
         },
         twists: [
@@ -1055,8 +1042,8 @@ export const BET_EVERYTHING: Lesson = {
             id: "maniac",
             changes: "player",
             from: "start",
-            say: "Same sixes, same flop. A {maniac} is the one who checked.",
-            table: { spot: sixesManiac },
+            say: "Same eights, same flop. A {maniac} is the one who checked.",
+            table: { spot: eightsManiac },
             question: {
               id: "maniac",
               think: "choose",
@@ -1068,18 +1055,18 @@ export const BET_EVERYTHING: Lesson = {
                   id: "check",
                   act: "check",
                   verdict: "best",
-                  why: "Sixes can call a bet. They can't enjoy a raise. Let this person do the betting.",
+                  why: "Eights can call a bet. They can't enjoy a raise. Let this person do the betting.",
                 },
                 {
                   id: "small",
                   act: "bet",
-                  size: 0.3,
+                  size: 0.34,
                   verdict: "fine",
-                  why: "Fine if you're ready to call when they raise with queen-high. Most people bet, get raised and fold the best hand.",
+                  why: "Fine if you're ready to call when they raise with jack-high. Most people bet, get raised and fold the best hand.",
                 },
               ],
               explain:
-                "Your sixes are probably even better than before, since a maniac has more junk. Betting is just a worse way to collect from them.",
+                "Your eights are probably even better than before, since a maniac has more junk. Betting is just a worse way to collect from them.",
             },
             shift:
               "You're further ahead and you bet less. The rec's mistakes come when you bet; the maniac's come when you don't.",
@@ -1099,9 +1086,9 @@ export const BET_EVERYTHING: Lesson = {
           concepts: ["range-bet"],
           kind: "say",
           prompt:
-            "You bet $50 with king-high and got called. Your friend asks why you'd bet “with nothing”. Tell them, and tell them when you wouldn't.",
+            "You bet $25 with king-high and got called. Your friend asks why you'd bet “with nothing”. Tell them, and tell them when you wouldn't.",
           model:
-            "I bet there with everything. They miss and fold about one time in four, and that's all $50 into $147 needs. My good hands get called by worse, and this person hardly ever raises, so I don't get pushed off anything. If they were a check-raiser, or it was seven-six-five, or somebody else had called too, I'd have checked king-ten.",
+            "I bet there with everything. On queen-seven-deuce their king-jacks and jack-tens have nothing, so they fold about one time in four, and that's all $25 into $73 needs. My good hands get called by worse, and this person hardly ever raises, so I don't get pushed off much. If they were a check-raiser, or the flop had given them all a draw, or somebody else had called too, I'd look at my cards first.",
           points: [
             "You said it's the same bet with your good hands",
             "You said what the fold needs to be, roughly, and why they get there",
@@ -1129,7 +1116,7 @@ export const BET_EVERYTHING: Lesson = {
               id: "floats",
               label: "They call every flop and bet every turn you check",
               verdict: "best",
-              why: "Your $50 stops buying folds and starts buying you awkward turns. Check some decent hands and let them bet into those.",
+              why: "Your $25 stops buying folds and starts buying you awkward turns. Check some decent hands and let them bet into those.",
             },
             {
               id: "boring",
@@ -1178,7 +1165,7 @@ export const BET_EVERYTHING: Lesson = {
               id: "me",
               label: "Theirs are the same; I'm the one with better hands",
               verdict: "wrong",
-              why: "You do have more big pairs and big aces. But their list changed plenty as well: a re-raise costs $50 more, and that clears out a lot of weak aces.",
+              why: "You do have more big pairs and big aces. But their list changed plenty as well: a re-raise costs another $25, and that clears out a lot of weak aces.",
             },
           ],
           explain:

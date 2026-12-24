@@ -10,7 +10,7 @@ import {
   sevensSmall,
 } from "./spots";
 
-const airSmall = jackNine("65-air", "6d 5d", "CO check, BTN bet 20");
+const airSmall = jackNine("65-air", "6d 5d", "CO check, BTN bet 10");
 
 /** $1/$2, $300. You raise to $12, the button calls, and it's queen-eight-four with two hearts. */
 const queenEight = (id: string, cards: string, bet: number): Spot => ({
@@ -26,7 +26,14 @@ const queenEight = (id: string, cards: string, bet: number): Spot => ({
     flop: { cards: "Qh 8h 4c", acts: `HJ check, BTN bet ${bet}` },
   },
 });
-const tensBig = queenEight("tt-big", "Ts Td", 22);
+const tensBig: Spot = {
+  ...queenEight("tt-big", "Ts Td", 22),
+  line: {
+    pre: "HJ raise 12, BTN call",
+    flop: { cards: "Qh 8h 4c", acts: "HJ check, BTN bet 22, HJ call" },
+    turn: { card: "3s", acts: "HJ check, BTN bet 60" },
+  },
+};
 const foursSmall = queenEight("44-small", "4s 4d", 9);
 const aceFiveBig = queenEight("a5-big", "Ah 5h", 22);
 const jackTenSmall = queenEight("jt-small", "Jc Tc", 9);
@@ -45,14 +52,13 @@ const fivesTenHigh: Spot = {
 
 const ninesCrowd: Spot = {
   id: "out-of-position.99-crowd",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "UTG",
   cards: "9d 9h",
   villains: { CO: { type: "rec" }, BTN: { type: "rec" } },
   line: {
-    pre: "UTG raise 20, CO call, BTN call",
-    flop: { cards: "Ts 7s 5d", acts: "UTG check, CO bet 45, BTN call" },
+    pre: "UTG raise 12, CO call, BTN call",
+    flop: { cards: "Ts 7s 5d", acts: "UTG check, CO bet 25, BTN call" },
   },
 };
 
@@ -94,77 +100,78 @@ export const theyStab: Lesson = {
   id: "out-of-position.they-stab",
   title: "I checked, they bet",
   asks: "Big or small? What do I do with each?",
-  summary: "Their size tells you which plan to use, and one idea sorts your whole hand list.",
+  summary:
+    "Their size tells you which plan to use, and it's a different plan for each hand you could have.",
   teaches: ["stab", "bet-sizing-tell"],
   needs: ["out-of-position.what-it-costs"],
   steps: [
     {
-      id: "twenty",
-      title: "Twenty dollars",
+      id: "ten",
+      title: "Ten dollars",
       table: { spot: sevensSmall },
       blocks: [
         {
           kind: "text",
-          text: "You raised [7h 7c] and checked this flop, along with everything else you'd have. The button had a think and slid out $20.\n\nThat's a {stab}: a bet at a pot nobody seems to want. Tap the button's seat if you want to see what you know about them.",
+          text: "You raised [7h 7c] and checked this flop, along with everything else you'd have. The button had a think and slid out $10.\n\nThat's a {stab}: a bet at a pot nobody seems to want. Tap the button's seat if you want to see what you know about them.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "sevens-ten",
+            think: "choose",
+            concepts: ["stab", "showdown-value"],
+            kind: "act",
+            prompt: "$10 to call, $37 in the middle.",
+            options: [
+              {
+                id: "fold",
+                act: "fold",
+                verdict: "wrong",
+                why: "Sevens are ahead of most of what bets $10 here. That's a hand, tonight.",
+              },
+              {
+                id: "call",
+                act: "call",
+                verdict: "best",
+                why: "You beat ace-high, the draws and the smaller pairs, and it costs $10 to keep it that way.",
+              },
+              {
+                id: "raise",
+                act: "raise",
+                size: 1.49,
+                verdict: "wrong",
+                why: "The hands you beat fold and the jacks call. You'd pay $80 to throw away a hand that was winning.",
+              },
+            ],
+            explain:
+              "$10 is a nervous amount. This person bets small with a pair of fours, a draw, or a hope, and sevens are in front of roughly seven in ten of those.",
+          },
+        },
+      ],
+    },
+    {
+      id: "twenty",
+      title: "Twenty dollars",
+      table: { spot: sevensBig },
+      blocks: [
+        {
+          kind: "text",
+          text: "Wind it back. Same sevens, same flop, same person. This time it's $20.",
         },
         {
           kind: "question",
           question: {
             id: "sevens-twenty",
             think: "choose",
-            concepts: ["stab", "showdown-value"],
-            kind: "act",
-            prompt: "$20 to call, $67 in the middle.",
-            options: [
-              {
-                id: "fold",
-                act: "fold",
-                verdict: "wrong",
-                why: "Sevens are ahead of most of what bets $20 here. That's a hand, tonight.",
-              },
-              {
-                id: "call",
-                act: "call",
-                verdict: "best",
-                why: "You beat ace-high, the draws and the smaller pairs, and it costs $20 to keep it that way.",
-              },
-              {
-                id: "raise",
-                act: "raise",
-                size: 1.61,
-                verdict: "wrong",
-                why: "The hands you beat fold and the jacks call. You'd pay $160 to throw away a hand that was winning.",
-              },
-            ],
-            explain:
-              "$20 is a nervous amount. This person bets small with a pair of fours, a draw, or a hope, and sevens are in front of roughly seven in ten of those.",
-          },
-        },
-      ],
-    },
-    {
-      id: "thirty-five",
-      title: "Thirty-five dollars",
-      table: { spot: sevensBig },
-      blocks: [
-        {
-          kind: "text",
-          text: "Wind it back. Same sevens, same flop, same person. This time it's $35.",
-        },
-        {
-          kind: "question",
-          question: {
-            id: "sevens-thirty-five",
-            think: "choose",
             concepts: ["bet-sizing-tell", "showdown-value"],
             kind: "act",
-            prompt: "$35 to call, $82 in the middle.",
+            prompt: "$20 to call, $47 in the middle.",
             options: [
               {
                 id: "fold",
                 act: "fold",
                 verdict: "best",
-                why: "The hands you were beating mostly bet $20. This is jacks, nines, two pair and good draws.",
+                why: "The hands you were beating mostly bet $10. This is jacks, nines, two pair and good draws.",
               },
               {
                 id: "call",
@@ -175,13 +182,13 @@ export const theyStab: Lesson = {
               {
                 id: "raise",
                 act: "raise",
-                size: 1.41,
+                size: 1.19,
                 verdict: "wrong",
                 why: "You need folds, and this is the size they use when they aren't folding.",
               },
             ],
             explain:
-              "Fifteen dollars more and a hand you were happy with goes in the muck. That surprises people. The money isn't what changed your mind, though. It's what the money says about them.",
+              "Ten dollars more and a hand you were happy with goes in the muck. That surprises people. The money isn't what changed your mind, though. It's what the money says about them.",
           },
         },
       ],
@@ -193,14 +200,14 @@ export const theyStab: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Think about it from the button. They've got A-J on a wet flop. Do they bet $20 and hope? No. They want paying, and they want the spades to go away. Out comes $35.\n\nNow they've got pocket fives. They don't love it. They'd quite like you to leave. $20 feels like a bet without feeling like a decision.",
+          text: "Think about it from the button. They've got A-J on a wet flop. Do they bet $10 and hope? No. They want paying, and they want the spades to go away. Out comes $20.\n\nNow they've got pocket fives. They don't love it. They'd quite like you to leave. $10 feels like a bet without feeling like a decision.",
         },
         {
           kind: "spectrum",
           title: "What this button bets on J-9-2",
           rows: [
             {
-              label: "$20",
+              label: "$10",
               parts: [
                 { label: "Two pair and sets", share: 3, tone: "value" },
                 { label: "Jacks", share: 14, tone: "accent" },
@@ -210,7 +217,7 @@ export const theyStab: Lesson = {
               ],
             },
             {
-              label: "$35",
+              label: "$20",
               parts: [
                 { label: "Two pair and sets", share: 10, tone: "value" },
                 { label: "Jacks", share: 32, tone: "accent" },
@@ -224,7 +231,7 @@ export const theyStab: Lesson = {
         },
         {
           kind: "text",
-          text: "That's a {bet-sizing-tell|sizing tell}, and it's one of the commonest in live poker. People pick a size by how they feel. It leaks. Notice it's a lean and not a code: there are still some jacks behind the $20 and some rubbish behind the $35.",
+          text: "That's a {bet-sizing-tell|sizing tell}, and it's one of the commonest in live poker. People pick a size by how they feel. It leaks. Notice it's a lean and not a code: there are still some jacks behind the $10 and some rubbish behind the $20.",
         },
       ],
     },
@@ -235,10 +242,10 @@ export const theyStab: Lesson = {
       blocks: [
         {
           kind: "math",
-          title: "Sevens facing $35",
+          title: "Sevens facing $20",
           lines: [
-            { say: "The pot if you call", sum: "82 + 35", is: 117, unit: "$" },
-            { say: "So you need to win", sum: "35 / 117", is: 30, unit: "%" },
+            { say: "The pot if you call", sum: "47 + 20", is: 67, unit: "$" },
+            { say: "So you need to win", sum: "20 / 67", is: 30, unit: "%" },
             {
               say: "If nobody bet again, sevens would win about 40% of the time against that second strip",
             },
@@ -246,19 +253,19 @@ export const theyStab: Lesson = {
         },
         {
           kind: "text",
-          text: "On paper that's a call with room to spare. Here's the snag. 30% is the price of the **turn card**, not the price of getting to the end. You call, a four comes, you check, and they bet $80. What did the $35 buy?\n\nThis is the seat sending its bill. From the button, sevens could call and then often check it down. From here the other player decides how long the hand lasts, so you collect a good deal less than your 40%. Against big sizes, a hand that only wants a cheap showdown usually isn't going to be sold one.",
+          text: "On paper that's a call with room to spare. Here's the snag. 30% is the price of the **turn card**, not the price of getting to the end. You call, a four comes, you check, and they bet $45. What did the $20 buy?\n\nThis is the seat sending its bill. From the button, sevens could call and then often check it down. From here the other player decides how long the hand lasts, so you collect a good deal less than your 40%. And sevens don't get better while you wait. Two cards in the deck help them. Against big sizes, a hand that only wants a cheap showdown usually isn't going to be sold one.",
         },
         {
           kind: "callout",
           tone: "table",
           title: "When it flips",
-          text: "Some people bet the flop big and then shut down nearly always. If you've seen that twice, call the $35. You're getting your cheap showdown after all.",
+          text: "Some people bet the flop big and then shut down nearly always. If you've seen that twice, call the $20. You're getting your cheap showdown after all.",
         },
       ],
     },
     {
       id: "sort-small",
-      title: "Everything you could have, facing $20",
+      title: "Everything you could have, facing $10",
       table: { spot: kingQueenSmall },
       blocks: [
         {
@@ -272,7 +279,7 @@ export const theyStab: Lesson = {
             think: "choose",
             concepts: ["stab", "check-raise", "showdown-value"],
             kind: "sort",
-            prompt: "They bet $20 into $47. What do you do with each of these?",
+            prompt: "They bet $10 into $27. What do you do with each of these?",
             buckets: [
               { id: "raise", label: "Raise" },
               { id: "call", label: "Call" },
@@ -319,13 +326,13 @@ export const theyStab: Lesson = {
                 id: "aq",
                 label: "[Ah Qc]",
                 in: "call",
-                why: "Good ace-high is ahead of a surprising amount of this, for $20.",
+                why: "Good ace-high is ahead of a surprising amount of this, for $10.",
               },
               {
                 id: "gutshot",
                 label: "[8d 7d]",
                 in: ["fold", "raise"],
-                why: "One card short of nothing. A raise works only if they fold a lot. See the next screen.",
+                why: "Four tens and not much else. A raise works only if they fold a lot. See the next screen.",
               },
               {
                 id: "air",
@@ -347,22 +354,22 @@ export const theyStab: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Say you make it $160. If it had to work by itself, you'd be risking $160 to win $67, and that needs folds seven times in ten. Nobody at this table folds that much.\n\nIt doesn't have to work by itself, because some of your hands win when they're called.",
+          text: "Say you make it $80. If it had to work by itself, you'd be risking $80 to win $37, and that needs folds nearly seven times in ten. Nobody at this table folds that much.\n\nIt doesn't have to work by itself, because some of your hands win when they're called.",
         },
         {
           kind: "compare",
           head: ["You raise with", "Wins if called", "Folds you need"],
           rows: [
             ["[Qs Ts]", "about 60%", "None"],
-            ["[Kd Qd]", "about 40%", "1 in 7"],
+            ["[Kd Qd]", "about 43%", "Hardly any"],
             ["[8d 7d]", "about 20%", "More than half"],
             ["[5h 4h]", "about 10%", "Nearly two in three"],
           ],
-          note: "Against the jacks, good nines and draws that would call $160, and pretending the betting stops there. Later bets shift it a bit both ways.",
+          note: "Against the draws, nines and the odd jack that bet small and then call $80, pretending the betting stops there. Later bets shift it a bit both ways.",
         },
         {
           kind: "text",
-          text: "Now, how often does this button fold to $160 after betting $20? All the ace-high and most of the little pairs go; the jacks and draws don't. Call it four times in ten.\n\nSo Q-T and K-Q are easy raises. The bare {gutshot} isn't, against *this* person. Put somebody there who lets go of nines and tens as well, and it gets close.",
+          text: "Now, how often does this button fold to $80 after betting $10? The ace-high and most of the little pairs go, the draws and jacks don't. In our bots' hands it's about half.\n\nSo Q-T is an easy raise, and K-Q is a decent one: called, it about breaks even, so the folds are profit. Calling with K-Q does roughly as well, and it's no mistake if you'd rather. The bare {gutshot} needs every one of those folds just to get its money back. With [5h 4h] you'd be doing charity work.",
         },
         {
           kind: "callout",
@@ -374,7 +381,7 @@ export const theyStab: Lesson = {
     },
     {
       id: "sort-big",
-      title: "Same hands, facing $35",
+      title: "Same hands, facing $20",
       table: { spot: kingQueenBig },
       blocks: [
         {
@@ -384,7 +391,7 @@ export const theyStab: Lesson = {
             think: "choose",
             concepts: ["bet-sizing-tell", "check-raise"],
             kind: "sort",
-            prompt: "Now it's $35 into $47. Go through them again.",
+            prompt: "Now it's $20 into $27. Go through them again.",
             buckets: [
               { id: "raise", label: "Raise" },
               { id: "call", label: "Call" },
@@ -406,14 +413,14 @@ export const theyStab: Lesson = {
               {
                 id: "kings",
                 label: "[Kc Kh]",
-                in: ["call", "raise"],
-                why: "Calling is the default. If you've watched them pay off big raises with K-J, raise and don't feel clever about it.",
+                in: ["raise", "call"],
+                why: "K-J, Q-J and the draws called a raise from you when they'd bet $10. They'll do it now too. Just call if this one only goes on with two pair.",
               },
               {
                 id: "aj",
                 label: "[Ad Jh]",
-                in: "call",
-                why: "Ahead of the worse jacks, behind the two pairs. A call keeps the worse jacks betting.",
+                in: ["call", "raise"],
+                why: "Ahead of every other jack. Raise it if those jacks pay a raise, call if you've seen them fold one. Next lesson.",
               },
               {
                 id: "nut-flush-draw",
@@ -430,8 +437,8 @@ export const theyStab: Lesson = {
               {
                 id: "kq",
                 label: "[Kd Qd]",
-                in: ["fold", "call"],
-                why: "Close. A ten is four cards, and a king or queen isn't as good as it was against $20.",
+                in: ["call", "fold"],
+                why: "Not a raise any more. As a call it's all right: tens, kings and queens all help it, and it needs three in ten.",
               },
               {
                 id: "sevens",
@@ -447,12 +454,12 @@ export const theyStab: Lesson = {
               },
             ],
             explain:
-              "Both ends move. You raise fewer hands because they fold less, and you fold more because the cheap showdown has gone. What's left in the middle is good: jacks, second pair, real draws. That'll matter on the turn, when they bet again and you still have something.",
+              "Your good hands aren't scared of $20. Worse jacks still pay them. What's gone is the light raise, because they fold less, and the cheap call, because this person isn't finished. What you go on with is good: jacks, second pair, real draws. That'll matter on the turn, when they bet again and you still have something.",
           },
         },
         {
           kind: "text",
-          text: "Look at who switched. K-Q went from a raise to a shrug. Sevens and A-Q went from a call to a fold. The set and the big draw didn't care, because neither one was ever relying on the other person being weak.",
+          text: "Look at who switched. K-Q went from a raise to a call. Sevens and A-Q went from a call to a fold. The set and the big draw didn't care, because neither one was ever relying on the other person being weak.\n\nAnd compare K-Q with sevens. If the betting stopped here they'd both win about 40%. K-Q has ten cards that improve it, though, and sevens have two. When you're first and there's more betting to come, the hand that can get better is worth more than the one that's hanging on.",
         },
       ],
     },
@@ -468,12 +475,12 @@ export const theyStab: Lesson = {
         {
           kind: "question",
           question: {
-            id: "reg-twenty",
+            id: "reg-ten",
             think: "read",
             concepts: ["bet-sizing-tell", "reg"],
             kind: "choice",
             prompt:
-              "A {reg} has bet a bit under half the pot on all four flops you've checked to them. One was a set, one was king-high. They bet $20 here. What's it say?",
+              "A {reg} has bet a bit under half the pot on all four flops you've checked to them. One was a set, one was king-high. They bet $10 here. What's it say?",
             options: [
               {
                 id: "weak",
@@ -507,7 +514,7 @@ export const theyStab: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You raised [Kd Qd] and two people called. You checked, and the **cutoff** bet $30 into $67. The button folded.\n\nIt's under half the pot, so is it the nervous bet? Think about where it came from. The cutoff bet with the button still to speak. A shy stab like that has to get past two people, and most players know it. A small bet into a crowd is stronger than the same bet into you alone.",
+          text: "You raised [Kd Qd] and two people called. You checked, and the **cutoff** bet $15 into $39. The button folded.\n\nIt's under half the pot, so is it the nervous bet? Think about where it came from. The cutoff bet with the button still to speak. A shy stab like that has to get past two people, and most players know it. A small bet into a crowd is stronger than the same bet into you alone.",
         },
         {
           kind: "question",
@@ -516,7 +523,7 @@ export const theyStab: Lesson = {
             think: "choose",
             concepts: ["multiway", "fold-equity"],
             kind: "act",
-            prompt: "$30 to call, $97 in the middle.",
+            prompt: "$15 to call, $54 in the middle.",
             options: [
               {
                 id: "fold",
@@ -528,7 +535,7 @@ export const theyStab: Lesson = {
                 id: "call",
                 act: "call",
                 verdict: "best",
-                why: "Needs about 24% and has it. Nobody's left to raise you, either.",
+                why: "Needs about 22%, wins about 37% of the showdowns. Nobody's left to raise you, either.",
               },
               {
                 id: "raise",
@@ -539,7 +546,7 @@ export const theyStab: Lesson = {
               },
             ],
             explain:
-              "Same cards, same flop, nearly the same share of the pot. Heads-up you raised it. Here they fold less, so your hand needs more, and a gutshot with {overcard|overcards} isn't more. The idea is the same one. It just runs the other way with company.",
+              "Same cards, same flop, nearly the same share of the pot. Heads-up you could raise it. Our bots fold to that raise about half the time heads-up, and one time in four here. A gutshot with {overcard|overcards} was relying on those folds. So it stops being a raise and goes back to being a cheap call.",
           },
         },
       ],
@@ -560,7 +567,7 @@ export const theyStab: Lesson = {
                 think: "choose",
                 concepts: ["stab"],
                 kind: "act",
-                prompt: "You have sevens. The {rec} bets $20 into $47.",
+                prompt: "You have sevens. The {rec} bets $10 into $27.",
                 options: [
                   {
                     id: "fold",
@@ -577,7 +584,7 @@ export const theyStab: Lesson = {
                   {
                     id: "raise",
                     act: "raise",
-                    size: 1.61,
+                    size: 1.49,
                     verdict: "wrong",
                     why: "Folds out what you beat.",
                   },
@@ -591,7 +598,7 @@ export const theyStab: Lesson = {
                 id: "big",
                 changes: "size",
                 from: "start",
-                say: "Make it $35.",
+                say: "Make it $20.",
                 table: { spot: sevensBig },
                 question: {
                   id: "big",
@@ -614,7 +621,7 @@ export const theyStab: Lesson = {
                     },
                     {
                       id: "none",
-                      label: "None really: it's only fifteen dollars more",
+                      label: "None really: it's only ten dollars more",
                       verdict: "wrong",
                       why: "To you. To someone who sizes by feel it's a different feeling.",
                     },
@@ -623,13 +630,13 @@ export const theyStab: Lesson = {
                     "What's left is a lot of hands that beat sevens or can't wait to bet again. Fold.",
                 },
                 shift:
-                  "Your hand is the same and the price barely moved, from 23% to 30%. The list of hands moved a long way, and the fold comes from the list.",
+                  "Your hand is the same and the price only moved from 21% to 30%. The list of hands moved a long way, and the fold comes from the list.",
               },
               {
                 id: "kq-big",
                 changes: "cards",
                 from: "last",
-                say: "Still $35. Now you have [Kd Qd].",
+                say: "Still $20. Now you have [Kd Qd].",
                 table: { spot: kingQueenBig },
                 question: {
                   id: "kq-big",
@@ -641,64 +648,64 @@ export const theyStab: Lesson = {
                     {
                       id: "fold",
                       act: "fold",
-                      verdict: "best",
-                      why: "Four clean cards, some doubtful ones, and three streets of going first.",
+                      verdict: "fine",
+                      why: "Not a crime. If this person always bets the turn too, it's right.",
                     },
                     {
                       id: "call",
                       act: "call",
-                      verdict: "fine",
-                      why: "Close on the price. You need them to slow down on the turn, and big bets often don't.",
+                      verdict: "best",
+                      why: "You need three in ten and you'd win about four. A ten makes a straight that nobody sees coming.",
                     },
                     {
                       id: "raise",
                       act: "raise",
-                      size: 1.41,
+                      size: 1.19,
                       verdict: "wrong",
-                      why: "Needs folds about four times in ten from the part of their range that folds least.",
+                      why: "They let go about a third of the time now. The other two-thirds, you've put $100 in with king-high.",
                     },
                   ],
                   explain:
-                    "A raise wins when they let go or when you get there. They won't often do the first and you won't often do the second.",
+                    "Against $10 the raise worked because half of what they had gave up. That half mostly isn't here. So take the price, look at one card, and let it go if you miss and they bet again.",
                 },
                 shift:
-                  "Different hand, same answer, different reason. Sevens folded because they couldn't afford a showdown. K-Q folds because there's nobody to push out.",
+                  "Same bet, same 40% if it all got checked down, different answer. Sevens can only hang on. K-Q can turn into something.",
               },
               {
                 id: "kq-small",
                 changes: "size",
                 from: "last",
-                say: "Keep K-Q. Shrink the bet back to $20.",
+                say: "Keep K-Q. Shrink the bet back to $10.",
                 table: { spot: kingQueenSmall },
                 question: {
                   id: "kq-small",
                   think: "choose",
                   concepts: ["fold-equity", "check-raise"],
                   kind: "act",
-                  prompt: "$20 to call, $67 in the middle.",
+                  prompt: "$10 to call, $37 in the middle.",
                   options: [
                     {
                       id: "fold",
                       act: "fold",
                       verdict: "wrong",
-                      why: "You had something to say about $20 even with sevens.",
+                      why: "You had something to say about $10 even with sevens.",
                     },
                     {
                       id: "call",
                       act: "call",
                       verdict: "fine",
-                      why: "The price is right. You just don't win it when you miss, and you'll usually miss.",
+                      why: "About as good, in the long run. You just don't win it when you miss.",
                     },
                     {
                       id: "raise",
                       act: "raise",
-                      size: 1.61,
+                      size: 1.49,
                       verdict: "best",
                       why: "Ace-high and little pairs go. When the jacks call you still have a draw.",
                     },
                   ],
                   explain:
-                    "They fold far more often than the one time in seven you need. That turns a hand that wasn't worth $35 into one worth $160.",
+                    "They fold about half the time, and when they don't, K-Q roughly gets its money back. That's a raise with a hand that couldn't make one a minute ago.",
                 },
                 shift:
                   "Your cards got no better. Their hands got worse, and that's what a bluff with outs is made of.",
@@ -707,14 +714,14 @@ export const theyStab: Lesson = {
                 id: "reg",
                 changes: "player",
                 from: "start",
-                say: "Sevens again, $20 again. The button's a reg who bets that amount on every flop.",
+                say: "Sevens again, $10 again. The button's a reg who bets that amount on every flop.",
                 table: { spot: sevensReg },
                 question: {
                   id: "reg",
                   think: "choose",
                   concepts: ["reg", "showdown-value"],
                   kind: "act",
-                  prompt: "$20 to call, $67 in the middle.",
+                  prompt: "$10 to call, $37 in the middle.",
                   options: [
                     {
                       id: "fold",
@@ -726,12 +733,12 @@ export const theyStab: Lesson = {
                       id: "call",
                       act: "call",
                       verdict: "best",
-                      why: "They bet king-high here too, and it's $20. Be ready to go if they fire again.",
+                      why: "They bet king-high here too, and it's $10. Be ready to go if they fire again.",
                     },
                     {
                       id: "raise",
                       act: "raise",
-                      size: 1.61,
+                      size: 1.49,
                       verdict: "wrong",
                       why: "Still folds only what you beat, and this one might play back.",
                     },
@@ -740,11 +747,11 @@ export const theyStab: Lesson = {
                     "They bet this board a lot, so there's plenty you beat. You just can't assume the hand is weak because the bet is.",
                 },
                 shift:
-                  "The play stayed the same and the reason didn't. Against the rec you called because $20 means weak. Here you call because they bet everything.",
+                  "The play stayed the same and the reason didn't. Against the rec you called because $10 means weak. Here you call because they bet everything.",
               },
             ],
             lesson:
-              "You were asked the same thing five times: what does this bet leave them with? Your cards only decide what you do about it.",
+              "Five times you had to say what the bet left them with before your own cards were any use to you.",
           },
         },
       ],
@@ -752,7 +759,7 @@ export const theyStab: Lesson = {
   ],
   takeaways: [
     "Small bet: raise good hands and good draws, call with anything that can win a showdown, fold nothing-hands.",
-    "Big bet: raise the hands that beat their favourites, call with real pairs and draws, fold the little pairs.",
+    "Big bet: good hands still raise if worse ones pay. The light raises and the little pairs go.",
     "The more they'll fold, the less your hand needs.",
     "A small bet into two people isn't the nervous kind.",
   ],
@@ -775,7 +782,7 @@ export const theyStab: Lesson = {
           think: "choose",
           concepts: ["air"],
           kind: "act",
-          prompt: "You raised it to be sociable. Now it's $20 to go.",
+          prompt: "You raised it to be sociable. Now it's $10 to go.",
           options: [
             {
               id: "fold",
@@ -792,7 +799,7 @@ export const theyStab: Lesson = {
             {
               id: "raise",
               act: "raise",
-              size: 1.61,
+              size: 1.49,
               verdict: "wrong",
               why: "It has to work about two times in three. This button's jacks and draws come along too often.",
             },
@@ -877,7 +884,7 @@ export const theyStab: Lesson = {
       tags: {
         level: 2,
         players: ["rec"],
-        street: "flop",
+        street: "turn",
         depth: "deep",
         position: "out",
         pot: "single",
@@ -886,6 +893,7 @@ export const theyStab: Lesson = {
       questions: [
         {
           id: "flop",
+          at: { street: "flop", acts: 2 },
           think: "choose",
           concepts: ["bet-sizing-tell", "showdown-value"],
           kind: "act",
@@ -894,14 +902,14 @@ export const theyStab: Lesson = {
             {
               id: "fold",
               act: "fold",
-              verdict: "fine",
-              why: "A little early. Tens still beat eights, hearts and the odd pair of nines.",
+              verdict: "best",
+              why: "More than half of what they bet $22 with already has a queen or better, and there's a turn to come.",
             },
             {
               id: "call",
               act: "call",
-              verdict: "best",
-              why: "Once. It's the top of your middling hands, and there's plenty of heart draw in that bet.",
+              verdict: "fine",
+              why: "Close. You'd win about four in ten if it stopped here. Right against somebody who bets once and quits.",
             },
             {
               id: "raise",
@@ -912,14 +920,14 @@ export const theyStab: Lesson = {
             },
           ],
           explain:
-            "Sevens folded to the big bet on J-9-2. Tens here are a better grade of the same thing: it takes a queen or better to beat them, near enough, and there are fewer of those than there were jacks and nines.",
+            "Tens look so much better than sevens did on J-9-2, and they're the same hand. One card on the board beats them, two in the deck help them, and the bet says the other person likes that card. Bigger pair, same problem.",
         },
         {
           id: "next",
           think: "predict",
           concepts: ["showdown-value"],
           kind: "choice",
-          prompt: "You call, it's a black three on the turn, and they bet $60. Now what?",
+          prompt: "Say you called anyway. The turn's a black three, and they bet $60. Now what?",
           options: [
             {
               id: "raise",
@@ -941,7 +949,7 @@ export const theyStab: Lesson = {
             },
           ],
           explain:
-            "“Once” was the plan. The second bet is what you were calling to find out about.",
+            "If you call with tens, this is the bill you're agreeing to look at. Know before the $22 goes in that you aren't paying it.",
         },
       ],
     },
@@ -1033,19 +1041,19 @@ export const theyStab: Lesson = {
             {
               id: "call",
               act: "call",
-              verdict: "best",
+              verdict: "fine",
               why: "$9 to win $36 and whatever a nine is worth. Cheap enough to be first for.",
             },
             {
               id: "raise",
               act: "raise",
               size: 1.13,
-              verdict: "fine",
-              why: "Fine if you've seen this person let go of eights. If they stick with any pair, you're short of help.",
+              verdict: "best",
+              why: "About half of what bets $9 lets go. When it doesn't, you still win about one time in three.",
             },
           ],
           explain:
-            "The help here is thin: four nines, and overcards only to the eight. Small bets make thin raises possible. They don't make them compulsory.",
+            "It needed 62% with no help. A third of the time you win anyway, and that brings the folds you need down to about one in five. Small bets are where the thin raises live. Against somebody who won't fold an eight, call and look for a nine.",
         },
       ],
     },
@@ -1091,8 +1099,8 @@ export const theyStab: Lesson = {
             {
               id: "at",
               label: "[Ad Th]",
-              in: "call",
-              why: "Good, and not good enough to want $200 in.",
+              in: ["call", "raise"],
+              why: "Best ten there is. Call if you don't know them. Raise if you've seen a worse ten pay one.",
             },
             {
               id: "qj",
@@ -1211,7 +1219,7 @@ export const theyStab: Lesson = {
           concepts: ["multiway"],
           kind: "choice",
           prompt:
-            "The cutoff bet $45 into $67 and the button came along. What does that second $45 change?",
+            "The cutoff bet $25 into $39 and the button came along. What does that second $25 change?",
           options: [
             {
               id: "nothing",
@@ -1241,7 +1249,7 @@ export const theyStab: Lesson = {
           think: "choose",
           concepts: ["multiway", "showdown-value"],
           kind: "act",
-          prompt: "Nines on [Ts 7s 5d]. $45 to call, $157 in the middle.",
+          prompt: "Nines on [Ts 7s 5d]. $25 to call, $89 in the middle.",
           options: [
             {
               id: "fold",
@@ -1325,15 +1333,16 @@ export const theyStab: Lesson = {
       questions: [
         {
           id: "flop-size",
+          at: { street: "flop", acts: 2 },
           think: "read",
           concepts: ["bet-sizing-tell"],
           kind: "choice",
           prompt:
-            "Back on the flop, they bet $15 into $47 and you called with ace-queen. What was that call beating?",
+            "They bet $15 into $47, and you're going to call with ace-queen. What does that call beat?",
           options: [
             {
               id: "nothing",
-              label: "Nothing. It was a call to hit something",
+              label: "Nothing. It's a call to hit something",
               verdict: "wrong",
               why: "Ace-queen is ahead of a good share of small bets without any help.",
             },

@@ -26,7 +26,8 @@ const foursShort = vary(foursOpen, {
   id: "math.later-fours-short",
   villains: { UTG: { stack: 80 } },
 });
-const foursManiac = vary(foursOpen, {
+const foursDeep = vary(foursOpen, { id: "math.later-fours-deep", stack: 300 });
+const foursManiac = vary(foursDeep, {
   id: "math.later-fours-maniac",
   villains: {
     UTG: {
@@ -38,16 +39,15 @@ const foursManiac = vary(foursOpen, {
 
 export const sixFiveFlush: Spot = {
   id: "math.later-65-flush",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "6s 5s",
   villains: { HJ: { type: "nit", notes: "Has shoved one river all week. It was the nuts." } },
   line: {
-    pre: "HJ raise 20, BTN call",
-    flop: { cards: "Qs 9s 2d", acts: "HJ bet 25, BTN call" },
+    pre: "HJ raise 10, BTN call",
+    flop: { cards: "Qs 9s 2d", acts: "HJ bet 15, BTN call" },
     turn: { card: "7h", acts: "HJ check, BTN check" },
-    river: { card: "3s", acts: "HJ bet 60, BTN raise 180, HJ allin" },
+    river: { card: "3s", acts: "HJ bet 30, BTN raise 90, HJ allin" },
   },
 };
 
@@ -262,7 +262,7 @@ export const LATER_MONEY: Lesson = {
         },
         {
           kind: "text",
-          text: "One stack in three. From someone who can't fold queens on a low board, that's reasonable.\n\nThe shortcut: **look for fifteen to twenty times the call behind.** $10 to call wants $150 to $200. Under ten times, you'd need him to go broke nearly every time you hit, and people aren't that polite.",
+          text: "One stack in three. From someone who can't fold queens on a low board, that's reasonable.\n\nThe shortcut: **look for fifteen to twenty times the call behind.** $10 to call wants $150 to $200. At ten times the call he'd have to go broke six times in ten when you hit. At seven times it's nine in ten, and people aren't that polite. (Even the good end isn't free money: now and then he flops a bigger set.)",
         },
         {
           kind: "question",
@@ -480,7 +480,7 @@ export const LATER_MONEY: Lesson = {
                     "You can call here and play it carefully: bet for value once, don't get raised off your chair. The deeper you are, the more the hand depends on being able to stop.",
                 },
                 shift:
-                  "Same price, same outs, same person. The best and the worst that can happen both grew, and the worst grew more.",
+                  "The price and the outs didn't budge. The best and the worst that can happen both grew, and the worst grew more.",
               },
               {
                 id: "deep-ace",
@@ -683,62 +683,76 @@ export const LATER_MONEY: Lesson = {
         id: "fours",
         title: "Pocket fours, $10 to call",
         start: {
-          table: { spot: foursOpen },
+          table: { spot: foursShort },
           question: {
             id: "start",
             think: "choose",
-            concepts: ["set-mining"],
+            concepts: ["set-mining", "effective-stack"],
             kind: "act",
-            prompt: "The nit raised under the gun. $190 behind.",
+            prompt:
+              "A nit makes it $10 under the gun and has $70 left. You've got $200, if that helps.",
             options: [
               {
                 id: "fold",
                 act: "fold",
-                verdict: "wrong",
-                why: "Nineteen times the call, and a hand over there that'll pay.",
+                verdict: "best",
+                why: "You need $62 a hit and there's only $70. He'd have to go broke nine times in ten.",
               },
-              { id: "call", act: "call", verdict: "best", why: "Right depth, right person." },
+              {
+                id: "call",
+                act: "call",
+                verdict: "wrong",
+                why: "Seven times the call. Your $200 doesn't help: you can only win his.",
+              },
             ],
             explain:
-              "You need his stack about one time in three when you hit. Against big pairs on a low board that's fair.",
+              "He's exactly who you want, and he hasn't got the chips. You flop your four one time in eight and a half, and there isn't enough at the end of it.",
           },
         },
         twists: [
           {
-            id: "short",
+            id: "deeper",
             changes: "depth",
             from: "start",
-            say: "He started the hand with $80.",
-            table: { spot: foursShort },
+            say: "You both have $300.",
+            table: { spot: foursDeep },
             question: {
-              id: "short",
-              think: "choose",
-              concepts: ["set-mining", "effective-stack"],
-              kind: "act",
-              prompt: "$70 behind him. You've got $200, if that helps.",
+              id: "deeper",
+              think: "predict",
+              concepts: ["set-mining", "implied-odds"],
+              kind: "choice",
+              prompt:
+                "$290 behind him now, and you still need about $62 a hit. How often does he have to lose the lot?",
               options: [
                 {
-                  id: "fold",
-                  act: "fold",
+                  id: "fifth",
+                  label: "About one time in five",
                   verdict: "best",
-                  why: "You need $62 a hit and there's only $70. He'd have to stack off nine times in ten.",
+                  why: "62 out of 290. A nit with an overpair will manage that.",
                 },
                 {
-                  id: "call",
-                  act: "call",
+                  id: "half",
+                  label: "About half the time",
                   verdict: "wrong",
-                  why: "Seven times the call. Your $200 doesn't help: you can only win his.",
+                  why: "Then you'd be looking for $145 a hit. You only need $62.",
+                },
+                {
+                  id: "nearly-all",
+                  label: "Nearly every time, same as before",
+                  verdict: "wrong",
+                  why: "The bill's the same and the prize is four times bigger.",
                 },
               ],
-              explain: "Same fours, same nit, same $10. There's nothing to win at the end of it.",
+              explain: "Twenty-nine times the call behind him. Call, and don't lose any sleep.",
             },
-            shift: "The odds of a set didn't move. The prize went from $190 to $70.",
+            shift:
+              "The odds of a set didn't move and neither did the $10. The prize went from $70 to $290, and a fold turned into an easy call.",
           },
           {
             id: "maniac",
             changes: "player",
-            from: "start",
-            say: "$200 stacks again. The raiser's a {maniac} who gives up when somebody plays back.",
+            from: "last",
+            say: "Still $300. The raiser's a {maniac} who gives up when somebody plays back.",
             table: { spot: foursManiac },
             question: {
               id: "maniac",
@@ -775,7 +789,7 @@ export const LATER_MONEY: Lesson = {
           },
         ],
         lesson:
-          "“Small pair, call” is right most of the time, and it's worth knowing which reason you're using. One needs his stack. The other needs his bad habits.",
+          "“Small pair, call” is often right, and it's worth knowing which reason you're using. One needs his stack. The other needs his bad habits.",
       },
     },
     {
@@ -787,19 +801,19 @@ export const LATER_MONEY: Lesson = {
           think: "predict",
           concepts: ["reverse-implied-odds"],
           kind: "choice",
-          prompt: "Stacks go from $200 to $1,000. Which of these hands gets worse?",
+          prompt: "Stacks go from $200 to $600. Which of these hands gets worse?",
           options: [
             {
               id: "king-ten",
               label: "[Kd Tc], facing a tight player's raise",
               verdict: "best",
-              why: "Flop a king and the only hands that play for $1,000 are ace-king, kings up and sets.",
+              why: "Flop a king and the only hands that play for $600 are ace-king, kings up and sets.",
             },
             {
               id: "sixes",
               label: "[6h 6d], calling a raise",
               verdict: "wrong",
-              why: "Sets love depth. There's five times as much to win.",
+              why: "Sets love depth. There's three times as much to win.",
             },
             {
               id: "ace-four",
@@ -832,7 +846,7 @@ export const LATER_MONEY: Lesson = {
           concepts: ["nit", "reverse-implied-odds"],
           kind: "choice",
           prompt:
-            "You were drawing to spades, got there, and raised his $60 to $180. He's moved in for $955 in all. What is it?",
+            "You were drawing to spades, got there, and raised his $30 to $90. He's moved in for $275 in all. What is it?",
           options: [
             {
               id: "bigger-flush",
@@ -844,7 +858,7 @@ export const LATER_MONEY: Lesson = {
               id: "set",
               label: "Three queens or three nines",
               verdict: "wrong",
-              why: "He'd call $180 with those and hope. A nit doesn't shove a set into three spades.",
+              why: "He'd call $90 with those and hope. A nit doesn't shove a set into three spades.",
             },
             {
               id: "one-spade",
@@ -854,20 +868,20 @@ export const LATER_MONEY: Lesson = {
             },
           ],
           explain:
-            "Think about which hands want to play for $955 here. It's a list of flushes, and yours is close to the bottom of it.",
+            "Think about which hands want to play for $275 here. It's a list of flushes, and yours is close to the bottom of it.",
         },
         {
           id: "move",
           think: "choose",
           concepts: ["reverse-implied-odds"],
           kind: "act",
-          prompt: "It's $775 more to win $1,232.",
+          prompt: "It's $185 more to win $418.",
           options: [
             {
               id: "fold",
               act: "fold",
               verdict: "best",
-              why: "You need to be good nearly four times in ten against a man who only does this with better.",
+              why: "You need to be good three times in ten against a man who only does this with better.",
             },
             {
               id: "call",
@@ -877,7 +891,7 @@ export const LATER_MONEY: Lesson = {
             },
           ],
           explain:
-            "775 ÷ 2,007 is 39%. This is the one time in ten from the lesson, and it's most of a $1,000 stack. Folding a flush hurts for a minute. Next time, call the $60 and turn your hand over.",
+            "185 ÷ 603 is 31%. This is the one time in ten from the lesson, and it's most of your stack. Folding a flush hurts for a minute. Next time, call the $30 and turn your hand over.",
         },
       ],
     },

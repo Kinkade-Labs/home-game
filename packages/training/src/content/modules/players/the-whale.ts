@@ -4,8 +4,7 @@ import type { Lesson } from "../../types";
 /** The whale limps in with most of the deck, so their lead at a ten-high flop has it all in there. */
 export const whaleLeads: Spot = {
   id: "players.whale-leads",
-  blinds: [2, 5],
-  stack: 1500,
+  stack: 500,
   hero: "BTN",
   cards: "Ac Tc",
   villains: {
@@ -17,8 +16,8 @@ export const whaleLeads: Spot = {
     BB: { type: "reg" },
   },
   line: {
-    pre: "HJ call, BTN raise 35, SB fold, BB fold, HJ call",
-    flop: { cards: "Th 6d 3s", acts: "HJ bet 40" },
+    pre: "HJ call, BTN raise 14, SB fold, BB fold, HJ call",
+    flop: { cards: "Th 6d 3s", acts: "HJ bet 16" },
   },
 };
 const regLeads = vary(whaleLeads, {
@@ -34,24 +33,28 @@ const whaleLeadsFives = vary(whaleLeads, { id: "players.whale-leads-queen-four",
 export const whaleRiver = vary(whaleLeads, {
   id: "players.whale-river",
   line: {
-    flop: { cards: "Th 6d 3s", acts: "HJ bet 40, BTN raise 130, HJ call" },
-    turn: { card: "9c", acts: "HJ check, BTN bet 220, HJ call" },
+    flop: { cards: "Th 6d 3s", acts: "HJ bet 16, BTN raise 52, HJ call" },
+    turn: { card: "9c", acts: "HJ check, BTN bet 90, HJ call" },
     river: { card: "2h", acts: "HJ check" },
   },
+});
+
+const whaleShoves = vary(whaleLeads, {
+  id: "players.whale-shoves",
+  line: { flop: { cards: "Th 6d 3s", acts: "HJ bet 16, BTN raise 52, HJ allin" } },
 });
 
 /** A raise, a whale in the middle, and you with ace-queen. */
 export const whaleInTheMiddle: Spot = {
   id: "players.whale-in-the-middle",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "BTN",
   cards: "Ah Qs",
   villains: {
     HJ: { type: "reg", notes: "Raising a lot tonight, and folding when somebody re-raises." },
     CO: { type: "whale", notes: "Has called the last six raises in a row." },
   },
-  line: { pre: "HJ raise 20, CO call" },
+  line: { pre: "HJ raise 10, CO call" },
 };
 const whaleMiddleSuited = vary(whaleInTheMiddle, {
   id: "players.whale-middle-sixfive",
@@ -111,8 +114,6 @@ const nineEight = vary(whaleTopPair, { id: "players.whale-nine-eight", cards: "9
 
 const yourOwnJunk: Spot = {
   id: "players.your-own-junk",
-  blinds: [2, 5],
-  stack: 500,
   hero: "CO",
   cards: "9h 4h",
   villains: { HJ: { type: "whale", notes: "Just won a big one with nine-four." } },
@@ -120,8 +121,6 @@ const yourOwnJunk: Spot = {
 };
 const wholeNewSeat: Spot = {
   id: "players.whale-limps",
-  blinds: [2, 5],
-  stack: 500,
   hero: "BTN",
   cards: "Kd Jh",
   villains: { HJ: { type: "whale", notes: "Limps, then calls the raise. Any raise." } },
@@ -137,12 +136,12 @@ export const THE_WHALE: Lesson = {
   steps: [
     {
       id: "lead",
-      title: "Forty dollars with ideas",
+      title: "Sixteen dollars with ideas",
       table: { spot: whaleLeads },
       blocks: [
         {
           kind: "text",
-          text: "Third buy-in, best mood at the table. They limp, you make it $35 with [Ac Tc] to get everybody else out, and they call without looking down. The flop's [Th 6d 3s] and they bet $40 straight at you.\n\nWhat's a $40 bet from somebody who plays most of the deck?",
+          text: "Third buy-in, best mood at the table. They limp, you make it $14 with [Ac Tc] to get everybody else out, and they call without looking down. The flop's [Th 6d 3s] and they bet $16 straight at you.\n\nWhat's a $16 bet from somebody who plays most of the deck?",
         },
         {
           kind: "question",
@@ -179,7 +178,7 @@ export const THE_WHALE: Lesson = {
             think: "choose",
             concepts: ["whale", "value-bet"],
             kind: "act",
-            prompt: "$117 in the middle, $40 to call.",
+            prompt: "$47 in the middle, $16 to call.",
             options: [
               {
                 id: "fold",
@@ -196,7 +195,7 @@ export const THE_WHALE: Lesson = {
               {
                 id: "raise",
                 act: "raise",
-                to: 130,
+                to: 52,
                 verdict: "best",
                 why: "Any ten calls. Any six calls. Five-four calls. They came to play a big pot; have one with top pair.",
               },
@@ -204,11 +203,11 @@ export const THE_WHALE: Lesson = {
                 id: "shove",
                 act: "allin",
                 verdict: "wrong",
-                why: "$1,465 to win $117. That's the one bet that might make even them think.",
+                why: "$486 to win $47. That's the one bet that might make even them think.",
               },
             ],
             explain:
-              "Raise, for the most ordinary reason there is: worse hands pay. They'll call $130 with about the same hands they'd call $80 with.",
+              "Raise, for the most ordinary reason there is: worse hands pay. They'll call $52 with about the same hands they'd call $35 with.",
           },
         },
       ],
@@ -240,7 +239,7 @@ export const THE_WHALE: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "A reg raises to $20 and the whale calls, as they've called the last six. You're on the button with [Ah Qs].\n\nIf you call, there are at least three of you, and one of them is good.",
+          text: "A reg raises to $10 and the whale calls, as they've called the last six. You're on the button with [Ah Qs].\n\nIf you call, there are at least three of you, and one of them is good.",
         },
         {
           kind: "question",
@@ -249,7 +248,7 @@ export const THE_WHALE: Lesson = {
             think: "choose",
             concepts: ["squeeze", "isolation", "whale"],
             kind: "act",
-            prompt: "$47 in the middle.",
+            prompt: "$23 in the middle.",
             options: [
               {
                 id: "fold",
@@ -266,9 +265,9 @@ export const THE_WHALE: Lesson = {
               {
                 id: "raise",
                 act: "raise",
-                to: 100,
+                to: 45,
                 verdict: "best",
-                why: "The reg folds most of what they opened. The whale either comes along with worse or gives you $47.",
+                why: "The reg folds most of what they opened. The whale either comes along with worse or gives you $23.",
               },
             ],
             explain:
@@ -284,7 +283,7 @@ export const THE_WHALE: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Back to ace-ten. They called the $130, you bet $220 at the [9c] and they called that. The river's a deuce and they check. There's $777 out there.\n\nThe usual voice says “it's only one pair and this pot's enormous”. Against most people, that's a good voice.",
+          text: "Back to ace-ten. They called the $52, you bet $90 at the [9c] and they called that. The river's a deuce and they check. There's $315 out there.\n\nThe usual voice says “it's only one pair and this pot's enormous”. Against most people, that's a good voice.",
         },
         {
           kind: "thinking",
@@ -296,9 +295,9 @@ export const THE_WHALE: Lesson = {
             { think: "goal", text: "Get called by worse. There's no shortage." },
             {
               think: "predict",
-              text: "A six pays $300. A ten or a nine pays $500. If they raise, it's real enough.",
+              text: "A ten pays whatever I ask. Nines and sixes pay $100, and most of them pay $200. If they raise, it's real enough.",
             },
-            { think: "choose", text: "Bet, and pick a number that a six can live with." },
+            { think: "choose", text: "Bet, and set the price for the tens." },
           ],
         },
         {
@@ -308,9 +307,9 @@ export const THE_WHALE: Lesson = {
             think: "choose",
             concepts: ["thin-value", "inelastic", "whale"],
             kind: "size",
-            prompt: "$777 in the middle, $1,115 behind.",
+            prompt: "$315 in the middle, $344 behind.",
             from: 0.1,
-            to: 1.3,
+            to: 1,
             bands: [
               {
                 upTo: 0.3,
@@ -318,18 +317,13 @@ export const THE_WHALE: Lesson = {
                 why: "They pay it instantly. That's your clue it was too small.",
               },
               {
-                upTo: 0.8,
+                upTo: 1,
                 verdict: "best",
-                why: "Tens, nines and sixes all call, and it's a proper bet.",
-              },
-              {
-                upTo: 1.3,
-                verdict: "fine",
-                why: "Often right against the wildest of them. With one pair, 300 blinds deep, a little restraint is allowed.",
+                why: "Every ten is still here, and enough nines and sixes come along to keep it company.",
               },
             ],
             explain:
-              "Ask for the most the *worst* hand that calls will pay. They're still calling with sixes here. Size doesn't come into it much, unless it's everything they've got.",
+              "Count the customers. There are 40 combos of worse tens, and those pay anything. There are about 125 of nines and sixes, happy at $100 and starting to think at $250. Against them, 66 combos of two pair and better. So $100 gets everybody, and $200 loses a few small pairs and collects double from the rest. Go up from there if you've seen this person pay a really big one.",
           },
         },
       ],
@@ -340,7 +334,7 @@ export const THE_WHALE: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "So far that's the station with a drink in their hand. Here's the difference: whales **bet**. They lead out, they stab when it's quiet, they raise a flush draw because it's pretty.\n\nSo you can't fold to every bet the way you do against the caller. And you can't call them all either: the really big ones still lean strong.",
+          text: "So far that's a station with a drink. What's different is that whales **bet**. They lead out, they stab when it's quiet, they raise a flush draw because it's pretty.\n\nSo you can't fold to every bet the way you do against the caller. And you can't call them all either: the really big ones still lean strong.",
         },
         {
           kind: "compare",
@@ -423,7 +417,10 @@ export const THE_WHALE: Lesson = {
             ["Size", "Big. Ask for what the worst caller will pay"],
             ["Bluffs", "None"],
             ["They bet", "Small: call lighter. Big: respect it"],
-            ["They raise", "Two pair and up, and some fun. Keep your best pairs"],
+            [
+              "They raise",
+              "Two pair and up, and some fun. Keep your best pairs, unless it's for your whole stack",
+            ],
           ],
         },
         {
@@ -434,7 +431,7 @@ export const THE_WHALE: Lesson = {
     },
     {
       id: "what-if",
-      title: "The $40 lead",
+      title: "The $16 lead",
       blocks: [
         {
           kind: "what-if",
@@ -445,23 +442,33 @@ export const THE_WHALE: Lesson = {
               table: { spot: whaleLeads },
               question: {
                 id: "start",
-                think: "choose",
-                concepts: ["whale", "donk-bet"],
-                kind: "act",
-                prompt: "[Ac Tc] on [Th 6d 3s]. The whale leads $40.",
+                think: "goal",
+                concepts: ["whale", "value-bet"],
+                kind: "choice",
+                prompt:
+                  "[Ac Tc] on [Th 6d 3s], the whale leads $16 and you're raising. What are you hoping for?",
                 options: [
-                  { id: "fold", act: "fold", verdict: "wrong", why: "No." },
-                  { id: "call", act: "call", verdict: "fine", why: "Good, and a bit quiet." },
                   {
-                    id: "raise",
-                    act: "raise",
-                    to: 130,
+                    id: "fold",
+                    label: "A fold: take the $47 while you're ahead",
+                    verdict: "wrong",
+                    why: "You win about eight times in ten from here. Folds are what you don't want.",
+                  },
+                  {
+                    id: "call",
+                    label: "A call from a worse pair",
                     verdict: "best",
-                    why: "Worse tens and sixes pay it.",
+                    why: "Tens, sixes, threes, and draws paying too much. That's a long queue.",
+                  },
+                  {
+                    id: "learn",
+                    label: "To find out where you stand",
+                    verdict: "wrong",
+                    why: "They'd call with a six and with a set. You'd have learned nothing for $52.",
                   },
                 ],
                 explain:
-                  "Their bet could be any pair or a mood. You have the best pair and the best kicker.",
+                  "A raise for worse hands to call. Keep that sentence and see what survives.",
               },
             },
             twists: [
@@ -469,7 +476,7 @@ export const THE_WHALE: Lesson = {
                 id: "reg",
                 changes: "player",
                 from: "start",
-                say: "Now it's a {reg} who limped, called your $35, and leads $40.",
+                say: "Now it's a {reg} who limped, called your $14, and leads $16.",
                 table: { spot: regLeads },
                 question: {
                   id: "reg",
@@ -488,12 +495,12 @@ export const THE_WHALE: Lesson = {
                       id: "call",
                       act: "call",
                       verdict: "best",
-                      why: "You're ahead often enough, you've got position, and you'd like to see what they do on a turn before the pot's $400.",
+                      why: "You're ahead often enough, you've got position, and you'd like to see what they do on a turn before the pot's $135.",
                     },
                     {
                       id: "raise",
                       act: "raise",
-                      to: 130,
+                      to: 52,
                       verdict: "fine",
                       why: "A decent bet against pairs and draws. If they come back over it you'll hate your life, and with this person that happens.",
                     },
@@ -515,13 +522,13 @@ export const THE_WHALE: Lesson = {
                   think: "choose",
                   concepts: ["whale", "fold-equity"],
                   kind: "act",
-                  prompt: "$40 to call.",
+                  prompt: "$16 to call.",
                   options: [
                     {
                       id: "fold",
                       act: "fold",
                       verdict: "best",
-                      why: "You've got queen-high. The mistake was $35 ago.",
+                      why: "You've got queen-high. The mistake was $14 ago.",
                     },
                     {
                       id: "call",
@@ -532,7 +539,7 @@ export const THE_WHALE: Lesson = {
                     {
                       id: "raise",
                       act: "raise",
-                      to: 130,
+                      to: 52,
                       verdict: "wrong",
                       why: "Their nothing would fold. Their something calls, and they don't sort those out the way you'd like.",
                     },
@@ -544,43 +551,37 @@ export const THE_WHALE: Lesson = {
                   "They're as loose as they were. All your profit against them came from having the better hand, and you didn't bring one.",
               },
               {
-                id: "called",
+                id: "shoves",
                 changes: "action",
                 from: "start",
-                say: "Ace-ten again. You raised to $130, bet the turn, and they called it all. They check the river.",
-                table: { spot: whaleRiver },
+                say: "Ace-ten again. You raise to $52, they laugh, and they push in all $486.",
+                table: { spot: whaleShoves },
                 question: {
-                  id: "called",
+                  id: "shoves",
                   think: "choose",
-                  concepts: ["thin-value", "whale"],
+                  concepts: ["whale", "pot-odds"],
                   kind: "act",
-                  prompt: "$777 in the middle, board [Th 6d 3s 9c 2h].",
+                  prompt: "$434 more to call, with $569 out there. You need 43%.",
+                  hint: "Which hands do they do this with, and does a worse ten do it?",
                   options: [
                     {
-                      id: "check",
-                      act: "check",
-                      verdict: "wrong",
-                      why: "It's the biggest street and they've got a six.",
-                    },
-                    {
-                      id: "half",
-                      act: "bet",
-                      size: 0.45,
+                      id: "fold",
+                      act: "fold",
                       verdict: "best",
-                      why: "$350. A six thinks about it for one second.",
+                      why: "Mostly two pair and sets, and against just those you win 18%.",
                     },
                     {
-                      id: "shove",
-                      act: "allin",
+                      id: "call",
+                      act: "call",
                       verdict: "fine",
-                      why: "You'll get looked up by plenty of tens and nines. You'll also be putting in $1,115 with one pair, and ten-nine is one of the hands that's still here.",
+                      why: "If you've seen this person shove one pair, call. Put king-ten, queen-ten and jack-ten in there and you win 49%.",
                     },
                   ],
                   explain:
-                    "Every street they've had the chance to fold and every street they've had a reason not to.",
+                    "It all hangs on whether a worse ten shoves. Whales *call* with worse tens all night. Going all in for 243 blinds is a different action, and nobody's seen this one do it. So fold for now, and look hard at the next one they show.",
                 },
                 shift:
-                  "Nothing got weaker or stronger about your read. They call. So the bigger the pot, the more it's worth to keep asking.",
+                  "Their $16 could be anything and their $486 mostly can't. Even for the loosest person at the table, the more they put in, the more they tend to have.",
               },
             ],
             lesson:
@@ -590,7 +591,7 @@ export const THE_WHALE: Lesson = {
         {
           kind: "callout",
           tone: "trap",
-          title: "Joining in",
+          title: "Nine-four, because it's them",
           text: "Half the table loosens up to play with the whale, and then half the table is playing nine-four against each other. There's one person at the table for whom those cards are fun. Let them have it.",
         },
       ],
@@ -616,6 +617,39 @@ export const THE_WHALE: Lesson = {
         multiway: false,
       },
       questions: [
+        {
+          id: "turn",
+          think: "choose",
+          concepts: ["value-bet", "whale"],
+          kind: "act",
+          at: { street: "turn", acts: 1 },
+          prompt:
+            "You raised [Ac Qd] and bet [Qh 9h 4c]. The whale called $25, the [6s] came, and they check. $81 in the middle.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "wrong",
+              why: "A heart, a ten, a jack: plenty of cards make this worse, and right now every one of those draws would pay.",
+            },
+            {
+              id: "third",
+              act: "bet",
+              size: 0.33,
+              verdict: "fine",
+              why: "Everything calls. Everything would have called more, too.",
+            },
+            {
+              id: "most",
+              act: "bet",
+              size: 0.87,
+              verdict: "best",
+              why: "Queens, nines, hearts and jack-ten are all still in love. Charge them now, because the draws stop paying on the river.",
+            },
+          ],
+          explain:
+            "The best hand, and a person who hates folding with a card to come. This is the last street where their draws put money in.",
+        },
         {
           id: "who-calls",
           think: "predict",
@@ -913,14 +947,14 @@ export const THE_WHALE: Lesson = {
             {
               id: "small",
               act: "raise",
-              to: 15,
+              to: 6,
               verdict: "fine",
               why: "Better. Big enough for the whale, not quite big enough for the blinds.",
             },
             {
               id: "big",
               act: "raise",
-              to: 30,
+              to: 14,
               verdict: "best",
               why: "They call any raise, so pick a real one. The blinds can't come with rubbish.",
             },
@@ -941,7 +975,7 @@ export const THE_WHALE: Lesson = {
           concepts: ["whale", "limp"],
           kind: "act",
           prompt:
-            "The whale just won $400 with nine-four. Next hand they limp and you look down at [9h 4h].",
+            "The whale just won $150 with nine-four. Next hand they limp and you look down at [9h 4h].",
           options: [
             {
               id: "fold",
@@ -953,12 +987,12 @@ export const THE_WHALE: Lesson = {
               id: "call",
               act: "call",
               verdict: "wrong",
-              why: "It's $5, and then it's a pair of nines and $80.",
+              why: "It's $2, and then it's a pair of nines and $40.",
             },
             {
               id: "raise",
               act: "raise",
-              to: 30,
+              to: 14,
               verdict: "wrong",
               why: "Isolating needs a hand. You'd be alone with somebody who won't fold and you've got nine-high.",
             },
@@ -977,7 +1011,7 @@ export const THE_WHALE: Lesson = {
           think: "choose",
           concepts: ["squeeze", "implied-odds", "whale"],
           kind: "act",
-          prompt: "The reg raises to $20, the whale calls, and you're on the button with [6s 5s].",
+          prompt: "The reg raises to $10, the whale calls, and you're on the button with [6s 5s].",
           options: [
             {
               id: "fold",
@@ -994,7 +1028,7 @@ export const THE_WHALE: Lesson = {
             {
               id: "raise",
               act: "raise",
-              to: 100,
+              to: 45,
               verdict: "wrong",
               why: "You raise to get heads-up when you've got the better hand. The whale's calls beat six-high, and you can't bluff them later.",
             },
@@ -1036,13 +1070,13 @@ export const THE_WHALE: Lesson = {
             },
             {
               id: "all",
-              label: "Everyone: take the $17 and run",
+              label: "Everyone: take the $7 and run",
               verdict: "wrong",
               why: "Not a tragedy. But you were dealt ace-king with two customers in the shop.",
             },
           ],
           explain:
-            "Two people who pay too much, and one who doesn't. $45 gets rid of the right one.",
+            "Two people who pay too much, and one who doesn't. A raise to $18 or $20 gets rid of the right one.",
         },
       ],
     },

@@ -69,6 +69,13 @@ export const tilt: Lesson = {
                 in: "mood",
               },
               {
+                id: "caught",
+                label:
+                  "“That was a good spot to bluff. I've been caught once already, so I checked.”",
+                in: "mood",
+                why: "The quiet kind. If the spot was good, the last one has nothing to do with it.",
+              },
+              {
                 id: "personal",
                 label: "“They keep raising me. Not this time.”",
                 in: "mood",
@@ -186,13 +193,17 @@ export const tilt: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Here's what's actually known, which isn't much. When people have looked at hands played online for real money, experienced players got a bit **looser** after losing a big pot. Not wild. Looser. That's an average over a lot of strangers, and none of them were sitting in our kitchen.\n\nThe rest of this is common sense from people who've played a lot. Try it and keep what works.",
+          text: "Somebody did check this once. They took a few hundred experienced players in a big online game and looked at the next dozen hands after a $1,000 pot. At six-handed tables, about twice as many played **looser** after losing one than after winning one. The ones who loosened up after a loss did worse than they normally do.\n\nNobody's measured what fixes it that we know of. The rest of this screen is what people who've played a lot do about it. Keep what works.",
         },
         {
           kind: "callout",
           tone: "table",
           title: "A rule you can use at midnight",
           text: "Lose a hand that stings: stand up, sit out two hands, get some water. Back in the chair, say who the three loosest people at the table are and what the last pot went to showdown with. If you can't, call it a night. We'll still be here next week.",
+        },
+        {
+          kind: "text",
+          text: "Another way to do it is to count slips and leave the money out of it. Aces into kings isn't a slip, however much it cost. Calling $60 and not being able to say what you beat is one, even if you won.\n\nFirst slip, two hands off. Second, go for a walk. Third, you're done, however good the game is. It catches you while you're still winning, which a rule about losses can't.",
         },
         {
           kind: "question",
@@ -203,7 +214,7 @@ export const tilt: Lesson = {
             kind: "say",
             prompt: "Write yours. It should be something you'd really do in front of us.",
             model:
-              "If I lose more than half a stack in one hand, I sit out two hands and go outside. If I've bought in twice and I'm reaching for my wallet again, I go home. If I catch myself saying “I just want to see it”, I fold.",
+              "If I lose more than half a stack in one hand, I sit out two and go outside. If I call a river and can't say what I beat, that's a slip, and the third one's my last hand. If I've bought in twice and I'm reaching for my wallet, I go home.",
             points: [
               "Something that sets it off, that you can't argue with",
               "Something you do, physically",
@@ -221,7 +232,7 @@ export const tilt: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "It happens to the other seven people too. You don't have to be unkind about it. You do have to notice, because the person in that seat just changed and the name didn't.",
+          text: "It happens to everybody else too. You don't have to be unkind about it. You do have to notice, because the person in that seat just changed and the name didn't.",
         },
         {
           kind: "what-if",
@@ -350,8 +361,8 @@ export const tilt: Lesson = {
       ],
     },
     {
-      id: "they-forgot",
-      title: "You got caught. Who remembers?",
+      id: "who-uses-it",
+      title: "You got caught. Who's going to use it?",
       blocks: [
         {
           kind: "question",
@@ -361,7 +372,7 @@ export const tilt: Lesson = {
             concepts: ["table-image"],
             kind: "choice",
             prompt:
-              "An hour ago you got caught with nine-high for $150 and people laughed. Now there's a good spot to bluff a rec who wasn't in that hand. What do you do about your image?",
+              "An hour ago you got caught with nine-high for $150 and people laughed. Now there's a good spot to bluff a rec who was outside on the phone for that one. What do you do about your image?",
             options: [
               {
                 id: "wait",
@@ -373,17 +384,17 @@ export const tilt: Lesson = {
                 id: "milk",
                 label: "Only bet good hands now. They'll all call",
                 verdict: "wrong",
-                why: "Some might. If you've seen this one start calling you, fine. Otherwise it's a guess about somebody who didn't look up.",
+                why: "The person you bluffed might. This one was outside. You'd be giving up a good spot for a reason they've never heard of.",
               },
               {
                 id: "nothing",
                 label: "Not much. Ask if this person folds here, and bet if they do",
                 verdict: "best",
-                why: "They're thinking about their own cards, their drink and the game on the TV. Your reputation is mostly in your head.",
+                why: "They didn't see it, and they're thinking about their own cards. The worry's yours, so don't make it their read.",
               },
             ],
             explain:
-              "Your {table-image|image} matters with people who are keeping track: a reg, or the person you bluffed. For most of the table it's noise. If you'd really like to know, watch whether they call you differently. Don't decide it for them.",
+              "Your {table-image|image} matters with whoever's keeping track: a reg, or the person you did it to. And we're friends, so somebody will bring it up at breakfast, for years. Being teased about it and being called down because of it are different things. Watch who's started calling you, and only change against them.",
           },
         },
         {
@@ -511,8 +522,8 @@ export const tilt: Lesson = {
                 id: "raise",
                 act: "raise",
                 size: 1,
-                verdict: "fine",
-                why: "You're likely ahead. You'd also stop somebody who's busy bluffing for you.",
+                verdict: "wrong",
+                why: "You'd stop somebody who's busy bluffing for you, and the only hands that carry on are the ones that beat an eight.",
               },
             ],
             explain:

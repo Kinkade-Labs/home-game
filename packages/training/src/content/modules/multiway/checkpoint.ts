@@ -3,8 +3,7 @@ import type { DrillItem } from "../../types";
 
 const aceKingMissed: Spot = {
   id: "multiway.check-ak-queen-high",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "BB",
   cards: "Ad Kc",
   villains: {
@@ -13,8 +12,8 @@ const aceKingMissed: Spot = {
     BTN: { type: "rec" },
   },
   line: {
-    pre: "UTG raise 20, CO call, BTN call, BB call",
-    flop: { cards: "Qh 7s 3d", acts: "BB check, UTG bet 45, CO call, BTN fold" },
+    pre: "UTG raise 10, CO call, BTN call, BB call",
+    flop: { cards: "Qh 7s 3d", acts: "BB check, UTG bet 22, CO call, BTN fold" },
   },
 };
 
@@ -32,8 +31,7 @@ const jacksOverpair: Spot = {
 
 const ninesManiacLast: Spot = {
   id: "multiway.check-99-maniac-last",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "UTG",
   cards: "9d 9s",
   villains: {
@@ -42,7 +40,7 @@ const ninesManiacLast: Spot = {
     BTN: { type: "maniac", notes: "Bet the last four pots that were checked to him." },
   },
   line: {
-    pre: "UTG raise 20, HJ call, CO call, BTN call",
+    pre: "UTG raise 10, HJ call, CO call, BTN call",
     flop: { cards: "9h 8h 5c", acts: "" },
   },
 };
@@ -162,6 +160,32 @@ const aceTenRaised = vary(aceTenQuiet, {
   },
 });
 
+const aceQueenSide: Spot = {
+  id: "multiway.check-aq-one-all-in",
+  hero: "CO",
+  cards: "As Qd",
+  villains: { HJ: { type: "rec", stack: 50 }, BB: { type: "rec" } },
+  line: {
+    pre: "HJ raise 12, CO call, BB call",
+    flop: { cards: "Qh 9s 4d", acts: "BB check, HJ allin, CO call, BB call" },
+    turn: { card: "6c", acts: "BB check" },
+  },
+};
+
+const sixesTwoCallers: Spot = {
+  id: "multiway.check-66-who-listens",
+  hero: "BTN",
+  cards: "6c 6d",
+  villains: {
+    UTG: { type: "whale", notes: "Called $60 on a turn tonight with a gutshot. Hit it, too." },
+    BB: { type: "station" },
+  },
+  line: {
+    pre: "UTG call, BTN raise 12, BB call, UTG call",
+    flop: { cards: "Js 6s 5h", acts: "BB check, UTG check" },
+  },
+};
+
 export const CHECKPOINT: DrillItem[] = [
   {
     id: "ak-queen-high",
@@ -182,7 +206,7 @@ export const CHECKPOINT: DrillItem[] = [
         concepts: ["multiway", "range"],
         kind: "choice",
         prompt:
-          "The reg raised under the gun and bet $45 into three people. The cutoff called. What do they have between them?",
+          "The reg raised under the gun and bet $22 into three people. The cutoff called. What do they have between them?",
         options: [
           {
             id: "cbet",
@@ -203,14 +227,14 @@ export const CHECKPOINT: DrillItem[] = [
             why: "Queen-seven-three with no flush draw. What would they be drawing to?",
           },
         ],
-        explain: "Two people have put $45 in on a dry flop. They like their pairs.",
+        explain: "Two people have put $22 in on a dry flop. They like their pairs.",
       },
       {
         id: "act",
         think: "choose",
         concepts: ["pot-odds"],
         kind: "act",
-        prompt: "$45 to you, $172 in the middle.",
+        prompt: "$22 to you, $85 in the middle.",
         options: [
           {
             id: "fold",
@@ -222,7 +246,7 @@ export const CHECKPOINT: DrillItem[] = [
             id: "call",
             act: "call",
             verdict: "wrong",
-            why: "You need 21%. Against a raiser's bet and a caller you're around 10.",
+            why: "You need 21%. Against a raiser's bet and a caller you're somewhere between 10 and 15, first to act for two more streets.",
           },
           {
             id: "raise",
@@ -357,7 +381,7 @@ export const CHECKPOINT: DrillItem[] = [
         think: "choose",
         concepts: ["check-raise"],
         kind: "act",
-        prompt: "$87 in the middle.",
+        prompt: "$43 in the middle.",
         options: [
           {
             id: "check",
@@ -445,14 +469,14 @@ export const CHECKPOINT: DrillItem[] = [
             act: "bet",
             size: 0.55,
             verdict: "best",
-            why: "$21. She calls with any king, any four and most pocket pairs, before he gets a say.",
+            why: "$20. She calls with any king, any four and most pocket pairs, before he gets a say.",
           },
           {
             id: "big",
             act: "bet",
             size: 2,
             verdict: "wrong",
-            why: "Even she knows $76 into $38 is odd.",
+            why: "Even she knows $75 into $38 is odd.",
           },
         ],
         explain: "The customer's between you and the raiser, so go to her directly.",
@@ -831,7 +855,7 @@ export const CHECKPOINT: DrillItem[] = [
             act: "raise",
             size: 0.55,
             verdict: "best",
-            why: "$66 or so. Worse kings call from both seats, and you're over 60% against the pair of them.",
+            why: "$65. Worse kings call from both seats, and you're over 60% against the pair of them.",
           },
           {
             id: "shove",
@@ -842,6 +866,151 @@ export const CHECKPOINT: DrillItem[] = [
         ],
         explain:
           "“A bet and a call” scared you off kings on ten-eight-seven. Here you've done the reading, and what they've got is what you beat.",
+      },
+    ],
+  },
+  {
+    id: "one-all-in",
+    table: { spot: aceQueenSide },
+    tags: {
+      level: 2,
+      players: ["rec"],
+      street: "turn",
+      position: "in",
+      pot: "single",
+      multiway: true,
+    },
+    questions: [
+      {
+        id: "read",
+        think: "goal",
+        concepts: ["side-pot"],
+        kind: "choice",
+        prompt:
+          "The hijack's in for his last $38 and you both called. $151 in the middle. The big blind has $150 left, like you, and checks. Who's a bet for?",
+        options: [
+          {
+            id: "hijack",
+            label: "The hijack, to make him pay for trying to outdraw me",
+            verdict: "wrong",
+            why: "He's paid all he's going to.",
+          },
+          {
+            id: "bb",
+            label: "The big blind",
+            verdict: "best",
+            why: "He's the only one who can still say yes or no.",
+          },
+          {
+            id: "nobody",
+            label: "Nobody. With one player all in we both check",
+            verdict: "wrong",
+            why: "Only with a hand that has nothing to sell. You've got the best top pair there is.",
+          },
+        ],
+        explain: "One passenger, one customer.",
+      },
+      {
+        id: "act",
+        think: "choose",
+        concepts: ["value-bet", "side-pot"],
+        kind: "act",
+        prompt: "Nothing in the side pot yet.",
+        options: [
+          {
+            id: "check",
+            act: "check",
+            verdict: "wrong",
+            why: "Jack-ten and king-ten get a free look at $151, and worse queens keep their money.",
+          },
+          {
+            id: "sixty",
+            act: "bet",
+            size: 0.4,
+            verdict: "best",
+            why: "$60. He called $38 cold, he's looking at $211, and king-queen isn't going anywhere.",
+          },
+          {
+            id: "shove",
+            act: "allin",
+            verdict: "fine",
+            why: "$150 isn't mad with this much out there. You lose his nines and his weaker queens.",
+          },
+        ],
+        explain:
+          "Whatever the hijack turns over, the side pot's yours whenever you beat the big blind, and you mostly do.",
+      },
+    ],
+  },
+  {
+    id: "sixes-who-listens",
+    table: { spot: sixesTwoCallers },
+    tags: {
+      level: 1,
+      players: ["whale", "station"],
+      street: "flop",
+      depth: "normal",
+      position: "in",
+      pot: "single",
+      multiway: true,
+    },
+    questions: [
+      {
+        id: "read",
+        think: "predict",
+        concepts: ["inelastic", "wet"],
+        kind: "choice",
+        prompt:
+          "A set of sixes, and a whale and a station check to you. What's different about their hands if you bet $35 instead of $15?",
+        options: [
+          {
+            id: "half",
+            label: "About half of what would have called drops out",
+            verdict: "wrong",
+            why: "Two ordinary recs, maybe. Look who's here.",
+          },
+          {
+            id: "same",
+            label: "Not a lot. Mostly the same hands call",
+            verdict: "best",
+            why: "Pairs, spades and straight draws, from two people who don't ask how much.",
+          },
+          {
+            id: "all",
+            label: "Only a jack or better comes along",
+            verdict: "wrong",
+            why: "He called $60 with a gutshot. A five will do him nicely.",
+          },
+        ],
+        explain: "Nobody's listening, twice over: the board's jumpy and so are they.",
+      },
+      {
+        id: "act",
+        think: "choose",
+        concepts: ["value-bet", "multiway"],
+        kind: "size",
+        prompt: "$37 in the middle, $188 behind. How much?",
+        from: 0.2,
+        to: 3,
+        bands: [
+          {
+            upTo: 0.55,
+            verdict: "fine",
+            why: "Called, by one or both. They'd have paid double.",
+          },
+          {
+            upTo: 1.4,
+            verdict: "best",
+            why: "$20-odd to $50. The spades pay full price and the pot's big enough to get the rest in by the river.",
+          },
+          {
+            upTo: 3,
+            verdict: "fine",
+            why: "You might get away with it here. Most nights even these two notice $90 into $37.",
+          },
+        ],
+        explain:
+          "A crowd usually means a smaller slice, for the people who mind. If nobody minds, charge.",
       },
     ],
   },

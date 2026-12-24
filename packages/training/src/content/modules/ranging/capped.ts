@@ -33,35 +33,32 @@ const queenEight: Spot = {
 };
 const tenEightFour: Spot = {
   id: "ranging.kings-ten-high",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "Kh Kd",
   villains: { BB: { type: "rec" } },
   line: {
-    pre: "BTN raise 20, BB call",
-    flop: { cards: "Ts 9d 5s", acts: "BB check, BTN bet 30, BB call" },
-    turn: { card: "2h", acts: "BB check, BTN bet 75, BB call" },
-    river: { card: "8s", acts: "BB bet 150" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Ts 9d 5s", acts: "BB check, BTN bet 15, BB call" },
+    turn: { card: "2h", acts: "BB check, BTN bet 40, BB call" },
+    river: { card: "8s", acts: "BB bet 75" },
   },
 };
 const buttonFlat: Spot = {
   id: "ranging.button-calls-dry",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "HJ",
   cards: "As Kh",
   villains: { BTN: { type: "rec" } },
   line: {
-    pre: "HJ raise 20, CO fold, BTN call, SB fold, BB fold",
-    flop: { cards: "Ac 8d 3s", acts: "HJ bet 25, BTN call" },
+    pre: "HJ raise 10, CO fold, BTN call, SB fold, BB fold",
+    flop: { cards: "Ac 8d 3s", acts: "HJ bet 12, BTN call" },
     turn: { card: "Jh", acts: "" },
   },
 };
 const trapRaise: Spot = {
   id: "ranging.trapper-raises",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "BTN",
   cards: "Ad As",
   villains: {
@@ -72,8 +69,8 @@ const trapRaise: Spot = {
     },
   },
   line: {
-    pre: "BTN raise 20, BB call",
-    flop: { cards: "Jc 8c 5h", acts: "BB check, BTN bet 25, BB raise 75" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Jc 8c 5h", acts: "BB check, BTN bet 12, BB raise 40" },
   },
 };
 const fastRaise = vary(trapRaise, {
@@ -114,7 +111,7 @@ export const CAPPED: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You have [Ah Qc] on the button. The big blind called your $20 with her usual quarter of the deck, and the flop is [Qs Jd 9d].\n\nThink of everything that beats you: K-T, T-8, J-J, 9-9, Q-J, Q-9, J-9. That's 36 combos, about one in seven of the hands she brought. She checks, you bet $20 and she calls.\n\nThe last time she had two pair on a wet flop she couldn't get the raise in fast enough.",
+          text: "You have [Ah Qc] on the button. The big blind called your $20 with her usual quarter of the deck, and the flop is [Qs Jd 9d].\n\nThink of everything that beats you: K-T, T-8, J-J, 9-9, Q-J, Q-9, J-9. That's 36 combos, about one in seven of the hands she brought. She checks, you bet $20 and she calls.\n\nThe last time she had two pair on a {wet} flop she couldn't get the raise in fast enough.",
         },
         {
           kind: "question",
@@ -220,7 +217,7 @@ export const CAPPED: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Three things make people play big hands fast, and all three were true just now. The board was **dangerous**. She was **first to act**, so if she'd waited you might have checked behind and seen a free card. And she's **someone who raises** when she's nervous.\n\nTake those away and the sentence stops working. On a sleepy board there's no hurry. Someone on the button can wait, because they'll always get another say. And some people love a {slowplay} more than they love money.",
+          text: "Three things make people play big hands fast, and all three were true just now. The board was **dangerous**. She was **first to act**, so if she'd waited you might have checked behind and seen a free card. And she's **someone who raises** when she's nervous.\n\nTake those away and the sentence stops working. On a {dry} board there's no hurry. Someone on the button can wait, because they'll always get another say. And some people love a {slowplay} more than they love money.",
         },
         {
           kind: "question",
@@ -704,7 +701,7 @@ export const CAPPED: Lesson = {
           concepts: ["capped", "dry"],
           kind: "choice",
           prompt:
-            "He called $20 before the flop and $25 on [Ac 8d 3s], on the button both times. The turn is the [Jh]. What's the best hand he can still have?",
+            "He called $10 before the flop and $12 on [Ac 8d 3s], on the button both times. The turn is the [Jh]. What's the best hand he can still have?",
           options: [
             {
               id: "one-pair",
@@ -742,7 +739,7 @@ export const CAPPED: Lesson = {
             think: "read",
             concepts: ["check-raise", "set"],
             kind: "choice",
-            prompt: "You bet $25 with aces on [Jc 8c 5h] and she makes it $75. Where are her sets?",
+            prompt: "You bet $12 with aces on [Jc 8c 5h] and she makes it $40. Where are her sets?",
             options: [
               {
                 id: "calls",
@@ -824,7 +821,7 @@ export const CAPPED: Lesson = {
           concepts: ["uncapped", "runout"],
           kind: "pick",
           prompt:
-            "You bet $30 on [Ts 9d 5s] and say she calls. She'd have raised sets and two pair. Which turns give her big hands again?",
+            "You bet $15 on [Ts 9d 5s] and say she calls. She raises sets and two pair here. Which turns give her big hands again?",
           options: [
             { id: "nine", label: "[9c]", right: true, why: "All her nines are trips now." },
             { id: "deuce", label: "[2h]", right: false, why: "Nothing she kept wanted a two." },
@@ -855,9 +852,10 @@ export const CAPPED: Lesson = {
         {
           id: "flop",
           think: "read",
+          at: { street: "flop", acts: 3 },
           concepts: ["capped"],
           kind: "choice",
-          prompt: "Flop [Ts 9d 5s]. She check-calls $30. An ordinary rec. What do you write down?",
+          prompt: "Flop [Ts 9d 5s]. She check-calls $15. An ordinary rec. What do you write down?",
           options: [
             {
               id: "one-pair-draws",
@@ -884,15 +882,16 @@ export const CAPPED: Lesson = {
         {
           id: "turn",
           think: "read",
+          at: { street: "turn", acts: 3 },
           concepts: ["capped", "brick"],
           kind: "choice",
-          prompt: "Turn [2h]. You bet $75, she calls again. Has the cap changed?",
+          prompt: "Turn [2h]. You bet $40, she calls again. Has the cap changed?",
           options: [
             {
               id: "tighter",
               label: "It's still on, and the list is better than it was",
               verdict: "best",
-              why: "The weak nines and small pairs didn't pay $75. The top is still missing and the bottom's gone now.",
+              why: "The weak nines and small pairs didn't pay $40. The top is still missing and the bottom's gone now.",
             },
             {
               id: "off",
@@ -916,7 +915,7 @@ export const CAPPED: Lesson = {
           concepts: ["uncapped", "flush-draw"],
           kind: "choice",
           prompt:
-            "The river is the [8s] and she bets $150 into $252 without being asked. What happened to her list?",
+            "The river is the [8s] and she bets $75 into $131 without being asked. What happened to her list?",
           options: [
             {
               id: "same",
@@ -928,13 +927,13 @@ export const CAPPED: Lesson = {
               id: "tens",
               label: "She has a ten and wants to see where she's at",
               verdict: "wrong",
-              why: "For $150, into four to a straight and three spades? Her tens check and hope.",
+              why: "For $75, into three spades and ten-nine-eight? Her tens check and hope.",
             },
             {
               id: "arrived",
               label: "Everything she was waiting for came in at once",
               verdict: "best",
-              why: "Spades make a flush. Q-J and J-7 make straights. She stopped checking the moment it landed.",
+              why: "Spades make a flush. Q-J, J-7 and 7-6 make straights. She stopped checking the moment it landed.",
             },
           ],
           explain:
@@ -945,7 +944,7 @@ export const CAPPED: Lesson = {
           think: "choose",
           concepts: ["overpair"],
           kind: "act",
-          prompt: "$150 to you, with two red kings.",
+          prompt: "$75 to you, with two red kings.",
           options: [
             {
               id: "fold",

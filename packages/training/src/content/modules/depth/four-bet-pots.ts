@@ -4,14 +4,18 @@ import type { Lesson } from "../../types";
 /** Ace-six of hearts, the four-bet bluff that flopped an ace. */
 const aceSix: Spot = {
   id: "depth.a6-four-bet",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 400,
   hero: "BTN",
   cards: "Ah 6h",
-  villains: { SB: { type: "reg" } },
+  villains: {
+    SB: {
+      type: "reg",
+      notes: "Re-raises a lot from the blinds. Has folded to a fourth bet twice.",
+    },
+  },
   line: {
-    pre: "BTN raise 25, SB raise 100, BB fold, BTN raise 225, SB call",
-    flop: { cards: "As 8c 4h", acts: "SB check, BTN bet 50, SB call" },
+    pre: "BTN raise 10, SB raise 40, BB fold, BTN raise 95, SB call",
+    flop: { cards: "As 8c 4h", acts: "SB check, BTN bet 20, SB call" },
     turn: { card: "2d", acts: "SB check" },
   },
 };
@@ -68,14 +72,17 @@ const aceFiveBluff: Spot = {
 const aceSixShoved: Spot = {
   ...aceSix,
   id: "depth.a6-four-bet-shoved",
+  villains: {
+    SB: { type: "reg", notes: "Two big turn shoves tonight. Aces up, and a set." },
+  },
   line: { ...aceSix.line, turn: { card: "2d", acts: "SB allin" } },
 };
 
 export const fourBetPots: Lesson = {
   id: "depth.four-bet-pots",
   title: "After four bets",
-  asks: "The pot's $450 before the flop. What do people have, and what's left to do?",
-  summary: "Very few hands, one and a half pots behind, and two decisions instead of five.",
+  asks: "There's $190 in the pot before the flop. What do people have, and what's left to do?",
+  summary: "Very few hands, a pot or so behind, and two decisions instead of five.",
   teaches: ["4-bet"],
   steps: [
     {
@@ -85,7 +92,7 @@ export const fourBetPots: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "$2/$5, $1,000 each. You raise to $25 on the button. A reg in the small blind makes it $100. You've got [Ah 6h] and a theory about this person, so you make it $225. They call.\n\nThere's $455 out there and you haven't seen a card. (Counting the blind as the first bet, yours was the fourth. Hence {4-bet}.)",
+          text: "$1/$2, and it's one of the deeper nights: $400 each. You raise to $10 on the button. A reg in the small blind makes it $40. You've got [Ah 6h] and a theory about this person, so you make it $95. They call.\n\nThere's $192 out there and you haven't seen a card. (Counting the blind as the first bet, yours was the fourth. Hence {4-bet}.)",
         },
         {
           kind: "question",
@@ -95,7 +102,7 @@ export const fourBetPots: Lesson = {
             concepts: ["4-bet", "range"],
             kind: "range",
             prompt:
-              "Paint what the reg can have after calling $225. Leave the arguable ones blank if you like.",
+              "Paint what the reg can have after calling $95. Leave the arguable ones blank if you like.",
             must: "TT-QQ, AKs, AKo, AQs",
             not: "22-55, KJo, QJo, T9o, A9o, 72o",
             explain:
@@ -104,7 +111,7 @@ export const fourBetPots: Lesson = {
         },
         {
           kind: "text",
-          text: "And you? Aces, kings, ace-king, and once in a while ace-six suited with a theory. At most tables this pot has two enormous hands in it. A reg who'll fold tens to a fourth raise is the only reason to be here with yours. Against a rec, throw it away on the $100.",
+          text: "And you? Aces, kings, ace-king, and once in a while ace-six suited with a theory. At most tables this pot has two enormous hands in it. A reg who'll fold tens to a fourth raise is the only reason to be here with yours. Against a rec, throw it away on the $40.",
         },
       ],
     },
@@ -117,14 +124,14 @@ export const fourBetPots: Lesson = {
           kind: "math",
           title: "How much poker is there?",
           lines: [
-            { say: "Behind", sum: "1000 - 225", is: 775, unit: "$" },
-            { say: "In the pot", sum: "225 * 2 + 5", is: 455, unit: "$" },
-            { say: "Pots left", sum: "775 / 455", is: 1.7, unit: ":1" },
+            { say: "Behind", sum: "400 - 95", is: 305, unit: "$" },
+            { say: "In the pot", sum: "95 * 2 + 2", is: 192, unit: "$" },
+            { say: "Pots left", sum: "305 / 192", is: 1.6, unit: ":1" },
           ],
         },
         {
           kind: "text",
-          text: "One bet and a bit. At our $1/$2 with $200 it's less: raise to $10, $35, $90, and there's $110 behind a $180 pot.\n\nSo nobody is going to manoeuvre anybody. You get about two decisions, and both come down to the same thing: **on this board, where am I in a group of very good hands?**",
+          text: "One bet and a bit, and that's with $400. Sit with $300 and it's one bet. With $200 it goes $10, $35, $90, and there's $110 behind a $183 pot: whoever put in the fourth bet has already decided.\n\nSo nobody is going to manoeuvre anybody. You get about two decisions, and both come down to the same thing: **on this board, where am I in a group of very good hands?**",
         },
         {
           kind: "question",
@@ -147,14 +154,14 @@ export const fourBetPots: Lesson = {
                 act: "bet",
                 size: 0.11,
                 verdict: "best",
-                why: "$50 into $455. Queens hate it and call.",
+                why: "$20 into $192. Queens hate it and call.",
               },
               {
                 id: "half",
                 act: "bet",
                 size: 0.5,
                 verdict: "wrong",
-                why: "$230 folds tens, jacks and queens, and hears from ace-king.",
+                why: "$95 folds tens, jacks and queens, and hears from ace-king.",
               },
               {
                 id: "all-in",
@@ -176,7 +183,7 @@ export const fourBetPots: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "They called $50. The turn's a deuce and they check again. $555 in the middle, $725 behind.",
+          text: "They called $20. The turn's a deuce and they check again. $232 in the middle, $285 behind.",
         },
         {
           kind: "question",
@@ -227,7 +234,7 @@ export const fourBetPots: Lesson = {
                 act: "bet",
                 size: 0.2,
                 verdict: "fine",
-                why: "$110 gets another call from some of the queens. The aces call too, and you've made the river harder.",
+                why: "$45 gets another call from some of the queens. The aces call too, and you've made the river harder.",
               },
               {
                 id: "all-in",
@@ -249,7 +256,7 @@ export const fourBetPots: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Now the flop is [9c 7d 2h] and you really do have [Ac Ad]. Same $455, same reg.\n\nThe hands that hated the last board love this one. Tens, jacks and queens are overpairs. They think they're good, and they're right about everybody except you.",
+          text: "Now the flop is [9c 7d 2h] and you really do have [Ac Ad]. Same $192, same reg.\n\nThe hands that hated the last board love this one. Tens, jacks and queens are overpairs. They think they're good, and they're right about everybody except you.",
         },
         {
           kind: "question",
@@ -258,33 +265,33 @@ export const fourBetPots: Lesson = {
             think: "choose",
             concepts: ["value-target", "scare-card"],
             kind: "act",
-            prompt: "They check. $455 in the middle, $775 behind.",
+            prompt: "They check. $192 in the middle, $305 behind.",
             options: [
               {
                 id: "check",
                 act: "check",
-                verdict: "wrong",
-                why: "Next card an ace, king or queen and half your customers go home.",
+                verdict: "fine",
+                why: "Good if this reg bets when you look weak. The risk is a king or a queen on the turn, and half your customers going home.",
               },
               {
                 id: "tiny",
                 act: "bet",
                 size: 0.11,
                 verdict: "wrong",
-                why: "$50 was for people who wanted to fold. These don't.",
+                why: "$20 was for people who wanted to fold. These don't.",
               },
               {
                 id: "big",
                 act: "bet",
                 size: 0.55,
                 verdict: "best",
-                why: "$250, then $525 into $955. An overpair pays both.",
+                why: "$105, then $200 into $402. An overpair pays both.",
               },
               {
                 id: "all-in",
                 act: "allin",
                 verdict: "fine",
-                why: "1.7 pots. Queens may well call, tens are harder. Two bets is kinder.",
+                why: "1.6 pots. Queens may well call, tens are harder. Two bets is kinder.",
               },
             ],
             explain:
@@ -307,7 +314,7 @@ export const fourBetPots: Lesson = {
           kind: "what-if",
           whatIf: {
             id: "four-bet",
-            title: "$455 in the middle",
+            title: "$192 in the middle",
             start: {
               table: { spot: acesAceHigh },
               question: {
@@ -321,25 +328,25 @@ export const fourBetPots: Lesson = {
                     id: "check",
                     act: "check",
                     verdict: "fine",
-                    why: "Safe as houses. $50 gets paid, though, and a check doesn't.",
+                    why: "Safe as houses. $20 gets paid, though, and a check doesn't.",
                   },
                   {
                     id: "tiny",
                     act: "bet",
                     size: 0.11,
                     verdict: "best",
-                    why: "The same $50 as with ace-six, for the same queens.",
+                    why: "The same $20 as with ace-six, for the same queens.",
                   },
                   {
                     id: "half",
                     act: "bet",
                     size: 0.55,
-                    verdict: "wrong",
-                    why: "One ace left in the deck. Nobody has it, and everyone else folds.",
+                    verdict: "fine",
+                    why: "Better than it looks against a reg who called with ace-queen and ace-jack: they pay. Tens to queens are gone, though, and there are more of those.",
                   },
                 ],
                 explain:
-                  "The best hand you'll have all month, and there's almost nobody to pay it. Don't chase them out.",
+                  "The best hand you'll have all month. You hold two aces and the board has a third, so an ace over there is rare, and the pairs need a price they can live with.",
               },
             },
             twists: [
@@ -360,7 +367,7 @@ export const fourBetPots: Lesson = {
                       id: "protect",
                       label: "There are more ways to be outdrawn now",
                       verdict: "fine",
-                      why: "A bit. Queens have two outs. That's not worth $200 by itself.",
+                      why: "A bit. Queens have two outs. That's not worth $85 by itself.",
                     },
                     {
                       id: "pay",
@@ -376,10 +383,10 @@ export const fourBetPots: Lesson = {
                     },
                   ],
                   explain:
-                    "Strength of your hand: down a bit. Number of people who'll put in $775: up from about none to 18.",
+                    "Strength of your hand: down a bit. Number of hands that'll put in $305: up from a handful to 18 and more.",
                 },
                 shift:
-                  "A set turned into one pair, and the bet went from $50 to $250. The bet was never about your hand's rank.",
+                  "A set turned into one pair, and the bet went from $20 to $105. The bet was never about your hand's rank.",
               },
               {
                 id: "ace-king",
@@ -415,7 +422,7 @@ export const fourBetPots: Lesson = {
                     },
                   ],
                   explain:
-                    "In this company ace-king with no pair is in the bottom half. If you check and they shove, fold. One hand, one flop, and it cost $225. It happens to everyone who's playing properly.",
+                    "In this company ace-king with no pair is in the bottom half. If you check and they shove, fold. One hand, one flop, and it cost $95. It happens to everyone who's playing properly.",
                 },
                 shift:
                   "The board that made aces rich made ace-king poor. Their hands are the same 40 combos in both.",
@@ -473,7 +480,7 @@ export const fourBetPots: Lesson = {
     },
   ],
   takeaways: [
-    "After four bets there are about 40 combos and one and a half pots. Two decisions.",
+    "After four bets there are about 40 combos, and a pot or so behind. At $200 there's hardly anything left to decide.",
     "Ace-high: bet tiny with everything, then check and let aces talk.",
     "Low board: their pairs are proud. Charge them now.",
     "When a rec makes the fourth bet, it's kings or aces until someone shows you otherwise. Queens can fold.",
@@ -504,7 +511,7 @@ export const fourBetPots: Lesson = {
               id: "no-ace",
               label: "They probably don't have a good ace",
               verdict: "best",
-              why: "Ace-king would have bet by now. It's $555 and nobody's touching it.",
+              why: "Ace-king would have bet by now. It's $232 and nobody's touching it.",
             },
             {
               id: "trap",
@@ -526,14 +533,14 @@ export const fourBetPots: Lesson = {
           think: "choose",
           concepts: ["thin-value", "elastic"],
           kind: "size",
-          prompt: "$555 in the middle. What's the bet?",
+          prompt: "$232 in the middle. What's the bet?",
           from: 0.05,
           to: 1.3,
           bands: [
             {
               upTo: 0.3,
               verdict: "best",
-              why: "Around $100. They have to win one time in seven or so, and they've come all this way.",
+              why: "Around $40. They have to win one time in seven or so, and they've come all this way.",
             },
             { upTo: 0.5, verdict: "fine", why: "Some queens still pay. Tens don't." },
             {
@@ -565,13 +572,13 @@ export const fourBetPots: Lesson = {
           think: "choose",
           concepts: ["domination", "pot-odds"],
           kind: "act",
-          prompt: "Same ace-six. You bet $50, they called, and now they shove $725 on the deuce.",
+          prompt: "Same ace-six. You bet $20, they called, and now they shove $285 on the deuce.",
           options: [
             {
               id: "fold",
               act: "fold",
               verdict: "best",
-              why: "Do they do this with queens? No. So it's better aces and eights, and you win about 5%.",
+              why: "Have you seen them do this with queens? You've seen aces up and a set. Against better aces and eights you win about 5%.",
             },
             {
               id: "call",
@@ -581,7 +588,7 @@ export const fourBetPots: Lesson = {
             },
           ],
           explain:
-            "You need 36%. Take out the hands that wouldn't shove and there's nothing left that you beat. If queens did this even half the time, it'd be close to a call.",
+            "You need 36%. Take out the hands that wouldn't shove and there's nothing left that you beat. It rests on that read: if this reg shoves queens and jacks half the time, it's close to a call.",
         },
       ],
     },
@@ -616,7 +623,7 @@ export const fourBetPots: Lesson = {
               act: "bet",
               size: 0.11,
               verdict: "best",
-              why: "Queens, jacks and tens call $50. You beat all of them.",
+              why: "Queens, jacks and tens call $20. You beat all of them.",
             },
             {
               id: "half",
@@ -768,7 +775,7 @@ export const fourBetPots: Lesson = {
           concepts: ["spr", "4-bet"],
           kind: "number",
           prompt:
-            "$1/$2, $300 each. It goes $12, $40, $100, call, and the blinds fold. How many pots are left behind on the flop?",
+            "$300 each. It goes $12, $40, $100, call, and the blinds fold. What's the ratio of stack to pot on the flop?",
           answer: 1,
           within: 0.15,
           unit: ":1",

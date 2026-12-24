@@ -38,13 +38,12 @@ const checksToRaiser: Spot = {
 };
 const aceQueenBehind: Spot = {
   id: "ranging.ace-high-checks-behind",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "BB",
   cards: "Kd Kh",
   villains: { BTN: { type: "rec" } },
   line: {
-    pre: "BTN raise 20, BB raise 80, BTN call",
+    pre: "BTN raise 10, BB raise 40, BTN call",
     flop: { cards: "Ac 7d 2s", acts: "BB check, BTN check" },
     turn: { card: "9h", acts: "" },
   },
@@ -73,14 +72,13 @@ const headsUpSame: Spot = {
 };
 const heartTurn: Spot = {
   id: "ranging.bettor-stops-on-heart",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "BTN",
   cards: "Qs Jh",
   villains: { HJ: { type: "rec", notes: "Bets every flush she makes. She's made three tonight." } },
   line: {
-    pre: "HJ raise 20, BTN call",
-    flop: { cards: "Qh 8h 5c", acts: "HJ bet 30, BTN call" },
+    pre: "HJ raise 10, BTN call",
+    flop: { cards: "Qh 8h 5c", acts: "HJ bet 15, BTN call" },
     turn: { card: "3h", acts: "HJ check" },
   },
 };
@@ -96,15 +94,14 @@ const yourCheck: Spot = {
 };
 const recThreeStreets: Spot = {
   id: "ranging.bet-bet-check-ace",
-  blinds: [2, 5],
-  stack: 600,
+  stack: 280,
   hero: "CO",
   cards: "8s 7s",
   villains: { UTG: { type: "rec" } },
   line: {
-    pre: "UTG raise 20, CO call",
-    flop: { cards: "Ks 9d 6s", acts: "UTG bet 30, CO call" },
-    turn: { card: "2h", acts: "UTG bet 60, CO call" },
+    pre: "UTG raise 10, CO call",
+    flop: { cards: "Ks 9d 6s", acts: "UTG bet 15, CO call" },
+    turn: { card: "2h", acts: "UTG bet 30, CO call" },
     river: { card: "Jd", acts: "UTG check" },
   },
 };
@@ -115,7 +112,7 @@ export const THEIR_CHECK: Lesson = {
   asks: "They checked. Weak, or waiting?",
   summary: "Ask what checking cost each hand. The ones it cost a lot aren't there.",
   teaches: ["showdown-value", "line"],
-  needs: ["ranging.shapes"],
+  needs: ["ranging.use-the-shape"],
   steps: [
     {
       id: "bet-bet-check",
@@ -124,7 +121,7 @@ export const THEIR_CHECK: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "The {rec} in the big blind led into you for $25 on [Js 9s 4d], then $50 on the [2c]. You called both with a straight draw. The river is the [6h], your ten-eight got nowhere, and now she checks.\n\nThere's $192 out there and you can't win it by turning your hand over.",
+          text: "The {rec} in the big blind led into you for $12 on [Js 9s 4d], then $25 on the [2c]. You called both with a straight draw. The river is the [6h], your ten-eight got nowhere, and now she checks.\n\nThere's $95 out there and you can't win it by turning your hand over.",
         },
         {
           kind: "question",
@@ -470,7 +467,7 @@ export const THEIR_CHECK: Lesson = {
                 concepts: ["showdown-value", "bluff"],
                 kind: "choice",
                 prompt:
-                  "$192 in the middle, you have ten-high. Say you bet $140. What does this rec do most of the time?",
+                  "$95 in the middle, you have ten-high. Say you bet $70. What does this rec do most of the time?",
                 options: [
                   {
                     id: "calls",
@@ -507,7 +504,7 @@ export const THEIR_CHECK: Lesson = {
                   think: "predict",
                   concepts: ["reg", "bluff"],
                   kind: "choice",
-                  prompt: "Now what happens to the $140?",
+                  prompt: "Now what happens to the $70?",
                   options: [
                     {
                       id: "calls",
@@ -900,7 +897,7 @@ export const THEIR_CHECK: Lesson = {
           concepts: ["flush-draw", "line"],
           kind: "choice",
           prompt:
-            "She raised, bet $30 on [Qh 8h 5c], and the turn is the [3h]. She checks. She's bet every flush she's made tonight. What's gone?",
+            "She raised, bet $15 on [Qh 8h 5c], and the turn is the [3h]. She checks. She's bet every flush she's made tonight. What's gone?",
           options: [
             {
               id: "queens",
@@ -963,10 +960,11 @@ export const THEIR_CHECK: Lesson = {
         {
           id: "flop-and-turn",
           think: "read",
+          at: { street: "turn", acts: 2 },
           concepts: ["range", "line"],
           kind: "choice",
           prompt:
-            "A rec raised under the gun, then bet $30 and $60 on [Ks 9d 6s 2h]. Going into the river, what's his main hand?",
+            "A rec raised under the gun, then bet $15 and $30 on [Ks 9d 6s 2h]. Before the river comes, what's his main hand?",
           options: [
             {
               id: "draw",
@@ -978,7 +976,7 @@ export const THEIR_CHECK: Lesson = {
               id: "anything",
               label: "Anything. Recs like to bet",
               verdict: "wrong",
-              why: "Not twice, and not $60.",
+              why: "Not twice, and not $30.",
             },
             {
               id: "king",
@@ -1022,7 +1020,7 @@ export const THEIR_CHECK: Lesson = {
           think: "choose",
           concepts: ["bluff"],
           kind: "act",
-          prompt: "$227 in the middle, $490 behind. You have [8s 7s] and it missed everything.",
+          prompt: "$113 in the middle, $225 behind. You have [8s 7s] and it missed everything.",
           options: [
             {
               id: "check",
@@ -1041,7 +1039,7 @@ export const THEIR_CHECK: Lesson = {
               id: "shove",
               act: "allin",
               verdict: "wrong",
-              why: "A few recs fold a king to $490. You'd need to have seen this one do it.",
+              why: "A few recs fold a king to $225. You'd need to have seen this one do it.",
             },
           ],
           explain:

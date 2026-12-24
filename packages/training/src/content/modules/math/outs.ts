@@ -43,16 +43,14 @@ export const flopAllIn: Spot = {
 
 export const aceTen: Spot = {
   id: "math.outs-at-spades",
-  blinds: [2, 5],
-  stack: 600,
   hero: "BTN",
   cards: "As Ts",
   villains: {
     UTG: { type: "nit", notes: "Raised ace-king and kings from up front tonight. Nothing else." },
   },
   line: {
-    pre: "UTG raise 20, BTN call",
-    flop: { cards: "Ks 8s 3d", acts: "UTG bet 30" },
+    pre: "UTG raise 10, BTN call",
+    flop: { cards: "Ks 8s 3d", acts: "UTG bet 15" },
   },
 };
 
@@ -164,7 +162,7 @@ export const OUTS: Lesson = {
             ["Flush draw and gutshot, 12", "25%", "26.1%"],
             ["Flush draw and open-ender, 15", "31%", "32.6%"],
           ],
-          note: "Never more than two points out, and when it's out it's a little low. Or as one-in-something: a gutshot is 1 in 11, a flush draw 1 in 5, the big ones 1 in 4 and 1 in 3.",
+          note: "Inside two points for anything up to sixteen outs, and when it's off it's a little low. Past that you're nearly a favourite and don't need the sum. Or as one-in-something: a gutshot is 1 in 11, a flush draw 1 in 5, the big ones 1 in 4 and 1 in 3.",
         },
         {
           kind: "text",
@@ -190,7 +188,7 @@ export const OUTS: Lesson = {
             ["12", "48 − 4 = 44%", "45.0%"],
             ["15", "60 − 7 = 53%", "54.1%"],
           ],
-          note: "Without the fix, fifteen outs says 60%, which is six points of fiction. With it you're inside about a point.",
+          note: "Without the fix, fifteen outs says 60%, which is six points of fiction. With it you're inside about a point, all the way up to twenty outs.",
         },
         {
           kind: "question",
@@ -467,7 +465,7 @@ export const OUTS: Lesson = {
                     },
                   ],
                   explain:
-                    "Against ace-king nothing changed: nine hearts, one in five. But [2s 2d] and king-seven just filled up, and a flush doesn't beat a full house. The count's the same and the cards in it are worse.",
+                    "Against ace-king nothing changed: nine hearts, one in five. But [2s 2d] and king-seven just filled up, and a flush doesn't beat a full house. Even a plain three sevens can still catch you: against ace-seven, the [Ah] makes your flush and his full house on the same card. So before you count hearts, ask who has a seven. The number's the same and the cards in it are worse.",
                 },
                 shift:
                   "Still nine hearts on paper. What changed is the chance that none of them win, and it only ever changes in that direction when a board pairs.",
@@ -644,11 +642,11 @@ export const OUTS: Lesson = {
               id: "call",
               act: "call",
               verdict: "best",
-              why: "35% from clubs, and the aces push you past 40 against a king.",
+              why: "35% from clubs, and the aces push you past 40.",
             },
           ],
           explain:
-            "32 ÷ 87 is 37%. Clubs alone just miss it. Add three aces against king-queen and king-jack and you win about 42% of the time. Nothing left to bet, so that's the whole answer.",
+            "32 ÷ 87 is 37%. Clubs alone just miss it. Add the three aces and you win about 45% of the time against king-queen and king-jack. Let him have ace-king and the odd set as well and it's still about 42. Nothing left to bet, so that's the whole answer.",
         },
       ],
     },
@@ -836,8 +834,9 @@ export const OUTS: Lesson = {
           think: "predict",
           concepts: ["out", "clean-out"],
           kind: "choice",
+          at: { street: "flop", acts: 1 },
           prompt:
-            "On [Jd 8d 3c] with [Ad 5d]: nine diamonds and three aces. How many would you call it against his bet?",
+            "He bets $12. You've got nine diamonds and three aces to hope for. How many outs would you call that against him?",
           options: [
             {
               id: "nine-flat",
@@ -866,7 +865,8 @@ export const OUTS: Lesson = {
           think: "predict",
           concepts: ["pot-odds"],
           kind: "number",
-          prompt: "The [7s] came and he bet $20 into $47. What did you need?",
+          at: { street: "turn", acts: 1 },
+          prompt: "A blank, and he bets $20 into $47. What do you need?",
           answer: 23,
           within: 3,
           unit: "%",

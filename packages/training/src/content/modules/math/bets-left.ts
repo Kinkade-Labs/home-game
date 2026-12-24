@@ -52,16 +52,15 @@ export const kingsReRaised: Spot = {
 
 export const setTurn: Spot = {
   id: "math.bets-set-turn",
-  blinds: [2, 5],
-  stack: 500,
+  stack: 250,
   hero: "BTN",
   cards: "8h 8d",
   villains: {
     BB: { type: "station", notes: "Has called every bet with an ace in it since he sat down." },
   },
   line: {
-    pre: "BTN raise 20, BB call",
-    flop: { cards: "As 8c 5d", acts: "BB check, BTN bet 40, BB call" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "As 8c 5d", acts: "BB check, BTN bet 20, BB call" },
     turn: { card: "Jc", acts: "BB check" },
   },
 };
@@ -191,11 +190,11 @@ export const BETS_LEFT: Lesson = {
           head: ["Before the flop", "Quick", "Exact"],
           rows: [
             ["$200, raise to $10", "190 ÷ 20 = 9½", "9"],
-            ["$1,000, raise to $20", "980 ÷ 40 = 24½", "23"],
+            ["$300, raise to $12", "288 ÷ 24 = 12", "11½"],
             ["$200, re-raise to $35", "165 ÷ 70 = 2.4", "2.3"],
-            ["$1,000, re-raise to $70", "930 ÷ 140 = 6.6", "6.3"],
+            ["$400, re-raise to $35", "365 ÷ 70 = 5.2", "5.1"],
           ],
-          note: "It runs a touch high because the blinds are in there too. Two callers? Divide by three raises instead.",
+          note: "It runs a touch high because there's a blind or two in there as well. Two callers? Divide by three raises instead.",
         },
         {
           kind: "text",
@@ -335,7 +334,7 @@ export const BETS_LEFT: Lesson = {
         },
         {
           kind: "text",
-          text: "Exact again, and doable while he's looking at the turn card. If you'd rather be all in on the river without ever betting full pot, make the three bets the same share: that's called {geometric|geometric sizing}, and from nine pots it's a bit over 80% each time.",
+          text: "Exact again, and doable while he's looking at the turn card. It's for when you've got between about two and four pots behind. Under that, one bet does the job, so just shove. Over four, the answer comes out bigger than the pot, which means you're a street too late. If you'd rather be all in on the river without ever betting full pot, make the three bets the same share: that's called {geometric|geometric sizing}, and from nine pots it's a bit over 80% each time.",
         },
         {
           kind: "question",
@@ -522,13 +521,13 @@ export const BETS_LEFT: Lesson = {
                       act: "bet",
                       size: 0.5,
                       verdict: "best",
-                      why: "$36 now leaves $129 behind a $143 pot. One easy shove on the turn.",
+                      why: "$35 now leaves $130 behind a $141 pot. One easy shove on the turn.",
                     },
                     {
                       id: "shove",
                       act: "allin",
-                      verdict: "wrong",
-                      why: "More than twice the pot. Queens and jacks might call $36 today and $129 tomorrow. They won't call $165 now.",
+                      verdict: "fine",
+                      why: "It gets the money in, and some queens and jacks will sigh and call. But it's more than twice the pot, and $35 now with $130 later is a much easier sell.",
                     },
                   ],
                   explain:
@@ -561,22 +560,22 @@ export const BETS_LEFT: Lesson = {
           think: "predict",
           concepts: ["spr"],
           kind: "number",
-          prompt: "$2/$5. $480 behind, $62 in the middle. How many pots?",
+          prompt: "$240 behind, $31 in the middle. How many pots?",
           answer: 8,
           within: 1,
           unit: "",
-          explain: "Eight sixties are 480. Exactly 7.7. Two pot-size bets with a good chunk left.",
+          explain: "Eight thirties are 240. Exactly 7.7. Two pot-size bets with a good chunk left.",
         },
         {
           id: "second",
           think: "predict",
           concepts: ["spr"],
           kind: "number",
-          prompt: "Same players, but it was re-raised: $390 behind and $225 in the middle.",
+          prompt: "Next hand it was re-raised: $195 behind and $112 in the middle.",
           answer: 1.7,
           within: 0.3,
           unit: "",
-          explain: "390 over 225 is a bit under 2: 1.7. One pot-size bet and change.",
+          explain: "195 over 112 is a bit under 2: 1.7. One pot-size bet and change.",
         },
       ],
     },
@@ -589,31 +588,31 @@ export const BETS_LEFT: Lesson = {
           think: "predict",
           concepts: ["spr"],
           kind: "sort",
-          prompt: "$500 behind in every one of these. How many pot-size bets fit?",
+          prompt: "$300 behind in every one of these. How many pot-size bets fit?",
           buckets: [
             { id: "one", label: "One" },
             { id: "two", label: "Two" },
             { id: "three", label: "Three" },
           ],
           items: [
-            { id: "limped", label: "Limped, $20 pot", in: "three", why: "25 pots." },
+            { id: "limped", label: "Limped, $12 pot", in: "three", why: "25 pots." },
             {
               id: "raised",
-              label: "Raised, one caller, $42 pot",
+              label: "Raised, one caller, $25 pot",
               in: "two",
               why: "12 pots. Just short of thirteen.",
             },
-            { id: "four-way", label: "Raised, four callers, $100 pot", in: "two", why: "5 pots." },
+            { id: "four-way", label: "Raised, four callers, $60 pot", in: "two", why: "5 pots." },
             {
               id: "three-bet",
-              label: "Re-raised, $150 pot",
+              label: "Re-raised, $90 pot",
               in: "one",
               why: "3.3 pots. Two needs four.",
             },
-            { id: "four-bet", label: "Raised three times, $370 pot", in: "one", why: "1.4 pots." },
+            { id: "four-bet", label: "Raised three times, $220 pot", in: "one", why: "1.4 pots." },
           ],
           explain:
-            "Same $500 all the way down, and it went from three bets to one. When people say “we're deep”, ask how big the pot is.",
+            "Same $300 all the way down, and it went from three bets to one. When people say “we're deep”, ask how big the pot is.",
         },
       ],
     },
@@ -699,11 +698,11 @@ export const BETS_LEFT: Lesson = {
           think: "predict",
           concepts: ["spr"],
           kind: "number",
-          prompt: "$122 in the middle and $440 behind. How many pots?",
+          prompt: "$61 in the middle and $220 behind. How many pots?",
           answer: 3.6,
           within: 0.5,
           unit: "",
-          explain: "440 over 122 is 3.6. Nearly two pot-size bets, and there are two streets left.",
+          explain: "220 over 61 is 3.6. Nearly two pot-size bets, and there are two streets left.",
         },
         {
           id: "size",
@@ -729,7 +728,7 @@ export const BETS_LEFT: Lesson = {
             {
               upTo: 1,
               verdict: "best",
-              why: "440 less 122 is 318, over three is $106. Then it's about $334 into $334.",
+              why: "220 less 61 is 159, over three is $53. Call it $55 and the river's a shove of about the pot.",
             },
             {
               upTo: 1.5,
@@ -738,7 +737,7 @@ export const BETS_LEFT: Lesson = {
             },
           ],
           explain:
-            "$106 is a bit under the pot. He calls, there's $334 in the middle and you've got $334. It couldn't be tidier, and it took one subtraction and one division.",
+            "Say $55, a bit under the pot. He calls, there's $171 in the middle and you've got $165. It couldn't be tidier, and it took one subtraction and one division.",
         },
       ],
     },
@@ -796,7 +795,8 @@ export const BETS_LEFT: Lesson = {
           think: "predict",
           concepts: ["spr"],
           kind: "number",
-          prompt: "On the flop there was $83 in and $260 behind. How many pots?",
+          at: { street: "flop", acts: 1 },
+          prompt: "$83 in the middle and $260 behind. How many pots?",
           answer: 3.1,
           within: 0.4,
           unit: "",
@@ -807,6 +807,7 @@ export const BETS_LEFT: Lesson = {
           think: "predict",
           concepts: ["spr", "commitment"],
           kind: "choice",
+          at: { street: "turn", acts: 1 },
           prompt: "You bet $45 and he called: $173 in, $215 behind. What fits?",
           options: [
             {
@@ -836,7 +837,7 @@ export const BETS_LEFT: Lesson = {
           think: "choose",
           concepts: ["spr", "value-bet"],
           kind: "act",
-          prompt: "He checks. What do you do with the $215?",
+          prompt: "So what do you do with the $215?",
           options: [
             {
               id: "check",
@@ -849,7 +850,7 @@ export const BETS_LEFT: Lesson = {
               act: "bet",
               size: 0.35,
               verdict: "best",
-              why: "$61 looks like one more ordinary bet, and leaves $154 behind a $295 pot. That river shove is half pot, and jacks call it.",
+              why: "$60 looks like one more ordinary bet, and leaves $155 behind a $293 pot. That river shove is half pot, and jacks call it.",
             },
             {
               id: "shove",
@@ -977,7 +978,7 @@ export const BETS_LEFT: Lesson = {
           },
         ],
         lesson:
-          "Same tens, same flop, same raise. At 9 pots fold, at 28 fold faster, at 3 get it in.",
+          "He check-raised tens three times. At 9 pots you fold, at 28 you fold faster, and at 3 you get it in.",
       },
     },
     {

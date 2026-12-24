@@ -37,7 +37,7 @@ const recJacks: Spot = {
   villains: {
     BB: {
       type: "rec",
-      notes: "Calls two streets with top pair. Lets small pairs go when it's more than about $20.",
+      notes: "Calls two streets with top pair. Folded second pair twice tonight, to $35 and $40.",
     },
   },
   line: {
@@ -122,7 +122,12 @@ const queensRiver: Spot = {
   id: "think.cp-qq-rec",
   hero: "HJ",
   cards: "Qc Qd",
-  villains: { BB: { type: "rec", notes: "Leads out small with one pair. Goes big with two." } },
+  villains: {
+    BB: {
+      type: "rec",
+      notes: "Two small leads tonight, one pair both times. One big one, and it was two pair.",
+    },
+  },
   line: {
     pre: "HJ raise 12, BB call",
     flop: { cards: "Jh 8c 3d", acts: "BB check, HJ bet 15, BB call" },
@@ -252,7 +257,7 @@ export const CHECKPOINT: DrillItem[] = [
           },
         ],
         explain:
-          "Best hand you've had in an hour, and it's a fold. If they were a maniac you'd be calling before they'd finished stacking.",
+          "Best hand you've had in an hour, and it's a fold. From a maniac the same $50 would be an easy call.",
       },
     ],
   },
@@ -315,7 +320,7 @@ export const CHECKPOINT: DrillItem[] = [
             act: "bet",
             size: 2.5,
             verdict: "wrong",
-            why: "Nines were going to keep you honest. Not for $93.",
+            why: "Nines were going to keep you honest. Not for $95.",
           },
         ],
         explain:
@@ -353,7 +358,8 @@ export const CHECKPOINT: DrillItem[] = [
           { id: "sets", label: "9-9 and 5-5", hands: "99, 55", in: "call-beats" },
           { id: "eights", label: "8-8 and 7-7", hands: "88, 77", in: "folds" },
         ],
-        explain: "Everything you beat leaves, and everything that beats you stays to chat.",
+        explain:
+          "Everything you beat leaves, and everything that beats you stays. Against a rec who hangs on to nines you'd sort this differently, and betting would be right.",
       },
       {
         id: "move",
@@ -373,7 +379,7 @@ export const CHECKPOINT: DrillItem[] = [
             act: "bet",
             size: 0.35,
             verdict: "fine",
-            why: "$17 is a price a nine can pay. That's a job.",
+            why: "It's the $40 bets they've folded to. $17 is a price a nine can pay.",
           },
           {
             id: "big",
@@ -738,13 +744,13 @@ export const CHECKPOINT: DrillItem[] = [
           concepts: ["range", "bet-sizing-tell"],
           kind: "act",
           prompt:
-            "You've bet twice. The rec, who leads small with one pair and big with two, bets $30 into $125.",
+            "You've bet twice and been called twice. Now the rec leads out for $30 into $125. You've seen them do this twice tonight, with one pair each time.",
           options: [
             {
               id: "fold",
               act: "fold",
               verdict: "wrong",
-              why: "One pair, they say. You've got a bigger one.",
+              why: "It's been one pair both times. You've got a bigger one.",
             },
             {
               id: "call",
@@ -782,13 +788,13 @@ export const CHECKPOINT: DrillItem[] = [
                 id: "fold",
                 act: "fold",
                 verdict: "best",
-                why: "“Goes big with two.” Jack-eight, a set, ten-seven.",
+                why: "The one time they went big it was two pair. Jack-eight, a set, ten-seven.",
               },
               {
                 id: "call",
                 act: "call",
                 verdict: "wrong",
-                why: "You need 31%, and they've told you which list this is.",
+                why: "You need 31%, and everything you've seen says the big number is the good hands.",
               },
               {
                 id: "shove",
@@ -797,7 +803,8 @@ export const CHECKPOINT: DrillItem[] = [
                 why: "Into the hands you just named.",
               },
             ],
-            explain: "The first hand was one pair talking. This is the other voice.",
+            explain:
+              "One hand isn't a lot of evidence, but it agrees with how most recs bet: small when they hope, big when they like it. If you'd seen them bet $100 with a missed draw, you'd call.",
           },
           shift:
             "Your queens and the board stayed put. Seventy dollars more and it's a different list.",

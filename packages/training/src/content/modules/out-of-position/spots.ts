@@ -1,6 +1,7 @@
 /**
- * The hands this module keeps coming back to. Most of it is one flop: you raised, one person called
- * behind you, and it's jack-nine-deuce with two spades. Each lesson deals you something new on it.
+ * The hands this module keeps coming back to. Most of it is one flop at our stakes, $1/$2 with $300:
+ * you raised, one person called behind you, and it's jack-nine-deuce with two spades. Each lesson
+ * deals you something new on it. How often people bet, call and fold is what our own bots do here.
  */
 import { type Spot, type SpotLine, vary } from "../../../spot";
 
@@ -12,17 +13,16 @@ const BUTTON = {
     "Bets most flops you check. The two big bets you saw turned over were top pair and a set. The small ones were a pair of fours and a draw.",
 } as const;
 
-const PRE = "CO raise 20, BTN call";
+const PRE = "CO raise 12, BTN call";
 const FLOP = "Js 9s 2c";
 
 type Streets = Pick<SpotLine, "turn" | "river">;
 
-/** You raise to $20 at $2/$5, the button calls, and the flop is J♠9♠2♣. */
+/** You raise to $12 at $1/$2, the button calls, and the flop is J♠9♠2♣. */
 export function jackNine(id: string, cards: string, acts: string, later: Streets = {}): Spot {
   return {
     id: `out-of-position.${id}`,
-    blinds: [2, 5],
-    stack: 800,
+    stack: 300,
     hero: "CO",
     cards,
     villains: { BTN: { ...BUTTON, tendencies: [...BUTTON.tendencies] } },
@@ -34,23 +34,22 @@ export function jackNine(id: string, cards: string, acts: string, later: Streets
 
 export const kingQueen: Spot = {
   id: "out-of-position.kq",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "HJ",
   cards: "Kd Qs",
-  villains: { BTN: { type: "rec", notes: "Called $60 on a turn last week with third pair." } },
-  line: { pre: "HJ raise 20, BTN call", flop: { cards: "Kh 8c 3d", acts: "" } },
+  villains: { BTN: { type: "rec", notes: "Called $40 on a turn last week with third pair." } },
+  line: { pre: "HJ raise 12, BTN call", flop: { cards: "Kh 8c 3d", acts: "" } },
 };
 
 /** The same hand in the good seat. */
 export const kingQueenLast = vary(kingQueen, {
   id: "out-of-position.kq-last",
   hero: "BTN",
-  villains: { HJ: { type: "rec", notes: "Called $60 on a turn last week with third pair." } },
+  villains: { HJ: { type: "rec", notes: "Called $40 on a turn last week with third pair." } },
   line: { flop: { cards: "Kh 8c 3d", acts: "HJ check" } },
 });
 
-export const kingQueenShort = vary(kingQueen, { id: "out-of-position.kq-short", stack: 120 });
+export const kingQueenShort = vary(kingQueen, { id: "out-of-position.kq-short", stack: 60 });
 
 export const kingQueenManiac = vary(kingQueen, {
   id: "out-of-position.kq-maniac",
@@ -63,40 +62,43 @@ export const kingQueenManiac = vary(kingQueen, {
 export const kingQueenAce = vary(kingQueen, {
   id: "out-of-position.kq-ace",
   line: {
-    flop: { cards: "Kh 8c 3d", acts: "HJ bet 30, BTN call" },
-    turn: { card: "As", acts: "" },
+    flop: { cards: "Kh 8c 3d", acts: "HJ bet 18, BTN call" },
+    turn: { card: "As", acts: "HJ check, BTN bet 30" },
   },
 });
 
-export const ninesThreeWay: Spot = {
-  id: "out-of-position.nines-three-way",
-  blinds: [2, 5],
-  stack: 1000,
-  hero: "HJ",
-  cards: "9h 9s",
-  villains: { CO: { type: "rec" }, BTN: { type: "rec" } },
-  line: {
-    pre: "HJ raise 20, CO call, BTN call",
-    flop: { cards: "Kh 8c 3d", acts: "HJ check, CO bet 40, BTN call" },
-  },
-};
+/** First of three on ten-eight-four, and the two behind you both like it. Walk it with `at`. */
+export function threeWay(id: string, cards: string, acts: string): Spot {
+  return {
+    id: `out-of-position.${id}`,
+    stack: 300,
+    hero: "HJ",
+    cards,
+    villains: {
+      CO: { type: "rec", notes: "Calls a lot. Bets when they've hit something." },
+      BTN: { type: "rec", notes: "Came along with everything so far, and paid off twice." },
+    },
+    line: { pre: "HJ raise 12, CO call, BTN call", flop: { cards: "Ts 8s 4d", acts } },
+  };
+}
+export const queensThreeWay = threeWay("qq-3way", "Qh Qc", "HJ check, CO bet 20, BTN call");
+export const ninesThreeWay = threeWay("99-3way", "9h 9c", "HJ check, CO bet 20, BTN call");
 
 export const kingTenSmallBlind: Spot = {
   id: "out-of-position.kt-small-blind",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "SB",
   cards: "Kd Th",
   villains: { BTN: { type: "rec" }, BB: { type: "station" } },
-  line: { pre: "BTN raise 20" },
+  line: { pre: "BTN raise 10" },
 };
 
 // --- They stab ------------------------------------------------------------------------------------
 
-export const sevensSmall = jackNine("sevens-small", "7h 7c", "CO check, BTN bet 20");
-export const sevensBig = jackNine("sevens-big", "7h 7c", "CO check, BTN bet 35");
-export const kingQueenSmall = jackNine("kq-small", "Kd Qd", "CO check, BTN bet 20");
-export const kingQueenBig = jackNine("kq-big", "Kd Qd", "CO check, BTN bet 35");
+export const sevensSmall = jackNine("sevens-small", "7h 7c", "CO check, BTN bet 10");
+export const sevensBig = jackNine("sevens-big", "7h 7c", "CO check, BTN bet 20");
+export const kingQueenSmall = jackNine("kq-small", "Kd Qd", "CO check, BTN bet 10");
+export const kingQueenBig = jackNine("kq-big", "Kd Qd", "CO check, BTN bet 20");
 export const sevensReg = vary(sevensSmall, {
   id: "out-of-position.sevens-reg",
   villains: {
@@ -111,24 +113,23 @@ export const sevensReg = vary(sevensSmall, {
 /** The same flop with two people behind you. The one in between bets. */
 export const kingQueenThreeWay: Spot = {
   id: "out-of-position.kq-three-way",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "HJ",
   cards: "Kd Qd",
   villains: { CO: { type: "rec" }, BTN: { type: "rec" } },
   line: {
-    pre: "HJ raise 20, CO call, BTN call",
-    flop: { cards: FLOP, acts: "HJ check, CO bet 30, BTN fold" },
+    pre: "HJ raise 12, CO call, BTN call",
+    flop: { cards: FLOP, acts: "HJ check, CO bet 15, BTN fold" },
   },
 };
 
 // --- Check-raise ----------------------------------------------------------------------------------
 
-export const queenTen = jackNine("qt", "Qs Ts", "CO check, BTN bet 20");
-export const aceJackSmall = jackNine("aj-small", "Ah Jh", "CO check, BTN bet 20");
-export const aceJackBig = jackNine("aj-big", "Ah Jh", "CO check, BTN bet 35");
-export const nines = jackNine("nines", "9c 9d", "CO check, BTN bet 20");
-export const ninesBig = jackNine("nines-big", "9c 9d", "CO check, BTN bet 35");
+export const queenTen = jackNine("qt", "Qs Ts", "CO check, BTN bet 10");
+export const aceJackSmall = jackNine("aj-small", "Ah Jh", "CO check, BTN bet 10");
+export const aceJackBig = jackNine("aj-big", "Ah Jh", "CO check, BTN bet 20");
+export const nines = jackNine("nines", "9c 9d", "CO check, BTN bet 10");
+export const ninesBig = jackNine("nines-big", "9c 9d", "CO check, BTN bet 20");
 export const ninesManiac = vary(nines, {
   id: "out-of-position.nines-maniac",
   villains: {
@@ -147,66 +148,68 @@ export const ninesStation: Spot = {
 /** A bet and a call before it gets back to you. */
 export const ninesThreeWayWet: Spot = {
   id: "out-of-position.nines-three-way-wet",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "HJ",
   cards: "9c 9d",
   villains: { CO: { type: "rec" }, BTN: { type: "rec" } },
   line: {
-    pre: "HJ raise 20, CO call, BTN call",
-    flop: { cards: FLOP, acts: "HJ check, CO bet 35, BTN call" },
+    pre: "HJ raise 12, CO call, BTN call",
+    flop: { cards: FLOP, acts: "HJ check, CO bet 20, BTN call" },
   },
 };
 
 // --- After the raise ------------------------------------------------------------------------------
 
-const RAISED = "CO check, BTN bet 20, CO raise 200, BTN call";
-const RAISED_160 = "CO check, BTN bet 20, CO raise 160, BTN call";
+const RAISED = "CO check, BTN bet 10, CO raise 80, BTN call";
 const turn = (card: string, acts = "") => ({ turn: { card, acts } });
 
 export const ninesTurn = jackNine("nines-turn", "9c 9d", RAISED, turn("3d"));
 export const ninesPaired = jackNine("nines-paired", "9c 9d", RAISED, turn("2d"));
-export const queenTenTurn = jackNine("qt-turn-200", "Qs Ts", RAISED, turn("3d"));
-export const kingQueenTurn = jackNine("kq-turn", "Kd Qd", RAISED, turn("3d"));
-export const eightSevenTurn = jackNine("87-turn", "8s 7s", RAISED_160, turn("3d"));
-export const flushTurn = jackNine("flush-turn", "Ks Qs", RAISED_160, turn("3s"));
-export const queenTenDeepTurn: Spot = {
-  ...jackNine("qt-deep-turn", "Qs Ts", RAISED, turn("3d")),
-  stack: 1400,
+export const queenTenTurn = jackNine("qt-turn", "Qs Ts", RAISED, turn("3d"));
+export const eightSevenTurn = jackNine("87-turn", "8d 7d", RAISED, turn("3d"));
+export const flushTurn = jackNine("flush-turn", "Ks Qs", RAISED, turn("3s"));
+/** Twice as deep: two bets left in it, where $300 only leaves one. */
+export const queenTenDeepTurn = vary(queenTenTurn, {
+  id: "out-of-position.qt-deep-turn",
+  stack: 600,
+});
+/** Two hundred dollars, which is what most of us sit down with. */
+export const aceJackShort: Spot = {
+  ...jackNine("aj-200", "Ah Jh", "CO check, BTN bet 10, CO raise 60, BTN call", turn("3d")),
+  stack: 200,
 };
 
 // --- Check and call -------------------------------------------------------------------------------
 
-const BIG_CALLED = "CO check, BTN bet 35, CO call";
-const SMALL_CALLED = "CO check, BTN bet 20, CO call";
+const BIG_CALLED = "CO check, BTN bet 20, CO call";
+const SMALL_CALLED = "CO check, BTN bet 10, CO call";
 
 /** The whole hand: walk it with `at`. */
 export const aceJack = jackNine("aj-down", "Ah Jh", BIG_CALLED, {
-  turn: { card: "3d", acts: "CO check, BTN bet 80, CO call" },
-  river: { card: "4h", acts: "CO check, BTN bet 200" },
+  turn: { card: "3d", acts: "CO check, BTN bet 45, CO call" },
+  river: { card: "4h", acts: "CO check, BTN bet 100" },
 });
 export const nineEight = jackNine(
   "98-turn",
   "9h 8h",
   SMALL_CALLED,
-  turn("3d", "CO check, BTN bet 50"),
+  turn("3d", "CO check, BTN bet 30"),
 );
 export const aceJackThreeWay: Spot = {
   id: "out-of-position.aj-three-way",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "HJ",
   cards: "Ah Jh",
   villains: { CO: { type: "rec" }, BTN: { type: "rec" } },
   line: {
-    pre: "HJ raise 20, CO call, BTN call",
-    flop: { cards: FLOP, acts: "HJ check, CO check, BTN bet 45" },
+    pre: "HJ raise 12, CO call, BTN call",
+    flop: { cards: FLOP, acts: "HJ check, CO check, BTN bet 25" },
   },
 };
 
 // --- Bet first ------------------------------------------------------------------------------------
 
-const TWICE = turn("3d", "CO check, BTN bet 80, CO call");
+const TWICE = turn("3d", "CO check, BTN bet 45, CO call");
 export const flushRiver = jackNine("flush-river", "As Ts", BIG_CALLED, {
   ...TWICE,
   river: { card: "4s", acts: "" },

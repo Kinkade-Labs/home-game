@@ -5,21 +5,20 @@ import { ask, best, drill, FLOP, key, move, no, tags, text, trap, wrong, yes } f
 /** Red aces on three diamonds, and not the diamond. */
 const aces: Spot = {
   id: "boards.aa-three-diamonds",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "Ah Ac",
   villains: { BB: { type: "rec" } },
   line: {
-    pre: "BTN raise 20, BB call",
-    flop: { cards: "Qd Jd 2d", acts: "BB check, BTN bet 20, BB raise 80" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Qd Jd 2d", acts: "BB check, BTN bet 10, BB raise 40" },
   },
 };
 const acesWithDiamond = vary(aces, { id: "boards.aa-ace-of-diamonds", cards: "Ah Ad" });
 const acesCalled = vary(aces, {
   id: "boards.aa-three-diamonds-called",
   line: {
-    flop: { cards: "Qd Jd 2d", acts: "BB check, BTN bet 20, BB call" },
+    flop: { cards: "Qd Jd 2d", acts: "BB check, BTN bet 10, BB call" },
     turn: { card: "6c", acts: "BB check" },
   },
 });
@@ -43,29 +42,16 @@ const smallFlush: Spot = {
   villains: { BB: { type: "rec" } },
   line: { pre: "CO raise 10, BB call", flop: { cards: "Kc 9c 3c", acts: "BB check" } },
 };
-const oneSpade: Spot = {
-  id: "boards.kk-three-spades",
-  stack: 300,
-  hero: "HJ",
-  cards: "Kd Kh",
-  villains: { BB: { type: "nit" } },
-  line: {
-    pre: "HJ raise 10, BB call",
-    flop: { cards: "Ts 6s 3s", acts: "BB check, HJ bet 12, BB call" },
-    turn: { card: "8s", acts: "BB check" },
-  },
-};
 const middling: Spot = {
   id: "boards.tt-876",
   players: 9,
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "UTG",
   cards: "Tc Ts",
   villains: { BB: { type: "rec" } },
   line: {
-    pre: "UTG raise 20, BB call",
-    flop: { cards: "8h 7d 6c", acts: "BB check, UTG bet 25, BB raise 95" },
+    pre: "UTG raise 12, BB call",
+    flop: { cards: "8h 7d 6c", acts: "BB check, UTG bet 15, BB raise 55" },
   },
 };
 const flushHand: Spot = {
@@ -83,16 +69,14 @@ const flushHand: Spot = {
 };
 const bluffMonotone: Spot = {
   id: "boards.monotone-river-jam",
-  blinds: [2, 5],
-  stack: 600,
   hero: "BB",
   cards: "As Qd",
   villains: { CO: { type: "rec", notes: "Turned over a flush the last time they bet this big." } },
   line: {
-    pre: "CO raise 20, BB call",
-    flop: { cards: "Qs 8s 5s", acts: "BB check, CO bet 25, BB call" },
-    turn: { card: "2d", acts: "BB check, CO bet 70, BB call" },
-    river: { card: "Jc", acts: "BB check, CO bet 240" },
+    pre: "CO raise 10, BB call",
+    flop: { cards: "Qs 8s 5s", acts: "BB check, CO bet 12, BB call" },
+    turn: { card: "2d", acts: "BB check, CO bet 30, BB call" },
+    river: { card: "Jc", acts: "BB check, CO bet 90" },
   },
 };
 
@@ -193,7 +177,7 @@ export const oneSuitAndStraights: Lesson = {
           think: "read",
           concepts: ["monotone", "check-raise"],
           kind: "choice",
-          prompt: "You bet $20 into $42 and a {rec} makes it $80. What's under there?",
+          prompt: "You bet $10 into $21 and a {rec} makes it $40. What's under there?",
           options: [
             best(
               "made",
@@ -203,7 +187,7 @@ export const oneSuitAndStraights: Lesson = {
             wrong(
               "nuts",
               "The ace-high flush",
-              "It has no reason to raise. That one's in the calling pile.",
+              "It has no reason to hurry. Some people raise it anyway, and more of them sit there and call.",
             ),
             wrong(
               "bluff",
@@ -212,7 +196,7 @@ export const oneSuitAndStraights: Lesson = {
             ),
           ],
           explain:
-            "So on three of a suit you read it upside down. A raise is strong and rarely the very best. A quiet call can be anything from second pair with a diamond to the hand you should be most afraid of.",
+            "So on three of a suit you read it upside down. A raise is strong, and usually not the very best. A quiet call can be anything from second pair with a diamond to the hand you should be most afraid of.",
         }),
       ],
     },
@@ -226,7 +210,7 @@ export const oneSuitAndStraights: Lesson = {
           think: "choose",
           concepts: ["monotone", "pot-odds"],
           kind: "act",
-          prompt: "$60 more to win $142. You have no diamond.",
+          prompt: "$30 more to win $71. You have no diamond.",
           options: [
             move(
               "fold",
@@ -244,7 +228,7 @@ export const oneSuitAndStraights: Lesson = {
               "shove",
               "allin",
               "wrong",
-              "One pair, $900, three diamonds. Which part of that sounded good?",
+              "One pair, $250 more, three diamonds. Which part of that sounded good?",
             ),
           ],
           explain:
@@ -339,7 +323,7 @@ export const oneSuitAndStraights: Lesson = {
                 concepts: ["monotone", "out"],
                 kind: "choice",
                 prompt:
-                  "[Ah Ac], and a rec has raised you to $80. If they have a small flush, what saves you?",
+                  "[Ah Ac], and a rec has raised you to $40. If they have a small flush, what saves you?",
                 options: [
                   best(
                     "nothing",
@@ -369,7 +353,7 @@ export const oneSuitAndStraights: Lesson = {
                   think: "choose",
                   concepts: ["blocker", "flush-draw"],
                   kind: "act",
-                  prompt: "Same raise: $60 more to win $142.",
+                  prompt: "Same raise: $30 more to win $71.",
                   options: [
                     move(
                       "fold",
@@ -395,7 +379,7 @@ export const oneSuitAndStraights: Lesson = {
                 id: "just-called",
                 changes: "action",
                 from: "start",
-                say: "Back to no diamond. This time they just call your $20. The turn is the [6c] and they check.",
+                say: "Back to no diamond. This time they just call your $10. The turn is the [6c] and they check.",
                 table: { spot: acesCalled },
                 question: {
                   id: "just-called",
@@ -559,31 +543,6 @@ export const oneSuitAndStraights: Lesson = {
           "Call to hit, not because you think you're ahead. If the river doesn't pair the board and they bet again, let it go.",
       },
     ),
-    drill("kings-and-a-nit", { spot: oneSpade }, tags(1, "turn", "in", "nit", { depth: "deep" }), {
-      id: "four-spades",
-      think: "choose",
-      concepts: ["monotone", "showdown-value"],
-      kind: "act",
-      prompt:
-        "Kings, no spade, and there are four of them on the board. The nit checks. $45 in the middle.",
-      options: [
-        move(
-          "check",
-          "check",
-          "best",
-          "If they've got a spade you're beaten, and if they haven't they're not calling.",
-        ),
-        move(
-          "small",
-          "bet",
-          "wrong",
-          "A nit calls $15 here with a spade. Which one were you hoping for?",
-          0.33,
-        ),
-        move("big", "bet", "wrong", "Everything that calls beats you.", 0.8),
-      ],
-      explain: "Nobody worse pays and nobody better leaves. See if the river's free as well.",
-    }),
     drill(
       "tens-get-raised",
       { spot: middling },
@@ -609,7 +568,7 @@ export const oneSuitAndStraights: Lesson = {
         think: "choose",
         concepts: ["pot-odds", "overpair"],
         kind: "act",
-        prompt: "$70 more into $162. You have tens, so any nine gives you a straight.",
+        prompt: "$40 more to win $95. You have tens, so any nine gives you a straight.",
         options: [
           move(
             "fold",
@@ -626,7 +585,7 @@ export const oneSuitAndStraights: Lesson = {
           move("shove", "allin", "wrong", "Straights and sets say yes, thank you."),
         ],
         explain:
-          "It's the first-seat problem. They have the straights, the small sets and the two pairs, and you have an overpair. One bet was plenty.",
+          "It's close, because some recs raise a pair with a draw here and you'd be ahead of that. It's also the first-seat problem: they have the straights and the two pairs, and you have an overpair with two more bets to face.",
       },
     ),
     drill(
@@ -680,12 +639,12 @@ export const oneSuitAndStraights: Lesson = {
           wrong(
             "missed",
             "Missed straight draws",
-            "Seven-six got nowhere. It's a few combos, and somebody would have to fire $240 with them.",
+            "Seven-six got nowhere. It's a few combos, and somebody would have to fire $90 with them.",
           ),
           wrong(
             "king",
             "King-high spade draws that missed",
-            "One spade, three bets, $240? It happens at other tables.",
+            "One spade, three bets, $90? Not from many recs.",
           ),
         ],
         explain: "You came for the bluffs and you're sitting on them.",
@@ -695,9 +654,9 @@ export const oneSuitAndStraights: Lesson = {
         think: "choose",
         concepts: ["bluff-catcher", "pot-odds"],
         kind: "act",
-        prompt: "$240 to win $472. The last time they bet this much, it was a flush.",
+        prompt: "$90 to win $195. The last time they bet this much, it was a flush.",
         options: [
-          move("fold", "fold", "best", "You need 34% and you can't find the hands."),
+          move("fold", "fold", "best", "You need 32% and you can't find the hands."),
           move(
             "call",
             "call",
@@ -743,6 +702,7 @@ export const oneSuitAndStraights: Lesson = {
           {
             id: "turn",
             changes: "action",
+            next: true,
             from: "start",
             say: "They call $10. The turn's the [5s], and they check.",
             table: { spot: flushHand, at: { street: "turn", acts: 1 } },
@@ -776,6 +736,7 @@ export const oneSuitAndStraights: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
             say: "They call $30. The river pairs the king, and they check.",
             table: { spot: flushHand },

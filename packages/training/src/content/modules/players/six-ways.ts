@@ -589,14 +589,14 @@ export const SIX_WAYS: Lesson = {
                     act: "bet",
                     size: 0.75,
                     verdict: "wrong",
-                    why: "Who's calling $91 that you beat?",
+                    why: "Who's calling $90 that you beat?",
                   },
                   {
                     id: "over",
                     act: "bet",
                     size: 1.25,
                     verdict: "wrong",
-                    why: "You'd be turning a good hand into a strange bluff.",
+                    why: "It might even fold ace-queen now and then. You'd be putting in $150 with top pair to find out.",
                   },
                 ],
                 explain:
@@ -714,7 +714,7 @@ export const SIX_WAYS: Lesson = {
                       id: "check",
                       act: "check",
                       verdict: "wrong",
-                      why: "Check, and an eight wins the same as if you'd bet: nothing. You just didn't get paid.",
+                      why: "Every eight and every worse queen was ready to pay to see this.",
                     },
                     {
                       id: "half",
@@ -735,7 +735,7 @@ export const SIX_WAYS: Lesson = {
                       act: "bet",
                       size: 1.25,
                       verdict: "best",
-                      why: "Same callers at $151 as at $61, near enough.",
+                      why: "Same callers at $150 as at $60, near enough.",
                     },
                   ],
                   explain:
@@ -782,7 +782,7 @@ export const SIX_WAYS: Lesson = {
                       act: "bet",
                       size: 1.25,
                       verdict: "wrong",
-                      why: "They have a lot of nothing here, and nothing folds. The pairs aren't strong enough for $151.",
+                      why: "They have a lot of nothing here, and nothing folds. The pairs aren't strong enough for $150.",
                     },
                   ],
                   explain:
@@ -817,7 +817,7 @@ export const SIX_WAYS: Lesson = {
         },
         {
           kind: "text",
-          text: "Go down the columns. On the flop, six people and one answer. When they raise the turn there are two answers, and one chair where you have to think. By the river there are four.\n\nThe later it gets, the more the person matters. Early on everybody's range is wide and everybody calls. Later they've each kept different hands for different reasons, and the bets are bigger. So if you've only got the energy to think hard about people on one street, make it the last one.",
+          text: "Go down the columns. On the flop, six people and one answer. When they raise the turn there are two answers, and one chair where you have to think. By the river there are four.\n\nThese are leans, worked out for the ordinary version of each person. Yours will be a bit off in some direction, and one hand you've watched tells you which.\n\nThe later it gets, the more the person matters. Early on everybody's range is wide and everybody calls. Later they've each kept different hands for different reasons, and the bets are bigger. So if you've only got the energy to think hard about people on one street, make it the last one.",
         },
         {
           kind: "callout",

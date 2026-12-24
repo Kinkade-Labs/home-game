@@ -208,7 +208,7 @@ export const wetAndMoving: Lesson = {
             ),
           ],
           explain:
-            "On the deuce, about 1 in 60 of the hands behind that set pass it on the turn. On the eight, 1 in 12. A hand that can be caught wants its money in now. A hand that can't be caught has all night.",
+            "On the deuce, about 1 in 60 of the hands behind that set pass it on the turn. On the eight, 1 in 12. A hand that can be caught wants its money in now. A hand that can't be caught has all night.\n\nPeople aren't clockwork, and plenty of friends raise both. But count enough hands and it shows: in a big sample of online play, low, joined-up flops got check-raised two or three times as often as ace-high ones.",
         }),
         key(
           "What each word is for",
@@ -300,7 +300,7 @@ export const wetAndMoving: Lesson = {
           kind: "compare",
           head: ["From most people", "Still board", "Moving board"],
           rows: [
-            ["Sets and two pair", "Call, and enjoy it", "Raise, often right now"],
+            ["Sets and two pair", "Often just call. Some raise anyway", "Raise, often right now"],
             [
               "Their flop call",
               "Could be anything decent, big hands too",
@@ -321,7 +321,7 @@ export const wetAndMoving: Lesson = {
         },
         trap(
           "“Dry board, they can't have much”",
-          "They called on [As 7h 2c] and you've crossed off the sets because “they'd have raised”. Raised why? A set of sevens there is never in trouble. The dry, sleepy board is exactly where the big hand calls you down.",
+          "They called on [As 7h 2c] and you've crossed off the sets because “they'd have raised”. Raised why? A set of sevens there is hardly ever in trouble. The sleepy board is where the big hand calls you down.\n\nKeep it in proportion, though. Sets and two pair are 18 {combo|combos} there. Aces with a worse kicker than your queen are 64.",
         ),
       ],
     },
@@ -445,7 +445,7 @@ export const wetAndMoving: Lesson = {
                   ),
                 ],
                 explain:
-                  "A still board. The big hands had no reason to say anything, so the call told you nothing about them.",
+                  "A still board. The big hands had no reason to say anything, so the call told you little about them. Some recs would have raised anyway. Not enough of them to cross those hands off.",
               },
             },
             twists: [
@@ -465,7 +465,7 @@ export const wetAndMoving: Lesson = {
                     best(
                       "gone",
                       tellsYou.gone,
-                      "More than half the deck is an {overcard}, and each one ruins their action. Most people raise and get it over with.",
+                      "More than half the deck is an {overcard}, and a big one can shut down the action. Most people raise and get it over with.",
                     ),
                     wrong(
                       "still",
@@ -873,6 +873,7 @@ export const wetAndMoving: Lesson = {
           {
             id: "quiet-turn",
             changes: "action",
+            next: true,
             from: "start",
             say: "You bet $12, they call, and the turn is the [4d]. They check.",
             table: { spot: setOfNines, at: TURN },
@@ -907,6 +908,7 @@ export const wetAndMoving: Lesson = {
           {
             id: "bad-river",
             changes: "action",
+            next: true,
             from: "last",
             say: "You bet $35, they call. The river is the [Ts], and they bet $90 into $115.",
             table: { spot: setOfNines },

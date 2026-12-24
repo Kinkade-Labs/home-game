@@ -5,17 +5,16 @@ import { tag } from "./spots";
 /** One river, asked five ways. */
 const fivesRiver: Spot = {
   id: "bet-sizing.check-55-river",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 400,
   hero: "BTN",
   cards: "5s 5d",
   villains: {
-    BB: { type: "rec", notes: "Paid $180 on a river with king-nine. Folded king-queen to $350." },
+    BB: { type: "rec", notes: "Paid $85 on a river with king-nine. Folded king-queen to $170." },
   },
   line: {
-    pre: "BTN raise 20, BB call",
-    flop: { cards: "Kc Td 5c", acts: "BB check, BTN bet 25, BB call" },
-    turn: { card: "7h", acts: "BB check, BTN bet 75, BB call" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Kc Td 5c", acts: "BB check, BTN bet 12, BB call" },
+    turn: { card: "7h", acts: "BB check, BTN bet 35, BB call" },
     river: { card: "2s", acts: "BB check" },
   },
 };
@@ -23,9 +22,9 @@ const kingJackRiver = vary(fivesRiver, { id: "bet-sizing.check-kj-river", cards:
 const queenJackRiver = vary(fivesRiver, { id: "bet-sizing.check-qj-river", cards: "Qh Jh" });
 const fivesStation = vary(fivesRiver, {
   id: "bet-sizing.check-55-river-station",
-  villains: { BB: { type: "station", notes: "Called $300 with jack-ten on this kind of board." } },
+  villains: { BB: { type: "station", notes: "Called $150 with jack-ten on this kind of board." } },
 });
-const fivesShorter = vary(fivesRiver, { id: "bet-sizing.check-55-river-420", stack: 420 });
+const fivesShorter = vary(fivesRiver, { id: "bet-sizing.check-55-river-200", stack: 200 });
 
 const aceKingTurn: Spot = {
   id: "bet-sizing.check-ak-turn",
@@ -72,35 +71,33 @@ const jacksNit: Spot = {
 
 const clubDraw: Spot = {
   id: "bet-sizing.check-aj-clubs",
-  blinds: [2, 5],
-  stack: 900,
+  stack: 400,
   hero: "BTN",
   cards: "Ac Jc",
   villains: {
     CO: {
       type: "rec",
-      notes: "Calls flops and turns with top pair. Folded one to a $500 river tonight.",
+      notes: "Calls flops and turns with top pair. Folded one to a $230 river tonight.",
     },
   },
   line: {
-    pre: "CO raise 20, BTN raise 70, CO call",
-    flop: { cards: "Tc 8c 2d", acts: "CO check, BTN bet 60, CO call" },
+    pre: "CO raise 10, BTN raise 35, CO call",
+    flop: { cards: "Tc 8c 2d", acts: "CO check, BTN bet 25, CO call" },
     turn: { card: "5h", acts: "CO check" },
   },
 };
 
 const pairedTurn: Spot = {
   id: "bet-sizing.check-aq-paired",
-  blinds: [2, 5],
-  stack: 700,
+  stack: 300,
   hero: "CO",
   cards: "As Qs",
   villains: {
     BB: { type: "rec", notes: "Gets quiet when the board pairs. Raises trips at once." },
   },
   line: {
-    pre: "CO raise 20, BB call",
-    flop: { cards: "Qh 8h 7c", acts: "BB check, CO bet 30, BB call" },
+    pre: "CO raise 10, BB call",
+    flop: { cards: "Qh 8h 7c", acts: "BB check, CO bet 15, BB call" },
     turn: { card: "8d", acts: "BB check" },
   },
 };
@@ -135,17 +132,20 @@ const limpedSet: Spot = {
 
 const aceQueenSplit: Spot = {
   id: "bet-sizing.check-aq-split",
-  blinds: [2, 5],
-  stack: 700,
+  stack: 300,
   hero: "BTN",
   cards: "Ah Qd",
   villains: {
-    CO: { type: "rec", notes: "Calls with draws all the way. Checks a flush and waits for you." },
+    CO: {
+      type: "rec",
+      tendencies: ["slowplays"],
+      notes: "Calls with draws all the way. Checks a flush and waits for you.",
+    },
   },
   line: {
-    pre: "CO raise 20, BTN raise 65, CO call",
-    flop: { cards: "Qs 7s 4h", acts: "CO check, BTN bet 60, CO call" },
-    turn: { card: "2d", acts: "CO check, BTN bet 150, CO call" },
+    pre: "CO raise 10, BTN raise 35, CO call",
+    flop: { cards: "Qs 7s 4h", acts: "CO check, BTN bet 30, CO call" },
+    turn: { card: "2d", acts: "CO check, BTN bet 70, CO call" },
     river: { card: "9s", acts: "CO check" },
   },
 };
@@ -165,30 +165,30 @@ export const checkpoint: DrillItem[] = [
           kind: "size",
           think: "choose",
           concepts: ["value-target", "elastic"],
-          prompt: "A set of fives. $242 in the middle, $880 behind. They check. How much?",
+          prompt: "A set of fives. $115 in the middle, $343 behind. They check. How much?",
           from: 0.15,
           to: 2.5,
           bands: [
             {
               upTo: 0.3,
               verdict: "wrong",
-              why: "They paid $180 with king-nine, and you're asking for $60.",
+              why: "They paid $85 with king-nine, and you're asking for $30.",
             },
             { upTo: 0.6, verdict: "fine", why: "Kings pay. They had more." },
             {
               upTo: 1.05,
               verdict: "best",
-              why: "$150 to $255. A king's price, near the top of it.",
+              why: "$70 to $120. A king's price, near the top of it.",
             },
             {
               upTo: 1.3,
               verdict: "fine",
-              why: "Between a yes at $180 and a no at $350. Could go either way.",
+              why: "Between a yes at $85 and a no at $170. Could go either way.",
             },
             { upTo: 2.5, verdict: "wrong", why: "King-queen went in the muck for this." },
           ],
           explain:
-            "The customer is a king. It said yes to $180 and no to $350, so a bit past the yes and well short of the no.",
+            "The customer is a king. It said yes to $85 and no to $170, so a bit past the yes and well short of the no.",
         },
       },
       twists: [
@@ -223,11 +223,11 @@ export const checkpoint: DrillItem[] = [
                 act: "bet",
                 size: 0.83,
                 verdict: "wrong",
-                why: "Only kings call $200, and half of those have you beat.",
+                why: "Only kings call $95, and about half of those have you beat.",
               },
             ],
             explain:
-              "With the set your customers were kings. With king-jack a king is as likely to be ahead of you as behind, so your customers are the tens. Tens pay about $80.",
+              "With the set your customers were kings. With king-jack a king is as likely to be ahead of you as behind, so your customers are the tens. Tens pay about $40.",
           },
           shift:
             "Nobody on the other side of the table changed. You did, and it moved you to a different customer with a smaller wallet.",
@@ -270,14 +270,14 @@ export const checkpoint: DrillItem[] = [
           id: "station",
           changes: "player",
           from: "start",
-          say: "Fives again. The big blind called $300 with jack-ten on a board like this.",
+          say: "Fives again. The big blind called $150 with jack-ten on a board like this.",
           table: { spot: fivesStation },
           question: {
             id: "station",
             kind: "act",
             think: "choose",
             concepts: ["inelastic", "overbet"],
-            prompt: "$242 in the middle.",
+            prompt: "$115 in the middle.",
             options: [
               {
                 id: "usual",
@@ -291,12 +291,12 @@ export const checkpoint: DrillItem[] = [
                 act: "bet",
                 size: 1.6,
                 verdict: "best",
-                why: "A ten paid $300. A king will do this.",
+                why: "A ten paid $150. A king will do this.",
               },
               { id: "small", act: "bet", size: 0.3, verdict: "wrong", why: "To this person?" },
             ],
             explain:
-              "Two pair and better would mostly have raised you by now, and what's left doesn't fold. Go further than $385 if you like. $880 is where even they might stop and count.",
+              "Two pair and better would mostly have raised you by now, and what's left doesn't fold. Go further than $185 if you like. $343 is where even they might stop and count.",
           },
           shift: "The hand you're betting for is the same. Its price has roughly doubled.",
         },
@@ -304,27 +304,27 @@ export const checkpoint: DrillItem[] = [
           id: "shorter",
           changes: "depth",
           from: "start",
-          say: "The rec again, and your fives. But you both started with $420, so there's $300 behind.",
+          say: "The rec again, and your fives. But you both started with $200, so there's $143 behind.",
           table: { spot: fivesShorter },
           question: {
             id: "shorter",
             kind: "act",
             think: "choose",
             concepts: ["elastic", "commitment"],
-            prompt: "$242 in the middle, $300 behind.",
+            prompt: "$115 in the middle, $143 behind.",
             options: [
               {
                 id: "same",
                 act: "bet",
                 size: 0.83,
                 verdict: "best",
-                why: "$200, the same as before. A king's price didn't change.",
+                why: "$95, the same as before. A king's price didn't change.",
               },
               {
                 id: "shove",
                 act: "allin",
                 verdict: "fine",
-                why: "It's tempting to round up. You're nearer the $350 they folded than the $180 they paid.",
+                why: "It's tempting to round up. You're nearer the $170 they folded than the $85 they paid.",
               },
               {
                 id: "small",
@@ -335,7 +335,7 @@ export const checkpoint: DrillItem[] = [
               },
             ],
             explain:
-              "The last $100 feels as if it ought to go in. If you think their line is about their whole stack and not about dollars, shove. On what you've seen, it's dollars.",
+              "The last $50 feels as if it ought to go in. If you think their line is about their whole stack and not about dollars, shove. On what you've seen, it's dollars.",
           },
           shift: "Nothing you used to choose the size was about the stack, so the size stayed.",
         },
@@ -406,14 +406,14 @@ export const checkpoint: DrillItem[] = [
   {
     id: "paired-turn",
     table: { spot: pairedTurn },
-    tags: tag(2, "turn", "in", "single", "normal", "rec"),
+    tags: tag(2, "turn", "in", "single", "deep", "rec"),
     questions: [
       {
         id: "piles",
         kind: "sort",
         think: "predict",
         concepts: ["elastic", "inelastic", "paired-board"],
-        prompt: "$102 in the middle. You're between $40 and $120. What does each do?",
+        prompt: "$51 in the middle. You're between $20 and $60. What does each do?",
         buckets: [
           { id: "both", label: "Calls or raises both" },
           { id: "changes", label: "Changes its mind" },
@@ -510,11 +510,12 @@ export const checkpoint: DrillItem[] = [
         think: "predict",
         concepts: ["spr"],
         prompt:
-          "$267 in the middle, $770 behind. If you bet $130 and get called, how many dollars are left behind?",
-        answer: 640,
+          "$123 in the middle, $340 behind. If you bet $60 and get called, how many dollars are left behind?",
+        answer: 280,
         within: 5,
         unit: "$",
-        explain: "And there's $527 in the middle, so your last bet could be 1.2 times the pot.",
+        explain:
+          "And there's $243 in the middle, so your last bet could be a bit more than the pot.",
       },
       {
         id: "turn",
@@ -534,14 +535,14 @@ export const checkpoint: DrillItem[] = [
             act: "bet",
             size: 0.5,
             verdict: "best",
-            why: "Top pair pays it, and there's $635 left for a river they've shown they can fold.",
+            why: "Top pair pays it, and there's $280 left for a river they've shown they can fold.",
           },
           {
             id: "pot",
             act: "bet",
             size: 1.1,
             verdict: "wrong",
-            why: "Top pair still calls, and then $475 into $857 is one they call again.",
+            why: "Top pair still calls, and then $205 into $393 is one they call again.",
           },
           {
             id: "shove",
@@ -584,6 +585,43 @@ export const checkpoint: DrillItem[] = [
         ],
         explain:
           "The worst hand at the top is a bad ace, and it's paid $150 on a river before. Nobody's in the middle, so the only limit is their patience.",
+      },
+    ],
+  },
+  {
+    id: "whose-big-bet",
+    table: { spot: whaleRiver },
+    tags: tag(3, "river", "in", "single", "deep", "whale"),
+    questions: [
+      {
+        id: "which-hands",
+        kind: "pick",
+        think: "choose",
+        concepts: ["linear", "polar", "whale"],
+        prompt: "Same river, same person. Which of these would you *also* bet $150 or so with?",
+        options: [
+          { id: "set", label: "[6h 6d]", right: true },
+          {
+            id: "ace-ten",
+            label: "[Ac Tc]",
+            right: true,
+            why: "Against a careful caller it'd be too much for one pair. This one paid it with ace-three.",
+          },
+          {
+            id: "king-queen",
+            label: "[Kd Qd]",
+            right: false,
+            why: "In the textbook this is the bluff that goes with your sets. The textbook's caller folds a jack.",
+          },
+          {
+            id: "tens",
+            label: "[Th Ts]",
+            right: false,
+            why: "Too many aces and jacks in there. Check and see.",
+          },
+        ],
+        explain:
+          "Big hands and decent aces, no bluffs, no gap. A big bet only needs a hole in the middle when the caller gets fussier as it grows.",
       },
     ],
   },
@@ -634,7 +672,7 @@ export const checkpoint: DrillItem[] = [
   {
     id: "split-river",
     table: { spot: aceQueenSplit },
-    tags: tag(3, "river", "in", "3bet", "normal", "rec"),
+    tags: tag(3, "river", "in", "3bet", "deep", "rec"),
     questions: [
       {
         id: "read",
@@ -642,7 +680,7 @@ export const checkpoint: DrillItem[] = [
         think: "read",
         concepts: ["polar", "range"],
         prompt:
-          "They called $60 and $150, and the [9s] has brought a third spade. They check. What's there?",
+          "They called $30 and $70, and the [9s] has brought a third spade. They check. What's there?",
         options: [
           {
             id: "split",
@@ -671,7 +709,7 @@ export const checkpoint: DrillItem[] = [
         kind: "act",
         think: "choose",
         concepts: ["value-target", "slowplay"],
-        prompt: "$557 in the middle, $425 behind.",
+        prompt: "$273 in the middle, $165 behind.",
         options: [
           {
             id: "check",
@@ -684,7 +722,7 @@ export const checkpoint: DrillItem[] = [
             act: "bet",
             size: 0.25,
             verdict: "fine",
-            why: "$140, for K-Q and Q-J. They'd pay. You then have to fold to a shove without sulking.",
+            why: "$70, for K-Q and Q-J. They'd pay. You then have to fold to a shove without sulking.",
           },
           {
             id: "shove",

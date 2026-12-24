@@ -1,8 +1,10 @@
 /**
  * The words, for tapping on in a lesson: `{polar}` or `{polar|polarized}`. Each is one or two
- * plain sentences, then how it looks at a $1/$2 or $2/$5 table. `lesson` is where it's taught.
+ * plain sentences, then how it looks at a $1/$2 or $2/$5 table. Two words for one thing are one
+ * entry, with the second under `aka`. Where a word is taught isn't written here: it's the first
+ * lesson whose `teaches` lists it (`taughtIn`).
  */
-import type { GlossaryEntry } from "./types";
+import type { ConceptId, GlossaryEntry } from "./types";
 
 export const GLOSSARY: GlossaryEntry[] = [
   // --- Hands and ranges --------------------------------------------------------------------------
@@ -98,6 +100,15 @@ export const GLOSSARY: GlossaryEntry[] = [
     example: "Pocket eights on [Kd 9s 4c]. Bet big and worse folds while better calls.",
   },
   {
+    id: "stacks-hand",
+    term: "stacks hand",
+    aka: [{ id: "stack-hand", term: "stack hand" }],
+    short:
+      "A hand you're happy to put all of it in with, against this player at this depth. Change the player or the depth and the same two cards stop being one.",
+    example:
+      "Top two pair with $120 behind against a rec, yes. With $900 behind against a nit who's raising you, no.",
+  },
+  {
     id: "domination",
     term: "domination",
     short:
@@ -191,12 +202,14 @@ export const GLOSSARY: GlossaryEntry[] = [
     id: "rule-of-2-and-4",
     term: "rule of 2 and 4",
     short:
-      "Outs times two is your rough chance with one card to come; times four with two cards to come, if you'll see both. It runs a little high with lots of outs.",
-    example: "Nine outs on the flop: about 36% by the river, about 18% on the next card.",
+      "Outs times two is your rough chance with one card to come; times four with two to come, if you'll see both. Times two comes out a touch low. Times four is good for ordinary draws and runs well high on big ones.",
+    example:
+      "Nine outs with one card to come: 18% by the rule, nearly 20% really. Fifteen outs on the flop: 60% by the rule, 54% really.",
   },
   {
     id: "pot-odds",
     term: "pot odds",
+    aka: [{ id: "price", term: "price" }],
     short:
       "The price of a call: what you put in, divided by the pot after you've put it in. If your equity beats that number and nothing else happens, call.",
     example: "He bets $50 into $100. You pay $50 for a $200 pot, so you need 25%.",
@@ -242,6 +255,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: "equity-denial",
     term: "equity denial",
+    aka: [{ id: "protection", term: "protection" }],
     short:
       "Betting so hands with a chance have to fold before they get there. Only worth it if you can name the hands that would fold.",
     example:
@@ -262,6 +276,30 @@ export const GLOSSARY: GlossaryEntry[] = [
     term: "effective stack",
     short: "The smaller of the two stacks: the most you can win from, or lose to, this one player.",
     example: "You have $900, he has $180. You're playing $180 poker.",
+  },
+  {
+    id: "straddle-depth",
+    term: "straddle depth",
+    aka: [{ id: "effective-in-straddles", term: "effective in straddles" }],
+    short:
+      "How deep you are counted in straddles instead of big blinds. The straddle is the real blind that hand, so it's the number that tells you how to play.",
+    example: "$300 at $1/$2 is 150 big blinds. Someone puts out $4 and it's 75.",
+  },
+  {
+    id: "side-pot",
+    term: "side pot",
+    short:
+      "When somebody is all in for less, the money past what they put in goes in a second pot. They can't win it; only the players still betting can.",
+    example:
+      "One player is all in for $60 and two of you keep going. What you two bet now is between you two.",
+  },
+  {
+    id: "match-the-stack",
+    term: "match the stack",
+    short:
+      "The rule at our table that lets you buy in for as much as the biggest stack has. It means the game can get much deeper than the usual buy-in, all at once.",
+    example:
+      "Most people sat down with $200. Somebody has run it up to $900, so the next person in can have $900 too.",
   },
   {
     id: "spr",
@@ -370,6 +408,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: "brick",
     term: "brick",
+    aka: [{ id: "blank", term: "blank" }],
     short: "A card that changes nothing: no draw comes in, no overcard, no pair that matters.",
     example: "The [2c] on a [Qh Th 7s] flop. Whoever was ahead probably still is.",
   },
@@ -420,6 +459,20 @@ export const GLOSSARY: GlossaryEntry[] = [
     short:
       "A flush or straight draw that needs both the turn and the river. Small on its own (a flush is about 4%), useful as a reason to pick this hand to bet over a similar one.",
     example: "[Ah 5h] on [Kh 8c 3d]: no draw yet, but any heart on the turn gives you one.",
+  },
+  {
+    id: "draw",
+    term: "draw",
+    short:
+      "A hand that isn't much yet and gets good if the right card comes. Count the cards that help, then ask what it costs to wait for one.",
+    example: "[8s 7s] on [Ts 6s 2d]: any spade makes a flush, any nine a straight.",
+  },
+  {
+    id: "nut-draw",
+    term: "nut draw",
+    short:
+      "A draw to the best possible hand, so when it comes in you're not paying off somebody's bigger one. The deeper you are, the more that's worth.",
+    example: "[Ah 6h] on [Kh 9h 3c]. If a heart comes, nobody has a better flush.",
   },
   {
     id: "combo-draw",
@@ -505,6 +558,14 @@ export const GLOSSARY: GlossaryEntry[] = [
       "Two limps and you have A-J on the button. They've told you they don't love their hands.",
   },
   {
+    id: "overlimp",
+    term: "overlimp",
+    short:
+      "Limping after somebody already has. It's cheap, it goes multiway, and it wants a hand that can make something big.",
+    example:
+      "Three limps to you on the button with [6h 5h]. $2 to see a flop with everybody is a fair deal.",
+  },
+  {
     id: "isolation",
     term: "isolation raise",
     short:
@@ -517,6 +578,14 @@ export const GLOSSARY: GlossaryEntry[] = [
     short:
       "Calling a raise when you have nothing in yet. It keeps weaker hands in and also lets the players behind you in, or lets them squeeze.",
     example: "The hijack makes it $10 and you call on the button with pocket sevens.",
+  },
+  {
+    id: "flat",
+    term: "flat",
+    short:
+      "Just calling a bet or a raise where you could have raised. What somebody would have raised with is mostly missing from their flats.",
+    example:
+      "He flats your $35 re-raise. He'd have put in more with aces, so take most of those out.",
   },
   {
     id: "3-bet",
@@ -532,11 +601,34 @@ export const GLOSSARY: GlossaryEntry[] = [
     example: "$10, $35, and he makes it $100. Your A-Q was a good hand two raises ago.",
   },
   {
+    id: "cold-4-bet",
+    term: "cold 4-bet",
+    short:
+      "The fourth bet from somebody who had nothing in the pot yet. They've watched a raise and a re-raise and still want more.",
+    example:
+      "$10, $35, and the player in the small blind, quiet all night, makes it $90. Believe them.",
+  },
+  {
+    id: "min-raise",
+    term: "min-raise",
+    short:
+      "The smallest raise the rules allow: it adds as much as the last raise did. After the flop, from most live players, it's a strong hand asking to be called.",
+    example: "Blinds $1/$2 and an open to $10. That added $8, so the smallest re-raise is $18.",
+  },
+  {
     id: "squeeze",
     term: "squeeze",
     short:
       "Re-raising after a raise and one or more calls. The callers are usually capped, and there's more in the middle already.",
     example: "A loose player opens $10, two call, and you make it $55 in the big blind with A-K.",
+  },
+  {
+    id: "dead-money",
+    term: "dead money",
+    short:
+      "Chips in the pot from people who've folded, or who won't fight for them. It pays you to take a pot down, and it makes your price a bit better.",
+    example:
+      "$10 and two calls, you squeeze and the callers fold. Their $20 is yours if the raiser goes too.",
   },
   {
     id: "single-raised-pot",
@@ -553,6 +645,22 @@ export const GLOSSARY: GlossaryEntry[] = [
       "A pot that was re-raised before the flop. Narrower ranges and a low SPR, so good pairs play for stacks more easily.",
     example: "$35 each and $165 behind: an SPR a little over 2.",
   },
+  {
+    id: "4-bet-pot",
+    term: "4-bet pot",
+    aka: [{ id: "four-bet-pot", term: "four-bet pot" }],
+    short:
+      "A pot raised four times before the flop. Hardly any hands get there and there's usually about one bet left, so most decisions were made before the flop.",
+    example:
+      "$95 each at $1/$2 with $105 behind: about $193 in the middle, and the SPR is near a half.",
+  },
+  {
+    id: "bomb-pot",
+    term: "bomb pot",
+    short:
+      "Everybody antes and there's no betting before the flop. Nobody chose to play their cards, so everyone can have anything, and one pair is worth very little.",
+    example: "Six of us put in $10. It's a $60 pot on the flop and somebody has seven-deuce.",
+  },
 
   // --- Betting after the flop --------------------------------------------------------------------
   {
@@ -566,9 +674,9 @@ export const GLOSSARY: GlossaryEntry[] = [
     id: "range-bet",
     term: "range bet",
     short:
-      "Betting everything you'd have here, usually small, because the board is so much better for you than for them.",
+      "Betting everything you'd have here, usually small. It takes two things: a board that's much better for you than for them, and a person who folds the hands that missed it.",
     example:
-      "Button against the big blind on [Ad Kc 5s]: bet a third of the pot with the good hands and the bad ones.",
+      "Button against a reg in the big blind on [Ad Kc 5s]: a third of the pot with the good hands and the bad ones. Against a station, bet the good ones and save the rest.",
   },
   {
     id: "barrel",
@@ -596,6 +704,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: "donk-bet",
     term: "donk bet",
+    aka: [{ id: "lead", term: "lead" }],
     short:
       "Betting into the player who raised last, before they get to act. From most live players it's a real pair that's afraid of the next card, so note who does it with what.",
     example: "You raise, the big blind calls and then bets $10 into $21 on [9h 8h 4c].",
@@ -659,6 +768,23 @@ export const GLOSSARY: GlossaryEntry[] = [
       "You check a flopped set to the station. He'd have called $20. He checks too. You made nothing.",
   },
   {
+    id: "fast-play",
+    term: "fast-play",
+    short:
+      "Betting and raising a big hand straight away. It's the normal way to get paid by people who call, and it charges the draws.",
+    example:
+      "You flop a set against the station and bet $20 into $25. No games. They were calling anyway.",
+  },
+  {
+    id: "inducing",
+    term: "inducing",
+    aka: [{ id: "induce", term: "induce" }],
+    short:
+      "Checking or betting small so they'll bet or raise with something worse. It only works on somebody who does that; everyone else says thank you and checks.",
+    example:
+      "You check the river with a full house because the maniac hasn't let a check go by all night.",
+  },
+  {
     id: "free-card",
     term: "free card",
     short: "A next card nobody had to pay to see, because the street was checked through.",
@@ -676,6 +802,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: "value-target",
     term: "value target",
+    aka: [{ id: "target", term: "target" }],
     short:
       "The worse hands you're betting for. Name them first; the size that gets the most from them is your size.",
     example: "On a K-8-4-2-2 river with K-Q, the targets are K-J, K-T and 9-9. What do those call?",
@@ -686,6 +813,13 @@ export const GLOSSARY: GlossaryEntry[] = [
     short:
       "A value bet that's only a little ahead of the hands that call. Thin is about how often you're good, not how small you bet.",
     example: "Second pair on the river against a station who's called with ace-high tonight. Bet.",
+  },
+  {
+    id: "thick-value",
+    term: "thick value",
+    short:
+      "A value bet well ahead of the hands that call. Plenty of worse ones pay, so the question is how much, not whether.",
+    example: "A set of kings on [Ks 8d 4c Jh] against someone who won't fold a king or a jack.",
   },
   {
     id: "bluff",
@@ -776,6 +910,21 @@ export const GLOSSARY: GlossaryEntry[] = [
       "Bluffing the station zero percent of the time. A solver would be horrified. He won't notice.",
   },
   {
+    id: "counter-adjust",
+    term: "counter-adjust",
+    short:
+      "Changing back because they've noticed what you were doing and changed first. Most players at a friendly table don't bother, so wait till you see it.",
+    example:
+      "You've bluffed the reg off three big pots. Tonight they called the fourth. Go back to having it.",
+  },
+  {
+    id: "baseline",
+    term: "baseline",
+    short:
+      "What you do when you know nothing about somebody. A decent, ordinary way to play that you leave as soon as you have a reason to.",
+    example: "A stranger sits down. Open your usual hands, bet your good ones, and watch.",
+  },
+  {
     id: "gto",
     term: "GTO",
     short:
@@ -814,6 +963,22 @@ export const GLOSSARY: GlossaryEntry[] = [
       "Something you believe about how a player acts, and how sure you are. Seen it twice beats heard about it, and both beat “he looks the type”.",
     example:
       "He's checked back top pair on the river twice tonight. So when he bets, he has better than that.",
+  },
+  {
+    id: "tendency",
+    term: "tendency",
+    short:
+      "Something a person does more often than most people would. It leans the odds; it isn't a promise about this hand.",
+    example:
+      "They stab at most pots that get checked to them. So plan for a bet when you check, and don't count on it.",
+  },
+  {
+    id: "tell",
+    term: "tell",
+    short:
+      "Something in how a person acts, talks or bets that says what they have. The good ones are about this person, and you've seen them come true.",
+    example:
+      "He reaches for his chips before you've finished checking. The last two times he did that, he had it.",
   },
   {
     id: "node",
@@ -940,4 +1105,42 @@ export const GLOSSARY: GlossaryEntry[] = [
     example:
       "He's fired three streets four times tonight and shown air twice. Top pair isn't folding.",
   },
+  {
+    id: "trapper",
+    term: "trapper",
+    short:
+      "Somebody who plays their big hands quietly and lets you do the betting. Their checks and calls can be anything, so their quiet lines need more respect than most people's.",
+    example:
+      "She called the flop and turn, then showed a flopped set. Next time she only calls, slow down.",
+  },
+  // --- Our game ----------------------------------------------------------------------------------
+  {
+    id: "bounty",
+    term: "bounty",
+    short:
+      "Our side game: win enough hands in a row and everyone in the hand pays you, and again for each win after that. Past the first one, a win only counts if you show it. Somebody one short of it has a reason to play that isn't their cards.",
+    example:
+      "Three in a row pays $5 a head. Your friend has two and calls your raise with [9c 4d].",
+  },
+  {
+    id: "run-it-twice",
+    term: "run it twice",
+    short:
+      "With everyone all in and cards to come, deal the rest of the board two times and split the pot, half for each. It doesn't change what you win on average, only how wild the night is.",
+    example:
+      "You're all in with a flush draw for a $400 pot. Hit on one of the two boards and you get $200.",
+  },
 ];
+
+/** The entry an id is about: its own, or the one it's another word for (`aka`), as `term` says it. */
+export function glossaryEntry(
+  id: ConceptId,
+  glossary: readonly GlossaryEntry[] = GLOSSARY,
+): { entry: GlossaryEntry; term: string } | null {
+  for (const entry of glossary) {
+    if (entry.id === id) return { entry, term: entry.term };
+    const other = entry.aka?.find((a) => a.id === id);
+    if (other) return { entry, term: other.term };
+  }
+  return null;
+}

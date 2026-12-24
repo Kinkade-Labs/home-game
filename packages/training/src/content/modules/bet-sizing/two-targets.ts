@@ -43,20 +43,20 @@ const kingsPathBlank = vary(kingsPath, {
 
 const kingsSplit: Spot = {
   id: "bet-sizing.kk-split-river",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "BTN",
   cards: "Kd Kh",
   villains: {
     CO: {
       type: "rec",
+      tendencies: ["slowplays"],
       notes: "Calls draws to the river. Quietly calls with a finished flush, too.",
     },
   },
   line: {
-    pre: "CO raise 20, BTN raise 70, CO call",
-    flop: { cards: "9s 7s 2d", acts: "CO check, BTN bet 70, CO call" },
-    turn: { card: "4h", acts: "CO check, BTN bet 140, CO call" },
+    pre: "CO raise 10, BTN raise 35, CO call",
+    flop: { cards: "9s 7s 2d", acts: "CO check, BTN bet 35, CO call" },
+    turn: { card: "4h", acts: "CO check, BTN bet 70, CO call" },
     river: { card: "Qs", acts: "CO check" },
   },
 };
@@ -123,7 +123,7 @@ export const twoTargets: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Ask each group what makes it fold. A pair of nines on this board? It's sick of it already. Around $300 to $350 it's gone, so it pays perhaps $275. A small pair pays about half that.\n\nA straight's different. They've made their hand, and it's a *straight*. It'll pay $450 and tell you about it.",
+          text: "Ask each group what makes it fold. A pair of nines on this board? It's sick of it already. You've seen this person pay $260 with tens and let jacks go for more, so call it $275. A small pair pays about half that.\n\nA straight's different. They've made their hand, and it's a *straight*. It'll pay $450 and tell you about it.",
         },
         {
           kind: "question",
@@ -213,7 +213,7 @@ export const twoTargets: Lesson = {
               },
             ],
             explain:
-              "At $450 more than half your callers have you beat. It stopped being a value bet somewhere in the middle, and nothing about your hand changed to tell you.\n\nSo look at the callers, not only at your hand. If better hands are most of what's left, you've gone too far.",
+              "At $450 more than half your callers have you beat. It stopped being a value bet somewhere in the middle, and nothing about your hand changed to tell you.\n\nThe $275 has room for error, too. Say only half the pairs come along. That's 15 + 12 worse against 15 better, still 12 hands to the good. If hardly any pair pays, check, and that's why the note about the tens matters.",
           },
         },
       ],
@@ -319,7 +319,7 @@ export const twoTargets: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Kings. They called the flop and turn, and the [Qs] has brought the flush. $567 out there.\n\nThis person calls draws to the end and sits quietly when they get there. So there are finished spades, a few sets who never said anything, and missed eights and jacks with nothing at all. Hardly any pairs in between: they'd mostly have gone by the $140.",
+          text: "Kings. They called the flop and turn, and the [Qs] has brought the flush. $283 out there, $160 behind.\n\nThis person calls draws to the end and sits quietly when they get there. So there are finished spades, a few sets who never said anything, and missed eights and jacks with nothing at all. Hardly any pairs in between: they'd mostly have gone by the $70.",
         },
         {
           kind: "question",
@@ -337,22 +337,21 @@ export const twoTargets: Lesson = {
                 why: "Turn them over. You win against everything that missed, and it was never going to pay.",
               },
               {
-                id: "third",
+                id: "small",
                 act: "bet",
-                size: 0.33,
+                size: 0.2,
                 verdict: "fine",
-                why: "There's the odd ten-ten or a queen that calls. The flushes call too, and one of them raises.",
+                why: "There's the odd pair of tens or a queen that calls. The flushes call too, and one of them raises.",
               },
               {
-                id: "big",
-                act: "bet",
-                size: 0.85,
+                id: "shove",
+                act: "allin",
                 verdict: "wrong",
-                why: "Who worse calls $480? Say the hand.",
+                why: "Who worse calls $160? Say the hand.",
               },
             ],
             explain:
-              "When their hands are monsters or junk, a good pair has nobody to bet for. The junk folds to $5 and the monsters call $500. No size fixes that, so there isn't a sizing question here at all.\n\nWith the nut flush it's the opposite: half their range can't fold, so bet the lot.",
+              "When their hands are monsters or junk, a good pair has nobody to bet for. The junk folds to $5 and the monsters call everything. No size fixes that, so there isn't a sizing question here at all.\n\nWith the nut flush it's the opposite: half their range can't fold, so bet the lot.",
           },
         },
       ],
@@ -516,7 +515,7 @@ export const twoTargets: Lesson = {
           kind: "callout",
           tone: "key",
           title: "The path",
-          text: "**Board:** who's in a hurry, and who pays now or never? **Shape:** what's missing, what's left? **Piles:** two real prices, who moves? **Size:** the most the group I picked will pay, or past the group I want gone. If you can't pick a group, check.",
+          text: "**Board:** who's in a hurry, and who pays now or never? **Shape:** what's missing, what's left? **Piles:** two real prices, who moves? **Size:** the most the group I picked will pay, or past the group I want gone. **Mine:** does this hand beat what calls that size, or need the fold? If neither, check.",
         },
       ],
     },
@@ -663,22 +662,22 @@ export const twoTargets: Lesson = {
                     {
                       id: "check",
                       act: "check",
-                      verdict: "wrong",
-                      why: "They've got queens. Queens will look at a modest bet.",
+                      verdict: "fine",
+                      why: "You win what's there. A small bet gets a bit more out of queens.",
                     },
                     {
                       id: "modest",
                       act: "bet",
-                      size: 0.38,
+                      size: 0.25,
                       verdict: "best",
-                      why: "A nit's big pair pays about that on a board this ugly.",
+                      why: "$110, with $437 to win. That's about where a nit's queens can still talk themselves into it.",
                     },
                     {
                       id: "pairs",
                       act: "bet",
                       size: 0.65,
-                      verdict: "fine",
-                      why: "Some do, holding their nose. You've priced it for a looser person's nines.",
+                      verdict: "wrong",
+                      why: "Priced for a looser person's nines. This one lets queens go.",
                     },
                     {
                       id: "big",
@@ -689,7 +688,7 @@ export const twoTargets: Lesson = {
                     },
                   ],
                   explain:
-                    "This person doesn't call a re-raise with A-3 or 3-3. So there's only one group on the river, overpairs, and hardly any big hearts. The question of which target goes away, and what's left is their number, which is lower.",
+                    "This person doesn't call a re-raise with A-3 or 3-3. So there's only one group on the river, overpairs, and hardly any big hearts. The question of which target goes away, and what's left is their number, which is a lot lower.",
                 },
                 shift:
                   "The second target disappeared. So did most of the hands that beat you, and that didn't make the bet bigger, since you were never betting for those.",
@@ -912,7 +911,7 @@ export const twoTargets: Lesson = {
           think: "read",
           concepts: ["polar", "range"],
           prompt:
-            "They called $70 and $140 on [9s 7s 2d 4h] and the river's the [Qs]. They never raise with a finished flush. What shape is their range?",
+            "They called $35 and $70 on [9s 7s 2d 4h] and the river's the [Qs]. They never raise with a finished flush. What shape is their range?",
           options: [
             {
               id: "split",
@@ -924,7 +923,7 @@ export const twoTargets: Lesson = {
               id: "pairs",
               label: "Mostly nines and sevens",
               verdict: "wrong",
-              why: "$210 across two streets with a nine, in a re-raised pot? A couple of them. Not mostly.",
+              why: "$105 across two streets with a nine, in a re-raised pot? A couple of them. Not mostly.",
             },
             {
               id: "monsters",
@@ -941,7 +940,7 @@ export const twoTargets: Lesson = {
           kind: "choice",
           think: "choose",
           concepts: ["overbet", "inelastic"],
-          prompt: "Swap your kings for [As Js]. $567 in the middle, $520 behind. How much?",
+          prompt: "Swap your kings for [As Js]. $283 in the middle, $160 behind. How much?",
           options: [
             {
               id: "all",
@@ -951,9 +950,9 @@ export const twoTargets: Lesson = {
             },
             {
               id: "half",
-              label: "$250, to get called more often",
+              label: "$80, to get called more often",
               verdict: "wrong",
-              why: "By whom? There's no group between $250 and $520.",
+              why: "By whom? There's no group between $80 and $160.",
             },
             {
               id: "check",
@@ -1044,6 +1043,7 @@ export const twoTargets: Lesson = {
           {
             id: "turn",
             changes: "action",
+            next: true,
             from: "last",
             say: "$15, called. The [2c]. $51 in the middle.",
             table: { spot: kingsPath, at: { street: "turn", acts: 1 } },
@@ -1078,6 +1078,7 @@ export const twoTargets: Lesson = {
           {
             id: "bad-river",
             changes: "action",
+            next: true,
             from: "last",
             say: "$55, called. The river is the [Jh]. $161 in the middle, $120 behind.",
             table: { spot: kingsPath },

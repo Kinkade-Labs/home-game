@@ -7,6 +7,7 @@ import {
   aceKingNit,
   aceKingRec,
   aceKingRecSmall,
+  aceKingReg,
   aceKingStation,
   aceKingWhale,
 } from "./spots";
@@ -186,7 +187,7 @@ export const SIX_PEOPLE: Lesson = {
     },
     {
       id: "same-seventy",
-      title: "Three of them bet the $70",
+      title: "Four of them bet the $70",
       blocks: [
         {
           kind: "what-if",
@@ -267,6 +268,45 @@ export const SIX_PEOPLE: Lesson = {
                   "The nit has a short list and the station has a huge one, and you fold to both. What they share is the only thing that matters here: neither bets a worse king often enough.",
               },
               {
+                id: "reg",
+                changes: "player",
+                from: "start",
+                say: "Now it's the reg. You've seen two of their river bets this month: K-T on a king-high board, and a draw that missed.",
+                table: { spot: aceKingReg },
+                question: {
+                  id: "reg-seventy",
+                  think: "choose",
+                  concepts: ["reg"],
+                  kind: "act",
+                  prompt: "$70 again, from the best player at the table.",
+                  options: [
+                    {
+                      id: "fold",
+                      act: "fold",
+                      verdict: "wrong",
+                      why: "They're good, so it must be real? You've seen two of these, and ace-king beats both.",
+                    },
+                    {
+                      id: "call",
+                      act: "call",
+                      verdict: "best",
+                      why: "You need 29%. Worse kings and the odd missed hand get you well past that.",
+                    },
+                    {
+                      id: "raise",
+                      act: "raise",
+                      size: 0.5,
+                      verdict: "wrong",
+                      why: "K-T folds, and they were giving you $70 with it. Two pair doesn't fold.",
+                    },
+                  ],
+                  explain:
+                    "People get this one backwards. The reg's the strongest player of the six, so the bet looks the scariest.\n\nBut a good player bets king-ten here on purpose, hoping a worse king pays. Now and then they bet a hand that missed, hoping you fold. Ace-king beats both. They'll have two pair or a set some of the time as well, and the rest pays for it.",
+                },
+                shift:
+                  "You folded to the loosest player at the table and you're calling the best one. How well they play didn't come into it. You were asking which hands they bet.",
+              },
+              {
                 id: "maniac",
                 changes: "player",
                 from: "start",
@@ -303,11 +343,11 @@ export const SIX_PEOPLE: Lesson = {
                     "They'll show you eight-five here sometimes, and it'll sting. They had a straight an hour ago too. You're not saying they've got nothing, you're saying it's nothing often enough.",
                 },
                 shift:
-                  "One sentence changed: “they'd only bet this if it beats me” turned into “they'd bet this with half the deck”. The rest of the hand is identical, down to the dollar.",
+                  "“They'd only bet this if it beats me” turned into “they'd bet this with anything that felt like a hand”. You call the maniac and the reg for the same $70, but the reg picked which worse hands to bet. The maniac didn't pick.",
               },
             ],
             lesson:
-              "Fold, fold, call. You didn't learn anything about your own hand in any of them. You answered **what do they do with each thing they could have**, three times, for three people.",
+              "Fold, fold, call, call. You didn't learn anything about your own hand in any of them. Each time you asked what this person does with K-Q, and with nothing, when they get to the river.",
           },
         },
       ],
@@ -323,15 +363,23 @@ export const SIX_PEOPLE: Lesson = {
             {
               label: "Nit",
               parts: [
-                { label: "Beats you", share: 85, tone: "value" },
-                { label: "Worse king", share: 15, tone: "medium" },
+                { label: "Beats you", share: 80, tone: "value" },
+                { label: "Worse king", share: 20, tone: "medium" },
+              ],
+            },
+            {
+              label: "Reg",
+              parts: [
+                { label: "Beats you", share: 35, tone: "value" },
+                { label: "Worse king or an eight", share: 50, tone: "medium" },
+                { label: "Nothing", share: 15, tone: "air" },
               ],
             },
             {
               label: "Rec",
               parts: [
-                { label: "Beats you", share: 70, tone: "value" },
-                { label: "Worse king", share: 25, tone: "medium" },
+                { label: "Beats you", share: 68, tone: "value" },
+                { label: "Worse king", share: 27, tone: "medium" },
                 { label: "Nothing", share: 5, tone: "air" },
               ],
             },
@@ -339,8 +387,8 @@ export const SIX_PEOPLE: Lesson = {
               label: "Maniac",
               parts: [
                 { label: "Beats you", share: 35, tone: "value" },
-                { label: "Worse king or an eight", share: 40, tone: "medium" },
-                { label: "Nothing", share: 25, tone: "air" },
+                { label: "Worse king or worse", share: 45, tone: "medium" },
+                { label: "Nothing", share: 20, tone: "air" },
               ],
             },
           ],
@@ -348,7 +396,7 @@ export const SIX_PEOPLE: Lesson = {
         },
         {
           kind: "text",
-          text: "Go back to your four questions and see what the person actually touched. Your goal's the same: win the pot if it's yours. The price is the same.\n\nWhat moved is what each part of their list **does**. K-Q checks if it's a nit, might bet if it's a rec, and bets if it's a maniac. The label's useful because it answers that one question before you've seen much. It doesn't answer the others for you.",
+          text: "Go back to your four questions and see what the person actually touched. Your goal's the same: win the pot if it's yours. The price is the same.\n\nWhat moved is what each part of their list **does**. Take K-J. A nit checks it and hopes. A rec might bet it. A reg bets it because you might call with worse, and a maniac bets it because the last street went fine. So the same bar has a different share of K-J in it each time, and that share is your answer.\n\nThe label's useful because it gives you a first guess at that before you've seen much. It won't tell you what your hand is worth or what the call costs. You still have to do those.",
         },
         {
           kind: "callout",
@@ -397,7 +445,7 @@ export const SIX_PEOPLE: Lesson = {
               { id: "kings", label: "K-Q, K-J, K-T", hands: "KQ, KJ, KT", in: "loses" },
             ],
             explain:
-              "27 that beat you, 24 that don't. If they bet every one of these, you'd call without blinking. But most recs check K-T here and hope you do too. You need about half of those kings to be betting $70. That's what the whole decision rests on.",
+              "27 that beat you, 24 that don't. If they bet every one of these, you'd call without blinking. But plenty of recs check K-T here and hope you do too. You need nearly half of those kings to be betting $70.\n\nSo fold if you've never seen this person bet one pair on a river, and call if you have. With no history at all, it's about even and nobody can laugh at you either way.",
           },
         },
         {
@@ -405,8 +453,8 @@ export const SIX_PEOPLE: Lesson = {
           head: ["Who", "Their $70", "You"],
           rows: [
             ["Nit", "A set", "Fold"],
-            ["Reg", "Two pair or a thin king, and they know you can call", "Lean fold"],
-            ["Rec", "A hand they like. Could be K-Q", "Close. Lean fold"],
+            ["Reg", "Two pair, a worse king, or a miss", "Call"],
+            ["Rec", "A hand they like. Could be K-Q", "Close"],
             ["Station", "The first good hand they've had to bet", "Fold"],
             ["Whale", "Two pair, any king, or a feeling", "Call"],
             ["Maniac", "It was their turn", "Call"],
@@ -487,8 +535,8 @@ export const SIX_PEOPLE: Lesson = {
                       id: "raise",
                       act: "raise",
                       size: 0.35,
-                      verdict: "best",
-                      why: "If they bet a weak king for $20, it can often stand a bit more. If they shove, you're gone.",
+                      verdict: "fine",
+                      why: "A weak king can often stand a bit more. So can the two pair you're hoping they don't have. If they shove, you're gone.",
                     },
                   ],
                   explain:
@@ -590,7 +638,7 @@ export const SIX_PEOPLE: Lesson = {
   takeaways: [
     "Ask who's betting before you ask how good your hand is.",
     "The person changes one answer: what each of their hands does next.",
-    "Calls loose isn't the same as bets loose.",
+    "Someone who calls with anything can still be very fussy about what they bet.",
     "The label's a loan. Pay it back when they show you a hand.",
   ],
   drills: [

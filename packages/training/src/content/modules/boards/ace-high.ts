@@ -1,15 +1,29 @@
 import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
-import { ask, best, drill, FLOP, key, move, no, TURN, tags, text, trap, wrong, yes } from "./kit";
-import { aqDryAce } from "./spots";
+import {
+  ask,
+  atTheTable,
+  best,
+  drill,
+  FLOP,
+  key,
+  move,
+  no,
+  TURN,
+  tags,
+  text,
+  trap,
+  wrong,
+  yes,
+} from "./kit";
+import { aqDryAce, homeDryAce } from "./spots";
 
-const jackTen = vary(aqDryAce, { id: "boards.jt-dry-ace", cards: "Js Ts" });
-const jackTenRiver = vary(aqDryAce, {
-  id: "boards.jt-dry-ace-river",
+const jackTen = vary(aqDryAce, {
+  id: "boards.jt-dry-ace",
   cards: "Js Ts",
   line: {
-    turn: { card: "8c", acts: "BB check, BTN bet 80, BB call" },
-    river: { card: "3c", acts: "BB check" },
+    flop: { cards: "Ad 7s 2h", acts: "BB check, BTN bet 14, BB call" },
+    turn: { card: "9c", acts: "BB check" },
   },
 });
 const movingAce = vary(aqDryAce, {
@@ -22,20 +36,34 @@ const dryAceStation = vary(aqDryAce, {
     BB: { type: "station", notes: "Called $45 on a king-high flop with fours. Showed them, too." },
   },
 });
+const jackTenRiver = vary(homeDryAce, {
+  id: "boards.jt-dry-ace-river",
+  line: {
+    turn: { card: "9c", acts: "BB check, BTN bet 25, BB call" },
+    river: { card: "3c", acts: "BB check" },
+  },
+});
+const aceQueenHome = vary(homeDryAce, {
+  id: "boards.aq-dry-ace-home",
+  cards: "Ac Qh",
+  line: {
+    flop: { cards: "Ad 7s 2h", acts: "BB check, BTN bet 20, BB call" },
+    turn: { card: "8c", acts: "BB check" },
+  },
+});
 
 /** Three bets into ace-ten, from the big blind. */
 const threeBets: Spot = {
   id: "boards.at-three-bets",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "BB",
   cards: "Ah Th",
   villains: { CO: { type: "rec", notes: "Quiet. Has bet a river once tonight, and had it." } },
   line: {
-    pre: "CO raise 20, BB call",
-    flop: { cards: "As 8d 3c", acts: "BB check, CO bet 30, BB call" },
-    turn: { card: "6h", acts: "BB check, CO bet 75, BB call" },
-    river: { card: "Kd", acts: "BB check, CO bet 180" },
+    pre: "CO raise 10, BB call",
+    flop: { cards: "As 8d 3c", acts: "BB check, CO bet 15, BB call" },
+    turn: { card: "6h", acts: "BB check, CO bet 38, BB call" },
+    river: { card: "Kd", acts: "BB check, CO bet 90" },
   },
 };
 const checkedBack: Spot = {
@@ -64,15 +92,14 @@ const setOfTwos: Spot = {
   },
 };
 const reraised: Spot = {
-  id: "boards.jj-ace-reraised",
-  blinds: [2, 5],
-  stack: 1000,
+  id: "boards.jt-ace-reraised",
+  stack: 300,
   hero: "BTN",
-  cards: "Kc Qc",
-  villains: { CO: { type: "reg" } },
+  cards: "Jh Th",
+  villains: { CO: { type: "rec" } },
   line: {
-    pre: "CO raise 20, BTN raise 70, CO call",
-    flop: { cards: "Ah 8d 3s", acts: "CO check" },
+    pre: "CO raise 10, BTN raise 35, CO call",
+    flop: { cards: "Ac 8d 3s", acts: "CO check" },
   },
 };
 
@@ -80,7 +107,8 @@ export const aceHigh: Lesson = {
   id: "boards.ace-high",
   title: "Ace-high and dry",
   asks: "The ace comes and nothing else does. What's going on?",
-  summary: "Nobody hurries, nobody folds an ace, and a small bet does very little.",
+  summary:
+    "Nobody hurries and nobody folds an ace. So your aces bet big, and your nothing bets small, once.",
   teaches: ["c-bet"],
   steps: [
     {
@@ -96,8 +124,7 @@ export const aceHigh: Lesson = {
           think: "predict",
           concepts: ["static", "range"],
           kind: "sort",
-          prompt:
-            "Say you bet $14, a third of the pot, like everyone on the internet. What does each group do?",
+          prompt: "Say you bet $14, a third of the pot. What does each group do?",
           buckets: [
             { id: "raises", label: "Raises" },
             { id: "calls", label: "Calls" },
@@ -106,53 +133,60 @@ export const aceHigh: Lesson = {
           items: [
             {
               id: "sets",
-              label: "7-7 and 2-2",
-              hands: "77, 22",
-              in: "calls",
-              why: "What's the hurry? Nothing can catch them.",
+              label: "7-7, 2-2, A-7, A-2",
+              hands: "77, 22, A7, A2",
+              in: ["calls", "raises"],
+              why: "Some recs raise any big hand. Here they don't have to: nothing's coming to catch it.",
             },
-            { id: "two-pair", label: "A-7 and A-2", hands: "A7, A2", in: "calls" },
-            { id: "good-aces", label: "A-J down to A-8", hands: "AJ-A8", in: "calls" },
-            { id: "small-aces", label: "A-6 down to A-3", hands: "A6-A3", in: "calls" },
+            {
+              id: "aces",
+              label: "A-J down to A-8, A-6 to A-3",
+              hands: "AJ-A8, A6-A3",
+              in: "calls",
+            },
+            {
+              id: "pairs",
+              label: "Pocket pairs, J-J down to 3-3",
+              hands: "JJ-88, 66-33",
+              in: "calls",
+              why: "They put you on ace-king and call anyway. It's $14.",
+            },
             {
               id: "sevens",
               label: "Suited sevens, like 8-7",
               hands: "K7s, Q7s, J7s, T7s, 97s, 87s, 76s, 75s, 74s",
-              in: ["calls", "folds"],
-            },
-            {
-              id: "pairs",
-              label: "J-J to 8-8, 6-6 to 3-3",
-              hands: "JJ-88, 66-33",
-              in: ["folds", "calls"],
-              why: "They put you on ace-king. Everybody puts the raiser on ace-king.",
+              in: "calls",
             },
             { id: "broadways", label: "K-Q, K-J, Q-J, J-T", hands: "KQ, KJ, QJ, JT", in: "folds" },
+            {
+              id: "rags",
+              label: "T-9, 9-8, 6-5, 5-4 suited",
+              hands: "T9s, 98s, 65s, 54s",
+              in: "folds",
+            },
           ],
           explain:
-            "Look at the first bucket. It's empty. On jack-nine-deuce a small bet gets raised by the monsters and called by the scraps, so you learn something and win something. Here the monsters sit tight and the scraps leave.",
+            "Any pair calls and nothing much raises. The last pile is the one people forget to count. Go through everything a loose {rec} calls with before the flop and well over half of it has no pair and no draw here. There was nothing for it to have.",
         }),
       ],
     },
     {
-      id: "small-does-little",
-      title: "What $14 bought",
+      id: "what-the-size-buys",
+      title: "What does the extra $26 buy?",
       table: { spot: aqDryAce, at: FLOP },
       blocks: [
         {
           kind: "compare",
-          head: ["They have", "You bet $14", "You bet $40"],
+          head: ["Of 100 of their hands", "Fold to $14", "Fold to $40"],
           rows: [
-            ["A set or two pair (18 {combo|combos})", "Calls", "Calls"],
-            ["An ace you beat (64)", "Calls", "Calls, nearly all"],
-            ["A seven (26)", "Calls, often", "Half of them fold"],
-            ["A pocket pair (48)", "Folds, mostly", "Folds"],
-            ["Two big cards", "Folds", "Folds"],
+            ["65 have nothing", "50", "56"],
+            ["17 have a seven or a pocket pair", "1", "2"],
+            ["18 have an ace or better", "0", "0"],
           ],
-          note: "Combos from a loose {rec}'s big-blind calls, with your ace and queen taken out.",
+          note: "What the app's rec does when you hold [Ac Qh]. A more careful player folds more of the small pairs.",
         },
         text(
-          "Nobody with an ace is folding a dry flop to $40. So the small size gives the aces a discount, and all it wins in exchange is a few sevens.\n\nWith a good ace, then, bet something that looks like a bet. With a hand that wants a cheap evening, check, and lose very little by it, since so few cards change anything. It's the size in between trying to do a bit of both that does neither.",
+          "Nearly triple the price, and almost the same people leave. They aren't looking at your number. They're looking down to see if they have a pair.\n\nNow you know what you'd do with each kind of hand. If you want calls, charge the callers properly, since they're staying. If you want folds, pay as little as you can, since the folders were leaving anyway.",
         ),
         ask({
           id: "bet-aq",
@@ -178,52 +212,135 @@ export const aceHigh: Lesson = {
               "big",
               "bet",
               "best",
-              "Sixty-four combos of worse aces, and they've been waiting for a flop like this.",
+              "Worse aces, sevens and pocket pairs, and they've been waiting for a flop they can call on.",
               0.95,
             ),
           ],
           explain:
-            "You beat 64 combos of aces and lose to 18 bigger hands, plus the odd ace-king they forgot to re-raise. The solver likes a small bet with everything here, because the player it imagines raises correctly and folds correctly. Yours does neither, so the good hands can just charge.",
+            "They call $40 with hands you beat about 84% of the time. Do the sums with no more betting after this street, and checking is worth about $37 to you, betting $14 about $41, and betting $40 about $45.",
         }),
       ],
     },
     {
-      id: "call-says-nothing",
-      title: "Two calls later",
-      table: { spot: jackTenRiver, at: { street: "turn", acts: 2 } },
+      id: "now-with-nothing",
+      title: "Same flop, and you've got nothing",
+      table: { spot: jackTen, at: FLOP },
       blocks: [
         text(
-          "Same flop, worse cards. You had [Js Ts], bet $40 “to represent the ace”, and got called. The [8c] gave you a {gutshot}, you bet $80, and they call that too.",
+          "Swap your ace-queen for [Js Ts]. Same person, same check. No pair, no draw, jack-high.\n\nYou can't win by being called. So the only question is how often they fold, and how much you have to pay to find out.",
+        ),
+        ask({
+          id: "jt-first-shot",
+          think: "choose",
+          concepts: ["bluff", "break-even", "static"],
+          kind: "act",
+          prompt: "$42 in the middle. What does jack-ten do?",
+          options: [
+            move(
+              "check",
+              "check",
+              "fine",
+              "It gets there about a third of the time if every card is free. Nobody's promised you that.",
+            ),
+            move(
+              "small",
+              "bet",
+              "best",
+              "$14 to win $42. They only have to fold 1 time in 4, and they fold nearly half.",
+              0.33,
+            ),
+            move("big", "bet", "wrong", "It folds the same hands $14 folds, for $40.", 0.95),
+          ],
+          explain:
+            "Look at who's folding: king-queen, king-jack, queen-nine, king-high of every sort. Most of them were beating jack-high. That's a bluff doing its job, against somebody who isn't even bluffable once they've got a pair.",
+        }),
+        {
+          kind: "math",
+          title: "Is $14 worth it?",
+          lines: [
+            { say: "How often it has to work", sum: "14 / (42 + 14)", is: 25, unit: "%" },
+            { say: "How often this rec folds, about", sum: "46%", is: 46, unit: "%" },
+            { say: "How often $40 would have to work", sum: "40 / (42 + 40)", is: 49, unit: "%" },
+            { say: "How often they fold to that", sum: "52%", is: 52, unit: "%" },
+          ],
+        },
+        text(
+          "This works on a dry ace better than nearly anywhere. On jack-nine-deuce with two hearts, plenty of what missed has a draw and stays. Here, if they missed, they missed.",
+        ),
+      ],
+    },
+    {
+      id: "then-stop",
+      title: "Then stop",
+      table: { spot: jackTen },
+      blocks: [
+        text(
+          "They called your $14. The turn's the [9c], they check again, and there's $70 out there. It's tempting. You've started a story about having the ace.",
         ),
         ask({
           id: "what-is-left",
           think: "read",
           concepts: ["static", "capped", "uncapped"],
           kind: "choice",
-          prompt: "What have two calls on this board taken out of their {range}?",
+          prompt: "What did that one call do to the hands they can have?",
           options: [
             wrong(
               "top",
-              "The top: sets and two pair would have raised by now",
-              "On a board that moves, yes. Here you've been doing their work for them. Why stop you?",
+              "Took off the top: sets and two pair would have raised",
+              "On a board that moves, mostly. Here some of them are sitting still and letting you carry on.",
             ),
             best(
               "bottom",
-              "The bottom: pocket pairs, sevens, curiosity",
-              "They're gone. What's left is aces and everything that beats aces.",
+              "Took off the bottom: most of the hands that missed",
+              "Two in five have an ace or better now, and more than a third have a smaller pair they've already called with once.",
             ),
             wrong(
-              "middle",
-              "The middle: only sets and nothing are left",
-              "The middle *is* the range. It's all aces, and they're comfortable.",
+              "nothing",
+              "Not much: it was only $14",
+              "Before it, well over half of them had nothing. Now it's about a quarter.",
             ),
           ],
           explain:
-            "This is the trouble with firing at a dry ace. The hands that fold leave straight away, for the first bet. After that every dollar goes to people who aren't leaving, and you can't even tell yourself they're capped.",
+            "The hands that fold went straight away, for the first bet. That was the good news. What's left is made of people who've decided.",
+        }),
+        ask({
+          id: "second-shot",
+          think: "choose",
+          concepts: ["bluff", "barrel"],
+          kind: "act",
+          prompt: "$70 in the middle.",
+          options: [
+            move("check", "check", "best", "An eight makes you a straight. Look at one for free."),
+            move(
+              "again",
+              "bet",
+              "wrong",
+              "$50 has to work 42% of the time. This rec folds about 35%.",
+              0.7,
+            ),
+          ],
+          explain:
+            "The first bet and the second are different bets. One was aimed at people with nothing, the other at people with a pair.\n\nIt would change with a turn that frightens a pair, or a person you've seen call flops and give up on turns. A nine isn't that card, and you haven't seen that.",
         }),
         trap(
           "“They have to believe I've got the ace”",
-          "They do believe it. They just have one as well. A bluff needs a better hand that folds, and on this flop those went home for the first $40.",
+          "They might well believe it. Some of them have one too, and the rest have a pair and a bit of curiosity. A bluff needs a better hand that folds, and the ones that do had already gone for $14.",
+        ),
+      ],
+    },
+    {
+      id: "two-sizes",
+      title: "Won't they notice?",
+      blocks: [
+        text(
+          "Big with your aces, small with your nothing. Written down like that it looks like a sign on your forehead.\n\nAgainst most of our table it doesn't matter. They're deciding whether they have a pair. You could bet your aces with a flag on top.\n\nThen there's the one who does notice: the {reg}, or the friend who's played you every week for five years. For them, pick one small size and use it with both. You give up a bit on the aces, and in return they can't read you.",
+        ),
+        text(
+          "That's close to what a solver does here, by the way: a small bet with nearly everything. It assumes someone on the other side who's comparing.",
+        ),
+        atTheTable(
+          "At the table",
+          "Before you make it two sizes, ask who's watching. If they've ever said “you bet less that time”, it's one size for them.",
         ),
       ],
     },
@@ -233,7 +350,7 @@ export const aceHigh: Lesson = {
       table: { spot: threeBets },
       blocks: [
         text(
-          "Turn the table round. You're in the big blind with ace-ten. A quiet rec has bet the flop, bet the turn, and now bets $180 into $252 on the river.",
+          "Turn the table round. You're in the big blind with ace-ten. A quiet rec has bet the flop, bet the turn, and now bets $90 into $127 on the river.",
         ),
         ask({
           id: "who-fires-three",
@@ -266,7 +383,7 @@ export const aceHigh: Lesson = {
           think: "choose",
           concepts: ["bluff-catcher", "pot-odds"],
           kind: "act",
-          prompt: "$180 to call into $432.",
+          prompt: "$90 to win $217.",
           options: [
             move(
               "fold",
@@ -302,18 +419,18 @@ export const aceHigh: Lesson = {
             ["[As Kd 6c]", "King-x calls too", "A bit more room for value"],
             ["[Ac Td 9h]", "Straight draws everywhere", "It moves. Bet good hands now"],
             [
-              "[Ah 8d 3s], re-raised pot",
-              "Fewer aces out there, lots of pairs",
-              "A small bet with nearly everything is fine",
+              "[Ac 8d 3s], re-raised pot",
+              "Fewer ragged hands, big pot already",
+              "A small bet with nearly everything is fine. So is checking",
             ],
           ],
         },
         text(
-          "The last row is worth a second. In a re-raised pot people have tens, jacks, nines, king-queen suited. A third of the pot is real money, and those pairs do have something to think about. So a small bet starts doing its job again.",
+          "The last row is worth a second. When there's $70 out there before the flop's even landed, a quarter of the pot is a cheap way to ask a big question. But the junk that folds so nicely in a normal pot never called your re-raise, so you'll get fewer folds than you're used to. Ask once, small, and accept the answer.",
         ),
         key(
           "Ask it like this",
-          "On a dry ace: “Who raises this? Who folds?” If the answers are *nobody* and *people I was beating*, the small bet isn't doing anything.",
+          "On a dry ace: “Do I want a call or a fold?” Call: bet a proper amount, because the pairs are staying. Fold: bet a little, once, because the rest are leaving.",
         ),
       ],
     },
@@ -335,11 +452,15 @@ export const aceHigh: Lesson = {
                 kind: "choice",
                 prompt: "Ace-queen, and you put in $40. Which hands is that bet for?",
                 options: [
-                  best("aces", "Worse aces", "Sixty-four combos, and they call nearly any price."),
-                  wrong(
+                  best(
                     "pairs",
-                    "Pocket pairs and sevens",
-                    "Nice when it happens. Most of them are leaving, whatever you bet.",
+                    "Worse aces first, then sevens and pocket pairs",
+                    "64 {combo|combos} of worse aces, before you count the rest.",
+                  ),
+                  wrong(
+                    "sets",
+                    "Sets and ace-seven, so I find out where I am",
+                    "They'll call and tell you nothing. That's 18 combos you'd rather not hear from.",
                   ),
                   wrong(
                     "fold",
@@ -347,7 +468,7 @@ export const aceHigh: Lesson = {
                     "You've got a great hand. Who are you getting rid of?",
                   ),
                 ],
-                explain: "You want aces to call, and they do.",
+                explain: "You want a pair to call, and pairs do.",
               },
             },
             twists: [
@@ -359,37 +480,66 @@ export const aceHigh: Lesson = {
                 table: { spot: jackTen, at: FLOP },
                 question: {
                   id: "jt",
-                  think: "choose",
-                  concepts: ["air", "static"],
-                  kind: "act",
-                  prompt: "Same person, same check.",
+                  think: "goal",
+                  concepts: ["bluff", "static"],
+                  kind: "choice",
+                  prompt: "You're thinking of betting. Who's it for now?",
                   options: [
-                    move(
-                      "check",
-                      "check",
-                      "best",
-                      "Against what calls a bet you've got about 1 chance in 8. Look at a {free-card} and get on with your life.",
+                    wrong(
+                      "aces",
+                      "Aces: they might believe me",
+                      "Name one that's folding. They've been waiting for this flop.",
                     ),
-                    move(
-                      "small",
-                      "bet",
-                      "fine",
-                      "It picks up king-high and some small pairs. It isn't terrible, as long as you stop after one.",
-                      0.33,
+                    best(
+                      "missed",
+                      "King-high and queen-high, for a few dollars",
+                      "Most of those beat you, and they leave for $14.",
                     ),
-                    move(
-                      "big",
-                      "bet",
-                      "wrong",
-                      "It folds the same hands $14 folds, for $40.",
-                      0.95,
+                    wrong(
+                      "pairs",
+                      "Nines and sevens, so it has to be big",
+                      "You'd need $40 to fold about one more hand in 20.",
                     ),
                   ],
-                  explain:
-                    "Who folds is decided by whether they have an ace, not by your size. If you're going to take one shot, take the cheap one.",
+                  explain: "Same bet, opposite customers. So the amount goes the other way too.",
                 },
                 shift:
-                  "Their reactions are exactly the same. You wanted the aces a minute ago and now you want them gone, and they don't do gone.",
+                  "What they do is exactly the same. You wanted the pairs to stay a minute ago, and now you want the others to go.",
+              },
+              {
+                id: "called",
+                changes: "action",
+                next: true,
+                from: "last",
+                say: "You bet $14 and get called. The turn is the [9c]. They check.",
+                table: { spot: jackTen },
+                question: {
+                  id: "called",
+                  think: "predict",
+                  concepts: ["barrel", "static"],
+                  kind: "choice",
+                  prompt: "Bet again and who folds this time?",
+                  options: [
+                    wrong(
+                      "same",
+                      "The same hands as before",
+                      "Those are in the muck. You can't fold somebody twice.",
+                    ),
+                    best(
+                      "few",
+                      "A few small pairs and a bit of leftover king-high",
+                      "About a third of what's there. $50 needs 42%.",
+                    ),
+                    wrong(
+                      "aces",
+                      "Weak aces, now that I've bet twice",
+                      "Ace-four has top pair on ace-nine-seven-deuce. It thinks it's having a good night.",
+                    ),
+                  ],
+                  explain: "So check, and see if an eight turns up.",
+                },
+                shift:
+                  "The board didn't change and neither did your hand. The people you were bluffing went home.",
               },
               {
                 id: "station",
@@ -413,16 +563,17 @@ export const aceHigh: Lesson = {
                     move(
                       "small",
                       "bet",
-                      "wrong",
+                      "fine",
                       "They'd call this. They'd call three of these.",
                       0.33,
                     ),
                     move("big", "bet", "best", "Aces, sevens, pocket pairs, the lot.", 0.95),
                   ],
                   explain:
-                    "The same bet as against the rec, and it earns more, because here the bottom of their range pays as well.",
+                    "The same bet as against the rec. Even a station folds when there's no pair and no draw, so don't expect everyone. The ones with a pair will be there on the river too.",
                 },
-                shift: "The play didn't change. The list of people paying for it doubled.",
+                shift:
+                  "The play didn't change. More people pay for it, that's all: worse sevens, worse pairs, the odd king-high that's enjoying itself.",
               },
               {
                 id: "moving",
@@ -461,15 +612,15 @@ export const aceHigh: Lesson = {
               },
             ],
             lesson:
-              "On a dry ace the only question that matters is whether they have one. On any other ace, you're back to playing poker.",
+              "On a dry ace they've got a pair or they haven't, and your size won't change it. So size it for you: big when you want company, small and once when you don't. When the board moves, you're back to normal poker.",
           },
         },
       ],
     },
   ],
   takeaways: [
-    "Dry ace: big hands call, weak hands fold, and a small bet doesn't change either.",
-    "Good ace? Bet properly. Nothing? Check, or take one cheap shot.",
+    "Dry ace: pairs stay, everything else leaves, and the price hardly matters.",
+    "Good ace? Bet properly. Nothing? A small one, once, then stop.",
     "Three big bets from an ordinary player on a dry ace means they beat your ace.",
   ],
   drills: [
@@ -578,40 +729,46 @@ export const aceHigh: Lesson = {
         concepts: ["bluff", "static"],
         kind: "choice",
         prompt:
-          "You've bet jack-ten twice and been called twice. The river's a [3c] and they check. Which better hand are you hoping folds?",
+          "You didn't stop. You bet jack-ten twice and got called twice. The river's a [3c] and they check. Which better hand are you hoping folds?",
         options: [
           wrong(
             "aces",
             "Weak aces: ace-six, ace-four",
-            "They called $40 and $80 with it. What did the three change?",
+            "They called $7 and $25 with it. What did the three change?",
           ),
           best(
             "none",
-            "I can't really name one",
+            "A few small pairs, and not enough of them",
             "Then you have the answer to the next question as well.",
           ),
           wrong(
-            "pairs",
-            "Pocket nines and tens",
-            "They'd be a fine target. They left on the flop.",
+            "missed",
+            "All the king-highs",
+            "They'd be a fine target. Most of them left on the flop.",
           ),
         ],
-        explain: "Every hand that folds to a bluff has already folded.",
+        explain:
+          "Most of the hands that fold to a bluff have already folded. You've been paying to find that out.",
       },
       {
         id: "third-barrel-act",
         think: "choose",
         concepts: ["bluff", "static"],
         kind: "act",
-        prompt: "$282 in the middle, $860 behind.",
+        prompt: "$85 in the middle.",
         options: [
-          move("check", "check", "best", "It cost $120 to find out. It doesn't have to cost $400."),
-          move("half", "bet", "wrong", "Aces call $140 with a sigh of relief.", 0.5),
+          move(
+            "check",
+            "check",
+            "best",
+            "It cost $32 to find out. It doesn't have to cost another $45.",
+          ),
+          move("half", "bet", "wrong", "Aces call $45 with a sigh of relief.", 0.5),
           move(
             "pot",
             "bet",
             "wrong",
-            "Some weak aces fold. Not half of them, and half is what you need.",
+            "Some sevens and small pairs fold. You need half of everything they've got left.",
             1,
           ),
         ],
@@ -664,43 +821,86 @@ export const aceHigh: Lesson = {
     drill(
       "small-in-a-big-pot",
       { spot: reraised },
-      tags(3, "flop", "in", "reg", { pot: "3bet", depth: "deep" }),
+      tags(3, "flop", "in", "rec", { pot: "3bet", depth: "deep" }),
       {
-        id: "kq-reraised",
+        id: "jt-reraised",
         think: "choose",
         concepts: ["range-bet", "bluff"],
         kind: "act",
         prompt:
-          "You re-raised with king-queen and a reg called. Ace-eight-three, no draws. They check.",
+          "You re-raised with jack-ten suited and a rec called. Ace-eight-three, three suits. They check, with $73 in the middle.",
         options: [
           move(
             "check",
             "check",
             "fine",
-            "Fine. You give up on some pots you could have had for $50.",
+            "It's close. You see a card, and you save the $18 for when they've got the ace.",
           ),
           move(
             "small",
             "bet",
             "best",
-            "Nines, tens, jacks and king-jack all have to think about $49, and you can have every big ace.",
-            0.33,
+            "$18 needs a fold 1 time in 5. King-queen, queen-jack and the like give you a bit more than that.",
+            0.25,
           ),
           move(
             "big",
             "bet",
             "wrong",
-            "The pairs that fold to $120 mostly fold to $49. The aces don't fold to either.",
+            "$60 needs 45% folds. The aces and eights aren't going, and neither are most of the pocket pairs.",
             0.8,
           ),
         ],
         explain:
-          "It's the same dry ace, and the small bet works here because their range is different. A reg who calls a re-raise has a pocket pair at least as often as an ace. In the one-raise pot, aces outnumbered pocket pairs by nearly two to one.",
+          "In the pot with one raise in it, a rec folded nearly half the time. Here it's closer to 1 in 4, because the junk never called your re-raise. The cheap shot still just about pays, since the pot's so big next to it. If you're called, you're done.",
+      },
+    ),
+    drill(
+      "five-hands",
+      { spot: homeDryAce, at: FLOP },
+      tags(2, "flop", "in", "rec", { depth: "deep" }),
+      {
+        id: "which-plan",
+        think: "goal",
+        concepts: ["static", "value-target", "bluff"],
+        kind: "sort",
+        prompt:
+          "Same flop, $1/$2, $21 in the middle, a rec who isn't watching your sizes. Forget the jack-ten for a second. What's the plan with each of these?",
+        buckets: [
+          { id: "big", label: "Bet a proper amount" },
+          { id: "small", label: "Small, once" },
+          { id: "check", label: "Check" },
+        ],
+        items: [
+          { id: "ak", label: "[Ac Kh]", in: "big" },
+          {
+            id: "sevens",
+            label: "[7c 7h]",
+            in: "big",
+            why: "They won't raise you off it, so do the work yourself.",
+          },
+          {
+            id: "a9",
+            label: "[Ah 9h]",
+            in: "big",
+            why: "Still ahead of most aces and every other pair.",
+          },
+          { id: "65", label: "[6s 5s]", in: "small" },
+          { id: "q9", label: "[Qc 9c]", in: "small" },
+          {
+            id: "99",
+            label: "[9s 9h]",
+            in: ["check", "small"],
+            why: "You beat the hands that fold and you're about even with the ones that call. A cheap one is fine, nothing more.",
+          },
+        ],
+        explain:
+          "Ask which way you'd like them to go. Pairs are staying and misses are leaving, whatever you bet, so the only thing left to choose is the price. Nines sit in between: the good news folds and the bad news calls.",
       },
     ),
     drill(
       "check-hides",
-      { spot: aqDryAce, at: TURN },
+      { spot: aceQueenHome, at: TURN },
       tags(1, "turn", "in", "rec", { depth: "deep" }),
       {
         id: "eight-turn",
@@ -708,7 +908,7 @@ export const aceHigh: Lesson = {
         concepts: ["brick", "static"],
         kind: "choice",
         prompt:
-          "You bet $40, they called, and the turn's the [8c]. How much worse is your ace-queen than it was?",
+          "You bet $20, they called, and the turn's the [8c]. How much worse is your ace-queen than it was?",
         options: [
           best(
             "bit",
@@ -734,7 +934,7 @@ export const aceHigh: Lesson = {
         think: "choose",
         concepts: ["value-bet"],
         kind: "act",
-        prompt: "They check. $122 in the middle.",
+        prompt: "They check. $61 in the middle.",
         options: [
           move(
             "check",
@@ -752,8 +952,8 @@ export const aceHigh: Lesson = {
           move(
             "over",
             "bet",
-            "wrong",
-            "Ace-jack hangs on. Ace-four finally folds, and it was paying you.",
+            "fine",
+            "Good against someone who can't fold an ace, and you haven't seen that yet. The sevens and small pairs go, and they were paying too.",
             1.6,
           ),
         ],
@@ -789,23 +989,25 @@ export const aceHigh: Lesson = {
       },
     ),
     drill(
-      "explain-the-check",
-      { spot: jackTen, at: FLOP },
-      tags(2, "flop", "in", "rec", { depth: "deep" }),
+      "talk-a-friend-down",
+      { spot: homeDryAce, at: TURN },
+      tags(2, "turn", "in", "rec", { depth: "deep" }),
       {
-        id: "say-why-check",
+        id: "say-why-stop",
         think: "choose",
         concepts: ["static", "bluff"],
         kind: "say",
-        prompt: "A friend says: “Bet the jack-ten, the ace is your card.” Answer them.",
+        prompt:
+          "You bet $7 with this, got called, and the turn's a nine. The friend behind you whispers: “Keep going, the ace is your card.” Answer them.",
         model:
-          "It might be my card, but the hands that fold are king-high and small pairs, and they'd fold later too. The hands that call have an ace and they're going nowhere. If I bet once I bet small, and if I'm called I'm finished. Mostly I'd rather see a free card.",
+          "The first one was for king-high and queen-high, and it worked nearly half the time. This person didn't fold, so now they've got a pair or an ace, and a nine doesn't scare either. A second bet needs about four folds in ten and I'd get three and a half. I'll check and hope for an eight.",
         points: [
-          "You said who folds and who doesn't",
-          "You didn't argue about whose board it is",
-          "You had a plan for getting called",
+          "You said who the first bet was aimed at",
+          "You said who's left, and that they're different people",
+          "You had a number, or at least “not often enough”",
+          "You mentioned the free card",
         ],
-        explain: "“It's my board” is a sentence about you. Nobody folds to those.",
+        explain: "“It's my card” is a sentence about you. What matters is what they called with.",
       },
     ),
     {
@@ -830,7 +1032,7 @@ export const aceHigh: Lesson = {
             think: "choose",
             concepts: ["static"],
             kind: "act",
-            prompt: "Ace-eight-three. The rec who raised bets $30 into $42.",
+            prompt: "Ace-eight-three. The rec who raised bets $15 into $21.",
             options: [
               move(
                 "fold",
@@ -860,15 +1062,16 @@ export const aceHigh: Lesson = {
           {
             id: "turn",
             changes: "action",
+            next: true,
             from: "start",
-            say: "You call. The turn's the [6h], you check, and they bet $75.",
+            say: "You call. The turn's the [6h], you check, and they bet $38.",
             table: { spot: threeBets, at: { street: "turn", acts: 2 } },
             question: {
               id: "turn",
               think: "choose",
               concepts: ["static"],
               kind: "act",
-              prompt: "$75 into $102.",
+              prompt: "$38 into $51.",
               options: [
                 move(
                   "fold",
@@ -893,15 +1096,16 @@ export const aceHigh: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
-            say: "You call. The river's the [Kd], and they bet $180.",
+            say: "You call. The river's the [Kd], and they bet $90.",
             table: { spot: threeBets },
             question: {
               id: "river",
               think: "choose",
               concepts: ["underbluff", "bluff-catcher"],
               kind: "act",
-              prompt: "$180 into $252.",
+              prompt: "$90 into $127.",
               options: [
                 move(
                   "fold",

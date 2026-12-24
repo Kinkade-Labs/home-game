@@ -6,6 +6,18 @@ const aceQueen = vary(aceSevenDeuce, { id: "bet-or-check.aq-on-ace-high", cards:
 const aceFour = vary(aceSevenDeuce, { id: "bet-or-check.a4-on-ace-high", cards: "As 4s" });
 const jackTen = vary(aceSevenDeuce, { id: "bet-or-check.jt-on-ace-high", cards: "Js Ts" });
 const fiveFour = vary(aceSevenDeuce, { id: "bet-or-check.54-on-ace-high", cards: "5s 4s" });
+/** $1/$2: you stabbed at the ace, they called, and here comes the turn. */
+const stabCalled: Spot = {
+  id: "bet-or-check.jt-stab-called",
+  hero: "BTN",
+  cards: "Js Ts",
+  villains: { BB: { type: "rec" } },
+  line: {
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Ad 7s 2h", acts: "BB check, BTN bet 7, BB call" },
+    turn: { card: "9c", acts: "BB check" },
+  },
+};
 const watchful = vary(aceSevenDeuce, {
   id: "bet-or-check.nines-on-ace-high-reg",
   villains: {
@@ -35,19 +47,18 @@ const heartDraw = jackHigh("a5h-on-jack-high", "Ah 5h");
 const kingFive = jackHigh("k5-on-jack-high", "Kd 5d");
 const fours = jackHigh("fours-on-jack-high", "4s 4d");
 
-const thirdPairReg: Spot = {
-  id: "bet-or-check.eights-reg-watching",
-  blinds: [2, 5],
-  stack: 1000,
+const aceKingReg: Spot = {
+  id: "bet-or-check.ak-reg-watching",
   hero: "BTN",
   cards: "Ad Kc",
   villains: {
     BB: {
       type: "reg",
+      tendencies: ["stabs-when-checked-to"],
       notes: "Plays with you every week. Bets big whenever you check behind on the flop.",
     },
   },
-  line: { pre: "BTN raise 15, BB call", flop: { cards: "As 8d 3c", acts: "BB check" } },
+  line: { pre: "BTN raise 10, BB call", flop: { cards: "As 8d 3c", acts: "BB check" } },
 };
 
 const sixesOut: Spot = {
@@ -58,7 +69,7 @@ const sixesOut: Spot = {
   line: { pre: "CO raise 10, BTN call", flop: { cards: "Qc Ts 3d", acts: "" } },
 };
 
-const aceQueenThree: Spot = {
+const aceNineThree: Spot = {
   id: "bet-or-check.a9-three-streets",
   hero: "BTN",
   cards: "Ac 9c",
@@ -101,25 +112,25 @@ export const PICK_THE_HAND: Lesson = {
                 id: "check",
                 act: "check",
                 verdict: "best",
-                why: "You're ahead of more than half of what they have, and most of that folds if you bet.",
+                why: "You're ahead of more than half of what they have, and you usually get to a showdown for free.",
               },
               {
                 id: "small",
                 act: "bet",
                 size: 0.75,
                 verdict: "wrong",
-                why: "Finish the sentence. Aces call. Everything you beat goes home, except the odd stubborn seven.",
+                why: "Finish the sentence. Aces call. Most of what you beat goes home, except the sevens and a few stubborn pairs.",
               },
               {
                 id: "tiny",
                 act: "bet",
-                size: 0.25,
+                size: 0.33,
                 verdict: "fine",
-                why: "It gets king-queen to throw away six live cards, and a seven pays you. Aces pay you too, unfortunately. Not much won, not much lost.",
+                why: "It gets king-queen to throw away six live cards, and a seven pays you. Aces pay you too, unfortunately. It comes out about the same as checking.",
               },
             ],
             explain:
-              "Right now nines beat about 63% of a rec's hands, allowing for what's still to come. Bet $32 and look only at the ones that call: it drops to a coin flip. You didn't get a worse hand. You just sent the good news away.\n\nThe case for a small bet is the live cards it folds, and it's a fair one. The case for a big one isn't there.",
+              "Right now nines beat about 63% of a rec's hands, allowing for what's still to come. Bet $30 and look only at the ones that stay: it drops to a bit under half. You didn't get a worse hand. You just sent the good news away.\n\nThe case for a small bet is the live cards it folds, and it's a fair one. The big one pays twice as much for nearly the same folds.",
           },
         },
       ],
@@ -131,7 +142,7 @@ export const PICK_THE_HAND: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "So why not bet everything here, like the queen-high flop in the re-raised pot? Run down the list of what you could have.\n\nAce-queen wants a **proper** bet: worse aces aren't folding. Nines want **no** bet. Five-four of spades wouldn't mind a **cheap** one, just to see if they'll fold. There's no single number that keeps all three happy. A small bet with everything wouldn't be a disaster. It would just undercharge every good ace you ever get.\n\nAnd why not check everything? Because this rec won't bet for you. It's a sleepy board and they think you have the ace.",
+          text: "So why not bet everything here, like the queen-high flop in the re-raised pot? Run down the list of what you could have.\n\nAce-queen wants a **proper** bet: worse aces aren't folding. Nines are happy with **no** bet. Jack-ten wants a **cheap** one, to see if they'll fold. There's no single number that suits all three. A small bet with everything wouldn't be a disaster. It would just undercharge every good ace you ever get.\n\nAnd why not check everything? Because this rec won't bet for you. It's a sleepy board and they think you have the ace.",
         },
         {
           kind: "callout",
@@ -157,9 +168,9 @@ export const PICK_THE_HAND: Lesson = {
               {
                 id: "small",
                 act: "bet",
-                size: 0.25,
+                size: 0.33,
                 verdict: "fine",
-                why: "They call. They'd have called three times that with the same ace.",
+                why: "They call. They'd have called twice that with the same ace.",
               },
               {
                 id: "proper",
@@ -190,8 +201,8 @@ export const PICK_THE_HAND: Lesson = {
           rows: [
             ["Money in, has customers", "Calls", "Bet"],
             ["Ahead of plenty, hates a raise", "A cheap look", "Check"],
-            ["Nothing, but could improve", "A fold, or a card", "Some bet"],
-            ["Nothing, no future", "To be over", "Check, move on"],
+            ["Nothing, and they fold a lot", "A cheap fold", "Bet small, once"],
+            ["Nothing, and they don't", "To be over", "Check, move on"],
           ],
         },
         {
@@ -203,7 +214,8 @@ export const PICK_THE_HAND: Lesson = {
             kind: "sort",
             prompt: "Your possible hands on [Ad 7s 2h], against this rec. Which pile?",
             buckets: [
-              { id: "bet", label: "Bet" },
+              { id: "bet", label: "Bet properly" },
+              { id: "small", label: "Bet small, once" },
               { id: "check", label: "Check" },
             ],
             items: [
@@ -217,82 +229,122 @@ export const PICK_THE_HAND: Lesson = {
               {
                 id: "a4",
                 label: "A-4 and A-5",
-                in: "check",
-                why: "Ahead of a lot, and one bet is about all it's good for. Take that bet later, when a seven has got braver.",
+                in: ["check", "small"],
+                why: "Ahead of a lot, with one or two bets in it. There's no rush about when.",
               },
-              { id: "tt", label: "T-T down to 8-8", in: "check" },
+              { id: "tt", label: "T-T down to 8-8", in: ["check", "small"] },
               {
                 id: "jt",
                 label: "[Js Ts]",
-                in: "check",
-                why: "If they fold, great, but there isn't a turn card that makes you proud.",
+                in: "small",
+                why: "It can't win by checking, and half of what they have folds for $14.",
               },
-              {
-                id: "54",
-                label: "[5s 4s]",
-                in: ["bet", "check"],
-                why: "Any three is a straight. This is the nothing-hand with a future.",
-              },
+              { id: "54", label: "[5s 4s]", in: "small" },
             ],
             explain:
-              "The top bets, the middle checks, and a little bit of the bottom bets. You'll see that shape everywhere once you're picking by hand, because the middle is where a bet does the least for you.",
+              "The top bets, the middle mostly checks, and the bottom takes one cheap shot. You'll see that shape everywhere once you're picking by hand, because the middle is where a bet does the least for you.",
           },
         },
       ],
     },
     {
       id: "nothing-hands",
-      title: "Which nothing?",
-      table: { spot: fiveFour },
+      title: "Air bets small, once",
+      table: { spot: jackTen },
       blocks: [
         {
           kind: "text",
-          text: "You can't bet every hand that missed, or your bets are mostly junk. You can't bet none, or you leave a lot of folds on the table. So which ones?\n\nTake the ones that aren't finished. [5s 4s] has four threes that make a straight, plus two spades for later. If they fold, you win $42 with five-high. If they call, you sometimes make a hand nobody would guess.",
+          text: "[Js Ts] has nothing, and an ace-high flop looks like the wrong place to try something. Look at it from the big blind, though. More than half the hands they called you with have no pair here, and no draw to hang on to. King-jack, queen-jack, king-nine, queen-eight.",
+        },
+        {
+          kind: "math",
+          title: "One cheap shot",
+          lines: [
+            { say: "Bet $14 to win $42: needs folds", sum: "14 / (42 + 14)", is: 25, unit: "%" },
+            { say: "A rec folds to it about 45% of the time" },
+            { say: "Bet $30 instead: needs folds", sum: "30 / (42 + 30)", is: 42, unit: "%" },
+            { say: "And that gets about 50%" },
+          ],
+        },
+        {
+          kind: "text",
+          text: "They fold because they missed, and they'd miss just as hard for $14 as for $30. The aces aren't leaving for either. So a bluff here should be small, and a good ace should be big, because the hands paying it don't look at the price.\n\nYes, that means your size gives you away. Against somebody who's paying attention, pick one size and use it for both. Most people here are looking at their own cards.",
         },
         {
           kind: "question",
           question: {
             id: "which-nothing",
             think: "choose",
-            concepts: ["backdoor", "semi-bluff"],
+            concepts: ["air", "showdown-value"],
             kind: "choice",
-            prompt:
-              "About half of this rec's hands fold to $25 here. You're going to take a stab with one of these. Which?",
+            prompt: "Which of these gets the **least** out of that $14 bet?",
             options: [
-              {
-                id: "54",
-                label: "[5s 4s]",
-                verdict: "best",
-                why: "No showdown value to waste, four cards to the straight, spades in reserve.",
-              },
               {
                 id: "88",
                 label: "[8c 8d]",
-                verdict: "wrong",
-                why: "It's the best hand more than half the time. Why would you turn it into the thing that needs a fold?",
+                verdict: "best",
+                why: "It was beating the king-jacks already. Getting them to fold is worth a little, and that's all it's worth.",
               },
               {
                 id: "jt",
                 label: "[Js Ts]",
-                verdict: "fine",
-                why: "The folds pay for it, near enough. When they don't fold, though, a jack or a ten makes second pair under an ace.",
+                verdict: "wrong",
+                why: "King-jack and queen-jack were beating it. Every one that folds is a pot you weren't winning.",
               },
               {
-                id: "kq",
-                label: "[Kc Qd]",
+                id: "54",
+                label: "[5s 4s]",
                 verdict: "wrong",
-                why: "It beats queen-jack and ten-nine if nobody bets, and those are what fold.",
+                why: "Five-high beats nobody, so every fold is a gain. And any three makes a straight if they call.",
               },
             ],
             explain:
-              "Good bluffs have two features: they can't win by checking, and they get better sometimes. Five-four has both. Bluffing gets a whole module later; for now, just don't use hands that were doing fine on their own.",
+              "Good bluffs have nothing to lose. They can't win by checking, and the best ones can still get better. Bluffing gets a whole module later. For now: don't use hands that were doing fine on their own.",
+          },
+        },
+      ],
+    },
+    {
+      id: "then-stop",
+      title: "And then stop",
+      table: { spot: stabCalled },
+      blocks: [
+        {
+          kind: "text",
+          text: "Same idea at $1/$2. You bet $7 with jack-ten, and this time they called. The turn's the [9c], so you've picked up a gutshot, and they check again. It's very tempting to finish the job.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "second-shot",
+            think: "predict",
+            concepts: ["barrel", "air"],
+            kind: "act",
+            prompt: "$35 in the middle.",
+            options: [
+              {
+                id: "check",
+                act: "check",
+                verdict: "best",
+                why: "Take the free card. The people who were going to fold have gone.",
+              },
+              {
+                id: "bet",
+                act: "bet",
+                size: 0.7,
+                verdict: "wrong",
+                why: "$25 to win $35 needs a fold four times in ten. A rec who called with an ace, a seven or a pocket pair gives you a bit over a third.",
+              },
+            ],
+            explain:
+              "The first $7 was aimed at hands that missed, and there were a lot of them. Their call took those hands out. A second bet is aimed at an ace and a seven, and those are the hands that weren't listening the first time.",
           },
         },
         {
           kind: "callout",
           tone: "trap",
           title: "“I bet to see where I'm at”",
-          text: "It's nearly always a middling hand that says this. It got called, so now it's “at” $25 poorer, facing better hands. If you want to know where nines stand on ace-high, here it is for free: ahead of the ones who fold and even with the ones who don't.",
+          text: "It's nearly always a middling hand that says this, never jack-high. It got called, so now it's “at” $14 poorer and still guessing. If you want to know where nines stand on ace-high, here it is for free: ahead of the ones who fold and about even with the ones who don't.",
         },
       ],
     },
@@ -352,32 +404,36 @@ export const PICK_THE_HAND: Lesson = {
     },
     {
       id: "three-answers",
-      title: "The three answers, all in one place",
+      title: "Your three questions, answered",
       blocks: [
         {
+          kind: "text",
+          text: "When do I bet my range? When do I check it? When do I play the hand I've got? Ask them in this order, and stop at the first yes.\n\n1. **Am I first, and does this person bet flops like this when I check?** Then check everything.\n2. **Am I last, against one person who missed this flop a lot and rarely raises?** Then bet small with everything.\n3. **Neither?** Then look at your cards. If worse calls, bet. If better folds, bet. If you can't name either, check.",
+        },
+        {
           kind: "compare",
-          head: ["Do this", "When", "Until"],
+          head: ["", "It needs", "Until"],
           rows: [
             [
-              "**Bet everything**",
-              "You're last, there's one of them, they pay or fold, and a check earns nothing",
+              "**Bet my range**",
+              "Last to act, one opponent, a flop that missed them, few raises",
               "They raise, trap, or someone else comes along",
             ],
             [
-              "**Check everything**",
-              "You're first, the board's moving, and they bet when you don't",
-              "They start checking behind, or the stacks are short",
+              "**Check my range**",
+              "First to act, a flop that makes them nervous, a bettor",
+              "They check behind, or the stacks are short",
             ],
             [
-              "**Play the hand**",
-              "Your hands want different things, or neither of the above is clearly true",
-              "One of them becomes clearly true",
+              "**Play my hand**",
+              "Nothing. It's what you do the rest of the time",
+              "One of the other two becomes clearly true",
             ],
           ],
         },
         {
           kind: "text",
-          text: "They all come out of one question: **do they make bigger mistakes facing a bet, or facing a check?** If the answer's the same for every hand you could hold, you've got a policy. If it changes from hand to hand, you've got a decision.\n\nBoth policies are only ever about tonight's opponent. The same flop, in the same seat, can be a bet-everything at one table and a check-everything at the next. Neither table is doing it wrong.",
+          text: "Underneath it's one question: **do they make bigger mistakes facing a bet, or facing a check?** If the answer's the same for every hand you could hold, you have a policy and you can stop looking at your cards. If it changes from hand to hand, look at them.\n\nExpect number three most of the time. The same flop, in the same seat, can be a bet-everything at one table and a check-everything at the next.",
         },
         {
           kind: "question",
@@ -389,10 +445,10 @@ export const PICK_THE_HAND: Lesson = {
             prompt:
               "A friend asks: “When do I bet my range, when do I check it, and when do I just play my hand?” You've got thirty seconds. Go.",
             model:
-              "Ask what they do wrong. If I'm last and they fold too much or just call, and nothing happens when I check, I bet a small amount with everything. If I'm first and they can't stop betting when I check, I check everything, aces too. If it depends what I'm holding, I look at my hand: bet if worse calls or better folds, check if neither. And I keep watching, because the day they start raising, or stop betting, I'm wrong.",
+              "If I'm first and they can't stop betting when I check, I check everything, aces too. If I'm last, there's one of them, the flop missed them and they don't raise, I bet small with everything. Otherwise I look at my hand: bet if worse calls or better folds, check if neither. And I keep watching, because the day they start raising, or stop betting, I'm wrong.",
             points: [
-              "You started from what **they** do, not from the board or your cards",
-              "Bet it all: last to act, one bet, and why a check earns nothing",
+              "You started from the seat and what **they** do, not from your cards",
+              "Bet it all: last to act, one small bet, they fold or just call",
               "Check it all: first to act, and somebody who bets",
               "Play the hand: who calls, who folds, or check",
               "You said what would make you stop",
@@ -425,7 +481,7 @@ export const PICK_THE_HAND: Lesson = {
                     id: "check",
                     act: "check",
                     verdict: "best",
-                    why: "Ahead of the folders, level with the callers.",
+                    why: "Ahead of the folders, about level with the callers.",
                   },
                   {
                     id: "bet",
@@ -463,14 +519,7 @@ export const PICK_THE_HAND: Lesson = {
                       act: "bet",
                       size: 0.35,
                       verdict: "fine",
-                      why: "Sevens and pocket pairs pay it, so it's real value. Then you're guessing on the turn, because better aces called too.",
-                    },
-                    {
-                      id: "big",
-                      act: "bet",
-                      size: 1,
-                      verdict: "wrong",
-                      why: "The hands left after $42 are mostly aces, and yours has a four next to it.",
+                      why: "Sevens and pocket pairs pay it, so it's real value, and it comes out about even with checking. You'll do some guessing on the turn, because better aces called too.",
                     },
                   ],
                   explain:
@@ -495,29 +544,29 @@ export const PICK_THE_HAND: Lesson = {
                     {
                       id: "check",
                       act: "check",
-                      verdict: "best",
-                      why: "Take the free card. If they check again, you can have a go then, and it'll work more often.",
+                      verdict: "fine",
+                      why: "Nobody's hurt. You can still have a go on the turn if they check again. You've just let king-high keep a pot it was ready to give up.",
                     },
                     {
                       id: "small",
                       act: "bet",
-                      size: 0.35,
-                      verdict: "fine",
-                      why: "Half their hands fold and it only needs about one in four. It makes money. Checking and trying the turn makes about as much, and you see a card.",
+                      size: 0.33,
+                      verdict: "best",
+                      why: "Nearly half their hands fold and you only need one in four. Once.",
                     },
                     {
                       id: "big",
                       act: "bet",
                       size: 1,
                       verdict: "wrong",
-                      why: "The missed hands were leaving for $15. The aces aren't leaving for $42.",
+                      why: "The missed hands were leaving for $14. The aces aren't leaving for $40.",
                     },
                   ],
                   explain:
-                    "Close, honestly. If you stab with everything on this flop against people who fold, you'll do all right. Just notice that you're bluffing, and stop when you're called: what calls here has an ace, a seven or a pair.",
+                    "The worst hand so far, and the first one with a clear bet. If they call, you're finished: what's left has an ace, a seven or a pair.",
                 },
                 shift:
-                  "Third hand, third reason for the same check. Nines were protecting a win, ace-four was saving a bet, and jack-ten is waiting for a better moment.",
+                  "The board and the person are the same, so the same half of their hands folds. Nines didn't need those folds and jack-ten does.",
               },
               {
                 id: "reg",
@@ -559,7 +608,7 @@ export const PICK_THE_HAND: Lesson = {
               },
             ],
             lesson:
-              "Same check three times, three reasons. When you're picking by hand, the reason is the part to get right, because it tells you what you'll do on the turn.",
+              "Nines check to get to a showdown, ace-four checks to bet later, jack-ten bets because it has no other way to win. When you're picking by hand, get the reason right. It tells you what to do on the turn.",
           },
         },
       ],
@@ -567,7 +616,7 @@ export const PICK_THE_HAND: Lesson = {
   ],
   takeaways: [
     "If your hands all want the same thing, use a policy. If they don't, look at your cards.",
-    "The top bets, the middle checks, a little of the bottom bets.",
+    "Good hands bet properly, the middle checks, nothing-hands bet small once if this person folds.",
     "“What does this hand want from this person?” is the question for most people, most nights.",
     "Think about your whole range against somebody who's watching what you do.",
   ],
@@ -722,11 +771,11 @@ export const PICK_THE_HAND: Lesson = {
               act: "bet",
               size: 0.6,
               verdict: "wrong",
-              why: "They have a pair or a draw about half the time and you have neither. The turn doesn't help you often enough.",
+              why: "This flop gives most of their hands a pair or a draw, and you have neither. The turn doesn't help you often enough.",
             },
           ],
           explain:
-            "You bet the ace-five of hearts and not this one, though both are just high cards. One had a future.",
+            "On ace-seven-deuce you'd have taken a cheap shot with this. There, half their hands had nothing. Here less than a third fold, so a hand with no future just checks.",
         },
       ],
     },
@@ -868,7 +917,7 @@ export const PICK_THE_HAND: Lesson = {
           concepts: ["semi-bluff", "hand-category"],
           kind: "say",
           prompt:
-            "You bet five-four here and checked nines on the same flop an hour ago. A friend noticed both. Explain why that isn't backwards.",
+            "You bet $14 with five-four here, and checked nines on the same flop an hour ago. A friend noticed both. Explain why that isn't backwards.",
           model:
             "Nines were already winning against the hands that fold, so a bet only kept the aces around. Five-four can't win by checking. If they fold I've stolen it, and if they call I've got four threes and a bit of a flush. I'm betting the hand that needs a fold and checking the one that doesn't. If they never folded, I'd check both.",
           points: [
@@ -884,15 +933,15 @@ export const PICK_THE_HAND: Lesson = {
     },
     {
       id: "ak-watching",
-      table: { spot: thirdPairReg },
-      tags: { ...IN, level: 3, street: "flop", players: ["reg"] },
+      table: { spot: aceKingReg },
+      tags: { ...IN_100, level: 3, street: "flop", players: ["reg"] },
       questions: [
         {
           id: "move",
           think: "choose",
           concepts: ["balance", "giving-rope"],
           kind: "act",
-          prompt: "Top pair, top kicker. The reg checks and is watching what you do. $32.",
+          prompt: "Top pair, top kicker. The reg checks and is watching what you do. $21.",
           options: [
             {
               id: "check",
@@ -959,7 +1008,7 @@ export const PICK_THE_HAND: Lesson = {
         id: "a9",
         title: "A two-bet ace, start to finish",
         start: {
-          table: { spot: aceQueenThree, at: { street: "flop", acts: 1 } },
+          table: { spot: aceNineThree, at: { street: "flop", acts: 1 } },
           question: {
             id: "flop",
             think: "choose",
@@ -980,13 +1029,6 @@ export const PICK_THE_HAND: Lesson = {
                 verdict: "best",
                 why: "Eights, worse aces and seven-six pay right away, and seven-six can still get there.",
               },
-              {
-                id: "big",
-                act: "bet",
-                size: 1.5,
-                verdict: "wrong",
-                why: "You've made it a three-bet hand by wishing.",
-              },
             ],
             explain:
               "Either's all right. A medium ace on a quietish board gets paid about twice whichever streets you choose. Say you check, this once.",
@@ -996,9 +1038,10 @@ export const PICK_THE_HAND: Lesson = {
           {
             id: "turn",
             changes: "action",
+            next: true,
             from: "start",
             say: "You check. The turn is the [Kd] and they check again.",
-            table: { spot: aceQueenThree, at: { street: "turn", acts: 1 } },
+            table: { spot: aceNineThree, at: { street: "turn", acts: 1 } },
             question: {
               id: "turn",
               think: "choose",
@@ -1029,9 +1072,10 @@ export const PICK_THE_HAND: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
             say: "You bet $12 and they call. The river is the [3s]. They check.",
-            table: { spot: aceQueenThree },
+            table: { spot: aceNineThree },
             question: {
               id: "river",
               think: "choose",

@@ -4,8 +4,7 @@ import type { Lesson } from "../../types";
 /** What the nit raises this turn with: J-J, 7-7, 2-2 and the odd suited seven. Aces have about 5%. */
 export const acesNit: Spot = {
   id: "players.nit-raises-aces",
-  blinds: [2, 5],
-  stack: 600,
+  stack: 250,
   hero: "HJ",
   cards: "Ac Ad",
   villains: {
@@ -16,9 +15,9 @@ export const acesNit: Spot = {
     SB: { type: "rec" },
   },
   line: {
-    pre: "HJ raise 20, SB call, BB call",
-    flop: { cards: "Jc 7d 2h", acts: "SB check, BB check, HJ bet 30, SB fold, BB call" },
-    turn: { card: "7s", acts: "BB check, HJ bet 50, BB raise 200" },
+    pre: "HJ raise 10, SB call, BB call",
+    flop: { cards: "Jc 7d 2h", acts: "SB check, BB check, HJ bet 15, SB fold, BB call" },
+    turn: { card: "7s", acts: "BB check, HJ bet 25, BB raise 95" },
   },
 };
 const acesRecRaises = vary(acesNit, {
@@ -34,7 +33,7 @@ const jacksNit = vary(acesNit, { id: "players.nit-raises-jacks-full", cards: "Jh
 export const acesNitCalls = vary(acesNit, {
   id: "players.nit-calls-turn",
   line: {
-    turn: { card: "7s", acts: "BB check, HJ bet 50, BB call" },
+    turn: { card: "7s", acts: "BB check, HJ bet 25, BB call" },
     river: { card: "3c", acts: "BB check" },
   },
 });
@@ -152,7 +151,7 @@ export const THE_NIT: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Four hands in two hours. They call your $20, call $30 on [Jc 7d 2h], and then the [7s] comes. You bet $50. They cut out some chips, count them again, and slide in $200.\n\nYou've got aces. You also know who's sitting there.",
+          text: "Four hands in two hours. They call your $10, call $15 on [Jc 7d 2h], and then the [7s] comes. You bet $25. They cut out some chips, count them again, and slide in $95.\n\nYou've got aces. You also know who's sitting there.",
         },
         {
           kind: "question",
@@ -191,7 +190,7 @@ export const THE_NIT: Lesson = {
               },
             ],
             explain:
-              "Ten combos raise and your aces are behind every single one. You win about one time in twenty: another ace, mostly.\n\nLook at the other pile too. There are 36 combos that would have called your $50. That's who you were betting at, and it was a good bet.",
+              "Ten combos raise and your aces are behind every single one. You win about one time in twenty: another ace, mostly.\n\nLook at the other pile too. There are 36 combos that would have called your $25. That's who you were betting at, and it was a good bet.",
           },
         },
         {
@@ -201,29 +200,29 @@ export const THE_NIT: Lesson = {
             think: "choose",
             concepts: ["nit", "overpair"],
             kind: "act",
-            prompt: "$150 more. $350 behind that.",
+            prompt: "$70 more. $130 behind that.",
             options: [
               {
                 id: "fold",
                 act: "fold",
                 verdict: "best",
-                why: "$100 lost with aces. It'd feel better if they showed you, and they won't.",
+                why: "$50 lost with aces. It'd feel better if they showed you, and they won't.",
               },
               {
                 id: "call",
                 act: "call",
                 verdict: "wrong",
-                why: "You need 29% and you've got 5%. And the river bet's coming.",
+                why: "You need 28% and you've got 5%. And the river bet's coming.",
               },
               {
                 id: "shove",
                 act: "allin",
                 verdict: "wrong",
-                why: "The only nit that calls has you beaten. So does the only nit that raised.",
+                why: "What are you hoping calls? The jacks you were ahead of never raised.",
               },
             ],
             explain:
-              "It feels like being pushed around. You're being told the truth. Against anybody at the wild end of the table aces are nowhere near a fold here, and that's exactly why the chair matters.",
+              "It feels like being pushed around. They're just telling you. If you'd seen this person raise a turn with a jack or a draw, even once, the ten combos would have company and you'd have to think. You've seen one raise, and it was a set.",
           },
         },
       ],
@@ -293,7 +292,7 @@ export const THE_NIT: Lesson = {
                 act: "bet",
                 size: 0.75,
                 verdict: "best",
-                why: "One pair hates this card and this price. You need it to work 43% of the time and it works more like two in three.",
+                why: "One pair hates this card and this price. It has to work 44% of the time. If just the pairs under the queen fold, you're past that already.",
               },
             ],
             explain:
@@ -354,14 +353,14 @@ export const THE_NIT: Lesson = {
                 id: "check",
                 act: "check",
                 verdict: "best",
-                why: "You took two good shots at it. Hardly anything left in there wants to fold.",
+                why: "You took two good shots at it. Most of what's left likes its hand.",
               },
               {
                 id: "bet",
                 act: "bet",
                 size: 0.75,
                 verdict: "wrong",
-                why: "Aces and better, and a queen that has already said no to this once.",
+                why: "It has to work 43% of the time. If every queen folds and no ace does, you're about there. That's a lot of ifs for no profit.",
               },
               {
                 id: "shove",
@@ -371,7 +370,7 @@ export const THE_NIT: Lesson = {
               },
             ],
             explain:
-              "The nit's a wonderful person to bluff on the flop and the turn. After two calls they're one of the worst in the room. Same person: the folding part's gone.",
+              "The nit's a wonderful person to bluff on the flop and the turn. By the river most of the folding has been done already, and you're the one who made them do it.",
           },
         },
       ],
@@ -383,7 +382,7 @@ export const THE_NIT: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Back to the aces. This time they only *called* the $50. The river's the [3c] and they check.\n\nYou have the better hand nearly always now: most of those calls are ace-jack, king-jack, queen-jack. The question is what they'll pay.",
+          text: "Back to the aces. This time they only *called* the $25. The river's the [3c] and they check.\n\nYou have the better hand nearly always now: most of those calls are ace-jack, king-jack, queen-jack. The question is what they'll pay.",
         },
         {
           kind: "question",
@@ -392,14 +391,14 @@ export const THE_NIT: Lesson = {
             think: "choose",
             concepts: ["thin-value", "elastic", "nit"],
             kind: "size",
-            prompt: "$220 in the middle. How much?",
+            prompt: "$110 in the middle. How much?",
             from: 0.1,
             to: 1.2,
             bands: [
               {
                 upTo: 0.4,
                 verdict: "best",
-                why: "$40 to $80 looks like something a jack can afford.",
+                why: "Up to $45 or so is something a jack can afford.",
               },
               {
                 upTo: 0.6,
@@ -413,7 +412,7 @@ export const THE_NIT: Lesson = {
               },
             ],
             explain:
-              "$60 gets called by most of the jacks and by a pair of queens. At $180 they're gone, and only about one call in six is still going to happen, with a lot of sevens in it. Against a caller you'd triple this without thinking.",
+              "$30 gets called by most of the jacks and by a pair of queens. At $90 they call maybe one time in six, and a lot of those are sevens. Against a caller you'd triple this without thinking.",
           },
         },
         {
@@ -465,8 +464,22 @@ export const THE_NIT: Lesson = {
               },
             ],
             explain:
-              "Twenty quiet hands is a hint. An hour or two is better. And best of all is one fold you *see* that most people wouldn't make: queen-ten face up on a queen-high board tells you more than sixty silent hands.",
+              "Twenty quiet hands is a hint. Here's how it firms up if they go on like that.",
           },
+        },
+        {
+          kind: "compare",
+          head: ["Dealt", "Played", "Chance it's a nit"],
+          rows: [
+            ["20", "2", "About a coin flip"],
+            ["40", "4", "4 in 5"],
+            ["60", "6", "19 in 20"],
+          ],
+          note: "Say one in five people here is a nit who plays 12% of hands, and the rest play 25%. Forty hands is well over an hour of live poker.",
+        },
+        {
+          kind: "text",
+          text: "Same rate in every row. Only the evidence grew. So after twenty hands, steal their blinds, because that costs $8 to be wrong about. Folding aces to them can wait for the second hour, or for one fold you *see* that most people wouldn't make.",
         },
         {
           kind: "callout",
@@ -505,7 +518,7 @@ export const THE_NIT: Lesson = {
             ["Size", "A bit smaller"],
             ["Bluffs", "Blinds, flops and scared turns. None after two calls"],
             ["They bet", "Flop: take it lightly. Turn and river: don't"],
-            ["They raise", "Fold overpairs"],
+            ["They raise", "Fold overpairs, once you're sure of the label"],
           ],
         },
         {
@@ -516,7 +529,7 @@ export const THE_NIT: Lesson = {
     },
     {
       id: "what-if",
-      title: "The same $200",
+      title: "The same $95",
       blocks: [
         {
           kind: "what-if",
@@ -527,16 +540,33 @@ export const THE_NIT: Lesson = {
               table: { spot: acesNit },
               question: {
                 id: "start",
-                think: "choose",
-                concepts: ["nit"],
-                kind: "act",
-                prompt: "The nit makes it $200 on [Jc 7d 2h 7s].",
+                think: "read",
+                concepts: ["nit", "range"],
+                kind: "choice",
+                prompt:
+                  "The nit makes it $95 on [Jc 7d 2h 7s] and you're about to let the aces go. Which hand, if they raised it here now and then, would do most to change your mind?",
                 options: [
-                  { id: "fold", act: "fold", verdict: "best", why: "Full houses and sevens." },
-                  { id: "call", act: "call", verdict: "wrong", why: "To see it once." },
-                  { id: "shove", act: "allin", verdict: "wrong", why: "Nothing you beat calls." },
+                  {
+                    id: "jack",
+                    label: "Ace-jack and king-jack",
+                    verdict: "best",
+                    why: "There are lots of those and aces crush them. A handful in the raise and you'd be calling.",
+                  },
+                  {
+                    id: "queens",
+                    label: "Pocket queens",
+                    verdict: "fine",
+                    why: "It'd help. It's only six combos, and a nit often re-raised them before the flop.",
+                  },
+                  {
+                    id: "seven",
+                    label: "Eight-seven",
+                    verdict: "wrong",
+                    why: "That's three sevens. It's one of the reasons you're folding.",
+                  },
                 ],
-                explain: "They raise about ten combos here and you're behind all of them.",
+                explain:
+                  "Top pair is the hand that decides it. A nit calls with it. Now change the person and ask again.",
               },
             },
             twists: [
@@ -551,7 +581,7 @@ export const THE_NIT: Lesson = {
                   think: "choose",
                   concepts: ["rec", "population-read"],
                   kind: "act",
-                  prompt: "Same $200.",
+                  prompt: "Same $95.",
                   options: [
                     {
                       id: "fold",
@@ -573,7 +603,7 @@ export const THE_NIT: Lesson = {
                     },
                   ],
                   explain:
-                    "A bit less certain, same answer. The nit has the full houses. The rec has king-seven, queen-seven and ace-seven too, since they called your $20 with all of it.",
+                    "A bit less certain, same answer. The nit has the full houses. The rec has king-seven, queen-seven and ace-seven too, since they called your $10 with all of it.",
                 },
                 shift:
                   "Different hands behind the same raise: boats before, plain sevens now. You fold for a different reason, and that's allowed.",
@@ -589,7 +619,7 @@ export const THE_NIT: Lesson = {
                   think: "choose",
                   concepts: ["nit", "set"],
                   kind: "act",
-                  prompt: "Jacks full. $150 to call.",
+                  prompt: "Jacks full. $70 to call.",
                   options: [
                     {
                       id: "fold",
@@ -607,7 +637,7 @@ export const THE_NIT: Lesson = {
                       id: "shove",
                       act: "allin",
                       verdict: "best",
-                      why: "When a nit puts in $200 on a turn, they've already made friends with the rest of it.",
+                      why: "$130 behind and $250 in the middle once you've called. Whatever they raised with, it isn't folding for that.",
                     },
                   ],
                   explain:
@@ -620,20 +650,20 @@ export const THE_NIT: Lesson = {
                 id: "calls",
                 changes: "action",
                 from: "start",
-                say: "You have the aces again. They don't raise the turn: they think about it, call the $50, and check the [3c].",
+                say: "You have the aces again. They don't raise the turn: they think about it, call the $25, and check the [3c].",
                 table: { spot: acesNitCalls },
                 question: {
                   id: "calls",
                   think: "choose",
                   concepts: ["thin-value", "elastic"],
                   kind: "act",
-                  prompt: "$220 in the middle.",
+                  prompt: "$110 in the middle.",
                   options: [
                     {
                       id: "check",
                       act: "check",
                       verdict: "fine",
-                      why: "Safe, and a little sad. A jack would have paid $60.",
+                      why: "Safe, and a little sad. A jack would have paid $30.",
                     },
                     {
                       id: "small",
@@ -775,8 +805,8 @@ export const THE_NIT: Lesson = {
               id: "big",
               act: "bet",
               size: 2,
-              verdict: "wrong",
-              why: "The same hands fold to $35. The hands that call $35 also call this.",
+              verdict: "fine",
+              why: "It might move a few more. $35 already folds ace-king and the small pairs, and it costs you a third as much when they've got aces.",
             },
           ],
           explain:

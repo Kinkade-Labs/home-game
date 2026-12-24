@@ -1,6 +1,6 @@
 import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
-import { ISO_EARLY, ISO_LATE } from "./ranges";
+import { ISO_LATE, STRETCHED, STRONG } from "./ranges";
 
 /**
  * What a rec who limps a lot still has: about a third of all hands, without the ones he raises
@@ -149,6 +149,24 @@ const aceJackRiver = vary(aceJackTurn, {
   },
 });
 
+const aceTenRec: Spot = {
+  id: "preflop.ace-ten-rec-limper",
+  hero: "BTN",
+  cards: "Ac Td",
+  villains: { HJ: { type: "rec", notes: "Limps four hands in ten. Raised with A-Q earlier." } },
+  line: { pre: "HJ call" },
+};
+const aceTenNit = vary(aceTenRec, {
+  id: "preflop.ace-ten-nit-limper",
+  villains: { HJ: { type: "nit", notes: "Second limp of the night. The first was A-J suited." } },
+});
+const aceTenWhale = vary(aceTenRec, {
+  id: "preflop.ace-ten-whale-limper",
+  villains: {
+    HJ: { type: "whale", notes: "Limps two hands in three. Called $40 with J-4 suited." },
+  },
+});
+
 export const LIMPERS: Lesson = {
   id: "preflop.limpers",
   title: "Someone limped",
@@ -281,33 +299,99 @@ export const LIMPERS: Lesson = {
       ],
     },
     {
-      id: "where-from",
-      title: "A limp up front isn't a limp from the cutoff",
+      id: "who-limped",
+      title: "Three limpers, three lists",
       blocks: [
         {
           kind: "text",
-          text: "Somebody you don't know limps first in at a full table. He has eight people left to get past and he chose to play. He's planning to call a raise, and once in a while he's got aces and a plan.\n\nThe cutoff limping after five folds has seen nobody want it, and would like to see a flop for $2. That's a much weaker pile of cards.",
+          text: "We raised K-Q offsuit over a limp from the very first seat. Plenty of charts would tell you to fold it there, because a limp up front is supposed to be strong. It is, from some people. So start with who, and let the seat move you a little after that.",
         },
         {
           kind: "range",
-          title: "What we raise, by where the limp came from",
+          title: "What we raise, by who limped",
           layers: [
             {
-              label: "Add against a late limp, on the button (25%)",
+              label: "Loose and late, and you have the button (25%)",
               range: ISO_LATE,
+              tone: "air",
+            },
+            {
+              label: "An ordinary limper, or a stranger (10%)",
+              range: STRETCHED,
               tone: "medium",
             },
             {
-              label: "Against an early limp you know nothing about (8%)",
-              range: ISO_EARLY,
+              label: "A nit, or anyone who's limp-raised (5%)",
+              range: STRONG,
               tone: "value",
             },
           ],
-          note: "The button's version is still tighter than its 38% open. Somebody has already said they want to play.",
+          note: "Each list includes the smaller ones. The gold squares are the strong list again.",
+        },
+        {
+          kind: "compare",
+          head: ["You have", "Rec's limps", "Nit's limps"],
+          rows: [
+            ["A-Q", "61%", "55%"],
+            ["A-J", "59%", "52%"],
+            ["7-7", "56%", "58%"],
+            ["K-Q", "52%", "48%"],
+            ["J-T suited", "46%", "45%"],
+          ],
+          note: "Dealt out to the end. This rec sometimes limps his big hands as well. The one we raised with K-Q didn't, and that was worth four points to us. He limps better than a third of his hands. The nit limps about 1 in 15, nearly all of it pairs, good aces and big suited cards.",
         },
         {
           kind: "text",
-          text: "The small range is hands that beat a decent hand: eights and up, the big suited cards, A-Q. The large one adds every ace and pair and most suited kings, because against a cutoff limper any ace is often the best hand already.\n\nThese are for strangers. K-Q offsuit isn't in the small one, and we raised it a minute ago over a limp from the very first seat, because we knew he limps everything. What you've seen beats where they're sitting.",
+          text: "**The middle list is the one to learn.** Call it the stretched list: sevens and up, A-9 suited and up, K-T suited and up, Q-J suited, A-J, K-Q. One hand in ten. It's the strong list pulled down a couple of steps, and nearly every hand on it is ahead of what an ordinary person limps. J-T suited isn't, which is why it's missing.\n\nA station or a whale limps, and you'll have position? Go one step past it, down to A-T and K-J offsuit. They limp more and they call with worse.",
+        },
+      ],
+    },
+    {
+      id: "and-the-seat",
+      title: "Then look at the seat",
+      table: { spot: aceNineButton },
+      blocks: [
+        {
+          kind: "text",
+          text: "The cutoff has watched three people fold and would like to see a flop for $2. This one does it most times it's folded to him, with about half the deck. You've got the button, and only the blinds are left.\n\nThat's where the big list comes in: every pair, every suited ace, A-8 offsuit and up, the big cards. Not all of it is ahead of him. A-9 offsuit is, with 56%. Nine-eight suited isn't, and it's in there because you act last on every street and he'll fold a fair few flops.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "what-shrinks-it",
+            think: "read",
+            concepts: ["isolation", "in-position"],
+            kind: "pick",
+            prompt: "Which of these would send you back to a shorter list?",
+            options: [
+              {
+                id: "cutoff-seat",
+                label: "You're in the hijack, with three people still behind you",
+                right: true,
+                why: "Now they can call too, or raise.",
+              },
+              {
+                id: "never-folds",
+                label: "He never folds after the flop",
+                right: true,
+                why: "Your misses stop winning. Bring hands that beat his.",
+              },
+              {
+                id: "short",
+                label: "He only has $50",
+                right: true,
+                why: "One bet after the flop. Nine-eight suited can't do much with that.",
+              },
+              {
+                id: "lost",
+                label: "He won the last pot",
+                right: false,
+                why: "He'll limp the same hands. He'll just be happier.",
+              },
+            ],
+            explain:
+              "Take away the button, his folds or his stack, and you're left needing the better hand. That's the stretched list.",
+          },
         },
       ],
     },
@@ -369,11 +453,11 @@ export const LIMPERS: Lesson = {
                 act: "raise",
                 to: 18,
                 verdict: "fine",
-                why: "It builds a pot in position. But three of them call, and seven flops in eight you're looking at overcards.",
+                why: "It builds a pot in position. But three of them call, and seven flops in eight you're looking at {overcard|overcards}.",
               },
             ],
             explain:
-              "Limping along is for hands that want a crowd: small pairs, suited aces, suited cards that touch. You want several people in, deep stacks, and a table that won't raise behind you. In a room that takes $7 out of each pot, most of the profit goes down the slot, so fold more of these.",
+              "Limping along is for hands that want a crowd: small pairs, suited aces, suited cards that touch. You want several people in, money behind, and a table that won't raise after you. In a casino that takes $7 out of a $30 pot, a lot of the profit goes down the slot. Nobody takes anything out of ours, so come along a bit more often than the books say.",
           },
         },
         {
@@ -431,7 +515,7 @@ export const LIMPERS: Lesson = {
             { think: "goal", text: "Before you isolate anyone, name the profit." },
             {
               think: "read",
-              text: "Better hands than his: raise A-J, raise nines, against anybody.",
+              text: "Better hands than his: raise A-J, raise nines, against nearly anybody.",
             },
             {
               think: "predict",
@@ -560,7 +644,7 @@ export const LIMPERS: Lesson = {
                     },
                   ],
                   explain:
-                    "Against the first limper you were 56%. Against his pairs, his good suited cards and the occasional monster you're nearer 43%, and you'd be paying to make it a big pot.",
+                    "Against the first limper you were 56%. Give this one his pairs, his good aces, his big suited cards and the aces and kings he's shown you, and you're about 44%. You'd be paying to make that a big pot. A-Q or tens? Those still raise.",
                 },
                 shift:
                   "Same cards, same limp, same seat. The pile of worse kings and queens was the reason to raise, and this player doesn't play them.",
@@ -613,10 +697,10 @@ export const LIMPERS: Lesson = {
     },
   ],
   takeaways: [
-    "Raise a limper to play a big pot, alone, in position, with a better top pair than theirs.",
+    "Raise a limper to play a big pot, alone, in position, with a better hand than theirs.",
+    "Who limped picks the list. A nit: the strong one. Most people: sevens, A-J, K-Q, A-9 and K-T suited. Loose, late, and you have the button: a quarter of your hands.",
     "Six big blinds plus one per limper. Seven from the blinds. If three people call, go bigger next time.",
-    "Limp along with hands that want a crowd: small pairs, suited cards. Not K-T offsuit.",
-    "If the limper re-raises, believe it.",
+    "Limp along with hands that want a crowd: small pairs, suited cards. And if a limper re-raises, believe it.",
   ],
   drills: [
     {
@@ -652,7 +736,7 @@ export const LIMPERS: Lesson = {
             },
           ],
           explain:
-            "About 57% against a loose limper's range, with position on top. A few seats earlier you folded this hand first in. The difference is that you know who's coming.",
+            "About 56% against a loose limper's range, with position on top. A few seats earlier you folded this hand first in. The difference is that you know who's coming.",
         },
       ],
     },
@@ -910,6 +994,131 @@ export const LIMPERS: Lesson = {
       ],
     },
     {
+      id: "ace-ten-by-person",
+      tags: { level: 2, players: ["rec"], street: "pre", depth: "normal" },
+      questions: [],
+      whatIf: {
+        id: "ace-ten",
+        title: "Ace-ten on the button, three limpers",
+        start: {
+          table: { spot: aceTenRec },
+          question: {
+            id: "rec",
+            think: "choose",
+            concepts: ["isolation", "domination"],
+            kind: "act",
+            prompt: "The hijack limps, the cutoff folds, and it's on you.",
+            options: [
+              {
+                id: "fold",
+                act: "fold",
+                verdict: "wrong",
+                why: "He raises his good aces. The ones he limps are mostly worse than this.",
+              },
+              {
+                id: "call",
+                act: "call",
+                verdict: "wrong",
+                why: "It lets two blinds in with hands they'd have folded for $14.",
+              },
+              {
+                id: "raise",
+                act: "raise",
+                to: 14,
+                verdict: "best",
+                why: "A step past the stretched list, and the button's worth a step.",
+              },
+            ],
+            explain:
+              "About 58% against what he limps. He told you where his A-Q goes, so A-T is near the top of the aces still out there.",
+          },
+        },
+        twists: [
+          {
+            id: "nit",
+            changes: "player",
+            from: "start",
+            say: "Same seat, same $2. The limper's a **nit**. It's his second limp of the night, and the first was A-J suited.",
+            table: { spot: aceTenNit },
+            question: {
+              id: "nit",
+              think: "choose",
+              concepts: ["nit", "domination"],
+              kind: "act",
+              prompt: "You still have the button.",
+              options: [
+                {
+                  id: "fold",
+                  act: "fold",
+                  verdict: "fine",
+                  why: "It saves you $2 and a tricky ace-high flop.",
+                },
+                {
+                  id: "call",
+                  act: "call",
+                  verdict: "best",
+                  why: "It's $2 and you act last. Keep it small, and don't pay him off when only the ace comes.",
+                },
+                {
+                  id: "raise",
+                  act: "raise",
+                  to: 14,
+                  verdict: "wrong",
+                  why: "What he folds is the small stuff you were beating. What calls $14 is pairs and better aces.",
+                },
+              ],
+              explain:
+                "52% on paper, nearly all of it from racing small pairs. He has good suited aces in there too, so when an ace flops he's the one hoping to be paid.",
+            },
+            shift:
+              "The button and the price are the same. A-T went from the better ace to the worse one, because these two people limp different aces.",
+          },
+          {
+            id: "whale",
+            changes: "player",
+            from: "start",
+            say: "Now it's a **whale**. He limps two hands in three, and earlier he called $40 with J-4 suited.",
+            table: { spot: aceTenWhale },
+            question: {
+              id: "whale",
+              think: "choose",
+              concepts: ["whale", "isolation"],
+              kind: "act",
+              prompt: "What do you make it?",
+              options: [
+                {
+                  id: "call",
+                  act: "call",
+                  verdict: "wrong",
+                  why: "You'd be sharing him with the blinds.",
+                },
+                {
+                  id: "usual",
+                  act: "raise",
+                  to: 14,
+                  verdict: "fine",
+                  why: "The usual raise, and he calls. He'd call more.",
+                },
+                {
+                  id: "bigger",
+                  act: "raise",
+                  to: 20,
+                  verdict: "best",
+                  why: "Same call from him, and even fewer people behind you who fancy it.",
+                },
+              ],
+              explain:
+                "The hand's a clear raise, so the question moves on to how much. Six blinds plus one is for people who might fold. $40 with J-4 says this one doesn't.",
+            },
+            shift:
+              "Still a raise, for the same reason as the rec. He limps even more junk, so you got a bit further ahead, and the size could go up with it.",
+          },
+        ],
+        lesson:
+          "You never saw their cards. You saw how often they limp and what they do with good aces, and that was enough to know which side of A-T you were on.",
+      },
+    },
+    {
       id: "three-came-along",
       tags: { level: 1 },
       questions: [
@@ -1052,6 +1261,7 @@ export const LIMPERS: Lesson = {
           {
             id: "flop",
             changes: "action",
+            next: true,
             from: "last",
             say: "He calls, the blinds fold. The flop is [Jc 7s 4d] and he checks.",
             table: { spot: aceJackFlop },
@@ -1091,6 +1301,7 @@ export const LIMPERS: Lesson = {
           {
             id: "turn",
             changes: "action",
+            next: true,
             from: "last",
             say: "You bet $25, he calls. The turn is the [2c] and he checks.",
             table: { spot: aceJackTurn },
@@ -1130,6 +1341,7 @@ export const LIMPERS: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
             say: "You bet $60, he calls. The river is the [Qs]. He checks again.",
             table: { spot: aceJackRiver },
@@ -1161,7 +1373,7 @@ export const LIMPERS: Lesson = {
                 },
               ],
               explain:
-                "Q-J got there, and once in a while he has a set he forgot to raise. The rest is jacks, sevens and pocket pairs: you're ahead of roughly four in five of the hands he calls with. Against a nit you'd check. This is the player who calls rivers with second pair.",
+                "Q-J got there, and once in a while he has a set he forgot to raise. The rest is jacks, sevens and pocket pairs: you're ahead of roughly three in four of the hands he calls with. Against a nit you'd check. This is the player who calls rivers with second pair.",
             },
             shift:
               "The queen moved a handful of his hands past you. It's still mostly jacks and sevens, and a card looking scary to you doesn't make it scary to him.",

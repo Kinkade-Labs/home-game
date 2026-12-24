@@ -22,16 +22,13 @@ export const nines80 = vary(nines, { id: "depth.nines-80", stack: 80 });
 export const nines500 = vary(nines, { id: "depth.nines-500", stack: 500 });
 export const nines1200 = vary(nines, { id: "depth.nines-1200", stack: 1200 });
 
-/** Top pair on the turn, against somebody who raises turns. */
+/** Top pair on the turn, against somebody who calls. */
 export const aceQueen: Spot = {
   id: "depth.aq-200",
   hero: "BTN",
   cards: "Ac Qd",
   villains: {
-    BB: {
-      type: "reg",
-      notes: "Check-raised two turns tonight. One was a set, one was a flush draw that missed.",
-    },
+    BB: { type: "rec", notes: "Pays off with any queen. Went quiet when a bet got to $300." },
   },
   line: {
     pre: "BTN raise 10, BB call",
@@ -43,18 +40,17 @@ export const aceQueen80 = vary(aceQueen, { id: "depth.aq-80", stack: 80 });
 export const aceQueen500 = vary(aceQueen, { id: "depth.aq-500", stack: 500 });
 export const aceQueen1200 = vary(aceQueen, { id: "depth.aq-1200", stack: 1200 });
 
-/** A gutshot to the best straight, facing a raise. $2/$5. */
+/** A gutshot to the best straight, facing a raise, 300 blinds deep. */
 export const gutshot: Spot = {
-  id: "depth.gutshot-1000",
-  blinds: [2, 5],
-  stack: 1000,
+  id: "depth.gutshot-600",
+  stack: 600,
   hero: "BTN",
   cards: "Ks Ts",
   villains: {
     BB: { type: "rec", notes: "Two raises after the flop tonight. Showed two pair both times." },
   },
   line: {
-    pre: "BTN raise 25, BB call",
-    flop: { cards: "Jh 9c 2d", acts: "BB check, BTN bet 25, BB raise 85" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Jh 9c 2d", acts: "BB check, BTN bet 10, BB raise 34" },
   },
 };

@@ -3,9 +3,10 @@ import type { Lesson } from "../../types";
 import { aceTen } from "./spots";
 
 /*
- * Jobs were set against what each kind of player holds here (src/bots, rangeAfter), then checked
- * with strengthBucket: equity against all of it, the best half, the best 30% and the best 15%.
- * Ace-ten against the rec: 77 / 74 / 70 / 66. Ace-eight: 69 / 58 / 43 / 22.
+ * Jobs were set against what each kind of player holds here (src/bots, rangeAfter): equity against
+ * all of it, then against the third of it that does best. How many bets a hand is worth was played
+ * out against the practice players: with ace-eight a second bet makes $6 or $7 more than checking
+ * against the rec and the station alike, and a third gives some of it back against both.
  */
 
 const onFlop = { street: "flop", acts: 1 } as const;
@@ -63,14 +64,13 @@ const drunkKing: Spot = {
 const foursDeep: Spot = {
   id: "your-hand.fours-deep-nit",
   players: 9,
-  blinds: [2, 5],
-  stack: 2000,
+  stack: 800,
   hero: "BTN",
   cards: "4s 4c",
   villains: { UTG: { type: "nit", notes: "Hasn't put in a second raise after the flop all day." } },
   line: {
-    pre: "UTG raise 20, BTN call",
-    flop: { cards: "Ks Jh 4d", acts: "UTG bet 35, BTN raise 120, UTG raise 360" },
+    pre: "UTG raise 10, BTN call",
+    flop: { cards: "Ks Jh 4d", acts: "UTG bet 15, BTN raise 50, UTG raise 150" },
   },
 };
 
@@ -91,7 +91,7 @@ export const sixJobs: Lesson = {
   title: "The six jobs",
   asks: "What is this hand for?",
   summary: "Stacks, thick value, thin value, showdown, draw, air. Them first, then your cards.",
-  teaches: ["hand-category", "thin-value", "showdown-value", "air"],
+  teaches: ["hand-category", "stacks-hand", "thick-value", "thin-value", "showdown-value", "air"],
   needs: ["your-hand.compared-to-what"],
   steps: [
     {
@@ -150,7 +150,7 @@ export const sixJobs: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Your {hand-category|hand's job} is what it's good for against the hands in front of it. There are six, and three of them want chips in.\n\n**Stacks.** Glad to get everything in. Pocket eights here: three of them, and he's got tens and draws to pay with.\n\n**Thick value.** Wants three bets from worse hands and hates being raised. That's your ace-ten.\n\n**{thin-value|Thin value}.** Can win a bet or two from worse. Not three. Ace-eight, say: he'll pay it with a smaller eight or a draw, and by the third bet he's got a ten.",
+          text: "Your {hand-category|hand's job} is what it's good for against the hands in front of it. There are six, and three of them want chips in.\n\n**{stacks-hand|Stacks}.** Glad to get everything in. Pocket eights here: three of them, and he's got tens and draws to pay with.\n\n**{thick-value|Thick value}.** Wants three bets from worse hands and hates being raised. That's your ace-ten.\n\n**{thin-value|Thin value}.** Can win a bet or two from worse. Not three. Ace-eight, say: he'll pay it with a smaller eight or a draw, and by the third bet he's got a ten.",
         },
         {
           kind: "question",
@@ -311,16 +311,16 @@ export const sixJobs: Lesson = {
           rows: [
             ["[8h 8c]", "91%", "90%"],
             ["[Ah Ts]", "77%", "70%"],
-            ["[As 8s]", "69%", "43%"],
-            ["[5h 5c]", "47%", "11%"],
-            ["[Ad 5d]", "61%", "43%"],
-            ["[6s 5s]", "21%", "9%"],
+            ["[As 8s]", "70%", "53%"],
+            ["[Ad 5d]", "63%", "45%"],
+            ["[5h 5c]", "48%", "13%"],
+            ["[6s 5s]", "21%", "10%"],
           ],
           note: "Against the hands a wide-calling big blind holds on this flop. Rough edges, clear shape.",
         },
         {
           kind: "text",
-          text: "Ace-eight and ace-ten look like neighbors in the first column. Then two bets go in, his weak hands leave, and ace-eight falls off a cliff. **That's** thick against thin: who's still paying at the end.\n\nThe diamonds win plenty against everything, and it's all in the future. Right now they beat king-high.",
+          text: "Ace-eight and ace-ten look like neighbors in the first column. Then two bets go in and his weak hands leave. Ace-ten is still well in front of what stayed. Ace-eight has slid to a coin flip, so a third bet makes nothing. **That's** thick against thin: who's still paying at the end.\n\nThe diamonds win plenty against everything, and it's all in the future. Right now they beat king-high.",
         },
       ],
     },
@@ -349,7 +349,7 @@ export const sixJobs: Lesson = {
                 id: "second-pair",
                 label: "[As 8s], second pair",
                 verdict: "best",
-                why: "It's all about who calls the second and third bets, and that's exactly where these three differ.",
+                why: "It's all about who calls the second bet, and how big. That's exactly where these three differ.",
               },
               {
                 id: "six-high",
@@ -373,8 +373,8 @@ export const sixJobs: Lesson = {
           head: ["", "Nit", "Rec", "Station"],
           rows: [
             ["[8h 8c]", "Stacks", "Stacks", "Stacks"],
-            ["[Ah Ts]", "Thin", "Thick", "Thick"],
-            ["[As 8s]", "Showdown", "Thin", "Nearly thick"],
+            ["[Ah Ts]", "Thin", "Thick", "Thick, and bigger"],
+            ["[As 8s]", "Showdown", "Thin", "Thin, and bigger"],
             ["[5h 5c]", "Showdown", "Showdown", "Showdown"],
             ["[6s 5s]", "Air", "Air", "Air, and don't bother"],
           ],
@@ -438,7 +438,7 @@ export const sixJobs: Lesson = {
         },
         {
           kind: "text",
-          text: "It runs the other way too. Bottom set is a stacks hand at $300. With $2,000 behind, against a nit who has just raised your raise, ask how many worse hands put in $2,000. You might not find one.",
+          text: "It runs the other way too. Bottom set is a stacks hand at $200. Late on a good night, with $800 in front of both of you and a nit who has just raised your raise, ask how many worse hands put in $800. You might not find one.",
         },
       ],
     },
@@ -450,7 +450,7 @@ export const sixJobs: Lesson = {
           kind: "callout",
           tone: "trap",
           title: "“Top pair, so it's a value hand”",
-          text: "If you can name the job without mentioning him, you've named it wrong. “Second pair, so check.” “Set, so all in.” Those are descriptions of your cards. Try again with a person in it: “second pair, and he calls three bets with third pair, so it's for two bets at least.”",
+          text: "If you can name the job without mentioning him, you've named it wrong. “Second pair, so check.” “Set, so all in.” Those are descriptions of your cards. Try again with a person in it: “second pair, and he calls two bets with third pair, so it's for two bets.”",
         },
         {
           kind: "text",
@@ -502,7 +502,7 @@ export const sixJobs: Lesson = {
                   },
                 ],
                 explain:
-                  "Thin value. It's in front of nearly everything now and behind most of what's left after two bets.",
+                  "Thin value. It's in front of most of his hands now, and after two bets it's a coin flip against what's left.",
               },
             },
             twists: [
@@ -520,16 +520,16 @@ export const sixJobs: Lesson = {
                   prompt: "What's it for now?",
                   options: [
                     {
-                      id: "more",
-                      label: "Two bets for certain, and often a third",
+                      id: "bigger",
+                      label: "Two bets, and make them bigger",
                       verdict: "best",
-                      why: "His queen-eight, seven-seven and ace-trey are all still there on the river, pleased to see you.",
+                      why: "Queen-eight, pocket sevens and ace-trey will all call the pot as happily as they'd call half of it.",
                     },
                     {
-                      id: "same",
-                      label: "The same bet or two: second pair is second pair",
-                      verdict: "fine",
-                      why: "Not wrong, just short. The limit on this hand was the caller, and he hasn't got one.",
+                      id: "third",
+                      label: "Three bets: he never folds third pair",
+                      verdict: "wrong",
+                      why: "He never folds a ten either, and he plays more of them than anybody. By the third call it's no better than even.",
                     },
                     {
                       id: "bluff",
@@ -539,10 +539,10 @@ export const sixJobs: Lesson = {
                     },
                   ],
                   explain:
-                    "The hand is worth however many times worse hands pay. This man pays with worse hands professionally.",
+                    "People hear “he calls everything” and fire three times with second pair. But everything includes his tens. What he really gives you is certainty and size: the second bet always gets looked at, and it can be the whole pot. Save the third bet for the hands that beat a ten, or for top pair with a poor kicker, which he does pay three times.",
                 },
                 shift:
-                  "Your cards, the board and the money stayed where they were. The third caller showed up. Second pair got promoted by somebody else's habits.",
+                  "The job stayed thin. What moved was the price: two bets, both bigger. Nobody folding cuts both ways, and that's why the third one didn't appear.",
               },
               {
                 id: "nit",
@@ -577,10 +577,10 @@ export const sixJobs: Lesson = {
                     },
                   ],
                   explain:
-                    "He called your raise with tight hands and he pays with the best of them. Ace-eight wins often enough to see a showdown and not often enough to build a pot.",
+                    "He called your raise with tight hands and he pays with the best of them, so nothing worse calls twice. You might still make money by betting the turn, since this man folds tens. Fine, do it. But notice that you'd be bluffing with a pair, and pleased if he left. That's a different job from getting paid.",
                 },
                 shift:
-                  "Three people, three jobs: thin, nearly thick, showdown. Same two cards in your hand the whole time.",
+                  "From collecting two bets to collecting one at most. The cards in your hand are the same two, and the list of worse hands that pay has nearly emptied.",
               },
               {
                 id: "deep",
@@ -622,7 +622,7 @@ export const sixJobs: Lesson = {
               },
             ],
             lesson:
-              "The player moved ace-eight up and down the list. The stack didn't touch it. With the middle of your range, spend your time on **who**.",
+              "The station made the bets bigger, the nit took the job away, and the stack didn't touch it. With the middle of your range, spend your time on **who**.",
           },
         },
       ],
@@ -801,7 +801,7 @@ export const sixJobs: Lesson = {
               id: "showdown",
               label: "A cheap showdown",
               verdict: "fine",
-              why: "Safe, and it'd be right against most people. He's the exception, and he's sitting right there.",
+              why: "Safe, and not far behind. He won't bluff you, so you'd get there for free. You'd also get there without his money.",
             },
             {
               id: "fold-kings",
@@ -811,7 +811,7 @@ export const sixJobs: Lesson = {
             },
           ],
           explain:
-            "Second pair with a decent kicker against someone who can't fold is a two-bet hand, sometimes three. He won't do the betting for you, so if you check, that money stays in his stack.",
+            "Second pair against someone who can't fold is a two-bet hand, and this is the second. It's thin: something like 53% when he calls, so you make a couple of dollars, not twenty. Then check the river. By then the kings have called twice too.",
         },
       ],
     },
@@ -942,7 +942,7 @@ export const sixJobs: Lesson = {
           concepts: ["range", "nit", "set"],
           kind: "sort",
           prompt:
-            "He bet $35, you raised your three fours to $120, and he made it $360. Which of these does a nit do that with?",
+            "$1/$2, late, and you've both run it up to $800. He bet $15, you raised your three fours to $50, and he made it $150. Which of these does a nit do that with?",
           buckets: [
             { id: "yes", label: "Raises again" },
             { id: "maybe", label: "Mostly just calls" },
@@ -967,29 +967,29 @@ export const sixJobs: Lesson = {
           think: "goal",
           concepts: ["hand-category", "deep"],
           kind: "choice",
-          prompt: "There's $1,620 behind his bet. What are your fours for now?",
+          prompt: "It's $100 to call and he has $640 behind. What are your fours for now?",
           options: [
             {
               id: "stacks",
-              label: "Stacks: it's a set, get the $2,000 in",
+              label: "Stacks: it's a set, get the $800 in",
               verdict: "wrong",
-              why: "If it's only his bigger sets, you win about 4%. Even throwing in some aces, you're not the favorite.",
+              why: "If it's only his bigger sets, you win about 4%. Put every one of his aces in as well and you're still an underdog.",
             },
             {
               id: "careful",
-              label: "Winning a medium pot, not a $4,000 one",
+              label: "Only good if he'd do this with aces",
               verdict: "best",
-              why: "Call and see what he does next, or even let it go if you really trust him. No more raising.",
+              why: "You need 31%. Six bigger sets and three pairs of aces gets you to 33. So he'd have to be raising aces here at least half the time.",
             },
             {
-              id: "air",
-              label: "Nothing: throw it away without a thought",
+              id: "thick",
+              label: "Another raise, to charge his aces",
               verdict: "wrong",
-              why: "He might have aces and a rush of blood. Give it a thought, at least.",
+              why: "Raise again and the aces finally fold. The kings and jacks don't.",
             },
           ],
           explain:
-            "With $300 to start, you'd all be in by now and happy: he'd have aces and ace-king too. For $2,000 a nit brings kings and jacks. A set is a promise about your cards, not about his.",
+            "He hasn't put in a second raise after the flop all day, so nothing you've seen says aces. Folding bottom set to him is fine, and so is feeling ill about it. With $150 to start you'd have been all in a raise ago without a worry. Three fours didn't shrink. The stack grew, and only his very best hands came along for it.",
         },
       ],
     },
@@ -1089,7 +1089,7 @@ export const sixJobs: Lesson = {
               act: "bet",
               size: 0.33,
               verdict: "fine",
-              why: "They all call $16. They'd nearly all have called $37 as well.",
+              why: "They all call $16. They'd nearly all have called $35 as well.",
             },
             {
               id: "real",
@@ -1113,7 +1113,7 @@ export const sixJobs: Lesson = {
           think: "goal",
           concepts: ["hand-category", "rec"],
           kind: "choice",
-          prompt: "You bet $37 and this rec makes it $120. What is ace-ten for now?",
+          prompt: "You bet $35 and this rec makes it $120. What is ace-ten for now?",
           options: [
             {
               id: "still-thick",

@@ -13,6 +13,13 @@ export const MISS = 0.5;
 /** Ready this much early, so somebody who drills a bit earlier today than yesterday finds it waiting. */
 const EARLY = 8 * 3_600_000;
 
+/**
+ * Whether an item is asked again. The daily hands are played once, and quick math ("math:outs") makes
+ * up a new question each time, so there's nothing in particular to go over.
+ */
+export const comesBack = (kind: ItemProgress["kind"], item: string) =>
+  kind !== "daily" && !item.startsWith("math:");
+
 type Before = Pick<ItemProgress, "box" | "dueAt">;
 
 /**

@@ -35,10 +35,10 @@ const first = (id: string, players: number, hero: Spot["hero"], cards: string): 
   line: { pre: "" },
 });
 const aceEight = first("ace-eight-suited-first", 9, "UTG", "Ad 8d");
-const queenTen = first("queen-ten-hijack", 9, "HJ", "Qh Td");
-const sixFive = first("six-five-button", 9, "BTN", "6s 5s");
-const aceNine = first("ace-nine-hijack", 9, "HJ", "Ah 9s");
-const sixesSix = first("fives-six-handed", 6, "UTG", "5h 5d");
+const queenTen = first("queen-ten-hijack", 6, "HJ", "Qh Td");
+const sixFive = first("six-five-button", 6, "BTN", "6s 5s");
+const aceNine = first("ace-nine-hijack", 6, "HJ", "Ah 9s");
+const fivesSix = first("fives-six-handed", 6, "UTG", "5h 5d");
 const jackTen = first("jack-ten-under-the-gun", 9, "UTG", "Jh Th");
 
 export const OPENING: Lesson = {
@@ -87,9 +87,51 @@ export const OPENING: Lesson = {
               "The hand's fine. The chair isn't. On the button this is an easy raise, and by the end of the lesson you'll know which seat it starts in.",
           },
         },
+      ],
+    },
+    {
+      id: "just-calling",
+      title: "What's wrong with $2?",
+      blocks: [
         {
           kind: "text",
-          text: "One house rule before we go on: when nobody's in yet, raise or fold. A raise can win the blinds on the spot, and it makes people pay to see a flop with you. A first-in {limp} can't do the one and doesn't do the other.",
+          text: "Half our table would {limp} that. It looks like the careful play: you're not sure about the hand, so pay the minimum and have a look.\n\nHere's what the $2 gets you. The big blind sees the flop free, with cards they'd have thrown away. Nobody folds, so you can't win the $3 that's already out there. And when somebody behind you makes it $12, your cheap flop costs $12, from a bad seat, with a hand you didn't think was worth $10.\n\nSo when nobody's in yet, raise or fold.",
+        },
+        {
+          kind: "text",
+          text: "Limping *behind* other limpers is another matter. The crowd's already there and the price is already low, and some hands like both. First in, you'd only be hoping for that.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "good-two-dollars",
+            think: "goal",
+            concepts: ["limp", "set-mining"],
+            kind: "choice",
+            prompt: "Which of these is the best reason to put in $2 and no more?",
+            options: [
+              {
+                id: "cheap",
+                label: "You're first in with K-9 suited and want to keep it cheap",
+                verdict: "wrong",
+                why: "Only the people behind you decide if it stays cheap.",
+              },
+              {
+                id: "fours",
+                label: "Three people have limped and you have 4-4 on the button",
+                verdict: "best",
+                why: "You can see the crowd, you act last, and you're looking for a four.",
+              },
+              {
+                id: "trap",
+                label: "You're first in with aces, hoping somebody raises",
+                verdict: "fine",
+                why: "With a {maniac} behind you it can work. At a quiet table you've got aces, five opponents and $12 in the middle.",
+              },
+            ],
+            explain:
+              "The fours know what they're getting: three opponents, last to act, $2. The other two are waiting to find out. There's more on joining limpers in the lesson after next.",
+          },
         },
       ],
     },
@@ -210,7 +252,7 @@ export const OPENING: Lesson = {
               },
             ],
             explain:
-              "Sixteen better kings and two worse ones. That's {domination}: you share a card and theirs comes with a bigger friend. When you flop nothing you lose a little, and when you flop your dream you lose more.",
+              "Sixteen better kings and two worse ones. A reg would have re-raised plenty of the ace-kings, so take them all out if you like: it's still eight to two. That's {domination}: you share a card and theirs comes with a bigger friend. When you flop nothing you lose a little, and when you flop your dream you lose more.",
           },
         },
         {
@@ -241,7 +283,7 @@ export const OPENING: Lesson = {
               tone: "draw",
             },
           ],
-          note: "150 {combo|combos}. The last few on each edge are close: at a quiet table 5-5 and A-J offsuit can come along.",
+          note: "150 {combo|combos}. The last few on each edge are close. At a quiet table 5-5, A-J and K-Q offsuit can come along; with a re-raiser behind you, 7-6 and 8-7 stay home.",
         },
         {
           kind: "text",
@@ -640,7 +682,8 @@ export const OPENING: Lesson = {
           think: "choose",
           concepts: ["domination", "open-raise"],
           kind: "act",
-          prompt: "Folded to you in the hijack at a full table.",
+          prompt:
+            "Six-handed, $200 each. The first player folds, and there are four people behind you.",
           options: [
             {
               id: "fold",
@@ -653,7 +696,7 @@ export const OPENING: Lesson = {
               act: "raise",
               to: 10,
               verdict: "fine",
-              why: "One seat early. If the four behind you hardly ever wake up, go on.",
+              why: "One seat early. If those four hardly ever wake up, go on.",
             },
             {
               id: "limp",
@@ -677,7 +720,7 @@ export const OPENING: Lesson = {
           think: "choose",
           concepts: ["suited-connector", "in-position"],
           kind: "act",
-          prompt: "Folded round to you.",
+          prompt: "Folded round to you, six-handed. The blinds are all that's left.",
           options: [
             {
               id: "fold",
@@ -715,7 +758,7 @@ export const OPENING: Lesson = {
           concepts: ["domination", "range"],
           kind: "pick",
           prompt:
-            "Say you raise this from the hijack and get one call. Which of these are you pleased to see turned over?",
+            "Six-handed, one fold, and you raise this with four people behind you. You get one call. Which of these are you pleased to see turned over?",
           options: [
             {
               id: "at",
@@ -770,7 +813,7 @@ export const OPENING: Lesson = {
     },
     {
       id: "fives-short-table",
-      table: { spot: sixesSix },
+      table: { spot: fivesSix },
       tags: { level: 2, street: "pre", depth: "normal" },
       questions: [
         {

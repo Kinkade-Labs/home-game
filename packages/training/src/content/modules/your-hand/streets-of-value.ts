@@ -5,10 +5,14 @@ import type { Lesson } from "../../types";
  * The rec's hands that call $14 on T-7-3: AT, KT, QT, JT, T9, T8s, 77, 33, T7s, A7, K7s, 87, 97s,
  * 76s, 99, 88, 66-44, A3s, 98, J9, 86s. Queens, kings, aces and jacks re-raised before the flop.
  * Recs raise sets and two pair early (players.ts), so the third bet is mostly tens looking at tens.
+ * The practice rec is looser than this one: he pays some rivers with sevens, too, which would give
+ * jack-ten a third bet. The note on him is what makes it two.
+ *
+ * Turn or river, one bet left: 5,000 deals a cell against the practice rec, 60% of the pot on the
+ * turn or half of it on the river, folding to a raise.
  */
 
 const onFlop = { street: "flop", acts: 1 } as const;
-const onTurn = { street: "turn", acts: 1 } as const;
 
 const kingTen: Spot = {
   id: "your-hand.king-ten",
@@ -16,12 +20,15 @@ const kingTen: Spot = {
   hero: "BTN",
   cards: "Kh Th",
   villains: {
-    BB: { type: "rec", notes: "Calls with any pair. Raised once tonight: he'd flopped two pair." },
+    BB: {
+      type: "rec",
+      notes: "Paid a river with top pair, bad kicker. Folded a seven on another, and showed it.",
+    },
   },
   line: {
     pre: "BTN raise 10, BB call",
     flop: { cards: "Tc 7d 3s", acts: "BB check, BTN bet 14, BB call" },
-    turn: { card: "2h", acts: "BB check, BTN bet 33, BB call" },
+    turn: { card: "2h", acts: "BB check, BTN bet 35, BB call" },
     river: { card: "2c", acts: "BB check" },
   },
 };
@@ -38,7 +45,7 @@ const kingTenSixDeuce = vary(kingTen, {
   id: "your-hand.king-ten-t62",
   line: {
     flop: { cards: "Ts 6d 2c", acts: "BB check, BTN bet 14, BB call" },
-    turn: { card: "3h", acts: "BB check, BTN bet 33, BB call" },
+    turn: { card: "3h", acts: "BB check, BTN bet 35, BB call" },
     river: { card: "3c", acts: "BB check" },
   },
 });
@@ -46,10 +53,7 @@ const kingTenSixDeuce = vary(kingTen, {
 const jackTen = vary(kingTen, {
   id: "your-hand.jack-ten",
   cards: "Jh Th",
-  line: {
-    turn: { card: "2h", acts: "BB check, BTN check" },
-    river: { card: "2c", acts: "BB check" },
-  },
+  line: { turn: { card: "2h", acts: "BB check" }, river: null },
 });
 
 const aceQueenThree: Spot = {
@@ -86,11 +90,29 @@ const aceEightDry: Spot = {
   stack: 300,
   hero: "BTN",
   cards: "Ad 8d",
-  villains: { BB: { type: "rec" } },
+  villains: {
+    BB: {
+      type: "rec",
+      notes: "Folded a pair to a second bet earlier. Called a river with one after a checked turn.",
+    },
+  },
   line: {
     pre: "BTN raise 10, BB call",
     flop: { cards: "As 7d 2c", acts: "BB check, BTN bet 14, BB call" },
-    turn: { card: "4h", acts: "BB check" },
+    turn: { card: "4h", acts: "BB check, BTN check" },
+    river: { card: "Jc", acts: "BB check" },
+  },
+};
+const kingNineDry: Spot = {
+  id: "your-hand.king-nine-dry",
+  stack: 300,
+  hero: "BTN",
+  cards: "Kd 9d",
+  villains: { BB: { type: "rec", notes: "Calls flops and turns with any pair. Always has." } },
+  line: {
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Kc 7s 2h", acts: "BB check, BTN bet 14, BB call" },
+    turn: { card: "3s", acts: "BB check" },
   },
 };
 const queenNineWet: Spot = {
@@ -121,6 +143,10 @@ const eightsLow: Spot = {
 const eightsKingTurn = vary(eightsLow, {
   id: "your-hand.eights-seven-high-king",
   line: { turn: { card: "Kd", acts: "BB check" } },
+});
+const eightsAceTurn = vary(eightsLow, {
+  id: "your-hand.eights-seven-high-ace",
+  line: { turn: { card: "Ad", acts: "BB check" } },
 });
 
 const sevensStation: Spot = {
@@ -158,7 +184,7 @@ export const streetsOfValue: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Button, $1/$2, $300. [Kh Th], and the flop is [Tc 7d 3s]. The big blind is a rec who calls with any pair. He checks.\n\nYou're going to bet, fine. But how many times? You get three streets. That's three chances to ask him for money, and you want to know now how many he'll say yes to.",
+          text: "Button, $1/$2, $300. [Kh Th], and the flop is [Tc 7d 3s]. The big blind is a rec. You've seen him pay off a river with top pair and a bad kicker, and fold a seven on another. He checks.\n\nYou're going to bet, fine. But how many times? You get three streets. That's three chances to ask him for money, and you want to know now how many he'll say yes to.",
         },
         {
           kind: "question",
@@ -177,19 +203,19 @@ export const streetsOfValue: Lesson = {
               },
               {
                 id: "two",
-                label: "Two, and the third depends",
-                verdict: "best",
-                why: "Two is easy. The third bet is a question about how many worse tens he has left.",
+                label: "Two",
+                verdict: "fine",
+                why: "Two is easy, and stopping there is the common mistake. He has a lot of worse tens and he's shown you what he does with them.",
               },
               {
                 id: "three",
-                label: "Three, no question",
-                verdict: "fine",
-                why: "It's often three against this man. “No question” is what's wrong with it: change the kicker, the river or the person and it's gone.",
+                label: "Three, if nothing ugly comes",
+                verdict: "best",
+                why: "The first two are for his pairs and draws. The third is for his worse tens, and there are enough of them.",
               },
             ],
             explain:
-              "Two for sure, and a third that's thin. You can't see that by looking at king-ten. You get it by going through his hands and asking each one how much it'll take.",
+              "Three, and you can't see that by looking at king-ten. You get it by going through his hands and asking each one how much it'll take. Change your kicker and you'll get a different answer from the same list.",
           },
         },
       ],
@@ -275,13 +301,13 @@ export const streetsOfValue: Lesson = {
           rows: [
             ["Your first bet", "127", "15"],
             ["Your second", "about 90", "15, and the sets raise"],
-            ["Your third", "26, if every ten stays", "8 ace-tens, plus the odd trap"],
+            ["Your third", "26 tens", "8 ace-tens, plus the odd trap"],
           ],
           note: "Combos, from the hands you just sorted, on a quiet turn and river.",
         },
         {
           kind: "text",
-          text: "The third bet isn't aimed at the people who called the first. Those left. It's aimed at whoever's still standing, and that's a smaller and better-dressed group.\n\nHere it's tens against tens. If all his worse tens pay, you're ahead 26 to 8. If half of them get tired, it's 13 to 8, plus a trap or two. Still a bet, but thin.",
+          text: "The third bet isn't aimed at the people who called the first. Those left. It's aimed at whoever's still standing, and that's a smaller and better-dressed group.\n\nHere it's tens against tens. On the end you only need more than half of the callers to be worse. If all his tens pay, that's 26 to 8. Say half of the worse ones get tired: still 13 to 8. So you bet. Just don't mistake it for the first bet, when you were ahead of nearly everyone.",
         },
         {
           kind: "callout",
@@ -324,7 +350,7 @@ export const streetsOfValue: Lesson = {
                 id: "three",
                 label: "Three: he's a caller and it's top pair",
                 verdict: "wrong",
-                why: "He's a caller, and by the third bet the hands calling beat you more than two to one.",
+                why: "He's a caller, but not with sevens on the river. By then it's tens, and they beat you more than two to one.",
               },
               {
                 id: "two",
@@ -343,6 +369,10 @@ export const streetsOfValue: Lesson = {
               "All four of these get called “top pair”. One's worth three bets with room to spare, one's worth two. The kicker hardly matters on the flop and it's the whole story by the river.",
           },
         },
+        {
+          kind: "text",
+          text: "What would give jack-ten a third bet? Somebody else calling it. He has about forty-five sevens, eights and nines that paid twice. If fourteen or more of those pay again, you're back in front. You watched this man fold a seven on a river, so no. Against somebody who shows you sevens on the river, yes.",
+        },
       ],
     },
     {
@@ -355,18 +385,18 @@ export const streetsOfValue: Lesson = {
           title: "Three bets, about two-thirds of the pot each",
           lines: [
             { say: "First bet, $14. Pot after he calls", sum: "21 + 14 + 14", is: 49, unit: "$" },
-            { say: "Second bet, $33. Pot after he calls", sum: "49 + 33 + 33", is: 115, unit: "$" },
+            { say: "Second bet, $35. Pot after he calls", sum: "49 + 35 + 35", is: 119, unit: "$" },
             {
-              say: "Third bet, $75. He's put in, all told",
-              sum: "14 + 33 + 75",
-              is: 122,
+              say: "Third bet, $80. He's put in, all told",
+              sum: "14 + 35 + 80",
+              is: 129,
               unit: "$",
             },
           ],
         },
         {
           kind: "text",
-          text: "The third bet is $75. The first two together are $47. So the last street is where most of the money is, and it's the one you have to plan for, since by the river it's too late to make the pot bigger on the flop.\n\nIt also stops a familiar accident: betting two streets without thinking, arriving at the river with jack-ten, and asking “do I bet this?” You knew on the flop. It was a two-bet hand and you've used them.",
+          text: "The third bet is $80. The first two together are $49. So the last street is where most of the money is, and it's the one you have to plan for, since by the river it's too late to make the pot bigger on the flop.\n\nIt also stops a familiar accident: betting two streets without thinking, arriving at the river with jack-ten, and asking “do I bet this?” You knew on the flop. It was a two-bet hand and you've used them.",
         },
       ],
     },
@@ -380,7 +410,7 @@ export const streetsOfValue: Lesson = {
           head: ["", "First bet", "Second", "Third"],
           rows: [
             ["{nit}", "Tens, nines, eights", "A-T, sets, a stubborn Q-T", "Hands that beat you"],
-            ["Rec", "Any pair, any draw", "Sevens, nines, draws", "Tens, mostly"],
+            ["This rec", "Any pair, any draw", "Tens, nines, sevens, draws", "Tens"],
             ["{station}", "Any pair, any draw", "The same people", "The same people again"],
           ],
         },
@@ -394,7 +424,7 @@ export const streetsOfValue: Lesson = {
             prompt: "Put a number on king-ten against each of them, on a quiet board.",
             buckets: [
               { id: "one", label: "One bet" },
-              { id: "two-plus", label: "Two, maybe a third" },
+              { id: "two-plus", label: "Three, the last one modest" },
               { id: "three", label: "Three, and bigger" },
             ],
             items: [
@@ -408,7 +438,7 @@ export const streetsOfValue: Lesson = {
               },
             ],
             explain:
-              "Between the nit and the station there are two whole streets, and the last one's the biggest. No kicker was ever worth that much.",
+              "Between the nit and the other two there are two whole streets, and the last one's the biggest. No kicker was ever worth that much.",
           },
         },
       ],
@@ -416,11 +446,82 @@ export const streetsOfValue: Lesson = {
     {
       id: "which-two",
       title: "Two bets. Which two?",
-      table: { spot: jackTen, at: onTurn },
+      table: { spot: jackTen },
       blocks: [
         {
           kind: "text",
-          text: "Say you've decided jack-ten gets two. You bet the flop, he called, and the turn is the [2h]. You've got one bet left and two streets to spend it on.\n\nAsk what the river card could do to **the hands that are paying you**. If it could scare them off or carry them past you, take the money now. If nothing much can happen, wait.",
+          text: "Jack-ten gets two bets. You've made one, he called, and the turn is the [2h]. One bet left, two streets to spend it on.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "now-or-later",
+            think: "choose",
+            concepts: ["dynamic", "value-target"],
+            kind: "act",
+            prompt: "He checks. $49 in the middle.",
+            hint: "Go through the hands that are paying you. What could the river do to each of them?",
+            options: [
+              {
+                id: "bet",
+                act: "bet",
+                size: 0.6,
+                verdict: "best",
+                why: "Nine-eight, jack-nine, sevens and nines all pay now. Plenty of them won't be able to on the river.",
+              },
+              {
+                id: "check",
+                act: "check",
+                verdict: "fine",
+                why: "You can still collect it on the river from a seven that's stopped worrying. You've just let the draws off.",
+              },
+              {
+                id: "big",
+                act: "bet",
+                size: 1.6,
+                verdict: "wrong",
+                why: "Now you're asking sevens for $80. The bigger tens will be delighted to answer for them.",
+              },
+            ],
+            explain:
+              "Two kinds of customer leave between now and the river. His straight draws either get there or stop paying. And twelve cards (any ace, king or queen) are bigger than your ten, which can beat you and never cheers up a seven. So take the money while it's here.",
+          },
+        },
+      ],
+    },
+    {
+      id: "cost-of-waiting",
+      title: "What waiting costs",
+      table: { spot: jackTen },
+      blocks: [
+        {
+          kind: "text",
+          text: "We played that choice out on four boards. A two-bet hand, the flop bet's been called, and one bet left. **Now** is a normal turn bet and then a check. **Later** checks the turn and bets half the pot on the river.",
+        },
+        {
+          kind: "compare",
+          head: ["You have, on", "Now", "Later"],
+          rows: [
+            ["[Kh Th] on [Tc 8c 7d 2h]", "$48", "$37"],
+            ["[Jh Th] on [Tc 7d 3s 2h]", "$51", "$43"],
+            ["[Kd 9d] on [Kc 7s 2h 3s]", "$48", "$43"],
+            ["[Ad 8d] on [As 7d 2c 4h]", "$40", "$38"],
+          ],
+          note: "Average won from the turn on, out of the $49 there and what follows, against our practice rec. Trust the order more than the dollars.",
+        },
+        {
+          kind: "text",
+          text: "Read it downwards. The first board is full of draws and most of the deck changes something. The last one has no draw on it, and nothing can come that's bigger than an ace. The sleepier the board, the less you lose by waiting.\n\nBut look across, too. Against somebody who calls turns, waiting never came out ahead. A sleepy board doesn't make the later bet better. It makes it **nearly as good**, and then the person can tip it.",
+        },
+      ],
+    },
+    {
+      id: "when-to-wait",
+      title: "What tips it",
+      blocks: [
+        {
+          kind: "text",
+          text: "Some people see a second bet and decide they've had enough. The same people see you check, and talk themselves into it: he's given up, my seven must be good. If you've watched somebody do that, the river is the better place for your second bet.\n\nSo waiting wants two things. The board has to be asleep, so your customer's still there. And he has to be easier to sell to after a check.",
         },
         {
           kind: "question",
@@ -430,35 +531,45 @@ export const streetsOfValue: Lesson = {
             concepts: ["static", "dynamic", "value-target"],
             kind: "sort",
             prompt:
-              "Each time you have a two-bet hand and the flop bet's been called. Bet the turn, or check it and bet the river?",
+              "Each time you have a two-bet hand, the flop bet's been called, and he checks the turn. Bet it now, or check and bet the river?",
             buckets: [
-              { id: "turn", label: "Flop and turn" },
-              { id: "river", label: "Flop and river" },
+              { id: "turn", label: "Bet the turn" },
+              { id: "river", label: "Wait for the river" },
             ],
             items: [
-              { id: "ten-seven-trey", label: "[Jh Th] on [Tc 7d 3s], then [2h]", in: "river" },
               {
                 id: "ten-eight-seven",
-                label: "[Kh Th] on [Tc 8c 7d], then [2h]",
+                label: "[Kh Th] on [Tc 8c 7d], then [2h]. Calls turns",
                 in: "turn",
                 why: "Any club, jack, nine or six makes somebody's hand and shuts up everybody else.",
               },
-              { id: "ace-seven", label: "[Ad 8d] on [As 7c 2h], then [4s]", in: "river" },
               {
-                id: "nine-high",
-                label: "[Th 9h] on [9c 6c 4d], then [2h]",
+                id: "wet-folder",
+                label: "[Kh Th] on [Tc 8c 7d], then [2h]. Folds to second bets",
                 in: "turn",
-                why: "A jack, queen, king or ace is bad news, and there's a flush draw. His sixes are only going to like this less.",
+                why: "He does fold more here. But he's folding draws and pairs that had a real chance against you, and half the rivers spoil the later bet.",
               },
               {
-                id: "king-high",
-                label: "[Kd 9d] on [Kc 7s 2h], then [3s]",
+                id: "king-caller",
+                label: "[Kd 9d] on [Kc 7s 2h], then [3s]. Calls turns with any pair",
+                in: "turn",
+                why: "The board would let you wait. He's buying today, so there's no reason to.",
+              },
+              {
+                id: "king-folder",
+                label: "[Kd 9d] on [Kc 7s 2h], then [3s]. Folds to second bets, pays after a check",
                 in: "river",
-                why: "No card scares a pair of sevens much more than the king already did.",
+                why: "Nothing's coming to scare him, and a check is what loosens his grip.",
+              },
+              {
+                id: "nine-high",
+                label: "[Th 9h] on [9c 6c 4d], then [2h]. Calls turns",
+                in: "turn",
+                why: "Sixteen cards are bigger than your nine and there's a flush draw. His sixes are only going to like this less.",
               },
             ],
             explain:
-              "Sleepy boards: bet, check, bet. The check costs nearly nothing and it does something for you, because his pair of sevens has just watched you lose interest. Busy boards: bet, bet, and then be happy to check.",
+              "The turn is the normal answer. To wait, you need a reason you could say out loud: nothing can hurt me, **and** I've seen this person pay after a check.",
           },
         },
       ],
@@ -466,11 +577,11 @@ export const streetsOfValue: Lesson = {
     {
       id: "the-check-pays",
       title: "The river, after a check",
-      table: { spot: jackTen },
+      table: { spot: aceEightDry },
       blocks: [
         {
           kind: "text",
-          text: "You checked the turn behind him. The river pairs the deuce, and he checks again. If he'd had a big ten or better he'd probably have bet by now: nobody likes missing two streets with a good hand.",
+          text: "Here's one worth waiting on. [Ad 8d] on [As 7d 2c]. This man folded a pair to a second bet earlier and called a river with one after the turn went check, check. You bet the flop, checked the [4h] behind him, and the river's the [Jc]. He checks again. With a good ace he'd probably have bet by now, since nobody likes missing two streets with a real hand.",
         },
         {
           kind: "question",
@@ -492,25 +603,25 @@ export const streetsOfValue: Lesson = {
                 act: "bet",
                 size: 0.5,
                 verdict: "best",
-                why: "Sevens, nines, eights and small tens can all find this call, after the way you played the turn.",
+                why: "Sevens, nines, a jack that just paired and the little aces can all find this call, after the way you played the turn.",
               },
               {
-                id: "pot",
+                id: "double",
                 act: "bet",
-                size: 1.2,
+                size: 2,
                 verdict: "wrong",
-                why: "The sevens fold and the king-tens don't. You've aimed past the people you were counting on.",
+                why: "The sevens fold and ace-ten doesn't. You've aimed past the people you were counting on.",
               },
             ],
             explain:
-              "You're ahead of around nine in ten of what he's got left, though a good half of that has nothing and won't call. The part that calls half the pot is sevens, middle pairs and small tens. That's street two, collected on the river.",
+              "You're ahead of about five in six of what he's got left, and nearer three in four of what calls half the pot. The check earned that. Betting it anyway is the part people forget: they check the turn to keep it small and then check the river out of habit.",
           },
         },
         {
           kind: "callout",
           tone: "trap",
           title: "The same check, with the wrong hand",
-          text: "Checking the turn is a plan with jack-ten. With **ace-ten** on this board it's a street thrown away: his king-ten, queen-ten and nines were going to pay all three. The check isn't clever or timid by itself. It depends on whether you've got three bets coming.",
+          text: "Checking the turn is a plan with ace-eight. With **ace-king** on this board it's a street thrown away: the smaller aces he called with were going to pay again. Before you check, ask how many bets you had coming. Two, and you can choose which. Three, and you've just skipped one.",
         },
       ],
     },
@@ -539,19 +650,19 @@ export const streetsOfValue: Lesson = {
                     why: "Sevens and nines have a second one in them.",
                   },
                   {
-                    id: "two",
-                    label: "Two, and a thin third on a quiet river",
+                    id: "three",
+                    label: "Three, if the river's quiet",
                     verdict: "best",
                     why: "26 worse tens against 8 better, if they all call.",
                   },
                   {
-                    id: "five",
-                    label: "Three, and keep getting bigger",
-                    verdict: "fine",
-                    why: "Three, probably. By the end you're playing against tens only, so there's a limit.",
+                    id: "none-ugly",
+                    label: "Three, whatever comes",
+                    verdict: "wrong",
+                    why: "An ace on the end gives his ace-sevens two pair and makes the small tens think twice. Look before you bet.",
                   },
                 ],
-                explain: "Two, and a look at the river before the third.",
+                explain: "Three, and a look at the river before the last one.",
               },
             },
             twists: [
@@ -569,16 +680,16 @@ export const streetsOfValue: Lesson = {
                   prompt: "How many now?",
                   options: [
                     {
-                      id: "two",
-                      label: "Still two and a maybe",
-                      verdict: "wrong",
-                      why: "What was the maybe about? Ace-tens. You're holding one, and the rest tie.",
+                      id: "same",
+                      label: "Three, the same as before",
+                      verdict: "fine",
+                      why: "Right count. But what kept king-ten's last bet modest was the ace-tens, and now you're the one holding an ace.",
                     },
                     {
                       id: "three",
-                      label: "Three, and check none of them",
+                      label: "Three, and the last one can be bigger",
                       verdict: "best",
-                      why: "All 34 of his other tens are worse. The third bet has no better ten to run into.",
+                      why: "34 of his tens are worse and the rest tie. The third bet has no better ten to run into.",
                     },
                     {
                       id: "one",
@@ -588,10 +699,10 @@ export const streetsOfValue: Lesson = {
                     },
                   ],
                   explain:
-                    "Same pair, one kicker better, one full street more. And it's the big one.",
+                    "With king-ten, every extra dollar on the river costs you something when he has ace-ten. With ace-ten it doesn't, so charge the queen-tens whatever they'll stand.",
                 },
                 shift:
-                  "His calls are the same calls. What moved is which side of them you're on at the end: king-ten loses to eight of his tens, ace-ten to none.",
+                  "Still three bets, from the same people. What moved is how much the last one can be: king-ten loses to eight of his tens, ace-ten to none.",
               },
               {
                 id: "wet",
@@ -604,7 +715,7 @@ export const streetsOfValue: Lesson = {
                   think: "choose",
                   concepts: ["dynamic", "value-target"],
                   kind: "choice",
-                  prompt: "Two-bet hand. Which two, and why?",
+                  prompt: "Say you get two bets here. Which two, and why?",
                   options: [
                     {
                       id: "flop-turn",
@@ -629,7 +740,7 @@ export const streetsOfValue: Lesson = {
                     "He's got more hands that call here, not fewer. They've just got a shelf life. If a blank turn comes, bet again. If a club comes, you were lucky to get one in.",
                 },
                 shift:
-                  "Still two bets, give or take. The number didn't move much. The **when** did.",
+                  "One bet fewer, because so few of his calls survive to a third. And there's a hurry now: both of them go in before the river.",
               },
               {
                 id: "nit",
@@ -663,10 +774,11 @@ export const streetsOfValue: Lesson = {
                       why: "He called a raise with nines and eights. They'll look at one flop bet.",
                     },
                   ],
-                  explain: "One bet, then a cheap showdown. If he bets the river big, it's easy.",
+                  explain:
+                    "One, then a cheap showdown. You might still bet later because he folds so much, ace-ten included. That's a bluff, and it stands or falls on who leaves. Don't count it as value.",
                 },
                 shift:
-                  "Same cards and same flop as the start. One less customer who can't leave, and king-ten dropped from thick to barely thin.",
+                  "Same cards and same flop as the start. The sevens, the draws and most of the small tens have gone, and two of the three bets went with them.",
               },
               {
                 id: "other-dry",
@@ -695,7 +807,7 @@ export const streetsOfValue: Lesson = {
                     },
                     {
                       id: "same",
-                      label: "The same: two, and a thin third",
+                      label: "The same: three, the last one modest",
                       verdict: "best",
                       why: "Middle pairs pay twice, tens pay at the end, and the same eight ace-tens beat you.",
                     },
@@ -708,7 +820,7 @@ export const streetsOfValue: Lesson = {
               },
             ],
             lesson:
-              "The kicker added a street, the board moved **when**, the nit took a street away, and a different sleepy flop did nothing at all.",
+              "The kicker made the last bet bigger, the wet board took one away and put a clock on the others, the nit took two, and swapping two of the cards did nothing at all.",
           },
         },
       ],
@@ -717,7 +829,7 @@ export const streetsOfValue: Lesson = {
   takeaways: [
     "Go through what calls and ask each one: how many bets have you got in you?",
     "The third bet is called by different people from the first.",
-    "Two bets on a busy board: flop and turn. On a sleepy one: flop and river.",
+    "Two bets? Flop and turn, unless nothing can hurt you and he pays better after a check.",
     "Checking the turn is a plan with a two-bet hand and a leak with a three-bet hand.",
   ],
   drills: [
@@ -781,10 +893,10 @@ export const streetsOfValue: Lesson = {
         {
           id: "flop-count",
           think: "predict",
+          at: { street: "flop", acts: 1 },
           concepts: ["value-target"],
           kind: "choice",
-          prompt:
-            "Go back to the flop: ace-queen on [Qd 8s 3c], he checks. Which plan matches the hand?",
+          prompt: "Ace-queen on [Qd 8s 3c] and he checks. Which plan matches the hand?",
           options: [
             {
               id: "three",
@@ -796,7 +908,7 @@ export const streetsOfValue: Lesson = {
               id: "check-turn",
               label: "Bet the flop, check the turn, bet the river",
               verdict: "wrong",
-              why: "That's the plan for queen-nine. You'd be giving away the middle bet for nothing.",
+              why: "That's for a weaker queen, against a more nervous man. You'd be giving away the middle bet for nothing.",
             },
             {
               id: "trap",
@@ -810,10 +922,11 @@ export const streetsOfValue: Lesson = {
         {
           id: "turn",
           think: "read",
+          at: { street: "turn", acts: 3 },
           concepts: ["value-target", "range"],
           kind: "pick",
           prompt:
-            "He called $16. The turn was the [6d] and you bet $40. Which worse hands called again?",
+            "He called $16. The turn's the [6d], you bet $40, and he called that too. Which worse hands are still in there?",
           options: [
             { id: "queen-ten", label: "[Qs Ts]", right: true },
             { id: "king-eight", label: "[Kh 8h]", right: true },
@@ -895,9 +1008,10 @@ export const streetsOfValue: Lesson = {
         {
           id: "before",
           think: "predict",
+          at: { street: "flop", acts: 1 },
           concepts: ["overpair", "value-target"],
           kind: "choice",
-          prompt: "On the flop, [9d 5c 2h], how many bets were your jacks worth against a rec?",
+          prompt: "Jacks on [9d 5c 2h], against a rec who's checked. How many bets are they worth?",
           options: [
             {
               id: "one",
@@ -909,11 +1023,11 @@ export const streetsOfValue: Lesson = {
               id: "three",
               label: "Three, or close to it",
               verdict: "best",
-              why: "All his nines are worse, and so is every pair he'd have just called with.",
+              why: "All his nines are worse, and so is nearly every pair he'd have just called with.",
             },
             {
               id: "zero",
-              label: "Fold them out before a queen comes",
+              label: "None: fold him out before a queen comes",
               verdict: "wrong",
               why: "You want nines to stay. You're beating them.",
             },
@@ -921,33 +1035,65 @@ export const streetsOfValue: Lesson = {
           explain: "Overpair on a dry little board. Three on a good runout.",
         },
         {
-          id: "after",
-          think: "predict",
-          concepts: ["overcard", "value-target"],
+          id: "who-has-kings",
+          think: "read",
+          concepts: ["overcard", "range"],
           kind: "choice",
-          prompt: "Now the turn is the [Ks]. What did it cost you?",
+          prompt:
+            "You bet, he called, and the turn is the [Ks]. How often has that card put him in front?",
           options: [
             {
-              id: "nothing",
-              label: "Nothing: he didn't have a king before, so you're still ahead",
-              verdict: "wrong",
-              why: "You are ahead, about nine times in ten. Being ahead was never the question. Being paid was.",
-            },
-            {
-              id: "a-street",
-              label: "A street or more: his nines don't want to pay twice now",
+              id: "rarely",
+              label: "Less than one time in ten",
               verdict: "best",
-              why: "You're still winning. They just stopped feeling like it's worth finding out.",
+              why: "King-nine, king-five suited, a stray king with ideas. Kings without a pair mostly folded the flop.",
             },
             {
-              id: "hand",
-              label: "The hand: assume he has the king",
+              id: "third",
+              label: "About one time in three",
               verdict: "wrong",
-              why: "He has a king less than one time in ten. That's not what hurt.",
+              why: "With what? He called a bet on nine-five-deuce. King-queen and king-ten were looking at two undercards and nothing else.",
+            },
+            {
+              id: "half",
+              label: "Half the time: recs always have a king",
+              verdict: "wrong",
+              why: "They have one in the stories. Go through what called $14 and count.",
             },
           ],
           explain:
-            "The quiet kind of bad card. It beat almost nothing of his, and it made every nine and eight look at the ceiling. Three bets turned into one, probably on the river after a check.",
+            "He had to have a reason to call $14 on nine-five-deuce, and a bare king isn't much of one. You're still ahead about nine times in ten.",
+        },
+        {
+          id: "after",
+          think: "choose",
+          concepts: ["overcard", "value-target"],
+          kind: "act",
+          prompt: "He checks. $49 in the middle.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "fine",
+              why: "Safe, and it leaves the nines wondering. But he was going to pay this street with them.",
+            },
+            {
+              id: "bet",
+              act: "bet",
+              size: 0.6,
+              verdict: "best",
+              why: "Nines, fives and pocket pairs didn't fold hands they liked because of one king.",
+            },
+            {
+              id: "huge",
+              act: "bet",
+              size: 2,
+              verdict: "wrong",
+              why: "At this price a nine does start believing in the king.",
+            },
+          ],
+          explain:
+            "The scary-looking card that didn't change much. Against our practice rec, betting this turn made about $7 more than waiting. You may lose the third bet, since his nines are a little less proud. The second one's still there.",
         },
       ],
     },
@@ -982,8 +1128,8 @@ export const streetsOfValue: Lesson = {
       ],
     },
     {
-      id: "dry-ace",
-      table: { spot: aceEightDry },
+      id: "sleepy-king",
+      table: { spot: kingNineDry },
       tags: {
         level: 2,
         players: ["rec"],
@@ -1000,31 +1146,31 @@ export const streetsOfValue: Lesson = {
           concepts: ["thin-value", "static"],
           kind: "act",
           prompt:
-            "Your $14 on [As 7d 2c] got called, the turn is the [4h], and he checks. $49 out there.",
+            "Your $14 on [Kc 7s 2h] got called, the turn is the [3s], and he checks. $49 out there.",
           options: [
             {
               id: "check",
               act: "check",
-              verdict: "best",
-              why: "Two-bet hand, sleepy board. Bet the river, when his seven has convinced itself.",
-            },
-            {
-              id: "half",
-              act: "bet",
-              size: 0.5,
               verdict: "fine",
-              why: "It gets called by sevens and small aces too. You'll be less sure on the river, that's all.",
+              why: "The board lets you wait. What are you waiting for, though? He calls turns.",
             },
             {
-              id: "pot",
+              id: "bet",
               act: "bet",
-              size: 1,
+              size: 0.6,
+              verdict: "best",
+              why: "Sevens and pocket pairs call it, the way they always have.",
+            },
+            {
+              id: "twice",
+              act: "bet",
+              size: 2,
               verdict: "wrong",
-              why: "Now you're hearing from better aces and from nobody else.",
+              why: "Now you're hearing from better kings and from nobody else.",
             },
           ],
           explain:
-            "Ace-eight beats sevens, nines and the little aces, and loses to a lot of bigger aces. Two bets' worth. Nothing on the river is going to scare a seven that the ace didn't scare already, so spend the second one there.",
+            "King-nine beats sevens and pocket pairs and loses to the bigger kings. Two bets' worth. The flop's as sleepy as they come, so checking is no disaster, but he's told you which street he pays on. If he'd been folding to second bets all night, you'd check this one and collect on the river.",
         },
       ],
     },
@@ -1070,7 +1216,7 @@ export const streetsOfValue: Lesson = {
             },
           ],
           explain:
-            "Top pair with a poor kicker, the same as ace-eight on the ace-high board. That one waited for the river. This one can't: jacks and draws pay now, and on a lot of rivers they won't.",
+            "Top pair with a poor kicker, on about the busiest board there is. Whoever's sitting there, don't wait: jacks and draws pay now, and on a lot of rivers they won't.",
         },
       ],
     },
@@ -1130,7 +1276,7 @@ export const streetsOfValue: Lesson = {
               id: "check",
               act: "check",
               verdict: "fine",
-              why: "It keeps it small. Twenty-four cards in the deck are bigger than an eight, though, and each one makes your next bet harder.",
+              why: "It keeps it small. But he's paying today, and an ace or a four on the river would spoil it.",
             },
             {
               id: "bet",
@@ -1148,15 +1294,14 @@ export const streetsOfValue: Lesson = {
             },
           ],
           explain:
-            "Same rule as before, applied to a little overpair. Half the deck can take your customers away, so this is flop and turn.",
+            "The biggest pair on the board, and it's only an eight. Sevens, fives and sixes are calling now, so this is flop and turn.",
         },
       ],
     },
     {
-      id: "eights-low-king",
-      table: { spot: eightsKingTurn },
+      id: "which-overcard",
       tags: {
-        level: 2,
+        level: 3,
         players: ["rec"],
         street: "turn",
         depth: "deep",
@@ -1164,39 +1309,90 @@ export const streetsOfValue: Lesson = {
         pot: "single",
         multiway: false,
       },
-      questions: [
-        {
-          id: "move",
-          think: "choose",
-          concepts: ["overcard", "showdown-value"],
-          kind: "act",
-          prompt: "Same eights, same flop, same caller. The turn is the [Kd] and he checks.",
-          options: [
-            {
-              id: "check",
-              act: "check",
-              verdict: "best",
-              why: "Still ahead of nearly all of it, and hardly any of it wants to pay today.",
-            },
-            {
-              id: "bet",
-              act: "bet",
-              size: 0.6,
-              verdict: "wrong",
-              why: "Sevens and fives were good for another one until that card. Now the ones that call include all the kings.",
-            },
-            {
-              id: "small",
-              act: "bet",
-              size: 0.25,
-              verdict: "fine",
-              why: "A small one can still get paid by a seven. Checking gets the same seven on the river, in a better mood.",
-            },
-          ],
-          explain:
-            "He's got a king about one time in fifteen, so you're not beaten. You just went from a two-bet hand to a hand that'd like a cheap showdown and maybe a little river bet. The eights didn't do anything.",
+      questions: [],
+      whatIf: {
+        id: "overcards",
+        title: "Eights, and two cards that look alike",
+        start: {
+          table: { spot: eightsKingTurn },
+          question: {
+            id: "king",
+            think: "choose",
+            concepts: ["overcard", "value-target"],
+            kind: "act",
+            prompt:
+              "Same eights, same [7h 5c 2s] flop, same caller. The turn's the [Kd] and he checks. $49 out there.",
+            options: [
+              {
+                id: "check",
+                act: "check",
+                verdict: "fine",
+                why: "No harm done. You're ahead nearly nine times in ten, though, and sevens still pay.",
+              },
+              {
+                id: "bet",
+                act: "bet",
+                size: 0.6,
+                verdict: "best",
+                why: "Sevens, fives and little pairs call, and he hardly ever has the king.",
+              },
+              {
+                id: "huge",
+                act: "bet",
+                size: 2,
+                verdict: "wrong",
+                why: "Big enough that only kings are interested.",
+              },
+            ],
+            explain:
+              "King-high didn't call the flop much, so the king rarely helped him. Bet again, for the same people as last time.",
+          },
         },
-      ],
+        twists: [
+          {
+            id: "ace",
+            changes: "board",
+            from: "start",
+            say: "Make it the [Ad] instead of the king.",
+            table: { spot: eightsAceTurn },
+            question: {
+              id: "ace",
+              think: "choose",
+              concepts: ["overcard", "range"],
+              kind: "act",
+              prompt: "He checks. What do you do with your eights now?",
+              options: [
+                {
+                  id: "check",
+                  act: "check",
+                  verdict: "best",
+                  why: "You're only ahead a bit more than half the time, and it's his aces that would call.",
+                },
+                {
+                  id: "small",
+                  act: "bet",
+                  size: 0.3,
+                  verdict: "fine",
+                  why: "About level with checking. Sevens call $15, and so does every ace.",
+                },
+                {
+                  id: "bet",
+                  act: "bet",
+                  size: 0.6,
+                  verdict: "wrong",
+                  why: "Bet this into a man who calls flops with ace-high and more than half of the callers beat you.",
+                },
+              ],
+              explain:
+                "What did he call the flop with? Pairs, a few draws, and a whole lot of ace-high: about a third of his hands. Those were your customers. The ace just promoted them.",
+            },
+            shift:
+              "Both cards are over your pair, and that's as far as the likeness goes. The king missed the hands that called you. The ace **is** the hands that called you.",
+          },
+        ],
+        lesson:
+          "“An overcard came” isn't a reason yet. Ask whether it's a card he'd have called the flop with. Against people who won't fold ace-high, the one to respect is the ace.",
+      },
     },
     {
       id: "station-third",

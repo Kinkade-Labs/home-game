@@ -1,6 +1,6 @@
 import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
-import { kingsOutFront, OUT, OUT_3BET, OUT_100 } from "./spots";
+import { kingsOutFront, OUT, OUT_100 } from "./spots";
 
 const toStation = vary(kingsOutFront, {
   id: "bet-or-check.kings-out-front-station",
@@ -15,7 +15,11 @@ const aceHighFlop = vary(kingsOutFront, {
 const shortStacks = vary(kingsOutFront, { id: "bet-or-check.kings-out-front-short", stack: 200 });
 const stabbed = vary(kingsOutFront, {
   id: "bet-or-check.kings-out-front-stabbed",
-  line: { flop: { cards: "Js 9s 2c", acts: "CO check, BTN bet 30" } },
+  line: { flop: { cards: "Js 9s 2c", acts: "CO check, BTN bet 20" } },
+});
+const stabbedBig = vary(kingsOutFront, {
+  id: "bet-or-check.kings-out-front-stabbed-big",
+  line: { flop: { cards: "Js 9s 2c", acts: "CO check, BTN bet 40" } },
 });
 const checkedBehind = vary(kingsOutFront, {
   id: "bet-or-check.kings-out-front-checked-behind",
@@ -40,14 +44,14 @@ const acesPassive: Spot = {
 };
 
 const missedBehind: Spot = {
-  id: "bet-or-check.ak-checked-behind",
+  id: "bet-or-check.qj-checked-behind",
   hero: "CO",
-  cards: "Ah Kh",
+  cards: "Qh Jh",
   villains: {
     BTN: {
       type: "rec",
       tendencies: ["stabs-when-checked-to"],
-      notes: "Has bet every decent hand they've had tonight, at the first chance.",
+      notes: "Has bet every pair of tens or better they've had tonight, at the first chance.",
     },
   },
   line: {
@@ -87,21 +91,27 @@ const queensThrough: Spot = {
   },
 };
 
-const reraisedFront: Spot = {
-  id: "bet-or-check.ak-reraised-out-front",
-  blinds: [2, 5],
-  stack: 1000,
-  hero: "SB",
-  cards: "Ac Kd",
+/** Two sizes on a wet flop, at our stakes. */
+const sixesStab = (id: string, cards: string, bet: number): Spot => ({
+  id: `bet-or-check.${id}`,
+  stack: 300,
+  hero: "CO",
+  cards,
   villains: {
-    BTN: { type: "rec", notes: "Calls a lot. Hardly ever bets unless they've got it." },
+    BTN: {
+      type: "rec",
+      tendencies: ["stabs-when-checked-to"],
+      notes: "Bet $25 with king-ten and showed it. Bet $6 with fours and showed those too.",
+    },
   },
-  line: { pre: "BTN raise 20, SB raise 80, BTN call", flop: { cards: "Qh 8s 3d", acts: "" } },
-};
-const reraisedStabber = vary(reraisedFront, {
-  id: "bet-or-check.ak-reraised-out-front-maniac",
-  villains: { BTN: { type: "maniac", notes: "Two checks and their chips are already moving." } },
+  line: {
+    pre: "CO raise 10, BTN call",
+    flop: { cards: "Th 8h 3c", acts: `CO check, BTN bet ${bet}` },
+  },
 });
+const sixesSmall = sixesStab("sixes-small-stab", "6c 6d", 8);
+const sixesBig = sixesStab("sixes-big-stab", "6c 6d", 22);
+const acesBig = sixesStab("aces-big-stab", "As Ad", 22);
 
 export const CHECK_EVERYTHING: Lesson = {
   id: "bet-or-check.check-everything",
@@ -141,13 +151,6 @@ export const CHECK_EVERYTHING: Lesson = {
                 size: 0.65,
                 verdict: "fine",
                 why: "Jacks, nines and spades call, so you make money. You also let the ace-sixes go, and tell the rest they're facing a real hand.",
-              },
-              {
-                id: "big",
-                act: "bet",
-                size: 1.5,
-                verdict: "wrong",
-                why: "You're scared of the spades. They aren't scared of you, and everything you beat comfortably has left.",
               },
             ],
             explain:
@@ -260,7 +263,7 @@ export const CHECK_EVERYTHING: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "The worry is that checking wins a small pot with a big hand. Count it. They've bet $30, and there's a raise button.",
+          text: "The worry is that checking wins a small pot with a big hand. Count it. Say they bet $20, and there's a raise button.",
         },
         {
           kind: "math",
@@ -268,9 +271,9 @@ export const CHECK_EVERYTHING: Lesson = {
           lines: [
             { say: "You bet $30, they call", sum: "47 + 30 + 30", is: 107, unit: "$" },
             {
-              say: "You check, they bet $30, you make it $120, they call",
-              sum: "47 + 120 + 120",
-              is: 287,
+              say: "You check, they bet $20, you make it $90, they call",
+              sum: "47 + 90 + 90",
+              is: 227,
               unit: "$",
             },
           ],
@@ -282,7 +285,7 @@ export const CHECK_EVERYTHING: Lesson = {
             think: "choose",
             concepts: ["check-raise", "value-bet"],
             kind: "act",
-            prompt: "$77 in the middle, $30 to you.",
+            prompt: "$67 in the middle, $20 to you.",
             options: [
               {
                 id: "fold",
@@ -299,13 +302,68 @@ export const CHECK_EVERYTHING: Lesson = {
               {
                 id: "raise",
                 act: "raise",
-                size: 0.85,
+                size: 0.8,
                 verdict: "best",
-                why: "Jacks and spades call. The hands with nothing go, and they've already paid $30 for the visit.",
+                why: "Jacks and spades call. The hands with nothing go, and they've already paid $20 for the visit.",
               },
             ],
             explain:
-              "The pot's nearly three times the size it would have been, and the $30 from ace-six is yours as well. Checking didn't make kings a small hand. It moved the betting to the person who does it worst.",
+              "Against a jack the pot's more than twice the size it would have been. And when it's ace-six, you get $20 that a bet would never have seen. Checking didn't make kings a small hand. It moved the betting to the person who does it worst.",
+          },
+        },
+      ],
+    },
+    {
+      id: "when-it-comes",
+      title: "So the bet comes. Now what?",
+      table: { spot: stabbedBig },
+      blocks: [
+        {
+          kind: "text",
+          text: "You need this before Friday, or checking kings will cost you more than betting them. Look at the size first.\n\n**Small bet: raise your good hands.** It's a small pair, a draw or a hope, and it can still pay you.\n\n**Big bet: call with your good hands.** It's a jack or better, or a serious draw. Raise only what beats a proud jack easily.",
+        },
+        {
+          kind: "compare",
+          head: ["You have", "They bet $15 to $20", "They bet $35 or more"],
+          rows: [
+            ["A set, or [Qs Ts]", "Raise", "Raise"],
+            ["Kings, ace-jack", "Raise", "Call"],
+            ["Eights, ace-king", "Call", "Fold"],
+            ["[7c 6c]", "Fold", "Fold"],
+          ],
+          note: "Starting points for this kind of player. Someone whose size tells you nothing gets a different table.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "facing-forty",
+            think: "choose",
+            concepts: ["bet-sizing-tell", "stab"],
+            kind: "act",
+            prompt: "Kings again. This time it's $40, into $47.",
+            options: [
+              {
+                id: "fold",
+                act: "fold",
+                verdict: "wrong",
+                why: "You beat every jack, and jacks are most of this. A big bet is good news for a hand this good.",
+              },
+              {
+                id: "call",
+                act: "call",
+                verdict: "best",
+                why: "Ahead about three times in four, and a call keeps the jacks and the draws betting.",
+              },
+              {
+                id: "raise",
+                act: "raise",
+                size: 0.8,
+                verdict: "fine",
+                why: "Good if you've watched them pay off big raises with king-jack. If you haven't, you may fold out the jacks and keep the sets.",
+              },
+            ],
+            explain:
+              "Then you check the turn, and look at the size again. That's the whole job for now. Playing from the front gets its own module later, with every kind of hand you could be holding when they {stab}. Until then, “small, raise the good ones; big, call” will get you home.",
           },
         },
       ],
@@ -325,13 +383,13 @@ export const CHECK_EVERYTHING: Lesson = {
           rows: [
             ["[9c 9d]", "Jacks call", "Jacks bet, then call a raise"],
             ["[Qs Ts]", "A few folds", "More money in, and most of it folds to a raise"],
-            ["[8h 8d]", "Who are you betting for?", "Call a small one, fold to a big one"],
-            ["[7c 6c]", "$30 goodbye", "You lose nothing"],
+            ["[8h 8d]", "Who are you betting for?", "Call a small one, let a big one go"],
+            ["[7c 6c]", "$30 goodbye", "Fold, and you've lost nothing"],
           ],
         },
         {
           kind: "text",
-          text: "And it's simple. You're first, it's them, it's that kind of board: check, then use your brain on what comes back. How to answer the small bet and the big bet gets a module of its own when we get to playing from the front.\n\nA solver checks a lot here too, for a different reason. It's keeping good hands in its checks so nobody can run it over. Yours don't need guarding against someone who isn't looking.",
+          text: "And it's simple. You're first, it's them, it's that kind of board: check, then read what comes back.\n\nA solver checks a lot here too, for a different reason. It's keeping good hands in its checks so nobody can run it over. Yours don't need guarding against someone who isn't looking.",
         },
       ],
     },
@@ -589,7 +647,7 @@ export const CHECK_EVERYTHING: Lesson = {
                       id: "shove",
                       act: "allin",
                       verdict: "wrong",
-                      why: "$180 into $47. Nines and sevens leave, and you wanted them.",
+                      why: "$180 into $47. The eights and the ace-highs leave, and they were happy to pay in three small pieces.",
                     },
                   ],
                   explain:
@@ -762,13 +820,6 @@ export const CHECK_EVERYTHING: Lesson = {
               verdict: "best",
               why: "Eights, a shy nine, ace-queen being stubborn. Their range is weak and yours looks weak, which is when pairs call.",
             },
-            {
-              id: "big",
-              act: "bet",
-              size: 1.5,
-              verdict: "wrong",
-              why: "They've just told you they've nothing they love. Don't ask nothing-much for $70.",
-            },
           ],
           explain:
             "Your flop check bought this: the best hands are out of the way and they think you've got ace-king.",
@@ -807,7 +858,7 @@ export const CHECK_EVERYTHING: Lesson = {
       ],
     },
     {
-      id: "ak-checked-behind",
+      id: "qj-checked-behind",
       table: { spot: missedBehind },
       tags: { ...OUT_100, level: 2, street: "turn", players: ["rec"] },
       questions: [
@@ -816,27 +867,27 @@ export const CHECK_EVERYTHING: Lesson = {
           think: "choose",
           concepts: ["capped", "bluff"],
           kind: "act",
-          prompt: "You checked ace-king, they checked behind, and the [2s] changes nothing. $23.",
+          prompt: "You checked queen-jack, they checked behind, and the [2s] changes nothing. $23.",
           options: [
             {
               id: "check",
               act: "check",
               verdict: "fine",
-              why: "Ace-king wins some showdowns against queen-high. You'd have to like checking and hoping.",
+              why: "A free card with a gutshot isn't a bad thing. You're also letting king-high win a pot it doesn't want.",
             },
             {
               id: "bet",
               act: "bet",
               size: 0.6,
               verdict: "best",
-              why: "They'd have bet a ten or a good eight. Fives and threes don't enjoy $14, and you have six outs when a small pair stays.",
+              why: "They'd have bet a ten or an eight. That leaves ace-high and king-high, which beat you and fold, and small pairs. When a pair stays, any nine, queen or jack can still win it.",
             },
             {
               id: "big",
               act: "bet",
               size: 2,
               verdict: "wrong",
-              why: "Most of what folds to $46 folds to $14. You've put $32 extra out there for a few more fives.",
+              why: "Most of what folds to $45 folds to $14. You've put $31 extra out there for a few more fives.",
             },
           ],
           explain:
@@ -900,7 +951,7 @@ export const CHECK_EVERYTHING: Lesson = {
                   id: "raise-folds",
                   label: "They bet with little, I raise, and little folds",
                   verdict: "best",
-                  why: "There's another $30 in the middle and more hands in there that can't stand a raise.",
+                  why: "There's another bet in the middle and more hands in there that can't stand a raise.",
                 },
                 {
                   id: "free",
@@ -919,7 +970,7 @@ export const CHECK_EVERYTHING: Lesson = {
                 "A draw likes folds and loves bigger pots with folds in them. Checking to a bettor gets you both.",
             },
             shift:
-              "The set wanted them to stay and the draw wants them to go. One check sets up both, because either way they put the first $30 in.",
+              "The set wanted them to stay and the draw wants them to go. One check sets up both, because either way they put the first money in.",
           },
           {
             id: "air",
@@ -973,8 +1024,8 @@ export const CHECK_EVERYTHING: Lesson = {
             {
               id: "check",
               act: "check",
-              verdict: "wrong",
-              why: "They check behind with tens and jacks and see if a scarier card comes. That's a street gone.",
+              verdict: "fine",
+              why: "Tens and jacks may well bet it for you, because a nit bets what they have. Eights and sevens won't, and neither will ace-king. You're trusting somebody who bets one flop in three.",
             },
             {
               id: "bet",
@@ -992,7 +1043,7 @@ export const CHECK_EVERYTHING: Lesson = {
             },
           ],
           explain:
-            "A quiet board and a quiet person. Nobody else in this hand is going to bet, so it's you. Nothing clever about it.",
+            "It's closer than it looks. But the check-everything plan wants somebody who bets with all sorts, and a nit bets only the hands that would have called you anyway. So bet, and take the sevens' money too.",
         },
       ],
     },
@@ -1040,6 +1091,7 @@ export const CHECK_EVERYTHING: Lesson = {
           {
             id: "turn",
             changes: "action",
+            next: true,
             from: "start",
             say: "You call. The turn is the [4h], you check, and they check.",
             table: { spot: queensThrough, at: { street: "turn", acts: 2 } },
@@ -1077,6 +1129,7 @@ export const CHECK_EVERYTHING: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
             say: "The river is the [4c], and it's on you. $127 in the middle.",
             table: { spot: queensThrough },
@@ -1143,83 +1196,112 @@ export const CHECK_EVERYTHING: Lesson = {
       ],
     },
     {
-      id: "reraised-front",
-      tags: { ...OUT_3BET, level: 3, street: "flop", players: ["rec"] },
+      id: "two-sizes",
+      tags: { ...OUT, level: 2, street: "flop", players: ["rec"] },
       questions: [],
       whatIf: {
-        id: "ak-front",
-        title: "First to act in a re-raised pot",
+        id: "sixes",
+        title: "You checked. Here comes the bet",
         start: {
-          table: { spot: reraisedFront },
+          table: { spot: sixesSmall },
           question: {
-            id: "passive",
+            id: "small",
             think: "choose",
-            concepts: ["range-bet", "out-of-position"],
+            concepts: ["stab", "bet-sizing-tell"],
             kind: "act",
-            prompt:
-              "You re-raised from the small blind and the quiet rec called. [Qh 8s 3d], $165, and you're first with ace-king.",
+            prompt: "You raised sixes, checked [Th 8h 3c], and they bet $8 into $23.",
             options: [
               {
-                id: "check",
-                act: "check",
-                verdict: "fine",
-                why: "They'll usually check behind, and you see a card. You also let ace-jack and fives see one.",
-              },
-              {
-                id: "small",
-                act: "bet",
-                size: 0.3,
-                verdict: "best",
-                why: "Quiet flop, a person who pays or folds, and nothing coming if you check. Being first doesn't rule this out.",
-              },
-              {
-                id: "big",
-                act: "bet",
-                size: 1,
+                id: "fold",
+                act: "fold",
                 verdict: "wrong",
-                why: "The hands that fold to $165 fold to $50 as well, and queens aren't folding to either.",
+                why: "You need to win about one time in five. You're ahead of the draws, the ace-highs and the fours, so it's nearer half.",
+              },
+              {
+                id: "call",
+                act: "call",
+                verdict: "best",
+                why: "$8 is their fours number. Pay it and see a card.",
               },
             ],
             explain:
-              "Surprise: bet-everything from the front. The seat makes it harder, since you'll be first again on the turn. But the question was never the seat. It's where this person goes wrong.",
+              "Don't raise, though. What you beat would fold and what beats you wouldn't. Sixes want a cheap showdown, and right now one's on offer.",
           },
         },
         twists: [
           {
-            id: "maniac",
-            changes: "player",
+            id: "big",
+            changes: "size",
             from: "start",
-            say: "Same cards, same flop. The caller's a maniac.",
-            table: { spot: reraisedStabber },
+            say: "Same sixes, same flop. They bet $22.",
+            table: { spot: sixesBig },
             question: {
-              id: "maniac",
+              id: "big",
               think: "choose",
-              concepts: ["maniac", "out-of-position"],
+              concepts: ["bet-sizing-tell"],
               kind: "act",
-              prompt: "You're first.",
+              prompt: "$22 into $23. You've seen what that looked like when they turned it over.",
               options: [
                 {
-                  id: "check",
-                  act: "check",
+                  id: "fold",
+                  act: "fold",
                   verdict: "best",
-                  why: "They bet, and your queens and aces raise or call. Ace-king can call a small one too.",
+                  why: "This is the king-ten bet. Sixes were never in love with this board anyway.",
                 },
                 {
-                  id: "small",
-                  act: "bet",
-                  size: 0.3,
-                  verdict: "wrong",
-                  why: "It invites a raise you'll hate with ace-king. You wanted their chips to go first.",
+                  id: "call",
+                  act: "call",
+                  verdict: "fine",
+                  why: "The price is nearly right if there's no more betting. There usually is, and you're first again.",
                 },
               ],
               explain:
-                "Check everything. The hands you'd have bet are the hands you'll be delighted to see them bet into.",
+                "Fourteen dollars more, and a comfortable call turns into a fold. Your hand didn't get worse. The size told you which half of their hands you're facing.",
             },
             shift:
-              "Same seat, same flop, same cards, opposite policy. The only thing that moved was which button this person can't leave alone.",
+              "Your cards, the board and the person all stayed put. The number changed what they're likely to have, and that was enough.",
+          },
+          {
+            id: "aces",
+            changes: "cards",
+            from: "last",
+            say: "Still $22. Now you have [As Ad].",
+            table: { spot: acesBig },
+            question: {
+              id: "aces",
+              think: "choose",
+              concepts: ["bet-sizing-tell", "stab"],
+              kind: "act",
+              prompt: "Same big bet, a much better hand.",
+              options: [
+                {
+                  id: "fold",
+                  act: "fold",
+                  verdict: "wrong",
+                  why: "Tens are the reason for a bet this size, and you beat every ten.",
+                },
+                {
+                  id: "call",
+                  act: "call",
+                  verdict: "best",
+                  why: "Ahead about three times in four. Let the ten keep betting.",
+                },
+                {
+                  id: "raise",
+                  act: "raise",
+                  size: 0.8,
+                  verdict: "fine",
+                  why: "With hearts about, plenty of good players raise here, and a ten often pays it. If you get raised back, slow right down.",
+                },
+              ],
+              explain:
+                "The bet that made you fold sixes is the bet you were hoping for with aces. You checked both of them, and it worked out both times.",
+            },
+            shift:
+              "What they have is the same as a moment ago. Sixes lose to it and aces beat it, so one folds and the other settles in.",
           },
         ],
-        lesson: "The seat is a hint and the board is a hint. The person is the answer.",
+        lesson: "Check first, then read the number, then look at your cards.",
       },
     },
   ],

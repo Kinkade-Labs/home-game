@@ -16,21 +16,19 @@ const acesRiver: Spot = {
 };
 const kingsTurn: Spot = {
   id: "facing-bets.kings-turn-check-raise",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "CO",
   cards: "Ks Kc",
   villains: { BB: { type: "rec" } },
   line: {
-    pre: "CO raise 20, BB call",
-    flop: { cards: "Jh 9s 4d", acts: "BB check, CO bet 30, BB call" },
-    turn: { card: "4c", acts: "BB check, CO bet 70, BB raise 220" },
+    pre: "CO raise 10, BB call",
+    flop: { cards: "Jh 9s 4d", acts: "BB check, CO bet 15, BB call" },
+    turn: { card: "4c", acts: "BB check, CO bet 35, BB raise 110" },
   },
 };
 const jackTenTwoPair: Spot = {
   id: "facing-bets.jack-ten-river-raised",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 400,
   hero: "CO",
   cards: "Js Ts",
   villains: {
@@ -40,10 +38,10 @@ const jackTenTwoPair: Spot = {
     },
   },
   line: {
-    pre: "CO raise 20, BTN call",
-    flop: { cards: "Jd Tc 6s", acts: "CO bet 35, BTN call" },
-    turn: { card: "4h", acts: "CO bet 80, BTN call" },
-    river: { card: "Qh", acts: "CO bet 100, BTN raise 320" },
+    pre: "CO raise 10, BTN call",
+    flop: { cards: "Jd Tc 6s", acts: "CO bet 18, BTN call" },
+    turn: { card: "4h", acts: "CO bet 40, BTN call" },
+    river: { card: "Qh", acts: "CO bet 50, BTN raise 160" },
   },
 };
 const eightsSet: Spot = {
@@ -288,6 +286,48 @@ export const lateRaiseLesson: Lesson = {
       ],
     },
     {
+      id: "somebody-counted",
+      title: "Somebody counted",
+      table: { spot: waited },
+      blocks: [
+        {
+          kind: "text",
+          text: "This isn't only a hunch. Somebody ran software over about 29,000 hands from streamed games, mostly $1/$2 and $1/$3, where you can see everyone's cards. Here's what people had when they put money in on the river.",
+        },
+        {
+          kind: "compare",
+          head: ["", "Bet first", "Raised"],
+          rows: [
+            ["Two pair or better", "44%", "70%"],
+            ["Nothing", "20%", "12%"],
+            ["Something in between", "35%", "18%"],
+          ],
+          note: "6,342 river bets and 777 river raises. The last row is whatever the first two leave.",
+        },
+        {
+          kind: "text",
+          text: "Don't carry the exact numbers around. People chose what to stream, nobody checked the software's work, and every size and every board is in one bucket. When the board pairs, somebody with one pair of their own gets counted as “two pair”. What it's good for is the direction: a raise is a good deal stronger than a bet, and bluff-raises exist but there aren't many.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "ceiling",
+            think: "predict",
+            concepts: ["population-read", "pot-odds"],
+            kind: "number",
+            prompt:
+              "Take the “raised” column as it stands and be generous: say your one pair beats everything under two pair. How often would you be good?",
+            hint: "Add the two rows you'd beat.",
+            answer: 30,
+            within: 1,
+            unit: "%",
+            explain:
+              "12 + 18. You needed 28% here, so on the kindest reading of an average raise, ace-king about breaks even. Now make it this raise. Kings that raise a river usually aren't worse than yours. This person passed up the cheap steal. And the [9s] finished seven-six. Each of those takes a bite out of the 30, and you had two points to spare.",
+          },
+        },
+      ],
+    },
+    {
       id: "turn-raise",
       title: "Top two pair and a nice price",
       table: { spot: lateRaise },
@@ -303,7 +343,7 @@ export const lateRaiseLesson: Lesson = {
             think: "read",
             concepts: ["gutshot", "combo"],
             kind: "choice",
-            prompt: "They called the flop and woke up on the king. Which hand does exactly that?",
+            prompt: "They called the flop and woke up on the king. Which hand is likeliest?",
             options: [
               {
                 id: "ak",
@@ -325,12 +365,78 @@ export const lateRaiseLesson: Lesson = {
               },
             ],
             explain:
-              "Name the card, then ask who it helped. The king did one big thing to the hands that were hanging around on ace-jack-four.",
+              "Name the card, then ask who it helped. The king did one big thing to the hands that were hanging around on ace-jack-four. If that's all you do, though, you'll fold, and that's too quick.",
           },
+        },
+      ],
+    },
+    {
+      id: "the-whole-list",
+      title: "Likeliest isn't the whole list",
+      table: { spot: lateRaise },
+      blocks: [
+        {
+          kind: "text",
+          text: "Against queen-ten you win 9% of the time, and the price is 15%. But you aren't against queen-ten. You're against everything this person raises, and queen-ten is the biggest pile in it. Add the others one at a time.",
+        },
+        {
+          kind: "compare",
+          head: ["If they raise…", "Combos", "You win"],
+          rows: [
+            ["Queen-ten and nothing else", "16", "9%"],
+            ["…and pocket fours, ace-king", "25", "8%"],
+            ["…and king-jack", "31", "25%"],
+            ["…and ace-queen, ace-four suited", "41", "38%"],
+          ],
+          note: "Your ace and jack are out of the count, and so is the board.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "which-row",
+            think: "read",
+            concepts: ["range", "pot-odds"],
+            kind: "choice",
+            prompt:
+              "You need 15%. What do you have to believe about this person before calling is right by itself?",
+            options: [
+              {
+                id: "bluff",
+                label: "That they bluff turns now and then",
+                verdict: "wrong",
+                why: "There isn't a bluff in the table. You get there without one.",
+              },
+              {
+                id: "kj",
+                label: "That they'd make this raise with king-jack",
+                verdict: "best",
+                why: "It called the flop with a pair of jacks and just made two pair. Half of its six combos would be enough.",
+              },
+              {
+                id: "aq",
+                label: "That they'd do it with ace-queen",
+                verdict: "wrong",
+                why: "That would make it easy, but you don't need it. You were over the line a row earlier.",
+              },
+            ],
+            explain:
+              "Queen-ten is still most of it, so you're usually behind. At 15% usually behind is fine. Measuring your hand against the scariest one they can have is the commonest way to fold too much.",
+          },
+        },
+      ],
+    },
+    {
+      id: "the-good-price",
+      title: "And if it really is queen-ten?",
+      table: { spot: lateRaise },
+      blocks: [
+        {
+          kind: "text",
+          text: "Say you're wrong about king-jack. This is what the $65 buys on a bad day.",
         },
         {
           kind: "math",
-          title: "If it's always queen-ten",
+          title: "Only queen-ten",
           lines: [
             { say: "The price", sum: "65 / (365 + 65)", is: 15, unit: "%" },
             {
@@ -353,16 +459,9 @@ export const lateRaiseLesson: Lesson = {
             },
           ],
         },
-      ],
-    },
-    {
-      id: "the-good-price",
-      title: "Is that a call?",
-      table: { spot: lateRaise },
-      blocks: [
         {
           kind: "text",
-          text: "They've got $450 behind. A person with the nuts doesn't fold when the board pairs, so $285 more isn't crazy. That makes it roughly break-even *if it's nothing but queen-ten*.\n\nAnd it isn't quite. King-jack just made two pair, and a small raise from a nervous player could be that. Six combos. They lose to you.",
+          text: "They've got $450 behind, and people with straights don't fold when the board pairs. $285 is a lot, but it isn't silly. So the bad day costs you a little, and the good day has six king-jacks in it.",
         },
         {
           kind: "question",
@@ -371,30 +470,30 @@ export const lateRaiseLesson: Lesson = {
             think: "choose",
             concepts: ["implied-odds", "pot-odds"],
             kind: "act",
-            prompt: "$65 to call, and you're not going to have to pay again unless you want to.",
+            prompt: "$65 to call. The river's still to come, and so is whatever they bet on it.",
             options: [
               {
                 id: "fold",
                 act: "fold",
                 verdict: "fine",
-                why: "Against a real rock it's right, and it costs you very little to be wrong.",
+                why: "Against somebody you're sure never raises king-jack, it's right, and it costs very little to be wrong.",
               },
               {
                 id: "call",
                 act: "call",
                 verdict: "best",
-                why: "Four cards for a big pot, plus the times it's king-jack. The small raise is what makes this possible.",
+                why: "Ahead of some of it, four cards for a big pot against the rest, and a small raise.",
               },
               {
                 id: "raise",
                 act: "raise",
                 size: 0.6,
                 verdict: "wrong",
-                why: "King-jack folds, queen-ten doesn't, and you've turned $65 into $450.",
+                why: "King-jack folds, queen-ten doesn't, and you've put in $325 to find that out.",
               },
             ],
             explain:
-              "This call comes with a condition. You're paying to fill up, or to see it checked down. If the river's a blank and they bet big, you're finished, top two or not. If you know you won't be able to do that, fold now: it's cheaper.",
+              "One condition. If the river's a blank and they bet big, you're finished, top two or not. A raise and then a big river bet is where king-jack drops out of the list. With ace-queen you'd fold right now. It loses to all of this list and wins 12% of the time, nearly always by catching a ten.",
           },
         },
         {
@@ -477,7 +576,7 @@ export const lateRaiseLesson: Lesson = {
                     id: "call",
                     act: "call",
                     verdict: "best",
-                    why: "15% price, a full house to draw to, and six king-jacks.",
+                    why: "Six king-jacks to beat, and a full house to draw to against the rest.",
                   },
                   {
                     id: "raise",
@@ -487,7 +586,8 @@ export const lateRaiseLesson: Lesson = {
                     why: "Folds the worse hands, pays the better one.",
                   },
                 ],
-                explain: "A cheap call with a strict rule for the river.",
+                explain:
+                  "You need 15% and have about 25. A cheap call with a strict rule for the river.",
               },
             },
             twists: [
@@ -514,7 +614,7 @@ export const lateRaiseLesson: Lesson = {
                       id: "call",
                       act: "call",
                       verdict: "wrong",
-                      why: "You need 31% and have about 9. Even if they pay their last $275 every time, you're miles short.",
+                      why: "You need 31%. Without king-jack in there you have about 9, and their last $275 doesn't make up the rest.",
                     },
                     {
                       id: "raise",
@@ -524,7 +624,7 @@ export const lateRaiseLesson: Lesson = {
                     },
                   ],
                   explain:
-                    "No long sums needed. The cheap price was the only reason the last one was a call, and it's gone.",
+                    "The last call stood on two things, a tiny price and a few king-jacks. This size takes away both.",
                 },
                 shift:
                   "You're drawing to the same four cards. The price doubled, what's left to win halved, and the size took king-jack out.",
@@ -591,7 +691,7 @@ export const lateRaiseLesson: Lesson = {
               },
             ],
             lesson:
-              "A late raise says you're probably behind. Then it's the price, the escape cards and the person, in that order.",
+              "All four raises say you're probably behind. Two were cheap enough to look anyway, one wasn't, and one came from somebody whose raises you don't have to believe.",
           },
         },
       ],
@@ -601,7 +701,7 @@ export const lateRaiseLesson: Lesson = {
     "Did they have a cheaper chance to do this earlier? If they passed it up, it's rarely a bluff now.",
     "On the river there's nothing to fear and nothing to find out. A raise wants a call or a fold, and mostly it wants a call.",
     "A strange line usually has a hand in it. Find who'd play it that way.",
-    "Behind to a raise? Price, outs, and what they'll pay when you hit. No outs, no call.",
+    "Count everything they'd raise, not just the scariest one. Then the price, your outs, and what they pay when you hit.",
   ],
   drills: [
     {
@@ -691,7 +791,7 @@ export const lateRaiseLesson: Lesson = {
           concepts: ["check-raise", "trips"],
           kind: "sort",
           prompt:
-            "They called $30 on [Jh 9s 4d] and check-raise $70 to $220 when the [4c] pairs. Sort their flop calls.",
+            "They called $15 on [Jh 9s 4d] and check-raise $35 to $110 when the [4c] pairs. Sort their flop calls.",
           buckets: [
             { id: "raise", label: "Raises now" },
             { id: "call", label: "Calls or folds" },
@@ -721,7 +821,7 @@ export const lateRaiseLesson: Lesson = {
           think: "choose",
           concepts: ["overpair", "check-raise"],
           kind: "act",
-          prompt: "$150 more, with $730 behind it.",
+          prompt: "$75 more, with $165 behind it.",
           options: [
             {
               id: "fold",
@@ -767,7 +867,7 @@ export const lateRaiseLesson: Lesson = {
           concepts: ["nit", "bluff-catcher"],
           kind: "act",
           prompt:
-            "You flopped two pair and bet all three streets. The nit called, called, and makes it $320 on the [Qh].",
+            "You flopped two pair and bet all three streets. The nit called, called, and makes it $160 on the [Qh].",
           options: [
             {
               id: "fold",
@@ -784,7 +884,7 @@ export const lateRaiseLesson: Lesson = {
             { id: "raise", act: "allin", verdict: "wrong", why: "They'd apologise again." },
           ],
           explain:
-            "$220 to win $697 is a 24% price. You could get three times that price and it would still be a fold, because you can't name a hand.",
+            "$110 to win $349 is a 24% price. You could get three times that price and it would still be a fold, because you can't name a hand.",
         },
       ],
     },
@@ -1062,7 +1162,7 @@ export const lateRaiseLesson: Lesson = {
               act: "bet",
               size: 2,
               verdict: "wrong",
-              why: "Eights fold to $46, and you wanted the eights.",
+              why: "Eights fold to $45, and you wanted the eights.",
             },
           ],
           explain:

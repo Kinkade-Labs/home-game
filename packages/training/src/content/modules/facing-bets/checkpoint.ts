@@ -1,7 +1,7 @@
 import type { Spot } from "../../../spot";
 import type { DrillItem } from "../../types";
 
-/** Twelve bets to face, flop to river, no two at the same price. */
+/** Twelve bets to face, flop to river, at a dozen different sizes. Six are folds. */
 
 const jacksAceQueen: Spot = {
   id: "facing-bets.check-jacks-ace-queen-flop",
@@ -119,8 +119,7 @@ const fivesStation: Spot = {
 };
 const nutFlush: Spot = {
   id: "facing-bets.check-nut-flush-river",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "BB",
   cards: "Ad 5d",
   villains: {
@@ -131,24 +130,23 @@ const nutFlush: Spot = {
     },
   },
   line: {
-    pre: "CO raise 20, BB call",
-    flop: { cards: "Kd 8d 3c", acts: "BB check, CO bet 25, BB call" },
+    pre: "CO raise 10, BB call",
+    flop: { cards: "Kd 8d 3c", acts: "BB check, CO bet 12, BB call" },
     turn: { card: "4s", acts: "BB check, CO check" },
-    river: { card: "Jd", acts: "BB check, CO bet 40" },
+    river: { card: "Jd", acts: "BB check, CO bet 20" },
   },
 };
 const acesLead: Spot = {
   id: "facing-bets.check-aces-river-lead",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 400,
   hero: "BTN",
   cards: "Ac Ah",
   villains: { CO: { type: "rec", notes: "Checks to whoever's betting." } },
   line: {
-    pre: "CO raise 20, BTN raise 70, CO call",
-    flop: { cards: "Qs Jh 4d", acts: "CO check, BTN bet 70, CO call" },
-    turn: { card: "7c", acts: "CO check, BTN bet 160, CO call" },
-    river: { card: "Ts", acts: "CO bet 220" },
+    pre: "CO raise 10, BTN raise 32, CO call",
+    flop: { cards: "Qs Jh 4d", acts: "CO check, BTN bet 33, CO call" },
+    turn: { card: "7c", acts: "CO check, BTN bet 75, CO call" },
+    river: { card: "Ts", acts: "CO bet 100" },
   },
 };
 const queenTen: Spot = {
@@ -211,17 +209,17 @@ export const checkpoint: DrillItem[] = [
           },
         ],
         explain:
-          "About 8% against an early raiser's aces, queens and kings, and the price is 27%. Fast fold. Not every jacks is a story.",
+          "Somewhere from 8% to 18%, depending on whether they'd bet tens here, and the price is 27%. With jacks, something higher comes on more than half of all flops. This one brought two.",
       },
     ],
   },
   {
     id: "ace-jack-hearts",
-    table: { spot: aceJackHearts, at: { street: "flop", acts: 1 } },
+    table: { spot: aceJackHearts },
     tags: {
       level: 2,
       players: ["reg"],
-      street: "flop",
+      street: "turn",
       depth: "normal",
       position: "in",
       pot: "single",
@@ -232,6 +230,7 @@ export const checkpoint: DrillItem[] = [
         id: "flop",
         think: "choose",
         concepts: ["float", "backdoor"],
+        at: { street: "flop", acts: 1 },
         kind: "act",
         prompt: "They bet $8 into $23, as they have on every flop they raised.",
         options: [
@@ -252,7 +251,7 @@ export const checkpoint: DrillItem[] = [
             act: "raise",
             size: 0.8,
             verdict: "fine",
-            why: "It works too, for four times the money.",
+            why: "It works too, for five times the money.",
           },
         ],
         explain:
@@ -262,29 +261,32 @@ export const checkpoint: DrillItem[] = [
         id: "turn",
         think: "choose",
         concepts: ["float", "fold-equity"],
-        kind: "choice",
-        prompt: "You call. The turn's the [6c], and they check. $39 in the middle. Now what?",
+        kind: "act",
+        prompt: "You called. The turn's the [6c], and they check. $39 in the middle.",
         options: [
           {
             id: "check",
-            label: "Check. Ace-high might be good",
+            act: "check",
             verdict: "wrong",
-            why: "It might. It'd also like tens and fours to go away, and they will for $26.",
+            why: "Ace-high might be good. It'd also like fours, fives and ace-queen to go away, and they will for $25.",
           },
           {
             id: "bet",
-            label: "Bet about $26",
+            act: "bet",
+            size: 0.67,
             verdict: "best",
             why: "You called the flop for this.",
           },
           {
             id: "small",
-            label: "Bet $10",
+            act: "bet",
+            size: 0.26,
             verdict: "wrong",
-            why: "Pocket nines pay $10. You want them to give up.",
+            why: "Pocket fours pay $10. You want them to give up.",
           },
         ],
-        explain: "Half a play is a donation. The $8 was the first half and this is the second.",
+        explain:
+          "$25 has to work two times in five. Against somebody who bets every flop and folds turns, it does. The $8 was the first half of this play. If you check now, you paid it for nothing.",
       },
     ],
   },
@@ -705,7 +707,7 @@ export const checkpoint: DrillItem[] = [
         concepts: ["thin-value", "value-target"],
         kind: "choice",
         prompt:
-          "They bet the flop, checked the turn, and bet $40 into $92 on the third diamond. What are you hoping they have?",
+          "They bet the flop, checked the turn, and bet $20 into $45 on the third diamond. What are you hoping they have?",
         options: [
           {
             id: "king",
@@ -723,7 +725,7 @@ export const checkpoint: DrillItem[] = [
             id: "bluff",
             label: "Nothing, so I win now",
             verdict: "wrong",
-            why: "You win $40 from nothing. There's more to be had.",
+            why: "You win $20 from nothing. There's more to be had.",
           },
         ],
         explain: "Small bet, checked turn: one pair, most of the time.",
@@ -738,7 +740,7 @@ export const checkpoint: DrillItem[] = [
         to: 3,
         bands: [
           { upTo: 0.35, verdict: "fine", why: "They call. They'd have called more." },
-          { upTo: 0.9, verdict: "best", why: "About $100 to $195. Not too rude." },
+          { upTo: 0.9, verdict: "best", why: "About $50 to $95. Not too rude." },
           { upTo: 1.4, verdict: "fine", why: "Some kings call, some have a think and don't." },
           {
             upTo: 3,
@@ -770,7 +772,7 @@ export const checkpoint: DrillItem[] = [
         concepts: ["donk-bet", "bluff-catcher"],
         kind: "act",
         prompt:
-          "You've bet $70 and $160 with aces. They called both, and on the [Ts] they lead $220 into $607.",
+          "You've bet $33 and $75 with aces. They called both, and on the [Ts] they lead $100 into $283.",
         options: [
           {
             id: "fold",
@@ -798,11 +800,11 @@ export const checkpoint: DrillItem[] = [
   },
   {
     id: "queen-ten-whole",
-    table: { spot: queenTen, at: { street: "flop", acts: 2 } },
+    table: { spot: queenTen },
     tags: {
       level: 3,
       players: ["reg"],
-      street: "flop",
+      street: "river",
       depth: "normal",
       position: "out",
       pot: "single",
@@ -813,6 +815,7 @@ export const checkpoint: DrillItem[] = [
         id: "flop",
         think: "choose",
         concepts: ["c-bet", "giving-rope"],
+        at: { street: "flop", acts: 2 },
         kind: "act",
         prompt: "[Qh Th] on [Qc 7d 3s]. $7 into $21, from a reg who bets most flops.",
         options: [
@@ -837,6 +840,7 @@ export const checkpoint: DrillItem[] = [
         id: "check-meaning",
         think: "read",
         concepts: ["capped", "giving-rope"],
+        at: { street: "turn", acts: 2 },
         kind: "choice",
         prompt: "The turn is the [5h] and it goes check, check. What happened to their range?",
         options: [
@@ -866,25 +870,26 @@ export const checkpoint: DrillItem[] = [
         id: "river",
         think: "choose",
         concepts: ["giving-rope", "bluff-catcher"],
-        kind: "choice",
+        kind: "act",
         prompt:
-          "The river's the [2c]. You check, and they bet $24 into $35. They usually have a go when the turn's been checked through. You?",
+          "The river's the [2c]. You check, and they bet $24 into $35. They usually have a go when the turn's been checked through.",
         options: [
           {
             id: "call",
-            label: "Call",
+            act: "call",
             verdict: "best",
             why: "The checked turn took out most of what beats you and left in most of what you beat.",
           },
           {
             id: "fold",
-            label: "Fold. They waited and then bet big",
+            act: "fold",
             verdict: "wrong",
-            why: "They didn't wait. They gave up, and then you checked again.",
+            why: "They didn't wait and then pounce. They gave up, and then you checked again.",
           },
           {
             id: "raise",
-            label: "Raise to $90 for value",
+            act: "raise",
+            size: 0.8,
             verdict: "wrong",
             why: "What worse hand calls $90? You'd fold ace-jack and hear from ace-queen.",
           },

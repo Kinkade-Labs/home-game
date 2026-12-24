@@ -42,14 +42,13 @@ const aceTrey: Spot = {
 const coldFourBet: Spot = {
   id: "your-hand.queens-cold-four-bet",
   players: 9,
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "CO",
   cards: "Qc Qh",
   villains: { BTN: { type: "nit", notes: "First re-raise of the day, and it's this one." } },
   line: {
-    pre: "HJ raise 20, CO raise 70, BTN raise 180, CO call",
-    flop: { cards: "Ad 8c 7s", acts: "CO check, BTN bet 120" },
+    pre: "HJ raise 10, CO raise 35, BTN raise 90, CO call",
+    flop: { cards: "Ad 8c 7s", acts: "CO check, BTN bet 70" },
   },
 };
 
@@ -116,14 +115,13 @@ const kingQueenNitChecks = vary(kingQueenNit, {
 const sevensNit: Spot = {
   id: "your-hand.sevens-nit",
   players: 9,
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "HJ",
   cards: "7s 7c",
   villains: { CO: { type: "nit" } },
   line: {
-    pre: "HJ raise 20, CO raise 65, HJ call",
-    flop: { cards: "Ts 6h 3d", acts: "HJ check, CO bet 60" },
+    pre: "HJ raise 10, CO raise 35, HJ call",
+    flop: { cards: "Ts 6h 3d", acts: "HJ check, CO bet 30" },
   },
 };
 const jacksForSevens = vary(sevensNit, { id: "your-hand.jacks-for-sevens", cards: "Js Jc" });
@@ -244,7 +242,61 @@ export const comparedToWhat: Lesson = {
         },
         {
           kind: "text",
-          text: "Against those nineteen, jacks win about 8% of the time by the river. You'd need 27%, and he isn't done betting either.\n\nHow wrong would the read have to be? He'd need to be firing about seven of his sixteen ace-kings. If you've seen him do that, call. If you're only hoping, that's a fold with a very pretty pair.",
+          text: "Against those nineteen, jacks win about 8% of the time by the river. You'd need 27%, and he isn't done betting either.",
+        },
+      ],
+    },
+    {
+      id: "how-wrong",
+      title: "What if the read's wrong?",
+      table: { spot: jacksEarly },
+      blocks: [
+        {
+          kind: "text",
+          text: "The whole fold rests on a guess: he stops betting when ace-king misses. So lean on the guess and see how far it bends before the fold breaks.",
+        },
+        {
+          kind: "compare",
+          head: ["Ace-kings he bets again", "Jacks win"],
+          rows: [
+            ["Only [Ad Kd]", "8%"],
+            ["All the suited ones, 4", "18%"],
+            ["Half of them, 8", "29%"],
+            ["Any ace-king, all 16", "42%"],
+          ],
+          note: "Always with his eighteen queens, kings and aces. The price is 27%.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "what-would-you-need",
+            think: "read",
+            concepts: ["range", "combo", "nit"],
+            kind: "choice",
+            prompt: "What would you need to have seen from him to call here?",
+            options: [
+              {
+                id: "a-bluff",
+                label: "Any bluff at all, once",
+                verdict: "wrong",
+                why: "One bluff adds one or two hands to nineteen. Look at the second row: even four extra leave you well short.",
+              },
+              {
+                id: "diamonds",
+                label: "That he bets his flush draws again",
+                verdict: "wrong",
+                why: "He has one flush draw. It's already in the count and you're at 8%.",
+              },
+              {
+                id: "any-ace-king",
+                label: "That he fires any missed ace-king again",
+                verdict: "best",
+                why: "That's the only pile big enough to matter. Sixteen hands, and you need about half of them.",
+              },
+            ],
+            explain:
+              "It has to be about ace-king in general. If he fires half of them you're around the price, and if he fires them all it's an easy call. A nit who's re-raised twice in four hours hasn't shown you that, so you let the jacks go. You'll meet these jacks again in a later module, with a shove on the river, and the same question decides that one.",
+          },
         },
       ],
     },
@@ -350,7 +402,7 @@ export const comparedToWhat: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Somebody raises, you make it $70 with queens, and the tightest player in the building makes it $180 without having put in a chip yet. You called. The flop has an ace on it and he bets $120.",
+          text: "Back to $1/$2. Somebody raises, you make it $35 with queens, and the tightest player in the building makes it $90 without having put in a chip yet. You called. The flop has an ace on it and he bets $70.",
         },
         {
           kind: "question",
@@ -448,7 +500,7 @@ export const comparedToWhat: Lesson = {
                   },
                 ],
                 explain:
-                  "He re-raises with thirty-four hands and only the nineteen good ones keep betting. It'd be a call if he fired ace-king about half the time.",
+                  "He re-raises with thirty-four hands and only the nineteen good ones keep betting. It'd be a call if he fired **any** ace-king about half the time.",
               },
             },
             twists: [
@@ -905,10 +957,11 @@ export const comparedToWhat: Lesson = {
         {
           id: "flop",
           think: "read",
+          at: { street: "flop", acts: 1 },
           concepts: ["range", "combo"],
           kind: "sort",
           prompt:
-            "Go back to the flop, [Kc 8h 3s]. He raised under the gun and bet $18. Here's what he raises up there. Where's your king-queen?",
+            "He folded for an hour, raised first to act, and now bets $18. Here's what he raises up there. Where's your king-queen?",
           buckets: [
             { id: "ahead", label: "You beat it" },
             { id: "behind", label: "It beats you" },
@@ -934,7 +987,7 @@ export const comparedToWhat: Lesson = {
           concepts: ["range", "nit"],
           kind: "pick",
           prompt:
-            "The turn is the [5d] and he bets $45. Which of those hands does a nit fire again?",
+            "You called. The turn is the [5d] and he bets $45. Which of those hands does a nit fire again?",
           options: [
             { id: "aces", label: "Aces", right: true },
             { id: "ace-king", label: "Ace-king", right: true },
@@ -1053,7 +1106,7 @@ export const comparedToWhat: Lesson = {
             concepts: ["nit", "showdown-value"],
             kind: "act",
             prompt:
-              "He re-raised, you called, and he bets $60 into $137. You act first all the way.",
+              "He re-raised, you called, and he bets $30 into $73. You act first all the way.",
             options: [
               {
                 id: "fold",
@@ -1065,7 +1118,7 @@ export const comparedToWhat: Lesson = {
                 id: "call",
                 act: "call",
                 verdict: "fine",
-                why: "The price is 23% and you win about 40% if it stops here. It works if he gives up ace-king on the turn and you fold when he doesn't.",
+                why: "The price is 23% and you win about 40% if it stops here. It comes out level if he gives up ace-king on the turn and you fold when he doesn't.",
               },
               {
                 id: "raise",
@@ -1076,7 +1129,7 @@ export const comparedToWhat: Lesson = {
               },
             ],
             explain:
-              "It's close, and closer than most people think in both directions. Sixteen hands behind you, eighteen ahead. If he fires once and quits, a call makes money. If he keeps going, you never find out until it's expensive.",
+              "Close. Sixteen hands behind you, eighteen ahead. Call once and fold to the next bet, and against our practice nit you win about a dollar a go. Call him down with it and you lose close to thirty. So if you call, know that it's for one bet.",
           },
         },
         twists: [
@@ -1130,7 +1183,7 @@ export const comparedToWhat: Lesson = {
               think: "choose",
               concepts: ["maniac", "showdown-value"],
               kind: "act",
-              prompt: "He re-raised and bets $60.",
+              prompt: "He re-raised and bets $30.",
               options: [
                 {
                   id: "fold",
@@ -1142,7 +1195,7 @@ export const comparedToWhat: Lesson = {
                   id: "call",
                   act: "call",
                   verdict: "best",
-                  why: "You're winning often and he'll keep paying for the privilege of betting.",
+                  why: "You're ahead of about six in ten of his hands. Expect to call again on the turn, though.",
                 },
                 {
                   id: "raise",
@@ -1153,10 +1206,10 @@ export const comparedToWhat: Lesson = {
                 },
               ],
               explain:
-                "Two sevens and an unpaired pile of bravado. This isn't a big hand either, but it's a clear call.",
+                "He has a pile of high cards and he'll bet them again. That's the catch: calling now and folding the turn is the worst thing you can do here, because folding the turn is exactly what his next bet is for. In our practice games, call-then-fold lost about $11 a time and calling him down won about $17. It's a call if you mean it.",
             },
             shift:
-              "Sevens still aren't strong enough to raise: that stayed. What moved is how much of his range is just high cards.",
+              "Sevens still aren't strong enough to raise: that stayed. What moved is how much of his range is just high cards, and that you now need the nerve for three streets.",
           },
         ],
         lesson:
@@ -1210,8 +1263,8 @@ export const comparedToWhat: Lesson = {
               id: "half",
               act: "bet",
               size: 0.5,
-              verdict: "wrong",
-              why: "The king-high you were beating folds. The nines and queens you weren't don't.",
+              verdict: "fine",
+              why: "It comes out about level. It folds a few better aces, and then the nines and queens call and you're in a bigger pot with nothing.",
             },
             {
               id: "big",
@@ -1222,7 +1275,7 @@ export const comparedToWhat: Lesson = {
             },
           ],
           explain:
-            "“Better than you'd think” still isn't “good”. It's worth a look at the river and a look at their cards, and not a dollar more.",
+            "“Better than you'd think” still isn't “good”. Take the free card and the free look at their hand.",
         },
       ],
     },

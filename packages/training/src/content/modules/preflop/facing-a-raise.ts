@@ -4,7 +4,7 @@ import { BUTTON_CALLS, STRONG } from "./ranges";
 
 /** The nit up front: 76 combos, about 1 hand in 17. */
 const TIGHT_RAISE = "99+, AJs+, KQs, AQo+";
-/** Somebody who raises a third of what he's dealt: 430 combos. */
+/** Somebody who raises a third of what he's dealt, which is a maniac's number: 430 combos. */
 const LOOSE_RAISE =
   "22+, A2s+, K5s+, Q7s+, J7s+, T7s+, 97s+, 86s+, 75s+, 65s, 54s, A5o+, K9o+, QTo+, JTo";
 
@@ -31,7 +31,7 @@ const aceJackFlop = vary(aceJackNit, {
 const aceJackLoose = vary(aceJackNit, {
   id: "preflop.ace-jack-loose-raise",
   villains: {
-    UTG: { type: "rec", notes: "Raises about every third hand, from any seat." },
+    UTG: { type: "maniac", notes: "Raises about every third hand, from any seat." },
   },
 });
 const aceJackButton = vary(aceJackNit, {
@@ -89,6 +89,10 @@ const jackTenManiacBehind: Spot = {
   },
   line: { pre: "UTG raise 10" },
 };
+const jackTenQuiet = vary(jackTenManiacBehind, {
+  id: "preflop.jack-ten-quiet-behind",
+  villains: { CO: { type: "rec", notes: "Limps and calls. Hasn't re-raised since you sat down." } },
+});
 const queensNit: Spot = {
   id: "preflop.queens-nit-raise",
   players: 9,
@@ -107,21 +111,19 @@ const kingTenReg: Spot = {
 };
 const eightsCutoff: Spot = {
   id: "preflop.eights-cutoff",
-  blinds: [2, 5],
-  stack: 500,
   hero: "CO",
   cards: "8d 8h",
   villains: {
-    HJ: { type: "rec", notes: "Raises one hand in three and hates folding." },
+    HJ: { type: "maniac", notes: "Raising one hand in three, and not folding to re-raises." },
     BTN: { type: "reg" },
   },
-  line: { pre: "HJ raise 20" },
+  line: { pre: "HJ raise 10" },
 };
 const eightsNit = vary(eightsCutoff, {
   id: "preflop.eights-cutoff-nit",
   villains: { HJ: { type: "nit", notes: "Three raises since dinner." } },
 });
-const eightsNitDeep = vary(eightsNit, { id: "preflop.eights-cutoff-nit-deep", stack: 1500 });
+const eightsNitDeep = vary(eightsNit, { id: "preflop.eights-cutoff-nit-deep", stack: 600 });
 
 export const FACING_A_RAISE: Lesson = {
   id: "preflop.facing-a-raise",
@@ -303,12 +305,12 @@ export const FACING_A_RAISE: Lesson = {
     },
     {
       id: "the-middle",
-      title: "What's wrong with calling?",
+      title: "Who's still to come?",
       table: { spot: jackTenManiacBehind },
       blocks: [
         {
           kind: "text",
-          text: "A {cold-call|cold call} from the middle looks careful. You keep the pot small and see a flop with a nice hand. Look who's left, though: here it's a {maniac}, the button and both blinds.",
+          text: "So much for the raiser. The other half of the decision hasn't acted yet.\n\nYou've got [Js Ts] in the hijack and a reg has raised. A {cold-call|call} looks careful: small pot, nice hand, see a flop. Look at who's left, though. A {maniac}, the button and both blinds.",
         },
         {
           kind: "question",
@@ -317,7 +319,7 @@ export const FACING_A_RAISE: Lesson = {
             think: "predict",
             concepts: ["cold-call", "squeeze", "out-of-position"],
             kind: "pick",
-            prompt: "You call $10 with [Js Ts]. Which of these are real problems?",
+            prompt: "You call $10. Which of these are real problems?",
             options: [
               {
                 id: "reraised",
@@ -330,19 +332,93 @@ export const FACING_A_RAISE: Lesson = {
                 right: true,
               },
               {
-                id: "between",
-                label: "I end up between the raiser and the people who'd pay me",
-                right: true,
-              },
-              {
                 id: "ugly",
                 label: "J-T suited isn't a good enough hand to be in here",
                 right: false,
                 why: "The hand's fine. Give it the button and the same call is easy.",
               },
+              {
+                id: "committed",
+                label: "I'll have to keep calling because I've started",
+                right: false,
+                why: "Only if you let yourself. The $10 is gone either way.",
+              },
             ],
             explain:
-              "All three come from the people behind you. That's why the default from the middle seats is a {3-bet|re-raise} or a fold: a re-raise pushes them out and a fold saves you the trip.\n\nThere are two seats where it's different. On the button only the blinds are left and you act last anyway. In the big blind there's nobody left at all.",
+              "Neither has anything to do with your cards, or with the reg who raised. The second is a nuisance. The first is the expensive one, and how often it happens depends on who's sitting there.",
+          },
+        },
+      ],
+    },
+    {
+      id: "how-often-squeezed",
+      title: "How often does it go wrong?",
+      table: { spot: jackTenQuiet },
+      blocks: [
+        {
+          kind: "compare",
+          head: ["Still behind you", "Re-raises an early raise"],
+          rows: [
+            ["Nit, rec, station, whale", "1 to 3 hands in 100"],
+            ["Reg", "about 7"],
+            ["Maniac", "about 18"],
+          ],
+          note: "Rough numbers for each type. A big pair is in there for everybody.",
+        },
+        {
+          kind: "math",
+          title: "At least one of them raises",
+          lines: [
+            {
+              say: "Three ordinary people behind",
+              sum: "1 - 0.976 ^ 3",
+              is: 7,
+              unit: "%",
+            },
+            {
+              say: "Swap one for the maniac",
+              sum: "1 - 0.82 * 0.976 ^ 2",
+              is: 22,
+              unit: "%",
+            },
+          ],
+        },
+        {
+          kind: "text",
+          text: "You'll have read that you should re-raise or fold from the middle seats and never just call. That's good advice in a room where the house takes a cut of every flop and two regs are waiting to {squeeze}. At our table it's usually seven times in a hundred, and nobody's taking a cut.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "quiet-move",
+            think: "choose",
+            concepts: ["cold-call", "implied-odds"],
+            kind: "act",
+            prompt:
+              "Same hand, same $10. The seat on your left belongs to a rec who hasn't re-raised all night. $300 each.",
+            options: [
+              {
+                id: "fold",
+                act: "fold",
+                verdict: "fine",
+                why: "Tidy, and a bit tight. You've got $290 behind and nobody back there who raises.",
+              },
+              {
+                id: "call",
+                act: "call",
+                verdict: "best",
+                why: "You'll see the flop for $10 nine times in ten, and if the rec comes too, he's welcome.",
+              },
+              {
+                id: "raise",
+                act: "raise",
+                to: 32,
+                verdict: "wrong",
+                why: "The reg's best hands don't fold, and you've charged the rec $32 to give you action.",
+              },
+            ],
+            explain:
+              "Pairs and good suited hands can call from any seat when it's quiet behind and there's money to win. Big offsuit cards still can't: with K-J or A-T you want fewer people, and calling brings more.",
           },
         },
       ],
@@ -362,21 +438,21 @@ export const FACING_A_RAISE: Lesson = {
             { label: "Call too, if you're on the button", range: BUTTON_CALLS, tone: "draw" },
             { label: "Re-raise, from any seat", range: STRONG, tone: "value" },
           ],
-          note: "Not on the button? Gold squares or fold. The big blind gets its own lesson.",
+          note: "Not on the button? Check who's behind first. A reg or a maniac: gold squares or fold. A quiet table and $250 or more: the pairs and suited hands can still call. The big blind gets its own lesson.",
         },
         {
           kind: "compare",
-          head: ["They raise", "Re-raise", "Call on the button"],
+          head: ["They raise", "Re-raise", "Call, if it's quiet behind"],
           rows: [
             ["1 in 15", "Queens and up, A-K", "T-T, J-J, A-Q suited, small pairs if deep"],
             ["1 in 7", "The strong list", "Pairs, suited cards that touch"],
-            ["1 in 3", "Down to 7-7, A-J, K-T suited", "The same, plus more of it"],
+            ["1 in 3", "The stretched list", "The same, plus more of it"],
           ],
-          note: "The strong list: tens and up, A-J suited and up, K-Q suited, A-Q.",
+          note: "Strong: tens and up, A-J suited and up, K-Q suited, A-Q. Stretched: sevens and up, A-9 suited, K-T suited, Q-J suited, A-J, K-Q.",
         },
         {
           kind: "text",
-          text: "The list isn't sacred. It stretches when they raise more and shrinks when they raise less. If they're wide, A-J is one of the best hands at the table. If they're tight, it's the hand that costs you $80 on an ace-high flop.",
+          text: "You already know both lists from the limpers. They work here for the same reason: they're built to be ahead of what the other person's holding. When he raises more, use the longer one. When he raises less, even the short one's too long. If they're wide, A-J is one of the best hands at the table. If they're tight, it's the hand that costs you $80 on an ace-high flop.",
         },
       ],
     },
@@ -471,7 +547,7 @@ export const FACING_A_RAISE: Lesson = {
                 id: "loose",
                 changes: "player",
                 from: "start",
-                say: "The raiser is a {rec} now. He raises about every third hand from wherever he happens to be sitting.",
+                say: "The raiser is a {maniac} now. He raises about every third hand from wherever he happens to be sitting.",
                 table: { spot: aceJackLoose },
                 question: {
                   id: "loose",
@@ -490,18 +566,18 @@ export const FACING_A_RAISE: Lesson = {
                       id: "call",
                       act: "call",
                       verdict: "fine",
-                      why: "Fine cards for it. But you leave three people behind, and he'd have paid $36.",
+                      why: "Fine cards for it, and he'll keep betting for you. But a reg and two blinds can still join, and he'd often have paid $36.",
                     },
                     {
                       id: "raise",
                       act: "raise",
                       to: 36,
                       verdict: "best",
-                      why: "A-T, K-J, Q-J suited and sixes all call, the reg gets out of the way, and you've got position.",
+                      why: "A-T, K-J, Q-J suited and sixes mostly call, the reg gets out of the way, and you've got position.",
                     },
                   ],
                   explain:
-                    "The re-raise is for value. He raised with worse aces and worse jacks, and recs don't fold those because somebody raised again.",
+                    "The re-raise is for value. He raised with worse aces and worse jacks. He lets some of the real rubbish go, and against what's left you're still about 58%.",
                 },
                 shift:
                   "Your cards are the same and the seat he raised from is the same. How often he does it went from 1 in 17 to 1 in 3, and everything followed.",
@@ -555,8 +631,8 @@ export const FACING_A_RAISE: Lesson = {
   ],
   takeaways: [
     "Count how often they raise. A-J suited has about 36% against a nit's raise and 60% against somebody who raises a third of his hands.",
-    "From the middle seats, re-raise or fold. Call on the button, or when a weak player behind is the one you want.",
-    "The strong list: tens and up, A-J suited, K-Q suited, A-Q. Stretch it for loose raisers, shrink it for tight ones.",
+    "Before you call, look behind you. A maniac or a sharp reg back there: re-raise or fold. Quiet people and money behind: pairs and good suited hands can call from any seat.",
+    "The strong list re-raises an ordinary raise. Use the stretched one for somebody who raises every third hand, and queens, kings, aces and A-K for a nit.",
   ],
   drills: [
     {
@@ -751,7 +827,7 @@ export const FACING_A_RAISE: Lesson = {
             },
           ],
           explain:
-            "Give this hand the button and it's a call. Give it a sleepy cutoff and it might be. The person behind you made this decision.",
+            "Give this hand the button, or the sleepy cutoff from the lesson, and it's a call. The person behind you made this decision.",
         },
       ],
     },
@@ -880,7 +956,7 @@ export const FACING_A_RAISE: Lesson = {
     },
     {
       id: "eights-three-ways",
-      tags: { level: 3, players: ["rec", "reg"], street: "pre", depth: "normal" },
+      tags: { level: 3, players: ["maniac"], street: "pre", depth: "normal" },
       questions: [],
       whatIf: {
         id: "eights",
@@ -892,7 +968,7 @@ export const FACING_A_RAISE: Lesson = {
             think: "choose",
             concepts: ["3-bet", "rec"],
             kind: "act",
-            prompt: "$2/$5, $500 each. A loose rec makes it $20.",
+            prompt: "$1/$2, $200 each. The maniac makes it $10 and you're next.",
             options: [
               {
                 id: "fold",
@@ -904,18 +980,18 @@ export const FACING_A_RAISE: Lesson = {
                 id: "call",
                 act: "call",
                 verdict: "fine",
-                why: "Reasonable, but the reg behind you will notice what the two of you look like.",
+                why: "Reasonable, but the reg behind you will notice how weak the two of you look.",
               },
               {
                 id: "raise",
                 act: "raise",
-                to: 65,
+                to: 32,
                 verdict: "best",
                 why: "He calls with worse pairs and any ace, and nobody else comes.",
               },
             ],
             explain:
-              "Against 1 hand in 3 the re-raising list stretches down to sevens. This is what that's for.",
+              "You're 58% against what he raises. This is what the stretched list is for: it goes down to sevens.",
           },
         },
         twists: [
@@ -930,7 +1006,7 @@ export const FACING_A_RAISE: Lesson = {
               think: "choose",
               concepts: ["nit", "set-mining"],
               kind: "act",
-              prompt: "$20 to you, $480 behind it.",
+              prompt: "$10 to you, $190 behind it.",
               options: [
                 {
                   id: "fold",
@@ -942,18 +1018,18 @@ export const FACING_A_RAISE: Lesson = {
                   id: "call",
                   act: "call",
                   verdict: "best",
-                  why: "You're hoping for an eight, there's 24 times your call behind, and he won't fold an overpair.",
+                  why: "You're hoping for an eight, there's 19 times your call behind, and he won't fold an overpair.",
                 },
                 {
                   id: "raise",
                   act: "raise",
-                  to: 65,
+                  to: 32,
                   verdict: "wrong",
                   why: "Folds nothing that beats you, which is most of it.",
                 },
               ],
               explain:
-                "From the middle we said re-raise or fold. A small pair with a lot behind it, against somebody who can't put down kings, is the exception. It's a call for one reason, a set. If the flop has no eight and he bets, you're gone.",
+                "The reg re-raises here about one time in fourteen, so you'll nearly always get your flop. It's a call for one reason, a set. If there's no eight and he bets, you're gone.",
             },
             shift:
               "Eights went from “probably the best hand” to “hoping to become it”. Same cards, same price.",
@@ -962,7 +1038,7 @@ export const FACING_A_RAISE: Lesson = {
             id: "deep",
             changes: "depth",
             from: "last",
-            say: "Same nit. You both have **$1,500**.",
+            say: "Same nit. It's midnight, and everybody has **$600**.",
             table: { spot: eightsNitDeep },
             question: {
               id: "deep",

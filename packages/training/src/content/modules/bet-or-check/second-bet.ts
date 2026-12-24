@@ -53,15 +53,15 @@ const tensQuiet = vary(tensOvercard, {
   id: "bet-or-check.tens-quiet-turn",
   line: { turn: { card: "3d", acts: "BB check" } },
 });
-const tensNine = vary(tensOvercard, {
-  id: "bet-or-check.tens-nine-turn",
-  line: { turn: { card: "9d", acts: "BB check" } },
+const tensAce = vary(tensOvercard, {
+  id: "bet-or-check.tens-ace-turn",
+  line: { turn: { card: "Ad", acts: "BB check" } },
 });
 
-const kingJackDry: Spot = {
-  id: "bet-or-check.kj-flop-and-river",
+const kingEightDry: Spot = {
+  id: "bet-or-check.k8-flop-and-river",
   hero: "BTN",
-  cards: "Kc Jc",
+  cards: "Kc 8c",
   villains: { BB: { type: "rec" } },
   line: {
     pre: "BTN raise 10, BB call",
@@ -80,23 +80,25 @@ const flushTurn: Spot = {
   line: {
     pre: "BTN raise 10, BB call",
     flop: { cards: "Qc 8c 5d", acts: "BB check, BTN bet 15, BB call" },
-    turn: { card: "2c", acts: "BB check, BTN check" },
-    river: { card: "7d", acts: "BB bet 20" },
+    turn: { card: "2c", acts: "BB check" },
   },
 };
+const flushRaise = vary(flushTurn, {
+  id: "bet-or-check.aq-flush-turn-raised",
+  line: { turn: { card: "2c", acts: "BB check, BTN bet 25, BB raise 85" } },
+});
 
 const secondBarrel: Spot = {
   id: "bet-or-check.jt-draw-reg",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "Jh Th",
   villains: {
     BB: { type: "reg", notes: "Calls the flop with any pair. Folds small pairs on the turn." },
   },
   line: {
-    pre: "BTN raise 15, BB call",
-    flop: { cards: "Kh 8h 3c", acts: "BB check, BTN bet 15, BB call" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Kh 8h 3c", acts: "BB check, BTN bet 10, BB call" },
     turn: { card: "Qs", acts: "BB check" },
   },
 };
@@ -158,7 +160,7 @@ export const SECOND_BET: Lesson = {
                 act: "bet",
                 size: 1.5,
                 verdict: "wrong",
-                why: "$155 with second pair. The queens are thrilled.",
+                why: "You win about half the times they call this. That's $155 of excitement for nothing.",
               },
             ],
             explain:
@@ -350,7 +352,7 @@ export const SECOND_BET: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Even three-bet hands have cards they don't bet into. There are two kinds. Cards that **help the callers**: they called with spades, and a spade came. And cards that **take the payers away**: they called with nines, and now there's a king out there.",
+          text: "Even three-bet hands have cards they don't bet into. There are two kinds. Cards that **help the callers**: they called with spades, and a spade came. And cards that **take the payers away**: they called with a pair they half liked, and now there's something on the board they hate.",
         },
         {
           kind: "question",
@@ -394,7 +396,7 @@ export const SECOND_BET: Lesson = {
               },
             ],
             explain:
-              "Ask who the card helped, not whether it looks frightening. A king is a big scary picture that missed most of the people who called a queen-high flop.",
+              "Ask who the card helped, not whether it looks frightening. A king is a big scary picture that missed most of the people who called a queen-high flop.\n\nSlowing down can mean a smaller bet as well as no bet. Against this station you still get paid by plenty of pairs on the [4s]. You just don't want $900 in there.",
           },
         },
       ],
@@ -583,37 +585,31 @@ export const SECOND_BET: Lesson = {
                   think: "choose",
                   concepts: ["maniac", "giving-rope"],
                   kind: "act",
-                  prompt: "They've bet every river after a checked turn.",
+                  prompt: "They call flops with nearly anything. $102.",
                   options: [
                     {
                       id: "check",
                       act: "check",
-                      verdict: "best",
-                      why: "They'll place your last bet for you, with hands that would never have called one.",
+                      verdict: "fine",
+                      why: "They'll often bet the river for you, with hands that would never have called. It isn't lazy. It does mean you only get paid once.",
                     },
                     {
                       id: "half",
                       act: "bet",
                       size: 0.5,
-                      verdict: "fine",
-                      why: "They call too wide, so it earns. You may also get raised by eight-high and have to decide whether you believe in tens.",
-                    },
-                    {
-                      id: "big",
-                      act: "bet",
-                      size: 1.5,
-                      verdict: "wrong",
-                      why: "You're the calm one at this table. Stay in character.",
+                      verdict: "best",
+                      why: "Sixes, fives, ace-high, any old gutshot. You're ahead of about eight in ten of what calls.",
                     },
                   ],
-                  explain: "Check, then call the river and don't make a face.",
+                  explain:
+                    "You may get raised by eight-high and have to decide whether you believe in tens. Decide now: call one raise, don't make one.",
                 },
                 shift:
-                  "Same check as against the station, for the other reason. There you check to bet the river yourself. Here you check so they'll do it.",
+                  "Same tens, same board, and the hand went from one bet to two. The number of bets isn't printed on your cards. It depends on how bad the calls are.",
               },
             ],
             lesson:
-              "Your cards say how many bets you've got. The card and the person say where to put them.",
+              "How many bets your hand has depends on who's paying. Where to put them depends on what the card did.",
           },
         },
       ],
@@ -684,18 +680,18 @@ export const SECOND_BET: Lesson = {
                 id: "check",
                 act: "check",
                 verdict: "wrong",
-                why: "Four ranks make you hate the river. Get the bet in now.",
+                why: "Nothing changed, they're still paying, and you'd rather not find out what the river does to them for free.",
               },
               {
                 id: "bet",
                 act: "bet",
                 size: 0.7,
                 verdict: "best",
-                why: "Nines, eights, sevens and fours all pay, and next street there may be a king out there.",
+                why: "Nines, eights, sevens and fours all pay, and next street there may be an ace out there.",
               },
             ],
             explain:
-              "A two-bet hand that takes its two bets **now**. Any jack, queen, king or ace can turn the payers off.",
+              "A two-bet hand that takes its two bets **now**, while nines and eights still think they might be good.",
           },
         },
         twists: [
@@ -708,74 +704,69 @@ export const SECOND_BET: Lesson = {
             question: {
               id: "king",
               think: "choose",
-              concepts: ["overcard", "pot-control"],
+              concepts: ["overcard", "barrel"],
               kind: "act",
               prompt: "They check again.",
               options: [
                 {
                   id: "check",
                   act: "check",
+                  verdict: "fine",
+                  why: "Understandable. But go through their hands and count the kings that called $13 on nine-high. King-nine, and then you're struggling.",
+                },
+                {
+                  id: "bet",
+                  act: "bet",
+                  size: 0.5,
                   verdict: "best",
-                  why: "You're still ahead of the nines. They've just stopped enjoying themselves.",
+                  why: "Nines, eights and sevens don't like the king much, and most of them still call $25. When they do, you're good about four times in five.",
+                },
+              ],
+              explain:
+                "The overcard everybody's afraid of. King-high mostly folded the flop, so the card hits very little of what's left. It does make small pairs a bit less willing, so bet a normal amount and don't get greedy.",
+            },
+            shift:
+              "It looked like everything changed. You're as far ahead as you were on the three, and the same people are paying.",
+          },
+          {
+            id: "ace",
+            changes: "board",
+            from: "start",
+            say: "Now it's the [Ad].",
+            table: { spot: tensAce },
+            question: {
+              id: "ace",
+              think: "choose",
+              concepts: ["overcard", "scare-card", "pot-control"],
+              kind: "act",
+              prompt: "One pip higher. They check.",
+              options: [
+                {
+                  id: "check",
+                  act: "check",
+                  verdict: "best",
+                  why: "Ace-five, ace-three and ace-jack all called the flop “just to see”. They've seen.",
                 },
                 {
                   id: "small",
                   act: "bet",
                   size: 0.33,
                   verdict: "fine",
-                  why: "A nine often pays $16, and queen-jack has to pay for its cards. It's close. If they do it with a king you'll find out next street.",
+                  why: "A nine still pays $16. So does every ace, and it comes out level.",
                 },
                 {
                   id: "bet",
                   act: "bet",
-                  size: 1.2,
+                  size: 0.7,
                   verdict: "wrong",
-                  why: "Eights and sevens let go, nines think hard, kings don't. You've bet for the wrong end of the list.",
+                  why: "Less than half of what calls this is worse than tens now.",
                 },
               ],
               explain:
-                "This is the overcard doing what overcards do. Not many hands that called you had a king in them, so you're beaten by very little more than before. But the small pairs were your customers, and they don't like what they see.",
+                "Loose players fold king-high to a flop bet and call with ace-high. So on a low flop the ace is the overcard to worry about, and the king mostly isn't.",
             },
             shift:
-              "You're almost as far ahead as you were on the three. What changed is who's willing to pay you for it.",
-          },
-          {
-            id: "nine",
-            changes: "board",
-            from: "start",
-            say: "Or it's the [9d].",
-            table: { spot: tensNine },
-            question: {
-              id: "nine",
-              think: "read",
-              concepts: ["paired-board"],
-              kind: "choice",
-              prompt: "A second nine. Who does that help?",
-              options: [
-                {
-                  id: "callers",
-                  label: "The callers: nines were the main thing calling",
-                  verdict: "best",
-                  why: "They went from paying you to beating you, in one card.",
-                },
-                {
-                  id: "me",
-                  label: "Me: it's harder for them to have a nine now",
-                  verdict: "wrong",
-                  why: "Fewer nines in the deck, true. But the call already told you they've got something, and nines were top of that list.",
-                },
-                {
-                  id: "nobody",
-                  label: "Nobody, it only paired the board",
-                  verdict: "wrong",
-                  why: "Pairing the card they called with is about as far from nothing as it gets.",
-                },
-              ],
-              explain:
-                "Eights, sevens and fours still pay a small bet. Check, or bet small and stop. What you can't do is carry on as if it were a three.",
-            },
-            shift:
-              "The king scared the payers. The nine promoted them. Both slow you down, and for opposite reasons.",
+              "The king was a picture. The ace was in their hand. The difference is who called you on the flop, which you knew before either card came.",
           },
         ],
         lesson:
@@ -792,7 +783,7 @@ export const SECOND_BET: Lesson = {
           concepts: ["pot-control", "dynamic"],
           kind: "sort",
           prompt:
-            "King-jack, a rec, and two bets to spend. Which two streets, on each of these flops?",
+            "Top pair with a so-so kicker, a rec, and two bets to spend. Which two streets, on each of these flops?",
           buckets: [
             { id: "now", label: "Flop and turn" },
             { id: "later", label: "Flop and river is fine" },
@@ -810,7 +801,7 @@ export const SECOND_BET: Lesson = {
               id: "j85",
               label: "[Jh 8d 5h]",
               in: "now",
-              why: "Any queen or ace, any heart, and your jack gets lonely.",
+              why: "Any queen, king or ace, any heart, and your jack gets lonely.",
             },
             { id: "k64", label: "[Kc 6d 2s]", in: "later" },
           ],
@@ -825,48 +816,43 @@ export const SECOND_BET: Lesson = {
       questions: [],
       whatIf: {
         id: "kj",
-        title: "King-jack on a sleepy board",
+        title: "King-eight on a sleepy board",
         start: {
-          table: { spot: kingJackDry, at: onTurn },
+          table: { spot: kingEightDry, at: onTurn },
           question: {
             id: "turn",
             think: "choose",
             concepts: ["pot-control"],
             kind: "act",
-            prompt: "You bet [Kd 7s 2h] and got called. The turn is the [7h] and they check. $41.",
+            prompt:
+              "You bet king-eight on [Kd 7s 2h] and got called. The turn is the [7h] and they check. $41.",
             options: [
               {
                 id: "check",
                 act: "check",
                 verdict: "best",
-                why: "Two bets in the hand and one's in. The sevens just got better, and nothing on the river is likely to hurt you.",
+                why: "Two bets in the hand and one's in. The sevens just got better, and nothing on the river is likely to hurt you. Spend the other one there.",
               },
               {
                 id: "small",
                 act: "bet",
                 size: 0.4,
                 verdict: "fine",
-                why: "Worse kings and pocket pairs may call. So does every seven.",
-              },
-              {
-                id: "big",
-                act: "bet",
-                size: 1,
-                verdict: "wrong",
-                why: "King-ten sighs and folds, sevens don't. That card moved them from one side to the other.",
+                why: "Pocket pairs and a few worse kings call. So do every seven and every better king. It's about as good as checking.",
               },
             ],
             explain:
-              "The second seven beats you if they have one and quiets everyone else. Look weak for a street.",
+              "Close, and that's the point: with this hand on this board you lose nothing by waiting. With king-queen you would, because king-queen has three bets in it against somebody who calls.",
           },
         },
         twists: [
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "start",
             say: "You check. The river is the [4s] and they check again.",
-            table: { spot: kingJackDry },
+            table: { spot: kingEightDry },
             question: {
               id: "river",
               think: "choose",
@@ -885,14 +871,14 @@ export const SECOND_BET: Lesson = {
                   act: "bet",
                   size: 0.65,
                   verdict: "best",
-                  why: "A seven would have bet by now. King-ten, king-nine, eights and nines call to see.",
+                  why: "A seven would mostly have bet by now. Nines, sixes, fives and king-six call to see. So do king-nine and king-ten, and you still win six in ten.",
                 },
                 {
                   id: "huge",
                   act: "bet",
                   size: 2,
-                  verdict: "fine",
-                  why: "Some kings do pay it, and against a curious one it's the better bet. King-nine starts to think. That argument is what the next module's for.",
+                  verdict: "wrong",
+                  why: "The pairs leave and the better kings don't. When they call $80 you're winning half the time, so it earns nothing.",
                 },
               ],
               explain:
@@ -1013,7 +999,7 @@ export const SECOND_BET: Lesson = {
               act: "bet",
               size: 1.5,
               verdict: "wrong",
-              why: "$62 gets you jacks and an education.",
+              why: "$60 gets you jacks and an education.",
             },
           ],
           explain:
@@ -1029,11 +1015,11 @@ export const SECOND_BET: Lesson = {
         id: "aq-clubs",
         title: "Top pair and the wrong card",
         start: {
-          table: { spot: flushTurn, at: onTurn },
+          table: { spot: flushTurn },
           question: {
             id: "turn",
             think: "choose",
-            concepts: ["scare-card", "pot-control"],
+            concepts: ["scare-card", "barrel"],
             kind: "act",
             prompt:
               "[Ad Qs] on [Qc 8c 5d]. They called $15. The turn is the [2c] and they check. $51.",
@@ -1041,70 +1027,70 @@ export const SECOND_BET: Lesson = {
               {
                 id: "check",
                 act: "check",
-                verdict: "best",
-                why: "Clubs called the flop and clubs just arrived. You have none. One more bet will do, and it can wait.",
+                verdict: "fine",
+                why: "Nothing terrible happens. Queens and eights just saw a card they'd have paid for.",
               },
               {
-                id: "small",
+                id: "half",
                 act: "bet",
-                size: 0.4,
-                verdict: "fine",
-                why: "Queens and single clubs still pay this. If you get raised, fold without a speech.",
+                size: 0.5,
+                verdict: "best",
+                why: "Worse queens, eights, and anybody with one big club. They outnumber the flushes by a long way.",
               },
               {
                 id: "big",
                 act: "bet",
-                size: 1,
+                size: 1.5,
                 verdict: "wrong",
-                why: "Queen-ten gets nervous, flushes don't. That's a big pot against the wrong half.",
+                why: "Queen-ten gets nervous and flushes don't. This is the size where the scary card starts working against you.",
               },
             ],
             explain:
-              "A three-bet hand on the flop, a two-bet hand on this turn. The card took one of them away.",
+              "The third club is a real card, and it's still only one card. About one call in ten is a flush. The rest are the people who were paying you a street ago. Bet, a bit smaller than you'd planned.",
           },
         },
         twists: [
           {
-            id: "river",
+            id: "raised",
             changes: "action",
             from: "start",
-            say: "You check. The river is the [7d] and they bet $20 into $51.",
-            table: { spot: flushTurn },
+            say: "You bet $25. They make it $85.",
+            table: { spot: flushRaise },
             question: {
-              id: "river",
+              id: "raised",
               think: "choose",
-              concepts: ["bluff-catcher", "giving-rope"],
+              concepts: ["check-raise", "scare-card"],
               kind: "act",
-              prompt: "$20 to you.",
+              prompt: "$60 more, for a $161 pot.",
               options: [
                 {
                   id: "fold",
                   act: "fold",
-                  verdict: "wrong",
-                  why: "To $20? A flush was going to ask for more than that.",
+                  verdict: "best",
+                  why: "A rec who called the flop and raises when the flush comes in has it, or two pair at the least.",
                 },
                 {
                   id: "call",
                   act: "call",
-                  verdict: "best",
-                  why: "Queens, eights and a missed straight draw all bet $20 here. You need about one in five.",
+                  verdict: "wrong",
+                  why: "You need to be good better than one time in four. Name the worse hand that raises here.",
                 },
                 {
-                  id: "raise",
-                  act: "raise",
-                  size: 1,
+                  id: "shove",
+                  act: "allin",
                   verdict: "wrong",
-                  why: "Worse folds, flushes don't. You had the right idea on the turn, keep it.",
+                  why: "They aren't folding a flush, and there's nothing else in there.",
                 },
               ],
               explain:
-                "That's your second bet. They placed it for you. Lose to a small flush sometimes and sleep well.",
+                "The good part of betting is that you were told. If you'd checked, you'd be finding this out on the river for more.",
             },
             shift:
-              "The check made your ace-queen look like nothing, and somebody with a queen of their own decided to find out.",
+              "Your hand was worth a bet and isn't worth a raise. Both of those were true before you put the $25 out.",
           },
         ],
-        lesson: "The flush card didn't make your hand bad. It made it smaller. Play a smaller pot.",
+        lesson:
+          "The flush card didn't make your hand bad. It made it smaller. Bet smaller, and believe the raise.",
       },
     },
     {
@@ -1147,7 +1133,7 @@ export const SECOND_BET: Lesson = {
           think: "choose",
           concepts: ["semi-bluff", "barrel"],
           kind: "act",
-          prompt: "$62. This reg folds small pairs on turns.",
+          prompt: "$41. This reg folds small pairs on turns.",
           options: [
             {
               id: "check",
@@ -1160,7 +1146,7 @@ export const SECOND_BET: Lesson = {
               act: "bet",
               size: 0.25,
               verdict: "wrong",
-              why: "$16 doesn't bother an eight. If you want folds, ask for them.",
+              why: "$10 doesn't bother an eight. If you want folds, ask for them.",
             },
             {
               id: "bet",

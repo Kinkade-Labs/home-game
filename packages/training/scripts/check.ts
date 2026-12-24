@@ -6,23 +6,30 @@
  *   bun scripts/check.ts glossary           the glossary
  *   bun scripts/check.ts bet-sizing --warn  the things a person should look at, too
  */
-import { GLOSSARY } from "../src/content";
+
 import { checkContent, type Problem } from "../src/content/check";
+import { GLOSSARY } from "../src/content/glossary";
 import { load } from "./load";
 
 const args = process.argv.slice(2);
 const withWarnings = args.includes("--warn");
 const only = args.find((a) => !a.startsWith("--"));
 
-const { modules, broken } = await load();
+const { modules, broken: files } = await load();
 const mine = (id: string) => !only || id === only || only.startsWith(`${id}.`);
+// Another module's file, half written, is its author's to fix.
+const broken = files.filter(({ file }) => mine(file.replace(/\.ts$/, "").split("/")[0] ?? ""));
 if (only && only !== "glossary" && !modules.some((m) => mine(m.id)) && !broken.length) {
   console.error(`No module "${only}". There are: ${modules.map((m) => m.id).join(", ")}`);
   process.exit(2);
 }
 const inScope = (p: Problem) =>
   !only || p.path === only || p.path.startsWith(`${only}.`) || p.path.startsWith(`${only} `);
-const problems = checkContent(modules, GLOSSARY).filter(inScope);
+// One that won't load says so once, not also that it's empty.
+const down = new Set(files.map(({ file }) => file.replace(/\.ts$/, "").split("/")[0]));
+const problems = checkContent(modules, GLOSSARY, only?.split(".")[0]).filter(
+  (p) => inScope(p) && !down.has(p.path.split(/[ .]/)[0]),
+);
 const errors = problems.filter((p) => p.severity === "error");
 const warnings = problems.filter((p) => p.severity === "warn");
 

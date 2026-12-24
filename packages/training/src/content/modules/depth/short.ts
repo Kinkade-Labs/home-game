@@ -13,8 +13,8 @@ const aceTen: Spot = {
 };
 const aceTenDeep = vary(aceTen, {
   id: "depth.at-deep",
-  stack: 400,
-  villains: { CO: { stack: 400 } },
+  stack: 300,
+  villains: { CO: { stack: 300 } },
 });
 const nineEight = vary(aceTen, { id: "depth.98-short", cards: "9h 8h" });
 const aceTenNit = vary(aceTen, { id: "depth.at-short-nit", villains: { CO: { type: "nit" } } });
@@ -26,6 +26,30 @@ const aceTenShoved: Spot = {
     flop: { cards: "Ts 6s 4d", acts: "BB check, CO bet 10, BB raise 30, CO allin" },
   },
 };
+
+/** The other chair: you have the draw, and they put you in. Flop, then the same $58 on the turn. */
+const drawShoved: Spot = {
+  id: "depth.98-put-in-flop",
+  stack: 80,
+  hero: "BTN",
+  cards: "9s 8s",
+  villains: { BB: { type: "rec" } },
+  line: {
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Ts 6s 4d", acts: "BB check, BTN bet 12, BB allin" },
+  },
+};
+const drawShovedTurn: Spot = {
+  ...drawShoved,
+  id: "depth.98-put-in-turn",
+  line: {
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Ts 6s 4d", acts: "BB check, BTN bet 12, BB call" },
+    turn: { card: "2d", acts: "BB bet 58" },
+  },
+};
+const drawTurnDeep = vary(drawShovedTurn, { id: "depth.98-turn-300", stack: 300 });
+const kingQueenShoved = vary(drawShoved, { id: "depth.kq-put-in-flop", cards: "Kh Qd" });
 
 const jackTen: Spot = {
   id: "depth.gutshot-last-chips",
@@ -127,7 +151,7 @@ export const short: Lesson = {
   id: "depth.short",
   title: "Forty blinds and falling",
   asks: "They've got $80. What's different?",
-  summary: "Two bets and it's over, so pairs go up and hands that need a miracle go down.",
+  summary: "Two bets and it's over. Pairs go up, and hands that dream of a big payday go down.",
   teaches: ["commitment"],
   steps: [
     {
@@ -158,24 +182,24 @@ export const short: Lesson = {
                 id: "call",
                 act: "call",
                 verdict: "wrong",
-                why: "You keep the pot small with a hand that wants all $80, and any spade gets a cheap look.",
+                why: "You keep the pot small with a hand that wants all $80, and every overcard gets a cheap look.",
               },
               {
                 id: "thirty",
                 act: "raise",
                 to: 30,
                 verdict: "fine",
-                why: "Good, as long as you know you've already called the rest. It lets a flush draw come along for part of the price.",
+                why: "Good, as long as you know you've already called the rest. It gives king-queen a chance to look at one more card.",
               },
               {
                 id: "all-in",
                 act: "allin",
                 verdict: "best",
-                why: "Only their $62 is in play. Worse tens and middle pairs call it, and a draw has to pay the whole bill now.",
+                why: "Only their $62 is in play. Worse tens and middle pairs call it, and king-queen gives up its six outs for nothing.",
               },
             ],
             explain:
-              "With $400 behind, one pair doesn't want to play for everything. With $62 behind, one pair *is* what people play for everything with. That's most of this lesson.",
+              "With $300 behind, one pair doesn't want to play for everything. With $62 behind, one pair *is* what people play for everything with. That's most of this lesson.",
           },
         },
       ],
@@ -205,7 +229,7 @@ export const short: Lesson = {
         },
         {
           kind: "text",
-          text: "Now be two different people looking at that price.\n\n**You have a pair of nines.** You might be good. If you're wrong it costs $62 and you were going home soon anyway. You call.\n\n**You have a {flush-draw}.** You get there about 35% of the time, which isn't 39%. And when the spade comes, what do you win? Nothing more. It's all in already. The big prize at the end of the draw has been taken off the shelf.",
+          text: "Now be three different people looking at that price.\n\n**You have a pair of nines.** You might be good. If you're wrong it costs $62 and you were going home soon anyway. You call.\n\n**You have [9s 8s].** Any spade, any seven, and nobody can charge you again on the turn. You win 48% of the time against ace-ten. You call, and you're right.\n\n**You have king-queen.** Six cards make a better pair, and that's 25%. You needed 39%. Deep, you might have called $20 to see one more card. For $62 there's nothing to see, so you go.",
         },
       ],
     },
@@ -226,7 +250,8 @@ export const short: Lesson = {
             buckets: [
               { id: "calls-ahead", label: "Calls, and beats you" },
               { id: "calls-behind", label: "Calls, and doesn't" },
-              { id: "folds", label: "Folds, or should" },
+              { id: "coin-flip", label: "Calls: near a coin flip" },
+              { id: "folds", label: "Folds" },
             ],
             items: [
               { id: "overpairs", label: "Jacks to aces", hands: "JJ-AA", in: "calls-ahead" },
@@ -247,27 +272,173 @@ export const short: Lesson = {
               },
               {
                 id: "spades",
-                label: "Small flush draws like [9s 8s] and [8s 7s]",
-                hands: "9s8s, 8s7s, 7s5s, 5s3s",
-                in: ["folds", "calls-behind"],
-                why: "They aren't getting the price. Plenty call anyway, and that's fine with you too.",
+                label: "Flush draws like [9s 8s], [8s 7s] and [Ks Js]",
+                hands: "9s8s, 8s7s, 7s5s, KsJs, QsJs, KsQs",
+                in: "coin-flip",
+                why: "They win between 48% and 57% against you and they needed 39%. It's a call, and most recs weren't doing the sum anyway.",
               },
               {
                 id: "big-cards",
                 label: "A-K, A-Q, K-Q offsuit that took a stab",
                 hands: "AKo, AQo, KQo",
                 in: "folds",
+                why: "Six outs at most, and a pot-size price.",
               },
             ],
             explain:
-              "Count the callers. 28 combos beat you, and the worse tens and middle pairs about match them; then add every flush draw that calls, plus the $27 you win on the spot when the big cards leave. That's why top pair is happy. Deep, the 28 would be nearly the whole list.",
+              "28 combos call and beat you. 32 call and don't. The six draws come out about even. And 30 combos of big cards leave you the $27 without a fight, when they'd have caught up one time in four. That's why top pair is happy. With $300 behind, the 28 would be most of what called.",
           },
         },
         {
           kind: "callout",
           tone: "key",
           title: "Which part of their range do you want gone?",
-          text: "Short stacks don't fold more or fold less. They fold **different hands**. Draws go, because there's nothing left to win. Pairs stay, because there's not much left to lose. So push at people who are drawing, and don't try to push anybody off a pair.",
+          text: "A shove on the flop moves two high cards and it moves gutshots. It doesn't move a pair, because there's not much left to lose, and it doesn't move a flush draw, because two cards for one price is a bargain. So shove because worse pairs will call. If your plan needs a pair to fold, you've got the wrong plan.",
+        },
+      ],
+    },
+    {
+      id: "the-draw-side",
+      title: "Now it's you with the draw",
+      blocks: [
+        {
+          kind: "text",
+          text: "Swap chairs. You're the one with $80 and [9s 8s], you bet, and a rec puts you in. “I'm short, it's a flush draw, it's my last sixty” isn't a reason to call or to fold. There's a price and there's a chance. Nothing else is coming.",
+        },
+        {
+          kind: "what-if",
+          whatIf: {
+            id: "nine-eight-spades",
+            title: "The same $58, flop and turn",
+            start: {
+              table: { spot: drawShoved },
+              question: {
+                id: "flop",
+                think: "choose",
+                concepts: ["flush-draw", "pot-odds"],
+                kind: "act",
+                prompt: "$58 to call, $103 in the middle. A spade or a seven gets you there.",
+                hint: "$58 to play for $161. And you see two cards.",
+                options: [
+                  {
+                    id: "fold",
+                    act: "fold",
+                    verdict: "wrong",
+                    why: "You need 36% and you've got about 45% against tens, sets and two pair.",
+                  },
+                  {
+                    id: "call",
+                    act: "call",
+                    verdict: "best",
+                    why: "Twelve cards help, you get two goes, and nobody can charge you for the second one.",
+                  },
+                ],
+                explain:
+                  "$58 ÷ $161 is 36%. Twelve outs twice is about 45%. Being all in is *good* for a draw here: you get to see the river without paying a turn bet.",
+              },
+            },
+            twists: [
+              {
+                id: "turn",
+                changes: "action",
+                from: "start",
+                say: "They only call the flop. The turn's a [2d], and now they put you in for the same $58.",
+                table: { spot: drawShovedTurn },
+                question: {
+                  id: "turn",
+                  think: "choose",
+                  concepts: ["flush-draw", "pot-odds"],
+                  kind: "act",
+                  prompt: "Still $58 to call. Still $103 in the middle.",
+                  options: [
+                    {
+                      id: "fold",
+                      act: "fold",
+                      verdict: "best",
+                      why: "One card. Twelve out of 46 is 26%, and you still need 36%.",
+                    },
+                    {
+                      id: "call",
+                      act: "call",
+                      verdict: "wrong",
+                      why: "Right a street ago at this exact price. Half your chances have been dealt.",
+                    },
+                  ],
+                  explain:
+                    "The price didn't change by a cent. You had two cards coming and now you have one, and there's no money behind to make up the difference when it hits.",
+                },
+                shift:
+                  "Same draw, same dollars, same need. Your 45% became 26%. On the flop short stacks help the draw; on the turn they kill it.",
+              },
+              {
+                id: "deep-turn",
+                changes: "depth",
+                from: "last",
+                say: "Same turn, same $58 bet. You both started with $300.",
+                table: { spot: drawTurnDeep },
+                question: {
+                  id: "deep-turn",
+                  think: "choose",
+                  concepts: ["implied-odds", "flush-draw"],
+                  kind: "act",
+                  prompt: "$58 to call, $103 in the middle, and they have $220 left behind it.",
+                  hint: "How much more would you need to win each time you hit?",
+                  options: [
+                    {
+                      id: "fold",
+                      act: "fold",
+                      verdict: "wrong",
+                      why: "Against somebody who bets big and folds rivers, sure. Most recs who bet this much want to see it through.",
+                    },
+                    {
+                      id: "call",
+                      act: "call",
+                      verdict: "best",
+                      why: "You need about $61 more on the river when you get there. There's $220, and they like their hand.",
+                    },
+                  ],
+                  explain:
+                    "You miss 34 times for every 12 hits, so each hit has to win about $164. The pot already has $103. The other $61 is one ordinary river bet. Watch out for the nine-high part of nine-high flush, but the money's there.",
+                },
+                shift:
+                  "Your chance is the same 26%. The money that wasn't there at $80 is back, and it turns a fold into a call.",
+              },
+              {
+                id: "king-queen",
+                changes: "cards",
+                from: "start",
+                say: "Back to $80 and the flop shove. You bet with [Kh Qd].",
+                table: { spot: kingQueenShoved },
+                question: {
+                  id: "king-queen",
+                  think: "choose",
+                  concepts: ["pot-odds", "overcard"],
+                  kind: "act",
+                  prompt: "Two overcards, no spade. $58 to call.",
+                  options: [
+                    {
+                      id: "fold",
+                      act: "fold",
+                      verdict: "best",
+                      why: "About 18% against what shoves here. You need twice that.",
+                    },
+                    {
+                      id: "call",
+                      act: "call",
+                      verdict: "wrong",
+                      why: "Six outs against one pair, and nearly none against a set. “I've put so much in” is $22.",
+                    },
+                  ],
+                  explain:
+                    "This is the hand a short shove gets rid of. It looks stronger than nine-eight and it's less than half as likely to win.",
+                },
+                shift:
+                  "The price stayed at 36%. King-queen was a prettier hand before the flop and it doesn't have the outs.",
+              },
+            ],
+            lesson:
+              "All in, a draw is only arithmetic. Two cards to come, a big draw gets there often enough. With one card you need money behind, and short stacks don't have any.",
+          },
         },
       ],
     },
@@ -300,13 +471,13 @@ export const short: Lesson = {
                 act: "bet",
                 size: 0.5,
                 verdict: "wrong",
-                why: "$26 folds the hands ace-high already beats.",
+                why: "$25 folds the hands ace-high already beats.",
               },
               {
                 id: "all-in",
                 act: "allin",
                 verdict: "wrong",
-                why: "It has to work 58% of the time. They have a king, an eight or a small pair most of the time, and $70 isn't a scary number.",
+                why: "It has to work 58% of the time. If every pair under the jack folds you're just about there, and those are the people who say “ah, it's only seventy”.",
               },
             ],
             explain:
@@ -393,8 +564,8 @@ export const short: Lesson = {
                 id: "thirty",
                 act: "raise",
                 to: 30,
-                verdict: "wrong",
-                why: "You'll call $50 more if they shove, so you don't gain a way out. You only let ace-queen see a flop first.",
+                verdict: "fine",
+                why: "It's the same commitment with a worse ending. You'll call $50 more if they shove, and if they only call, ace-queen gets to see a flop.",
               },
               {
                 id: "all-in",
@@ -494,7 +665,7 @@ export const short: Lesson = {
                 act: "raise",
                 to: 115,
                 verdict: "best",
-                why: "The button folds most of that, leaves their $10 behind, and you're heads-up with the short stack.",
+                why: "The button folds most of that and you're heads-up with the short stack.",
               },
               {
                 id: "all-in",
@@ -531,7 +702,7 @@ export const short: Lesson = {
                     id: "in",
                     label: "Get all of it in now",
                     verdict: "best",
-                    why: "Worse pairs pay and draws pay too much or leave.",
+                    why: "Worse pairs pay, and the two-overcard hands go home.",
                   },
                   {
                     id: "cheap",
@@ -554,40 +725,40 @@ export const short: Lesson = {
                 id: "deep",
                 changes: "depth",
                 from: "start",
-                say: "Same hand, same $10. You both started with $400.",
+                say: "Same hand, same $10. You both started with $300.",
                 table: { spot: aceTenDeep },
                 question: {
                   id: "deep",
                   think: "choose",
                   concepts: ["effective-stack", "deep"],
                   kind: "act",
-                  prompt: "$27 in the middle, $10 to call, $382 behind.",
+                  prompt: "$27 in the middle, $10 to call, $282 behind.",
                   options: [
                     {
                       id: "call",
                       act: "call",
-                      verdict: "best",
-                      why: "One pair, out of position, a long way from the end. Keep their tens and their nonsense in.",
+                      verdict: "fine",
+                      why: "It keeps the pot small from the bad seat, which is sensible. It also lets worse tens and every spade off cheaply.",
                     },
                     {
                       id: "raise",
                       act: "raise",
                       to: 45,
-                      verdict: "fine",
-                      why: "It charges the draws. It also starts a big pot from the bad seat, and you won't enjoy a re-raise.",
+                      verdict: "best",
+                      why: "Worse tens, nines, eights and spades all call. You can bet a good turn, and you can still get away if they come back over the top.",
                     },
                     {
                       id: "all-in",
                       act: "allin",
                       verdict: "wrong",
-                      why: "$392 to win $27. The 28 combos that beat you are pretty much the ones that call.",
+                      why: "$292 to win $27. Now the 28 combos that beat you are pretty much the ones that call.",
                     },
                   ],
                   explain:
-                    "The hands that call a big raise have changed. At $80 a pair of nines was in there. At $400 it's gone, and overpairs and sets are most of what's left.",
+                    "You still raise for the same people. What you've lost is the right to stop thinking. At $80 the raise was all of it. Here there's another $245 after it, and if this rec puts that in, a pair of tens is in trouble. Some good players just call to dodge that. Against somebody who calls this much, the $45 earns more.",
                 },
                 shift:
-                  "Their $10 bet means what it meant before, and so does your hand. What's different is who's still around by the time the money's in.",
+                  "Their $10 bet means what it meant before, and so does your hand. At $80 a re-raise was impossible. At $300 it's the thing you're watching for, and it's a fold.",
               },
               {
                 id: "nine-eight",
@@ -613,7 +784,7 @@ export const short: Lesson = {
                       id: "call",
                       act: "call",
                       verdict: "wrong",
-                      why: "Even if they gave you every chip they own on each seven, you'd be losing money.",
+                      why: "Pairing up wins you the odd one. It isn't enough, because even a seven that gets all $62 every time doesn't cover the misses.",
                     },
                     {
                       id: "all-in",
@@ -623,7 +794,7 @@ export const short: Lesson = {
                     },
                   ],
                   explain:
-                    "$10 looks tiny. But four outs in 47 cards means you miss nearly eleven times for each hit, and there isn't enough behind to pay for eleven misses. With $400 each this is a reasonable call.",
+                    "$10 looks tiny. But four outs in 47 cards means you miss nearly eleven times for each hit, and there isn't enough behind to pay for eleven misses. With $300 each this is a reasonable call.",
                 },
                 shift:
                   "Short stacks were the reason to put it all in with a pair. They're also the reason to throw this away. It's the same fact.",
@@ -636,49 +807,50 @@ export const short: Lesson = {
                 table: { spot: aceTenNit },
                 question: {
                   id: "nit",
-                  think: "choose",
-                  concepts: ["nit", "effective-stack"],
-                  kind: "act",
-                  prompt: "Same $10 bet, from somebody who's played three hands all evening.",
+                  think: "predict",
+                  concepts: ["nit", "effective-stack", "fold-equity"],
+                  kind: "choice",
+                  prompt:
+                    "Same $10 bet, from somebody who's played three hands all evening. Say you shove again. Where does the money come from this time?",
                   options: [
                     {
-                      id: "fold",
-                      act: "fold",
-                      verdict: "wrong",
-                      why: "Nits do bet ace-king here once when it misses. You're in good shape against that.",
-                    },
-                    {
-                      id: "call",
-                      act: "call",
+                      id: "folds",
+                      label: "From the times they fold",
                       verdict: "best",
-                      why: "It keeps ace-king and ace-queen in. If the last $62 goes in on the turn, you can let it go.",
+                      why: "Ace-king, ace-queen, nines, eights. They bet once, they missed or they're worried, and they let you have the $27.",
                     },
                     {
-                      id: "all-in",
-                      act: "allin",
+                      id: "worse",
+                      label: "From worse pairs calling, same as before",
                       verdict: "wrong",
-                      why: "Ace-king folds. Jacks, queens, kings and aces call.",
+                      why: "Which ones? Nines don't put in $62 against a check-raise. Not for this person.",
+                    },
+                    {
+                      id: "overpairs",
+                      label: "From overpairs getting scared and folding",
+                      verdict: "wrong",
+                      why: "Now and then with jacks. Queens and up have been waiting since dinner.",
                     },
                   ],
                   explain:
-                    "Against their whole betting range you're about even, because half of it is big cards that missed. Against the half that calls a shove you're in trouble. So don't make them choose.",
+                    "What calls is jacks to aces, sets and the odd ten, and you win about one in five of those. The shove still about pays for itself, because so much of what a nit bets here is big cards that missed. A plain call is just as good. And if the nit shoves over *your* raise, that's the one in five talking. Fold.",
                 },
                 shift:
-                  "The stack didn't make top pair good. Worse hands calling made top pair good. This person hasn't got many.",
+                  "You might press the same button and it isn't the same bet. Against the rec you wanted a call. Here you're hoping not to get one.",
               },
             ],
             lesson:
-              "Short stacks lower the bar for your pairs and raise it for your draws. But somebody still has to call with worse.",
+              "A short stack makes your pair big enough to play for everything. It doesn't make them call with worse. You still have to ask who's sitting there.",
           },
         },
       ],
     },
   ],
   takeaways: [
-    "No money behind means no threats: pairs call and draws lose their reason to.",
+    "A flop shove folds big cards and gutshots. Pairs and flush draws come along, and both of them should.",
+    "A draw facing all-in is a sum with no “later” in it. Two cards to come, usually call. One card, usually fold.",
     "Top pair is a stack hand at 40 blinds, against people who'll pay with less.",
-    "Once a third of your stack is in, act like all of it is.",
-    "Don't bluff a pair off its last $70, and don't chase a gutshot because the number's small.",
+    "Don't try to bluff a pair off its last $70, and don't chase a gutshot because the number's small.",
   ],
   drills: [
     {
@@ -776,23 +948,24 @@ export const short: Lesson = {
           think: "choose",
           concepts: ["commitment", "pot-odds"],
           kind: "act",
-          prompt: "They might well have jacks. Your move.",
+          prompt:
+            "They might well have jacks. It's the rec, down to the last of a buy-in. Your move.",
           options: [
             {
               id: "fold",
               act: "fold",
               verdict: "wrong",
-              why: "You'd need them to have you beat almost every time. This rec shoves tens, draws and stubborn nines too.",
+              why: "Right against somebody who only does this with jacks and better: you'd have about 14%. This person shoves king-ten and spades too.",
             },
             {
               id: "call",
               act: "call",
               verdict: "best",
-              why: "You win around 40% against tens, draws, overpairs and sets together.",
+              why: "Add up overpairs, sets, flush draws and worse tens and you win 38%.",
             },
           ],
           explain:
-            "You decided this when you made it $30. If the answer to “what if they shove?” was “fold”, the raise was the mistake.",
+            "Build it up. Jacks and better plus sets: you win 14%, and you'd fold. Add the flush draws: 22%, still short. Add king-ten, queen-ten and jack-ten: 38%, and it's a call. So the question to settle *before* you make it $30 is whether this person shoves a ten. A tired rec with $42 left does. A nit doesn't, and you'd fold to them.",
         },
       ],
     },
@@ -864,7 +1037,7 @@ export const short: Lesson = {
             },
           ],
           explain:
-            "They need 32% and a flush draw has about 20%. A pair doesn't do that sum, it just hopes. If you'd both had $600, those answers would start to swap over.",
+            "They need 32% and with one card to come a flush draw has about 20%. On the flop, with two cards to come, the same hand would have been right to call. A pair doesn't do that sum, it just hopes. If you'd both had $600, those answers would start to swap over.",
         },
       ],
     },
@@ -1155,44 +1328,6 @@ export const short: Lesson = {
         lesson:
           "Short stacks are good news for the hand that wants a call and bad news for the hand that wants a fold.",
       },
-    },
-    {
-      id: "deep-or-short-hand",
-      tags: { level: 1, street: "pre" },
-      questions: [
-        {
-          id: "pick",
-          think: "goal",
-          concepts: ["effective-stack", "implied-odds"],
-          kind: "pick",
-          prompt:
-            "A loose player raises. Which of these would you rather play when you both have $80 than when you both have $400?",
-          options: [
-            {
-              id: "kq",
-              label: "[Kd Qs]",
-              right: true,
-              why: "Top pair is the plan, and top pair's enough.",
-            },
-            { id: "aj", label: "[Ac Jh]", right: true },
-            { id: "99", label: "[9c 9h]", right: true },
-            {
-              id: "65",
-              label: "[6s 5s]",
-              right: false,
-              why: "It needs somewhere for the money to come from.",
-            },
-            {
-              id: "22",
-              label: "[2d 2c]",
-              right: false,
-              why: "You're paying $10 for a one-in-eight shot at $70.",
-            },
-          ],
-          explain:
-            "The first three make hands that win now. The last two make hands that win *big*, and big isn't available.",
-        },
-      ],
     },
     {
       id: "stack-of-your-own",

@@ -11,8 +11,7 @@ const LIKES_TO_STAB =
 
 export const jacksOutFront: Spot = {
   id: "multiway.jj-out-front",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "UTG",
   cards: "Jd Jh",
   villains: {
@@ -21,7 +20,7 @@ export const jacksOutFront: Spot = {
     BTN: { type: "reg", tendencies: ["stabs-when-checked-to"], notes: LIKES_TO_STAB },
   },
   line: {
-    pre: "UTG raise 20, HJ call, CO call, BTN call",
+    pre: "UTG raise 10, HJ call, CO call, BTN call",
     flop: { cards: "Js 9s 2c", acts: "" },
   },
 };
@@ -37,7 +36,7 @@ const jacksOnButton = vary(jacksOutFront, {
     BB: { type: "reg", tendencies: ["stabs-when-checked-to"], notes: LIKES_TO_STAB },
   },
   line: {
-    pre: "UTG call, BTN raise 20, SB call, BB call, UTG call",
+    pre: "UTG call, BTN raise 10, SB call, BB call, UTG call",
     flop: { cards: "Js 9s 2c", acts: "SB check, BB check, UTG check" },
   },
 });
@@ -52,7 +51,7 @@ const jacksStations = vary(jacksOutFront, {
 const jacksGotBet = vary(jacksOutFront, {
   id: "multiway.jj-somebody-bet",
   line: {
-    flop: { cards: "Js 9s 2c", acts: "UTG check, HJ check, CO bet 50, BTN call" },
+    flop: { cards: "Js 9s 2c", acts: "UTG check, HJ check, CO bet 25, BTN call" },
   },
 });
 const jacksCheckedThrough = vary(jacksOutFront, {
@@ -163,7 +162,7 @@ export const WILL_THEY_STAB: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You raise [Jd Jh] to $20 under the gun. Two {rec|recs} call, a {reg} calls on the button, and there it is: [Js 9s 2c]. $87 in the middle, $980 behind, and you have to go first.\n\nYou want a lot of money to go in. The only question is who should start.",
+          text: "You raise [Jd Jh] to $10 under the gun. Two {rec|recs} call, a {reg} calls on the button, and there it is: [Js 9s 2c]. $43 in the middle, $290 behind, and you have to go first.\n\nYou want a lot of money to go in. The only question is who should start.",
         },
         {
           kind: "question",
@@ -193,11 +192,11 @@ export const WILL_THEY_STAB: Lesson = {
                 act: "bet",
                 size: 1.5,
                 verdict: "wrong",
-                why: "$130 into three people who haven't said a word. The nines go, and the nines were half the point.",
+                why: "$65 into three people who haven't said a word. The nines go, and the nines were half the point.",
               },
             ],
             explain:
-              "Check, *because of who's behind you*. If I took away that one sentence about the button, it'd be much closer, and with three quiet players there I'd bet. The rest of this is about how to tell.",
+              "Check, *because of who's behind you*. It's closer than people think: with top set on a wet board, betting is never far wrong. Take away that one sentence about the button, put three quiet players there, and I'd bet. The rest of this is about how to tell.",
           },
         },
       ],
@@ -385,7 +384,7 @@ export const WILL_THEY_STAB: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You check, the first rec checks, the cutoff bets $50 and the button calls. This is what the check was *for*.\n\nAnd look what else you got. You've seen three decisions before making yours. One person has nothing, one has something he'd like to protect, and one has something he'd like to see a turn with.",
+          text: "You check, the first rec checks, the cutoff bets $25 and the button calls. This is what the check was *for*.\n\nAnd look what else you got. You've seen three decisions before making yours. One person has nothing, one has something he'd like to protect, and one has something he'd like to see a turn with.",
         },
         {
           kind: "question",
@@ -394,7 +393,7 @@ export const WILL_THEY_STAB: Lesson = {
             think: "choose",
             concepts: ["check-raise", "value-bet"],
             kind: "act",
-            prompt: "$187 in the middle, $50 to you.",
+            prompt: "$93 in the middle, $25 to you.",
             options: [
               {
                 id: "call",
@@ -407,18 +406,18 @@ export const WILL_THEY_STAB: Lesson = {
                 act: "raise",
                 size: 0.25,
                 verdict: "fine",
-                why: "$110 gets called, a lot. It also gets called by draws that would've paid more.",
+                why: "$55 gets called, a lot. It also gets called by draws that would've paid more.",
               },
               {
                 id: "big",
                 act: "raise",
                 size: 0.75,
                 verdict: "best",
-                why: "$230. The pairs and draws in there have already said they like this flop. Two of them are paying.",
+                why: "$115. The pairs and draws in there have already said they like this flop. You'll get at least one of them, often both.",
               },
             ],
             explain:
-              "You're better than 80% against the two of them. A raise this size sets up a turn bet and an easy river, and nobody holding a jack or eight spades feels like folding yet.",
+              "You're better than 80% against the two of them. One caller and there's about $300 in the middle with $175 behind, so the turn finishes it. And nobody holding a jack or two spades feels like folding yet.",
           },
         },
         {
@@ -436,7 +435,7 @@ export const WILL_THEY_STAB: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "And here's the other 42%. Everybody checked, the turn's the [4d], and there's still $87 in there.\n\nTemptation says check again, since the trap's still set. But they just told you something. Nobody liked that flop enough to bet it.",
+          text: "And here's the other 42%. Everybody checked, the turn's the [4d], and there's still $43 in there.\n\nTemptation says check again, since the trap's still set. But they just told you something. Nobody liked that flop enough to bet it.",
         },
         {
           kind: "question",
@@ -445,7 +444,7 @@ export const WILL_THEY_STAB: Lesson = {
             think: "choose",
             concepts: ["value-bet", "multiway"],
             kind: "act",
-            prompt: "First to act on the turn, $980 behind.",
+            prompt: "First to act on the turn, $290 behind.",
             options: [
               {
                 id: "check",
@@ -458,14 +457,14 @@ export const WILL_THEY_STAB: Lesson = {
                 act: "bet",
                 size: 0.75,
                 verdict: "best",
-                why: "$65. Nines, shy jacks, tens and spades all call, and now you've two bets to catch up with.",
+                why: "$30. Nines, shy jacks, tens and spades all call, and you've got the river to catch up with.",
               },
               {
                 id: "tiny",
                 act: "bet",
                 size: 0.2,
                 verdict: "fine",
-                why: "It'll get company. $17 with $980 behind isn't going to build much of anything.",
+                why: "It'll get company. $9 with $290 behind isn't going to build much of anything.",
               },
             ],
             explain:
@@ -507,7 +506,7 @@ export const WILL_THEY_STAB: Lesson = {
                 think: "choose",
                 concepts: ["stab"],
                 kind: "act",
-                prompt: "Two recs and that reg behind you. $87 in the middle.",
+                prompt: "Two recs and that reg behind you. $43 in the middle.",
                 options: [
                   {
                     id: "check",
@@ -532,7 +531,7 @@ export const WILL_THEY_STAB: Lesson = {
                 id: "button",
                 changes: "position",
                 from: "start",
-                say: "Same three people, same $20. You raised from the button this time, and all of them have already checked.",
+                say: "Same three people, same $10. You raised from the button this time, and all of them have already checked.",
                 table: { spot: jacksOnButton },
                 question: {
                   id: "button",
@@ -559,7 +558,7 @@ export const WILL_THEY_STAB: Lesson = {
                       act: "bet",
                       size: 1.5,
                       verdict: "wrong",
-                      why: "Three checks is mostly weak hands. $120 folds nearly all of them.",
+                      why: "Three checks is mostly weak hands. $60 folds most of them.",
                     },
                   ],
                   explain:
@@ -592,14 +591,14 @@ export const WILL_THEY_STAB: Lesson = {
                       act: "bet",
                       size: 0.33,
                       verdict: "best",
-                      why: "$29. There's one jack left and nobody's worried about anything. The sevens and pocket pairs will look you up for that.",
+                      why: "$14. There's one jack left and nobody's worried about anything. The sevens and pocket pairs will look you up for that.",
                     },
                     {
                       id: "pot",
                       act: "bet",
                       size: 1,
                       verdict: "wrong",
-                      why: "What calls $87 on this board? One jack and somebody's stubborn uncle.",
+                      why: "What calls $45 on this board? One jack and somebody's stubborn uncle.",
                     },
                   ],
                   explain:
@@ -619,7 +618,7 @@ export const WILL_THEY_STAB: Lesson = {
                   think: "choose",
                   concepts: ["station", "value-bet"],
                   kind: "act",
-                  prompt: "$87 in the middle, first to act.",
+                  prompt: "$43 in the middle, first to act.",
                   options: [
                     {
                       id: "check",
@@ -639,7 +638,7 @@ export const WILL_THEY_STAB: Lesson = {
                       act: "bet",
                       size: 0.85,
                       verdict: "best",
-                      why: "$74, and you'll get two callers as often as not. Pairs, {gutshot|gutshots}, spades, whatever's in there.",
+                      why: "$35, and you'll get two callers as often as not. Pairs, {gutshot|gutshots}, spades, whatever's in there.",
                     },
                   ],
                   explain:
@@ -884,7 +883,7 @@ export const WILL_THEY_STAB: Lesson = {
               act: "bet",
               size: 0.8,
               verdict: "best",
-              why: "$39. Nines, sixes, pocket pairs and hopeful overcards. All of them worse than aces.",
+              why: "$40. Nines, sixes, pocket pairs and hopeful overcards. All of them worse than aces.",
             },
           ],
           explain: "If they'll bet, check. If they'll only call, bet. Stations call.",
@@ -1091,7 +1090,7 @@ export const WILL_THEY_STAB: Lesson = {
             },
           ],
           explain:
-            "Spades, tens, queens and eights: that's about 20 cards out of 49. One pair on a wet board in a crowd can't give away many free ones.",
+            "Spades, tens, queens and eights: that's 20 cards out of the 47 you can't see. One pair on a wet board in a crowd can't give away many free ones.",
         },
       ],
     },
@@ -1187,6 +1186,7 @@ export const WILL_THEY_STAB: Lesson = {
           {
             id: "king-turn",
             changes: "action",
+            next: true,
             from: "last",
             say: "You make it $110. The reg folds, the rec calls. The turn's the [Kd].",
             table: { spot: eightsSmallBlind },
@@ -1246,14 +1246,14 @@ export const WILL_THEY_STAB: Lesson = {
                   act: "bet",
                   size: 0.75,
                   verdict: "best",
-                  why: "$32. New kings, sixes, sevens and spades call, and you've a river left to bet too.",
+                  why: "$30. New kings, sixes, sevens and spades call, and you've a river left to bet too.",
                 },
                 {
                   id: "overbet",
                   act: "bet",
                   size: 2,
                   verdict: "wrong",
-                  why: "Nobody's shown any interest. $84 won't change that.",
+                  why: "Nobody's shown any interest. $85 won't change that.",
                 },
               ],
               explain: "A king helped somebody, probably. Bet and find out who.",

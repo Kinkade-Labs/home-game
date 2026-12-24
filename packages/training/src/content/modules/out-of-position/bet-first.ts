@@ -35,15 +35,14 @@ const aceJackPassed: Spot = {
   },
 };
 
-const eightSevenBluff = jackNine("87-bluff", "8h 7h", "CO check, BTN bet 20, CO call", {
+const eightSevenBluff = jackNine("87-bluff", "8h 7h", "CO check, BTN bet 10, CO call", {
   turn: { card: "3d", acts: "CO check, BTN check" },
   river: { card: "4c", acts: "" },
 });
 
 const foursLead: Spot = {
   id: "out-of-position.44-lead",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BB",
   cards: "4s 4h",
   villains: {
@@ -52,7 +51,7 @@ const foursLead: Spot = {
     CO: { type: "reg", notes: "Bets one person often. Slows right down into three." },
   },
   line: {
-    pre: "UTG call, HJ call, CO raise 30, BB call, UTG call, HJ call",
+    pre: "UTG call, HJ call, CO raise 15, BB call, UTG call, HJ call",
     flop: { cards: "Kc Tc 4d", acts: "" },
   },
 };
@@ -77,16 +76,15 @@ const aceNineManiac = vary(aceNineRiver, {
 
 const jackTenTurn: Spot = {
   id: "out-of-position.jt-two-pair",
-  blinds: [2, 5],
-  stack: 700,
+  stack: 200,
   hero: "CO",
   cards: "Jd Td",
   villains: {
     BTN: { type: "rec", notes: "Small bet on the flop, then goes quiet. Calls, though." },
   },
   line: {
-    pre: "CO raise 20, BTN call",
-    flop: { cards: "Jh 7c 4s", acts: "CO check, BTN bet 15, CO call" },
+    pre: "CO raise 12, BTN call",
+    flop: { cards: "Jh 7c 4s", acts: "CO check, BTN bet 9, CO call" },
     turn: { card: "Tc", acts: "" },
   },
 };
@@ -104,8 +102,8 @@ const tensPassed: Spot = {
   },
 };
 
-const nineEightRiver = jackNine("98-river", "9h 8h", "CO check, BTN bet 20, CO call", {
-  turn: { card: "3d", acts: "CO check, BTN bet 50, CO call" },
+const nineEightRiver = jackNine("98-river", "9h 8h", "CO check, BTN bet 10, CO call", {
+  turn: { card: "3d", acts: "CO check, BTN bet 30, CO call" },
   river: { card: "6c", acts: "" },
 });
 
@@ -131,8 +129,7 @@ const straightRiver: Spot = {
 
 const queenFlushCrowd: Spot = {
   id: "out-of-position.aq-crowd-river",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "HJ",
   cards: "As Qs",
   villains: {
@@ -140,8 +137,8 @@ const queenFlushCrowd: Spot = {
     BTN: { type: "station" },
   },
   line: {
-    pre: "HJ raise 20, CO call, BTN call",
-    flop: { cards: "Ks 9s 4d", acts: "HJ check, CO bet 40, BTN call, HJ call" },
+    pre: "HJ raise 12, CO call, BTN call",
+    flop: { cards: "Ks 9s 4d", acts: "HJ check, CO bet 20, BTN call, HJ call" },
     turn: { card: "7c", acts: "HJ check, CO check, BTN check" },
     river: { card: "2s", acts: "" },
   },
@@ -163,7 +160,7 @@ export const betFirst: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You've been hanging on with [As Ts]. Called $35, called $80, and there it is, the [4s]. Best possible hand.\n\nFive lessons of letting them go first say check. They bet, you raise, everybody's happy. So before you do it, put yourself in the other chair.",
+          text: "You've been hanging on with [As Ts]. Called $20, called $45, and there it is, the [4s]. Best possible hand.\n\nSix lessons of letting them go first say check. They bet, you raise, everybody's happy. So before you do it, put yourself in the other chair.",
         },
         {
           kind: "question",
@@ -185,7 +182,7 @@ export const betFirst: Lesson = {
                 id: "bets",
                 label: "Bet again. They've got top pair and they've been betting",
                 verdict: "wrong",
-                why: "They were betting to get paid and to charge spades. The spades have been charged.",
+                why: "They were betting to get paid and to charge spades. That spade is what they were charging for.",
               },
               {
                 id: "folds",
@@ -195,7 +192,7 @@ export const betFirst: Lesson = {
               },
             ],
             explain:
-              "Nearly every jack checks this river. And if you **bet**? A-J has put $135 in this pot and would like to see. That's the whole lesson: they won't bet it, but they'll call it.",
+              "Nearly every jack checks this river. And if you **bet**? A-J has put $77 in this pot and would like to see. That's the whole lesson: they won't bet it, but they'll call it.",
           },
         },
       ],
@@ -283,33 +280,28 @@ export const betFirst: Lesson = {
             think: "choose",
             concepts: ["value-target", "elastic"],
             kind: "size",
-            prompt: "$277 in the middle, $665 behind. Set the bet.",
+            prompt: "$157 in the middle, $223 behind. Set the bet.",
             from: 0.15,
-            to: 2,
+            to: 1.4,
             bands: [
               {
-                upTo: 0.34,
+                upTo: 0.4,
                 verdict: "fine",
                 why: "They call. They'd have called more, and there are no more streets to make it up on.",
               },
               {
-                upTo: 0.75,
+                upTo: 1.05,
                 verdict: "best",
-                why: "Around $100 to $200. A jack can still talk itself into this.",
+                why: "Somewhere from $65 to $165. Jacks still talk themselves into it, and two pair doesn't need talking to.",
               },
               {
-                upTo: 1.2,
+                upTo: 1.4,
                 verdict: "fine",
-                why: "Some jacks still pay, and it's a lot when they do. You're losing about half of them.",
-              },
-              {
-                upTo: 2,
-                verdict: "wrong",
-                why: "The jacks are gone. You'll be called by sets and small flushes, and there aren't enough of either.",
+                why: "Nearly all of it. The sets and two pairs pay you more, and most of the jacks have gone.",
               },
             ],
             explain:
-              "Half the pot or so. If you know this person can't fold a jack, go up. If they looked sick when the spade came, come down. The number's about them.",
+              "In our bots' hands $80 gets called about two times in three, and $155 a bit under half, which comes to nearly the same money and slightly favours the big one. So pick from what you know about them. If this person can't fold a jack, go to the top. If they looked sick when the spade came, come down.",
           },
         },
       ],
@@ -321,7 +313,7 @@ export const betFirst: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "It works a street earlier, too. You have [Kh 9h], they bet the **small** one on the flop, you called, and the turn is the [9d]. Three nines.\n\nWhat's left of a $20 bet? Draws, sixes, ace-high, a few jacks. What do those do when you check? Mostly nothing. The small bet was all the courage they had.",
+          text: "It works a street earlier, too. You have [Kh 9h], they bet the **small** one on the flop, you called, and the turn is the [9d]. Three nines.\n\nWhat's left of a $10 bet? Draws, sixes, ace-high, a few jacks. What do those do when you check? Mostly nothing. The small bet was all the courage they had.",
         },
         {
           kind: "question",
@@ -330,7 +322,7 @@ export const betFirst: Lesson = {
             think: "choose",
             concepts: ["donk-bet", "value-target"],
             kind: "act",
-            prompt: "$87 in the middle, $760 behind. You're first.",
+            prompt: "$47 in the middle, $278 behind. You're first.",
             options: [
               {
                 id: "check",
@@ -343,14 +335,14 @@ export const betFirst: Lesson = {
                 act: "bet",
                 size: 0.7,
                 verdict: "best",
-                why: "Jacks, draws and stubborn pairs call $60, and none of them were going to bet it.",
+                why: "Jacks, draws and stubborn pairs call $35, and none of them were going to bet it.",
               },
               {
                 id: "tiny",
                 act: "bet",
                 size: 0.2,
                 verdict: "wrong",
-                why: "$17 to see a river with a flush draw. You're giving a discount on the one thing you don't want them to buy.",
+                why: "$9 to see a river with a flush draw. You're giving a discount on the one thing you don't want them to buy.",
               },
             ],
             explain:
@@ -379,7 +371,7 @@ export const betFirst: Lesson = {
             think: "choose",
             concepts: ["probe", "value-target"],
             kind: "act",
-            prompt: "Blank turn, $47 in the middle. You're first again.",
+            prompt: "Blank turn, $27 in the middle. You're first again.",
             options: [
               {
                 id: "check",
@@ -388,34 +380,67 @@ export const betFirst: Lesson = {
                 why: "The patient version, and right against someone who'll now bet for you. This button's shown you they'd rather call.",
               },
               {
-                id: "bet",
+                id: "half",
                 act: "bet",
-                size: 0.65,
-                verdict: "best",
-                why: "Nines, sixes and the draws all look you up for $31.",
+                size: 0.5,
+                verdict: "fine",
+                why: "They call $14. The same hands call twice that.",
               },
               {
-                id: "over",
+                id: "bet",
                 act: "bet",
-                size: 2,
-                verdict: "wrong",
-                why: "Who's calling $95 with a hand they wouldn't bet at $47?",
+                size: 1,
+                verdict: "best",
+                why: "Nines, sixes and the draws all look you up for $25. It's a small pot, so it's a small number.",
               },
             ],
             explain:
-              "They told you the top of their hands is missing. So A-J is now near enough the best hand out there, and the customers are small pairs. Two modest bets, turn and river, is about what they've got to spend.",
+              "They told you the top of their hands is missing. So A-J is now near enough the best hand out there, and the customers are small pairs. Two bets, turn and river, is about what they've got to spend.",
           },
         },
       ],
     },
     {
       id: "bluff-leads",
-      title: "A bluff from the front has to be loud",
+      title: "Leading with nothing",
       table: { spot: eightSevenBluff },
       blocks: [
         {
           kind: "text",
-          text: "Third use, and the rarest. You called $20 with [8h 7h], the turn checked through, and everything missed. Eight-high. You can't win this by checking.\n\nHere's the trouble with leading as a bluff. People don't believe leads. A small one looks like exactly what it is.",
+          text: "Third use, and the rarest. You called $10 with [8h 7h], the turn checked through, and everything missed. Eight-high. You can't win this by checking.\n\nThe usual advice is that a bluff from the front has to be loud, because people don't believe little leads. That's true if they've got a pair. So before you pick a number, ask what they've got.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "what-is-left",
+            think: "read",
+            concepts: ["range", "capped"],
+            kind: "choice",
+            prompt:
+              "They bet $10 on the flop, checked the turn, and the river's a [4c]. What's most of their range now?",
+            options: [
+              {
+                id: "pairs",
+                label: "Small pairs and nines, hoping to show down",
+                verdict: "wrong",
+                why: "Some of it. About one hand in four.",
+              },
+              {
+                id: "air",
+                label: "No pair: missed draws and ace-high",
+                verdict: "best",
+                why: "Nearly two hands in three. They poked at it once and stopped.",
+              },
+              {
+                id: "traps",
+                label: "Good hands that slowed down",
+                verdict: "wrong",
+                why: "A good hand bet $20 on that flop and bet again on the turn.",
+              },
+            ],
+            explain:
+              "$10 was mostly draws and hope, and none of it got there. Then they passed on the turn. That's a lot of hands that can't call anything.",
+          },
         },
         {
           kind: "question",
@@ -424,33 +449,28 @@ export const betFirst: Lesson = {
             think: "choose",
             concepts: ["bluff", "fold-equity"],
             kind: "size",
-            prompt: "Say you've decided to bluff. $87 in the middle. How much?",
+            prompt: "$47 in the middle. How much?",
             from: 0.2,
             to: 2,
             bands: [
               {
-                upTo: 0.6,
-                verdict: "wrong",
-                why: "Pocket fives will pay $40 to see it. So will ace-high, sometimes, out of irritation.",
-              },
-              {
-                upTo: 0.9,
-                verdict: "fine",
-                why: "Better. Little pairs start to go. The nines are still wondering.",
-              },
-              {
-                upTo: 1.6,
+                upTo: 0.8,
                 verdict: "best",
-                why: "About the pot or a bit more. It costs a pair of nines real money to be curious.",
+                why: "$20 to $35 folds about three in four of our bot recs. The misses go for any price, and the nines mostly weren't going.",
+              },
+              {
+                upTo: 1.3,
+                verdict: "fine",
+                why: "It adds a few small pairs to the folds. You're risking twice as much to get them.",
               },
               {
                 upTo: 2,
-                verdict: "fine",
-                why: "It folds the same nines as $110 does, and costs you more the times they have a jack.",
+                verdict: "wrong",
+                why: "$80 to win $47, and it folds the same missed draws that $25 did.",
               },
             ],
             explain:
-              "The hands you need gone are nines, small pairs and ace-high. A small bet asks if they're curious, and they are. A big one asks if they're sure. At the pot it has to work half the time, so save it for people who've checked twice and look as if they'd like to go home.",
+              "Loud is for pairs. If they'd bet twice and checked, there'd be jacks and nines over there, and a small bet would just get looked up. Here most of what's left has nothing, so pay the small price. If they do call, you've learned they had a pair, and it's over.",
           },
         },
         {
@@ -477,7 +497,7 @@ export const betFirst: Lesson = {
             think: "choose",
             concepts: ["donk-bet", "multiway"],
             kind: "act",
-            prompt: "$122 in the middle, $970 behind. First to act of four.",
+            prompt: "$61 in the middle, $285 behind. First to act of four.",
             options: [
               {
                 id: "check",
@@ -486,22 +506,22 @@ export const betFirst: Lesson = {
                 why: "The normal thing with a raiser behind, and good if they bet. Too often it goes check, check, check, club.",
               },
               {
-                id: "lead",
+                id: "small",
                 act: "bet",
-                size: 0.5,
-                verdict: "best",
-                why: "$60. The two in the middle call with tens, clubs and {gutshot|gutshots} before the raiser says a word.",
+                size: 0.33,
+                verdict: "fine",
+                why: "Everybody comes, for less than they'd have paid. There are clubs and straight draws out there.",
               },
               {
-                id: "pot",
+                id: "lead",
                 act: "bet",
-                size: 1.3,
-                verdict: "wrong",
-                why: "Now the tens and gutshots fold, and they're who you came for.",
+                size: 0.75,
+                verdict: "best",
+                why: "The two in the middle call with kings, tens, clubs and {gutshot|gutshots} before the raiser says a word.",
               },
             ],
             explain:
-              "Heads-up you asked “will they bet if I check?” In a crowd you also ask **who sits where**. Payers in between: lead, and get them in cheaply. Payers behind the raiser: check, let the bet go round, then raise with their money already in. There's a whole lesson on it in the next module.",
+              "Heads-up you asked “will they bet if I check?” In a crowd you also ask **who sits where**. Payers in between: lead, and get them in. Payers behind the raiser: check, let the bet go round, then raise with their money already in. There's a whole lesson on it in the next module.",
           },
         },
       ],
@@ -522,7 +542,7 @@ export const betFirst: Lesson = {
                 think: "choose",
                 concepts: ["donk-bet"],
                 kind: "act",
-                prompt: "You called twice. The flush is in. $277 in the middle.",
+                prompt: "You called twice. The flush is in. $157 in the middle.",
                 options: [
                   {
                     id: "check",
@@ -553,7 +573,7 @@ export const betFirst: Lesson = {
                   think: "choose",
                   concepts: ["reg", "check-raise"],
                   kind: "act",
-                  prompt: "$277 in the middle. You're first.",
+                  prompt: "$157 in the middle. You're first.",
                   options: [
                     {
                       id: "check",
@@ -566,7 +586,7 @@ export const betFirst: Lesson = {
                       act: "bet",
                       size: 0.5,
                       verdict: "fine",
-                      why: "You get your $140 from a jack. You let the missed draws off, and you never see a raise.",
+                      why: "You get your $80 from a jack. You let the missed draws off, and you never see a raise.",
                     },
                   ],
                   explain:
@@ -586,7 +606,7 @@ export const betFirst: Lesson = {
                   think: "choose",
                   concepts: ["bluff", "showdown-value"],
                   kind: "act",
-                  prompt: "Ace-high. $277 in the middle.",
+                  prompt: "Ace-high. $157 in the middle.",
                   options: [
                     {
                       id: "check",
@@ -605,7 +625,7 @@ export const betFirst: Lesson = {
                       id: "shove",
                       act: "allin",
                       verdict: "wrong",
-                      why: "$665 to win $277. It has to work seven times in ten against someone who's bet twice.",
+                      why: "$223 to win $157. It has to work six times in ten against someone who's bet twice.",
                     },
                   ],
                   explain:
@@ -626,7 +646,7 @@ export const betFirst: Lesson = {
                   concepts: ["value-target", "elastic"],
                   kind: "act",
                   prompt:
-                    "$117 in the middle. They bet the flop big, then gave up. You have the nuts.",
+                    "$67 in the middle. They bet the flop big, then gave up. You have the nuts.",
                   options: [
                     {
                       id: "check",
@@ -637,16 +657,16 @@ export const betFirst: Lesson = {
                     {
                       id: "half",
                       act: "bet",
-                      size: 0.55,
+                      size: 0.75,
                       verdict: "best",
-                      why: "$64 is a price a nine or a nervous jack can say yes to.",
+                      why: "$50 is a price a nervous jack can say yes to.",
                     },
                     {
                       id: "big",
                       act: "bet",
                       size: 1.7,
-                      verdict: "wrong",
-                      why: "$200 into $117 from someone who's only called. They'd need a flush to be that interested.",
+                      verdict: "fine",
+                      why: "$115 loses three out of four of them. The fourth pays well, so it isn't mad. It's a lot of silence, though.",
                     },
                   ],
                   explain:
@@ -657,7 +677,7 @@ export const betFirst: Lesson = {
               },
             ],
             lesson:
-              "You had the nuts in three of those and it never told you what to do. Whether you lead depends on what they'd do if you didn't.",
+              "Three times you had the best hand possible, and twice you bet it and once you checked it. The difference was what they'd do if you left it to them.",
           },
         },
       ],
@@ -666,7 +686,7 @@ export const betFirst: Lesson = {
   takeaways: [
     "Will they bet worse if I check? Will they bluff? Two noes, and it's your bet.",
     "Good hands lead. Big draws check and raise.",
-    "Price the lead for the pair that's going to call it. A bluff has to be loud.",
+    "Price a good hand for the pair that's going to call it. Before you bluff, ask whether they've even got a pair.",
     "Loose callers between you and the raiser? Bet into all of them.",
   ],
   drills: [
@@ -700,15 +720,15 @@ export const betFirst: Lesson = {
             {
               id: "lead",
               act: "bet",
-              size: 0.5,
+              size: 0.67,
               verdict: "best",
-              why: "A king pays about $75 and grumbles.",
+              why: "A king pays about $100 and grumbles.",
             },
             {
               id: "shove",
               act: "allin",
-              verdict: "wrong",
-              why: "$325 into $153. Now even the king can hear the hearts.",
+              verdict: "fine",
+              why: "$325 into $153. Sets and two pairs may still pay it. The kings can hear the hearts.",
             },
           ],
           explain:
@@ -831,13 +851,13 @@ export const betFirst: Lesson = {
           concepts: ["stab"],
           kind: "choice",
           prompt:
-            "They bet $15 on the flop, you called with [Jd Td], and the turn is the [Tc]. If you check, what's likeliest?",
+            "They bet $9 on the flop, you called with [Jd Td], and the turn is the [Tc]. If you check, what's likeliest?",
           options: [
             {
               id: "bet",
               label: "They bet bigger, to protect a jack",
               verdict: "wrong",
-              why: "A good jack would have bet more than $15 the first time.",
+              why: "A good jack would have bet more than $9 the first time.",
             },
             {
               id: "quiet",
@@ -849,7 +869,7 @@ export const betFirst: Lesson = {
               id: "raise",
               label: "They're waiting to trap you",
               verdict: "wrong",
-              why: "With $15? It'd be the cheapest trap in town.",
+              why: "With $9? It'd be the cheapest trap in town.",
             },
           ],
           explain: "“Goes quiet, but calls” is the exact description of someone you bet into.",
@@ -859,7 +879,7 @@ export const betFirst: Lesson = {
           think: "choose",
           concepts: ["donk-bet", "value-target"],
           kind: "act",
-          prompt: "$77 in the middle, $665 behind. Two pair.",
+          prompt: "$45 in the middle, $179 behind. Two pair.",
           options: [
             {
               id: "check",
@@ -872,7 +892,7 @@ export const betFirst: Lesson = {
               act: "bet",
               size: 0.7,
               verdict: "best",
-              why: "Jacks, tens, sevens with a draw, and K-Q all pay about $55.",
+              why: "Jacks, tens, sevens with a draw, and K-Q all pay about $30.",
             },
             {
               id: "small",
@@ -1058,7 +1078,7 @@ export const betFirst: Lesson = {
           concepts: ["showdown-value", "donk-bet"],
           kind: "act",
           prompt:
-            "You've called $20 and $50 with [9h 8h]. The river's the [6c], and it's on you. $187 in the middle.",
+            "You've called $10 and $30 with [9h 8h]. The river's the [6c], and it's on you. $107 in the middle.",
           options: [
             {
               id: "check",
@@ -1178,13 +1198,13 @@ export const betFirst: Lesson = {
           think: "choose",
           concepts: ["donk-bet", "value-target"],
           kind: "act",
-          prompt: "$187 in the middle, $740 behind.",
+          prompt: "$99 in the middle, $268 behind.",
           options: [
             {
               id: "check",
               act: "check",
               verdict: "wrong",
-              why: "Three checks and you win $187 with the best hand there is.",
+              why: "Three checks and you win $99 with the best hand there is.",
             },
             {
               id: "half",

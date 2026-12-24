@@ -4,38 +4,35 @@ import { tags } from "./spots";
 
 const recSpades: Spot = {
   id: "ranging.check-rec-spades",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "BTN",
   cards: "Ah Ks",
   villains: {
     BB: { type: "rec", notes: "Check-raised two pair on a flop with a flush draw earlier." },
   },
   line: {
-    pre: "BTN raise 20, BB call",
-    flop: { cards: "Kh 9s 8s", acts: "BB check, BTN bet 30, BB call" },
-    turn: { card: "3d", acts: "BB check, BTN bet 75, BB call" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Kh 9s 8s", acts: "BB check, BTN bet 15, BB call" },
+    turn: { card: "3d", acts: "BB check, BTN bet 35, BB call" },
     river: { card: "7s", acts: "BB check" },
   },
 };
 const nitStory: Spot = {
   id: "ranging.check-nit-story",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "BB",
   cards: "Kd Qd",
   villains: { UTG: { type: "nit" } },
   line: {
-    pre: "UTG raise 20, BB call",
-    flop: { cards: "Ks 8h 3d", acts: "BB check, UTG bet 25, BB call" },
-    turn: { card: "6c", acts: "BB check, UTG bet 75, BB call" },
-    river: { card: "2h", acts: "BB check, UTG bet 180" },
+    pre: "UTG raise 10, BB call",
+    flop: { cards: "Ks 8h 3d", acts: "BB check, UTG bet 12, BB call" },
+    turn: { card: "6c", acts: "BB check, UTG bet 35, BB call" },
+    river: { card: "2h", acts: "BB check, UTG bet 90" },
   },
 };
 const regStory: Spot = {
   id: "ranging.check-reg-story",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "Js Jd",
   villains: {
@@ -45,10 +42,10 @@ const regStory: Spot = {
     },
   },
   line: {
-    pre: "CO raise 15, BTN call",
-    flop: { cards: "9h 6h 2c", acts: "CO bet 12, BTN call" },
+    pre: "CO raise 8, BTN call",
+    flop: { cards: "9h 6h 2c", acts: "CO bet 6, BTN call" },
     turn: { card: "4s", acts: "CO check, BTN check" },
-    river: { card: "Kc", acts: "CO bet 100" },
+    river: { card: "Kc", acts: "CO bet 50" },
   },
 };
 const acesTurnedOver: Spot = {
@@ -111,15 +108,14 @@ const smallAndLast: Spot = {
 };
 const squeeze: Spot = {
   id: "ranging.check-who-has-what",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "SB",
   cards: "Kc Kh",
   villains: {
     HJ: { type: "maniac" },
     BTN: { type: "reg", notes: "Has re-raised the maniac three times tonight." },
   },
-  line: { pre: "HJ raise 25, CO fold, BTN call" },
+  line: { pre: "HJ raise 12, CO fold, BTN call" },
 };
 const heartBlocker: Spot = {
   id: "ranging.check-ace-of-hearts",
@@ -149,13 +145,12 @@ const plainCall: Spot = {
 };
 const checksTwice: Spot = {
   id: "ranging.check-twice",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 250,
   hero: "BB",
   cards: "6c 5c",
   villains: { BTN: { type: "reg" } },
   line: {
-    pre: "BTN raise 15, BB call",
+    pre: "BTN raise 8, BB call",
     flop: { cards: "Ts 9s 7d", acts: "BB check, BTN check" },
     turn: { card: "2h", acts: "BB check, BTN check" },
     river: { card: "Kd", acts: "" },
@@ -172,10 +167,11 @@ export const CHECKPOINT: DrillItem[] = [
       {
         id: "flop",
         think: "read",
+        at: { street: "flop", acts: 3 },
         concepts: ["range", "capped"],
         kind: "choice",
         prompt:
-          "You raised, she called in the big blind. Flop [Kh 9s 8s], she check-calls $30. Choose her range.",
+          "You raised, she called in the big blind. Flop [Kh 9s 8s], she check-calls $15. Choose her range.",
         options: [
           {
             id: "with-top",
@@ -193,7 +189,7 @@ export const CHECKPOINT: DrillItem[] = [
             id: "tight",
             label: "Good kings and flush draws only",
             verdict: "wrong",
-            why: "For $30 she's keeping her nines and eights. She's a rec with a pair.",
+            why: "For $15 she's keeping her nines and eights. She's a rec with a pair.",
           },
         ],
         explain: "One pair and draws. Remember which draws.",
@@ -201,15 +197,16 @@ export const CHECKPOINT: DrillItem[] = [
       {
         id: "turn",
         think: "read",
+        at: { street: "turn", acts: 3 },
         concepts: ["range"],
         kind: "choice",
-        prompt: "The turn is the [3d]. She check-calls $75. Now?",
+        prompt: "The turn is the [3d]. She check-calls $35. Now?",
         options: [
           {
             id: "same",
             label: "Exactly the same as on the flop",
             verdict: "wrong",
-            why: "The three didn't move it. $75 did.",
+            why: "The three didn't move it. $35 did.",
           },
           {
             id: "trimmed",
@@ -387,7 +384,7 @@ export const CHECKPOINT: DrillItem[] = [
         concepts: ["capped", "range"],
         kind: "sort",
         prompt:
-          "The maniac opens to $25, the reg just calls on the button. You're in the small blind. Whose hand could each of these be?",
+          "The maniac opens to $12, the reg just calls on the button. You're in the small blind. Whose hand could each of these be?",
         buckets: [
           { id: "maniac", label: "The maniac's" },
           { id: "reg", label: "The reg's" },
@@ -428,10 +425,11 @@ export const CHECKPOINT: DrillItem[] = [
       {
         id: "flop",
         think: "read",
+        at: { street: "flop", acts: 2 },
         concepts: ["nit", "range"],
         kind: "choice",
         prompt:
-          "A nit raises under the gun and bets $25 on [Ks 8h 3d]. You have K-Q. What's his range at this point?",
+          "A nit raises under the gun and bets $12 on [Ks 8h 3d]. You have K-Q. What's his range at this point?",
         options: [
           {
             id: "kings",
@@ -457,9 +455,10 @@ export const CHECKPOINT: DrillItem[] = [
       {
         id: "turn",
         think: "read",
+        at: { street: "turn", acts: 2 },
         concepts: ["nit", "barrel"],
         kind: "choice",
-        prompt: "Turn [6c]. He bets $75 into $92. What came out?",
+        prompt: "Turn [6c]. He bets $35 into $45. What came out?",
         options: [
           {
             id: "nothing",
@@ -487,7 +486,7 @@ export const CHECKPOINT: DrillItem[] = [
         think: "choose",
         concepts: ["nit", "polar"],
         kind: "act",
-        prompt: "River [2h]. He bets $180 into $242.",
+        prompt: "River [2h]. He bets $90 into $115.",
         options: [
           {
             id: "fold",
@@ -590,10 +589,11 @@ export const CHECKPOINT: DrillItem[] = [
       {
         id: "flop",
         think: "read",
+        at: { street: "flop", acts: 1 },
         concepts: ["range"],
         kind: "choice",
         prompt:
-          "He opens the cutoff and bets $12 on [9h 6h 2c], as he does on every flop. What do you know?",
+          "He opens the cutoff and bets $6 on [9h 6h 2c], as he does on every flop. What do you know?",
         options: [
           {
             id: "nothing",
@@ -619,6 +619,7 @@ export const CHECKPOINT: DrillItem[] = [
       {
         id: "turn",
         think: "read",
+        at: { street: "turn", acts: 1 },
         concepts: ["condensed", "showdown-value"],
         kind: "choice",
         prompt: "Turn [4s]. This time he checks. Better: what shape is he now?",
@@ -649,7 +650,7 @@ export const CHECKPOINT: DrillItem[] = [
         think: "read",
         concepts: ["polar", "bluff-catcher"],
         kind: "choice",
-        prompt: "River [Kc], and he bets $100 into $61. What does that make your jacks?",
+        prompt: "River [Kc], and he bets $50 into $31. What does that make your jacks?",
         options: [
           {
             id: "good",
@@ -667,7 +668,7 @@ export const CHECKPOINT: DrillItem[] = [
             id: "catcher",
             label: "A hand that only beats a bluff, same as nines would be",
             verdict: "best",
-            why: "Tens and eights aren't betting $100. It's a king or it's a missed draw.",
+            why: "Tens and eights aren't betting $50. It's a king or it's a missed draw.",
           },
         ],
         explain:
@@ -864,7 +865,7 @@ export const CHECKPOINT: DrillItem[] = [
   {
     id: "two-taps",
     table: { spot: checksTwice, at: { street: "river", acts: 0 } },
-    tags: tags(2, "river", "out", ["reg"]),
+    tags: tags(2, "river", "out", ["reg"], { depth: "normal" }),
     questions: [
       {
         id: "cut",
@@ -924,7 +925,7 @@ export const CHECKPOINT: DrillItem[] = [
         prompt:
           "The first hand again, at the river: [Kh 9s 8s 3d 7s], and she's checked. Tell it from the deal in one breath, then give two rough numbers: what beats your A-K and what doesn't.",
         model:
-          "Quarter of the deck in the big blind, minus the biggest pairs. Called the flop, so a pair or a draw, and two pair would have raised. Called $75, so good pairs and good draws. The seven made the spades and jack-ten. So it's about 14 flushes and 15 or so straights that beat me, less whatever she'd have bet, against 24 kings and a couple of dozen nines.",
+          "Quarter of the deck in the big blind, minus the biggest pairs. Called the flop, so a pair or a draw, and two pair would have raised. Called $35, so good pairs and good draws. The seven made the spades and jack-ten. So it's about 14 flushes and 15 or so straights that beat me, less whatever she'd have bet, against 24 kings and a couple of dozen nines.",
         points: [
           "Your story started before the flop",
           "Each street took something away for a reason",

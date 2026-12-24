@@ -4,16 +4,15 @@ import { eightsOnKing } from "./spots";
 
 /*
  * Who bets the river, and how much, comes from the app's practice players (src/bots, rangeAfter):
- * against the rec's $50, ace-seven beats 53% of what he holds; against his $130, 32%; against the
- * station's $50, 17%.
+ * against the rec's $20, ace-seven beats 52% of what he holds; against his $55, 33%; against the
+ * station's $20, 16%.
  */
 
 const onTurn = { street: "turn", acts: 1 } as const;
 
 const aceSeven: Spot = {
   id: "your-hand.ace-seven-high",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "Ah 7h",
   villains: {
@@ -24,15 +23,15 @@ const aceSeven: Spot = {
     },
   },
   line: {
-    pre: "BTN raise 25, BB call",
-    flop: { cards: "Js 9s 2c", acts: "BB check, BTN bet 25, BB call" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Js 9s 2c", acts: "BB check, BTN bet 10, BB call" },
     turn: { card: "4d", acts: "BB check, BTN check" },
-    river: { card: "2d", acts: "BB bet 50" },
+    river: { card: "2d", acts: "BB bet 20" },
   },
 };
 const aceSevenBig = vary(aceSeven, {
   id: "your-hand.ace-seven-high-big",
-  line: { river: { card: "2d", acts: "BB bet 130" } },
+  line: { river: { card: "2d", acts: "BB bet 55" } },
 });
 const aceSevenStation = vary(aceSeven, {
   id: "your-hand.ace-seven-high-station",
@@ -97,16 +96,14 @@ const aceKingMiss: Spot = {
 
 const flushRiver: Spot = {
   id: "your-hand.eights-flush-river",
-  blinds: [2, 5],
-  stack: 600,
   hero: "BTN",
   cards: "8d 8c",
   villains: { BB: { type: "rec" } },
   line: {
-    pre: "BTN raise 25, BB call",
+    pre: "BTN raise 10, BB call",
     flop: { cards: "Js 9s 2c", acts: "BB check, BTN check" },
     turn: { card: "4d", acts: "BB check, BTN check" },
-    river: { card: "Ts", acts: "BB bet 40" },
+    river: { card: "Ts", acts: "BB bet 16" },
   },
 };
 
@@ -147,7 +144,7 @@ export const showdown: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "$2/$5. You raised [Ah 7h] on the button, a rec called, and you bet $25 at [Js 9s 2c] with nothing in particular. He called. The turn is a red four, and he checks to you again.",
+          text: "You raised [Ah 7h] on the button, a rec called, and you bet $10 at [Js 9s 2c] with nothing in particular. He called. The turn is a red four, and he checks to you again.",
         },
         {
           kind: "question",
@@ -156,7 +153,7 @@ export const showdown: Lesson = {
             think: "choose",
             concepts: ["showdown-value", "pot-control"],
             kind: "act",
-            prompt: "$102 in the middle. You've got ace-high.",
+            prompt: "$41 in the middle. You've got ace-high.",
             options: [
               {
                 id: "check",
@@ -169,14 +166,14 @@ export const showdown: Lesson = {
                 act: "bet",
                 size: 0.5,
                 verdict: "wrong",
-                why: "Jacks call, nines call, spades call, queen-ten calls. King-queen folds, and you were beating king-queen.",
+                why: "Jacks call, nines call, spades call, queen-ten calls. A few king-highs fold, and you were beating king-high.",
               },
               {
                 id: "big",
                 act: "bet",
                 size: 1,
                 verdict: "wrong",
-                why: "Now nines might think about it. This man's thinking usually ends in a call, and you've put in $102 to find out.",
+                why: "Now nines might think about it. This man's thinking usually ends in a call, and you've put in $40 to find out.",
               },
             ],
             explain:
@@ -207,16 +204,16 @@ export const showdown: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "“I'll bet, to charge the draws.” “I'll bet, so I don't have to decide on the river.” Fine. Say you bet $60. Go through what he called the flop with.",
+          text: "“I'll bet, to charge the draws.” “I'll bet, so I don't have to decide on the river.” Fine. Say you bet $25. Go through what he called the flop with.",
         },
         {
           kind: "question",
           question: {
-            id: "sort-sixty",
+            id: "sort-nervous",
             think: "predict",
             concepts: ["showdown-value", "value-target"],
             kind: "sort",
-            prompt: "What does each group do about $60?",
+            prompt: "What does each group do about $25?",
             buckets: [
               { id: "folds-worse", label: "Folds, and you were beating it" },
               { id: "calls-draw", label: "Calls, drawing to beat you" },
@@ -252,8 +249,8 @@ export const showdown: Lesson = {
                 id: "leftovers",
                 label: "K-Q and Q-8 suited",
                 hands: "KQ, Q8s",
-                in: "folds-worse",
-                why: "A {gutshot} and high hopes. They mostly fold now, and they were your customers at showdown.",
+                in: ["folds-worse", "calls-draw"],
+                why: "A {gutshot} and high hopes. Some stay for one more. The ones that leave were losing to you.",
               },
             ],
             explain:
@@ -264,7 +261,7 @@ export const showdown: Lesson = {
           kind: "callout",
           tone: "trap",
           title: "The nervous bet",
-          text: "It folds what you beat and gets called by what beats you. If your reason for betting is about how **you** feel (“so I know where I am”, “so I don't have to decide later”), it's probably this one. Name a better hand that folds or a worse hand that calls. No name, no bet.",
+          text: "It folds what you beat and gets called by what beats you. If your reason for betting is about how **you** feel (“so I know where I am”, “so I don't have to decide later”), it's probably this one. Name a better hand that folds or a worse hand that calls. No name, no bet.\n\nYou've met it before, with tens on a queen-high flop. It wears a different hand every time.",
         },
       ],
     },
@@ -300,12 +297,12 @@ export const showdown: Lesson = {
     },
     {
       id: "river-fifty",
-      title: "The river, and he bets $50",
+      title: "The river, and he bets $20",
       table: { spot: aceSeven },
       blocks: [
         {
           kind: "text",
-          text: "Back to ace-seven. You checked the turn, the river pairs the deuce, and he bets $50 into $102.\n\nYou showed him weakness on the turn. So before you fold ace-high in disgust, ask who makes **this** bet.",
+          text: "Back to ace-seven. You checked the turn, the river pairs the deuce, and he bets $20 into $41.\n\nYou showed him weakness on the turn. So before you fold ace-high in disgust, ask who makes **this** bet.",
         },
         {
           kind: "question",
@@ -350,8 +347,8 @@ export const showdown: Lesson = {
           kind: "math",
           title: "What your call needs",
           lines: [
-            { say: "You pay $50 to play for", sum: "102 + 50 + 50", is: 202, unit: "$" },
-            { say: "So you need to be good", sum: "50 / 202", is: 25, unit: "%" },
+            { say: "You pay $20 to play for", sum: "41 + 20 + 20", is: 81, unit: "$" },
+            { say: "So you need to be good", sum: "20 / 81", is: 25, unit: "%" },
           ],
         },
         {
@@ -396,7 +393,7 @@ export const showdown: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Same cards, same river. He bets $130 instead.\n\nThat isn't what hope costs. Recs find big bets when they've got big hands, and here it's a deuce, a slow-played set, a full house. The practice rec's $130 is a hand you beat about a third of the time, and at that price you'd need 36%. In real life, from most people, it's less than a third.",
+          text: "Same cards, same river. He bets $55 instead.\n\nThat isn't what hope costs. Recs find big bets when they've got big hands, and here it's a deuce, a slow-played set, a full house. The practice rec's $55 is a hand you beat about a third of the time, and at that price you'd need 36%. In real life, from most people, it's less than a third.",
         },
         {
           kind: "question",
@@ -424,7 +421,7 @@ export const showdown: Lesson = {
               },
               {
                 id: "big",
-                label: "Turn checked through, draws missed, he bets one and a half times the pot",
+                label: "Turn checked through, draws missed, he bets a good bit more than the pot",
                 in: "fold",
               },
               {
@@ -439,7 +436,7 @@ export const showdown: Lesson = {
                 in: "fold",
                 why: "You were hoping he'd missed. He didn't.",
               },
-              { id: "raise", label: "You bet, he check-raises", in: "fold" },
+              { id: "raise", label: "You bet, he {check-raise|check-raises}", in: "fold" },
             ],
             explain:
               "Three warnings: the pot's been growing, the bet's big, or the card just finished the draw you were hoping he had. With none of them, call. With one of them, usually fold. With two, go and get a coffee.",
@@ -488,7 +485,7 @@ export const showdown: Lesson = {
                 think: "choose",
                 concepts: ["bluff-catcher"],
                 kind: "act",
-                prompt: "The turn checked through. He bets $50 into $102.",
+                prompt: "The turn checked through. He bets $20 into $41.",
                 options: [
                   {
                     id: "fold",
@@ -511,14 +508,14 @@ export const showdown: Lesson = {
                 id: "big",
                 changes: "size",
                 from: "start",
-                say: "Everything's the same, except he bets $130.",
+                say: "Everything's the same, except he bets $55.",
                 table: { spot: aceSevenBig },
                 question: {
                   id: "big",
                   think: "choose",
                   concepts: ["bluff-catcher", "bet-sizing-tell"],
                   kind: "act",
-                  prompt: "$130 into $102.",
+                  prompt: "$55 into $41.",
                   options: [
                     {
                       id: "fold",
@@ -543,14 +540,14 @@ export const showdown: Lesson = {
                 id: "fives",
                 changes: "cards",
                 from: "start",
-                say: "Back to $50. You've got [5h 5c] this time, not ace-high.",
+                say: "Back to $20. You've got [5h 5c] this time, not ace-high.",
                 table: { spot: fivesInstead },
                 question: {
                   id: "fives",
                   think: "choose",
                   concepts: ["bluff-catcher"],
                   kind: "act",
-                  prompt: "A pair now, if a small one. He bets $50.",
+                  prompt: "A pair now, if a small one. He bets $20.",
                   options: [
                     {
                       id: "fold",
@@ -582,14 +579,14 @@ export const showdown: Lesson = {
                 id: "station",
                 changes: "player",
                 from: "start",
-                say: "Ace-seven, $50 again. This time the bet comes from a {station}, his second river bet of the night.",
+                say: "Ace-seven, $20 again. This time the bet comes from a {station}, his second river bet of the night.",
                 table: { spot: aceSevenStation },
                 question: {
                   id: "station",
                   think: "choose",
                   concepts: ["station", "bluff-catcher"],
                   kind: "act",
-                  prompt: "Same $50, same board.",
+                  prompt: "Same $20, same board.",
                   options: [
                     {
                       id: "fold",
@@ -735,10 +732,10 @@ export const showdown: Lesson = {
         {
           id: "flop-why",
           think: "goal",
+          at: { street: "flop", acts: 3 },
           concepts: ["showdown-value", "pot-control"],
           kind: "choice",
-          prompt:
-            "On the flop, [Ks 8d 3c], you checked and he bet $12. You called with second pair. What was the call for?",
+          prompt: "You checked, he bet $12, and you called with second pair. What's the call for?",
           options: [
             {
               id: "improve",
@@ -1010,7 +1007,7 @@ export const showdown: Lesson = {
           concepts: ["bluff-catcher", "scare-card"],
           kind: "act",
           prompt:
-            "Eights again. Flop and turn checked through, the river is the [Ts], and he bets $40 into $52.",
+            "Eights again. Flop and turn checked through, the river is the [Ts], and he bets $16 into $21.",
           options: [
             {
               id: "fold",
@@ -1120,7 +1117,7 @@ export const showdown: Lesson = {
               act: "bet",
               size: 0.25,
               verdict: "fine",
-              why: "Very close. If he really does call with any deuce, this picks up a dollar or so.",
+              why: "It costs you pennies. Deuces and middle pairs do call a small one, and so do all the jacks.",
             },
             {
               id: "big",
@@ -1131,7 +1128,7 @@ export const showdown: Lesson = {
             },
           ],
           explain:
-            "You beat about two-thirds of what he has, which sounds like a bet. But half of what he has is a busted draw that's never calling. Count only the callers and it's a coin flip. That's the line between thin value and showdown.",
+            "You beat about two-thirds of what he has, which sounds like a bet. But most of that is busted draws and ace-high, and they aren't calling. Count only the hands that call even $11 and you beat little more than a third of them. To bet for value you need to beat more than half. That's the line between thin value and showdown.",
         },
       ],
     },

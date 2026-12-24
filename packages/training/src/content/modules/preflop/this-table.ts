@@ -8,8 +8,7 @@ const BORROWED =
 
 const queenFour: Spot = {
   id: "preflop.queen-four-deep",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 500,
   hero: "BTN",
   cards: "Qh 4h",
   villains: {
@@ -18,7 +17,7 @@ const queenFour: Spot = {
   },
   line: { pre: "UTG fold, HJ fold, CO fold" },
 };
-const queenFourShort = vary(queenFour, { id: "preflop.queen-four-short", stack: 200 });
+const queenFourShort = vary(queenFour, { id: "preflop.queen-four-short", stack: 100 });
 const queenFourReg = vary(queenFour, {
   id: "preflop.queen-four-reg",
   villains: {
@@ -63,8 +62,7 @@ const callersWaiting: Spot = {
 
 const jackFiveDeep: Spot = {
   id: "preflop.jack-five-button-deep",
-  blinds: [2, 5],
-  stack: 1200,
+  stack: 500,
   hero: "BTN",
   cards: "Js 5s",
   villains: {
@@ -86,8 +84,7 @@ const sevenSixShort = vary(kingJackShort, { id: "preflop.seven-six-eighty", card
 
 const aceQueenRegs: Spot = {
   id: "preflop.ace-queen-anywhere",
-  blinds: [2, 5],
-  stack: 600,
+  stack: 250,
   hero: "CO",
   cards: "Ac Qs",
   villains: { BTN: { type: "reg" }, SB: { type: "nit" }, BB: { type: "station" } },
@@ -108,7 +105,7 @@ export const THIS_TABLE: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Folded to you on the button at $2/$5, with $1,000 in front of everyone. [Qh 4h] isn't in the range you just learned. Then again, look who's in the blinds.",
+          text: "It's late, everybody has topped up twice, and there's $500 in front of each of you at $1/$2. It's folded to you on the button. [Qh 4h] isn't in the range you just learned. Then again, look who's in the blinds.",
         },
         {
           kind: "question",
@@ -134,9 +131,9 @@ export const THIS_TABLE: Lesson = {
               {
                 id: "raise",
                 act: "raise",
-                to: 20,
+                to: 10,
                 verdict: "best",
-                why: "One of them folds too many flops and the other plays too many hands. You're last to act against both, with 200 blinds behind.",
+                why: "One of them folds too many flops and the other plays too many hands. You're last to act against both, with $490 left to play with.",
               },
             ],
             explain:
@@ -190,11 +187,11 @@ export const THIS_TABLE: Lesson = {
             { label: "Borrowed: deep, soft blinds", range: BORROWED, tone: "air" },
             { label: "The default 38%", range: BUTTON, tone: "medium" },
           ],
-          note: "About 200 big blinds, two weak players in the blinds, nobody re-raising. Take one of those away and hand the extras back.",
+          note: "About $400 or more at $1/$2, two weak players in the blinds, nobody re-raising. Take one of those away and hand the extras back.",
         },
         {
           kind: "text",
-          text: "Mostly that's suited junk, because deep stacks are what pay for flushes and straights. Depth decides *which* hands you add as well as how many.\n\nAt $80 it goes the other way: you want pairs and big cards that make top pair right now, and the small suited hands are the first to go. There's nobody to win $300 from.",
+          text: "Mostly that's suited junk, because deep stacks are what pay for flushes and straights. Depth decides *which* hands you add as well as how many.\n\nAt $80 it goes the other way: you want pairs and big cards that make top pair right now, and the small suited hands are the first to go. There's nobody to win $300 from.\n\nMost of our nights sit in between, at $200 to $300. Take the nearest few, hands like Q-4 and K-8 offsuit, when the blinds are as soft as these two. Leave the 6-3s alone.",
         },
         {
           kind: "question",
@@ -379,7 +376,7 @@ export const THIS_TABLE: Lesson = {
         },
         {
           kind: "text",
-          text: "Before you open, look left and find the short stacks. If one of them is likely to shove or call it off, only raise hands you'd be glad to go all the way with against that stack. That means pairs, big aces and big kings. The suited stuff can wait for someone with money.",
+          text: "Before you open, look left and find the short stacks. If one of them is likely to shove or call it off, only raise hands you'd be glad to go all the way with against that stack. That means pairs, big aces and big kings. The suited stuff can wait for someone with money. Later on there's a whole lesson about calling these.",
         },
       ],
     },
@@ -399,7 +396,7 @@ export const THIS_TABLE: Lesson = {
                 think: "choose",
                 concepts: ["exploit", "deep"],
                 kind: "act",
-                prompt: "$1,000 stacks, a rec and a whale in the blinds.",
+                prompt: "$500 stacks, a rec and a whale in the blinds.",
                 options: [
                   {
                     id: "fold",
@@ -410,7 +407,7 @@ export const THIS_TABLE: Lesson = {
                   {
                     id: "raise",
                     act: "raise",
-                    to: 20,
+                    to: 10,
                     verdict: "best",
                     why: "Deep, last to act, and against people who make mistakes later.",
                   },
@@ -423,7 +420,7 @@ export const THIS_TABLE: Lesson = {
                 id: "short",
                 changes: "depth",
                 from: "start",
-                say: "Same people, same hand. Everybody has **$200** instead.",
+                say: "Same people, same hand. It's early, and everybody has **$100**.",
                 table: { spot: queenFourShort },
                 question: {
                   id: "short",
@@ -436,18 +433,18 @@ export const THIS_TABLE: Lesson = {
                       id: "fold",
                       act: "fold",
                       verdict: "best",
-                      why: "$20 in, $180 behind, maybe two bets of poker. Not enough room to earn it back.",
+                      why: "$10 in, $90 behind, maybe two bets of poker. Not enough room to earn it back.",
                     },
                     {
                       id: "raise",
                       act: "raise",
-                      to: 20,
+                      to: 10,
                       verdict: "wrong",
                       why: "You're still better than they are. You just won't get enough decisions to prove it.",
                     },
                   ],
                   explain:
-                    "When the hearts do come, there's $180 to win instead of $980. When they don't, there's hardly room for a second bet.",
+                    "When the hearts do come, there's $90 to win instead of $490. When they don't, there's hardly room for a second bet.",
                 },
                 shift: "Your edge over them didn't shrink. The time you'd have to use it did.",
               },
@@ -455,7 +452,7 @@ export const THIS_TABLE: Lesson = {
                 id: "ace-king",
                 changes: "cards",
                 from: "last",
-                say: "Still $200 stacks. You look down at [As Kd] instead.",
+                say: "Still $100 stacks. You look down at [As Kd] instead.",
                 table: { spot: aceKingShort },
                 question: {
                   id: "ace-king",
@@ -468,7 +465,7 @@ export const THIS_TABLE: Lesson = {
                     {
                       id: "raise",
                       act: "raise",
-                      to: 25,
+                      to: 12,
                       verdict: "best",
                       why: "Happy at any depth, and happiest when one pair can play for the lot.",
                     },
@@ -476,11 +473,11 @@ export const THIS_TABLE: Lesson = {
                       id: "limp",
                       act: "call",
                       verdict: "wrong",
-                      why: "The whale would have called $25 with nine-six.",
+                      why: "The whale would have called $12 with nine-six.",
                     },
                   ],
                   explain:
-                    "Ace-king was never on a loan. It makes top pair, top kicker, and with $175 behind that's a hand you can put it all in with.",
+                    "Ace-king was never on a loan. It makes top pair, top kicker, and with $88 behind that's a hand you can put it all in with.",
                 },
                 shift:
                   "Shallow stacks killed Q-4 and did ace-king a favor. Depth changes *which* hands you like before it changes how many.",
@@ -489,7 +486,7 @@ export const THIS_TABLE: Lesson = {
                 id: "reg",
                 changes: "player",
                 from: "start",
-                say: "Back to $1,000 and Q-4. The whale's gone home and a **reg** has the big blind. They've re-raised your button twice in an hour.",
+                say: "Back to $500 and Q-4. The whale's gone home and a **reg** has the big blind. They've re-raised your button twice in an hour.",
                 table: { spot: queenFourReg },
                 question: {
                   id: "reg",
@@ -507,9 +504,9 @@ export const THIS_TABLE: Lesson = {
                     {
                       id: "raise",
                       act: "raise",
-                      to: 20,
+                      to: 10,
                       verdict: "wrong",
-                      why: "You'll be folding to $80 often enough, and when you do see a flop it's against the better player.",
+                      why: "You'll be folding to $40 often enough, and when you do see a flop it's against the better player.",
                     },
                   ],
                   explain:
@@ -543,7 +540,7 @@ export const THIS_TABLE: Lesson = {
           think: "choose",
           concepts: ["exploit", "in-position"],
           kind: "act",
-          prompt: "$1,200 stacks at $2/$5. Folded to you.",
+          prompt: "$500 each at $1/$2. Folded to you.",
           options: [
             {
               id: "fold",
@@ -554,7 +551,7 @@ export const THIS_TABLE: Lesson = {
             {
               id: "raise",
               act: "raise",
-              to: 20,
+              to: 10,
               verdict: "best",
               why: "The nit folds, and the big blind calls and then folds most flops. That's two ways to win without a hand.",
             },
@@ -566,7 +563,7 @@ export const THIS_TABLE: Lesson = {
             },
           ],
           explain:
-            "Deep, last to act, and against somebody who quits when they miss, which is about two flops in three. Below $400 or so, or with a station in the big blind, let it go.",
+            "Deep, last to act, and against somebody who quits when they miss, which is about two flops in three. Below $300 or so, or with a station in the big blind, let it go.",
         },
       ],
     },
@@ -736,7 +733,7 @@ export const THIS_TABLE: Lesson = {
             {
               id: "raise",
               act: "raise",
-              to: 20,
+              to: 10,
               verdict: "best",
               why: "It's near the top of the range from any seat, against any of these three.",
             },
@@ -744,7 +741,7 @@ export const THIS_TABLE: Lesson = {
               id: "limp",
               act: "call",
               verdict: "wrong",
-              why: "The station would have paid $20. The nit would have folded something like 7-7.",
+              why: "The station would have paid $10. The nit would have folded something like 5-5.",
             },
           ],
           explain:

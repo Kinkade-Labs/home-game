@@ -76,6 +76,18 @@ const eightsNit = vary(eightsShove, {
   villains: { BB: { type: "nit", notes: "Has played four hands since dinner." } },
 });
 
+/** You bet and got raised, so the two of you aren't putting in the same amount. */
+export const queenJackRaised: Spot = {
+  id: "math.price-raised",
+  hero: "HJ",
+  cards: "Qd Jd",
+  villains: { BB: { type: "rec", notes: "Raises when he likes it. Likes quite a few things." } },
+  line: {
+    pre: "HJ raise 10, BB call",
+    flop: { cards: "Qs 8c 3h", acts: "BB check, HJ bet 15, BB raise 45" },
+  },
+};
+
 export const PRICE: Lesson = {
   id: "math.price",
   title: "What does this call need?",
@@ -174,7 +186,7 @@ export const PRICE: Lesson = {
             ["$25 into $70", "A third: 20%", "20.8%"],
             ["$110 into $140", "A bit over two-thirds: 30%", "30.6%"],
           ],
-          note: "Everything's inside a point. Your guess about his hand is off by ten, so this will do.",
+          note: "Everything's inside a point. Rounding costs you about two at worst, until the bet's bigger than the pot. Your guess about his hand is off by ten, so this will do.",
         },
         { kind: "tool", tool: "odds", title: "Try some ugly ones", preset: { pot: 53, bet: 35 } },
         {
@@ -240,6 +252,40 @@ export const PRICE: Lesson = {
           tone: "trap",
           title: "Three to one isn't one in three",
           text: "“Three to one” counts losses against wins: three of one, one of the other, four in all. If somebody at the table hands you odds, add one before you use them.",
+        },
+      ],
+    },
+    {
+      id: "when-add-two-breaks",
+      title: "When “add two” stops working",
+      table: { spot: queenJackRaised },
+      blocks: [
+        {
+          kind: "text",
+          text: "“Add two” is for one bet, with nobody else in. Then his stack and yours are the same size. Here they aren't: you bet $15, he made it $45, and you only owe $30.\n\nSo go back one step, to the version that works everywhere. Count what's in the middle **right now**, in units of **what you owe**. Then add one, for the chips you're about to put in.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "raised-price",
+            think: "predict",
+            concepts: ["pot-odds"],
+            kind: "number",
+            prompt:
+              "$81 in the middle, bets and all. It's $30 more to you. What does calling need?",
+            hint: "How many $30s are there in $81? Add one.",
+            answer: 27,
+            within: 3,
+            unit: "%",
+            explain:
+              "Not quite three $30s in there, so a bit under 1 in 4: call it 27%. Exactly, 30 ÷ 111 is 27.0%.\n\nIf you'd looked at his $45 and added two, you'd have said 36% and folded hands that were fine. The $15 you'd already bet is part of the pot now, and it's helping to pay for this call.",
+          },
+        },
+        {
+          kind: "callout",
+          tone: "key",
+          title: "One rule for everything",
+          text: "What's in the middle, counted in your calls, plus one. It handles raises, extra callers and the $2 you had in the blind. “Add two” is the same rule with his bet already counted for you.",
         },
       ],
     },
@@ -391,7 +437,7 @@ export const PRICE: Lesson = {
                   concepts: ["pot-odds", "multiway"],
                   kind: "choice",
                   prompt:
-                    "$33 was in there, two people have put in $15, and it's $15 to you. What happened to your call?",
+                    "$33 was in there, two people have put in $15, and it's $15 to you. That's four $15s and a bit. What happened to your call?",
                   options: [
                     {
                       id: "both",
@@ -413,7 +459,7 @@ export const PRICE: Lesson = {
                     },
                   ],
                   explain:
-                    "15 out of 78 is 19%, so calling is easy. Just notice that the price and your chances moved in opposite directions, and only one of them was on the table for everybody to see.",
+                    "Four and a bit in the middle, plus yours: one in five. Exactly, 15 out of 78 is 19%, so calling is easy. Just notice that the price and your chances moved in opposite directions, and only one of them was on the table for everybody to see.",
                 },
                 shift:
                   "Still a call, and for a different mix of reasons: a much better price on a slightly worse hand.",
@@ -422,7 +468,7 @@ export const PRICE: Lesson = {
                 id: "queen-jack",
                 changes: "cards",
                 from: "start",
-                say: "One caller fewer, $15 again. You have [Qs Js].",
+                say: "Just the two of you again, and $15. You have [Qs Js].",
                 table: { spot: queenJack, at: heartsFlop },
                 question: {
                   id: "queen-jack",
@@ -441,7 +487,7 @@ export const PRICE: Lesson = {
                       id: "call",
                       act: "call",
                       verdict: "wrong",
-                      why: "28% is a decent price. You win about 9% against the hands he bets.",
+                      why: "28% is a decent price. Against the hands he bets you'd win something like one time in ten, and that's if he let you see both cards.",
                     },
                   ],
                   explain:
@@ -460,6 +506,7 @@ export const PRICE: Lesson = {
   ],
   takeaways: [
     "How many of his bets were already in the pot? Add two. That's your one-in-something.",
+    "Raised, or somebody called first? Count the whole middle in units of what you owe, and add one.",
     "Third, half, pot, double: one in five, one in four, one in three, two in five.",
     "If more money can still go in, the price is where you start.",
   ],
@@ -651,18 +698,20 @@ export const PRICE: Lesson = {
           think: "predict",
           concepts: ["pot-odds"],
           kind: "number",
-          prompt: "Flop [Jd 8c 4h]: he bet $10 into $21. What did your call need?",
+          at: { street: "flop", acts: 2 },
+          prompt: "Top pair. He bets $10 into $21. What does your call need?",
           answer: 25,
           within: 2,
           unit: "%",
-          explain: "Half pot, one in four. Top pair, easy call.",
+          explain: "Half pot, one in four. Easy call.",
         },
         {
           id: "turn",
           think: "predict",
           concepts: ["pot-odds"],
           kind: "number",
-          prompt: "Turn [2d]: he bet $27 into $41. And that one?",
+          at: { street: "turn", acts: 2 },
+          prompt: "You called, and he bets $27 into $41. And this one?",
           answer: 28,
           within: 3,
           unit: "%",
@@ -674,7 +723,7 @@ export const PRICE: Lesson = {
           think: "predict",
           concepts: ["pot-odds"],
           kind: "choice",
-          prompt: "River [5s]: $95 into $95. How often do you have to be good?",
+          prompt: "Now it's $95 into $95. How often do you have to be good?",
           options: [
             { id: "quarter", label: "One in four", verdict: "wrong", why: "That's half pot." },
             {
@@ -770,7 +819,7 @@ export const PRICE: Lesson = {
           within: 3,
           unit: "%",
           explain:
-            "About four $8s in there already, plus your own: one in five. Exactly, 8 ÷ 41 is 19.5%. (No “add two” here. You're only paying $8, and everyone else's money is already counted.)",
+            "About four $8s in there already, plus your own: one in five. Exactly, 8 ÷ 41 is 19.5%. Your $2 blind is one of the things paying for this.",
         },
         {
           id: "enough",
@@ -813,12 +862,12 @@ export const PRICE: Lesson = {
           think: "predict",
           concepts: ["pot-odds"],
           kind: "number",
-          prompt: "$2/$5, and it's got big. He bets $130 into $190. What do you need?",
+          prompt: "It's got big. He bets $65 into $95. What do you need?",
           answer: 29,
           within: 3,
           unit: "%",
           explain:
-            "Two-thirds of $190 is about $127. So 2 in 7, 29%. The exact answer is 130 ÷ 450, or 28.9%. Same sum as $13 into $19. Drop the zero if it helps.",
+            "Two-thirds of $95 is about $63. So 2 in 7, 29%. The exact answer is 65 ÷ 225, or 28.9%. It's the same sum when it's $650 into $950, and it's the same sum when it's $6. Only your pulse changes.",
         },
       ],
     },
@@ -886,7 +935,7 @@ export const PRICE: Lesson = {
                 "65 ÷ 151 is 43%. The bet got more than half again as big and the bar hardly noticed. If he shoved $65 only with better hands, that would be different, and it would have nothing to do with the price.",
             },
             shift:
-              "It looks frightening and changes nearly nothing. Same range, same call, three more points to clear.",
+              "It looks frightening, and it asks for three more points from a hand that had plenty to spare.",
           },
           {
             id: "nit",
@@ -922,7 +971,7 @@ export const PRICE: Lesson = {
           },
         ],
         lesson:
-          "A bigger bet moved the bar three points. A different person moved your chances by forty. Do the price quickly, then spend your time on the person.",
+          "A bigger bet moved the bar three points. A different person moved your chances by about fifty. Do the price quickly, then spend your time on the person.",
       },
     },
   ],

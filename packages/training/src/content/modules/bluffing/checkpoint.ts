@@ -2,7 +2,7 @@ import type { Spot } from "../../../spot";
 import type { DrillItem } from "../../types";
 import { LAST_TO_ACT } from "./spots";
 
-/** Eight missed hands: four bluffs at most (nitAce, eightSevenHearts, regAce, ninesPair small). */
+/** Four of these are bluffs: nitAce, queenJackPairedRiver, eightSevenReg, and sixFiveNine for a little. */
 export const nitAce: Spot = {
   id: "bluffing.cp-76-nit-ace",
   hero: "BTN",
@@ -221,11 +221,11 @@ export const checkpoint: DrillItem[] = [
             act: "bet",
             size: 0.66,
             verdict: "best",
-            why: "Pocket jacks and tens are gone, and ace-nine from a nit doesn't enjoy $30 with a king on the board.",
+            why: "Pocket jacks and ten-x are gone, and ace-nine from a nit doesn't enjoy $30 with a king on the board.",
           },
         ],
         explain:
-          "The hand that folds: jacks, tens, and a lot of his weak aces. He's shown no interest for two streets and he's somebody who lets go. If he'd called the turn too, you'd check.",
+          "The hands that fold: pocket jacks, a ten, and a lot of his weak aces. He's shown no interest for two streets and he's somebody who lets go. If he'd called the turn too, you'd check.",
       },
     ],
     tags: { level: 2, players: ["nit"], street: "river", depth: "normal", ...LAST_TO_ACT },
@@ -234,6 +234,38 @@ export const checkpoint: DrillItem[] = [
     id: "king-ten-hearts",
     table: { spot: kingTenHearts },
     questions: [
+      {
+        id: "turn",
+        at: { street: "turn", acts: 1 },
+        think: "choose",
+        concepts: ["semi-bluff", "barrel"],
+        kind: "act",
+        prompt:
+          "Queen-seven-deuce, two hearts, and you've got two of them. He called $15. The nine gives you a gutshot as well. He checks, $55.",
+        options: [
+          {
+            id: "check",
+            act: "check",
+            verdict: "fine",
+            why: "Twelve cards make your hand and this one's free. You let ace-high and the sevens off.",
+          },
+          {
+            id: "bet",
+            act: "bet",
+            size: 0.73,
+            verdict: "best",
+            why: "Ace-high and weak sevens go, and when they don't you've got nine hearts and three jacks.",
+          },
+          {
+            id: "shove",
+            act: "allin",
+            verdict: "wrong",
+            why: "$273 into $55. What calls that has you crushed until you hit.",
+          },
+        ],
+        explain:
+          "He folds about four times in ten and you get there about one time in four when he doesn't. Either one alone wouldn't pay for the bet.",
+      },
       {
         id: "who",
         think: "predict",
@@ -265,7 +297,7 @@ export const checkpoint: DrillItem[] = [
         think: "choose",
         concepts: ["unblock", "bluff"],
         kind: "act",
-        prompt: "$134 in the middle. King-high.",
+        prompt: "$135 in the middle. King-high.",
         options: [
           {
             id: "check",
@@ -289,7 +321,7 @@ export const checkpoint: DrillItem[] = [
           },
         ],
         explain:
-          "Bad river, wrong cards. On a king-high-looking brick like the trey you could argue. Here you say “good game” to yourself and check.",
+          "Bad river, wrong cards. If the river had been a trey you could argue. Here you check and say “nice hand”.",
       },
     ],
     tags: { level: 3, players: ["rec"], street: "river", depth: "deep", ...LAST_TO_ACT },
@@ -366,7 +398,7 @@ export const checkpoint: DrillItem[] = [
         concepts: ["showdown-value"],
         kind: "choice",
         prompt:
-          "Jack-seven-trey-trey-deuce. He called the flop, then two checks. If you bet $27 into $41, what are the hands that fold?",
+          "Jack-seven-trey-trey-deuce. He called the flop, then two checks. If you bet $25 into $41, what are the hands that fold?",
         options: [
           {
             id: "worse",
@@ -378,9 +410,9 @@ export const checkpoint: DrillItem[] = [
             id: "sevens",
             label: "Mostly sevens and pocket pairs",
             verdict: "wrong",
-            why: "A few. The rest look at $27 and call, on a board this harmless.",
+            why: "A few. The rest look at $25 and call, on a board this harmless.",
           },
-          { id: "jacks", label: "Mostly jacks", verdict: "wrong", why: "Top pair for $27? No." },
+          { id: "jacks", label: "Mostly jacks", verdict: "wrong", why: "Top pair for $25? No." },
         ],
         explain: "Two lists, nearly the same hands on both.",
       },
@@ -409,7 +441,7 @@ export const checkpoint: DrillItem[] = [
             act: "bet",
             size: 2,
             verdict: "wrong",
-            why: "To get a seven out? For $82 to win $41, with a hand that was winning half the time?",
+            why: "To get a seven out? For $80 to win $41, with a hand that was winning half the time?",
           },
         ],
         explain: "With nine-eight in your hand this same bet is a good one.",
@@ -516,6 +548,39 @@ export const checkpoint: DrillItem[] = [
     id: "eight-seven-reg",
     table: { spot: eightSevenReg },
     questions: [
+      {
+        id: "turn",
+        at: { street: "turn", acts: 1 },
+        think: "choose",
+        concepts: ["semi-bluff", "scare-card"],
+        kind: "act",
+        prompt:
+          "Ten-six-trey. You bet $20 with a gutshot and the reg called. The king of clubs comes and he checks. $72 in the middle.",
+        options: [
+          {
+            id: "check",
+            act: "check",
+            verdict: "wrong",
+            why: "That king is your sort of card, and it gave you a flush draw. You'll seldom have a better one to bet.",
+          },
+          {
+            id: "bet",
+            act: "bet",
+            size: 0.76,
+            verdict: "best",
+            why: "Sixes, small pairs and ace-high go now. Tens mostly stay, and you've got nine clubs and three nines against them.",
+          },
+          {
+            id: "huge",
+            act: "bet",
+            size: 2,
+            verdict: "wrong",
+            why: "It folds a ten today, for more than you need to pay. And the kings and sets that call you have a lot of your stack.",
+          },
+        ],
+        explain:
+          "He folds about half the time here, which pays for the bet before you count a single club. The tens that call are the ones to think about on the river.",
+      },
       {
         id: "who",
         think: "read",
@@ -673,7 +738,7 @@ export const checkpoint: DrillItem[] = [
         concepts: ["read", "bluff"],
         kind: "act",
         prompt:
-          "Ace-ten-four, a jack, and the four pairs. Your flush didn't come and you're first to act with nine-high. $94 in the middle.",
+          "Ace-ten-four, a jack, and the four pairs. Your flush didn't come and you're first to act with nine-high. $107 in the middle.",
         options: [
           {
             id: "check",
@@ -769,7 +834,7 @@ export const checkpoint: DrillItem[] = [
           },
         ],
         explain:
-          "Both your bets were good. This is what the other times look like, and it costs $30 less than calling to feel better about it. Fold and deal the next one.",
+          "Both your bets were good. This is what the other times look like. Fold, and keep the $70 for the next one.",
       },
     ],
     tags: { level: 2, players: ["rec"], street: "turn", depth: "deep", ...LAST_TO_ACT },
@@ -804,7 +869,7 @@ export const checkpoint: DrillItem[] = [
             act: "bet",
             size: 1.5,
             verdict: "wrong",
-            why: "$32 to fold out ace-high. It would work beautifully and win you what you already had.",
+            why: "$30 to fold out ace-high. It would work beautifully and win you what you already had.",
           },
         ],
         explain: "Not every river needs an idea.",
@@ -854,6 +919,7 @@ export const checkpoint: DrillItem[] = [
         {
           id: "turn",
           changes: "action",
+          next: true,
           from: "last",
           say: "He calls $12. The turn's the [4h]. He checks.",
           table: { spot: queenJackDiamonds, at: { street: "turn", acts: 1 } },
@@ -893,6 +959,7 @@ export const checkpoint: DrillItem[] = [
         {
           id: "river",
           changes: "action",
+          next: true,
           from: "last",
           say: "He calls $30. The river's the [Th]. He checks.",
           table: { spot: queenJackDiamonds },
@@ -914,7 +981,7 @@ export const checkpoint: DrillItem[] = [
                 act: "bet",
                 size: 0.33,
                 verdict: "fine",
-                why: "At the missed eight-sevens and king-queens. There aren't so many, and you have a queen and a jack.",
+                why: "At the missed eight-sevens and king-queens. There aren't so many, and you've got a queen and a jack yourself.",
               },
               {
                 id: "pot",

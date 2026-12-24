@@ -3,10 +3,10 @@ import type { Lesson } from "../../types";
 import { LAST_TO_ACT, sevenSix } from "./spots";
 
 /**
- * Two counts here. The blank turn (5h), facing $140: jacks 51, nines 42, club draws 15,
- * open-enders 30, J9 and 55 12 stay; KTo, Q8o and 88, 77, 44 (39) go. The river after the flush
- * card and a $40 call: nines 42, missed straight draws 48, a bare ace of clubs 9, TT and 88 12
- * fold to $260; quiet flushes 7 and sets and J9 15 call; the 51 jacks go either way.
+ * Two counts here. The blank turn (5h), facing $70: jacks 51, club draws 15,
+ * open-enders 30 and 55 3 stay; KTo, Q8o and 88, 77, 44 (39) go; the 42 nines go either way.
+ * The river after the flush card and a $20 call: nines 42, missed straight draws 48, a bare ace of clubs 9, TT and 88 12
+ * fold to $125; quiet flushes 7 and sets 6 call; the 51 jacks go either way.
  */
 export const sevenSixBlank = vary(sevenSix, {
   id: "bluffing.76-blank-turn",
@@ -14,11 +14,11 @@ export const sevenSixBlank = vary(sevenSix, {
 });
 export const sevenSixNoClub = vary(sevenSix, {
   id: "bluffing.76-no-club-river",
-  line: { turn: { card: "5h", acts: "BB check, BTN bet 40, BB call" } },
+  line: { turn: { card: "5h", acts: "BB check, BTN bet 20, BB call" } },
 });
 export const sevenSixRaisedTurn = vary(sevenSix, {
   id: "bluffing.76-turn-raised",
-  line: { turn: { card: "5c", acts: "BB check, BTN bet 40, BB raise 140" }, river: null },
+  line: { turn: { card: "5c", acts: "BB check, BTN bet 20, BB raise 70" }, river: null },
 });
 export const sevenSixTrapper = vary(sevenSix, {
   id: "bluffing.76-trapper",
@@ -89,7 +89,7 @@ export const theCap: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Jack-nine-deuce, two clubs. You bet $25 with [7d 6d], he called. He raises two pair and sets on boards like this, you've seen it, so he hasn't got one. The turn's the five of hearts: nothing.\n\nThis is what people call {capped}. And everyone's been told what you do to a capped range.",
+          text: "Jack-nine-deuce, two clubs. You bet $12 with [7d 6d], he called. He raises two pair and sets on boards like this, you've seen it, so he hasn't got one. The turn's the five of hearts: nothing.\n\nThis is what people call {capped}. And everyone's been told what you do to a capped range.",
         },
         {
           kind: "question",
@@ -98,7 +98,7 @@ export const theCap: Lesson = {
             think: "choose",
             concepts: ["capped", "fold-equity"],
             kind: "act",
-            prompt: "He checks. $92 in the middle. You have seven-high and a {gutshot}.",
+            prompt: "He checks. $45 in the middle. You have seven-high and a {gutshot}.",
             options: [
               {
                 id: "check",
@@ -109,16 +109,16 @@ export const theCap: Lesson = {
               {
                 id: "small",
                 act: "bet",
-                to: 40,
+                to: 20,
                 verdict: "wrong",
                 why: "He calls that with everything that called the flop. Less than one in five go.",
               },
               {
                 id: "huge",
                 act: "bet",
-                size: 1.5,
+                to: 70,
                 verdict: "wrong",
-                why: "It has to work 60% of the time. He folds a couple of gutshots and his small pairs, which is about 20%.",
+                why: "It has to work 61% of the time. Gutshots and small pairs go, and the weaker nines. We'll count it, and it doesn't get there.",
               },
             ],
             explain:
@@ -134,7 +134,25 @@ export const theCap: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "A cap is a hole at the top. It's found by asking what's **missing**. The bluff depends on what's **left**, which is a separate question that gets skipped because the first one felt so clever.",
+          text: "A cap is a hole at the top. You find it by asking what's **missing**: here it's the sets and jack-nine, which he'd have raised.",
+        },
+        {
+          kind: "range",
+          title: "What called $12 on jack-nine-deuce",
+          board: "Jc 9c 2s 5h",
+          dead: "7d 6d",
+          layers: [
+            { label: "Small pairs", range: "88, 77, 55, 44", tone: "air" },
+            { label: "Straight draws", range: "QT, T8, KTo, Q8o", tone: "draw" },
+            { label: "Nines", range: "A9, K9s, Q9s, T9, 98", tone: "medium" },
+            { label: "Jacks", range: "AJ, KJ, QJ, JT, J8s", tone: "value" },
+            { label: "Gone: he raised them", range: "JJ, 99, 22, J9", tone: "gone" },
+          ],
+          note: "The grid can't show suits: another 15 club draws belong in here too.",
+        },
+        {
+          kind: "text",
+          text: "The bluff depends on what's **left**. That's a separate question, and it gets skipped because the first one felt so clever. So look at everything around the hole.",
         },
         {
           kind: "question",
@@ -143,7 +161,7 @@ export const theCap: Lesson = {
             think: "predict",
             concepts: ["capped", "range"],
             kind: "sort",
-            prompt: "Say you did fire $140 on this turn. Who stays?",
+            prompt: "Say you did fire $70 on this turn. Who stays?",
             buckets: [
               { id: "stays", label: "Stays" },
               { id: "goes", label: "Goes" },
@@ -159,8 +177,8 @@ export const theCap: Lesson = {
                 id: "nines",
                 label: "Nines: A-9 to 9-8",
                 hands: "A9, K9s, Q9s, T9, 98",
-                in: "stays",
-                why: "A few of the weaker ones let go. Not enough to plan on.",
+                in: ["stays", "goes"],
+                why: "Some let go of second pair for $70 and some don't. We'll count it both ways.",
               },
               {
                 id: "clubs",
@@ -177,8 +195,8 @@ export const theCap: Lesson = {
               },
               {
                 id: "strong",
-                label: "J-9 and 5-5",
-                hands: "J9, 55",
+                label: "5-5",
+                hands: "55",
                 in: "stays",
                 why: "Fives just turned a set. Never mind the cap.",
               },
@@ -186,7 +204,7 @@ export const theCap: Lesson = {
               { id: "small", label: "8-8, 7-7, 4-4", hands: "88, 77, 44", in: "goes" },
             ],
             explain:
-              "39 of 189 go. That's 21%, for a bet that needs 60. The hands he raised are missing, and the hands he kept are exactly the ones that decided to stick around.",
+              "39 of 180 go for certain, which is 22%. Give yourself every single nine as well and it's 81, or 45%, for a bet that needs 61. The jacks and the draws are more than half of him, and they decided to stick around on the flop.",
           },
         },
         {
@@ -309,18 +327,18 @@ export const theCap: Lesson = {
         },
         {
           kind: "text",
-          text: "Which is awkward for you. He might have it, and his jacks have just got nervous. Both at once. If you bet $200 you fold the nervous ones and pay off the flushes, and you never find out which you were talking to.",
+          text: "Which is awkward for you. He might have it, and his jacks have just got nervous. Both at once. If you bet $70 you fold some of the nervous ones, pay off the flushes, and never find out which it was.",
         },
       ],
     },
     {
       id: "small-question",
-      title: "Ask with $40",
+      title: "Ask with $20",
       table: { spot: sevenSix, at: { street: "turn", acts: 1 } },
       blocks: [
         {
           kind: "text",
-          text: "Most people who make a flush here raise it. They've been waiting for it, there's a fourth club to be scared of, and you've bet, so there's money about. So give them something to raise.",
+          text: "Most people who make a flush here raise it. They've been waiting for it, and a fourth club would spoil it. Tap this man and you'll see he's one of them. So give him something to raise.",
         },
         {
           kind: "question",
@@ -329,31 +347,31 @@ export const theCap: Lesson = {
             think: "choose",
             concepts: ["uncapped", "bet-sizing-tell"],
             kind: "act",
-            prompt: "$92 in the middle.",
+            prompt: "$45 in the middle.",
             options: [
               {
                 id: "check",
                 act: "check",
                 verdict: "fine",
-                why: "You learn nothing about the flushes, and his river bet will be hard to believe or not. But it costs nothing.",
+                why: "It costs nothing and it tells you nothing. If he bets the river you'll be guessing whether it's the flush.",
               },
               {
                 id: "forty",
                 act: "bet",
-                to: 40,
+                to: 20,
                 verdict: "best",
-                why: "Flushes raise and you fold for $40. Jacks and nines call. When he only calls, you've found something out.",
+                why: "Flushes raise and you fold for $20. Jacks and nines call. When he only calls, you've found something out.",
               },
               {
                 id: "big",
                 act: "bet",
-                size: 1.5,
+                to: 70,
                 verdict: "wrong",
-                why: "The flushes just call or shove, the rest are split, and you've spent $140 on it. There's a street left to use.",
+                why: "The flushes call or shove, the rest are split, and you've spent $70 on it. There's a street left to use.",
               },
             ],
             explain:
-              "The $40 isn't trying to win the pot. It keeps his weak hands in and lets the strong ones put their hand up.",
+              "The $20 won't win the pot often, and that's fine. It keeps his weak hands in and lets the strong ones put their hand up.",
           },
         },
         {
@@ -380,7 +398,7 @@ export const theCap: Lesson = {
             think: "predict",
             concepts: ["fold-equity", "capped"],
             kind: "sort",
-            prompt: "You're looking at $260 into $172. It needs 60%. Who goes?",
+            prompt: "You're looking at $125 into $85. It needs 60%. Who goes?",
             buckets: [
               { id: "folds", label: "Folds" },
               { id: "calls", label: "Calls" },
@@ -408,7 +426,7 @@ export const theCap: Lesson = {
                 in: ["folds", "calls"],
                 why: "Three clubs, a big bet, and he lets one pair go when a flush comes in. More fold than call.",
               },
-              { id: "sets", label: "J-9, 5-5 and 3-3", hands: "J9, 55, 33", in: "calls" },
+              { id: "sets", label: "5-5 and 3-3", hands: "55, 33", in: "calls" },
               {
                 id: "quiet",
                 label: "A flush that kept quiet",
@@ -417,7 +435,7 @@ export const theCap: Lesson = {
               },
             ],
             explain:
-              "111 fold before you even ask a jack. That's 60% of 184, right at the bar. Half the jacks going takes it to about 75%.",
+              "111 fold before you even ask a jack. That's 63% of 175, already over the bar. Half the jacks going takes it to about 78%.",
           },
         },
         {
@@ -427,25 +445,25 @@ export const theCap: Lesson = {
             think: "choose",
             concepts: ["bluff", "overbet"],
             kind: "act",
-            prompt: "Seven-high. $172 in the middle.",
+            prompt: "Seven-high. $85 in the middle.",
             options: [
               {
                 id: "check",
                 act: "check",
                 verdict: "wrong",
-                why: "You paid $65 to find out he can't have it, and then didn't use it.",
+                why: "You paid $32 to find out he can't have it, and then didn't use it.",
               },
               {
                 id: "pot",
                 act: "bet",
                 size: 1,
                 verdict: "fine",
-                why: "Needs half and gets more. It's a bit easier for a jack to talk itself into $170.",
+                why: "Needs half and gets more. It's a bit easier for a jack to talk itself into $85.",
               },
               {
                 id: "over",
                 act: "bet",
-                size: 1.5,
+                to: 125,
                 verdict: "best",
                 why: "Everything without a jack goes for less, so this extra bit is aimed at the jacks.",
               },
@@ -453,7 +471,7 @@ export const theCap: Lesson = {
                 id: "all-in",
                 act: "allin",
                 verdict: "wrong",
-                why: "$915 into $172 needs 84%. When he does have the quiet flush, that's your whole stack.",
+                why: "$258 into $85 needs 75%. A jack that's folding goes for $125, so the other $133 is only for the times he has the quiet flush.",
               },
             ],
             explain:
@@ -521,7 +539,7 @@ export const theCap: Lesson = {
                 think: "choose",
                 concepts: ["capped", "bluff"],
                 kind: "act",
-                prompt: "Club on the turn, $40 called, blank river, check.",
+                prompt: "Club on the turn, $20 called, blank river, check. $85.",
                 options: [
                   {
                     id: "check",
@@ -539,7 +557,7 @@ export const theCap: Lesson = {
                   {
                     id: "over",
                     act: "bet",
-                    size: 1.5,
+                    to: 125,
                     verdict: "best",
                     why: "The lid's on and what's under it can fold.",
                   },
@@ -552,20 +570,20 @@ export const theCap: Lesson = {
                 id: "raised",
                 changes: "action",
                 from: "start",
-                say: "Rewind to the turn. You bet $40 and he makes it $140.",
+                say: "Rewind to the turn. You bet $20 and he makes it $70.",
                 table: { spot: sevenSixRaisedTurn },
                 question: {
                   id: "raised",
                   think: "choose",
                   concepts: ["uncapped"],
                   kind: "act",
-                  prompt: "$100 more to call.",
+                  prompt: "$50 more to call.",
                   options: [
                     {
                       id: "fold",
                       act: "fold",
                       verdict: "best",
-                      why: "This is what the $40 was for. He's told you, and it was cheap.",
+                      why: "This is what the $20 was for. He's told you, and it was cheap.",
                     },
                     {
                       id: "call",
@@ -581,7 +599,7 @@ export const theCap: Lesson = {
                     },
                   ],
                   explain:
-                    "A fold for $40 is the good version of this hand. The bad version is the one where you bet $140 and he waits for the river.",
+                    "Folding for $20 is the good version of this hand. In the bad version you bet $70 and he waits for the river.",
                 },
                 shift:
                   "Capped was a guess that he was about to confirm or deny. He denied it. Nothing in your cards ever mattered here.",
@@ -590,7 +608,7 @@ export const theCap: Lesson = {
                 id: "trapper",
                 changes: "player",
                 from: "start",
-                say: "River again, he just called the $40. But this one {slowplay|slowplays}: you've seen him flat a set and a flush tonight.",
+                say: "River again, he just called the $20. But this one {slowplay|slowplays}: you've seen him flat a set and a flush tonight.",
                 table: { spot: sevenSixTrapper },
                 question: {
                   id: "trapper",
@@ -603,7 +621,7 @@ export const theCap: Lesson = {
                       id: "nothing",
                       label: "Nothing about the top: the flushes are all still there",
                       verdict: "best",
-                      why: "The $40 question only works on people who'd have answered it.",
+                      why: "The $20 question only works on people who'd have answered it.",
                     },
                     {
                       id: "same",
@@ -635,7 +653,7 @@ export const theCap: Lesson = {
                   think: "choose",
                   concepts: ["capped", "elastic"],
                   kind: "act",
-                  prompt: "Jack-nine-deuce, five, trey. He called $40 and checks. $172.",
+                  prompt: "Jack-nine-deuce, five, trey. He called $20 and checks. $85.",
                   options: [
                     {
                       id: "check",
@@ -653,9 +671,9 @@ export const theCap: Lesson = {
                     {
                       id: "over",
                       act: "bet",
-                      size: 1.5,
-                      verdict: "wrong",
-                      why: "The $260 was for jacks who were frightened of clubs. There's nothing here to be frightened of.",
+                      to: 125,
+                      verdict: "fine",
+                      why: "It makes money, since the nines go too. But the extra $70 was for jacks who were frightened of clubs, and there's nothing here to be frightened of.",
                     },
                   ],
                   explain:
@@ -738,7 +756,7 @@ export const theCap: Lesson = {
           concepts: ["uncapped", "capped"],
           kind: "pick",
           prompt:
-            "Queen-ten-seven, two hearts. He called $15; he'd have raised a set or two pair. Never mind the deuce that came: which turn cards would have given him a hand you can't push around?",
+            "Queen-ten-seven, two hearts. He called $15; he'd have raised a set or two pair. Which turn cards would give him a hand you can't push around?",
           options: [
             {
               id: "heart",
@@ -828,7 +846,7 @@ export const theCap: Lesson = {
               act: "bet",
               size: 1.2,
               verdict: "wrong",
-              why: "It needs 55% and he folds a few middle pairs and small ones. The rest are the reason a set would love it here.",
+              why: "It needs 54% and he folds a few middle pairs and small ones. The rest are the reason a set would love it here.",
             },
             {
               id: "small",
@@ -903,7 +921,7 @@ export const theCap: Lesson = {
               act: "bet",
               size: 3,
               verdict: "wrong",
-              why: "$63 to win $21. A pair of tens gets suspicious, and the ace-highs were going anyway.",
+              why: "$65 to win $21. A pair of tens gets suspicious, and the ace-highs were going anyway.",
             },
           ],
           explain:
@@ -953,7 +971,7 @@ export const theCap: Lesson = {
                 act: "bet",
                 size: 1.5,
                 verdict: "wrong",
-                why: "If he has the flush you've paid $68 for what $18 would have told you.",
+                why: "If he has the flush you've paid $70 for what $18 would have told you.",
               },
             ],
             explain:
@@ -964,6 +982,7 @@ export const theCap: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
             say: "He calls the $18. The river is the [2h] and he checks.",
             table: { spot: fiveFourDiamonds },
@@ -985,14 +1004,14 @@ export const theCap: Lesson = {
                   act: "bet",
                   size: 0.33,
                   verdict: "fine",
-                  why: "The busted jack-nines and queen-nines go. A ten calls $27.",
+                  why: "The busted jack-nines and queen-nines go. A ten calls $25.",
                 },
                 {
                   id: "big",
                   act: "bet",
                   size: 1.1,
                   verdict: "best",
-                  why: "There's a king and three diamonds out there. Tens, sevens and sixes don't want any part of $89.",
+                  why: "There's a king and three diamonds out there. Tens, sevens and sixes don't want any part of $90.",
                 },
               ],
               explain:
@@ -1135,9 +1154,9 @@ export const theCap: Lesson = {
           concepts: ["capped", "fold-equity"],
           kind: "say",
           prompt:
-            "You're about to bet $260 with seven-high. Say why, without stopping at “he's capped”.",
+            "You're about to bet $125 with seven-high. Say why, without stopping at “he's capped”.",
           model:
-            "He raises sets on the flop and flushes on the turn, and he did neither. What's left is nines, missed straights and some jacks. The first two fold to anything and he's folded a jack before when the flush came. I need 60% and that's about what I've got before a single jack folds.",
+            "He raises sets on the flop and flushes on the turn, and he did neither. What's left is nines, missed straights and some jacks. The first two fold to anything and he's folded a jack before when the flush came. I need 60% and I've got a bit more than that before a single jack folds.",
           points: [
             "You said what's missing and which action removed it",
             "You said what's left and which part goes",

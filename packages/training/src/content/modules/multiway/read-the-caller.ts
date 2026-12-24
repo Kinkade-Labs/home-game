@@ -3,7 +3,7 @@ import type { Lesson } from "../../types";
 
 /**
  * Ranges behind the kings hand, on Ts 8c 7c.
- * The cutoff's $75 (69 combos): TT, 88, 77, T8s, 87s, T7s, J9, JJ, AT, KT, QTs, JTs and the big club
+ * The cutoff's $35 (69 combos): TT, 88, 77, T8s, 87s, T7s, J9, JJ, AT, KT, QTs, JTs and the big club
  * draws (AcKc, AcQc, AcJc, Ac9c, KcQc, KcJc, QcJc). Kings are 42% against it alone.
  * The button's call (75 combos) is the sort in "build-the-caller"; both together, 19%.
  * If the caller would have raised half his sets, two pairs and straights: 23%.
@@ -11,8 +11,7 @@ import type { Lesson } from "../../types";
  */
 export const kingsBetAndCall: Spot = {
   id: "multiway.kk-bet-and-call",
-  blinds: [2, 5],
-  stack: 700,
+  stack: 300,
   hero: "HJ",
   cards: "Kd Ks",
   villains: {
@@ -21,14 +20,14 @@ export const kingsBetAndCall: Spot = {
     BB: { type: "rec" },
   },
   line: {
-    pre: "HJ raise 20, CO call, BTN call, BB call",
-    flop: { cards: "Ts 8c 7c", acts: "BB check, HJ check, CO bet 75, BTN call, BB fold" },
+    pre: "HJ raise 10, CO call, BTN call, BB call",
+    flop: { cards: "Ts 8c 7c", acts: "BB check, HJ check, CO bet 35, BTN call, BB fold" },
   },
 };
 
 const buttonFolded = vary(kingsBetAndCall, {
   id: "multiway.kk-button-folded",
-  line: { flop: { cards: "Ts 8c 7c", acts: "BB check, HJ check, CO bet 75, BTN fold, BB fold" } },
+  line: { flop: { cards: "Ts 8c 7c", acts: "BB check, HJ check, CO bet 35, BTN fold, BB fold" } },
 });
 const stationCalled = vary(kingsBetAndCall, {
   id: "multiway.kk-station-called",
@@ -37,7 +36,7 @@ const stationCalled = vary(kingsBetAndCall, {
 const topSetDry = vary(kingsBetAndCall, {
   id: "multiway.kk-top-set-dry",
   line: {
-    flop: { cards: "Kc 8d 2s", acts: "BB check, HJ check, CO bet 75, BTN call, BB fold" },
+    flop: { cards: "Kc 8d 2s", acts: "BB check, HJ check, CO bet 35, BTN call, BB fold" },
   },
 });
 
@@ -190,7 +189,7 @@ export const READ_THE_CALLER: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "$2/$5, $700 each. You raise [Kd Ks] and three people come. The flop's a horror: [Ts 8c 7c]. It's checked to you and you check too, which is fine.\n\nThe cutoff, a {rec}, bets $75 into $82. The button, another rec, calls. The big blind gets out of the way. Back to you.",
+          text: "$300 each. You raise [Kd Ks] and three people come. The flop's a horror: [Ts 8c 7c]. It's checked to you and you check too, which is fine.\n\nThe cutoff, a {rec}, bets $35 into $41. The button, another rec, calls. The big blind gets out of the way. Back to you.",
         },
         {
           kind: "question",
@@ -199,7 +198,7 @@ export const READ_THE_CALLER: Lesson = {
             think: "read",
             concepts: ["multiway", "range"],
             kind: "choice",
-            prompt: "Two people have $75 in. Whose hand do you want to work out first?",
+            prompt: "Two people have $35 in. Whose hand do you want to work out first?",
             options: [
               {
                 id: "bettor",
@@ -217,7 +216,7 @@ export const READ_THE_CALLER: Lesson = {
                 id: "caller",
                 label: "The button. He called a big bet with people still to act",
                 verdict: "best",
-                why: "He saw a big bet, saw you and the big blind still holding cards, and put in $75 anyway. That takes a better hand than betting did.",
+                why: "He saw a big bet, saw you and the big blind still holding cards, and put in $35 anyway. That takes a better hand than betting did.",
               },
             ],
             explain:
@@ -233,13 +232,13 @@ export const READ_THE_CALLER: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Think about it from the button's chair. $75 to call on a board where half the deck changes things. The cutoff has something. And two people haven't answered yet: the raiser from before the flop, and the big blind.\n\nSo his hand has to beat a bet **and** survive whatever you do next. A lazy pair of sevens calls that bet when he's last to act. In the middle of a crowd, it goes away.",
+          text: "Think about it from the button's chair. $35 to call on a board where half the deck changes things. The cutoff has something. And two people haven't answered yet: the raiser from before the flop, and the big blind.\n\nSo his hand has to beat a bet **and** survive whatever you do next. A lazy pair of sevens calls that bet when he's last to act. In the middle of a crowd, it goes away.",
         },
         {
           kind: "compare",
           head: ["", "The bettor", "The caller"],
           rows: [
-            ["Had to like it more than", "Checking", "Folding, for $75"],
+            ["Had to like it more than", "Checking", "Folding, for $35"],
             ["Saw before acting", "Two checks", "A big bet"],
             ["Still to act behind", "Three people", "Two people"],
             ["What's missing", "Small pairs, some draws", "Small pairs, weak draws, loose tens"],
@@ -264,7 +263,7 @@ export const READ_THE_CALLER: Lesson = {
             concepts: ["range", "combo", "uncapped"],
             kind: "sort",
             prompt:
-              "The button called $75. Here's what he can have. Which of these beat your kings right now?",
+              "The button called $35. Here's what he can have. Which of these beat your kings right now?",
             hint: "Look for two pair or better.",
             buckets: [
               { id: "beats", label: "Beats kings already" },
@@ -297,7 +296,7 @@ export const READ_THE_CALLER: Lesson = {
                 label: "Jack-nine",
                 hands: "J9",
                 in: "beats",
-                why: "Sixteen {combo|combos}, suited and not. Recs call $20 with all of them.",
+                why: "Sixteen {combo|combos}, suited and not. Recs call $10 with all of them.",
               },
               { id: "sets", label: "T-T, 8-8 and 7-7", hands: "TT, 88, 77", in: "beats" },
               { id: "tens", label: "Ace-ten, king-ten suited", hands: "AT, KTs", in: "behind" },
@@ -309,7 +308,7 @@ export const READ_THE_CALLER: Lesson = {
               },
             ],
             explain:
-              "30 of his 75 combos beat you now. Of the 45 that don't, only ace-ten and king-ten are drawing thin. The other 31 have somewhere between six and fifteen cards that hurt. And that's one of them. The cutoff's $75 has you beat a bit under half the time as well.",
+              "30 of his 75 combos beat you now. Of the 45 that don't, only ace-ten and king-ten are drawing thin. The other 31 have somewhere between six and fifteen cards that hurt. And that's one of them. The cutoff's $35 has you beat a bit under half the time as well.",
           },
         },
       ],
@@ -325,10 +324,10 @@ export const READ_THE_CALLER: Lesson = {
         },
         {
           kind: "math",
-          title: "$75 to call",
+          title: "$35 to call",
           lines: [
-            { say: "What you're playing for", sum: "232 + 75", is: 307, unit: "$" },
-            { say: "So kings need to win", sum: "75 / 307", is: 24, unit: "%" },
+            { say: "What you're playing for", sum: "111 + 35", is: 146, unit: "$" },
+            { say: "So kings need to win", sum: "35 / 146", is: 24, unit: "%" },
             { say: "Against the cutoff alone they'd win", is: 42, unit: "%" },
             { say: "Against the button alone", is: 41, unit: "%" },
             { say: "Against the two of them", is: 19, unit: "%" },
@@ -359,11 +358,11 @@ export const READ_THE_CALLER: Lesson = {
                 id: "shove",
                 act: "allin",
                 verdict: "wrong",
-                why: "$680 to fold out ace-ten and get called by everything in the pile that beats you.",
+                why: "$290 to fold out ace-ten and get called by everything in the pile that beats you.",
               },
             ],
             explain:
-              "It's a fold, and it isn't a scared one, because you can name what you're folding to: jack-nine, three sets, two pairs, and a stack of draws, held by *two* people. If you ever fold here and can't name the hands, that's a flinch. Do the piles, then fold.",
+              "It's a fold, and it isn't a scared one, because you can name what you're folding to: jack-nine, three sets, two pairs, and a stack of draws, held by *two* people. If you fold here and can't name the hands, that's a flinch.\n\nThe piles can also talk you out of it. If you've seen this button call big bets with ace-jack and pocket sixes, put those in too, and kings creep past the 24% you need. Then it's a call. You're folding to what *he* calls with, so be honest about him.",
           },
         },
       ],
@@ -534,7 +533,7 @@ export const READ_THE_CALLER: Lesson = {
                 think: "choose",
                 concepts: ["multiway"],
                 kind: "act",
-                prompt: "The rec bets $75, the other rec calls. $232 in the middle.",
+                prompt: "The rec bets $35, the other rec calls. $111 in the middle.",
                 options: [
                   {
                     id: "fold",
@@ -557,14 +556,14 @@ export const READ_THE_CALLER: Lesson = {
                 id: "button-folds",
                 changes: "action",
                 from: "start",
-                say: "Rewind ten seconds. The cutoff bets $75 and this time the button throws it away.",
+                say: "Rewind ten seconds. The cutoff bets $35 and this time the button throws it away.",
                 table: { spot: buttonFolded },
                 question: {
                   id: "button-folds",
                   think: "choose",
                   concepts: ["overpair", "pot-odds"],
                   kind: "act",
-                  prompt: "Just you and the cutoff. $75 to call into $157.",
+                  prompt: "Just you and the cutoff. $35 to call into $76.",
                   options: [
                     {
                       id: "fold",
@@ -582,7 +581,7 @@ export const READ_THE_CALLER: Lesson = {
                       id: "shove",
                       act: "allin",
                       verdict: "wrong",
-                      why: "$680 to win $157. His tens fold and his straights don't.",
+                      why: "$290 to win $76. His tens fold and his straights don't.",
                     },
                   ],
                   explain:
@@ -602,7 +601,7 @@ export const READ_THE_CALLER: Lesson = {
                   think: "choose",
                   concepts: ["station", "multiway"],
                   kind: "act",
-                  prompt: "$75 to call into $232.",
+                  prompt: "$35 to call into $111.",
                   options: [
                     {
                       id: "fold",
@@ -640,7 +639,7 @@ export const READ_THE_CALLER: Lesson = {
                   think: "choose",
                   concepts: ["value-bet", "set"],
                   kind: "act",
-                  prompt: "He bets $75, he calls, and it's on you.",
+                  prompt: "He bets $35, he calls, and it's on you.",
                   options: [
                     {
                       id: "call",
@@ -659,7 +658,7 @@ export const READ_THE_CALLER: Lesson = {
                       id: "shove",
                       act: "allin",
                       verdict: "wrong",
-                      why: "$680 is the number that finally gets king-jack to fold.",
+                      why: "$290 is the number that finally gets king-jack to fold.",
                     },
                   ],
                   explain:
@@ -1173,6 +1172,7 @@ export const READ_THE_CALLER: Lesson = {
           {
             id: "turn",
             changes: "action",
+            next: true,
             from: "last",
             say: "You make it $130. The bettor folds, and the *caller* calls again. The turn is the [2c] and he checks.",
             table: { spot: fivesFull },
@@ -1277,7 +1277,7 @@ export const READ_THE_CALLER: Lesson = {
               id: "call",
               act: "call",
               verdict: "wrong",
-              why: "You'd leave $145 behind in a $495 pot with a hand that's under 10% against two real ones.",
+              why: "You'd leave $145 behind in a $496 pot with a hand that's under 10% against two real ones.",
             },
             {
               id: "shove",
@@ -1298,7 +1298,7 @@ export const READ_THE_CALLER: Lesson = {
         level: 3,
         players: ["rec"],
         street: "flop",
-        depth: "normal",
+        depth: "deep",
         position: "out",
         pot: "single",
         multiway: true,
@@ -1312,7 +1312,7 @@ export const READ_THE_CALLER: Lesson = {
           prompt:
             "Kings again. Talk through *both* of their hands, caller first, then say what you do.",
           model:
-            "The button called $75 with two of us to come. Jack-nine, sets, a couple of two pairs, good tens, big clubs. Close to half of that beats me and most of the rest can. The cutoff bet big into three people, so he's got the same sort of thing with a few more tens in it. I beat either of them some of the time. I beat both about one time in five and I need one in four, so I fold.",
+            "The button called $35 with two of us to come. Jack-nine, sets, a couple of two pairs, good tens, big clubs. Close to half of that beats me and most of the rest can. The cutoff bet big into three people, so he's got the same sort of thing with a few more tens in it. I beat either of them some of the time. I beat both about one time in five and I need one in four, so I fold.",
           points: [
             "You did the caller first",
             "You named groups, not one scary hand",

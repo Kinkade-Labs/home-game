@@ -4,7 +4,10 @@ import type { Lesson } from "../../types";
 /*
  * The hijack rec on K-7-2 with two hearts, after raising and checking. Calls $15: KQ, KJ, KTs, AK,
  * AA, QQ-88, 77, AhQh, AhJh, AhTh, QhJh (76 combos). Folds: AQo, AJo, ATo, A9s, QJo, JTo, 66, 55
- * (75). The dollar comparisons between players were played out against the app's practice players.
+ * (75). The dollar comparisons between players were played out against the app's practice players:
+ * bet $35 or check the turn, then bet 70% of the pot if a heart comes and give up if it doesn't.
+ * The practice rec looks this bet up with more ace-highs than that, and folds about 30%; he also
+ * raises some kings. Betting still comes out about $2 ahead of the free card.
  */
 
 const onFlop = { street: "flop", acts: 1 } as const;
@@ -250,7 +253,7 @@ export const draws: Lesson = {
         },
         {
           kind: "text",
-          text: "Look at the third line. A call is supposed to be the bad result, and it still isn't a loss. That's the insurance. With seven-high and no draw it would be about minus $15.\n\nIt also tells you when to stop. If he folded only one time in five, betting would come to about $8, and the free card is worth $10. **How often he folds** decides this one. The hearts only decide how much it hurts when he doesn't.",
+          text: "Look at the third line. A call is supposed to be the bad result, and it still isn't a loss. That's the insurance. With seven-high and no draw it would be about minus $15.\n\nIt also tells you when to stop. The bet and the free card come out level when he folds about three times in ten. Some recs won't let go of ace-high, and against them you're close to that line. **How often he folds** decides this one. The hearts only decide how much it hurts when he doesn't.",
         },
       ],
     },
@@ -334,9 +337,9 @@ export const draws: Lesson = {
           kind: "compare",
           head: ["He is", "Bet again", "Check"],
           rows: [
-            ["A nit", "$25", "$10"],
-            ["A rec", "$23", "$17"],
-            ["A station", "$11", "$18"],
+            ["A nit", "$24", "$10"],
+            ["A rec", "$22", "$16"],
+            ["A station", "$11", "$17"],
           ],
           note: "Average won from here on, out of the $53 already there and whatever follows. Bots, so read it for the direction.",
         },
@@ -381,7 +384,7 @@ export const draws: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "[Jh Th] on [Qh 9h 2c]. The rec raised and he's bet $15 into $23. You're a small favorite against his betting hands and you haven't even got a pair.\n\nThe textbook says raise it, and often that's right. But ask the same question as before. Is he folding? This man pays people off and doesn't mind.",
+          text: "[Jh Th] on [Qh 9h 2c]. The rec raised and he's bet $15 into $23. You haven't even got a pair.\n\nUp to now a raise has been a way of buying a fold. This man pays people off and doesn't mind, so there isn't much of a fold for sale. Does that settle it?",
         },
         {
           kind: "question",
@@ -401,20 +404,24 @@ export const draws: Lesson = {
               {
                 id: "call",
                 act: "call",
-                verdict: "best",
-                why: "Cheap, and when it comes he'll pay the rest. Let him keep the queen he's so fond of.",
+                verdict: "fine",
+                why: "Cheap, and he'll pay when it comes. But you're the favorite, and you're letting him put in $15 when he'd put in $55.",
               },
               {
                 id: "raise",
                 act: "raise",
                 size: 0.8,
-                verdict: "fine",
-                why: "You're never in bad shape with this. You just don't get many folds from him, and he pays you better if you wait.",
+                verdict: "best",
+                why: "He calls with his queens, and against his queens you win 54% of the time. You want this pot big.",
               },
             ],
             explain:
-              "Call and get paid. Against a nit who bets and folds to raises it's the other way round: raise, take the $38, and when he does call you're still about even. Same fifteen outs. One man is selling folds and the other's selling his stack.",
+              "Raise, and hope he calls. Fifteen cards twice over makes you a small favorite against the hands he calls with, so this is a bet for value with jack-high. Our practice rec calls about three times in four, and raising made roughly $10 more than calling.\n\nAgainst a nit who folds to raises you'd do the same thing for the opposite reason: take the $38 now. Same raise, and one of them disappoints you by folding.",
           },
+        },
+        {
+          kind: "text",
+          text: "Very few draws can say that. Put the small flush draw in the same seat, [6h 5h], and against those queens you win about 37%. Now a big pot is bad news and a caller is no friend. Against this man a call is plenty: $15 to win $38 is a fair price, and he's the sort who pays when the heart comes.",
         },
       ],
     },
@@ -474,7 +481,7 @@ export const draws: Lesson = {
         },
         {
           kind: "text",
-          text: "The other waste is getting raised off it. You bet a good draw, a man who raises everything makes it four times that, and you have to fold a hand that wanted to see one more card. You paid to lose your own outs.\n\nSo against someone who check-raises a lot, check your draw back, or bet only the ones that don't mind a raise. The free card's worth more when the alternative is a fight.",
+          text: "The other waste is getting raised off it. You bet a good draw, a man who raises everything makes it four times that, and you have to fold a hand that wanted to see one more card. You paid to lose your own outs.\n\nSo against someone who {check-raise|check-raises} a lot, check your draw back, or bet only the ones that don't mind a raise. The free card's worth more when the alternative is a fight.",
         },
       ],
     },
@@ -616,11 +623,11 @@ export const draws: Lesson = {
                       act: "bet",
                       size: 0.65,
                       verdict: "fine",
-                      why: "He has plenty of nothing, and some of it folds. The rest of the time you've started an auction.",
+                      why: "He has plenty of nothing, and most of it folds. If he didn't raise so much this would be the better play.",
                     },
                   ],
                   explain:
-                    "It's close: he's weak, and he's also unpredictable. A draw can stand a call. It can't stand a raise nearly as well, so take the look he's giving you.",
+                    "It's close, and it hangs on how often he raises. If it's now and then, bet: he folds enough. Four times tonight is more than now and then. Once he's raising a third of the time, the free card comes out ahead, because a draw can stand a call and can't stand a raise nearly as well.",
                 },
                 shift:
                   "For the first time the danger isn't a call, it's a raise. That turns the free card from the shy choice into the good one.",
@@ -874,7 +881,7 @@ export const draws: Lesson = {
               id: "call",
               act: "call",
               verdict: "fine",
-              why: "Never bad with this much. But he won't pay you much when it comes, and he'd have folded now.",
+              why: "Never bad with this much. But he won't pay you much when it comes, and he'd have folded now. Worth about half of what raising is.",
             },
             {
               id: "raise",
@@ -885,7 +892,7 @@ export const draws: Lesson = {
             },
           ],
           explain:
-            "Against the rec who pays off, calling was better. This man won't pay the flush, but he'll sell you the pot today. One draw, two prices.",
+            "Against the rec who pays off you raised too, and wanted a call. This man folds two times in three, and that's what you're after: he won't pay the flush, but he'll sell you the pot today.",
         },
       ],
     },
@@ -1134,8 +1141,8 @@ export const draws: Lesson = {
           think: "goal",
           concepts: ["semi-bluff"],
           kind: "choice",
-          prompt:
-            "On the flop, [Kh 7h 2c], you bet $15 with [Ah 5h] and he called. What had you hoped for?",
+          at: { street: "flop", acts: 3 },
+          prompt: "You bet $15 with [Ah 5h] and he called. What had you hoped for?",
           options: [
             {
               id: "only-fold",
@@ -1163,7 +1170,9 @@ export const draws: Lesson = {
           think: "predict",
           concepts: ["semi-bluff", "barrel"],
           kind: "choice",
-          prompt: "The turn was the [8s] and you bet $35 more. What was that bet mostly for?",
+          at: { street: "turn", acts: 3 },
+          prompt:
+            "The turn's the [8s]. You bet $35 more and he called again. What was that bet mostly for?",
           options: [
             {
               id: "tens",

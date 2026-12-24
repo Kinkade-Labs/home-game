@@ -3,6 +3,7 @@ import { aceHigh } from "./ace-high";
 import { checkpoint } from "./checkpoint";
 import { low } from "./low";
 import { nameTheCard } from "./name-the-card";
+import { oneCard } from "./one-card";
 import { oneSuitAndStraights } from "./one-suit-and-straights";
 import { paired } from "./paired";
 import { turnCards } from "./turn-cards";
@@ -25,6 +26,7 @@ export const BOARDS: Module = {
     aceHigh,
     paired,
     oneSuitAndStraights,
+    oneCard,
     low,
   ],
   checkpoint,

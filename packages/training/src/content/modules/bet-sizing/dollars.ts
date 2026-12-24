@@ -4,38 +4,37 @@ import { acesFourBet, tag } from "./spots";
 
 const acesOneRaise = vary(acesFourBet, {
   id: "bet-sizing.aa-one-raise-flop",
-  line: { pre: "CO raise 20, BTN call", flop: { cards: "As 9c 2d", acts: "" } },
+  line: { pre: "CO raise 10, BTN call", flop: { cards: "As 9c 2d", acts: "" } },
 });
 const acesFiveWay = vary(acesOneRaise, {
   id: "bet-sizing.aa-five-way-flop",
   line: {
-    pre: "UTG call, CO raise 20, BTN call, SB call, BB call, UTG call",
+    pre: "UTG call, CO raise 10, BTN call, SB call, BB call, UTG call",
     flop: { cards: "As 9c 2d", acts: "SB check, BB check, UTG check" },
   },
 });
 
 const eightsOneRaise: Spot = {
   id: "bet-sizing.88-one-raise",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "8h 8c",
   villains: {
     CO: { type: "rec", notes: "Raises big hands on wet boards. Peels light for a bit." },
   },
   line: {
-    pre: "CO raise 20, BTN call",
+    pre: "CO raise 10, BTN call",
     flop: { cards: "9s 8d 4s", acts: "CO check" },
   },
 };
 const eightsReRaised = vary(eightsOneRaise, {
   id: "bet-sizing.88-re-raised",
-  line: { pre: "CO raise 20, BTN raise 70, CO call" },
+  line: { pre: "CO raise 10, BTN raise 35, CO call" },
 });
 const eightsCrowd = vary(eightsOneRaise, {
   id: "bet-sizing.88-crowd",
   line: {
-    pre: "UTG call, HJ call, CO raise 20, BTN call, BB call, UTG call, HJ call",
+    pre: "UTG call, HJ call, CO raise 10, BTN call, BB call, UTG call, HJ call",
     flop: { cards: "9s 8d 4s", acts: "BB check, UTG check, HJ check, CO check" },
   },
 });
@@ -74,15 +73,14 @@ const kingsThreeFigures: Spot = {
 
 const kingsFourBet: Spot = {
   id: "bet-sizing.kk-four-bet-low",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "CO",
   cards: "Kc Ks",
   villains: {
     BTN: { type: "rec", notes: "Called the four-bet quickly. Folds nines to big bets." },
   },
   line: {
-    pre: "CO raise 20, BTN raise 70, CO raise 200, BTN call",
+    pre: "CO raise 10, BTN raise 30, CO raise 90, BTN call",
     flop: { cards: "Td 5c 2h", acts: "" },
   },
 };
@@ -95,13 +93,13 @@ export const dollars: Lesson = {
   teaches: ["elastic", "population-read"],
   steps: [
     {
-      id: "fifty-into-five-hundred",
-      title: "$50 into $507",
+      id: "twenty-into-one-eighty",
+      title: "$20 into $183",
       table: { spot: acesFourBet },
       blocks: [
         {
           kind: "text",
-          text: "You raised, they raised, you raised again, they called. $507 in the middle and you've flopped top set. A dry board too. Lovely.\n\nThen you look at what they've got: kings maybe, queens, jacks, tens, and a few ace-kings holding the last ace in the deck.",
+          text: "You raised, they raised, you raised again, they called. $183 in the middle, $210 behind, and you've flopped top set. A dry board too. Lovely.\n\nThen you look at what they've got: kings maybe, queens, jacks, tens, and a few ace-kings holding the last ace in the deck.",
         },
         {
           kind: "question",
@@ -122,27 +120,27 @@ export const dollars: Lesson = {
               {
                 id: "tiny",
                 act: "bet",
-                to: 50,
+                to: 20,
                 verdict: "best",
-                why: "Queens can't fold $50 with $507 out there. They'd like to. They can't.",
+                why: "Queens can't fold $20 with $183 out there. They'd like to. They can't.",
               },
               {
                 id: "third",
                 act: "bet",
                 size: 0.33,
                 verdict: "wrong",
-                why: "$165 folds the queens. The ace-kings would have paid you later in any case.",
+                why: "$60 folds a lot of the queens. The ace-kings would have paid you later in any case.",
               },
               {
                 id: "half",
                 act: "bet",
                 size: 0.5,
                 verdict: "wrong",
-                why: "$255 with an ace on the board. Only ace-king is sticking around, and it wasn't going anywhere.",
+                why: "$90 with an ace on the board. Only ace-king is sticking around, and it wasn't going anywhere.",
               },
             ],
             explain:
-              "About 18 hands are queens, jacks and tens. Four are ace-king. The ace-kings get their money in whatever you do. The pairs will pay one small bill, so send a small bill.\n\nA tenth of the pot sounds like a joke. Nobody at the table hears “a tenth”. They hear “fifty dollars”.",
+              "About 18 hands are queens, jacks and tens. Four are ace-king. The ace-kings get their money in whatever you do. The pairs will pay one small bill, so send a small bill.\n\nA tenth of the pot sounds like a joke. Nobody at the table hears “a tenth”. They hear “twenty dollars”.",
           },
         },
       ],
@@ -154,17 +152,17 @@ export const dollars: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Remember the small bet's job: strong hands raise it, weak ones call it. On a wet flop at $2/$5, what does that take?",
+          text: "Remember the small bet's job: strong hands raise it, weak ones call it. On a wet flop at $1/$2, what does that take?",
         },
         {
           kind: "compare",
           head: ["The pot", "What does the job", "As a share"],
           rows: [
-            ["One raise, $47", "$20 to $25", "About half"],
-            ["Re-raised, $147", "$50", "A third"],
-            ["Four bets, $500", "$50 to $75", "A tenth or so"],
+            ["One raise, $23", "$10 to $15", "About half"],
+            ["Re-raised, $73", "$25", "A third"],
+            ["Four bets, $183", "$20 to $30", "A tenth or so"],
           ],
-          note: "The share falls and falls. The dollars hardly move.",
+          note: "The pot is eight times bigger at the bottom than at the top. The bet has about doubled.",
         },
         {
           kind: "text",
@@ -178,7 +176,7 @@ export const dollars: Lesson = {
             think: "choose",
             concepts: ["elastic", "value-target"],
             prompt:
-              "Middle set in a re-raised pot, $147. Sevens and sixes to keep in, bigger hands to annoy.",
+              "Middle set in a re-raised pot, $73. Sevens and sixes to keep in, bigger hands to annoy.",
             from: 0.1,
             to: 1.5,
             bands: [
@@ -190,21 +188,21 @@ export const dollars: Lesson = {
               {
                 upTo: 0.45,
                 verdict: "best",
-                why: "$30 to $65. Real money that pocket sevens can still say yes to.",
+                why: "$15 to $35. Real money that pocket sevens can still say yes to.",
               },
               {
                 upTo: 0.75,
                 verdict: "fine",
-                why: "“Half pot” is $75 here. The draws and overpairs come, the little pairs don't.",
+                why: "The draws and overpairs come. The little pairs have begun to leave.",
               },
               {
                 upTo: 1.5,
                 verdict: "wrong",
-                why: "That's a three-figure flop bet. Sevens have gone home.",
+                why: "$55 and up, on the flop. Sevens have gone home.",
               },
             ],
             explain:
-              "Half the pot was right with $47 out there. In this one half the pot is $75, and it isn't the same bet at all from where they're sitting.",
+              "Half the pot was right with $23 out there, and it came to about $12. Here it's three times that, and from where they're sitting it isn't the same bet at all.",
           },
         },
       ],
@@ -312,25 +310,25 @@ export const dollars: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Some people do think in shares. The reg who studies, the friend who learned online. Put one of them in this seat and $50 into $507 is 10%. They won't fold anything with a chance, and now and then they'll raise it as a bluff.\n\nWith three aces, let them. With less, remember what you're selling.",
+          text: "Some people do think in shares. The reg who studies, the friend who learned online. Put one of them in this seat and $20 into $183 is 11%. They won't fold anything with a chance, and now and then they'll raise it as a bluff.\n\nWith three aces, let them. With less, remember what you're selling.",
         },
         {
           kind: "math",
-          title: "What $50 into $507 offers them",
+          title: "What $20 into $183 offers them",
           lines: [
-            { say: "They put in $50 to win", sum: "507 + 50 + 50", is: 607, unit: "$" },
-            { say: "So they need to be good", sum: "50 / 607", is: 8, unit: "%" },
+            { say: "They put in $20 to win", sum: "183 + 20 + 20", is: 223, unit: "$" },
+            { say: "So they need to be good", sum: "20 / 223", is: 9, unit: "%" },
           ],
         },
         {
           kind: "text",
-          text: "A {gutshot} gets there on the next card about 8% of the time. So small dollars in a big pot are for boards where there isn't much to draw to. On [Ts 9s 8d] the same $50 is a gift with a bow on it.",
+          text: "A {gutshot} gets there on the next card about 9% of the time. So small dollars in a big pot are for boards where there isn't much to draw to. On [Ts 9s 8d] the same $20 is a gift with a bow on it.",
         },
         {
           kind: "callout",
           tone: "trap",
           title: "A fraction you carry around",
-          text: "“I bet two-thirds.” In a $20 pot that's $13 and nobody notices. In a $500 pot it's $335 and it's somebody's rent. It's the same rule and two completely different bets. Convert to dollars before you say it out loud.",
+          text: "“I bet two-thirds.” In a $20 pot that's $13 and nobody notices. In a $300 pot it's $200 and somebody goes for a walk. It's the same rule and two completely different bets. Convert to dollars before you say it out loud.",
         },
       ],
     },
@@ -342,7 +340,7 @@ export const dollars: Lesson = {
           kind: "what-if",
           whatIf: {
             id: "aces",
-            title: "Fifty dollars with aces",
+            title: "Twenty dollars with aces",
             start: {
               table: { spot: acesFourBet },
               question: {
@@ -350,7 +348,7 @@ export const dollars: Lesson = {
                 kind: "choice",
                 think: "predict",
                 concepts: ["elastic"],
-                prompt: "$50 into $507. Who does that size keep that $165 would lose?",
+                prompt: "$20 into $183. Who does that size keep that $60 would lose?",
                 options: [
                   {
                     id: "pairs",
@@ -362,7 +360,7 @@ export const dollars: Lesson = {
                     id: "ace-king",
                     label: "Ace-king",
                     verdict: "wrong",
-                    why: "That's here for $165 or for $750.",
+                    why: "That's here for $60 or for $210.",
                   },
                   {
                     id: "nobody",
@@ -371,7 +369,7 @@ export const dollars: Lesson = {
                     why: "It might look weak as well. Queens call it either way.",
                   },
                 ],
-                explain: "It's a $50 bet at people who can stand $50.",
+                explain: "It's a $20 bet at people who can stand $20.",
               },
             },
             twists: [
@@ -379,26 +377,26 @@ export const dollars: Lesson = {
                 id: "one-raise",
                 changes: "action",
                 from: "start",
-                say: "Same aces, same flop, same person. But all that happened before the flop was your $20 and their call. $47 in the middle.",
+                say: "Same aces, same flop, same person. But all that happened before the flop was your $10 and their call. $23 in the middle.",
                 table: { spot: acesOneRaise },
                 question: {
                   id: "one-raise",
                   kind: "choice",
                   think: "predict",
                   concepts: ["elastic", "dry"],
-                  prompt: "$50 again?",
+                  prompt: "$20 again?",
                   options: [
                     {
                       id: "same",
-                      label: "Yes: $50 is $50, so the same hands call",
+                      label: "Yes: $20 is $20, so the same hands call",
                       verdict: "wrong",
-                      why: "They read dollars, and they can also see there's only $47 to win.",
+                      why: "They read dollars, and they can also see there's only $23 to win.",
                     },
                     {
                       id: "too-big",
                       label: "No, tens and nines won't pay that here",
                       verdict: "best",
-                      why: "More than the pot, on an ace-high board. $15 is about what a pair of tens has in it.",
+                      why: "The whole pot, on an ace-high board. $8 is about what a pair of tens has in it.",
                     },
                     {
                       id: "too-small",
@@ -408,7 +406,7 @@ export const dollars: Lesson = {
                     },
                   ],
                   explain:
-                    "Dollars matter most, and they aren't the only thing. With $500 out there, folding hurts. With $47 it doesn't. So the same $50 went from “I suppose so” to “no thanks”. $15, or a check.",
+                    "Dollars matter most, and they aren't the only thing. With $183 out there, folding hurts. With $23 it doesn't. So the same $20 went from “I suppose so” to “no thanks”. $8, or a check.",
                 },
                 shift:
                   "The hands you'd like to be paid by are still middling pairs. What they'll pay fell, because there's so much less to lose by folding.",
@@ -417,7 +415,7 @@ export const dollars: Lesson = {
                 id: "crowd",
                 changes: "players",
                 from: "last",
-                say: "Now three more people called the $20. Five of you, $100 in the middle, checked to you.",
+                say: "Now three more people called the $10. Five of you, $50 in the middle, checked to you.",
                 table: { spot: acesFiveWay },
                 question: {
                   id: "crowd",
@@ -444,18 +442,18 @@ export const dollars: Lesson = {
                       act: "bet",
                       size: 1,
                       verdict: "wrong",
-                      why: "$100 into four people on an ace-high board means one thing, and you're holding all of it.",
+                      why: "$50 into four people on an ace-high board means one thing, and you're holding most of it.",
                     },
                   ],
                   explain:
-                    "The pot's bigger, so a smaller share of it does the job, just as it did in the re-raised pot. Two-thirds here would be $65, and with two or three people still to act behind them, a pair of nines isn't calling that.",
+                    "The pot's bigger, so a smaller share of it does the job, just as it did in the re-raised pot. Two-thirds here would be $35, and with two or three people still to act behind them, a pair of nines isn't calling that.",
                 },
                 shift:
-                  "$15 became $35 because there's more in the middle and more people who might have something. As a share of the pot it went nowhere, about a third both times.",
+                  "$8 became $18 because there's more in the middle and more people who might have something. As a share of the pot it went nowhere, about a third both times.",
               },
             ],
             lesson:
-              "$50, $15, $35. As fractions that's 10%, 32% and 35%, and there's no pattern you'd want to memorize. As “what will a middling pair pay, tonight, with this much out there?”, it's the same question three times.",
+              "$20, $8, $18. As fractions that's 11%, 35% and 36%, and there's no pattern you'd want to memorize. As “what will a middling pair pay, tonight, with this much out there?”, it's the same question three times.",
           },
         },
       ],
@@ -482,7 +480,7 @@ export const dollars: Lesson = {
             kind: "size",
             think: "choose",
             concepts: ["elastic", "wet"],
-            prompt: "$47 in the middle. You want sevens to call and nines-up to raise.",
+            prompt: "$23 in the middle. You want sevens to call and nines-up to raise.",
             from: 0.1,
             to: 1.8,
             bands: [
@@ -490,7 +488,7 @@ export const dollars: Lesson = {
               {
                 upTo: 0.7,
                 verdict: "best",
-                why: "$15 to $35. Cheap for a pair, big enough to raise.",
+                why: "$7 to $16. Cheap for a pair, big enough to raise.",
               },
               {
                 upTo: 1.1,
@@ -499,7 +497,7 @@ export const dollars: Lesson = {
               },
               { upTo: 1.8, verdict: "wrong", why: "Most of what you wanted in is out." },
             ],
-            explain: "About half the pot, about $25. Hang on to the $25 part.",
+            explain: "About half the pot, about $12. Hang on to the $12 part.",
           },
         },
         twists: [
@@ -507,7 +505,7 @@ export const dollars: Lesson = {
             id: "re-raised",
             changes: "action",
             from: "start",
-            say: "Same cards, but you re-raised before the flop. $147 in the middle.",
+            say: "Same cards, but you re-raised before the flop. $73 in the middle.",
             table: { spot: eightsReRaised },
             question: {
               id: "re-raised",
@@ -538,7 +536,7 @@ export const dollars: Lesson = {
                   why: "You've told sevens to go and nines-up to be careful.",
                 },
               ],
-              explain: "Half was right with $47 out there. Here a third is.",
+              explain: "Half was right with $23 out there. Here a third is.",
             },
             shift: "The dollars doubled, the pot tripled. The share fell.",
           },
@@ -546,7 +544,7 @@ export const dollars: Lesson = {
             id: "crowd",
             changes: "players",
             from: "start",
-            say: "No re-raise, but three more people came along for $20. $102 in the middle, and they've all checked.",
+            say: "No re-raise, but three more people came along for $10. $51 in the middle, and they've all checked.",
             table: { spot: eightsCrowd },
             question: {
               id: "crowd",
@@ -564,7 +562,7 @@ export const dollars: Lesson = {
                 {
                   id: "third",
                   act: "bet",
-                  to: 40,
+                  to: 20,
                   verdict: "best",
                   why: "A nine calls, draws call, and two pair can still raise.",
                 },
@@ -577,13 +575,13 @@ export const dollars: Lesson = {
                 },
               ],
               explain:
-                "With that many people there's nearly always a draw, so going bigger isn't crazy. But $40 is real money with three people left to act, and that's what they'll weigh.",
+                "With that many people there's nearly always a draw, so going bigger isn't crazy. But $20 is real money with three people left to act, and that's what they'll weigh.",
             },
             shift:
-              "Same set, same board, same $20 before the flop. More people means more in the middle, and the share came down again.",
+              "Same set, same board, same $10 before the flop. More people means more in the middle, and the share came down again.",
           },
         ],
-        lesson: "$25, $50, $40. Learn the dollars, and look at the pot afterwards.",
+        lesson: "$12, $25, $20. Learn the dollars, and look at the pot afterwards.",
       },
     },
     {
@@ -678,38 +676,37 @@ export const dollars: Lesson = {
           kind: "act",
           think: "choose",
           concepts: ["elastic", "spr"],
-          prompt: "Kings, a harmless flop, $407 in the middle and $800 behind.",
+          prompt: "Kings, a harmless flop, $183 in the middle and $210 behind.",
           options: [
             {
               id: "small",
               act: "bet",
-              to: 80,
+              to: 35,
               verdict: "best",
-              why: "Nines, jacks, ace-king: everyone's still here, and the pot's growing by itself.",
+              why: "Nines, jacks, ace-queen: everyone's still here, and what's left is an easy bet on the turn.",
             },
             {
-              id: "third",
+              id: "half",
               act: "bet",
-              size: 0.35,
+              size: 0.5,
               verdict: "fine",
-              why: "Jacks and tens don't mind. You lose nines and ace-king, who were drawing thin.",
-            },
-            {
-              id: "pot",
-              act: "bet",
-              size: 1,
-              verdict: "wrong",
-              why: "The only hands that love it are queens and a set of tens.",
+              why: "Queens and jacks don't mind. You lose the nines and the ace-highs, who were drawing thin.",
             },
             {
               id: "shove",
               act: "allin",
+              verdict: "fine",
+              why: "Queens and jacks still pay it. It's a lot to ask of everyone else when two easy bets get there too.",
+            },
+            {
+              id: "check",
+              act: "check",
               verdict: "wrong",
-              why: "Twice the pot, when a couple of easy bets get it all in anyway.",
+              why: "A free look at an ace, and the queens were ready to pay.",
             },
           ],
           explain:
-            "$80 now makes it $567 with $720 behind, and two more modest bets finish the job. The board isn't going to hurt you much, so there's no need to rush the price.",
+            "$35 now makes it $253 with $175 behind, and one more comfortable bet finishes the job. Only an ace hurts you, so there's no need to rush the price.",
         },
       ],
     },
@@ -755,26 +752,26 @@ export const dollars: Lesson = {
           think: "choose",
           concepts: ["elastic", "3-bet-pot"],
           prompt:
-            "$2/$5, a wet flop, you're last to act with a big hand and you want light calls and raises. What share of the pot?",
+            "$1/$2, a wet flop, you're last to act with a big hand and you want light calls and raises. What share of the pot?",
           buckets: [
             { id: "half", label: "About half" },
             { id: "third", label: "About a third" },
             { id: "tenth", label: "A tenth to a fifth" },
           ],
           items: [
-            { id: "single", label: "One raise and a call, $42", in: "half" },
-            { id: "three-bet", label: "Re-raised and called, $150", in: "third" },
-            { id: "four-bet", label: "Four bets, $500", in: "tenth" },
-            { id: "five-way", label: "One raise, five players, $125", in: "third" },
+            { id: "single", label: "One raise and a call, $21", in: "half" },
+            { id: "three-bet", label: "Re-raised and called, $73", in: "third" },
+            { id: "four-bet", label: "Four bets, $183", in: "tenth" },
+            { id: "five-way", label: "One raise, five players, $51", in: "third" },
             {
               id: "limped",
-              label: "Three limpers and the blinds, $25",
+              label: "Two limpers and the blinds, $8",
               in: "half",
-              why: "Or more. $12 at a $2/$5 table is barely a bet.",
+              why: "Or more. $4 is barely a bet at any table.",
             },
           ],
           explain:
-            "All of those come out between about $15 and $80. If you'd used half pot for the lot, you'd have gone from $12 to $250 with the same hand and the same aim.",
+            "Nearly all of those come out between $10 and $30. If you'd used half pot for the lot, you'd have gone from $4 to $90 with the same hand and the same aim.",
         },
       ],
     },

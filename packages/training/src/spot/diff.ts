@@ -76,7 +76,9 @@ export function diffSpots(from: SpotAt, to: SpotAt): SpotDiff[] {
   add("hero", a.spot.hero, b.spot.hero);
   add("cards", tidy(a.spot.cards), tidy(b.spot.cards));
   add("table size", a.spot.players ?? 6, b.spot.players ?? 6);
-  add("blinds", (a.spot.blinds ?? [1, 2]).join("/"), (b.spot.blinds ?? [1, 2]).join("/"));
+  const stakes = (s: Spot) =>
+    `${(s.blinds ?? [1, 2]).join("/")}${s.bombPot === undefined ? "" : `, $${s.bombPot} bomb pot`}`;
+  add("blinds", stakes(a.spot), stakes(b.spot));
   const seats = [...new Set([...seatsOf(a.spot), ...seatsOf(b.spot)])];
   add("stacks", `$${stackOf(a.spot)}`, `$${stackOf(b.spot)}`);
   for (const seat of seats) {
@@ -134,6 +136,28 @@ export function twistProblem(from: SpotAt, to: SpotAt, changes: Twist["changes"]
   }
   if (changes === "position") return positionProblem(from, to);
   return null;
+}
+
+/** Whether `to` is `from` a street or more later: the same hand, nothing about it changed. */
+export function carriesOn(from: SpotAt, to: SpotAt): boolean {
+  if (diffSpots(from, to).some((d) => d.field !== "acts" && d.field !== "sizes")) return false;
+  const [a, b] = [told(from).streets, told(to).streets];
+  if (b.length <= a.length) return false;
+  return a.every((s, i) => {
+    const then = b[i] as (typeof b)[number];
+    const same = then.acts.slice(0, s.acts.length);
+    return s.cards === then.cards && whole(s.acts) === whole(same);
+  });
+}
+
+/** Why a twist marked `next` isn't the next street of the spot it follows; null when it is. */
+export function nextProblem(from: SpotAt, to: SpotAt): string | null {
+  if (carriesOn(from, to)) return null;
+  const [a, b] = [told(from), told(to)];
+  const say = (t: Told) => t.streets.map((s) => `${s.street} "${whole(s.acts)}"`).join(", ");
+  return b.streets.length <= a.streets.length
+    ? "is marked next, but it doesn't get to a later street"
+    : `is marked next, but the hand so far isn't the same: ${say(a)} → ${say(b)}`;
 }
 
 /** More or fewer in the pot: a different table size, or somebody's acts added or taken away. */

@@ -1,6 +1,6 @@
 import type { Spot } from "../../../spot";
 import type { Lesson } from "../../types";
-import { setRaised, topPair, topPairNit, topPairRaised } from "./spots";
+import { setRaised, topPair, topPairManiac, topPairNit, topPairRaised } from "./spots";
 
 const ninesOnKing: Spot = {
   id: "think.99-king-high",
@@ -85,52 +85,44 @@ export const FOUR_QUESTIONS: Lesson = {
   teaches: ["range", "value-bet", "bluff", "in-position"],
   steps: [
     {
-      id: "first-thought",
+      id: "they-raise",
       title: "You've got about ten seconds",
-      table: { spot: topPair },
+      table: { spot: topPairRaised },
       blocks: [
         {
           kind: "text",
-          text: "$1/$2, two hundred each. You make it $10 on the button with [Ks Js] and the big blind comes along. They check the flop.\n\nTop pair, a decent {kicker}, and you're {in-position|in position}: on every street from here you'll see what they do before you have to do anything. Everybody's looking at you.",
+          text: "$1/$2, two hundred each. You make it $10 on the button with [Ks Js], the big blind calls, and the flop gives you top pair. They check, you bet $14, and they make it **$45**.\n\nThey've been in more than half the hands tonight, nearly always by calling. This is the second flop they've raised. The first time, they turned over a {set}.\n\nEverybody's looking at you.",
         },
         {
           kind: "question",
           question: {
             id: "first-move",
             think: "choose",
-            concepts: ["value-bet"],
+            concepts: ["range"],
             kind: "act",
-            prompt: "$21 in the middle. What do you do?",
+            prompt: "$31 to call, $80 in the middle. What do you do?",
             options: [
               {
-                id: "check",
-                act: "check",
-                verdict: "wrong",
-                why: "They've checked to you with a pile of hands that would call. Nobody else is going to put that money in.",
-              },
-              {
-                id: "third",
-                act: "bet",
-                size: 0.33,
-                verdict: "fine",
-                why: "It gets called. So would twice as much.",
-              },
-              {
-                id: "two-thirds",
-                act: "bet",
-                size: 0.67,
+                id: "fold",
+                act: "fold",
                 verdict: "best",
-                why: "Worse jacks, eights and nines all pay this.",
+                why: "It hurts and it's right. Someone who calls with nearly everything has just decided calling wasn't enough.",
+              },
+              {
+                id: "call",
+                act: "call",
+                verdict: "wrong",
+                why: "It's what most of us do, because it's top pair. But this person calls with the hands you beat. And $31 won't be the last bet.",
               },
               {
                 id: "shove",
                 act: "allin",
                 verdict: "wrong",
-                why: "$190 to win $21. The hands that call are the ones you didn't want to see.",
+                why: "If they were messing about, they fold and you win what's out there. If they weren't, you've lost $200 with one pair.",
               },
             ],
             explain:
-              "You bet, and you probably didn't need us for that. Nearly everyone who's ever held this hand bets it.\n\nThe difference between players is the sentence they'd say if you asked them why. So let's ask two of them.",
+              "Plenty of people fold here and couldn't tell you why. “It felt bad.” Others fold because an eight or a worse jack would only have called.\n\nIt's the same fold tonight. But “it felt bad” is no help on the next hand, when the cards and the person are different. The other reason is something you can use again, so let's take it apart.",
           },
         },
       ],
@@ -138,11 +130,11 @@ export const FOUR_QUESTIONS: Lesson = {
     {
       id: "two-reasons",
       title: "Same $14, two reasons",
-      table: { spot: topPairRaised },
+      table: { spot: topPairRaised, at: { street: "flop", acts: 2 } },
       blocks: [
         {
           kind: "text",
-          text: "One player says: “I've got top pair. You bet top pair.”\n\nThe other says: “They call ten bucks from there with anything pretty. So they've got worse jacks, a lot of eights, the odd ten-nine. That's who I'm betting for.”\n\nSame cards, same $14, and so far they've played it equally well. Then the big blind makes it $45.",
+          text: "Go back to your $14. Nearly everyone bets this hand. Ask two of them why.\n\nSam says: “I've got top pair. You bet top pair.”\n\nAlex says: “They call ten bucks from there with anything pretty. So they've got worse jacks, a lot of eights, the odd ten-nine. That's who I'm betting for.”\n\nSame cards, same $14, and so far they've played it equally well. Then it's raised to $45.",
         },
         {
           kind: "question",
@@ -151,17 +143,17 @@ export const FOUR_QUESTIONS: Lesson = {
             think: "read",
             concepts: ["range"],
             kind: "choice",
-            prompt: "Which of those two has something to work with now?",
+            prompt: "Who has something to work with now?",
             options: [
               {
-                id: "first",
-                label: "The first one. Top pair is still top pair",
+                id: "sam",
+                label: "Sam. Top pair is still top pair",
                 verdict: "wrong",
-                why: "It is, and that's all he's got. Nothing in his reason mentions the other person, so nothing in it can react to what they just did.",
+                why: "It is, and that's all Sam's got. Nothing in the reason mentions the other person, so nothing in it can react to what they just did.",
               },
               {
-                id: "second",
-                label: "The second one. The raise crosses hands off a list",
+                id: "alex",
+                label: "Alex. The raise crosses hands off a list",
                 verdict: "best",
                 why: "You can only cross things off a list if you made one.",
               },
@@ -173,7 +165,7 @@ export const FOUR_QUESTIONS: Lesson = {
               },
             ],
             explain:
-              "Run the list again. Eights call $14; they don't make it $45. Ten-nine calls, mostly. What raises here, from someone who's come to play and calls a lot, is jack-eight, pocket eights, pocket threes and now and then ace-jack.\n\nEvery one of those has you beat. The first player will work that out too, in the car.",
+              "Alex runs down the list again. Eights call $14; they don't make it $45. Ten-nine calls, mostly. What does raise, from someone who calls this much, is jack-eight, pocket eights, pocket threes and now and then ace-jack.\n\nAll of those beat king-jack. Alex knows it in time to fold. Sam finds out for another $100 or so.",
           },
         },
       ],
@@ -185,19 +177,19 @@ export const FOUR_QUESTIONS: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Go back to the flop, before the bet. This is everything the second player did, at normal speed.",
+          text: "Here's everything Alex did before betting, at normal speed.",
         },
         {
           kind: "thinking",
           lines: [
             {
               think: "read",
-              text: "They called from the big blind, so there's a lot: any jack, any eight, tens and nines, ten-nine, and a heap of high cards that missed. Aces, kings and queens would mostly have re-raised.",
+              text: "They called from the big blind, so there's a lot: any jack, any eight, tens and nines, straight draws, and a heap of high cards that missed. Aces, kings and queens would mostly have re-raised.",
             },
             { think: "goal", text: "Get paid by the worse jacks and the eights." },
             {
               think: "predict",
-              text: "Check: a {free-card} for them, no money for me. Bet $14: jacks, eights and pairs call, the misses fold. Bet $190: only the hands that beat me call.",
+              text: "Check: a {free-card} for them, no money for me. Bet $14: jacks, eights and draws call, the misses fold. Bet all $190: mostly the hands that beat me call.",
             },
             {
               think: "choose",
@@ -207,7 +199,11 @@ export const FOUR_QUESTIONS: Lesson = {
         },
         {
           kind: "text",
-          text: "The order matters, because each answer is made out of the one before. You can't say what a bet is for until you know who might call it. You can't predict what they'll do with hands you haven't thought of. And if you can't predict anything, the fourth answer is a mood.\n\nBetting so that worse hands call is a {value-bet}. Betting so that better hands fold is a {bluff}. Notice that neither one is a fact about your cards.",
+          text: "The order matters, because each answer is made out of the one before. You can't say what a bet is for until you know who might call it. You can't predict what they'll do with hands you haven't thought of. And if you can't predict anything, the fourth answer is a mood.",
+        },
+        {
+          kind: "text",
+          text: "Two words you'll need. A bet you want worse hands to call is a {value-bet}. A bet you want better hands to fold to is a {bluff}. Both are about what the other person does next. You can bluff with a pair, and you can bet a bad pair for value if they've got a worse one.",
         },
       ],
     },
@@ -218,7 +214,7 @@ export const FOUR_QUESTIONS: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "All the hands they can have is their {range}. Here's a good part of this one. Put each group where it goes when you bet $14.",
+          text: "All the hands they can have is their {range}. Here's a good part of this one.",
         },
         {
           kind: "question",
@@ -240,29 +236,39 @@ export const FOUR_QUESTIONS: Lesson = {
                 label: "Eights: A-8, K-8, T-8, 9-8, 8-7",
                 hands: "A8, K8, T8, 98, 87",
                 in: "pays",
-                why: "Middle pair, one bet, first street. Someone who came to play wants to see another card.",
+                why: "Middle pair, one bet, two cards to come. Someone who came to play wants to see another one.",
               },
               { id: "pairs", label: "T-T and 9-9", hands: "TT, 99", in: "pays" },
               {
-                id: "ten-nine",
-                label: "T-9",
-                hands: "T9",
+                id: "draws",
+                label: "T-9, Q-T, Q-9",
+                hands: "T9, QT, Q9",
                 in: "pays",
-                why: "Nine-ten-jack with the eight: any queen or seven makes a straight. It's going nowhere.",
+                why: "Each of them can make a straight with one card. Ten-nine has eight that do it, the other two have four.",
               },
               {
                 id: "missed",
-                label: "K-Q, K-T, Q-T",
-                hands: "KQ, KT, QT",
+                label: "K-Q, K-T, K-9",
+                hands: "KQ, KT, K9",
                 in: "folds",
-                why: "Mostly. Some people peel one with two big cards.",
+                why: "Mostly. Some people call once with two big cards and a hopeful face.",
               },
               { id: "better-jack", label: "A-J", hands: "AJ", in: "beats" },
               { id: "big", label: "J-8, 8-8, 3-3", hands: "J8, 88, 33", in: "beats" },
             ],
             explain:
-              "The numbers are how many ways each group can still be dealt. 109 of these pay you and 20 beat you, so the bet does very well when it's called.\n\nNobody counts that at the table. “Loads of eights, plenty of worse jacks, a few that beat me” is the same answer, and it takes three seconds.",
+              "The numbers are how many ways each group can still be dealt. 141 of these are behind you and pay. 20 beat you. That's seven callers you want for every one you don't.\n\nNobody counts it at the table. “Loads of eights and draws, plenty of worse jacks, a few that beat me” is the same answer, and it takes three seconds.",
           },
+        },
+        {
+          kind: "compare",
+          head: ["You…", "Who comes along", "So"],
+          rows: [
+            ["Check", "Everybody, for free", "No money goes in"],
+            ["Bet $14", "The 141, and the 20", "You're usually ahead"],
+            ["Bet $190", "The 20, and a brave jack or two", "You're usually behind"],
+          ],
+          note: "They had the same cards all three times. **Your bet picks which of them you play against.** That's what the third question is for.",
         },
       ],
     },
@@ -272,7 +278,7 @@ export const FOUR_QUESTIONS: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "“I've got top pair. So I bet. So… they've probably got worse?”\n\nThat's the four questions in reverse. The play came first, and the read got hired afterwards to agree with it. On our flop it gets away with it. The trouble is that it sounds exactly the same on the hand where it costs you two hundred dollars.\n\nThe other way to go wrong is to do three questions well and jump one.",
+          text: "“I've got top pair. So I bet. So… they've probably got worse?”\n\nThat's the four questions in reverse. The play came first, and the read got hired afterwards to agree with it. With $14 it gets away with it. The trouble is that it sounds exactly the same on the hand where it costs you two hundred dollars.\n\nThe other way to go wrong is to do three questions well and jump one.",
         },
         {
           kind: "question",
@@ -282,7 +288,7 @@ export const FOUR_QUESTIONS: Lesson = {
             concepts: ["value-bet"],
             kind: "choice",
             prompt:
-              "A friend has Q-J on a queen-high board, river, $70 in the middle. “They called twice, so it's a worse queen, a middle pair or a draw that missed. I want the queens and the pairs to pay me. So I'm all in for $160.”\n\nWhich question did he skip?",
+              "A friend has Q-J on a queen-high board. It's the river, with $70 in the middle. “They called twice, so it's a worse queen, a middle pair or a draw that missed. I want the queens and the pairs to pay me. So I'm all in for $160.”\n\nWhich question did he skip?",
             options: [
               {
                 id: "read",
@@ -306,11 +312,11 @@ export const FOUR_QUESTIONS: Lesson = {
                 id: "choose",
                 label: "So what's my play?",
                 verdict: "wrong",
-                why: "He has a play. That's the one question nobody ever skips.",
+                why: "He has a play. Nobody ever forgets that one.",
               },
             ],
             explain:
-              "Ask what each group does with $160 in front of it. The missed draws fold, the pairs fold, most of the worse queens fold, and the hands that call are the ones he left off the list. The same thinking with $45 is a good bet.\n\nWhen you're short on time, do the first question faster. This one is the one people drop.",
+              "Give each group the $160 and watch. The missed draws fold. The middle pairs fold. A good many of the worse queens fold too, and K-Q, A-Q and two pair are happy to call. He named the right customers and then set a price that sent them home. The same thinking with $45 is a good bet.\n\nWhen you're short of time, do the first question faster. This is the one people drop.",
           },
         },
       ],
@@ -321,7 +327,7 @@ export const FOUR_QUESTIONS: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "There's a kind of thought that sounds clever and doesn't help. “Is this board better for my range or theirs?” “Am I balanced here?”\n\nTry a test on it: put a different person in the seat. Is the answer the same against your quietest friend and against your wildest? Then it can't be the reason you play them differently, and you should be playing them very differently.",
+          text: "There's a kind of thought that sounds clever and doesn't help much. “Is this board better for my range or theirs?” “Am I balanced here?”\n\nTry a test on it: put a different person in the seat. If the answer's the same against your quietest friend and against your wildest, it can't be the reason you play them differently. And you should be playing them very differently.",
         },
         {
           kind: "question",
@@ -350,7 +356,7 @@ export const FOUR_QUESTIONS: Lesson = {
               },
             ],
             explain:
-              "The useful ones have a “they” in them.\n\nA solver never asks who's in the seat. It assumes somebody who punishes every mistake, and plays so there's nothing to punish. That's {gto|GTO}, and it's a decent fallback against a stranger who clearly knows what they're doing. At our table you know people. Use it.",
+              "The useful ones have a “they” in them.\n\nA solver doesn't ask who's in the seat. It assumes somebody who punishes every mistake, and plays so there's nothing to punish. That's {gto|GTO}, and it's a decent fallback against a stranger who clearly knows what they're doing. At our table you've had years to watch these people. Use it.",
           },
         },
       ],
@@ -363,122 +369,46 @@ export const FOUR_QUESTIONS: Lesson = {
           kind: "what-if",
           whatIf: {
             id: "kj",
-            title: "King-jack on jack-high",
+            title: "The $45, three ways",
             start: {
-              table: { spot: topPair },
+              table: { spot: topPairRaised },
               question: {
-                id: "biggest-caller",
+                id: "whats-in-it",
                 think: "read",
                 concepts: ["range"],
                 kind: "choice",
                 prompt:
-                  "Same {rec}, same flop. You bet $14 and they call. What's the biggest group in there?",
+                  "Your king-jack again, and the same {rec}: calls all night, one raise, one set. What's the biggest group behind this $45?",
                 options: [
                   {
-                    id: "jacks",
-                    label: "Worse jacks",
-                    verdict: "wrong",
-                    why: "There are 24 of those: one jack's on the board and one's in your hand.",
-                  },
-                  {
-                    id: "eights",
-                    label: "Eights",
+                    id: "strong",
+                    label: "Two pair and sets",
                     verdict: "best",
-                    why: "57 of them. Three eights are still loose and people like them with anything.",
+                    why: "J-8, 8-8, 3-3. Twelve ways, with eight more of A-J behind them.",
                   },
                   {
-                    id: "sets",
-                    label: "Eight-eight and three-three",
+                    id: "jacks",
+                    label: "Worse jacks, protecting themselves",
                     verdict: "wrong",
-                    why: "Six, and most of those raise.",
+                    why: "Some people do that. This one has called with that sort of hand all night.",
+                  },
+                  {
+                    id: "draws",
+                    label: "Ten-nine, being brave",
+                    verdict: "wrong",
+                    why: "It's the best bluff on this board, and you haven't seen them try one.",
                   },
                 ],
                 explain:
-                  "The commonest caller is somebody with an eight who'd like to see what happens. Hold on to that list, because it's about to change twice.",
+                  "Against those twenty hands you win about one time in ten, and the call needs 28%. If they raised ten-nine as well, every time, you'd be up to 35% and calling. So the whole decision comes down to whether this person raises ten-nine. Keep that in mind for a minute.",
               },
             },
             twists: [
               {
-                id: "nit",
-                changes: "player",
-                from: "start",
-                say: "Same cards, same flop. Now the big blind is a {nit}: forty minutes of folding, then this call.",
-                table: { spot: topPairNit },
-                question: {
-                  id: "nit-plan",
-                  think: "predict",
-                  concepts: ["range", "nit", "value-bet"],
-                  kind: "choice",
-                  prompt: "They check. What's the plan for the hand?",
-                  options: [
-                    {
-                      id: "three",
-                      label: "Bet now, bet the turn, bet the river",
-                      verdict: "wrong",
-                      why: "Write down the worse hands a nit calls three times with. Take your time.",
-                    },
-                    {
-                      id: "one-or-two",
-                      label: "Bet now, bet again at most once",
-                      verdict: "best",
-                      why: "Tens, nines, Q-J and a good eight can stand one bet. Fewer stand two.",
-                    },
-                    {
-                      id: "none",
-                      label: "Check it to the river",
-                      verdict: "wrong",
-                      why: "Nits call flops with pairs too. There's a bet to be won here.",
-                    },
-                  ],
-                  explain:
-                    "They folded the junk before the flop: no K-8, no 8-7 offsuit, no J-9 offsuit. So the list is short and it's better than the rec's. The $14 still finds worse hands. A third bet mostly finds the ones that beat you.",
-                },
-                shift:
-                  "Your hand and the first bet stayed the same. Question one got a shorter answer, so the plan got shorter too.",
-              },
-              {
-                id: "raised",
-                changes: "action",
-                from: "start",
-                say: "The rec's back. You bet $14 and they make it $45.",
-                table: { spot: topPairRaised },
-                question: {
-                  id: "raised-move",
-                  think: "choose",
-                  concepts: ["range"],
-                  kind: "act",
-                  prompt: "$31 to call, $80 in the middle. Your move.",
-                  options: [
-                    {
-                      id: "fold",
-                      act: "fold",
-                      verdict: "best",
-                      why: "Sets, jack-eight and ace-jack raise here. You beat none of them.",
-                    },
-                    {
-                      id: "call",
-                      act: "call",
-                      verdict: "wrong",
-                      why: "You need to win about 28% of the time. Against the hands that raise you've got about 10%, and there are two more bets coming.",
-                    },
-                    {
-                      id: "shove",
-                      act: "allin",
-                      verdict: "wrong",
-                      why: "Now they fold whatever you were beating and call with everything else.",
-                    },
-                  ],
-                  explain:
-                    "Two pair and sets raise here from most recs; worse jacks and eights call. For a call to be right, they'd have to raise ten-nine and queen-jack a good part of the time as well. Some people do. You'd want to have seen it.",
-                },
-                shift:
-                  "Your cards didn't get worse. The eights and the queen-jacks left the list, and they were the reason you were betting.",
-              },
-              {
                 id: "threes",
                 changes: "cards",
-                from: "last",
-                say: "Same raise to $45. This time you're holding [3s 3c].",
+                from: "start",
+                say: "Same person, same raise to $45. This time you're holding [3s 3c].",
                 table: { spot: setRaised },
                 question: {
                   id: "threes-move",
@@ -497,25 +427,63 @@ export const FOUR_QUESTIONS: Lesson = {
                       id: "call",
                       act: "call",
                       verdict: "fine",
-                      why: "It hides your hand. It also lets a nine or a ten land and scare them off the rest of their money.",
+                      why: "It hides your hand, and they'll often bet again. If they don't, you've saved them money.",
                     },
                     {
                       id: "raise",
                       act: "raise",
                       size: 0.5,
                       verdict: "best",
-                      why: "Jack-eight and ace-jack both like their hands. Let them keep liking them, for more.",
+                      why: "Jack-eight and ace-jack both like their hands. They'll like them for $55 more.",
                     },
                   ],
                   explain:
-                    "They have exactly what they had a minute ago: jack-eight, ace-jack, the odd set. With king-jack that was a wall. With threes it's a queue.",
+                    "They have exactly what they had a minute ago: jack-eight, ace-jack, the odd set. With king-jack that list was a reason to leave. With threes you beat 21 of the 24.",
                 },
                 shift:
-                  "Question one didn't move at all. Question two flipped, and that was enough to turn a fold into a raise.",
+                  "Question one didn't move at all. What you **want** from the list flipped, and that turned a fold into a raise.",
+              },
+              {
+                id: "maniac",
+                changes: "player",
+                from: "start",
+                say: "Back to [Ks Js]. The $45 now comes from a {maniac}. Three flops raised tonight, and the ones you've seen were a pair of threes and queen-high.",
+                table: { spot: topPairManiac },
+                question: {
+                  id: "maniac-move",
+                  think: "choose",
+                  concepts: ["range", "maniac"],
+                  kind: "act",
+                  prompt: "$31 to call, $80 in the middle.",
+                  options: [
+                    {
+                      id: "fold",
+                      act: "fold",
+                      verdict: "wrong",
+                      why: "You need to win 28% of the time, and you've watched them do this with queen-high.",
+                    },
+                    {
+                      id: "call",
+                      act: "call",
+                      verdict: "best",
+                      why: "You're ahead of most of it, and they'll probably bet the rest of it for you.",
+                    },
+                    {
+                      id: "shove",
+                      act: "allin",
+                      verdict: "fine",
+                      why: "You're usually in front. But queen-high folds, and it had another bet in it.",
+                    },
+                  ],
+                  explain:
+                    "They've still got jack-eight and the sets. They've also got ten-nine, queen-nine, a bad jack, and things you wouldn't believe. It's the same twenty hands that beat you, and now they're a small part of a long list.",
+                },
+                shift:
+                  "Same cards, same $45, same price. A different person put different hands behind it, so top pair went from a fold to an easy call.",
               },
             ],
             lesson:
-              "The player changed how long the **list** was. The raise changed what was **on** it. The new cards changed what you **wanted** from it. Knowing which question moved is most of the work.",
+              "Two changes, and each time you could say **which question** moved. With threes it was what you want. With the maniac it was what they can have. Get used to asking that and you won't need to remember either hand.",
           },
         },
       ],
@@ -532,13 +500,14 @@ export const FOUR_QUESTIONS: Lesson = {
           kind: "callout",
           tone: "table",
           title: "When you're out of time",
-          text: "Say the first and third out loud in your head: “They've got ___, and if I bet they ___.” If you can fill in both blanks, you're ahead of most of the table.",
+          text: "Fill in two blanks: “They've got ___, and if I bet they ___.” That's questions one and three, and they do most of the work.",
         },
       ],
     },
   ],
   takeaways: [
     "What can they have? What do I want? What happens if I do each thing? So what's my play?",
+    "Your bet picks which part of their list you play against.",
     "If your reason would be the same against anyone, it isn't a reason yet.",
     "When the action changes, go back to question one.",
   ],
@@ -657,6 +626,80 @@ export const FOUR_QUESTIONS: Lesson = {
       ],
     },
     {
+      id: "nit-came-along",
+      table: { spot: topPairNit },
+      tags: {
+        level: 2,
+        players: ["nit"],
+        street: "flop",
+        depth: "normal",
+        position: "in",
+        pot: "single",
+        multiway: false,
+      },
+      questions: [
+        {
+          id: "list",
+          think: "read",
+          concepts: ["range", "nit"],
+          kind: "choice",
+          prompt:
+            "King-jack on jack-high again, but the caller is a {nit}: forty minutes of folding, then this. How's their list different from the rec's?",
+          options: [
+            {
+              id: "shorter",
+              label: "Shorter, and the average hand is better",
+              verdict: "best",
+              why: "K-8, 8-7 offsuit and J-9 offsuit never got to this flop.",
+            },
+            {
+              id: "same",
+              label: "The same. They both called $10",
+              verdict: "wrong",
+              why: "Same action, different person doing it. One of them calls with half the deck.",
+            },
+            {
+              id: "monsters",
+              label: "It's mostly sets by now",
+              verdict: "wrong",
+              why: "Six ways to have one, against a pile of ace-queens and small pairs that missed.",
+            },
+          ],
+          explain:
+            "Tens, nines, ace-queen, ace-ten, a few suited jacks, some small pairs. A good part of that has missed completely.",
+        },
+        {
+          id: "plan",
+          think: "predict",
+          concepts: ["nit", "value-bet"],
+          kind: "choice",
+          prompt: "They check. What's the plan for the whole hand?",
+          options: [
+            {
+              id: "three",
+              label: "Bet now, bet the turn, bet the river",
+              verdict: "wrong",
+              why: "Write down the worse hands a nit calls three times with. Take your time.",
+            },
+            {
+              id: "one-or-two",
+              label: "Bet now, bet again at most once",
+              verdict: "best",
+              why: "Tens, nines, Q-J and a good eight can stand one bet. Fewer stand two.",
+            },
+            {
+              id: "none",
+              label: "Check it to the river",
+              verdict: "wrong",
+              why: "Nits call flops with pairs too. There's a bet to be won here.",
+            },
+          ],
+          explain:
+            "The $14 is the same bet you'd make against the rec. What comes after it isn't. Against a short, good list, the third bet mostly finds the hands that beat you.",
+        },
+      ],
+    },
+    {
       id: "about-you-or-them",
       tags: { level: 1 },
       questions: [
@@ -677,7 +720,7 @@ export const FOUR_QUESTIONS: Lesson = {
               id: "deserve",
               label: "“I've had this pair since the flop.”",
               verdict: "best",
-              why: "True, and it doesn't touch what they've got. The pair isn't earning seniority.",
+              why: "True, and it says nothing about what they've got. The pair doesn't earn seniority.",
             },
             {
               id: "draw",
@@ -760,7 +803,7 @@ export const FOUR_QUESTIONS: Lesson = {
             },
           ],
           explain:
-            "Read: everything. Goal: all of it, please. What happens: they call $7 and they call $21. So $21. The first three answers were so clear that the fourth did itself.",
+            "Read: everything. Goal: all of it, please. What happens: they call $7 and they call $20. So $20. The first three answers were so clear that the fourth did itself.",
         },
       ],
     },
@@ -881,6 +924,7 @@ export const FOUR_QUESTIONS: Lesson = {
           {
             id: "turn",
             changes: "action",
+            next: true,
             from: "last",
             say: "You bet $14, they call. The turn is the [9s] and they check again.",
             table: { spot: aceQueenSeven, at: onTurn },
@@ -915,6 +959,7 @@ export const FOUR_QUESTIONS: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
             say: "They call $35. The river is the [2h]. They check a third time.",
             table: { spot: aceQueenSeven },
@@ -942,14 +987,14 @@ export const FOUR_QUESTIONS: Lesson = {
                   id: "shove",
                   act: "allin",
                   verdict: "fine",
-                  why: "Some recs call it with K-Q. Fewer call with Q-T, and you wanted that one too.",
+                  why: "This one might pay it. K-Q calls, Q-T starts to think, and you wanted Q-T as well.",
                 },
               ],
               explain:
                 "Three checks and two calls from someone who raises when they love it. That's a queen a great deal of the time. They paid off a river with top pair an hour ago, so send the bill again.",
             },
             shift:
-              "The missed draws won't pay now, so this bet is for queens only. Same hand, shorter guest list.",
+              "The missed draws won't pay now and the sevens are nervous, so this bet is for queens. Size it for them.",
           },
         ],
         lesson:

@@ -4,19 +4,18 @@ import type { Lesson } from "../../types";
 /** King-queen of hearts, facing the small bet after calling a re-raise. */
 const kingQueen: Spot = {
   id: "depth.kq-caller",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "CO",
   cards: "Kh Qh",
   villains: { BTN: { type: "reg" } },
   line: {
-    pre: "CO raise 25, BTN raise 95, SB fold, BB fold, CO call",
-    flop: { cards: "Ac Jc 4d", acts: "CO check, BTN bet 50" },
+    pre: "CO raise 10, BTN raise 38, SB fold, BB fold, CO call",
+    flop: { cards: "Ac Jc 4d", acts: "CO check, BTN bet 20" },
   },
 };
 const bigger = vary(kingQueen, {
   id: "depth.kq-caller-big",
-  line: { flop: { cards: "Ac Jc 4d", acts: "CO check, BTN bet 140" } },
+  line: { flop: { cards: "Ac Jc 4d", acts: "CO check, BTN bet 56" } },
 });
 const nit = vary(kingQueen, {
   id: "depth.kq-caller-nit",
@@ -29,8 +28,8 @@ const tensTurn: Spot = {
   id: "depth.tt-caller-turn",
   line: {
     pre: kingQueen.line.pre,
-    flop: { cards: "Ac Jc 4d", acts: "CO check, BTN bet 50, CO call" },
-    turn: { card: "2s", acts: "CO check, BTN bet 190" },
+    flop: { cards: "Ac Jc 4d", acts: "CO check, BTN bet 20, CO call" },
+    turn: { card: "2s", acts: "CO check, BTN bet 75" },
   },
 };
 const setMoving: Spot = {
@@ -39,7 +38,7 @@ const setMoving: Spot = {
   cards: "6h 6c",
   line: {
     pre: kingQueen.line.pre,
-    flop: { cards: "Td 9d 6s", acts: "CO check, BTN bet 60" },
+    flop: { cards: "Td 9d 6s", acts: "CO check, BTN bet 24" },
   },
 };
 const setStill: Spot = {
@@ -48,7 +47,7 @@ const setStill: Spot = {
   cards: "7h 7c",
   line: {
     pre: kingQueen.line.pre,
-    flop: { cards: "Ks 7d 2c", acts: "CO check, BTN bet 50" },
+    flop: { cards: "Ks 7d 2c", acts: "CO check, BTN bet 20" },
   },
 };
 const tensNit: Spot = {
@@ -57,7 +56,7 @@ const tensNit: Spot = {
   cards: "Th Td",
   line: {
     pre: kingQueen.line.pre,
-    flop: { cards: "As 7d 4c", acts: "CO check, BTN bet 60" },
+    flop: { cards: "As 7d 4c", acts: "CO check, BTN bet 24" },
   },
 };
 const ninesRiver: Spot = {
@@ -67,7 +66,7 @@ const ninesRiver: Spot = {
   villains: { BTN: { type: "rec" } },
   line: {
     pre: kingQueen.line.pre,
-    flop: { cards: "Kc 6s 2h", acts: "CO check, BTN bet 50, CO call" },
+    flop: { cards: "Kc 6s 2h", acts: "CO check, BTN bet 20, CO call" },
     turn: { card: "4d", acts: "CO check, BTN check" },
     river: { card: "3s", acts: "" },
   },
@@ -88,7 +87,7 @@ const aceQueen: Spot = {
   cards: "Ah Qd",
   line: {
     pre: kingQueen.line.pre,
-    flop: { cards: "Qs 7d 2c", acts: "CO check, BTN bet 60" },
+    flop: { cards: "Qs 7d 2c", acts: "CO check, BTN bet 24" },
   },
 };
 const nothing: Spot = {
@@ -97,7 +96,7 @@ const nothing: Spot = {
   cards: "Ts 9s",
   line: {
     pre: kingQueen.line.pre,
-    flop: { cards: "Ac Kd 4h", acts: "CO check, BTN bet 50" },
+    flop: { cards: "Ac Kd 4h", acts: "CO check, BTN bet 20" },
   },
 };
 
@@ -116,7 +115,7 @@ export const threeBetCaller: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Now you're on the receiving end. $2/$5, $1,000 each. You raise [Kh Qh] in the cutoff, a reg on the button makes it $95, you call. The flop's [Ac Jc 4d]. You check and they bet $50 into $197.\n\nThis is the bet you've just learned to make yourself. So you know what it means.",
+          text: "Now you're on the receiving end. $1/$2, $300 each. You raise [Kh Qh] in the cutoff, a reg on the button makes it $38, you call. The flop's [Ac Jc 4d]. You check and they bet $20 into $79.\n\nYou've sat in that chair. So you know how many different hands make this bet.",
         },
         {
           kind: "question",
@@ -125,7 +124,7 @@ export const threeBetCaller: Lesson = {
             think: "read",
             concepts: ["c-bet", "range-bet"],
             kind: "choice",
-            prompt: "What does $50 from this reg tell you?",
+            prompt: "What does $20 from this reg tell you?",
             options: [
               {
                 id: "ace",
@@ -157,7 +156,7 @@ export const threeBetCaller: Lesson = {
             think: "choose",
             concepts: ["pot-odds", "gutshot"],
             kind: "act",
-            prompt: "$50 to call, $247 in the middle, $855 behind them.",
+            prompt: "$20 to call, $99 in the middle, $242 behind them.",
             options: [
               {
                 id: "fold",
@@ -174,7 +173,7 @@ export const threeBetCaller: Lesson = {
               {
                 id: "raise",
                 act: "raise",
-                to: 160,
+                to: 65,
                 verdict: "fine",
                 why: "A real option against someone who folds kings and tens to pressure. More on this in a minute.",
               },
@@ -187,13 +186,14 @@ export const threeBetCaller: Lesson = {
     },
     {
       id: "their-range",
-      title: "What's in the $50",
+      title: "What's in the $20",
       table: { spot: kingQueen },
       blocks: [
         {
           kind: "range",
           title: "A reg's re-raise from the button, on ace-jack-four",
           board: "Ac Jc 4d",
+          dead: "Kh Qh",
           layers: [
             { label: "Pairs under the ace", range: "KK, QQ, TT, 99, 88, 77", tone: "medium" },
             { label: "Big cards, no pair", range: "KTs, KQ", tone: "air" },
@@ -205,25 +205,25 @@ export const threeBetCaller: Lesson = {
         },
         {
           kind: "text",
-          text: "About a third can bet three times. Another good chunk, the weak aces and jacks, would like one more bet at most. And over 40% of it is pairs that hate the ace and big cards that missed: they've bet once because that's the script, and they have no idea what comes next.\n\nThat's why your price is so good. You're paying $50 to see which of the three groups they're in.",
+          text: "About a third can bet three times. Another good chunk, the weak aces and jacks, would like one more bet at most. And over 40% of it is pairs that hate the ace and big cards that missed: they've bet once because that's the script, and they have no idea what comes next.\n\nThat's why your price is so good. You're paying $20 to see which of the three groups they're in.",
         },
         {
           kind: "math",
           title: "The {gutshot}, done properly",
           lines: [
-            { say: "What the call needs by itself", sum: "50 / 297", is: 17, unit: "%" },
+            { say: "What the call needs by itself", sum: "20 / 119", is: 17, unit: "%" },
             { say: "Four tens in 47 cards", sum: "4 / 47", is: 8.5, unit: "%" },
             {
               say: "So each ten has to win back this much more",
-              sum: "50 * 10.75 - 247",
-              is: 290,
+              sum: "20 * 10.75 - 99",
+              is: 116,
               unit: "$",
             },
           ],
         },
         {
           kind: "text",
-          text: "$290 of the $855 behind, when a ten comes. If one of the tens is a club, less. That isn't free money from the first seat, and with only the tens it'd be thin. What tips it is the turns where they check, because then the pot's for sale.",
+          text: "$116 of the $242 behind, when a ten comes. If one of the tens is a club, less. That isn't free money from the first seat, and with only the tens it'd be thin. What tips it is the turns where they check, because then the pot's for sale.",
         },
       ],
     },
@@ -234,7 +234,7 @@ export const threeBetCaller: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Say you had [Th Td] instead, and called the $50. The turn's a harmless [2s]. You check, and this time it's $190 into $297.",
+          text: "Say you had [Th Td] instead, and called the $20. The turn's a harmless [2s]. You check, and this time it's $75 into $119.",
         },
         {
           kind: "question",
@@ -243,7 +243,7 @@ export const threeBetCaller: Lesson = {
             think: "read",
             concepts: ["barrel", "range"],
             kind: "sort",
-            prompt: "Same reg. Which hands put in the $190, and which mostly checked?",
+            prompt: "Same reg. Which hands put in the $75, and which mostly checked?",
             buckets: [
               { id: "bets", label: "Bets again" },
               { id: "stops", label: "Mostly stops" },
@@ -273,14 +273,14 @@ export const threeBetCaller: Lesson = {
               },
             ],
             explain:
-              "The bettors are now mostly good aces. Your tens went from “fine against a bit of everything” to about one win in ten. Fold, and don't feel bad about the $50: it bought you this.",
+              "The bettors are now mostly good aces. Your tens went from “fine against a bit of everything” to about one win in ten, and you need 28%. Even if this reg fires with half the pairs in the other pile, it's under one in five. Fold, and don't feel bad about the $20: it bought you this.",
           },
         },
         {
           kind: "callout",
           tone: "key",
           title: "Call loosely, then honestly",
-          text: "On the flop, continue with any pair, any draw, and big cards that can still become something. On the turn, ask again from the beginning. The hand that called $50 isn't obliged to call $190.",
+          text: "On the flop, continue with any pair, any draw, and big cards that can still become something. On the turn, ask again from the beginning. The hand that called $20 isn't obliged to call $75.",
         },
         {
           kind: "text",
@@ -304,7 +304,7 @@ export const threeBetCaller: Lesson = {
             think: "choose",
             concepts: ["check-raise", "dynamic"],
             kind: "act",
-            prompt: "They bet $60. $257 in the middle and $845 behind them.",
+            prompt: "They bet $24. $103 in the middle and $238 behind them.",
             options: [
               {
                 id: "fold",
@@ -321,7 +321,7 @@ export const threeBetCaller: Lesson = {
               {
                 id: "raise",
                 act: "raise",
-                to: 200,
+                to: 80,
                 verdict: "best",
                 why: "Jacks, queens and two diamonds all call. The money goes in while they still like their hand.",
               },
@@ -329,7 +329,7 @@ export const threeBetCaller: Lesson = {
                 id: "all-in",
                 act: "allin",
                 verdict: "wrong",
-                why: "Overpairs don't enjoy $905. They'd have paid it in pieces.",
+                why: "Overpairs don't enjoy $262 at once. They'd have paid it in pieces.",
               },
             ],
             explain:
@@ -338,7 +338,7 @@ export const threeBetCaller: Lesson = {
         },
         {
           kind: "text",
-          text: "**You've got nearly nothing, and they'll fold.** Back to king-queen on ace-jack-four. Make it $160 and it has to work about 39% of the time. The pairs under the ace and the missed big cards are 42 combos in 99. If this reg gives those up, you're already in front, and when you're called there's a ten.\n\nIt needs a person who bets every flop *and* folds. It's no use at all against somebody who re-raised with a hand they love.",
+          text: "**You've got nearly nothing, and they'll fold.** Back to king-queen on ace-jack-four. Make it $65 and it has to work about 40% of the time. The pairs under the ace and the missed big cards are 42 combos in 99. If this reg gives those up, you're already in front, and when you're called there's a ten.\n\nIt needs a person who bets every flop *and* folds. It's no use at all against somebody who re-raised with a hand they love.",
         },
       ],
     },
@@ -358,7 +358,7 @@ export const threeBetCaller: Lesson = {
                 think: "goal",
                 concepts: ["float", "gutshot"],
                 kind: "choice",
-                prompt: "You call $50. What are you hoping for on the turn?",
+                prompt: "You call $20. What are you hoping for on the turn?",
                 options: [
                   {
                     id: "two-ways",
@@ -387,14 +387,14 @@ export const threeBetCaller: Lesson = {
                 id: "nit",
                 changes: "player",
                 from: "start",
-                say: "The person who made it $95 is a nit.",
+                say: "The person who made it $38 is a nit.",
                 table: { spot: nit },
                 question: {
                   id: "nit",
                   think: "choose",
                   concepts: ["nit", "implied-odds"],
                   kind: "act",
-                  prompt: "Same $50, same flop.",
+                  prompt: "Same $20, same flop.",
                   hint: "Which of your two hopes just left?",
                   options: [
                     {
@@ -407,12 +407,12 @@ export const threeBetCaller: Lesson = {
                       id: "call",
                       act: "call",
                       verdict: "fine",
-                      why: "If you really believe you'll win about $300 more each time the ten comes. From first seat, on ace-jack-ten, against a nit? Optimistic.",
+                      why: "If you really believe you'll win about $116 more each time the ten comes. From first seat, on ace-jack-ten, against a nit? Optimistic.",
                     },
                     {
                       id: "raise",
                       act: "raise",
-                      to: 160,
+                      to: 65,
                       verdict: "wrong",
                       why: "You'd be bluffing ace-king on an ace-high board.",
                     },
@@ -427,37 +427,37 @@ export const threeBetCaller: Lesson = {
                 id: "size",
                 changes: "size",
                 from: "start",
-                say: "The reg is back, and bets $140 this time.",
+                say: "The reg is back, and bets $56 this time.",
                 table: { spot: bigger },
                 question: {
                   id: "size",
                   think: "choose",
                   concepts: ["pot-odds", "bet-sizing-tell"],
                   kind: "act",
-                  prompt: "$140 to call, $337 in the middle, $765 behind them.",
+                  prompt: "$56 to call, $135 in the middle, $206 behind them.",
                   options: [
                     {
                       id: "fold",
                       act: "fold",
                       verdict: "best",
-                      why: "You need 29%, and each ten would have to win you well over a thousand.",
+                      why: "You need 29%, and each ten would have to win you more than they've got.",
                     },
                     {
                       id: "call",
                       act: "call",
                       verdict: "wrong",
-                      why: "$1,168 more on each ten, says the sum. They have $765.",
+                      why: "$467 more on each ten, says the sum. They have $206.",
                     },
                     {
                       id: "raise",
                       act: "raise",
-                      to: 420,
+                      to: 160,
                       verdict: "wrong",
                       why: "They chose the size that means something. Believe them for now.",
                     },
                   ],
                   explain:
-                    "Same gutshot, nearly three times the price. And regs who bet small with everything don't bet $140 with everything.",
+                    "Same gutshot, nearly three times the price. And regs who bet small with everything don't bet $56 with everything.",
                 },
                 shift:
                   "Two things moved together: what you pay, and what they have when you pay it. They usually do.",
@@ -466,7 +466,7 @@ export const threeBetCaller: Lesson = {
                 id: "tens",
                 changes: "cards",
                 from: "start",
-                say: "$50 again. You're holding [Th Td].",
+                say: "$20 again. You're holding [Th Td].",
                 table: { spot: tens },
                 question: {
                   id: "tens",
@@ -490,7 +490,7 @@ export const threeBetCaller: Lesson = {
                     {
                       id: "raise",
                       act: "raise",
-                      to: 160,
+                      to: 65,
                       verdict: "wrong",
                       why: "It folds eights and king-queen. You were beating them.",
                     },
@@ -503,7 +503,7 @@ export const threeBetCaller: Lesson = {
               },
             ],
             lesson:
-              "A cheap call needs a wide range on the other side and a plan for the next bet. Lose either and it's just a cheap way to lose $50.",
+              "A cheap call needs a wide range on the other side and a plan for the next bet. Lose either and it's just a cheap way to lose $20.",
           },
         },
         {
@@ -536,12 +536,45 @@ export const threeBetCaller: Lesson = {
       },
       questions: [
         {
+          id: "flop",
+          at: { street: "flop", acts: 2 },
+          think: "choose",
+          concepts: ["pot-odds", "c-bet"],
+          kind: "act",
+          prompt:
+            "A rec re-raised, you called with nines, and there's a king. They bet $20 into $79.",
+          options: [
+            {
+              id: "fold",
+              act: "fold",
+              verdict: "wrong",
+              why: "You need 17% and you've got a bit over 20%, before you count the times they give up.",
+            },
+            {
+              id: "call",
+              act: "call",
+              verdict: "best",
+              why: "Ace-queen and ace-king both bet this once. You want to see who bets twice.",
+            },
+            {
+              id: "raise",
+              act: "raise",
+              to: 65,
+              verdict: "wrong",
+              why: "Kings, queens and jacks stay. You'd only be folding out ace-queen, which you beat.",
+            },
+          ],
+          explain:
+            "It's thin, and it's cheap. Nobody has to fold a pair for a quarter of the pot. The money you save comes on the turn, if they bet again.",
+        },
+        {
           id: "turn-check",
+          at: { street: "turn", acts: 2 },
           think: "read",
           concepts: ["range", "barrel"],
           kind: "choice",
           prompt:
-            "You called $50 with nines on king-six-deuce and the rec checked the turn. What does that check mostly take away?",
+            "You call. The turn's a four, you check, and they check too. What does that check mostly take away?",
           options: [
             {
               id: "kings",
@@ -569,7 +602,7 @@ export const threeBetCaller: Lesson = {
           think: "choose",
           concepts: ["showdown-value", "thin-value"],
           kind: "act",
-          prompt: "The river's a three. $297 in the middle, you're first.",
+          prompt: "The river's a three. $119 in the middle, and you're first.",
           options: [
             {
               id: "check",
@@ -582,14 +615,14 @@ export const threeBetCaller: Lesson = {
               act: "bet",
               size: 0.25,
               verdict: "fine",
-              why: "$75 stops them having a go at it, and eights might look. Tens, jacks and queens will too.",
+              why: "$30 stops them having a go at it, and eights might look. Tens, jacks and queens will too.",
             },
             {
               id: "big",
               act: "bet",
               size: 0.75,
               verdict: "wrong",
-              why: "$225 clears out everything you beat.",
+              why: "$90 clears out everything you beat.",
             },
           ],
           explain:
@@ -615,7 +648,7 @@ export const threeBetCaller: Lesson = {
           think: "choose",
           concepts: ["slowplay", "static"],
           kind: "act",
-          prompt: "A set of sevens on king-seven-deuce, three suits. The reg bets $50.",
+          prompt: "A set of sevens on king-seven-deuce, three suits. The reg bets $20.",
           options: [
             {
               id: "call",
@@ -626,7 +659,7 @@ export const threeBetCaller: Lesson = {
             {
               id: "raise",
               act: "raise",
-              to: 160,
+              to: 65,
               verdict: "fine",
               why: "Good if they never fold ace-king and never bet twice without it.",
             },
@@ -638,7 +671,7 @@ export const threeBetCaller: Lesson = {
             },
           ],
           explain:
-            "It's a still board and they're the one betting. $297 in the middle on the turn with $855 behind is less than three pots. Plenty of time.",
+            "It's a still board and they're the one betting. $119 in the middle on the turn with $242 behind is two pots. Plenty of time.",
         },
       ],
     },
@@ -661,7 +694,7 @@ export const threeBetCaller: Lesson = {
           concepts: ["nit", "pot-odds"],
           kind: "act",
           prompt:
-            "The nit re-raised, the flop's ace-seven-four and they bet $60 into $197. You have tens.",
+            "The nit re-raised, the flop's ace-seven-four and they bet $24 into $79. You have tens.",
           options: [
             {
               id: "fold",
@@ -678,7 +711,7 @@ export const threeBetCaller: Lesson = {
             {
               id: "raise",
               act: "raise",
-              to: 180,
+              to: 70,
               verdict: "wrong",
               why: "Only queens and kings would fold. That's a lot of money to argue with ace-king.",
             },
@@ -781,7 +814,7 @@ export const threeBetCaller: Lesson = {
           think: "choose",
           concepts: ["slowplay", "value-target"],
           kind: "act",
-          prompt: "Top pair, top kicker, on queen-seven-deuce. The reg bets $60 into $197.",
+          prompt: "Top pair, top kicker, on queen-seven-deuce. The reg bets $24 into $79.",
           options: [
             {
               id: "fold",
@@ -793,18 +826,18 @@ export const threeBetCaller: Lesson = {
               id: "call",
               act: "call",
               verdict: "best",
-              why: "Let jacks and ace-king keep betting. Kings, aces and sets are the ones a raise finds.",
+              why: "Let jacks and ace-king keep betting. There are only two pots left, so nothing's running away.",
             },
             {
               id: "raise",
               act: "raise",
-              to: 200,
-              verdict: "wrong",
-              why: "It clears out the $60 bets that had nothing and starts a big pot with the ones that had something.",
+              to: 80,
+              verdict: "fine",
+              why: "It gets paid by worse queens and tens. It also clears out the $24 bets that had nothing and might have fired again.",
             },
           ],
           explain:
-            "A very good hand and a very still board. Against a rec who won't fold a worse queen, a raise gets better. A reg has fewer of those and more bluffs.",
+            "A very good hand and a very still board, so either way you're doing well. Against a rec who won't fold a worse queen, raise. A reg has fewer of those and more bluffs, and bluffs only pay you if they keep going.",
         },
       ],
     },
@@ -826,7 +859,7 @@ export const threeBetCaller: Lesson = {
           think: "choose",
           concepts: ["pot-odds", "float"],
           kind: "act",
-          prompt: "Ten-nine suited, on ace-king-four with none of your suit. $50 into $197.",
+          prompt: "Ten-nine suited, on ace-king-four with none of your suit. $20 into $79.",
           options: [
             {
               id: "fold",
@@ -838,7 +871,7 @@ export const threeBetCaller: Lesson = {
             {
               id: "raise",
               act: "raise",
-              to: 160,
+              to: 65,
               verdict: "wrong",
               why: "There are boards to do this on. Ace-king-high is their birthday.",
             },
@@ -858,7 +891,7 @@ export const threeBetCaller: Lesson = {
           concepts: ["capped", "stab"],
           kind: "choice",
           prompt:
-            "You called a small flop bet on queen-eight-three with [Js Ts]. The turn's a five, you both check. The river's a deuce. You're first with jack-high and $300 in the middle, against a rec who re-raised before the flop. What does a $160 bet run into?",
+            "You called a small flop bet on queen-eight-three with [Js Ts]. The turn's a five, you both check. The river's a deuce. You're first with jack-high and $120 in the middle, against a rec who re-raised before the flop. What does a $65 bet run into?",
           options: [
             {
               id: "queens",

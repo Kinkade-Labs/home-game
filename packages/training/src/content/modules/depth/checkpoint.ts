@@ -13,23 +13,22 @@ const queens: Spot = {
   },
 };
 const queens80 = vary(queens, { id: "depth.cp-queens-80", stack: 80 });
-const queens1500 = vary(queens, { id: "depth.cp-queens-1500", stack: 1500 });
+const queens1200 = vary(queens, { id: "depth.cp-queens-1200", stack: 1200 });
 
 /** Ace-king on ace-eight-three, after two, three and four bets. */
 const single: Spot = {
   id: "depth.cp-ak-single",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 400,
   hero: "BTN",
   cards: "As Ks",
   villains: { SB: { type: "rec" } },
-  line: { pre: "BTN raise 25, SB call, BB fold", flop: { cards: "Ad 8c 3h", acts: "SB check" } },
+  line: { pre: "BTN raise 10, SB call, BB fold", flop: { cards: "Ad 8c 3h", acts: "SB check" } },
 };
 const reraised: Spot = {
   ...single,
   id: "depth.cp-ak-reraised",
   line: {
-    pre: "HJ raise 25, BTN raise 85, HJ call",
+    pre: "HJ raise 10, BTN raise 35, HJ call",
     flop: { cards: "Ad 8c 3h", acts: "HJ check" },
   },
   villains: { HJ: { type: "rec" } },
@@ -39,7 +38,7 @@ const fourBet: Spot = {
   id: "depth.cp-ak-four-bet",
   villains: { SB: { type: "reg" } },
   line: {
-    pre: "BTN raise 25, SB raise 100, BB fold, BTN raise 225, SB call",
+    pre: "BTN raise 10, SB raise 40, BB fold, BTN raise 95, SB call",
     flop: { cards: "Ad 8c 3h", acts: "SB check" },
   },
 };
@@ -64,28 +63,31 @@ const straddle: Spot = {
 
 const jacks: Spot = {
   id: "depth.cp-jacks",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 400,
   hero: "SB",
   cards: "Jh Jd",
   villains: { BTN: { type: "rec" } },
   line: {
-    pre: "BTN raise 25, SB raise 100, BB fold, BTN call",
-    flop: { cards: "Kc 7s 2h", acts: "SB check, BTN bet 50" },
+    pre: "BTN raise 10, SB raise 40, BB fold, BTN call",
+    flop: { cards: "Kc 7s 2h", acts: "SB check, BTN bet 20" },
   },
 };
 
 const aceNine: Spot = {
   id: "depth.cp-ace-nine",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 400,
   hero: "CO",
   cards: "Ad 9d",
-  villains: { BTN: { type: "rec" } },
+  villains: {
+    BTN: {
+      type: "rec",
+      notes: "Bet kings once on an ace-high flop earlier, then checked them down.",
+    },
+  },
   line: {
-    pre: "CO raise 20, BTN raise 75, SB fold, BB fold, CO call",
-    flop: { cards: "Ac Tc 5h", acts: "CO check, BTN bet 50, CO call" },
-    turn: { card: "2s", acts: "CO check, BTN bet 170" },
+    pre: "CO raise 10, BTN raise 32, SB fold, BB fold, CO call",
+    flop: { cards: "Ac Tc 5h", acts: "CO check, BTN bet 20, CO call" },
+    turn: { card: "2s", acts: "CO check, BTN bet 70" },
   },
 };
 
@@ -105,7 +107,13 @@ const kingTen: Spot = {
   hero: "BTN",
   cards: "Ks Tc",
   stack: 250,
-  villains: { SB: { type: "rec", stack: 75 } },
+  villains: {
+    SB: {
+      type: "whale",
+      stack: 75,
+      notes: "“If I lose this I'm going home.” Has said it three times.",
+    },
+  },
   line: {
     pre: "BTN raise 10, SB call, BB fold",
     flop: { cards: "Kh 8h 5c", acts: "SB check, BTN bet 15, SB allin" },
@@ -179,7 +187,7 @@ export const checkpoint: DrillItem[] = [
                 id: "fold",
                 act: "fold",
                 verdict: "wrong",
-                why: "You need 27% and you've got about 36% against sets, two pair, draws and the odd ace-jack.",
+                why: "You need 27%. Against sets, two pair, draws and the odd ace-jack you've got 36%, and more if this rec raises any jack.",
               },
               {
                 id: "call",
@@ -191,7 +199,7 @@ export const checkpoint: DrillItem[] = [
                 id: "all-in",
                 act: "allin",
                 verdict: "wrong",
-                why: "$245 more. Draws and top pair might fold and jack-nine won't.",
+                why: "$245 more. Weak jacks might fold and jack-nine won't.",
               },
             ],
             explain:
@@ -201,13 +209,13 @@ export const checkpoint: DrillItem[] = [
             "Your price is fine at both stacks. The hands that would pay you off for everything stayed home at the bigger one.",
         },
         {
-          id: "fifteen-hundred",
+          id: "twelve-hundred",
           changes: "depth",
           from: "start",
-          say: "$1,500 each. $1,445 behind.",
-          table: { spot: queens1500 },
+          say: "$1,200 each. $1,145 behind the raise.",
+          table: { spot: queens1200 },
           question: {
-            id: "fifteen-hundred",
+            id: "twelve-hundred",
             think: "predict",
             concepts: ["deep", "reverse-implied-odds"],
             kind: "choice",
@@ -262,7 +270,7 @@ export const checkpoint: DrillItem[] = [
         think: "choose",
         concepts: ["value-target", "single-raised-pot"],
         kind: "act",
-        prompt: "One raise, one call. $55 in the middle and $975 behind. They check.",
+        prompt: "One raise, one call. $22 in the middle and $390 behind. They check.",
         options: [
           {
             id: "check",
@@ -275,14 +283,14 @@ export const checkpoint: DrillItem[] = [
             act: "bet",
             size: 0.11,
             verdict: "wrong",
-            why: "$6. They'll think you dropped it.",
+            why: "$2. They'll think you dropped it.",
           },
           {
             id: "good",
             act: "bet",
             size: 0.65,
             verdict: "best",
-            why: "About $35. Any ace, any eight, and it starts a pot that's small for the stacks.",
+            why: "About $14. Any ace, any eight, and it starts a pot that's small for the stacks.",
           },
           {
             id: "huge",
@@ -293,7 +301,7 @@ export const checkpoint: DrillItem[] = [
           },
         ],
         explain:
-          "18 pots behind. You want two or three proper bets from worse aces, and you don't want $975 in the middle with one pair.",
+          "18 pots behind. You want two or three proper bets from worse aces, and you don't want $390 in the middle with one pair.",
       },
     ],
   },
@@ -315,25 +323,32 @@ export const checkpoint: DrillItem[] = [
         think: "choose",
         concepts: ["3-bet-pot", "geometric"],
         kind: "act",
-        prompt: "The same flop after a re-raise. $177 in the middle, $915 behind. They check.",
+        prompt: "The same flop after a re-raise. $73 in the middle, $365 behind. They check.",
         options: [
           {
             id: "check",
             act: "check",
             verdict: "wrong",
-            why: "You need three bets to get $915 in, and that's one gone.",
+            why: "You need three bets to get $365 in, and that's one gone.",
           },
           {
             id: "third",
             act: "bet",
             size: 0.33,
-            verdict: "best",
-            why: "$60. Aces call, tens and jacks sigh and call, and three streets gets everything in.",
+            verdict: "fine",
+            why: "$25. Everyone who's calling calls. You'll need to bet the turn harder.",
           },
           {
-            id: "pot",
+            id: "real",
             act: "bet",
-            size: 1,
+            size: 0.67,
+            verdict: "best",
+            why: "$50. Aces call, tens and jacks sigh and call, and three ordinary bets get everything in.",
+          },
+          {
+            id: "huge",
+            act: "bet",
+            size: 2,
             verdict: "wrong",
             why: "Only the aces are left, and they'd have paid you anyway.",
           },
@@ -362,7 +377,7 @@ export const checkpoint: DrillItem[] = [
         concepts: ["4-bet", "value-target"],
         kind: "act",
         prompt:
-          "Once more, with four bets in before the flop. $455 in the middle, $775 behind. The reg checks.",
+          "Once more, with four bets in before the flop. $192 in the middle, $305 behind. The reg checks.",
         options: [
           {
             id: "check",
@@ -375,18 +390,18 @@ export const checkpoint: DrillItem[] = [
             act: "bet",
             size: 0.11,
             verdict: "best",
-            why: "$50. It's what jacks and queens can stand, and ace-queen isn't going anywhere.",
+            why: "$20. It's what jacks and queens can stand, and ace-queen isn't going anywhere.",
           },
           {
             id: "half",
             act: "bet",
             size: 0.6,
-            verdict: "wrong",
-            why: "$275 loses 18 combos of pairs to charge a handful of ace-queens who'd pay later.",
+            verdict: "fine",
+            why: "$115 collects from ace-queen and ace-jack now, and loses 18 combos of pairs to do it. Better if this reg calls with a lot of aces.",
           },
         ],
         explain:
-          "$35 into $55, $60 into $177, $50 into $455. Same two cards and the same flop. What's behind and who's still here did all of that.",
+          "$14 into $22, $50 into $73, $20 into $192. Same two cards and the same flop. What's behind and who's still here did all of that.",
       },
     ],
   },
@@ -508,13 +523,13 @@ export const checkpoint: DrillItem[] = [
         concepts: ["bet-sizing-tell"],
         kind: "choice",
         prompt:
-          "You re-raised jacks, checked a king-high flop, and the rec bets $50 into $205. What's most of that?",
+          "You re-raised jacks, checked a king-high flop, and the rec bets $20 into $82. What's most of that?",
         options: [
           {
             id: "king",
             label: "Kings, being careful not to scare you",
             verdict: "wrong",
-            why: "Recs with a king in a $205 pot aren't usually careful.",
+            why: "Recs with a king in an $82 pot aren't usually careful.",
           },
           {
             id: "smaller",
@@ -536,7 +551,7 @@ export const checkpoint: DrillItem[] = [
         think: "choose",
         concepts: ["showdown-value", "stab"],
         kind: "act",
-        prompt: "$50 to call.",
+        prompt: "$20 to call.",
         options: [
           {
             id: "fold",
@@ -548,12 +563,12 @@ export const checkpoint: DrillItem[] = [
             id: "call",
             act: "call",
             verdict: "best",
-            why: "Keep the tens and ace-queens in. They might bet again, and if it's $200, that's a new conversation.",
+            why: "Keep the tens and ace-queens in. They might bet again, and if it's $80, that's a new conversation.",
           },
           {
             id: "raise",
             act: "raise",
-            to: 180,
+            to: 72,
             verdict: "wrong",
             why: "It folds what you beat. Kings call.",
           },
@@ -581,30 +596,30 @@ export const checkpoint: DrillItem[] = [
         think: "choose",
         concepts: ["domination", "barrel"],
         kind: "act",
-        prompt: "They re-raised you, bet $50 on ace-ten-five, and now it's $170 on the deuce.",
+        prompt: "They re-raised you, bet $20 on ace-ten-five, and now it's $70 on the deuce.",
         options: [
           {
             id: "fold",
             act: "fold",
             verdict: "best",
-            why: "A rec who re-raises and bets twice has ace-king, ace-queen or better. Your ace is the wrong one.",
+            why: "This rec stops with kings when there's an ace. So two bets is ace-king, ace-queen or better, and your ace is the wrong one.",
           },
           {
             id: "call",
             act: "call",
             verdict: "wrong",
-            why: "“I have an ace” was worth $50. The second bet asked which ace.",
+            why: "“I have an ace” was worth $20. The second bet asked which ace.",
           },
           {
             id: "raise",
             act: "raise",
-            to: 450,
+            to: 190,
             verdict: "wrong",
             why: "They've got top pair too, and they're prouder of it.",
           },
         ],
         explain:
-          "The flop call was good. It bought a look at whether they'd stop. They didn't. You win about 22% now and need 29%, with a river bet still to come.",
+          "The flop call was good. It bought a look at whether they'd stop. They didn't. You win about 22% now and need 28%, with a river bet still to come. If you'd seen them fire twice with kings, it's a call.",
       },
     ],
   },
@@ -658,7 +673,7 @@ export const checkpoint: DrillItem[] = [
     table: { spot: kingTen },
     tags: {
       level: 2,
-      players: ["rec"],
+      players: ["whale"],
       street: "flop",
       depth: "short",
       position: "in",
@@ -689,17 +704,17 @@ export const checkpoint: DrillItem[] = [
             id: "fold",
             act: "fold",
             verdict: "wrong",
-            why: "With $600 behind and the same action, yes. With $75, they do this with worse kings, eights and hearts.",
+            why: "With $600 behind and the same action, yes. With $75 and their coat half on, it's worse kings, eights and hearts too.",
           },
           {
             id: "call",
             act: "call",
             verdict: "best",
-            why: "You're not far off half against that, and you need a third.",
+            why: "You're around 45% against that, and you need a third.",
           },
         ],
         explain:
-          "King-ten would hate this at 150 blinds. At 37 it's a normal call. Sometimes they've got king-queen, and you say “nice hand”.",
+          "King-ten would hate this at 150 blinds. At 37 it's a normal call, against this person. A careful rec shoving the same $65 has you beat more often, and that one's close. Sometimes it's king-queen, and you say “nice hand”.",
       },
     ],
   },

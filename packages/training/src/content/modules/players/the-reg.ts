@@ -8,15 +8,14 @@ import type { Lesson } from "../../types";
  * 8-7 has 0%, 0% and 52%.
  */
 const TRIPLE = {
-  blinds: [2, 5] as [number, number],
-  stack: 1000,
+  stack: 300,
   hero: "BTN" as const,
   cards: "Kh Jh",
   line: {
-    pre: "CO raise 15, BTN call, SB fold, BB fold",
-    flop: { cards: "Kc 8d 5s", acts: "CO bet 20, BTN call" },
-    turn: { card: "3h", acts: "CO bet 55, BTN call" },
-    river: { card: "9c", acts: "CO bet 140" },
+    pre: "CO raise 10, BTN call, SB fold, BB fold",
+    flop: { cards: "Kc 8d 5s", acts: "CO bet 11, BTN call" },
+    turn: { card: "3h", acts: "CO bet 30, BTN call" },
+    river: { card: "9c", acts: "CO bet 80" },
   },
 };
 
@@ -65,8 +64,7 @@ const tripleBluffyEight = vary(tripleThinEight, {
 /** Two bets, then a check. From a reg and from a rec it means opposite things. */
 export const regChecksRiver: Spot = {
   id: "players.reg-checks-river",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "9h 8h",
   villains: {
@@ -76,9 +74,9 @@ export const regChecksRiver: Spot = {
     },
   },
   line: {
-    pre: "CO raise 15, BTN call, SB fold, BB fold",
-    flop: { cards: "Qh 7h 2c", acts: "CO bet 25, BTN call" },
-    turn: { card: "4s", acts: "CO bet 60, BTN call" },
+    pre: "CO raise 10, BTN call, SB fold, BB fold",
+    flop: { cards: "Qh 7h 2c", acts: "CO bet 12, BTN call" },
+    turn: { card: "4s", acts: "CO bet 30, BTN call" },
     river: { card: "Kd", acts: "CO check" },
   },
 };
@@ -95,8 +93,7 @@ const recChecksRiver = vary(regChecksRiver, {
 /** Top set, first to act, and the reg is waiting for the usual bet. */
 export const offScript: Spot = {
   id: "players.reg-off-script",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "CO",
   cards: "Jd Js",
   villains: {
@@ -107,14 +104,14 @@ export const offScript: Spot = {
     },
   },
   line: {
-    pre: "CO raise 20, BTN call, SB fold, BB fold",
+    pre: "CO raise 10, BTN call, SB fold, BB fold",
     flop: { cards: "Jh 7c 3d", acts: "" },
   },
 };
 const offScriptTurn = vary(offScript, {
   id: "players.reg-off-script-turn",
   line: {
-    flop: { cards: "Jh 7c 3d", acts: "CO check, BTN bet 30, CO call" },
+    flop: { cards: "Jh 7c 3d", acts: "CO check, BTN bet 15, CO call" },
     turn: { card: "2s", acts: "" },
   },
 });
@@ -137,8 +134,7 @@ const acesJackReg: Spot = {
 
 const regGaveUp: Spot = {
   id: "players.reg-gave-up",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "Js Ts",
   villains: {
@@ -148,8 +144,8 @@ const regGaveUp: Spot = {
     },
   },
   line: {
-    pre: "CO raise 15, BTN call, SB fold, BB fold",
-    flop: { cards: "Ks 8d 5s", acts: "CO bet 20, BTN call" },
+    pre: "CO raise 10, BTN call, SB fold, BB fold",
+    flop: { cards: "Ks 8d 5s", acts: "CO bet 11, BTN call" },
     turn: { card: "3h", acts: "CO check, BTN check" },
     river: { card: "2c", acts: "CO check" },
   },
@@ -157,14 +153,13 @@ const regGaveUp: Spot = {
 
 const regReRaises: Spot = {
   id: "players.reg-re-raises",
-  blinds: [2, 5],
-  stack: 600,
+  stack: 250,
   hero: "HJ",
   cards: "Kd Tc",
   villains: {
     BTN: { type: "reg", notes: "Has re-raised you twice tonight. You folded both times." },
   },
-  line: { pre: "HJ raise 15, CO fold, BTN raise 50, SB fold, BB fold" },
+  line: { pre: "HJ raise 10, CO fold, BTN raise 32, SB fold, BB fold" },
 };
 
 export const THE_REG: Lesson = {
@@ -181,7 +176,7 @@ export const THE_REG: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Headphones, neat stack. They raise the cutoff, you call with [Kh Jh] and flop top pair on [Kc 8d 5s]. They bet $20. The [3h]: they bet $55. The [9c]: $140.\n\nAgainst the nit you'd be gone. Against the maniac you'd be calling before they'd finished. This one could be doing it for real, or thinly, or with nothing at all, and they know you know.",
+          text: "Headphones, neat stack. They raise the cutoff, you call with [Kh Jh] and flop top pair on [Kc 8d 5s]. They bet $11. The [3h]: they bet $30. The [9c]: $80.\n\nAgainst the nit you'd be gone. Against the maniac you'd be calling before they'd finished. This one could be doing it for real, or thinly, or with nothing at all.",
         },
         {
           kind: "question",
@@ -307,6 +302,10 @@ export const THE_REG: Lesson = {
           title: "Same call, two reasons",
           text: "You call the thin bettor because king-jack beats their *value*. You call the bluffer because it beats their *nothing*. Swap in a worse hand and only one of those reasons survives.",
         },
+        {
+          kind: "text",
+          text: "And if you haven't seen a river yet? Then you've got a bit of all three regs in that chair, and king-jack lands close to the 30%. Call or fold, neither is a mistake. This is one of the rare hands where calling buys something as well: you get to see what they do here, and you'll use that all night.",
+        },
       ],
     },
     {
@@ -325,7 +324,7 @@ export const THE_REG: Lesson = {
             think: "choose",
             concepts: ["bluff", "reg", "scare-card"],
             kind: "act",
-            prompt: "$207 in the middle.",
+            prompt: "$107 in the middle.",
             options: [
               {
                 id: "check",
@@ -338,7 +337,7 @@ export const THE_REG: Lesson = {
                 act: "bet",
                 size: 0.25,
                 verdict: "wrong",
-                why: "Pocket tens and the odd queen can find $50 out of curiosity.",
+                why: "Pocket tens and the odd queen can find $25 out of curiosity.",
               },
               {
                 id: "good",
@@ -354,7 +353,7 @@ export const THE_REG: Lesson = {
         },
         {
           kind: "text",
-          text: "Now try it on the friend who checks top pair on rivers “to be safe”, then calls. Same two bets, same check, opposite hand. That one's checking *to call*. Bluffing them here is about the worst thing you can do with $140.",
+          text: "Now try it on the friend who checks top pair on rivers “to be safe”, then calls. Same two bets, same check, opposite hand. That one's checking *to call*, and bluffing them here is about the worst thing you can do with $70.",
         },
       ],
     },
@@ -374,7 +373,7 @@ export const THE_REG: Lesson = {
             think: "choose",
             concepts: ["slowplay", "giving-rope", "reg"],
             kind: "act",
-            prompt: "$47 in the middle. Your move.",
+            prompt: "$23 in the middle. Your move.",
             options: [
               {
                 id: "bet",
@@ -413,11 +412,11 @@ export const THE_REG: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Now the least exciting advice in the module. Against a rec, if your read is wrong you find out straight away: they call the bluff. Against a reg nobody tells you anything. You start raising their blinds wider, and three weeks ago they started re-raising you lighter, and all you've noticed is that you keep getting bad flops.\n\nSo move away from the plain answer by a little, on something you've seen, and check now and then whether it's still true.",
+          text: "Against a rec, if your read is wrong you find out straight away: they call the bluff. Against a reg nobody tells you anything. You start raising their blinds wider, and three weeks ago they started re-raising you lighter, and all you've noticed is that you keep getting bad flops.\n\nSo move away from the plain answer by a little, on something you've seen, and check now and then whether it's still true.",
         },
         {
           kind: "text",
-          text: "And this is where the solver earns its keep. {gto|The balanced answer} is the one that can't be taken advantage of. With no read, against somebody who'd notice, play close to that.\n\nOr just play fewer pots with them. They're good, there are seven other people here, and nobody's giving out medals.",
+          text: "This is where the solver earns its keep. {gto|The balanced answer} is the one that can't be taken advantage of. With no read, against somebody who'd notice, play close to that.\n\nOr just play fewer pots with them. They're good, there are seven other people here, and nobody's giving out medals.",
         },
         {
           kind: "callout",
@@ -476,7 +475,7 @@ export const THE_REG: Lesson = {
           kind: "what-if",
           whatIf: {
             id: "triple",
-            title: "$20, $55, $140",
+            title: "$11, $30, $80",
             start: {
               table: { spot: tripleHonest },
               question: {
@@ -485,7 +484,7 @@ export const THE_REG: Lesson = {
                 concepts: ["reg", "underbluff"],
                 kind: "act",
                 prompt:
-                  "You've got [Kh Jh]. You've seen two rivers from this reg: a bet with a set, and a check with king-ten. $140 to call.",
+                  "You've got [Kh Jh]. You've seen two rivers from this reg: a bet with a set, and a check with king-ten. $80 to call.",
                 options: [
                   {
                     id: "fold",
@@ -496,19 +495,18 @@ export const THE_REG: Lesson = {
                   {
                     id: "call",
                     act: "call",
-                    verdict: "wrong",
-                    why: "It needs bluffs or thin bets, and you haven't seen either.",
+                    verdict: "fine",
+                    why: "Not crazy, on two rivers' evidence. A call needs bluffs or thin bets, though, and so far you've seen neither.",
                   },
                   {
                     id: "raise",
-                    act: "raise",
-                    size: 0.8,
+                    act: "allin",
                     verdict: "wrong",
                     why: "A second good player could make this work somewhere else, some other day.",
                   },
                 ],
                 explain:
-                  "A solid player who has neither kind of nerve. Plenty of regs are brave for two streets and then remember rent.",
+                  "A solid player who has neither kind of nerve. There are plenty of those: brave for two streets, then sensible. You win about 6% against their good hands, plus whatever they bluff. Two rivers is thin evidence, so if they show you a missed draw next week, move them.",
               },
             },
             twists: [
@@ -523,13 +521,13 @@ export const THE_REG: Lesson = {
                   think: "choose",
                   concepts: ["reg", "thin-value"],
                   kind: "act",
-                  prompt: "$140 to call.",
+                  prompt: "$80 to call.",
                   options: [
                     {
                       id: "fold",
                       act: "fold",
                       verdict: "wrong",
-                      why: "Folding top pair to somebody who bets tens is how they pay their rent.",
+                      why: "They bet pocket tens for money here. Fold top pair to that and they've won with the worse hand.",
                     },
                     {
                       id: "call",
@@ -539,8 +537,7 @@ export const THE_REG: Lesson = {
                     },
                     {
                       id: "raise",
-                      act: "raise",
-                      size: 0.8,
+                      act: "allin",
                       verdict: "wrong",
                       why: "The hands you beat are thin bets. They fold to a raise.",
                     },
@@ -562,7 +559,7 @@ export const THE_REG: Lesson = {
                   think: "choose",
                   concepts: ["bluff-catcher", "thin-value"],
                   kind: "act",
-                  prompt: "$140 to call.",
+                  prompt: "$80 to call.",
                   options: [
                     {
                       id: "fold",
@@ -578,8 +575,7 @@ export const THE_REG: Lesson = {
                     },
                     {
                       id: "raise",
-                      act: "raise",
-                      size: 0.8,
+                      act: "allin",
                       verdict: "wrong",
                       why: "It folds tens and gets called by everything better.",
                     },
@@ -601,7 +597,7 @@ export const THE_REG: Lesson = {
                   think: "choose",
                   concepts: ["bluff-catcher", "reg"],
                   kind: "act",
-                  prompt: "$140 to call.",
+                  prompt: "$80 to call.",
                   options: [
                     {
                       id: "fold",
@@ -617,8 +613,7 @@ export const THE_REG: Lesson = {
                     },
                     {
                       id: "raise",
-                      act: "raise",
-                      size: 0.8,
+                      act: "allin",
                       verdict: "wrong",
                       why: "You'd fold the hands you beat.",
                     },
@@ -708,7 +703,7 @@ export const THE_REG: Lesson = {
             concepts: ["reg", "line"],
             kind: "choice",
             prompt:
-              "They bet $25 and $60, and check the king. This reg bets one pair for value on rivers. What's in the check?",
+              "They bet $12 and $30, and check the king. This reg bets one pair for value on rivers. What's in the check?",
             options: [
               {
                 id: "queens",
@@ -796,7 +791,7 @@ export const THE_REG: Lesson = {
           concepts: ["giving-rope", "reg", "slowplay"],
           kind: "act",
           prompt:
-            "You checked top set, they bet $30, you called. The turn is the [2s] and you're first. $107 in the middle.",
+            "You checked top set, they bet $15, you called. The turn is the [2s] and you're first. $53 in the middle.",
           options: [
             {
               id: "check",
@@ -910,7 +905,7 @@ export const THE_REG: Lesson = {
           think: "choose",
           concepts: ["bluff", "fold-equity"],
           kind: "act",
-          prompt: "Your spades missed. $77 in the middle.",
+          prompt: "Your spades missed. $45 in the middle.",
           options: [
             {
               id: "check",
@@ -934,7 +929,7 @@ export const THE_REG: Lesson = {
             },
           ],
           explain:
-            "$46 to win $77, so it has to work a bit more than a third of the time. Without a king in there it works most of the time. Bluffing regs is about picking the moment they've already let go.",
+            "$25 to win $45, so it has to work a bit more than a third of the time. Without a king in there it works most of the time. Pick the moment they've already let go.",
         },
       ],
     },
@@ -971,7 +966,7 @@ export const THE_REG: Lesson = {
             },
           ],
           explain:
-            "“They're doing it to me” is the feeling that makes people play king-ten offsuit out of position for $600.",
+            "“They're doing it to me” is the feeling that makes people play king-ten offsuit out of position for $250.",
         },
         {
           id: "act",
@@ -995,7 +990,7 @@ export const THE_REG: Lesson = {
             {
               id: "raise",
               act: "raise",
-              to: 135,
+              to: 85,
               verdict: "wrong",
               why: "To send a message. They can read, and they've got position.",
             },
@@ -1029,7 +1024,7 @@ export const THE_REG: Lesson = {
               id: "group",
               label: "Your own group, five years in",
               in: "mix",
-              why: "They're not studying you. They've just been there every time.",
+              why: "They're not studying you. They've just been there every time. What your own friends know about you gets a lesson to itself in Our Game.",
             },
           ],
           explain: "Mixing it up is a price you pay for being watched. No audience, no price.",
@@ -1073,7 +1068,8 @@ export const THE_REG: Lesson = {
               why: "And give up on the station in seat three as well? Tighten where the reg is, not everywhere.",
             },
           ],
-          explain: "Nobody makes their living from the second best player at the table.",
+          explain:
+            "There are easier people here to win from, and all of them are sitting still. Save your loose hands for when the reg has folded.",
         },
       ],
     },

@@ -10,6 +10,7 @@
  *                                                           --vs again for its parts and the whole
  */
 
+import { stopOf } from "../src/content/check";
 import type { Question } from "../src/content/types";
 import { PLAYERS } from "../src/players";
 import {
@@ -38,6 +39,8 @@ const pad = (text: string, width: number) => text.padEnd(width);
 const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
 const live = (hands: string, dead: string[]) =>
   liveCombos(hands, dead).reduce((sum, c) => sum + c.weight, 0);
+const cardsIn = (...texts: (string | undefined)[]) =>
+  texts.flatMap((t) => t?.match(/[2-9TJQKA][shdc]/g) ?? []);
 const round = (n: number) => Number(n.toFixed(1));
 
 function depth(p: PlayedSpot): string {
@@ -85,7 +88,7 @@ export function describeSpot(at: SpotAt, versus: string[] = []): string[] {
   const { spot } = p;
   const [small, big] = spot.blinds ?? [1, 2];
   const out = [
-    `${spot.players ?? 6}-handed, ${money(small)}/${money(big)}, ${depth(p)}. You're ${spot.hero} with ${prettyCards(p.heroCards)}`,
+    `${spot.players ?? 6}-handed, ${money(small)}/${money(big)}${spot.bombPot ? `, ${money(spot.bombPot)} bomb pot` : ""}, ${depth(p)}. You're ${spot.hero} with ${prettyCards(p.heroCards)}`,
   ];
   for (const [seat, v] of Object.entries(spot.villains)) {
     const traits = [
@@ -105,7 +108,11 @@ export function describeSpot(at: SpotAt, versus: string[] = []): string[] {
   out.push("");
   const actor = p.heroToAct ? "You" : p.toAct;
   const turn = p.heroToAct ? "You're to act" : `${p.toAct} is to act`;
-  if (p.toCall > 0) {
+  if (p.closed) {
+    out.push(
+      `The ${p.street === "pre" ? "preflop" : p.street} betting is over, the next card isn't out: pot ${money(p.pot)}`,
+    );
+  } else if (p.toCall > 0) {
     const back = p.uncalled
       ? ` (${money(p.uncalled)} of the pot goes back: ${actor === "You" ? "you" : actor} can't match it)`
       : "";
@@ -212,9 +219,9 @@ export function describeQuestion(q: Question, table?: SpotAt): string[] {
     }
     case "range":
       out.push(
-        `  must ${q.must}: ${round(live(q.must, []))} combos (${pct(rangePercent(q.must))})`,
+        `  must ${q.must}: ${round(live(q.must, cardsIn(q.dead)))} combos (${pct(rangePercent(q.must))})`,
       );
-      if (q.not.trim()) out.push(`  not  ${q.not}: ${round(live(q.not, []))} combos`);
+      if (q.not.trim()) out.push(`  not  ${q.not}: ${round(live(q.not, cardsIn(q.dead)))} combos`);
       break;
     case "say":
       for (const point of q.points) out.push(`  - ${oneLine(point)}`);
@@ -233,22 +240,32 @@ function attempt(make: () => string[]): string[] {
   }
 }
 
-const stopOf = (at?: SpotAt["at"]) => (at ? `, stopped after ${at.acts} on the ${at.street}` : "");
+const stopText = (at?: SpotAt["at"]) =>
+  at ? `, stopped after ${at.acts} on the ${at.street}` : "";
 
 function printPlace(place: Place, versus: string[], shown: Set<string>) {
   console.log(
     `\n${"─".repeat(78)}\n${place.path}${place.title ? `: ${oneLine(place.title)}` : ""}`,
   );
   const { table } = place;
-  if (table) {
-    const key = JSON.stringify([table.spot, table.at]);
-    const name = `${table.spot.id}${stopOf(table.at)}`;
+  const draw = (at: SpotAt) => {
+    const key = JSON.stringify([at.spot, at.at]);
+    const name = `${at.spot.id}${stopText(at.at)}`;
     if (shown.has(key)) console.log(`\n  ${name} (above)`);
-    else console.log(`\n  ${name}\n${indent(attempt(() => describeSpot(table, versus)))}`);
+    else console.log(`\n  ${name}\n${indent(attempt(() => describeSpot(at, versus)))}`);
     shown.add(key);
+  };
+  // Each question at its own stop in the hand, when it has one.
+  let last: string | undefined;
+  if (table && !place.questions[0]?.at) {
+    draw(table);
+    last = JSON.stringify(table.at);
   }
   for (const q of place.questions) {
-    console.log(`\n${indent(attempt(() => describeQuestion(q, table)))}`);
+    const at = stopOf(q, table);
+    if (at && (q.at || last !== undefined) && JSON.stringify(at.at) !== last) draw(at);
+    if (at) last = JSON.stringify(at.at) ?? "";
+    console.log(`\n${indent(attempt(() => describeQuestion(q, at)))}`);
   }
 }
 
@@ -258,9 +275,11 @@ function printRanges(place: Place) {
   for (const block of place.lesson?.steps[index]?.blocks ?? []) {
     if (block.kind !== "range") continue;
     console.log(`\n  range: ${block.title}`);
+    const out = cardsIn(block.board, block.dead);
+    if (out.length) console.log(`    without ${prettyCards(out)}`);
     for (const layer of block.layers) {
       const lines = attempt(() => [
-        `${pad(layer.tone, 8)}${round(live(layer.range, []))} combos (${pct(rangePercent(layer.range))})  ${layer.label}: ${layer.range}`,
+        `${pad(layer.tone, 8)}${round(live(layer.range, out))} combos (${pct(rangePercent(layer.range))})  ${layer.label}: ${layer.range}`,
       ]);
       console.log(indent(lines, "    "));
     }

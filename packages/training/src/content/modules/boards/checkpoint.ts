@@ -35,15 +35,14 @@ const spadesThree = vary(base, {
 const sixSeats: Spot = {
   id: "boards.check-aa-987",
   players: 9,
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "UTG",
   cards: "As Ah",
   villains: { BB: { type: "rec" } },
   line: {
-    pre: "UTG raise 20, BB call",
-    flop: { cards: "9d 8d 6c", acts: "BB check, UTG bet 30, BB call" },
-    turn: { card: "7s", acts: "BB bet 70" },
+    pre: "UTG raise 12, BB call",
+    flop: { cards: "9d 8d 6c", acts: "BB check, UTG bet 15, BB call" },
+    turn: { card: "7s", acts: "BB bet 40" },
   },
 };
 const pairedJacks = vary(base, {
@@ -53,16 +52,14 @@ const pairedJacks = vary(base, {
 });
 const dryAceCall: Spot = {
   id: "boards.check-aj-a94",
-  blinds: [2, 5],
-  stack: 800,
   hero: "BB",
   cards: "Ac Js",
   villains: { HJ: { type: "nit", notes: "Has shown two rivers tonight. Aces full and a set." } },
   line: {
-    pre: "HJ raise 20, BB call",
-    flop: { cards: "Ah 9c 4d", acts: "BB check, HJ bet 25, BB call" },
-    turn: { card: "2s", acts: "BB check, HJ bet 70, BB call" },
-    river: { card: "8h", acts: "BB check, HJ bet 200" },
+    pre: "HJ raise 10, BB call",
+    flop: { cards: "Ah 9c 4d", acts: "BB check, HJ bet 12, BB call" },
+    turn: { card: "2s", acts: "BB check, HJ bet 35, BB call" },
+    river: { card: "8h", acts: "BB check, HJ bet 90" },
   },
 };
 const setPlayed: Spot = {
@@ -314,7 +311,7 @@ export const checkpoint: DrillItem[] = [
       concepts: ["nut-advantage", "runout"],
       kind: "choice",
       prompt:
-        "First-seat raise with aces, nine-eight-six, they call $30. The [7s] lands and they bet $70. Who does that seven belong to?",
+        "First-seat raise with aces, nine-eight-six, they call $15. The [7s] lands and they bet $40. Who does that seven belong to?",
       options: [
         best(
           "them",
@@ -340,7 +337,7 @@ export const checkpoint: DrillItem[] = [
       think: "choose",
       concepts: ["overpair", "pot-odds"],
       kind: "act",
-      prompt: "$70 to win $172.",
+      prompt: "$40 to win $95.",
       options: [
         move(
           "fold",
@@ -352,11 +349,12 @@ export const checkpoint: DrillItem[] = [
           "call",
           "call",
           "wrong",
-          "You need 29%. What worse hand bets $70 at you here? And no card on the river makes you happy.",
+          "You need 30%. What worse hand bets $40 at you here? And no card on the river makes you happy.",
         ),
         move("shove", "allin", "wrong", "Straights call, and that's who's betting."),
       ],
-      explain: "They were aces for a whole street. On this board that's how long you usually get.",
+      explain:
+        "Good for one street. On nine-eight-six that's about what an overpair gets, and it got paid for it.",
     },
   ),
   drill(
@@ -414,7 +412,7 @@ export const checkpoint: DrillItem[] = [
   drill(
     "ace-jack-three-bets",
     { spot: dryAceCall },
-    tags(2, "river", "out", "nit", { depth: "deep" }),
+    tags(2, "river", "out", "nit", { depth: "normal" }),
     {
       id: "missed-what",
       think: "read",
@@ -442,14 +440,14 @@ export const checkpoint: DrillItem[] = [
       think: "choose",
       concepts: ["nit", "pot-odds"],
       kind: "act",
-      prompt: "$200 to win $432.",
+      prompt: "$90 to win $205.",
       options: [
         move("fold", "fold", "best", "Ace-king, ace-queen, sets. You beat none of it."),
         move(
           "call",
           "call",
           "wrong",
-          "You need 32%. “It's a safe board” is what makes them so comfortable.",
+          "You need 31%. “It's a safe board” is what makes them so comfortable.",
         ),
         move("shove", "allin", "wrong", "They might fold ace-king. They've never folded ace-king."),
       ],
@@ -483,6 +481,7 @@ export const checkpoint: DrillItem[] = [
         {
           id: "queen-pairs",
           changes: "action",
+          next: true,
           from: "start",
           say: "They call $14. The turn's the [Qh] and they check.",
           table: { spot: setPlayed, at: { street: "turn", acts: 1 } },
@@ -522,6 +521,7 @@ export const checkpoint: DrillItem[] = [
         {
           id: "diamond-river",
           changes: "action",
+          next: true,
           from: "last",
           say: "They call $24. The river's the [2d], and they bet $50 into $97.",
           table: { spot: setPlayed },

@@ -15,7 +15,7 @@ export interface ItemProgress {
   right: number;
   /** 0 after a miss, then 1 to 5 as it's got right again (`WAITS`). */
   box: number;
-  /** When it comes back, in milliseconds. Null: never (a daily hand isn't asked again). */
+  /** When it comes back, in milliseconds. Null: never (`comesBack`). */
   dueAt: number | null;
   lastAt: number;
 }

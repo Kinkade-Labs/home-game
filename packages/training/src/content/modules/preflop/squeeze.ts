@@ -2,21 +2,20 @@ import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
 import { STRONG } from "./ranges";
 
-/** What a rec calls $20 with behind a raise: 312 combos, no queens, kings, aces or A-K. */
+/** What a rec calls $10 with behind a raise: 312 combos, no queens, kings, aces or A-K. */
 const REC_CALLS =
   "22-JJ, A2s-AJs, K7s-KQs, Q8s+, J8s+, T8s+, 97s+, 87s, 76s, 65s, A8o-AQo, KTo+, QTo+, JTo";
 
 const aceQueenSqueeze: Spot = {
   id: "preflop.ace-queen-squeeze",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "SB",
   cards: "As Qd",
   villains: {
     HJ: { type: "rec" },
     BTN: { type: "rec", notes: "Re-raised aces and queens tonight, for a lot, without waiting." },
   },
-  line: { pre: "HJ raise 20, BTN call" },
+  line: { pre: "HJ raise 10, BTN call" },
 };
 const sixFiveSqueeze = vary(aceQueenSqueeze, { id: "preflop.six-five-squeeze", cards: "6s 5s" });
 const trapperBehind = vary(aceQueenSqueeze, {
@@ -27,7 +26,7 @@ const trapperBehind = vary(aceQueenSqueeze, {
 });
 const aceQueenHeadsUp = vary(aceQueenSqueeze, {
   id: "preflop.ace-queen-no-caller",
-  line: { pre: "HJ raise 20" },
+  line: { pre: "HJ raise 10" },
 });
 
 const jacksButton: Spot = {
@@ -66,16 +65,15 @@ const kingsThreeIn: Spot = {
   line: { pre: "UTG raise 10, HJ call, BTN call, SB fold" },
 };
 const aceJackBlind: Spot = {
-  id: "preflop.ace-jack-squeeze-three-hundred",
-  blinds: [2, 5],
-  stack: 300,
+  id: "preflop.ace-jack-squeeze-short",
+  stack: 120,
   hero: "BB",
   cards: "Ad Jd",
   villains: {
     CO: { type: "rec", notes: "Raises a lot of cutoffs." },
     BTN: { type: "rec" },
   },
-  line: { pre: "CO raise 20, BTN call, SB fold" },
+  line: { pre: "CO raise 10, BTN call, SB fold" },
 };
 const ninesSmall: Spot = {
   id: "preflop.sixes-big-blind-two-in",
@@ -100,7 +98,7 @@ export const SQUEEZE: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "$2/$5. A rec makes it $20, the button calls, and you're in the small blind with [As Qd]. There's $47 in the middle already.\n\nPart of you says two people are interested, so be careful. Another part says look at all that money. They're both right.",
+          text: "A rec makes it $10, the button calls, and you're in the small blind with [As Qd]. There's $23 in the middle already.\n\nPart of you says two people are interested, so be careful. Another part says look at all that money. They're both right.",
         },
         {
           kind: "question",
@@ -109,7 +107,7 @@ export const SQUEEZE: Lesson = {
             think: "choose",
             concepts: ["squeeze", "out-of-position"],
             kind: "act",
-            prompt: "$18 more to call.",
+            prompt: "$9 more to call, $300 each.",
             options: [
               {
                 id: "fold",
@@ -126,20 +124,20 @@ export const SQUEEZE: Lesson = {
               {
                 id: "small",
                 act: "raise",
-                to: 60,
+                to: 30,
                 verdict: "wrong",
-                why: "The first one has $40 to call and the second gets an even better deal. You'll have both of them.",
+                why: "The first one has $20 to call and the second gets an even better deal. You'll have both of them.",
               },
               {
                 id: "squeeze",
                 act: "raise",
-                to: 120,
+                to: 60,
                 verdict: "best",
-                why: "Worse aces and queens can still come. The rest leaves its $20 behind.",
+                why: "Worse aces and queens can still come. The rest leaves its $10 behind.",
               },
             ],
             explain:
-              "That's a {squeeze}: a re-raise after a raise and a call. You win $47 when they both fold, and when one doesn't, you've got a big pot with a hand that's usually better than his.",
+              "That's a {squeeze}: a re-raise after a raise and a call. You win $23 when they both fold, and when one doesn't, you've got a big pot with a hand that's usually better than his.",
           },
         },
       ],
@@ -155,16 +153,16 @@ export const SQUEEZE: Lesson = {
         },
         {
           kind: "range",
-          title: "The button's $20 call",
+          title: "The button's $10 call",
           layers: [
             { label: "Would have re-raised", range: "QQ+, AK", tone: "gone" },
             { label: "Calls", range: REC_CALLS, tone: "medium" },
           ],
-          note: "312 combos of “let's see”. Your A-Q has about 62% against them, and 54% against a normal rec's raise.",
+          note: "312 combos of “let's see”. Your A-Q has about 62% against them, and 52% against a normal rec's raise.",
         },
         {
           kind: "text",
-          text: "A range with its top missing is called {capped}. His best hands are around jacks and A-Q. That's the money you're attacking: the $20 he put in with a hand he doesn't want to play for $120.\n\nIt depends on the person, though. The cap is there because *he* raises his big hands, and you've seen him do it.",
+          text: "A range with its top missing is called {capped}. His best hands are around jacks and A-Q. That's the money you're attacking: the $10 he put in with a hand he doesn't want to play for $60.\n\nIt depends on the person, though. The cap is there because *he* raises his big hands, and you've seen him do it.",
         },
       ],
     },
@@ -183,8 +181,8 @@ export const SQUEEZE: Lesson = {
             { say: "One opponent folds", sum: "0.6", is: 60, unit: "%" },
             { say: "Both fold", sum: "0.6 * 0.6", is: 36, unit: "%" },
             {
-              say: "What $120 needs to win $47 on folds alone",
-              sum: "120 / (120 + 47)",
+              say: "What $60 needs to win $23 on folds alone",
+              sum: "60 / (60 + 23)",
               is: 72,
               unit: "%",
             },
@@ -216,7 +214,7 @@ export const SQUEEZE: Lesson = {
                 id: "good",
                 label: "One that's ahead of what calls, like tens or A-Q",
                 verdict: "best",
-                why: "The extra $47 is a bonus, and the calls are good news.",
+                why: "The extra $23 is a bonus, and the calls are good news.",
               },
             ],
             explain:
@@ -238,7 +236,7 @@ export const SQUEEZE: Lesson = {
             concepts: ["squeeze", "linear"],
             kind: "range",
             prompt:
-              "An ordinary raise and one caller. You're in the small blind. Paint every hand you'd put in $120 with. Everything else folds.",
+              "An ordinary raise and one caller. You're in the small blind. Paint every hand you'd put in $60 with. Everything else folds.",
             hint: "You've seen this list twice already.",
             must: STRONG,
             not: "22-66, A2s-A8s, A2o-ATo, K2s-K9s, K2o-KJo, Q2s-Q9s, Q2o-QJo, J2s-J9s, J2o-JTo, T2s-T9s, T2o-T9o, 92s-98s, 82s-87s, 72s-76s, 62s-65s, 52s-54s, 42s-43s, 32s",
@@ -274,7 +272,7 @@ export const SQUEEZE: Lesson = {
             within: 6,
             unit: "$",
             explain:
-              "Four tens, plus one: $50. With two callers, $60. In the ace-queen hand it was 4 × $20 + $20, plus $20 for the bad seat, and that's the $120.",
+              "Four tens, plus one: $50. With two callers, $60. The ace-queen hand had one caller and a bad seat, and that's how it got to $60 too.",
           },
         },
         {
@@ -301,7 +299,7 @@ export const SQUEEZE: Lesson = {
                 think: "choose",
                 concepts: ["squeeze"],
                 kind: "act",
-                prompt: "Ace-queen, $47 in the middle.",
+                prompt: "Ace-queen, $23 in the middle.",
                 options: [
                   { id: "fold", act: "fold", verdict: "wrong", why: "It's on the list." },
                   {
@@ -313,12 +311,12 @@ export const SQUEEZE: Lesson = {
                   {
                     id: "raise",
                     act: "raise",
-                    to: 120,
+                    to: 60,
                     verdict: "best",
                     why: "Dead money now, or a better hand than his later.",
                   },
                 ],
-                explain: "A good hand, a capped caller and $47 lying about.",
+                explain: "A good hand, a capped caller and $23 lying about.",
               },
             },
             twists: [
@@ -333,7 +331,7 @@ export const SQUEEZE: Lesson = {
                   think: "choose",
                   concepts: ["squeeze", "suited-connector", "out-of-position"],
                   kind: "act",
-                  prompt: "$18 to call.",
+                  prompt: "$9 to call.",
                   options: [
                     {
                       id: "fold",
@@ -350,7 +348,7 @@ export const SQUEEZE: Lesson = {
                     {
                       id: "raise",
                       act: "raise",
-                      to: 120,
+                      to: 60,
                       verdict: "wrong",
                       why: "One of two recs calls, and you're first to act with six-high.",
                     },
@@ -372,7 +370,7 @@ export const SQUEEZE: Lesson = {
                   think: "read",
                   concepts: ["capped", "nit", "slowplay"],
                   kind: "choice",
-                  prompt: "What does his $20 call rule out?",
+                  prompt: "What does his $10 call rule out?",
                   options: [
                     {
                       id: "big-pairs",
@@ -410,7 +408,7 @@ export const SQUEEZE: Lesson = {
                   think: "choose",
                   concepts: ["3-bet", "out-of-position"],
                   kind: "act",
-                  prompt: "$27 in the middle, $18 to you.",
+                  prompt: "$13 in the middle, $9 to you.",
                   options: [
                     {
                       id: "fold",
@@ -427,7 +425,7 @@ export const SQUEEZE: Lesson = {
                     {
                       id: "raise",
                       act: "raise",
-                      to: 80,
+                      to: 40,
                       verdict: "best",
                       why: "Four times, from the blinds. No caller, so no extra.",
                     },
@@ -436,7 +434,7 @@ export const SQUEEZE: Lesson = {
                     "Still a re-raise with a strong hand. It's smaller because there's less out there and one person fewer to push off.",
                 },
                 shift:
-                  "The hand and the plan stayed. The size dropped from $120 to $80, because it was the caller who made it $120.",
+                  "The hand and the plan stayed. The size dropped from $60 to $40. The caller was the other $20: his own $10, and the extra to get rid of him.",
               },
             ],
             lesson:
@@ -474,8 +472,8 @@ export const SQUEEZE: Lesson = {
             {
               id: "call",
               act: "call",
-              verdict: "wrong",
-              why: "Four to a flop, and an overcard comes more often than not.",
+              verdict: "fine",
+              why: "You'll be last, and a jack pays for everything. But it's four to a flop, and an overcard comes more often than not.",
             },
             {
               id: "small",
@@ -719,25 +717,25 @@ export const SQUEEZE: Lesson = {
           think: "predict",
           concepts: ["commitment", "effective-stack"],
           kind: "choice",
-          prompt: "$2/$5, but only $300 each. If you squeeze to $120, what have you agreed to?",
+          prompt: "Only $120 each tonight. If you squeeze to $50, what have you agreed to?",
           options: [
             {
               id: "just-this",
-              label: "$120, and I can fold if they shove",
+              label: "$50, and I can fold if they shove",
               verdict: "wrong",
-              why: "You'd be calling $180 to win about $445, so you need 29%. A-J suited has that against nearly anything.",
+              why: "You'd be calling $70 to win $181, so you need 28%. A-J suited has that against nearly anything.",
             },
             {
               id: "all-of-it",
-              label: "Playing for the whole $300",
+              label: "Playing for the whole $120",
               verdict: "best",
-              why: "$120 is 40% of it. If somebody shoves, you're getting a price you can't refuse.",
+              why: "$50 is over 40% of it. If somebody shoves, you're getting a price you can't refuse.",
             },
             {
               id: "a-flop",
               label: "Seeing a flop and deciding then",
               verdict: "wrong",
-              why: "If it's called, there's $260 or so in the middle and $180 behind. That's one decision, and it's mostly made.",
+              why: "If it's called, there's $110 or so in the middle and $70 behind. That's one decision, and it's mostly made.",
             },
           ],
           explain: "Before you put in a third of your stack, decide about the rest.",
@@ -759,20 +757,20 @@ export const SQUEEZE: Lesson = {
               id: "call",
               act: "call",
               verdict: "fine",
-              why: "$15 to win $47 and you end the betting. Perfectly good, if you'd rather not play for $300.",
+              why: "$8 to win $23 and you end the betting. Perfectly good, if you'd rather not play for $120.",
             },
             {
               id: "squeeze",
               act: "raise",
-              to: 120,
+              to: 50,
               verdict: "best",
-              why: "Ahead of both of them, $47 already out there, and you're glad to go with it.",
+              why: "Ahead of both of them, $23 already out there, and you're glad to go with it.",
             },
             {
               id: "shove",
               act: "allin",
               verdict: "fine",
-              why: "Not crazy at 60 blinds. It wins the $47 a lot, and only gets looked up by pairs and better aces.",
+              why: "Not crazy at 60 blinds. It wins the $23 a lot, and mostly gets looked up by pairs and better aces.",
             },
           ],
           explain:

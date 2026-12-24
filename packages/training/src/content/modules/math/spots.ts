@@ -47,14 +47,13 @@ export const aceFiveHearts = vary(hearts, { id: "math.hearts-a5", cards: "Ah 5h"
 /** Two jacks, re-raised. */
 export const jacks: Spot = {
   id: "math.jacks",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 400,
   hero: "HJ",
   cards: "Jc Js",
   villains: {
     BTN: { type: "nit", notes: "Three hours in. This is the first time he's re-raised anybody." },
   },
-  line: { pre: "HJ raise 20, BTN raise 70, SB fold, BB fold" },
+  line: { pre: "HJ raise 10, BTN raise 35, SB fold, BB fold" },
 };
 
 /** Ace-jack five ways: top two pair, and the small blind raises the turn. */
@@ -90,12 +89,13 @@ export const missed: Spot = {
   villains: {
     HJ: {
       type: "rec",
-      notes: "Folded a pair of eights to a river bet earlier. Showed it, so everyone knew.",
+      notes:
+        "Doesn't call flops with just ace-high. Folded a pair of eights to a big river bet earlier, and showed it so everyone knew.",
     },
   },
   line: {
     pre: "HJ raise 10, BTN call",
-    flop: { cards: "Kh 7h 2c", acts: "HJ check, BTN bet 12, HJ call" },
+    flop: { cards: "Kh 7h 2c", acts: "HJ check, BTN bet 11, HJ call" },
     turn: { card: "4s", acts: "HJ check, BTN check" },
     river: { card: "Jc", acts: "HJ check" },
   },

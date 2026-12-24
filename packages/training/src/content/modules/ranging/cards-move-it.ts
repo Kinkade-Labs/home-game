@@ -33,55 +33,51 @@ const jacksUp = vary(sevensUp, {
 });
 const threeStreets: Spot = {
   id: "ranging.king-eight-three",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "CO",
   cards: "As Kd",
   villains: { BB: { type: "rec", notes: "Raised a set of fours on a flop with two clubs." } },
   line: {
-    pre: "CO raise 20, BB call",
-    flop: { cards: "Kh 8h 3c", acts: "BB check, CO bet 30, BB call" },
-    turn: { card: "8d", acts: "BB check, CO bet 70, BB call" },
+    pre: "CO raise 10, BB call",
+    flop: { cards: "Kh 8h 3c", acts: "BB check, CO bet 15, BB call" },
+    turn: { card: "8d", acts: "BB check, CO bet 35, BB call" },
     river: { card: "5h", acts: "BB check" },
   },
 };
 const nitThreeBets: Spot = {
   id: "ranging.nit-bombs-king-high",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "CO",
   cards: "Kc Qc",
   villains: { BTN: { type: "nit" } },
   line: {
-    pre: "CO raise 20, BTN raise 65, SB fold, BB fold, CO call",
-    flop: { cards: "Kd 7s 2h", acts: "CO check, BTN bet 130" },
+    pre: "CO raise 10, BTN raise 35, SB fold, BB fold, CO call",
+    flop: { cards: "Kd 7s 2h", acts: "CO check, BTN bet 65" },
   },
 };
 const oneLiner: Spot = {
   id: "ranging.ten-nine-eight",
-  blinds: [2, 5],
-  stack: 700,
+  stack: 250,
   hero: "BB",
   cards: "Ah Td",
   villains: { UTG: { type: "nit" } },
   line: {
-    pre: "UTG raise 20, BB call",
-    flop: { cards: "Ts 9c 4h", acts: "BB check, UTG bet 25, BB call" },
+    pre: "UTG raise 10, BB call",
+    flop: { cards: "Ts 9c 4h", acts: "BB check, UTG bet 12, BB call" },
     turn: { card: "8d", acts: "BB check, UTG check" },
-    river: { card: "7c", acts: "BB check, UTG bet 60" },
+    river: { card: "7c", acts: "BB check, UTG bet 30" },
   },
 };
 const flushRiver: Spot = {
   id: "ranging.nit-heart-river",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "BTN",
   cards: "Ac As",
   villains: { UTG: { type: "nit" } },
   line: {
-    pre: "UTG raise 20, BTN raise 65, SB fold, BB fold, UTG call",
-    flop: { cards: "Jh 6h 3s", acts: "UTG check, BTN bet 60, UTG call" },
-    turn: { card: "4c", acts: "UTG check, BTN bet 130, UTG call" },
+    pre: "UTG raise 10, BTN raise 35, SB fold, BB fold, UTG call",
+    flop: { cards: "Jh 6h 3s", acts: "UTG check, BTN bet 30, UTG call" },
+    turn: { card: "4c", acts: "UTG check, BTN bet 65, UTG call" },
     river: { card: "2h", acts: "UTG check" },
   },
 };
@@ -512,6 +508,7 @@ export const CARDS_MOVE_IT: Lesson = {
               {
                 id: "river-spade",
                 changes: "action",
+                next: true,
                 from: "start",
                 say: "Back to the [8h]. He checks, you bet $80, he calls, and the river is the [2s]. He checks.",
                 table: { spot: queenNine },
@@ -606,6 +603,7 @@ export const CARDS_MOVE_IT: Lesson = {
         {
           id: "flop-list",
           think: "read",
+          at: { street: "flop", acts: 3 },
           concepts: ["range"],
           kind: "choice",
           prompt:
@@ -724,10 +722,11 @@ export const CARDS_MOVE_IT: Lesson = {
         {
           id: "flop",
           think: "read",
+          at: { street: "flop", acts: 3 },
           concepts: ["range"],
           kind: "sort",
           prompt:
-            "One list, three streets. Flop [Kh 8h 3c]: you bet $30 into $42 and she called. Who's in?",
+            "One list, three streets. Flop [Kh 8h 3c]: you bet $15 into $21 and she called. Who's in?",
           buckets: [
             { id: "in", label: "Called the flop" },
             { id: "out", label: "Raised or folded" },
@@ -762,6 +761,7 @@ export const CARDS_MOVE_IT: Lesson = {
         {
           id: "turn",
           think: "read",
+          at: { street: "turn", acts: 0 },
           concepts: ["trips"],
           kind: "choice",
           prompt: "Turn: [8d]. Re-sort first. Who's in front of your ace-king now?",
@@ -786,7 +786,7 @@ export const CARDS_MOVE_IT: Lesson = {
             },
           ],
           explain:
-            "Then she calls $70. Trips might raise and might not, so keep some. The kings and the hearts are all still here.",
+            "Then she calls $35. Trips might raise and might not, so keep some. The kings and the hearts are all still here.",
         },
         {
           id: "river",
@@ -837,7 +837,7 @@ export const CARDS_MOVE_IT: Lesson = {
           concepts: ["3-bet", "nit"],
           kind: "choice",
           prompt:
-            "The nit re-raised before the flop and now bets $130 into $137 on [Kd 7s 2h]. Your friend whispers four ideas. Which one still remembers what happened before the flop?",
+            "The nit re-raised before the flop and now bets $65 into $73 on [Kd 7s 2h]. Your friend whispers four ideas. Which one still remembers what happened before the flop?",
           options: [
             {
               id: "bluff",
@@ -872,7 +872,7 @@ export const CARDS_MOVE_IT: Lesson = {
           think: "choose",
           concepts: ["domination", "nit"],
           kind: "act",
-          prompt: "$130 to you, with K-Q.",
+          prompt: "$65 to you, with K-Q.",
           options: [
             {
               id: "fold",
@@ -906,6 +906,7 @@ export const CARDS_MOVE_IT: Lesson = {
         {
           id: "turn-check",
           think: "read",
+          at: { street: "turn", acts: 2 },
           concepts: ["overpair", "nit"],
           kind: "choice",
           prompt:
@@ -938,7 +939,7 @@ export const CARDS_MOVE_IT: Lesson = {
           concepts: ["range", "combo"],
           kind: "choice",
           prompt:
-            "River [7c]. The board reads ten, nine, eight, seven. You check and he bets $60. Which part of his list just got there?",
+            "River [7c]. The board reads ten, nine, eight, seven. You check and he bets $30. Which part of his list just got there?",
           options: [
             {
               id: "sixes",
@@ -960,7 +961,7 @@ export const CARDS_MOVE_IT: Lesson = {
             },
           ],
           explain:
-            "The card helped one group, and he bet as soon as it came. J-J checked the turn as a worried pair and is delighted now. You have one pair. You can let this one go for $60.",
+            "The card helped one group, and he bet as soon as it came. J-J checked the turn as a worried pair and is delighted now. You have one pair. You can let this one go for $30.",
         },
       ],
     },
@@ -975,7 +976,7 @@ export const CARDS_MOVE_IT: Lesson = {
           concepts: ["range", "combo"],
           kind: "choice",
           prompt:
-            "A nit opened under the gun, called your re-raise, then called $60 and $130. The [2h] puts a third heart on the board and he checks. How many flushes are in his list?",
+            "A nit opened under the gun, called your re-raise, then called $30 and $65. The [2h] puts a third heart on the board and he checks. How many flushes are in his list?",
           options: [
             {
               id: "lots",

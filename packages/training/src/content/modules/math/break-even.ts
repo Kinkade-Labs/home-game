@@ -9,7 +9,7 @@ const againstStation = vary(missed, {
   id: "math.missed-station",
   villains: { HJ: { type: "station", notes: "Called a river bet with ace-high tonight. Won." } },
 });
-const aceEight = vary(missed, { id: "math.missed-a8", cards: "Ah 8h" });
+const eightSeven = vary(missed, { id: "math.missed-87", cards: "8s 7s" });
 const sevenRiver = vary(missed, {
   id: "math.missed-seven",
   line: { river: { card: "7c", acts: "HJ check" } },
@@ -20,11 +20,14 @@ export const aceHighNit: Spot = {
   hero: "BTN",
   cards: "Qs Js",
   villains: {
-    BB: { type: "nit", notes: "Folds the flop or gets to the river. Not much in between." },
+    BB: {
+      type: "nit",
+      notes: "Folded nines to a flop bet and showed them. Hasn't folded an ace tonight.",
+    },
   },
   line: {
     pre: "BTN raise 10, BB call",
-    flop: { cards: "As 8c 4d", acts: "BB check, BTN bet 10, BB call" },
+    flop: { cards: "As 8c 4d", acts: "BB check, BTN bet 15, BB call" },
     turn: { card: "2h", acts: "BB check" },
   },
 };
@@ -52,7 +55,7 @@ const openEndRiver = vary(openEndTurn, {
     river: { card: "4c", acts: "BB check" },
   },
 });
-const openEndNit = vary(openEndTurn, {
+const openEndShort = vary(openEndTurn, {
   id: "math.bluff-jt-short",
   villains: { BB: { stack: 45 } },
 });
@@ -81,13 +84,13 @@ export const BREAK_EVEN: Lesson = {
             think: "predict",
             concepts: ["break-even"],
             kind: "number",
-            prompt: "You bet $47 into $47. How often does he have to fold for that to break even?",
+            prompt: "You bet $45 into $45. How often does he have to fold for that to break even?",
             hint: "Do it twice. One works, one doesn't. Where are you?",
             answer: 50,
             within: 2,
             unit: "%",
             explain:
-              "Works once, you win $47. Fails once, you lose $47. So half the time is dead even, and that's the {break-even|break-even point}. Every fold past half is profit.",
+              "Works once, you win $45. Fails once, you lose $45. So half the time is dead even, and that's the {break-even|break-even point}. Every fold past half is profit.",
           },
         },
       ],
@@ -99,17 +102,17 @@ export const BREAK_EVEN: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "For a call you counted his bets in the pot and added two. For a bluff, count **your** bets in the pot and add one. It has to work one time in that many.",
+          text: "Remember the rule for a call: what's in the middle, counted in what you're about to put in, plus one. A bluff is the same rule. How many of **your** bets are in the pot already? Add one. It has to work one time in that many.",
         },
         {
           kind: "math",
-          title: "$15 into $47",
+          title: "$15 into $45",
           lines: [
-            { say: "Quick: three $15s in there, plus one", sum: "1 / 4", is: 25, unit: "%" },
+            { say: "Three $15s in there, plus one", sum: "1 / 4", is: 25, unit: "%" },
             {
-              say: "Exact: your bet, over the pot plus your bet",
-              sum: "15 / (47 + 15)",
-              is: 24.2,
+              say: "The long way: your bet, over the pot plus your bet",
+              sum: "15 / (45 + 15)",
+              is: 25,
               unit: "%",
             },
           ],
@@ -124,12 +127,16 @@ export const BREAK_EVEN: Lesson = {
             ["The pot", "1 in 2", "1 in 3"],
             ["Twice the pot", "2 in 3", "2 in 5"],
           ],
-          note: "Why one fewer? When they call they get their own chips back if they win. When your bluff gets called, yours are gone.",
+          note: "Why's their number always the smaller one? Same rule, but by the time it's their turn your bet is sitting in the middle too, so there's more to win.",
+        },
+        {
+          kind: "text",
+          text: "One warning. For a call you could round to the nearest half a bet and be fine. A bluff is touchier: the same rounding costs you up to five points, and more once you bet over the pot. So count a little closer. $60 into $85 is 1.4 bets, so 1 in 2.4, or 42%.",
         },
         {
           kind: "callout",
           tone: "trap",
-          title: "Two sums that look like one",
+          title: "Same sum, opposite questions",
           text: "A call asks how often **you** have to be good. A bluff asks how often **they** have to go away. “I'm getting a good price on this bluff” is somebody mixing them up out loud.",
         },
       ],
@@ -141,7 +148,7 @@ export const BREAK_EVEN: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "So $15 needs one fold in four, $47 needs one in two, $94 needs two in three. That part is arithmetic, and nobody loses money on it.\n\nThe other part is him. Don't invent a percentage. Go through what he's got left and drop each hand on one side or the other. He raised, called one bet and checked three times.",
+          text: "So $15 needs one fold in four, $45 needs one in two, $90 needs two in three. That part is arithmetic, and nobody loses money on it.\n\nThe other part is him. Don't invent a percentage. Go through what he's got left and drop each hand on one side or the other. He raised, called one bet and checked three times.",
         },
         {
           kind: "question",
@@ -151,7 +158,7 @@ export const BREAK_EVEN: Lesson = {
             concepts: ["fold-equity", "combo"],
             kind: "sort",
             prompt:
-              "You bet the full $47. He's a {rec} who's shown everyone an eight he folded on a river.",
+              "You bet the full $45. He's a {rec} who's shown everyone an eight he folded on a river.",
             buckets: [
               { id: "calls", label: "Calls" },
               { id: "folds", label: "Folds, mostly" },
@@ -207,7 +214,7 @@ export const BREAK_EVEN: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Cheaper bar, one in four. But go back to the piles and ask again at $15. The missed hearts fold. The sixes and fives might. The sevens, eights, nines and tens all have a look, because $15 isn't enough to make anybody sad.\n\nThat's something like one fold in four, so you'd be bluffing for nothing. The lower bar came with fewer people jumping over it.",
+          text: "Cheaper bar, one in four. But go back to the piles and ask again at $15. The missed hearts fold. The sixes and fives might. The sevens, eights, nines and tens all have a look, because $15 isn't enough to make anybody sad.\n\nThat's something like one fold in four, so you'd be bluffing for nothing. The lower bar came with fewer people jumping over it.\n\nIt all hangs on one line of his notes: he doesn't call flops with just ace-high. If he did, there'd be a pile of ace-queens and ace-tens in there that fold to anything, and $15 would do fine.",
         },
         {
           kind: "callout",
@@ -223,13 +230,13 @@ export const BREAK_EVEN: Lesson = {
             concepts: ["break-even", "variance"],
             kind: "choice",
             prompt:
-              "You bet the $47, he thinks, and calls with king-ten. What do you do about it next time?",
+              "You bet the $45, he thinks, and calls with king-ten. What do you do about it next time?",
             options: [
               {
                 id: "stop",
                 label: "Stop: he doesn't fold enough for this",
                 verdict: "wrong",
-                why: "He was always calling with king-ten. It was on your list. The list gets called about four times in ten.",
+                why: "He was always calling with king-ten. It was on your list. By your own count this gets called about four times in ten.",
               },
               {
                 id: "again",
@@ -261,17 +268,17 @@ export const BREAK_EVEN: Lesson = {
         },
         {
           kind: "math",
-          title: "$47 into $47 with a one-in-five draw",
+          title: "$45 into $45 with a one-in-five draw",
           lines: [
-            { say: "The pot if he calls", sum: "47 * 3", is: 141, unit: "$" },
-            { say: "Your fifth of it", sum: "141 / 5", is: 28, unit: "$" },
-            { say: "So a call really costs you", sum: "47 - 28", is: 19, unit: "$" },
-            { say: "It has to work", sum: "19 / (47 + 19)", is: 29, unit: "%" },
+            { say: "The pot if he calls", sum: "45 * 3", is: 135, unit: "$" },
+            { say: "Your fifth of it", sum: "135 / 5", is: 27, unit: "$" },
+            { say: "So a call really costs you", sum: "45 - 27", is: 18, unit: "$" },
+            { say: "It has to work", sum: "18 / (45 + 18)", is: 29, unit: "%" },
           ],
         },
         {
           kind: "text",
-          text: "From one time in two to under one in three, just for holding a draw. (This pretends there's no river betting. If a heart comes and he pays you, it's lower still. If you'd have to fold to a raise, it's higher.)\n\nThe five-second version: a flush draw takes about 20 points off a pot-size bluff. A half-pot one it nearly pays for by itself.",
+          text: "From one time in two to under one in three, just for holding a draw. (This pretends there's no river betting. If a heart comes and he pays you, it's lower still. If you'd have to fold to a raise, it's higher.)\n\nThe five-second version: with one card to come, a flush draw takes about 20 points off the bar. For a half-pot bet that leaves only about 10.",
         },
         {
           kind: "question",
@@ -298,12 +305,48 @@ export const BREAK_EVEN: Lesson = {
                 id: "bigger",
                 label: "The pot got bigger, so the bluff costs more",
                 verdict: "wrong",
-                why: "It's the same $47 on both streets.",
+                why: "It's the same $45 on both streets.",
               },
             ],
             explain:
-              "Bluffs are cheapest while there are still cards to come. That's most of the argument for betting your draws early.",
+              "Bluffs are cheapest while there are still cards to come. That's most of the argument for betting your draws early, and there's an argument on the other side: sometimes the next card is {free-card|free}.",
           },
+        },
+      ],
+    },
+    {
+      id: "free-card",
+      title: "But the next card was free",
+      table: { spot: missed, at: onTurn },
+      blocks: [
+        {
+          kind: "text",
+          text: "That 29% keeps you from losing money, and it's compared with giving up. You weren't going to give up. He's checked, you're on the button, and you can check behind and look at the river for nothing.\n\nSo what's checking worth? A fifth of the $45 is yours if nobody bets again.",
+        },
+        {
+          kind: "math",
+          title: "Bet, or take the free card?",
+          lines: [
+            { say: "Checking: a fifth of the pot", sum: "45 / 5", is: 9, unit: "$" },
+            { say: "Betting, when he folds", sum: "45", is: 45, unit: "$" },
+            { say: "Betting, when he calls: you're down", sum: "45 - 27", is: 18, unit: "$" },
+            {
+              say: "Folds you need for the bet to be better",
+              sum: "(9 + 18) / (45 + 18)",
+              is: 43,
+              unit: "%",
+            },
+          ],
+        },
+        {
+          kind: "text",
+          text: "Two bars, then. Above 29% the bet makes money. Above 43% or so it makes **more** than the free card does, and that's the one you want when you're last to act.\n\nFirst to act it's different. Check and he'll often bet, so your card was never free. Then the lower bar is closer to the truth.",
+        },
+        {
+          kind: "callout",
+          tone: "key",
+          title: "Beat the check, not zero",
+          text: "A bluff has to earn more than checking would. With nine-high on the river checking earns nothing, so the simple sum is the whole story. Any time your hand could win by checking, the bar goes up.",
         },
       ],
     },
@@ -358,13 +401,13 @@ export const BREAK_EVEN: Lesson = {
                 think: "choose",
                 concepts: ["break-even", "fold-equity"],
                 kind: "act",
-                prompt: "$47 in there. He's checked three times.",
+                prompt: "$45 in there. He's checked three times.",
                 options: [
                   {
                     id: "check",
                     act: "check",
                     verdict: "wrong",
-                    why: "Nine-high never wins a showdown here. That's $47 you're not even asking for.",
+                    why: "Nine-high never wins a showdown here. That's $45 you're not even asking for.",
                   },
                   {
                     id: "small",
@@ -385,7 +428,7 @@ export const BREAK_EVEN: Lesson = {
                     act: "bet",
                     size: 2,
                     verdict: "fine",
-                    why: "Needs two in three. The tens and nines go for sure, but they mostly went for $47.",
+                    why: "Needs two in three. The tens and nines go for sure, but they mostly went for $45.",
                   },
                 ],
                 explain:
@@ -428,50 +471,51 @@ export const BREAK_EVEN: Lesson = {
                     },
                   ],
                   explain:
-                    "The bars are exactly where they were: 25, 50, 67. He clears none of them. Losing a $47 pot with nine-high is normal. Losing $94 isn't.",
+                    "The bars are exactly where they were: 25, 50, 67. He clears none of them. Losing a $45 pot with nine-high is normal. Losing another $45 on top isn't.",
                 },
                 shift:
                   "Not one number in the sum changed. The belief did, and it took every size with it.",
               },
               {
-                id: "ace-eight",
+                id: "eight-seven",
                 changes: "cards",
                 from: "start",
-                say: "The rec again. You have [Ah 8h] this time, so you missed with an ace.",
-                table: { spot: aceEight },
+                say: "The rec again. You have [8s 7s] this time: a pair of sevens.",
+                table: { spot: eightSeven },
                 question: {
-                  id: "ace-eight",
+                  id: "eight-seven",
                   think: "choose",
                   concepts: ["break-even", "showdown-value"],
                   kind: "act",
-                  prompt: "Now you might win if it goes check, check.",
+                  prompt:
+                    "He's checked three times and there's $45 out there. Look down his list again, now that you have a seven.",
                   options: [
                     {
                       id: "check",
                       act: "check",
-                      verdict: "fine",
-                      why: "You beat his missed hearts and nothing else: about one hand in fourteen. It's worth roughly $3.",
+                      verdict: "best",
+                      why: "Sixes, fives, threes and every missed heart lose to you. That's about four hands in ten, and checking wins them all for free.",
                     },
                     {
                       id: "small",
                       act: "bet",
                       size: 0.33,
                       verdict: "wrong",
-                      why: "It folds the hands you beat and gets called by the ones you don't.",
+                      why: "Who calls and loses? A few sixes and fives. Everyone else who calls has you beaten.",
                     },
                     {
                       id: "pot",
                       act: "bet",
                       size: 1,
-                      verdict: "best",
-                      why: "It still folds most of what beats you, and that's worth more than the odd showdown.",
+                      verdict: "wrong",
+                      why: "He still folds about 60%. But most of what folds was losing to you anyway.",
                     },
                   ],
                   explain:
-                    "The bluff has to beat what checking earns, and with nine-high that was zero. Here it's about $3, so the bar goes from 50 to about 54%. You're still over it. If ace-high were good half the time, you'd check and be glad to.",
+                    "Winning four times in ten makes checking worth about $19. The bet has to beat that, not zero, so the bar goes from 50% to about 71%, and he's still folding 60. A bet that was a good idea with nine-high costs you about $10 with a pair.",
                 },
                 shift:
-                  "Same bet, higher bar. A hand that sometimes wins for free has something to lose by bluffing, and an ace isn't enough of it on this board.",
+                  "His list hardly moved. What moved is what you give up by betting. Nine-high had nothing to lose.",
               },
               {
                 id: "seven",
@@ -515,7 +559,7 @@ export const BREAK_EVEN: Lesson = {
               },
             ],
             lesson:
-              "The bar came from the size, every time. Whether you got over it came from him. The only one of these where the bluff was wrong was the one with a different person in the seat.",
+              "The size sets the bar, and a hand that can win by checking raises it. Whether you get over it is up to him. A scary card on the river turned out to matter less than either.",
           },
         },
       ],
@@ -524,7 +568,8 @@ export const BREAK_EVEN: Lesson = {
   takeaways: [
     "How many of your bets are in the pot? Add one. It has to work one time in that many.",
     "Do the sum in five seconds, then spend a minute on which hands really fold.",
-    "Outs pay part of the bill. A flush draw takes about 20 points off a pot-size bluff.",
+    "Outs pay part of the bill. A flush draw takes about 20 points off.",
+    "A bluff has to beat what checking would have won, not zero.",
   ],
   drills: [
     {
@@ -673,7 +718,7 @@ export const BREAK_EVEN: Lesson = {
           concepts: ["range", "combo", "nit"],
           kind: "sort",
           prompt:
-            "He called $10 on [As 8c 4d]. What's a nit still got, and does it fold if you bet $30 now?",
+            "He called $15 on [As 8c 4d]. What has he still got, and would it fold if you bet $35 now?",
           buckets: [
             { id: "stays", label: "Stays" },
             { id: "goes", label: "Goes" },
@@ -689,18 +734,19 @@ export const BREAK_EVEN: Lesson = {
             { id: "sets", label: "Eights and fours", hands: "88, 44", in: "stays" },
             { id: "pairs", label: "Jacks, tens, nines", hands: "JJ, TT, 99", in: "goes" },
           ],
-          explain: "42 stay, 15 go. The hands that fold are a quarter of what he has.",
+          explain:
+            "42 stay, 15 go. The hands that fold are a quarter of what he has, and that's being generous: you've seen him fold nines on the flop, so most of those 15 have left already.",
         },
         {
           id: "bar",
           think: "predict",
           concepts: ["break-even"],
           kind: "number",
-          prompt: "$30 into $41. How often would it have to work?",
-          answer: 42,
+          prompt: "$35 into $51. How often would it have to work?",
+          answer: 41,
           within: 4,
           unit: "%",
-          explain: "A bit over one bet in there, plus one: 1 in 2.4, or 42%.",
+          explain: "Nearly one and a half bets in there, plus one: 1 in 2.45 or so, 41%.",
         },
         {
           id: "move",
@@ -713,12 +759,12 @@ export const BREAK_EVEN: Lesson = {
               id: "check",
               act: "check",
               verdict: "best",
-              why: "You need 42% and you counted 26. He's done his folding for the hand.",
+              why: "You need 41% and you counted 26 at the very best. He's done his folding for the hand.",
             },
             {
               id: "bet",
               act: "bet",
-              size: 0.73,
+              size: 0.69,
               verdict: "wrong",
               why: "Nits fold a lot, before they've called. An ace-high board is what he was waiting for.",
             },
@@ -727,11 +773,11 @@ export const BREAK_EVEN: Lesson = {
               act: "bet",
               size: 1.5,
               verdict: "wrong",
-              why: "It gets ace-ten thinking and costs $62 when he's done thinking. On a scarier turn, maybe.",
+              why: "It gets ace-ten thinking and costs $75 when he's done thinking. Against a nit you'd seen let go of aces, maybe.",
             },
           ],
           explain:
-            "“He's tight, so he folds” is true about the hands he hasn't called with yet. Check, take the free card, and let him have it.",
+            "“He's tight, so he folds” is true about the hands he hasn't called with yet. A nit who folds top pair to a second bet does exist, and you'd bluff that one here all night. This one keeps his aces. Check, and let him have it.",
         },
       ],
     },
@@ -791,35 +837,18 @@ export const BREAK_EVEN: Lesson = {
             "The pot if he calls is $135 and about a sixth of it's yours. So you're really risking $22 to win $45: one in three.",
         },
         {
-          id: "move",
-          think: "choose",
+          id: "free-card",
+          think: "predict",
           concepts: ["semi-bluff"],
-          kind: "act",
-          prompt: "He calls flops with any pair and lets the small ones go. What do you do?",
-          options: [
-            {
-              id: "check",
-              act: "check",
-              verdict: "fine",
-              why: "A free card is worth something. You're also letting threes and nines off the hook.",
-            },
-            {
-              id: "third",
-              act: "bet",
-              size: 0.33,
-              verdict: "wrong",
-              why: "“When it gets expensive” is the whole read. $15 isn't.",
-            },
-            {
-              id: "pot",
-              act: "bet",
-              size: 1,
-              verdict: "best",
-              why: "Nines, threes and small pairs are a good part of what called, and you only need a third of him to go.",
-            },
-          ],
+          kind: "number",
+          prompt:
+            "He's checked and you're last. If you check too and the river gets checked, what's that worth to you, on average?",
+          hint: "One time in six you win the $45.",
+          answer: 8,
+          within: 2,
+          unit: "$",
           explain:
-            "You have two ways to win and the bar's down at a third. Queens stay, everything under a queen gets uncomfortable, and a king or an eight pays for the times you're wrong.",
+            "About a sixth of $45: $7.50 or $8. So the bet has two bars. A third of him folding makes it profitable. To be better than the {free-card} it needs (8 + 22) ÷ (45 + 22), about 45%.",
         },
       ],
     },
@@ -837,24 +866,38 @@ export const BREAK_EVEN: Lesson = {
             think: "choose",
             concepts: ["semi-bluff", "fold-equity"],
             kind: "act",
-            prompt: "He checks the turn. $45 in the middle.",
+            prompt: "He checks the turn. $45 in the middle, and any king or eight is yours.",
             options: [
-              { id: "check", act: "check", verdict: "fine", why: "Free card. Not bad, not much." },
+              {
+                id: "check",
+                act: "check",
+                verdict: "fine",
+                why: "The free card's worth about $8. You're also letting threes and nines off the hook.",
+              },
+              {
+                id: "third",
+                act: "bet",
+                size: 0.33,
+                verdict: "wrong",
+                why: "“When it gets expensive” is the whole read. $15 isn't.",
+              },
               {
                 id: "pot",
                 act: "bet",
                 size: 1,
                 verdict: "best",
-                why: "Needs about one fold in three with eight outs behind it.",
+                why: "It wants about 45% folds to beat the free card, and most of what he has is smaller than a queen.",
               },
             ],
-            explain: "Folds now, or a straight later. Bet.",
+            explain:
+              "He called the flop with any pair, so split those. Queens are about 50 of his hands. Nines, threes and little pairs are about 100. If the threes and little pairs go, and half the nines with them, that's half of him, and you needed 45%. A king or an eight pays for some of the times you're wrong.",
           },
         },
         twists: [
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "start",
             say: "You check instead. The river's the [4c] and he checks again.",
             table: { spot: openEndRiver },
@@ -889,14 +932,14 @@ export const BREAK_EVEN: Lesson = {
                 "Fifty. You took the free card, it missed, and the bluff now costs full price. It might still be a good one: he's checked three times. It just has to clear a higher bar than the turn bet did.",
             },
             shift:
-              "Same person, same dollars, same cards. The outs were paying for 17 points of that bet and they've run out.",
+              "It's still $45 at the same person. On the turn your outs were paying for 17 points of it, and they've run out.",
           },
           {
             id: "short",
             changes: "depth",
             from: "start",
             say: "Back on the turn. He started with $45, so he has $23 left.",
-            table: { spot: openEndNit },
+            table: { spot: openEndShort },
             question: {
               id: "short",
               think: "choose",
@@ -914,7 +957,7 @@ export const BREAK_EVEN: Lesson = {
                   id: "shove",
                   act: "allin",
                   verdict: "wrong",
-                  why: "It only needs about 14% with your outs counted, which sounds great. He's got half his stack in the pot and he's calling with everything, and you'd have seen the river for nothing.",
+                  why: "It only needs about 14% to break even, which sounds great. It needs nearly 30% to beat the free card, and he's calling with everything.",
                 },
               ],
               explain:

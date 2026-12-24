@@ -1,4 +1,4 @@
-import type { Spot } from "../../../spot";
+import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
 import { missedKingTen, missedNutFlush, missedStation, missedTrapper, tag } from "./spots";
 
@@ -26,7 +26,13 @@ const clubsMissed: Spot = {
   id: "bet-sizing.76-clubs-missed",
   hero: "BTN",
   cards: "7c 6c",
-  villains: { BB: { type: "reg", notes: "Solid. Hasn't folded a king to one more bet yet." } },
+  villains: {
+    BB: {
+      type: "rec",
+      tendencies: ["calls-any-size"],
+      notes: "Decent player, stubborn. Hasn't folded a king all night, at any price.",
+    },
+  },
   line: {
     pre: "BTN raise 8, BB call",
     flop: { cards: "Kh 9c 4c", acts: "BB check, BTN bet 12, BB call" },
@@ -53,27 +59,51 @@ const tinyPot: Spot = {
 
 const deadBoard: Spot = {
   id: "bet-sizing.aa-dead-river",
-  blinds: [2, 5],
-  stack: 700,
   hero: "BTN",
   cards: "Ac Ah",
   villains: {
-    BB: { type: "rec", notes: "Small hands, small calls. Raised a boat instantly once." },
+    BB: {
+      type: "rec",
+      tendencies: ["overfolds-to-big-bets"],
+      notes: "Small hands, small calls. Raised a boat instantly once.",
+    },
   },
   line: {
-    pre: "BTN raise 20, BB call",
+    pre: "BTN raise 10, BB call",
     flop: { cards: "As Ad 6c", acts: "BB check, BTN check" },
     turn: { card: "9h", acts: "BB check, BTN check" },
     river: { card: "4s", acts: "BB check" },
   },
 };
 
+/** Our stakes: a rec who has already shown you where one pair gives up. */
+const queenJackHome: Spot = {
+  id: "bet-sizing.qj-missed-home",
+  stack: 300,
+  hero: "BTN",
+  cards: "Qh Jh",
+  villains: {
+    BB: {
+      type: "rec",
+      tendencies: ["overfolds-to-big-bets"],
+      notes: "Raises two pair and better the moment they make it. Folded top pair to $120 tonight.",
+    },
+  },
+  line: {
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Ts 8h 3c", acts: "BB check, BTN bet 12, BB call" },
+    turn: { card: "3d", acts: "BB check, BTN bet 25, BB call" },
+    river: { card: "2s", acts: "BB check" },
+  },
+};
+const eightsFullHome = vary(queenJackHome, { id: "bet-sizing.88-full-home", cards: "8c 8d" });
+
 export const overbets: Lesson = {
   id: "bet-sizing.overbet",
   title: "More than the pot",
   asks: "When is it right to bet more than what's in there?",
   summary: "When the top of their range is missing, and what's left does what you want.",
-  teaches: ["overbet", "polar"],
+  teaches: ["overbet"],
   steps: [
     {
       id: "king-high",
@@ -115,7 +145,7 @@ export const overbets: Lesson = {
               },
             ],
             explain:
-              "$200 is the next installment of something they've already agreed to pay. $600 is new. They told you what happens to top pair at that price: it went away at $550.\n\nA bet bigger than the pot is an {overbet}, and it isn't bravery. Two things have to be true first.",
+              "$200 is the next installment of something they've already agreed to pay. $600 is new. And they've shown you what happens to top pair at a price like that. Twice.\n\nA bet bigger than the pot is an {overbet}, and it isn't bravery. Two things have to be true first.",
           },
         },
       ],
@@ -160,7 +190,7 @@ export const overbets: Lesson = {
               },
             ],
             explain:
-              "Every one of them had a street to speak up on, and nobody spoke. So their range is {capped} at a queen. That's the first condition, and you can only claim it for people who really do play their big hands fast.",
+              "Each of them had a street to speak up on, and nobody spoke. So their range is {capped} at a queen. That's the first condition, and you can only claim it for people who really do play their big hands fast.",
           },
         },
       ],
@@ -181,7 +211,8 @@ export const overbets: Lesson = {
             kind: "sort",
             think: "predict",
             concepts: ["elastic", "fold-equity", "combo"],
-            prompt: "$600 into $407. This rec let top pair go for $550 earlier.",
+            prompt:
+              "$600 into $407. This rec has let top pair go for a big river bet twice tonight.",
             buckets: [
               { id: "folds", label: "Folds" },
               { id: "mostly", label: "Folds more often than not" },
@@ -198,8 +229,26 @@ export const overbets: Lesson = {
               },
             ],
             explain:
-              "24 queens, 18 others. At $600 you need folds 60% of the time. If every other hand folds and even one queen in three does too, you're there. That's a lot of room for being wrong about somebody.",
+              "24 queens, 18 others. The others are easy. It all comes down to how many queens go.",
           },
+        },
+        {
+          kind: "math",
+          title: "How many queens have to fold?",
+          lines: [
+            { say: "$600 into $407 needs folds", sum: "600 / (600 + 407)", is: 60, unit: "%" },
+            {
+              say: "Say 6 monsters kept quiet after all. Hands in total",
+              sum: "24 + 18 + 6",
+              is: 48,
+            },
+            { say: "So this many folds", sum: "0.6 * 48", is: 29 },
+            { say: "The 18 others go. That leaves, out of 24 queens", sum: "29 - 18", is: 11 },
+          ],
+        },
+        {
+          kind: "text",
+          text: "Nearly half their queens. For a rec you've never seen fold one, that's a wild guess, and you check. For this one it's what they've been doing all night. The read isn't decoration here. It's worth eleven hands.",
         },
         {
           kind: "compare",
@@ -220,7 +269,7 @@ export const overbets: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Now look at it from your side of the table. Which of your own hands even want to bet $600?\n\nThe best ones, if somebody will pay. The worst ones, if somebody will fold. The ones in between are the problem.",
+          text: "You've met this already: when the caller gets pickier, the big bet belongs to your best hands and your worst ones. At one and a half times the pot, the caller is as picky as they come.",
         },
         {
           kind: "question",
@@ -251,32 +300,8 @@ export const overbets: Lesson = {
               },
             ],
             explain:
-              "A huge bet says “I have it or I have nothing”. That's what {polar} means, and medium hands hate the sentence: it folds out everybody they were beating.",
+              "A huge bet says “I have it or I have nothing”. That's {polar}, and medium hands hate the sentence: it folds out everybody they were beating.",
           },
-        },
-        {
-          kind: "spectrum",
-          title: "What you'd bet, at two sizes",
-          rows: [
-            {
-              label: "$130",
-              parts: [
-                { label: "Flushes, sets, straights", share: 20, tone: "value", does: "Bet" },
-                { label: "Good queens", share: 30, tone: "medium", does: "Bet too: worse pays" },
-                { label: "Tens, nines", share: 30, tone: "gone", does: "Check" },
-                { label: "Missed draws", share: 20, tone: "air", does: "Some bet" },
-              ],
-            },
-            {
-              label: "$600",
-              parts: [
-                { label: "Flushes, sets, straights", share: 20, tone: "value", does: "Bet" },
-                { label: "Queens, tens, nines", share: 60, tone: "gone", does: "Check" },
-                { label: "Missed draws", share: 20, tone: "air", does: "Bet, if they can fold" },
-              ],
-            },
-          ],
-          note: "Rough shares, for the shape. As the bet grows, your good-not-great hands drop out from the middle. That's how {linear} turns into polar.",
         },
       ],
     },
@@ -304,7 +329,7 @@ export const overbets: Lesson = {
             kind: "size",
             think: "choose",
             concepts: ["overbet", "break-even"],
-            prompt: "They folded top pair to $550. Set your bluff.",
+            prompt: "They've folded top pair twice, once to $550. Set your bluff.",
             from: 0.25,
             to: 1.95,
             bands: [
@@ -375,7 +400,7 @@ export const overbets: Lesson = {
               },
             ],
             explain:
-              "Capped is good news with both hands, and it leads to two different bets. A value overbet needs people who *can't* fold: queens and flush draws on a blank turn, or a station on any street. You've made that bet already, if you did the last lesson: $150 into $102.",
+              "Capped is good news with both hands, and it leads to two different bets. A value overbet needs people who *can't* fold: queens and flush draws on a blank turn, or a station on any street. You've made that bet already: $75 into $49, with the sixes.",
           },
         },
         {
@@ -406,7 +431,7 @@ export const overbets: Lesson = {
                 options: [
                   {
                     id: "both",
-                    label: "They'd have bet a flush, and they've folded top pair",
+                    label: "They'd have bet a flush, and they fold top pair",
                     verdict: "best",
                     why: "One for each condition. Take either away and it's a different bet.",
                   },
@@ -676,13 +701,13 @@ export const overbets: Lesson = {
     {
       id: "clubs-reg",
       table: { spot: clubsMissed },
-      tags: tag(2, "river", "in", "single", "normal", "reg"),
+      tags: tag(2, "river", "in", "single", "normal", "rec"),
       questions: [
         {
           id: "seven-high",
           kind: "act",
           think: "choose",
-          concepts: ["overbet", "fold-equity", "reg"],
+          concepts: ["overbet", "fold-equity", "rec"],
           prompt:
             "Your clubs missed. $111 in the middle and $145 behind. They called twice and checked.",
           options: [
@@ -696,7 +721,7 @@ export const overbets: Lesson = {
               id: "shove",
               act: "allin",
               verdict: "wrong",
-              why: "You're risking $145 to fold a king, and the one thing you know is that this one doesn't fold kings to one more bet.",
+              why: "You're risking $145 to fold a king, and the one thing you know is that this one doesn't fold kings.",
             },
             {
               id: "half",
@@ -707,9 +732,101 @@ export const overbets: Lesson = {
             },
           ],
           explain:
-            "Their sets probably raised, so sure, they're capped. At a king. And with 100 big blinds to start, most people's top pair isn't folding for the last $145. Deeper, or against somebody you've seen do it, come back to this one.",
+            "Their sets probably raised, so sure, they're capped. At a king. And this one's kings don't fold. A reg who lets one pair go would be a different story: the same $145 needs to work 57% of the time, and against them it might. Read first, then the cards.",
         },
       ],
+    },
+    {
+      id: "home-overbet",
+      tags: tag(2, "river", "in", "single", "deep", "rec"),
+      questions: [],
+      whatIf: {
+        id: "ten-high",
+        title: "Same river, nothing and then everything",
+        start: {
+          table: { spot: queenJackHome },
+          question: {
+            id: "nothing",
+            kind: "act",
+            think: "choose",
+            concepts: ["overbet", "fold-equity", "capped"],
+            prompt: "Your straight draw missed. $95 in the middle, $253 behind, queen-high.",
+            options: [
+              {
+                id: "check",
+                act: "check",
+                verdict: "fine",
+                why: "Reasonable. You've got two good facts about this person, though.",
+              },
+              {
+                id: "half",
+                act: "bet",
+                size: 0.5,
+                verdict: "wrong",
+                why: "$50 is the next installment. Tens and eights have been paying those.",
+              },
+              {
+                id: "over",
+                act: "bet",
+                size: 1.35,
+                verdict: "best",
+                why: "Past the $120 that folded top pair. It needs to work 58% of the time.",
+              },
+              {
+                id: "shove",
+                act: "allin",
+                verdict: "wrong",
+                why: "The tens left at $130. The other $123 is only for people who have you beat.",
+              },
+            ],
+            explain:
+              "Check one: two pair and better would have raised, so the top is missing. Check two: what's left is a ten or an eight, and you've watched top pair fold to $120. Both hold, so go just past the line.",
+          },
+        },
+        twists: [
+          {
+            id: "boat",
+            changes: "cards",
+            from: "start",
+            say: "Same person, same river. You have [8c 8d]: eights full.",
+            table: { spot: eightsFullHome },
+            question: {
+              id: "boat",
+              kind: "act",
+              think: "choose",
+              concepts: ["value-target", "elastic", "overbet"],
+              prompt: "$95 in the middle.",
+              options: [
+                {
+                  id: "under",
+                  act: "bet",
+                  size: 0.5,
+                  verdict: "best",
+                  why: "The installment they keep agreeing to.",
+                },
+                {
+                  id: "over",
+                  act: "bet",
+                  size: 1.35,
+                  verdict: "wrong",
+                  why: "You've just used this bet to fold everyone who'd pay you.",
+                },
+                {
+                  id: "check",
+                  act: "check",
+                  verdict: "wrong",
+                  why: "Tens were going to call something.",
+                },
+              ],
+              explain:
+                "The top's missing for both hands. With queen-high you wanted the rest to fold, so you went over their number. With a full house you want them in, so you come under it.",
+            },
+            shift:
+              "The first check gave the same answer and the second one flipped, because what you want from their tens flipped.",
+          },
+        ],
+        lesson: "“They're capped” was true twice and picked neither bet.",
+      },
     },
     {
       id: "tiny-pot",
@@ -832,14 +949,14 @@ export const overbets: Lesson = {
           kind: "size",
           think: "choose",
           concepts: ["elastic", "value-target"],
-          prompt: "You have all four aces. $42 in the middle, and nobody has bet yet. How much?",
+          prompt: "You have all four aces. $21 in the middle, and nobody has bet yet. How much?",
           from: 0.2,
           to: 3,
           bands: [
             {
               upTo: 0.7,
               verdict: "best",
-              why: "$10 to $30. A nine, a six or a stubborn king might pay it.",
+              why: "$5 to $15. A nine, a six or a stubborn king might pay it.",
             },
             {
               upTo: 1.2,
@@ -939,6 +1056,7 @@ export const overbets: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
             say: "They called $80. River [2s], and they check. $407 in the middle, $800 behind.",
             table: { spot: missedKingTen },
@@ -947,7 +1065,7 @@ export const overbets: Lesson = {
               kind: "act",
               think: "choose",
               concepts: ["overbet", "capped"],
-              prompt: "No jack. This rec bets flushes and has folded top pair to $550.",
+              prompt: "No jack. This rec bets flushes and has folded top pair twice tonight.",
               options: [
                 {
                   id: "check",

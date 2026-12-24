@@ -1,6 +1,21 @@
 import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
-import { ask, best, drill, FLOP, key, move, no, TURN, tags, text, trap, wrong, yes } from "./kit";
+import {
+  ask,
+  best,
+  CALLED,
+  drill,
+  FLOP,
+  key,
+  move,
+  no,
+  TURN,
+  tags,
+  text,
+  trap,
+  wrong,
+  yes,
+} from "./kit";
 
 const tens: Spot = {
   id: "boards.tt-942",
@@ -14,8 +29,15 @@ const tens: Spot = {
     turn: { card: "Kd", acts: "BB check" },
   },
 };
-const aceKing = vary(tens, { id: "boards.ak-942", cards: "Ac Kc" });
-const queenJack = vary(tens, { id: "boards.qj-942", cards: "Qc Jc" });
+const tensAce = vary(tens, {
+  id: "boards.tt-942-ace",
+  line: { turn: { card: "Ad", acts: "BB check" } },
+});
+const queenJackAce = vary(tensAce, { id: "boards.qj-942-ace", cards: "Qc Jc" });
+const queenJackNit = vary(queenJackAce, {
+  id: "boards.qj-942-ace-nit",
+  villains: { BB: { type: "nit", notes: "Folded a pair to a second bet twice in the last hour." } },
+});
 const smallBlind = vary(tens, {
   id: "boards.tt-942-small-blind",
   hero: "SB",
@@ -23,6 +45,7 @@ const smallBlind = vary(tens, {
 });
 const tensRaised = vary(tens, {
   id: "boards.tt-942-raised",
+  villains: { BB: { notes: "One flop raise all night, and it was a set." } },
   line: { flop: { cards: "9h 4s 2c", acts: "BB check, CO bet 12, BB raise 45" }, turn: null },
 });
 
@@ -36,8 +59,7 @@ const eights: Spot = {
 };
 const blindFives: Spot = {
   id: "boards.55-853",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BB",
   cards: "5c 5h",
   villains: {
@@ -47,18 +69,16 @@ const blindFives: Spot = {
       notes: "Bets every flop after raising. Every one.",
     },
   },
-  line: { pre: "CO raise 20, BB call", flop: { cards: "8d 5s 3h", acts: "BB check, CO bet 15" } },
+  line: { pre: "CO raise 10, BB call", flop: { cards: "8d 5s 3h", acts: "BB check, CO bet 7" } },
 };
 const nitWakes: Spot = {
   id: "boards.jj-863",
-  blinds: [2, 5],
-  stack: 700,
   hero: "BTN",
   cards: "Jd Jc",
   villains: { BB: { type: "nit", notes: "First chips in after a flop for an hour." } },
   line: {
-    pre: "BTN raise 20, BB call",
-    flop: { cards: "8s 6h 3d", acts: "BB check, BTN bet 25, BB raise 90" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "8s 6h 3d", acts: "BB check, BTN bet 14, BB raise 45" },
   },
 };
 const jacksThrough: Spot = {
@@ -79,7 +99,8 @@ export const low: Lesson = {
   id: "boards.low",
   title: "Nobody hit that",
   asks: "Nine-four-deuce. Who wants it?",
-  summary: "Two big cards each and nobody happy. Small bets work, and the turn decides.",
+  summary:
+    "Two big cards each and nobody happy. Bet now, then find out which big card really matters.",
   teaches: ["equity-denial"],
   steps: [
     {
@@ -152,7 +173,7 @@ export const low: Lesson = {
         }),
         trap(
           "Calling everything “protection”",
-          "It's only denial if somebody folds. Against a {station}, queen-jack calls the $12 and you've denied nobody. Bet anyway, for more, and call it what it is: value.",
+          "It's only denial if somebody folds. If this {station} calls the $12 with queen-jack, you've denied nobody. Bet anyway, for more, and call it what it is: value.",
         ),
       ],
     },
@@ -162,20 +183,19 @@ export const low: Lesson = {
       table: { spot: tensRaised },
       blocks: [
         text(
-          "Low flops belong to whoever plays low cards. The big blind has fours, deuces, a bit of nine-four. You raised from the cutoff and folded most of that.\n\nAnd a big hand on a low board is in a hurry. Nearly any turn makes it harder to get paid. So this time the raise means what it says.",
+          "At the very top, low flops belong to whoever plays low cards. You both have the pocket pairs, but the big blind has the nine-fours and four-deuces that you threw away.\n\nAnd a big hand on a low board is in a hurry. Nearly any turn makes it harder to get paid. So this time the raise means what it says.",
         ),
         ask({
           id: "low-raise",
           think: "read",
           concepts: ["check-raise", "dynamic"],
           kind: "choice",
-          prompt:
-            "Your $12 gets raised to $45 by a rec you don't know well. What do you make of it?",
+          prompt: "Your $12 gets raised to $45. What do you make of it?",
           options: [
             best(
               "real",
-              "Mostly real: sets and two pair, and a few jacks",
-              "This is the board where the big hands don't wait. A few people do it with a nervous {overpair}.",
+              "Mostly real: sets and the odd two pair",
+              "This is the board where the big hands don't wait. Some people do it with a nervous nine, and you haven't seen this one do that.",
             ),
             wrong(
               "nines",
@@ -185,7 +205,7 @@ export const low: Lesson = {
             wrong(
               "ace-high",
               "Ace-king making a move",
-              "It does happen, one table in ten. Not from most recs.",
+              "It does happen. Not often, and not from most recs.",
             ),
           ],
           explain:
@@ -194,196 +214,234 @@ export const low: Lesson = {
       ],
     },
     {
+      id: "which-turn",
+      title: "Now which card do you hate?",
+      table: { spot: tens, at: CALLED },
+      blocks: [
+        text(
+          "They called your $12. The dealer's about to turn one over, and sixteen of the 47 are bigger than your tens. You know the drill by now: don't look at the deck, look at what called.",
+        ),
+        ask({
+          id: "worst-overcard",
+          think: "predict",
+          concepts: ["overcard", "runout"],
+          kind: "choice",
+          prompt: "Which turn puts the most of their hands ahead of your tens?",
+          hint: "Go back to the sort. Which big cards called $12, and which ones folded?",
+          options: [
+            wrong(
+              "jack",
+              "A jack",
+              "Jack-nine made two pair. Queen-jack mostly folded the flop. About 1 hand in 11.",
+            ),
+            wrong(
+              "king",
+              "A king",
+              "It looks the part. But king-queen and king-jack folded to $12, so there aren't many kings left. About 1 in 11.",
+            ),
+            best(
+              "ace",
+              "An ace",
+              "Ace-high was the big card that called. An ace puts nearly 4 in 10 of their hands ahead of you.",
+            ),
+            wrong(
+              "same",
+              "They're all about as bad",
+              "The jack, queen and king are. One of the four isn't like the others.",
+            ),
+          ],
+          explain:
+            "On a nine-high board a loose player folds most hands with no pair, and makes an exception for ace-high. So after the call, about 4 hands in 10 have an ace in them and about 1 in 10 has a king.\n\nFour overcard ranks, and three of them are mostly noise.",
+        }),
+      ],
+    },
+    {
       id: "the-turn-decides",
-      title: "Then a king comes",
+      title: "The king that isn't",
       table: { spot: tens },
       blocks: [
         text(
-          "They called, and here's the [Kd]. You still win this hand about 3 times in 4.\n\nNobody's going to pay you for it, though. The nines just got smaller, and the pocket sixes got tiny. King-nine and the odd king-high floater passed you.",
+          "Here's the [Kd], and they check. Most people with tens check too. It's bigger than their pair, it feels like the end of something.\n\nYou win this hand about 8 times in 10. That's barely less than before it came.",
         ),
         ask({
           id: "who-pays-now",
           think: "predict",
           concepts: ["overcard", "value-target"],
           kind: "pick",
-          prompt:
-            "They check. You're thinking about betting $35. Which of these worse hands call it?",
+          prompt: "You bet $25 into $45. Which of these worse hands does a loose rec call with?",
           options: [
-            no("sixes", "[6s 6c]", "It was hoping to win a small pot. It's giving that up now."),
-            no("sevens", "[7h 7d]", "Two overcards to look at. Gone."),
-            yes("nine", "[Ah 9c]", "The best nine might, and it won't enjoy it."),
-            no("kq", "[Kh Qd]", "Oh, it calls. It just isn't worse any more."),
+            yes("nine", "[Jh 9c]", "It's been good so far, and it's $25."),
+            yes("ace-nine", "[Ah 9d]"),
+            no("queen-ten", "[Qh Tc]", "Folded the flop. It isn't here."),
+            no("king-nine", "[Kh 9s]", "Oh, it calls. It isn't worse any more."),
+            yes("ace-four", "[Ac 4c]", "A pair, an ace, and curiosity."),
           ],
           explain:
-            "One of the four, on a good day. The tens had two streets in them on this board and one of them is done. If the turn had been a [6d], all your nines would be calling and you'd bet again without thinking about it.",
+            "About six in ten call, and you're beating four in five of those. So bet again, a touch smaller than on a blank, and let the king scare somebody else.\n\nIt would be different against a tight player, who folds a nine the moment a king shows up. Then there's nobody left to pay and you check.",
         }),
-        text(
-          "The same king is a gift for the hands you *don't* have. If you were holding ace-high or queen-jack, this is the card they'd believe. A good card to bluff is often a bad card to value-bet with a middling pair, for exactly the same reason: it makes nines fold.",
-        ),
       ],
     },
     {
       id: "what-if",
-      title: "Whose king is it now?",
+      title: "The one that is",
       blocks: [
         {
           kind: "what-if",
           whatIf: {
             id: "low-run",
-            title: "Nine-four-deuce, king",
+            title: "Nine-four-deuce, and then",
             start: {
               table: { spot: tens },
               question: {
                 id: "start",
                 think: "choose",
-                concepts: ["overcard"],
+                concepts: ["overcard", "value-bet"],
                 kind: "act",
-                prompt: "Tens. They called $12 and checked the king.",
+                prompt: "Tens. They called $12 and checked the king. $45 in the middle.",
                 options: [
-                  move("check", "check", "best", "Showdown's fine. More money isn't coming."),
-                  move("small", "bet", "fine", "Thin, and mostly harmless.", 0.33),
-                  move("big", "bet", "wrong", "Only kings call.", 0.8),
+                  move(
+                    "check",
+                    "check",
+                    "fine",
+                    "You'll win most of the time anyway, and miss a bet from every nine.",
+                  ),
+                  move("half", "bet", "best", "Nines, small pairs and stubborn aces.", 0.55),
+                  move("huge", "bet", "wrong", "That does fold the nines. You wanted those.", 2),
                 ],
-                explain: "Ahead, and out of customers.",
+                explain: "Still ahead, and still with customers.",
               },
             },
             twists: [
               {
-                id: "ace-king",
-                changes: "cards",
+                id: "ace",
+                changes: "board",
                 from: "start",
-                say: "Now you've got [Ac Kc]. You bet the flop with nothing, and look what came.",
-                table: { spot: aceKing },
+                say: "Rewind. It's the [Ad] instead.",
+                table: { spot: tensAce },
                 question: {
-                  id: "ace-king",
+                  id: "ace",
                   think: "choose",
-                  concepts: ["value-bet", "overcard"],
+                  concepts: ["overcard", "showdown-value"],
                   kind: "act",
                   prompt: "Same check from them.",
                   options: [
                     move(
                       "check",
                       "check",
-                      "wrong",
-                      "You waited for this card and now you're hiding it?",
+                      "best",
+                      "You're down to a bit better than a coin flip, and what calls is mostly the wrong half.",
                     ),
                     move(
-                      "half",
+                      "small",
+                      "bet",
+                      "fine",
+                      "$15 gets a nine to look. It gets every ace to look too, so you about break even on it.",
+                      0.33,
+                    ),
+                    move("half", "bet", "wrong", "You'd be building it for ace-five.", 0.67),
+                  ],
+                  explain:
+                    "One rank higher than the king and it changed four times as many hands. Take the {free-card}, hope for a cheap showdown, and fold to anything big.",
+                },
+                shift:
+                  "To your tens, a king and an ace are the same card: both are bigger. To the hands that called, they aren't close.",
+              },
+              {
+                id: "queen-jack",
+                changes: "cards",
+                from: "last",
+                say: "Still the ace. Now you're the one with nothing: [Qc Jc].",
+                table: { spot: queenJackAce },
+                question: {
+                  id: "queen-jack",
+                  think: "choose",
+                  concepts: ["scare-card", "bluff"],
+                  kind: "act",
+                  prompt: "You raised before the flop. They'd believe an ace. They check.",
+                  options: [
+                    move(
+                      "check",
+                      "check",
+                      "best",
+                      "They'd believe you have an ace. A lot of them have one as well.",
+                    ),
+                    move(
+                      "small",
+                      "bet",
+                      "wrong",
+                      "$15 needs 25% folds. On this card you get about 15.",
+                      0.33,
+                    ),
+                    move(
+                      "big",
+                      "bet",
+                      "wrong",
+                      "$30 needs 40% and gets about 25. You'd do better on the king.",
+                      0.67,
+                    ),
+                  ],
+                  explain:
+                    "“It's the card I'm supposed to have” is about you. It's also the card *they* called with. On the king this rec folds about 4 times in 10 to $30, which just about pays for itself.",
+                },
+                shift:
+                  "The ace was bad for your tens because so many of them have it. It's a bad bluff for exactly the same reason.",
+              },
+              {
+                id: "nit",
+                changes: "player",
+                from: "last",
+                say: "Same queen-jack, same ace. This big blind has folded a pair to a second bet twice in the last hour.",
+                table: { spot: queenJackNit },
+                question: {
+                  id: "nit",
+                  think: "choose",
+                  concepts: ["scare-card", "bluff", "nit"],
+                  kind: "act",
+                  prompt: "They called your $12 on nine-high and check the ace.",
+                  options: [
+                    move(
+                      "check",
+                      "check",
+                      "wrong",
+                      "This is the card, and this is the person. You've got queen-high and they've got tens or sevens.",
+                    ),
+                    move(
+                      "bet",
                       "bet",
                       "best",
-                      "Stubborn nines call once more. So do king-queen and king-jack that floated.",
+                      "They called with pocket pairs, not with ace-six. Now they're looking at a second bet and an ace.",
                       0.6,
                     ),
                     move(
                       "huge",
                       "bet",
                       "wrong",
-                      "The nines leave, and there aren't many worse kings to pay it.",
+                      "It folds the same sevens for three times the risk.",
                       2,
                     ),
                   ],
                   explain:
-                    "The king that shut your tens up is your top pair. You want nines to call, so ask a price that a nine can say yes to.",
+                    "A tight player folds ace-high on the flop, so their aces are gone and the pairs are left. $25 needs to work a bit more than 1 time in 3, and here it works about twice that.",
                 },
                 shift:
-                  "What the king did to *them* is identical: nines shrank. You went from beating them already to beating them by a street.",
-              },
-              {
-                id: "queen-jack",
-                changes: "cards",
-                from: "start",
-                say: "Now [Qc Jc]. The king isn't yours, but they don't know that.",
-                table: { spot: queenJack },
-                question: {
-                  id: "queen-jack",
-                  think: "choose",
-                  concepts: ["scare-card", "bluff"],
-                  kind: "act",
-                  prompt: "They check.",
-                  options: [
-                    move(
-                      "check",
-                      "check",
-                      "fine",
-                      "Fine if they've shown you they don't fold nines.",
-                    ),
-                    move(
-                      "big",
-                      "bet",
-                      "best",
-                      "Fives, sixes, sevens, eights and a good few nines give up here, and you said “ace-king” with your raise.",
-                      0.7,
-                    ),
-                    move(
-                      "small",
-                      "bet",
-                      "wrong",
-                      "$11 doesn't frighten a nine. This bet only makes sense if it does.",
-                      0.25,
-                    ),
-                  ],
-                  explain:
-                    "The hands folding are the ones you're losing to. With tens, the hands folding were the ones you were beating. Same king, same bet, opposite result.",
-                },
-                shift:
-                  "Their reaction to a big bet is the same all three times. Whether you want that reaction depends on the two cards in your hand.",
-              },
-              {
-                id: "small-blind",
-                changes: "position",
-                from: "start",
-                say: "Tens again, from the small blind. It's the flop, and you're first.",
-                table: { spot: smallBlind },
-                question: {
-                  id: "small-blind",
-                  think: "choose",
-                  concepts: ["out-of-position", "equity-denial"],
-                  kind: "act",
-                  prompt: "Nine-four-deuce, $20 in the middle. You act first.",
-                  options: [
-                    move(
-                      "check",
-                      "check",
-                      "fine",
-                      "Good if this person bets when checked to, and you'll raise. If they don't, queen-jack just got a free one.",
-                    ),
-                    move(
-                      "bet",
-                      "bet",
-                      "best",
-                      "The same bet for the same reasons: nines call, queen-jack goes away.",
-                      0.6,
-                    ),
-                    move(
-                      "big",
-                      "bet",
-                      "wrong",
-                      "All the nines you wanted are gone, and it's awkward from here with one pair.",
-                      2,
-                    ),
-                  ],
-                  explain:
-                    "The board still says bet now. The seat says you'll find out less afterwards. Against a player who stabs at everything, the seat wins and you check to raise.",
-                },
-                shift:
-                  "The hurry is the same from any chair. What the seat takes away is the free river you had a minute ago.",
+                  "The card did nothing new. A different person called the flop, with different hands, so the same ace scares instead of helping.",
               },
             ],
             lesson:
-              "A low flop is a promise that something's coming. Decide what a big card will mean for *this* hand before it lands.",
+              "Nobody can tell you if an ace is a scary card. Ask who called and what with. Loose callers bring aces to a low board. Tight ones bring pairs.",
           },
         },
         key(
           "Low board, in a line",
-          "Bet the overpair now, believe a raise, and when a big card comes ask whether you want the nines to call or to fold.",
+          "Bet the {overpair}, believe a raise, and when a big card comes ask whether it's one they called *with*.",
         ),
       ],
     },
   ],
   takeaways: [
-    "Low board: lots of overcards, so good hands bet and big hands raise.",
+    "Low board: lots of overcards, so good hands bet now and big hands raise now.",
     "A bet that folds two live cards has done something, as long as they really fold.",
-    "The card that ruins your tens is the card to bluff with queen-jack.",
+    "Loose players call low flops with ace-high. The ace is their card. The king mostly isn't.",
   ],
   drills: [
     drill(
@@ -450,7 +508,7 @@ export const low: Lesson = {
         think: "read",
         concepts: ["nit", "check-raise"],
         kind: "choice",
-        prompt: "Jacks on eight-six-three. A nit check-raises you to $90. What are you looking at?",
+        prompt: "Jacks on eight-six-three. A nit check-raises you to $45. What are you looking at?",
         options: [
           best(
             "sets",
@@ -461,7 +519,7 @@ export const low: Lesson = {
           wrong(
             "draw",
             "Seven-five or nine-seven",
-            "That would mean a nit called $20 with nine-seven and then got frisky.",
+            "That would mean a nit called $10 with nine-seven and then got frisky.",
           ),
         ],
         explain:
@@ -472,7 +530,7 @@ export const low: Lesson = {
         think: "choose",
         concepts: ["nit", "overpair"],
         kind: "act",
-        prompt: "$65 more into $157.",
+        prompt: "$31 more to win $80.",
         options: [
           move(
             "fold",
@@ -480,10 +538,11 @@ export const low: Lesson = {
             "best",
             "An hour of silence, then this. You beat bluffs, and they haven't brought any.",
           ),
-          move("call", "call", "wrong", "You need 29%. Against sets you've got two jacks to hit."),
+          move("call", "call", "wrong", "You need 28%. Against sets you've got two jacks to hit."),
           move("shove", "allin", "wrong", "Name the worse hand that calls."),
         ],
-        explain: "Against a maniac you'd never fold here. It's the same board and the same jacks.",
+        explain:
+          "Against a maniac you'd stay in without a second thought. It's the same board and the same jacks.",
       },
     ),
     drill(
@@ -518,7 +577,7 @@ export const low: Lesson = {
         think: "choose",
         concepts: ["check-raise", "dynamic"],
         kind: "act",
-        prompt: "Set of fives. $57 in the middle with their $15.",
+        prompt: "Set of fives. $28 in the middle with their $7.",
         options: [
           move(
             "call",
@@ -533,7 +592,7 @@ export const low: Lesson = {
             "Overpairs pay, big cards pay to see one more, and you're building the pot before a scare card stops it.",
             0.75,
           ),
-          move("shove", "allin", "wrong", "$980 to win $57."),
+          move("shove", "allin", "wrong", "$290 to win $28."),
         ],
         explain: "Moving board, big hand, a player whose range can't be this. Get going.",
       },
@@ -548,19 +607,24 @@ export const low: Lesson = {
         concepts: ["scare-card", "barrel"],
         kind: "sort",
         prompt:
-          "You raised, bet [8c 5d 2s] with [Kh Jh], and a normal rec called. Which turns are worth a second bet?",
+          "You raised, bet [8c 5d 2s] with [Kh Jh], and a loose rec called. Which turns are worth a second bet?",
         buckets: [
           { id: "bet", label: "Bet again" },
           { id: "stop", label: "Stop" },
         ],
         items: [
-          { id: "ace", label: "[As]", in: "bet", why: "It's the card they've got you on." },
+          {
+            id: "ace",
+            label: "[As]",
+            in: "stop",
+            why: "The card they've got you on, and the card they peeled with.",
+          },
           { id: "king", label: "[Kd]", in: "bet", why: "For value, now." },
           {
-            id: "queen",
-            label: "[Qc]",
+            id: "jack",
+            label: "[Jd]",
             in: "bet",
-            why: "Higher than their pair, and you picked up outs.",
+            why: "Also for value. An eight still pays.",
           },
           { id: "eight", label: "[8h]", in: "stop", why: "Their eights just became trips." },
           {
@@ -569,10 +633,15 @@ export const low: Lesson = {
             in: "stop",
             why: "An eight looks as good as it did a minute ago.",
           },
-          { id: "five", label: "[5h]", in: "stop" },
+          {
+            id: "queen",
+            label: "[Qc]",
+            in: ["bet", "stop"],
+            why: "Bigger than their eight, and few of them have one. A bet about breaks even. It's better the easier they fold.",
+          },
         ],
         explain:
-          "A second bet needs the card to have made their pair feel smaller, or your hand better. Low cards do neither.",
+          "A second bluff needs a card that shrinks their pair *and* that they haven't got. Low cards don't shrink anything. The ace does, but 4 in 10 of them are holding it. Against a tight caller, who doesn't peel with ace-high, you'd move the ace across.",
       },
     ),
     drill(
@@ -584,7 +653,7 @@ export const low: Lesson = {
         think: "choose",
         concepts: ["pot-odds", "check-raise"],
         kind: "act",
-        prompt: "The [Ts Td] hand. $33 more into $78, and you don't know much about them.",
+        prompt: "The [Ts Td] hand. $33 more to win $78.",
         options: [
           move(
             "fold",
@@ -596,7 +665,7 @@ export const low: Lesson = {
             "call",
             "call",
             "fine",
-            "You need 30%. It gets there if this person raises plenty of single pairs, and you haven't seen that yet.",
+            "You need 30%. It gets there easily if this person raises a bare nine. All you've seen is a set.",
           ),
           move(
             "shove",
@@ -606,7 +675,38 @@ export const low: Lesson = {
           ),
         ],
         explain:
-          "An overpair looks huge on nine-high and it's still one pair. You lose $12 more than you'd like and you've learned what they do with a big hand here. If you'd seen them raise a bare nine before, it would be a call.",
+          "An overpair looks huge on nine-high and it's still one pair. How many nines are in that raise decides the whole thing: with none you win 1 time in 7, and if nines are four hands in ten you've got plenty. One showdown isn't much to go on, but it's what you have. Next time you see this person raise a flop, watch the cards.",
+      },
+    ),
+    drill(
+      "tens-first-to-act",
+      { spot: smallBlind },
+      tags(1, "flop", "out", "rec", { depth: "deep" }),
+      {
+        id: "small-blind",
+        think: "choose",
+        concepts: ["out-of-position", "equity-denial"],
+        kind: "act",
+        prompt:
+          "Tens on the same nine-four-deuce, but you raised from the small blind. You act first, $20 in the middle.",
+        options: [
+          move(
+            "check",
+            "check",
+            "fine",
+            "Good if this person bets whenever they're checked to, and then you raise. If they don't, queen-jack just got a free one.",
+          ),
+          move("bet", "bet", "best", "Nines and small pairs call, queen-jack goes away.", 0.6),
+          move(
+            "big",
+            "bet",
+            "wrong",
+            "Most of the nines still call. The ace-highs and small pairs you were beating don't.",
+            2,
+          ),
+        ],
+        explain:
+          "The board says bet now, whichever chair you're in. What the chair takes away is the easy life later: you'll be guessing first on the turn. Against somebody who stabs at everything, check and let them.",
       },
     ),
     drill(
@@ -675,6 +775,7 @@ export const low: Lesson = {
           {
             id: "turn",
             changes: "action",
+            next: true,
             from: "start",
             say: "They call $14. The turn's the [3s]. They check.",
             table: { spot: jacksThrough, at: TURN },
@@ -707,6 +808,7 @@ export const low: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
             say: "They call $35. The river's the [Ac], and they check.",
             table: { spot: jacksThrough },

@@ -226,7 +226,7 @@ export const COMBOS: Lesson = {
               },
             ],
             explain:
-              "Your first thought was right. You also know why, and you know it's about 16 to 3 to a few, which is a different thing from a bad feeling. The price is about 15% and top two wins 9% of the time against a straight. What to do with that comes up again when you get to facing raises.",
+              "Your first thought was right, and now it has a size: about 16, to 3, to a few.\n\nDon't throw the few away, though. You owe $65 into $365, so you only need 15%, and top two gets there 9% of the time even against a straight. Put just **two** ways of king-jack in the pile and you win 17% of the time overall. A scary read and a good price can both be true. You'll play this hand out when you get to facing raises.",
           },
         },
         {
@@ -307,13 +307,31 @@ export const COMBOS: Lesson = {
               question: {
                 id: "start",
                 think: "read",
-                concepts: ["combo"],
-                kind: "number",
-                prompt: "You have [As Jh] on [Ah Jd 4s Ks]. Queen-ten, how many ways?",
-                answer: 16,
-                within: 0,
-                unit: "combos",
-                explain: "Four times four, and this rec plays all of them.",
+                concepts: ["combo", "blocker"],
+                kind: "choice",
+                prompt:
+                  "Queen-ten is 16 ways. Take a guess before you count: which of these would get rid of the most of them?",
+                options: [
+                  {
+                    id: "your-queen",
+                    label: "You have a queen in your own hand",
+                    verdict: "wrong",
+                    why: "It feels like a lot because you're looking at it. Three queens are still out there.",
+                  },
+                  {
+                    id: "ten-on-board",
+                    label: "There's a ten on the board",
+                    verdict: "wrong",
+                    why: "Exactly the same as a queen in your hand: one card gone, a quarter of them.",
+                  },
+                  {
+                    id: "tighter",
+                    label: "Someone tighter is in the small blind",
+                    verdict: "best",
+                    why: "He folds the offsuit ones before the flop, and that's three-quarters of them.",
+                  },
+                ],
+                explain: "A card takes four. A habit takes twelve. Have a look at each.",
               },
             },
             twists: [
@@ -611,7 +629,7 @@ export const COMBOS: Lesson = {
             {
               id: "two-pair",
               label: "Two pair, a set, or ace-four suited",
-              hands: "K8, K5s, 88, 33, Ac4c, Ad4d",
+              hands: "K8, K5s, K3s, K2s, 85s, 88, 33, Ac4c, Ad4d",
               in: "beats",
             },
             {
@@ -630,7 +648,7 @@ export const COMBOS: Lesson = {
             },
           ],
           explain:
-            "34 beat you and 80 don't. The flush card is the most frightening one in the deck and it's still only 19 ways.",
+            "39 beat you and 80 don't. The flush card is the most frightening one in the deck and it's still only 19 ways.",
         },
         {
           id: "move",
@@ -643,14 +661,14 @@ export const COMBOS: Lesson = {
               id: "check",
               act: "check",
               verdict: "wrong",
-              why: "You're turning down 80 customers because of 34.",
+              why: "You're turning down 80 customers because of 39.",
             },
             {
               id: "half",
               act: "bet",
               size: 0.5,
               verdict: "best",
-              why: "Kings, eights, some of the middle pairs. If only the kings and eights call, that's still 56 against 34.",
+              why: "Kings, eights, some of the middle pairs. If only the kings and eights call, that's still 56 against 39.",
             },
             {
               id: "shove",
@@ -744,7 +762,7 @@ export const COMBOS: Lesson = {
             },
           ],
           explain:
-            "A paired board takes a card out of his hand. Two sevens showing leaves two, so ace-seven suited is 2 ways, not 4. (With two aces in your hand, 1 or 2.) “He could have it” is true of nearly everything and settles nothing.",
+            "A paired board takes a card out of his hand. Two sevens showing leaves two, so ace-seven suited is 2 ways at the very most, not 4, and your own aces may have one of those. “He could have it” is true of nearly everything and settles nothing.",
         },
       ],
     },

@@ -4,7 +4,8 @@ import { LAST_TO_ACT, queenNineSpades } from "./spots";
 
 /**
  * The river range counted here: 88, 99, TT (15) / missed spades AsKs, AsTs, KsTs, As8s (4) / A7s
- * (3) / jacks AsJs, AsJh, AsJc, KsJs (4) / QQ (3) / full houses JJ, 77, 66 (9). 38 combos. He'd
+ * (3) / spade draws that hit the jack, AsJs, KsJs, JsTs (3) / QQ (3) / full houses JJ, 77, 66 (9).
+ * 37 combos. He'd
  * have folded his other ace-highs to $180, and re-raised kings and aces.
  */
 export const queenNineAce = vary(queenNineSpades, {
@@ -158,10 +159,10 @@ export const oftenEnough: Lesson = {
               { id: "sevens", label: "A-7 suited", hands: "A7s", in: "folds" },
               {
                 id: "jacks",
-                label: "Jacks: [As Jh], [Ks Js]",
-                hands: "AsJs, AsJh, AsJc, KsJs",
+                label: "Spades with a jack: [As Js], [Ks Js]",
+                hands: "AsJs, KsJs, JsTs",
                 in: "calls",
-                why: "They called with a draw and hit the river. They're delighted.",
+                why: "They called with the draw and hit the jack instead. They're delighted.",
               },
               { id: "queens", label: "Q-Q", hands: "QQ", in: "calls" },
               {
@@ -173,7 +174,7 @@ export const oftenEnough: Lesson = {
               },
             ],
             explain:
-              "22 fold, 16 call. That's 58% against a bar of 46%, so the bet makes money, with a cushion of about four hands. It isn't a big cushion.",
+              "22 fold, 15 call. That's 59% against a bar of 46%, so the bet makes money, with about five hands to spare. That isn't many.",
           },
         },
       ],
@@ -185,7 +186,7 @@ export const oftenEnough: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "When it's this close, don't try to feel whether it's 58 or 52. Take each group and flip it. Most of them don't matter.",
+          text: "When it's this close, don't try to feel whether it's 59 or 52. Take each group and flip it. Most of them don't matter.",
         },
         {
           kind: "question",
@@ -201,13 +202,13 @@ export const oftenEnough: Lesson = {
                 id: "tens",
                 label: "Pocket tens call",
                 verdict: "best",
-                why: "Six combos cross the line. 16 out of 38 fold, which is 42%, and you needed 46.",
+                why: "Six combos cross the line. 16 out of 37 fold, which is 43%, and you needed 46.",
               },
               {
                 id: "spades",
                 label: "He never had the missed spades",
                 verdict: "wrong",
-                why: "18 of 34 still fold. That's 53%.",
+                why: "18 of 33 still fold. That's 55%.",
               },
               {
                 id: "queens",
@@ -219,7 +220,7 @@ export const oftenEnough: Lesson = {
                 id: "sevens",
                 label: "Ace-seven calls out of spite",
                 verdict: "wrong",
-                why: "Three combos. 19 of 38 is still half.",
+                why: "Three combos. 19 of 37 is still half.",
               },
             ],
             explain:
@@ -247,9 +248,9 @@ export const oftenEnough: Lesson = {
           kind: "compare",
           head: ["Bet", "Needs", "Who goes", "Folds"],
           rows: [
-            ["$320", "36%", "Spades, A-7, eights", "34%"],
-            ["$475", "46%", "…and nines and tens", "58%"],
-            ["$720", "56%", "…nobody new", "58%"],
+            ["$320", "36%", "Spades, A-7, eights", "35%"],
+            ["$475", "46%", "…and nines and tens", "59%"],
+            ["$720", "56%", "…nobody new", "59%"],
           ],
           note: "Our guesses about one person, with the counts behind them. $320 is under his number for nines and tens. $720 is over it and gets nothing extra.",
         },
@@ -407,7 +408,7 @@ export const oftenEnough: Lesson = {
         },
         {
           kind: "text",
-          text: "Two in three, on a river where we counted 58%. By itself that plan loses. It works because plenty of hands don't last that long: his ace-queen goes on the flop, his king-queen goes on the turn. Those early folds pay for the river.\n\nSo ask “who folds at the end?” **before** the second bet. By the river the first $220 is spent whatever you do, and it isn't a reason to fire or not to.",
+          text: "Two in three, on a river where we counted 59%. By itself that plan loses. It works because plenty of hands don't last that long: his ace-queen goes on the flop, his king-queen goes on the turn. Those early folds pay for the river.\n\nSo ask “who folds at the end?” **before** the second bet. By the river the first $220 is spent whatever you do, and it isn't a reason to fire or not to.",
         },
         {
           kind: "callout",
@@ -439,7 +440,7 @@ export const oftenEnough: Lesson = {
                     id: "over",
                     label: "Over the bar, if tens fold",
                     verdict: "best",
-                    why: "58% with them, 42% without.",
+                    why: "59% with them, 43% without.",
                   },
                   {
                     id: "way-over",
@@ -454,7 +455,7 @@ export const oftenEnough: Lesson = {
                     why: "Fifteen middle pairs is the biggest group he has.",
                   },
                 ],
-                explain: "22 of 38, and six of the 22 are tens.",
+                explain: "22 of 37, and six of the 22 are tens.",
               },
             },
             twists: [
@@ -481,7 +482,7 @@ export const oftenEnough: Lesson = {
                       id: "spades",
                       label: "His ace-king and ace-ten of spades",
                       verdict: "wrong",
-                      why: "They just made top pair. That's three or four combos gone the other way.",
+                      why: "They just made top pair. That's three combos gone the other way.",
                     },
                     {
                       id: "boats",
@@ -1001,7 +1002,7 @@ export const oftenEnough: Lesson = {
           kind: "say",
           prompt: "Say why you're checking queen-high here, in a way that isn't “I got scared”.",
           model:
-            "$475 needs 46%. If he folds eights, nines, tens, the spades and ace-seven I'm at 58%. But he called with nines last week, so nines and tens come off and I'm down at about a third. No number folds them, so I check.",
+            "$475 needs 46%. If he folds eights, nines, tens, the spades and ace-seven I'm at 59%. But he called with nines last week, so nines and tens come off and I'm down at about a third. No number folds them, so I check.",
           points: [
             "You gave the bar",
             "You named the group that decides it",
@@ -1039,13 +1040,13 @@ export const oftenEnough: Lesson = {
             options: [
               {
                 id: "either",
-                label: "Some folds now, or a six or a jack, or a cheap river bluff",
+                label: "A fold, a six or a jack, or a cheap river bluff",
                 verdict: "best",
                 why: "Three ways to make money, and only one of them needs a fold this second.",
               },
               {
                 id: "fold-now",
-                label: "A fold, or else it was a waste",
+                label: "A fold right now, or else it was a waste",
                 verdict: "wrong",
                 why: "He's got tens, eights and draws. Most of them call here.",
               },
@@ -1064,6 +1065,7 @@ export const oftenEnough: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
             say: "He calls. The river is the [Kd] and he checks.",
             table: { spot: nineSevenMissed },
@@ -1124,33 +1126,33 @@ export const oftenEnough: Lesson = {
                 {
                   id: "check",
                   act: "check",
-                  verdict: "fine",
-                  why: "You lose $121 you were probably losing. Safe, and close to right.",
+                  verdict: "best",
+                  why: "The dead hands are still in there. They've just been joined by every ten, eight, trey and deuce at the table.",
                 },
                 {
                   id: "third",
                   act: "bet",
                   size: 0.33,
-                  verdict: "best",
-                  why: "Odd but true. Even a station can't call with seven-high, and the missed draws alone are more than the one in four this needs.",
+                  verdict: "fine",
+                  why: "The busted draws do fold to this, even here. It needs one in four, and they're one in five. It gets there only if ace-high folds too.",
                 },
                 {
                   id: "pot",
                   act: "bet",
                   size: 1,
                   verdict: "wrong",
-                  why: "The same dead hands fold for three times the money. The eights were never going.",
+                  why: "The same dead hands fold for three times the money. The eights are staying.",
                 },
               ],
               explain:
-                "“Never bluff a station” is about their pairs. A hand with no pair at all still goes in the muck. On a board where a third of the range missed, the cheap one's fine. Anything that needs a pair to fold isn't.",
+                "It's tempting: everything missed, so there must be a pile of nothing to pick off. But somebody who plays every hand and calls with every pair gets here with a lot more pairs. Busted draws are about 20% of what they've got and ace-high's another 8%. If the ace-highs look you up, $40 loses about $7 a time. If they fold, it makes about $6, and checking nine-high down is worth about that anyway.",
             },
             shift:
-              "The eights stopped folding, so paying extra for them is throwing money away. The dead hands are as dead as they were.",
+              "The busted draws are as dead as they were. What changed is how many pairs are sitting next to them, and that none of those pairs are leaving.",
           },
         ],
         lesson:
-          "Price a bluff by the group it folds. Missed draws are cheap, from nearly anybody. Pairs cost more and depend on the person.",
+          "Price a bluff by the group it folds. Missed draws go cheaply, but there have to be enough of them. Pairs cost more, and depend on the person.",
       },
       questions: [],
       tags: { level: 3, players: ["rec"], street: "turn", depth: "deep", ...LAST_TO_ACT },

@@ -93,14 +93,13 @@ const flushReg: Spot = {
 
 const fivesCrowd: Spot = {
   id: "out-of-position.cp-55-crowd",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "HJ",
   cards: "5h 5c",
   villains: { CO: { type: "rec" }, BTN: { type: "rec" } },
   line: {
-    pre: "HJ raise 20, CO call, BTN call",
-    flop: { cards: "Jd Td 5s", acts: "HJ check, CO bet 40, BTN call" },
+    pre: "HJ raise 12, CO call, BTN call",
+    flop: { cards: "Jd Td 5s", acts: "HJ check, CO bet 25, BTN call" },
   },
 };
 
@@ -119,16 +118,15 @@ const aceKingCrowd: Spot = {
 
 const eightsFull: Spot = {
   id: "out-of-position.cp-88-full",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "UTG",
   cards: "8h 8c",
   villains: {
     BTN: { type: "rec", notes: "Never folds a king. Folds draws when it gets expensive." },
   },
   line: {
-    pre: "UTG raise 20, BTN call",
-    flop: { cards: "Ks 8s 4d", acts: "UTG check, BTN bet 25, UTG raise 160, BTN call" },
+    pre: "UTG raise 12, BTN call",
+    flop: { cards: "Ks 8s 4d", acts: "UTG check, BTN bet 15, UTG raise 80, BTN call" },
     turn: { card: "4h", acts: "" },
   },
 };
@@ -411,11 +409,11 @@ export const CHECKPOINT: DrillItem[] = [
     questions: [
       {
         id: "flop-bet",
+        at: { street: "flop", acts: 2 },
         think: "read",
         concepts: ["bet-sizing-tell"],
         kind: "choice",
-        prompt:
-          "They bet $15 into $47 on the flop and you called with tens. What did that bet look like at the time?",
+        prompt: "They bet $15 into $47, and you have tens. What does that bet look like?",
         options: [
           {
             id: "queen",
@@ -436,7 +434,7 @@ export const CHECKPOINT: DrillItem[] = [
             why: "You've seen three of theirs turned over, and the sizes lined up.",
           },
         ],
-        explain: "Tens beat nearly all of that, so the call was easy.",
+        explain: "Tens beat nearly all of that, so call it.",
       },
       {
         id: "turn",
@@ -563,7 +561,7 @@ export const CHECKPOINT: DrillItem[] = [
         concepts: ["check-raise", "multiway"],
         kind: "act",
         prompt:
-          "Bottom set. The cutoff bet $40, the button called. $147 in the middle, $780 behind.",
+          "Bottom set. The cutoff bet $25, the button called. $89 in the middle, $288 behind.",
         options: [
           {
             id: "call",
@@ -576,14 +574,14 @@ export const CHECKPOINT: DrillItem[] = [
             act: "raise",
             size: 0.35,
             verdict: "wrong",
-            why: "To $105. Both call, both are priced in, and you're first on a horrible turn.",
+            why: "To about $65. Both call, both are priced in, and you're first on a horrible turn.",
           },
           {
             id: "big",
             act: "raise",
             size: 1.1,
             verdict: "best",
-            why: "About $245. A jack pays, a draw pays, and there's one more good bet behind.",
+            why: "About $150. A jack pays, a draw pays, and there's one more good bet behind.",
           },
         ],
         explain:
@@ -656,7 +654,7 @@ export const CHECKPOINT: DrillItem[] = [
         concepts: ["value-target", "elastic"],
         kind: "act",
         prompt:
-          "You raised a set, they called, and the board pairs fours. $367 in the middle, $620 behind.",
+          "You raised a set, they called, and the board pairs fours. $187 in the middle, $208 behind.",
         options: [
           {
             id: "check",
@@ -668,18 +666,18 @@ export const CHECKPOINT: DrillItem[] = [
             id: "small",
             act: "bet",
             size: 0.33,
-            verdict: "best",
-            why: "$120. Kings pay, and spades pay too, which is lovely, since a flush loses.",
+            verdict: "fine",
+            why: "$60. Kings pay, and spades pay too, which is lovely, since a flush loses. You'll have to get the rest on the river, on whatever card comes.",
           },
           {
             id: "shove",
             act: "allin",
-            verdict: "fine",
-            why: "“Never folds a king” makes this a real option. It throws the spades away, though, and they can't win.",
+            verdict: "best",
+            why: "Somebody who never folds a king, on king-high, holding a king most of the time. Ask for all of it.",
           },
         ],
         explain:
-          "A minute ago spades could beat you and you'd have wanted the money in. Now they can't. Leave the door open, and take the rest on the river.",
+          "With a hand that can't be caught, the usual move is to bet small and keep the draws around. That's for someone who might leave. On this flop the person who called your raise has a king about seven times in ten, and you've got a note about what they do with kings. What you know about the person comes first.",
       },
     ],
   },

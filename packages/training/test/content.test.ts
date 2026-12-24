@@ -3,25 +3,26 @@ import {
   allDrills,
   allLessons,
   type Block,
-  EXAMPLE,
   GLOSSARY,
+  glossaryEntry,
   type Lesson,
   lessonById,
-  MODULES,
+  loadModules,
   type Module,
   nextLesson,
   type Question,
   type Step,
-  term,
+  taughtIn,
 } from "../src/content";
 import { checkContent, type Problem } from "../src/content/check";
+import { EXAMPLE } from "../src/content/example";
 import { evaluate, sumsTo } from "../src/content/sum";
 import type { Spot } from "../src/spot";
 
 const errors = (problems: Problem[]) => problems.filter((p) => p.severity === "error");
 
-test("the curriculum holds: every spot deals, every number adds up", () => {
-  expect(errors(checkContent(MODULES, GLOSSARY))).toEqual([]);
+test("the curriculum holds: every spot deals, every number adds up", async () => {
+  expect(errors(checkContent(await loadModules(), GLOSSARY))).toEqual([]);
 });
 
 test("the example holds, with nothing left to look at", () => {
@@ -70,8 +71,26 @@ describe("the glossary", () => {
   });
   test("has every kind of player", () => {
     for (const id of ["nit", "reg", "rec", "station", "whale", "maniac"])
-      expect(term(id)).not.toBeNull();
-    expect(term("nope")).toBeNull();
+      expect(glossaryEntry(id)).not.toBeNull();
+    expect(glossaryEntry("nope")).toBeNull();
+  });
+  test("another word for something finds it, and says itself", () => {
+    const found = glossaryEntry("protection");
+    expect(found).toMatchObject({ term: "protection", entry: { id: "equity-denial" } });
+  });
+  test("a word is taught by the first lesson that lists it", () => {
+    const l = (id: string, teaches: string[]) => ({
+      ...(EXAMPLE.lessons[0] as Lesson),
+      id,
+      teaches,
+    });
+    const taught = taughtIn([
+      { ...EXAMPLE, lessons: [l("a.one", ["polar"]), l("a.two", ["polar", "linear"])] },
+    ]);
+    expect([...taught]).toEqual([
+      ["polar", "a.one"],
+      ["linear", "a.two"],
+    ]);
   });
 });
 
@@ -221,7 +240,13 @@ describe("what the checker catches", () => {
     const [entry] = GLOSSARY;
     if (!entry) throw new Error("No glossary");
     said(checkContent([], [entry, entry]), "error", "twice");
-    said(checkContent([], [{ ...entry, lesson: "a.b" }]), "error", "doesn't exist");
+    const other = { ...entry, id: "other", aka: [{ id: entry.id, term: "that" }] };
+    said(checkContent([], [entry, other]), "error", "is used twice");
+    said(
+      problems({}, { teaches: ["protection"] }),
+      "error",
+      'another word for "equity-denial": use that id',
+    );
   });
 
   test("spots", () => {
@@ -302,6 +327,70 @@ describe("what the checker catches", () => {
     said(both, "warn", '0.5 of the pot is "best" in q and "wrong" in size');
   });
 
+  test("questions at their own stops in one hand", () => {
+    const hand: Spot = {
+      ...spot,
+      id: "example.kq-hand",
+      line: {
+        pre: "HJ raise 10, BB call",
+        flop: { cards: "Kh 9h 4c", acts: "BB check, HJ bet 10, BB call" },
+        turn: { card: "2d", acts: "BB check" },
+      },
+    };
+    const move = (id: string, at?: Question["at"]): Question => ({
+      ...base,
+      id,
+      kind: "act",
+      ...(at ? { at } : {}),
+      options: [
+        { id: "check", act: "check", ...wrong },
+        { id: "bet", act: "bet", size: 0.5, ...best },
+      ],
+    });
+    const drill = (questions: Question[], table = true) =>
+      problems(
+        {},
+        {
+          drills: [
+            {
+              id: "d",
+              ...(table ? { table: { spot: hand } } : {}),
+              questions,
+              tags: { level: 1, ...(table ? { street: "turn" as const } : {}) },
+            },
+          ],
+        },
+      );
+    const flop = move("flop", { street: "flop", acts: 1 });
+    expect(drill([flop, move("turn")])).toEqual([]);
+    said(drill([move("turn"), flop]), "error", "a hand only goes forward");
+    said(drill([move("flop", { street: "flop", acts: 0 })]), "error", "it's BB's turn");
+    said(drill([flop], false), "error", "but has no table");
+    said(drill([move("x", { street: "river", acts: 0 })]), "error", "The line has no river");
+    // A sort counts the cards out when it's asked.
+    const sort: Question = {
+      ...base,
+      id: "sort",
+      kind: "sort",
+      at: { street: "flop", acts: 1 },
+      buckets: [
+        { id: "a", label: "A" },
+        { id: "b", label: "B" },
+      ],
+      items: [
+        { id: "twos", label: "Twos", hands: "2d2c", in: "a" },
+        { id: "kings", label: "Kings", hands: "KJ", in: "b" },
+      ],
+    };
+    expect(errors(drill([sort, move("turn")]))).toEqual([]);
+    said(drill([flop, { ...sort, at: undefined }]), "error", "no combos");
+    said(
+      ask({ ...move("m"), explain: "The first option is best." }),
+      "warn",
+      "the options are shuffled",
+    );
+  });
+
   test("sorting counts live combos only, each once", () => {
     const sort = (items: Extract<Question, { kind: "sort" }>["items"]): Question => ({
       ...base,
@@ -345,6 +434,17 @@ describe("what the checker catches", () => {
       "error",
       "adds to 90, not 100",
     );
+    const grid = (more: { board?: string; dead?: string }) =>
+      block({
+        kind: "range",
+        title: "Kings",
+        layers: [{ label: "Kings", range: "KJ", tone: "value" }],
+        ...more,
+      });
+    expect(grid({ board: "Kh 9h 4c", dead: "Ks Qs" })).toEqual([]);
+    said(grid({}), "warn", "counts 16 combos, 8 with your cards and the board out");
+    said(grid({ board: "Kh 9h 4c", dead: "Kh Qs" }), "error", "one that's on the board");
+    said(grid({ dead: "Kx" }), "error", "dead");
     const sum = (line: { say: string; sum?: string; is?: number; unit?: "%" }) =>
       block({ kind: "math", title: "Price", lines: [line] });
     expect(sum({ say: "So", sum: "17 / 55", is: 31, unit: "%" })).toEqual([]);

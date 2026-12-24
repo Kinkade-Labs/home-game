@@ -20,17 +20,16 @@ export const kingQueen: Spot = {
   },
 };
 
-/** A re-raised pot in position on a flop that suits you. */
+/** A re-raised pot in position on a flop that missed most of the caller's big cards. */
 export const kingTenDiamonds: Spot = {
   id: "bet-or-check.kt-reraised-pot",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "Kd Td",
   villains: { CO: { type: "rec" } },
   line: {
-    pre: "CO raise 20, BTN raise 70, CO call",
-    flop: { cards: "Qs 9s 3c", acts: "CO check" },
+    pre: "CO raise 10, BTN raise 35, CO call",
+    flop: { cards: "Qd 7c 2s", acts: "CO check" },
   },
 };
 

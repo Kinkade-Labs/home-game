@@ -8,12 +8,16 @@ const kingSeven: Spot = {
   cards: "Ks 7s",
   villains: {
     BTN: {
-      type: "rec",
-      notes: "Raises nearly every button. Bets most flops, stops on some turns.",
+      type: "reg",
+      notes: "Raises four buttons in ten. Bets most flops, stops on some turns.",
     },
   },
   line: { pre: "BTN raise 10, SB fold" },
 };
+const kingSevenRec = vary(kingSeven, {
+  id: "preflop.king-seven-rec-button",
+  villains: { BTN: { type: "rec", notes: "Raises about one button in five. Limps the rest." } },
+});
 const kingSevenCheap = vary(kingSeven, {
   id: "preflop.king-seven-small-raise",
   line: { pre: "BTN raise 5, SB fold" },
@@ -25,15 +29,15 @@ const tenNineSmall: Spot = {
   hero: "SB",
   cards: "Th 9h",
   villains: {
-    BTN: { type: "rec", notes: "Raises nearly every button." },
-    BB: { type: "reg" },
+    BTN: { type: "reg", notes: "Raises four buttons in ten." },
+    BB: { type: "maniac", notes: "Re-raises about one raise in four." },
   },
   line: { pre: "BTN raise 10" },
 };
 const tenNineBig = vary(tenNineSmall, {
   id: "preflop.ten-nine-big-blind",
   hero: "BB",
-  villains: { BB: undefined, SB: { type: "reg" } },
+  villains: { BB: undefined, SB: { type: "maniac", notes: "Re-raises about one raise in four." } },
   line: { pre: "BTN raise 10, SB fold" },
 });
 
@@ -88,12 +92,11 @@ const ninesSmall: Spot = {
 };
 const aceQueenEarly: Spot = {
   id: "preflop.big-blind-reraises-early",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "UTG",
   cards: "Ah Qh",
   villains: { BB: { type: "rec", notes: "Calls his blind a lot. Hasn't re-raised yet tonight." } },
-  line: { pre: "UTG raise 20, HJ fold, CO fold, BTN fold, SB fold, BB raise 75" },
+  line: { pre: "UTG raise 10, HJ fold, CO fold, BTN fold, SB fold, BB raise 38" },
 };
 
 export const BLINDS: Lesson = {
@@ -110,7 +113,7 @@ export const BLINDS: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "A loose button makes it $10, the small blind folds, and you have [Ks 7s] with $2 already out there.\n\nThat $2 isn't yours any more. It's in the pot, with everyone else's. But it did buy you something: you only owe $8 to play for what's out there, and nobody can raise behind you.",
+          text: "The button, a reg who raises four of these in ten, makes it $10. The small blind folds, and you have [Ks 7s] with $2 already out there.\n\nThat $2 isn't yours any more. It's in the pot, with everyone else's. But it did buy you something: you only owe $8 to play for what's out there, and nobody can raise behind you.",
         },
         {
           kind: "question",
@@ -125,7 +128,7 @@ export const BLINDS: Lesson = {
             within: 2,
             unit: "%",
             explain:
-              "8 ÷ 21 is 38%. Somebody calling $10 cold on this pot would need 43%. So the blind money is worth about five points. That's the whole discount, and it's smaller than it feels.",
+              "8 ÷ 21 is 38%. If you had to put in the full $10 you'd need 43%. So the $2 is worth about five points. That's the whole discount, and it's smaller than it feels.",
           },
         },
       ],
@@ -175,7 +178,7 @@ export const BLINDS: Lesson = {
           kind: "callout",
           tone: "table",
           title: "Why your chart says otherwise",
-          text: "Charts have the big blind calling with nearly half the deck. They're answering a raise to two and a half blinds. Ours is five. Against $5 you'd need 27%, and against $10 it's 38%, before the house takes its cut. {gto|The solver} would tighten up too, if you told it the truth about our game.",
+          text: "Charts have the big blind calling with nearly half the deck. They're answering a raise to two and a half blinds. Ours is five. Against $5 you'd need 27%, and against $10 it's 38%. {gto|The solver} would tighten up too, if you told it the truth about our game.\n\nWe do get one thing back. A casino that takes a tenth of the pot turns that 38% into 42%. Nobody takes a tenth of ours.",
         },
       ],
     },
@@ -200,7 +203,7 @@ export const BLINDS: Lesson = {
         },
         {
           kind: "range",
-          title: "The big blind against a loose button, $10",
+          title: "The big blind against a button who raises a lot, $10",
           layers: [
             { label: "Call", range: BLIND_CALLS, tone: "medium" },
             { label: "Re-raise", range: BLIND_RERAISE, tone: "value" },
@@ -220,7 +223,7 @@ export const BLINDS: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Same loose button, same $10. You've got [Th 9h] in the *small* blind. You owe $9 instead of $8, so it can't be much different.",
+          text: "Same reg on the button, same $10. You've got [Th 9h] in the *small* blind. You owe $9 instead of $8, so it can't be much different.",
         },
         {
           kind: "question",
@@ -246,7 +249,7 @@ export const BLINDS: Lesson = {
               },
             ],
             explain:
-              "Calling here is three small bad things at once. So most of the time it's re-raise or fold: {closing-the-action|closing the action} is what made the big blind's call good, and you don't have that. T-9 suited is a call in the big blind and a fold here.",
+              "Calling here is three bad things at once, and with this big blind the first isn't small. So most of the time it's re-raise or fold: {closing-the-action|closing the action} is what made the big blind's call good, and you don't have that. If the big blind never raises and everyone's deep, a small pair or T-9 suited can sneak in for $9. That's about as far as it goes.",
           },
         },
         {
@@ -336,7 +339,7 @@ export const BLINDS: Lesson = {
                 think: "choose",
                 concepts: ["blinds", "realize-equity"],
                 kind: "act",
-                prompt: "$10 from a loose button, $8 to you.",
+                prompt: "$10 from the reg on the button, $8 to you.",
                 options: [
                   {
                     id: "fold",
@@ -348,14 +351,14 @@ export const BLINDS: Lesson = {
                     id: "call",
                     act: "call",
                     verdict: "best",
-                    why: "About right. He's loose, you're suited, and he slows down on turns.",
+                    why: "About right. He raises a lot of these, you're suited, and he slows down on turns.",
                   },
                   {
                     id: "raise",
                     act: "raise",
                     to: 40,
                     verdict: "wrong",
-                    why: "He raises lots and calls lots. King-seven doesn't want $80 in the middle.",
+                    why: "It wins now and then. The rest of the time you're first to act in an $81 pot with a seven kicker.",
                   },
                 ],
                 explain:
@@ -403,6 +406,45 @@ export const BLINDS: Lesson = {
                   "Your chances and your seat are the same. The price dropped eleven points, and the line went from K-7 suited to somewhere around K-4 offsuit.",
               },
               {
+                id: "one-in-five",
+                changes: "player",
+                from: "start",
+                say: "Back to $10 and K-7 suited. The button's a **rec** who raises about one in five of these and limps the rest.",
+                table: { spot: kingSevenRec },
+                question: {
+                  id: "one-in-five",
+                  think: "choose",
+                  concepts: ["range", "realize-equity"],
+                  kind: "act",
+                  prompt: "$8 to you, $13 in the middle.",
+                  options: [
+                    {
+                      id: "fold",
+                      act: "fold",
+                      verdict: "best",
+                      why: "40% on paper against his raises. Take off the part you'll never collect and you're well short of 38.",
+                    },
+                    {
+                      id: "call",
+                      act: "call",
+                      verdict: "wrong",
+                      why: "It was break-even against a man who raises twice as many hands.",
+                    },
+                    {
+                      id: "raise",
+                      act: "raise",
+                      to: 40,
+                      verdict: "wrong",
+                      why: "He only raises the ones he likes, and he likes them enough to call.",
+                    },
+                  ],
+                  explain:
+                    "He limps his Q-8 and J-9, so they aren't in the raise. What's left has you beaten more often, and a king on the flop is good for you less often.",
+                },
+                shift:
+                  "The price, the seat and your cards are the same. You lost six points because of what this man does with his bad hands on the button: he limps them.",
+              },
+              {
                 id: "king-four",
                 changes: "cards",
                 from: "start",
@@ -432,7 +474,7 @@ export const BLINDS: Lesson = {
                       act: "raise",
                       to: 40,
                       verdict: "wrong",
-                      why: "He doesn't fold, so you'd be raising with king-high from the worst seat.",
+                      why: "If you want to re-raise him, K-4 offsuit is a poor hand to be called with.",
                     },
                   ],
                   explain:
@@ -453,7 +495,7 @@ export const BLINDS: Lesson = {
     "The blind you posted lowers the price a little. It isn't a reason by itself.",
     "Against a raise to five blinds you need about 38%, and out of position you won't collect all your hand is worth.",
     "In the big blind play suited, connected, paired or big. Throw away one weak pair waiting to happen.",
-    "In the small blind, mostly re-raise or fold.",
+    "In the small blind, mostly re-raise or fold. Someone's still behind you.",
   ],
   drills: [
     {
@@ -507,7 +549,7 @@ export const BLINDS: Lesson = {
     },
     {
       id: "ten-nine-both-blinds",
-      tags: { level: 2, players: ["rec", "reg"], street: "pre", depth: "normal" },
+      tags: { level: 2, players: ["reg", "maniac"], street: "pre", depth: "normal" },
       questions: [],
       whatIf: {
         id: "ten-nine",
@@ -519,7 +561,7 @@ export const BLINDS: Lesson = {
             think: "choose",
             concepts: ["closing-the-action", "blinds"],
             kind: "act",
-            prompt: "Big blind. The loose button makes it $10.",
+            prompt: "Big blind. The reg on the button makes it $10, and the small blind folds.",
             options: [
               {
                 id: "fold",
@@ -538,7 +580,7 @@ export const BLINDS: Lesson = {
                 act: "raise",
                 to: 40,
                 verdict: "fine",
-                why: "Not silly. You'd need him to fold more than this button seems to.",
+                why: "Not silly. Regs do fold to these. You're giving up a good cheap flop to find out.",
               },
             ],
             explain: "Suited and touching: this is what the discount is for.",
@@ -549,33 +591,33 @@ export const BLINDS: Lesson = {
             id: "small",
             changes: "position",
             from: "start",
-            say: "Slide one seat to the right. You're in the **small** blind, and the reg has the big one.",
+            say: "Slide one seat to the right. You're in the **small** blind, and the maniac has the big one.",
             table: { spot: tenNineSmall },
             question: {
               id: "small",
               think: "choose",
               concepts: ["out-of-position", "squeeze"],
               kind: "act",
-              prompt: "$9 to you, and a reg still to act.",
+              prompt: "$9 to you, and the maniac still to act.",
               options: [
                 {
                   id: "fold",
                   act: "fold",
                   verdict: "best",
-                  why: "You pay more, you're first against everyone, and the reg can raise you off it.",
+                  why: "You pay more, you're first against everyone, and one time in four the maniac raises you off it.",
                 },
                 {
                   id: "call",
                   act: "call",
                   verdict: "wrong",
-                  why: "The easiest $9 the reg will ever attack.",
+                  why: "The easiest $9 the maniac will ever attack.",
                 },
                 {
                   id: "raise",
                   act: "raise",
                   to: 42,
                   verdict: "fine",
-                  why: "If you play it, play it like this: it gets the reg out of the way. It's a bluff, though, against somebody loose.",
+                  why: "If you play it, play it like this: it charges the maniac properly. It's a bluff, though, and he isn't known for folding.",
                 },
               ],
               explain: "One dollar more and one person behind. It's the person that costs you.",
@@ -641,7 +683,7 @@ export const BLINDS: Lesson = {
               id: "fold",
               act: "fold",
               verdict: "best",
-              why: "You need about 40% and you've got 32%. And that's before he bets an ace-high flop.",
+              why: "You need 40%, and even against a nit who raises 1 hand in 12 you've got 38% on paper. Then he bets an ace-high flop.",
             },
             {
               id: "call",
@@ -836,11 +878,11 @@ export const BLINDS: Lesson = {
           concepts: ["3-bet", "closing-the-action"],
           kind: "choice",
           prompt:
-            "You opened A-Q suited first in. The big blind, who only ever calls, makes it $75. What would he have done with jacks?",
+            "You opened A-Q suited first in. The big blind, who only ever calls, makes it $38. What would he have done with jacks?",
           options: [
             {
               id: "raise",
-              label: "The same: made it $75",
+              label: "The same: made it $38",
               verdict: "wrong",
               why: "Then you'd have seen him do it by now. Jacks and tens come round often enough.",
             },
@@ -854,7 +896,7 @@ export const BLINDS: Lesson = {
               id: "call",
               label: "Called, and seen a flop",
               verdict: "best",
-              why: "It ends the betting and costs $15. That's what he's done all night.",
+              why: "It ends the betting and costs $8. That's what he's done all night.",
             },
           ],
           explain: "So it's better than jacks. That's queens, kings, aces and ace-king.",
@@ -864,7 +906,7 @@ export const BLINDS: Lesson = {
           think: "choose",
           concepts: ["domination", "implied-odds"],
           kind: "act",
-          prompt: "$55 more to call, $725 behind him. You'd have position.",
+          prompt: "$28 more to call, and he has $262 behind. You'd have position.",
           options: [
             {
               id: "fold",
@@ -881,7 +923,7 @@ export const BLINDS: Lesson = {
             {
               id: "raise",
               act: "raise",
-              to: 190,
+              to: 100,
               verdict: "wrong",
               why: "There's nothing in that list to push out.",
             },

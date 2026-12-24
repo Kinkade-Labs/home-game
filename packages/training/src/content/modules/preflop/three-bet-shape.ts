@@ -10,8 +10,7 @@ const POLAR_CALLS =
 
 const aceFiveReg: Spot = {
   id: "preflop.ace-five-reg-open",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "Ad 5d",
   villains: {
@@ -20,19 +19,20 @@ const aceFiveReg: Spot = {
       notes: "Opens most cutoffs when it's folded to him. Folded to your last two re-raises.",
     },
   },
-  line: { pre: "CO raise 20" },
+  line: { pre: "CO raise 10" },
 };
 const aceFiveRec = vary(aceFiveReg, {
   id: "preflop.ace-five-rec-open",
   villains: {
     CO: {
       type: "rec",
-      notes: "Raises a third of his hands. Has called every re-raise tonight.",
+      notes:
+        "Raises when it's folded to him with anything pretty. Has called every re-raise tonight.",
     },
   },
 });
 const kingQueenReg = vary(aceFiveReg, { id: "preflop.king-queen-suited-reg", cards: "Kd Qd" });
-const kingQueenRec = vary(aceFiveRec, { id: "preflop.king-queen-suited-rec", cards: "Kd Qd" });
+const aceQueenRec = vary(aceFiveRec, { id: "preflop.ace-queen-rec-open", cards: "As Qh" });
 
 const jacksSmallBlind: Spot = {
   id: "preflop.jacks-small-blind-size",
@@ -65,7 +65,7 @@ const tensThree: Spot = {
   hero: "BTN",
   cards: "Ts Tc",
   villains: {
-    CO: { type: "rec", notes: "Raises a third of his hands and calls when somebody raises back." },
+    CO: { type: "rec", notes: "Raises a lot of cutoffs and calls when somebody raises back." },
   },
   line: { pre: "CO raise 10" },
 };
@@ -108,7 +108,7 @@ export const THREE_BET_SHAPE: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "$2/$5, $1,000 each. A {reg} opens the cutoff to $20. You're on the button with [Ad 5d]. You could call; it's a fine hand to call with.\n\nTap his seat and read what you've seen of him before you choose.",
+          text: "$1/$2, $300 each. A {reg} opens the cutoff to $10. You're on the button with [Ad 5d]. You could call; it's a fine hand to call with.\n\nTap his seat and read what you've seen of him before you choose.",
         },
         {
           kind: "question",
@@ -117,7 +117,7 @@ export const THREE_BET_SHAPE: Lesson = {
             think: "choose",
             concepts: ["3-bet", "polar", "fold-equity"],
             kind: "act",
-            prompt: "$27 in the middle, $20 to you.",
+            prompt: "$13 in the middle, $10 to you.",
             options: [
               {
                 id: "fold",
@@ -134,7 +134,7 @@ export const THREE_BET_SHAPE: Lesson = {
               {
                 id: "raise",
                 act: "raise",
-                to: 60,
+                to: 30,
                 verdict: "best",
                 why: "He opens wide and lets go. When he does call, you've still got an ace, a suit and the button.",
               },
@@ -202,7 +202,7 @@ export const THREE_BET_SHAPE: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Same reg, and this time you have [Kd Qd]. It's a much better hand than ace-five, so it's tempting to raise it for value. Follow it one step further. He folds two or three opens in four when he's re-raised. Which ones?",
+          text: "Same reg, and this time you have [Kd Qd]. It's a much better hand than ace-five, so it's tempting to raise it for value. Follow it one step further. He folds about three opens in four when he's re-raised. Which ones?",
         },
         {
           kind: "question",
@@ -211,7 +211,7 @@ export const THREE_BET_SHAPE: Lesson = {
             think: "predict",
             concepts: ["polar", "3-bet"],
             kind: "sort",
-            prompt: "You make it $60. What does this reg do with each of these?",
+            prompt: "You make it $30. What does this reg do with each of these?",
             buckets: [
               { id: "folds", label: "Folds" },
               { id: "stays", label: "Calls or raises" },
@@ -226,7 +226,7 @@ export const THREE_BET_SHAPE: Lesson = {
               { id: "tens", label: "T-T and 9-9", in: "stays" },
             ],
             explain:
-              "The worse kings and queens go away, and those were the hands you'd have made money from. What stays is A-K, A-Q and pairs. K-Q suited has about 42% against that. If you just call, all the dominated hands are still in the pot with you.",
+              "The worse kings and queens go away, and those were the hands you'd have made money from. What stays is mostly A-K, A-Q and pairs. K-Q suited has about 40% against that. If you just call, all the dominated hands are still in the pot with you.",
           },
         },
         {
@@ -266,9 +266,9 @@ export const THREE_BET_SHAPE: Lesson = {
           title: "Does the bluff work often enough?",
           lines: [
             {
-              say: "$60 to win the $27 out there, on folds alone",
-              sum: "60 / (60 + 27)",
-              is: 69,
+              say: "$30 to win the $13 out there, on folds alone",
+              sum: "30 / (30 + 13)",
+              is: 70,
               unit: "%",
             },
             {
@@ -303,14 +303,29 @@ export const THREE_BET_SHAPE: Lesson = {
           kind: "range",
           title: "Against somebody who raises a lot and won't fold",
           layers: [
-            { label: "Add when they're this loose", range: STRETCHED, tone: "medium" },
+            {
+              label: "The stretched list, when they're this loose",
+              range: STRETCHED,
+              tone: "medium",
+            },
             { label: "The strong list", range: STRONG, tone: "value" },
           ],
-          note: "No bluffs anywhere. It just goes further down.",
+          note: "No bluffs anywhere. It just goes further down. The last few, K-T and Q-J suited, are there because you've got the button.",
         },
         {
           kind: "text",
-          text: "A solver plays something like the first grid from the button against a good opponent. You'll use it a few times a night at most. The second one is for nearly everyone else, from any seat, because at $1/$2 people don't open a third of their hands in order to fold them.",
+          text: "A solver plays something like the first grid from the button against a good opponent. You'll use it a few times a night at most. The second one is for nearly everyone else, from any seat, because at $1/$2 people don't raise in order to fold.\n\nMost of them don't raise a third of their hands, either. Against somebody who raises an ordinary amount and won't fold, the strong list is plenty, and even that has a soft end. Here's what's left when a rec raises the cutoff and then calls you.",
+        },
+        {
+          kind: "compare",
+          head: ["You re-raise", "Against what he raises", "Against what stays"],
+          rows: [
+            ["T-T", "59%", "56%"],
+            ["A-Q", "56%", "51%"],
+            ["A-J suited", "54%", "48%"],
+            ["K-Q suited", "49%", "44%"],
+          ],
+          note: "He lets about one in three go. Tens and A-Q make money when they're called. A-J and K-Q suited need the folds and the button as well.",
         },
       ],
     },
@@ -342,9 +357,9 @@ export const THREE_BET_SHAPE: Lesson = {
               { id: "rec", label: "A rec who came to see flops", in: "none" },
               {
                 id: "nit",
-                label: "A nit",
+                label: "A nit who raised from the first seat",
                 in: "none",
-                why: "He can fold. But look what he opened with: hardly any of it is a hand he'd want to fold.",
+                why: "He can fold. But look what he opened with up there: hardly any of it is a hand he'd want to fold.",
               },
               { id: "whale", label: "A whale", in: "none" },
               {
@@ -355,7 +370,7 @@ export const THREE_BET_SHAPE: Lesson = {
               },
             ],
             explain:
-              "A bluff needs two things: hands in their range that ought to fold, and a person who'll fold them. The nit's missing the first, most people are missing the second. That leaves a certain kind of reg.",
+              "A bluff needs two things: hands in their range that ought to fold, and a person who'll fold them. The nit up front is missing the first. (Catch him raising the button and he's got both, so an A-4 suited now and then is fair.) Most people are missing the second. That mostly leaves a certain kind of reg.",
           },
         },
         {
@@ -404,7 +419,7 @@ export const THREE_BET_SHAPE: Lesson = {
           kind: "what-if",
           whatIf: {
             id: "ace-five",
-            title: "On the button, facing $20",
+            title: "On the button, facing $10",
             start: {
               table: { spot: aceFiveReg },
               question: {
@@ -429,7 +444,7 @@ export const THREE_BET_SHAPE: Lesson = {
                   {
                     id: "raise",
                     act: "raise",
-                    to: 60,
+                    to: 30,
                     verdict: "best",
                     why: "He lets go, and you're fine when he doesn't.",
                   },
@@ -442,7 +457,7 @@ export const THREE_BET_SHAPE: Lesson = {
                 id: "rec",
                 changes: "player",
                 from: "start",
-                say: "The reg's seat is taken by a **rec** who raises a third of his hands and has called every re-raise.",
+                say: "The reg's seat is taken by a **rec** who likes raising the cutoff and has called every re-raise tonight.",
                 table: { spot: aceFiveRec },
                 question: {
                   id: "rec",
@@ -466,29 +481,29 @@ export const THREE_BET_SHAPE: Lesson = {
                     {
                       id: "raise",
                       act: "raise",
-                      to: 60,
+                      to: 30,
                       verdict: "wrong",
-                      why: "He calls. Now it's a $120 pot and your plan was for him to leave.",
+                      why: "He calls. Now it's a $63 pot and your plan was for him to leave.",
                     },
                   ],
                   explain:
                     "The hand's worth the same in a showdown. The part of its value that came from him folding is gone, because he doesn't.",
                 },
                 shift:
-                  "He opens even more hands than the reg, so it feels like more of them should fold. They don't. How wide someone raises and how much they fold are two separate facts.",
+                  "The cards, the seat and the $10 are the same. The bluff was worth making for the three times in four the reg let go, and this man hasn't let go once.",
               },
               {
-                id: "kq-rec",
+                id: "aq-rec",
                 changes: "cards",
                 from: "last",
-                say: "Same rec. You pick up [Kd Qd].",
-                table: { spot: kingQueenRec },
+                say: "Same rec. You pick up [As Qh].",
+                table: { spot: aceQueenRec },
                 question: {
-                  id: "kq-rec",
+                  id: "aq-rec",
                   think: "choose",
                   concepts: ["linear", "domination"],
                   kind: "act",
-                  prompt: "He's made it $20 again.",
+                  prompt: "He's made it $10 again.",
                   options: [
                     {
                       id: "fold",
@@ -505,29 +520,29 @@ export const THREE_BET_SHAPE: Lesson = {
                     {
                       id: "raise",
                       act: "raise",
-                      to: 65,
+                      to: 32,
                       verdict: "best",
-                      why: "He brings K-9, K-T, Q-J and all their friends along, and you're the one with the better kicker.",
+                      why: "He brings A-J, A-T, K-Q and all their friends along, and you're the one with the better kicker.",
                     },
                   ],
                   explain:
-                    "Linear: good, better, best. K-Q suited is in the “good” part, and every hand he should have folded is paying you to be there.",
+                    "Linear: good, better, best. A-Q is in the “better” part. You're 56% against what he raised, still a shade ahead of what he calls with, and you've got the button.",
                 },
                 shift:
                   "Against him the bluffing hand calls and the good hand raises. Nothing clever: the person who calls gets the good hands.",
               },
               {
                 id: "kq-reg",
-                changes: "player",
-                from: "last",
-                say: "Keep the K-Q suited. The **reg** who folds is back in the cutoff.",
+                changes: "cards",
+                from: "start",
+                say: "The **reg** who folds is back in the cutoff, as at the start. This time you've got [Kd Qd].",
                 table: { spot: kingQueenReg },
                 question: {
                   id: "kq-reg",
                   think: "choose",
                   concepts: ["polar", "cold-call"],
                   kind: "act",
-                  prompt: "$20 to you.",
+                  prompt: "$10 to you.",
                   options: [
                     {
                       id: "fold",
@@ -544,9 +559,9 @@ export const THREE_BET_SHAPE: Lesson = {
                     {
                       id: "raise",
                       act: "raise",
-                      to: 60,
+                      to: 30,
                       verdict: "fine",
-                      why: "You'll win $27 most of the time. It's a decent bluff with a hand that didn't need to be one.",
+                      why: "You'll win $13 most of the time. It's a decent bluff with a hand that didn't need to be one.",
                     },
                   ],
                   explain:
@@ -557,7 +572,7 @@ export const THREE_BET_SHAPE: Lesson = {
               },
             ],
             lesson:
-              "Two people and two hands, and it flipped both ways. Ask what the re-raise makes them do with the hands you beat.",
+              "Against the man who folds, the worst of your three hands raised and a better one called. Against the man who doesn't, it went the other way. Ask what the re-raise makes them do with the hands you beat.",
           },
         },
       ],
@@ -580,11 +595,11 @@ export const THREE_BET_SHAPE: Lesson = {
           concepts: ["linear", "3-bet"],
           kind: "range",
           prompt:
-            "A rec raises a third of his hands and has called every re-raise tonight. You're on the button. Paint your re-raises.",
+            "Somebody's raising a third of his hands, and he's called every re-raise tonight. You're on the button. Paint your re-raises.",
           must: "88+, ATs+, KQs, AJo+",
           not: "A2s-A7s, A2o-A7o, K2s-K8s, K2o-K9o, Q2s-Q8s, J2s-J8s, T2s-T8s, 92s-97s, 82s-87s, 72s-76s, 62s-65s, 52s-54s, 42s-43s, 32s, Q2o-Q9o, J2o-JTo, T2o-T9o",
           explain:
-            "One solid block in the top-left corner and the pairs running down out of it, no islands. If you painted ace-five or seven-six suited, ask what you want him to do when you raise it. Sevens, K-J, K-T, Q-J suited and A-T offsuit are close and didn't count.",
+            "One solid block in the top-left corner and the pairs running down out of it, no islands. If you painted ace-five or seven-six suited, ask what you want him to do when you raise it. Sevens, A-9 suited, K-J, K-T, Q-J suited and A-T offsuit are close and didn't count.",
         },
       ],
     },
@@ -831,7 +846,7 @@ export const THREE_BET_SHAPE: Lesson = {
                 id: "fold",
                 act: "fold",
                 verdict: "wrong",
-                why: "You have about 65% against what he raises.",
+                why: "You have about 59% against what he raises.",
               },
               {
                 id: "call",

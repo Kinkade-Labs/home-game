@@ -69,20 +69,19 @@ const intoThree: Spot = {
 };
 const pairedTiny: Spot = {
   id: "ranging.tiny-on-paired",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "BTN",
   cards: "Ah Kd",
   villains: {
     CO: {
       type: "rec",
-      notes: "Bet $10 into $90 earlier with a full house and looked very innocent.",
+      notes: "Bet $5 into $45 earlier with a full house and looked very innocent.",
     },
   },
   line: {
-    pre: "CO raise 20, BTN raise 70, CO call",
-    flop: { cards: "Kc 9s 9h", acts: "CO check, BTN bet 50, CO call" },
-    turn: { card: "4d", acts: "CO bet 25" },
+    pre: "CO raise 10, BTN raise 35, CO call",
+    flop: { cards: "Kc 9s 9h", acts: "CO check, BTN bet 25, CO call" },
+    turn: { card: "4d", acts: "CO bet 12" },
   },
 };
 const sizeStory: Spot = {
@@ -99,18 +98,17 @@ const sizeStory: Spot = {
 };
 const afterShowdown: Spot = {
   id: "ranging.one-showdown-size",
-  blinds: [2, 5],
-  stack: 700,
+  stack: 250,
   hero: "BTN",
   cards: "9d 9c",
   villains: {
-    BB: { type: "rec", notes: "An hour ago: bet $90 into $100 on the river and showed a set." },
+    BB: { type: "rec", notes: "An hour ago: bet $50 into $55 on the river and showed a set." },
   },
   line: {
-    pre: "BTN raise 20, BB call",
-    flop: { cards: "Jd 8s 4c", acts: "BB check, BTN bet 25, BB call" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Jd 8s 4c", acts: "BB check, BTN bet 12, BB call" },
     turn: { card: "3h", acts: "BB check, BTN check" },
-    river: { card: "2c", acts: "BB bet 25" },
+    river: { card: "2c", acts: "BB bet 12" },
   },
 };
 const nitBig: Spot = {
@@ -270,11 +268,11 @@ export const THEIR_SIZE: Lesson = {
               ],
             },
           ],
-          note: "The sort above, counted, with a few straight draws and suited big cards added to the $15. Real people blur it: some aces bet $15 and some draws bet $45.",
+          note: "The sort above, counted, with a few straight draws and suited big cards added to the $15.",
         },
         {
           kind: "text",
-          text: "Now look at your jack-ten. Same two cards, same board, same man.\n\nAgainst the hands that bet $15 it wins about **78%** of the time. Against the hands that bet $45 it wins about **8%**.\n\nNothing on the table is different except a number, and he told you the number himself.",
+          text: "Now look at your jack-ten. Same two cards, same board, same man.\n\nAgainst the hands that bet $15 it wins about **78%** of the time. Against the hands that bet $45 it wins about **8%**.\n\nReal life is messier. Let a third of his big hands bet $15 as well, and you're down to about 65%. Still a different planet from 8, and nothing on the table is different except a number he picked himself.",
         },
         {
           kind: "question",
@@ -360,7 +358,7 @@ export const THEIR_SIZE: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "**Into a crowd.** A $15 stab at one person has to get past one person. Into three, it has to get past all of them, and somebody always has a pair. People with nothing can do that sum. So a small bet into a field is more often a real hand than the same bet heads-up.\n\n**On a paired board.** A big hand bets big when it's afraid. On [9s 9h Kc 4d] a full house has nothing to be afraid of. The reason to bet big has gone, so the biggest hand in the deck can turn up holding a $25 chip and an innocent face.",
+          text: "**Into a crowd.** A $15 stab at one person has to get past one person. Into three, it has to get past all of them, and somebody always has a pair. People with nothing can do that sum. So a small bet into a field is more often a real hand than the same bet heads-up.\n\n**On a paired board.** A big hand bets big when it's afraid. On [9s 9h Kc 4d] a full house has nothing to be afraid of. The reason to bet big has gone, so the biggest hand in the deck can turn up holding a $5 chip and an innocent face.",
         },
         {
           kind: "callout",
@@ -421,7 +419,7 @@ export const THEIR_SIZE: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Here's a cheap trick. An hour ago this man bet $90 into $100 on a river and turned over a set. So you know one thing: **when he loves it, he goes big.**\n\nThat tells you about a different bet. He's now put $25 into $92. If his monsters go in the $90 pile, there aren't many left for the $25 pile.",
+          text: "Here's a cheap trick. An hour ago this man bet $50 into $55 on a river and turned over a set. So you know one thing: **when he loves it, he goes big.**\n\nThat tells you about a different bet. He's now put $12 into $45. If his monsters go in the $50 pile, there aren't many left for the $12 pile.",
         },
         {
           kind: "question",
@@ -440,7 +438,7 @@ export const THEIR_SIZE: Lesson = {
               },
               {
                 id: "sure",
-                label: "All the way: $25 can't be a set",
+                label: "All the way: $12 can't be a set",
                 verdict: "wrong",
                 why: "He might have been bored, or read an article. It's one hand.",
               },
@@ -834,7 +832,7 @@ export const THEIR_SIZE: Lesson = {
           concepts: ["paired-board", "bet-sizing-tell"],
           kind: "choice",
           prompt:
-            "A re-raised pot, [Kc 9s 9h 4d]. He check-called the flop and now bets $25 into $247. Earlier he bet $10 with a full house. What do you make of it?",
+            "A re-raised pot, [Kc 9s 9h 4d]. He check-called the flop and now bets $12 into $123. Earlier he bet $5 with a full house. What do you make of it?",
           options: [
             {
               id: "weak",
@@ -863,7 +861,7 @@ export const THEIR_SIZE: Lesson = {
           think: "choose",
           concepts: ["paired-board"],
           kind: "act",
-          prompt: "$25 to you, with A-K.",
+          prompt: "$12 to you, with A-K.",
           options: [
             {
               id: "fold",
@@ -898,6 +896,7 @@ export const THEIR_SIZE: Lesson = {
         {
           id: "first-two",
           think: "read",
+          at: { street: "turn", acts: 2 },
           concepts: ["bet-sizing-tell"],
           kind: "choice",
           prompt:
@@ -994,13 +993,13 @@ export const THEIR_SIZE: Lesson = {
           concepts: ["bet-sizing-tell", "read"],
           kind: "act",
           prompt:
-            "$25 into $92 on [Jd 8s 4c 3h 2c]. You have [9d 9c]. An hour ago he bet $90 with a set.",
+            "$12 into $45 on [Jd 8s 4c 3h 2c]. You have [9d 9c]. An hour ago he bet $50 with a set.",
           options: [
             {
               id: "fold",
               act: "fold",
               verdict: "wrong",
-              why: "You need 18%. An eight or a missed ten-nine does this all night.",
+              why: "You need 17%. An eight or a missed ten-nine does this all night.",
             },
             {
               id: "call",

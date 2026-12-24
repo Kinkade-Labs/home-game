@@ -1,6 +1,6 @@
 import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
-import { flopRaise, flopRaiseManiac, flopRaiseNit, flopRaiseShort, flopRaiseSmall } from "./spots";
+import { flopJam, flopRaise, flopRaiseManiac, flopRaiseNit, flopRaiseSmall } from "./spots";
 
 const worriedJack: Spot = {
   id: "facing-bets.king-jack-small-raise",
@@ -16,14 +16,13 @@ const worriedJack: Spot = {
 };
 const acesWet: Spot = {
   id: "facing-bets.aces-big-flop-raise",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "CO",
   cards: "Ah Ac",
   villains: { BB: { type: "rec", notes: "Loose and quiet. First raise you've seen from them." } },
   line: {
-    pre: "CO raise 20, BB call",
-    flop: { cards: "9s 8s 6d", acts: "BB check, CO bet 30, BB raise 130" },
+    pre: "CO raise 10, BB call",
+    flop: { cards: "9s 8s 6d", acts: "BB check, CO bet 15, BB raise 65" },
   },
 };
 const nutDraw: Spot = {
@@ -44,6 +43,22 @@ const sixesSet: Spot = {
   line: {
     pre: "BTN raise 10, BB call",
     flop: { cards: "Qh Th 6s", acts: "BB check, BTN bet 15, BB raise 50" },
+  },
+};
+const nitShove: Spot = {
+  id: "facing-bets.king-ten-nit-shoves",
+  hero: "BTN",
+  cards: "Kc Th",
+  villains: {
+    BB: {
+      type: "nit",
+      stack: 90,
+      notes: "Down to $90 and hasn't played a hand any faster for it.",
+    },
+  },
+  line: {
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Kd 8s 4c", acts: "BB check, BTN bet 12, BB allin" },
   },
 };
 const aceKingAir: Spot = {
@@ -129,7 +144,7 @@ export const flopRaiseLesson: Lesson = {
               },
             ],
             explain:
-              "It isn't a move. It's worry, with a very good hand attached. People like this *do* raise monsters on wet boards, and the more the board scares them the bigger they make it.",
+              "Call it worry, with a very good hand attached. The one flop they raised tonight was two pair. People like this *do* raise big hands on wet boards, and the more the board scares them the bigger they make it.",
           },
         },
       ],
@@ -262,7 +277,7 @@ export const flopRaiseLesson: Lesson = {
               },
             ],
             explain:
-              "Top pair, top kicker is a great hand against what they *call* with. They didn't call. What would change it: a smaller raise, a wilder person, or shorter stacks. You'll meet all three in a minute.",
+              "Top pair, top kicker is a great hand against what they *call* with. They didn't call. If all eight king-queens and a few more spade draws raised like this, you'd have 40% and be glad to stay. This person has shown you two pair. A smaller raise, a wilder person or a shorter stack changes it as well, and you'll meet all three.",
           },
         },
       ],
@@ -410,8 +425,89 @@ export const flopRaiseLesson: Lesson = {
       ],
     },
     {
+      id: "all-in-for-ninety",
+      title: "Same flop, and they're all in",
+      table: { spot: flopJam },
+      blocks: [
+        {
+          kind: "text",
+          text: "Now the version we see every week. $1/$2, and the big blind bought in for $100. You raise to $10 with the same [Ad Qh], they call, the same flop comes. You bet $15 and they push in all $90.\n\nThat's $75 to call, into $126.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "what-joined",
+            think: "read",
+            concepts: ["check-raise", "effective-stack"],
+            kind: "choice",
+            prompt:
+              "The last player had $1,000 and made it $110. This one had $100 and shoved. How is the list different?",
+            options: [
+              {
+                id: "same",
+                label: "It isn't. Two pair and sets, same as before",
+                verdict: "wrong",
+                why: "Those are all still in. So is anybody who'd have called with a queen if there'd been more money to worry about.",
+              },
+              {
+                id: "looser",
+                label: "One pair and flush draws have joined in",
+                verdict: "best",
+                why: "With $90 left, king-queen feels like enough. And a flush draw would rather get it over with than guess twice.",
+              },
+              {
+                id: "stronger",
+                label: "It's stronger. They're risking everything",
+                verdict: "wrong",
+                why: "Everything is $90. That's a normal turn bet to the other player.",
+              },
+            ],
+            explain:
+              "All in is a scary phrase, so look at the number. A short stack hasn't got a small raise to make, which means the worried hands and the great ones all come out as the same bet.",
+          },
+        },
+        {
+          kind: "compare",
+          head: ["What shoves $90", "Combos", "You win"],
+          rows: [
+            ["Two pair and sets", "16", "14%"],
+            ["K-Q, Q-J, Q-9 suited", "18", "84%"],
+            ["Spade draws", "12", "54%"],
+            ["All of that", "46", "52%"],
+            ["Two pair and sets, plus *half* the rest", "31", "42%"],
+          ],
+        },
+        {
+          kind: "question",
+          question: {
+            id: "jam-move",
+            think: "choose",
+            concepts: ["pot-odds", "commitment"],
+            kind: "act",
+            prompt: "$75 to win $126, which needs 37%.",
+            options: [
+              {
+                id: "fold",
+                act: "fold",
+                verdict: "wrong",
+                why: "It's right if this person only shoves two pair. Then you'd have 14%. You'd want to have seen something that tells you so.",
+              },
+              {
+                id: "call",
+                act: "call",
+                verdict: "best",
+                why: "Good enough even if they leave half their queens and draws at home. And there's nothing more to pay.",
+              },
+            ],
+            explain:
+              "That last bit matters as much as the list. With $1,000 the $85 was a deposit. Here $75 is the whole bill, and you see both cards for it.\n\nThe bigger the stack, the more care it needs. From $200 the same shove costs you $175 and asks for 44%, so it gets close, and you're back to asking who it is.",
+          },
+        },
+      ],
+    },
+    {
       id: "what-if",
-      title: "Four more raises",
+      title: "Three more raises",
       blocks: [
         {
           kind: "what-if",
@@ -568,47 +664,9 @@ export const flopRaiseLesson: Lesson = {
                 shift:
                   "Same bet, same cards, from a fold to a hand you're glad you've got. And your plan for the *next* bet flipped too.",
               },
-              {
-                id: "short",
-                changes: "depth",
-                from: "start",
-                say: "Back to the rec, but you both started with **$250**.",
-                table: { spot: flopRaiseShort },
-                question: {
-                  id: "short",
-                  think: "choose",
-                  concepts: ["commitment", "spr"],
-                  kind: "act",
-                  prompt: "$85 to call out of the $205 you have left.",
-                  options: [
-                    {
-                      id: "fold",
-                      act: "fold",
-                      verdict: "fine",
-                      why: "From a very tight rec, yes. This one was mostly calling because calling was cheap.",
-                    },
-                    {
-                      id: "call",
-                      act: "call",
-                      verdict: "wrong",
-                      why: "Then the pot's $262 and you have $120. You can't fold that on a blank, so what was the call for?",
-                    },
-                    {
-                      id: "shove",
-                      act: "allin",
-                      verdict: "best",
-                      why: "There's no “see the turn” left. It's this or nothing.",
-                    },
-                  ],
-                  explain:
-                    "With $230 each at the start of the flop, king-queen and all the draws raise and go with it too. Against that wider bunch you have about 48%, and shoving needs around 41% even if they always call. It's fold or all in, and top pair, top kicker is good enough.",
-                },
-                shift:
-                  "Your equity went up because their raise loosened, and the next two bets you were dreading don't exist. Short stacks make this easier, not braver.",
-              },
             ],
             lesson:
-              "$110 was a close fold, and four small changes gave you a call, a snap fold, a happy call and a shove. “What do I do with top pair when I'm raised?” hasn't got an answer until you fill in the rest.",
+              "$110 was a close fold. Half the size made it a call, a nit made it a quick fold, and a maniac made it a hand you're happy to have. If a friend asks what you do with top pair when you get raised, ask them how much and by whom.",
           },
         },
       ],
@@ -617,8 +675,8 @@ export const flopRaiseLesson: Lesson = {
   takeaways: [
     "They could have called. Ask what made them raise instead: greed, a bluff, fear or curiosity.",
     "Small raise, unsure hand. Big raise on a wet board from a quiet player, two pair or better.",
-    "Keep strong draws and hands that can win a big pot. Let middling pairs go.",
-    "Don't call to see if they'll do it again. They will.",
+    "Keep strong draws and hands that can win a big pot. Don't call to see if they'll do it again. They will.",
+    "All in for $90 isn't all in for $400. Short stacks shove hands that deep ones would only call with.",
   ],
   drills: [
     {
@@ -715,7 +773,7 @@ export const flopRaiseLesson: Lesson = {
           concepts: ["check-raise", "wet"],
           kind: "sort",
           prompt:
-            "First raise you've seen from them, and it's big: $30 to $130 on [9s 8s 6d]. Which hands do that?",
+            "First raise you've seen from them, and it's big: $15 to $65 on [9s 8s 6d]. Which hands do that?",
           buckets: [
             { id: "raises", label: "Raises big" },
             { id: "calls", label: "Mostly calls" },
@@ -745,7 +803,7 @@ export const flopRaiseLesson: Lesson = {
           think: "choose",
           concepts: ["overpair", "check-raise"],
           kind: "act",
-          prompt: "You have [Ah Ac]. $100 more, with $650 behind that.",
+          prompt: "You have [Ah Ac]. $50 more, with $225 behind that.",
           options: [
             {
               id: "fold",
@@ -768,7 +826,7 @@ export const flopRaiseLesson: Lesson = {
             },
           ],
           explain:
-            "If they were shorter, or if you'd seen them raise a pair of tens like this, it's different. As it stands, aces are a good hand from before the flop.",
+            "Add tens, jacks and a few big spade draws to that list and you're at 28%, still short of the 33% you need, with the turn and river unpaid. It takes somebody you've seen raise a worried pair this big. As it stands, aces are a good hand from before the flop.",
         },
       ],
     },
@@ -813,6 +871,32 @@ export const flopRaiseLesson: Lesson = {
           ],
           explain:
             "Raising again is for people who can fold. This raise says they like their hand, so take the good price and let them pay you when it comes.",
+        },
+        {
+          id: "turns",
+          think: "predict",
+          concepts: ["flush-draw", "clean-out"],
+          kind: "pick",
+          prompt:
+            "Suppose you call. They're likely to have two pair or a set, with some big kings. Which turn cards are you glad to see?",
+          options: [
+            { id: "7h", label: "[7h]", right: true, why: "The best flush. Get paid." },
+            {
+              id: "9d",
+              label: "[9d]",
+              right: false,
+              why: "King-nine just filled up, and fours did too. Your heart might now cost you a stack.",
+            },
+            {
+              id: "ac",
+              label: "[Ac]",
+              right: false,
+              why: "A pair of aces, still behind two pair. It looks like help.",
+            },
+            { id: "2h", label: "[2h]", right: true },
+          ],
+          explain:
+            "Clean hearts, basically. Against the hands that raise, an ace mostly buys you a second-best hand, and a card that pairs the board can turn your flush draw into a trap. That's the difference between counting outs against a deck and counting them against a range.",
         },
       ],
     },
@@ -861,6 +945,45 @@ export const flopRaiseLesson: Lesson = {
       ],
     },
     {
+      id: "nit-shoves-short",
+      table: { spot: nitShove },
+      tags: {
+        level: 2,
+        players: ["nit"],
+        street: "flop",
+        depth: "short",
+        position: "in",
+        pot: "single",
+        multiway: false,
+      },
+      questions: [
+        {
+          id: "move",
+          think: "choose",
+          concepts: ["nit", "pot-odds"],
+          kind: "act",
+          prompt:
+            "You bet $12 with [Kc Th] on [Kd 8s 4c] and the nit check-raises all in for $80. $68 to call, into $113.",
+          options: [
+            {
+              id: "fold",
+              act: "fold",
+              verdict: "best",
+              why: "Eights, fours, king-eight, king-queen. Their short stack didn't change what they shove.",
+            },
+            {
+              id: "call",
+              act: "call",
+              verdict: "wrong",
+              why: "Short stacks shove lighter if they're the sort of person who shoves light.",
+            },
+          ],
+          explain:
+            "You need 38% and have about 10%. Ace-queen called a $90 shove because king-queen and flush draws were in it. There's no draw on this board, and a nit with king-jack calls you.",
+        },
+      ],
+    },
+    {
       id: "ace-king-air",
       table: { spot: aceKingAir },
       tags: {
@@ -901,47 +1024,6 @@ export const flopRaiseLesson: Lesson = {
           ],
           explain:
             "Raising ace-king before the flop doesn't mean you own the pot after it. Most bets that get raised are allowed to just end.",
-        },
-      ],
-    },
-    {
-      id: "which-turns-help",
-      table: { spot: nutDraw },
-      tags: {
-        level: 1,
-        players: ["rec"],
-        street: "flop",
-        depth: "normal",
-        position: "in",
-        pot: "single",
-        multiway: false,
-      },
-      questions: [
-        {
-          id: "turns",
-          think: "predict",
-          concepts: ["flush-draw", "clean-out"],
-          kind: "pick",
-          prompt:
-            "You call with [Ah 5h] on [Kh 9h 4s], against somebody who likely has two pair or a set. Which turn cards are you glad to see?",
-          options: [
-            { id: "7h", label: "[7h]", right: true, why: "The best flush. Get paid." },
-            {
-              id: "9d",
-              label: "[9d]",
-              right: false,
-              why: "King-nine just filled up, and fours did too. Your heart might now cost you a stack.",
-            },
-            {
-              id: "ac",
-              label: "[Ac]",
-              right: false,
-              why: "A pair of aces, still behind two pair. It looks like help.",
-            },
-            { id: "2h", label: "[2h]", right: true },
-          ],
-          explain:
-            "Clean hearts, basically. Against the hands that raise, an ace mostly buys you a second-best hand, and a card that pairs the board can turn your flush draw into a trap. That's the difference between counting outs against a deck and counting them against a range.",
         },
       ],
     },

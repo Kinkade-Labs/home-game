@@ -22,7 +22,7 @@ const nines: Spot = {
   villains: { BB: rec },
   line: {
     pre: "BTN raise 10, BB call",
-    flop: { cards: flop, acts: "BB check, BTN bet 21, BB call" },
+    flop: { cards: flop, acts: "BB check, BTN bet 20, BB call" },
     turn: { card: blank, acts: "BB check, BTN bet 60, BB call" },
     river: { card: "2d", acts: "BB check" },
   },
@@ -105,13 +105,15 @@ const ninesDry: Spot = {
   line: { pre: "BTN raise 10, BB call", flop: { cards: "Ks 9h 4c", acts: "BB check" } },
 };
 
-const tenNineStation = vary(tenNine, {
-  id: "your-hand.cp-ten-nine-station",
-  villains: { BB: { type: "station", notes: "Has paid off a turn and a river with bottom pair." } },
-  line: {
-    flop: { cards: flop, acts: "BB check, BTN bet 14, BB call" },
-    turn: { card: blank, acts: "BB check" },
-    river: null,
+const queenEightStation = vary(aceQueen, {
+  id: "your-hand.cp-queen-eight-station",
+  cards: "Qs 8s",
+  villains: {
+    BB: {
+      type: "station",
+      tendencies: ["calls-any-size"],
+      notes: "Has paid off a turn and a river with bottom pair.",
+    },
   },
 });
 
@@ -141,7 +143,8 @@ export const checkpoint: DrillItem[] = [
         think: "predict",
         concepts: ["value-target", "hand-category"],
         kind: "choice",
-        prompt: "The flop was [Qh 9h 4s] and he checked. Which plan did [As Qc] deserve?",
+        at: { street: "flop", acts: 1 },
+        prompt: "[As Qc] on [Qh 9h 4s], and he checks. Which plan does it deserve?",
         options: [
           {
             id: "one",
@@ -212,22 +215,23 @@ export const checkpoint: DrillItem[] = [
       {
         id: "turn",
         think: "goal",
+        at: { street: "turn", acts: 1 },
         concepts: ["thin-value", "pot-control"],
         kind: "choice",
         prompt:
-          "Same flop, same man, and you're holding [Ts 9s]. You bet $14, he called, and you checked the [6c]. Was that a good check?",
+          "Same flop, same man, and you're holding [Ts 9s]. You bet $14, he called, and the turn's the [6c]. You check. Is that a good check?",
         options: [
           {
             id: "leak",
-            label: "No: it gave the hearts a free card",
-            verdict: "fine",
-            why: "It did, and a second bet was close to as good. The queens would've called it as well.",
+            label: "No: one more bet, while the hearts still pay",
+            verdict: "best",
+            why: "It's worth two bets, and on this board the second one goes in now. Hearts, jack-ten and small pairs call today.",
           },
           {
             id: "plan",
             label: "Yes: it's a bet or two, not a pot to grow",
-            verdict: "best",
-            why: "By the second bet it's a race between his nines and draws and his queens. Keeping it small costs little and gives him rope.",
+            verdict: "fine",
+            why: "Close. You keep the pot small and he might bluff the river. You've also let the draws look for nothing.",
           },
           {
             id: "scared",
@@ -237,14 +241,14 @@ export const checkpoint: DrillItem[] = [
           },
         ],
         explain:
-          "Close. What matters is that you knew it wasn't a three-bet hand before you got to the river.",
+          "Close: a second bet made about $3 more against our practice rec, and a third gave it straight back. What matters is that you knew it wasn't a three-bet hand before you got to the river.",
       },
       {
         id: "river",
         think: "choose",
         concepts: ["bluff-catcher", "pot-odds"],
         kind: "act",
-        prompt: "The river's the [2d] and he bets $25 into $49.",
+        prompt: "You did check. The river's the [2d] and he bets $25 into $49.",
         options: [
           {
             id: "fold",
@@ -281,7 +285,8 @@ export const checkpoint: DrillItem[] = [
         think: "goal",
         concepts: ["semi-bluff"],
         kind: "choice",
-        prompt: "[7h 6h] this time. You bet $14 on [Qh 9h 4s]. What was it doing?",
+        at: { street: "flop", acts: 2 },
+        prompt: "[7h 6h] this time. You bet $14 on [Qh 9h 4s]. What's the bet doing?",
         options: [
           {
             id: "value",
@@ -309,7 +314,8 @@ export const checkpoint: DrillItem[] = [
         think: "goal",
         concepts: ["hand-category", "showdown-value"],
         kind: "choice",
-        prompt: "He called, the turn was the [6c], and he checked. What had the hand become?",
+        at: { street: "turn", acts: 1 },
+        prompt: "He called, the turn's the [6c], and he checks. What has the hand become?",
         options: [
           {
             id: "same",
@@ -331,7 +337,7 @@ export const checkpoint: DrillItem[] = [
           },
         ],
         explain:
-          "Betting again was fine too: you've got a lot of outs when you're called. But for the first time in the hand, checking had something to win.",
+          "Betting again is fine too: you've got a lot of outs when you're called. But for the first time in the hand, checking has something to win. Say you check.",
       },
       {
         id: "river",
@@ -387,8 +393,8 @@ export const checkpoint: DrillItem[] = [
           {
             id: "call",
             act: "call",
-            verdict: "wrong",
-            why: "It's close enough to be tempting. But this is the big size, not the hopeful one, and ace-king is only ever catching bluffs.",
+            verdict: "fine",
+            why: "A small mistake, a couple of dollars. But this is the big size, not the hopeful one, and ace-king is only ever catching bluffs.",
           },
           {
             id: "raise",
@@ -451,6 +457,7 @@ export const checkpoint: DrillItem[] = [
         think: "goal",
         concepts: ["slowplay", "hand-category"],
         kind: "choice",
+        at: { street: "flop", acts: 1 },
         prompt:
           "Now [9c 9d], and that flop gives you three of them. He checks. What's the case for checking back?",
         options: [
@@ -473,8 +480,7 @@ export const checkpoint: DrillItem[] = [
             why: "He isn't looking for it. He's looking at his own cards.",
           },
         ],
-        explain:
-          "Can the next card hurt? Yes. Will he bet for you? No. You bet $21, and he called.",
+        explain: "Can the next card hurt? Yes. Will he bet for you? No. So you bet the pot, $20.",
       },
       {
         id: "river",
@@ -482,7 +488,7 @@ export const checkpoint: DrillItem[] = [
         concepts: ["commitment", "value-target"],
         kind: "act",
         prompt:
-          "You bet $21, then $60 on the [6c], and he called both. The river is the [2d] and he checks. $183 in the middle, $209 behind.",
+          "You bet $20, then $60 on the [6c], and he called both. The river is the [2d] and he checks. $181 in the middle, $210 behind.",
         options: [
           {
             id: "check",
@@ -519,6 +525,7 @@ export const checkpoint: DrillItem[] = [
         think: "predict",
         concepts: ["nit", "value-target"],
         kind: "choice",
+        at: { street: "flop", acts: 1 },
         prompt: "[As Qc] once more, with a nit in the big blind. How many bets is it for now?",
         options: [
           {
@@ -627,7 +634,7 @@ export const checkpoint: DrillItem[] = [
             act: "bet",
             size: 1,
             verdict: "fine",
-            why: "Kings pay. Most of what he holds isn't a king, and it was going to pay you by itself.",
+            why: "Kings pay, and it comes out about level with checking. Most of what he holds isn't a king, though, and it was going to pay you by itself.",
           },
           {
             id: "shove",
@@ -637,14 +644,14 @@ export const checkpoint: DrillItem[] = [
           },
         ],
         explain:
-          "The same three nines you bet as fast as you could against the rec. A sleepy board and a restless man: both answers flipped.",
+          "The same three nines you bet as fast as you could against the rec. A sleepy board and a restless man: both answers flipped, so waiting is finally allowed. It isn't a big win. It's just no longer a mistake.",
       },
     ],
   },
   {
-    id: "ten-nine-station",
-    table: { spot: tenNineStation },
-    tags: tags(3, "turn", "station"),
+    id: "queen-eight-station",
+    table: { spot: queenEightStation },
+    tags: tags(3, "river", "station"),
     questions: [
       {
         id: "move",
@@ -652,30 +659,31 @@ export const checkpoint: DrillItem[] = [
         concepts: ["thin-value", "station"],
         kind: "act",
         prompt:
-          "[Ts 9s] on [Qh 9h 4s 6c]. A station called your $14 and checks the turn. $49 out there.",
+          "[Qs 8s], top pair and not much of a kicker. A station called $14 and $35, the river's the [2d], and he checks. $119 out there.",
         options: [
           {
             id: "check",
             act: "check",
             verdict: "fine",
-            why: "Fine against most. It leaves out the people he's famous for: fours, sixes, ace-high and a hopeful gutshot.",
+            why: "Fine against most people, whose third call would be a better queen. He'll call with a nine, a six or a four, and there are a lot of those.",
           },
           {
             id: "bet",
             act: "bet",
-            size: 0.6,
+            size: 0.67,
             verdict: "best",
-            why: "You're ahead of two-thirds of what he called with, and he'll call again with nearly all of it.",
+            why: "He calls this more than half the time and you're ahead in about two of every three calls.",
           },
           {
-            id: "shove",
-            act: "allin",
+            id: "tiny",
+            act: "bet",
+            size: 0.2,
             verdict: "wrong",
-            why: "It takes a good second pair and makes it play for $276 against queens.",
+            why: "He'd have paid three or four times that with the same hand and the same face.",
           },
         ],
         explain:
-          "Against the rec you checked this turn. The hand got an extra street from the man, not from the cards.",
+          "Against most of the table this is a two-bet hand. He gives it a third, because he pays with every pair under a queen. He wouldn't do as much for second pair: then his queens would be calling as well, and you'd be the one paying.",
       },
     ],
   },

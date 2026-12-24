@@ -62,7 +62,7 @@ const eightsStory: Spot = {
   villains: { BB: { type: "rec", notes: "Bets when he gets there. Beams when he does." } },
   line: {
     pre: "BTN raise 10, BB call",
-    flop: { cards: "9d 8h 3h", acts: "BB check, BTN bet 21, BB call" },
+    flop: { cards: "9d 8h 3h", acts: "BB check, BTN bet 20, BB call" },
     turn: { card: "Th", acts: "BB bet 45, BTN call" },
     river: { card: "3s", acts: "BB bet 100" },
   },
@@ -113,7 +113,7 @@ export const newJob: Lesson = {
   title: "Same cards, new job",
   asks: "It was good a street ago. What is it now?",
   summary: "The job goes with the situation. A card can change it, and so can a bet.",
-  teaches: ["hand-category"],
+  teaches: ["hand-category", "scare-card"],
   needs: ["your-hand.six-jobs", "your-hand.showdown"],
   steps: [
     {
@@ -522,7 +522,7 @@ export const newJob: Lesson = {
                     },
                   ],
                   explain:
-                    "He didn't raise, so most of his flushes aren't there. The river's a blank. They're a value hand again, for one modest bet, and if he check-raises you fold without a tear.",
+                    "He didn't raise, so most of his flushes aren't there. The river's a blank. They're a value hand again, for one modest bet, and if he {check-raise|check-raises} you fold without a tear.",
                 },
                 shift:
                   "Thick, thin, and now thin again and grateful. The call told you as much as the raise did, in the other direction.",
@@ -571,7 +571,7 @@ export const newJob: Lesson = {
               id: "king",
               label: "[Kd]",
               in: "down",
-              why: "Hits a few of his hands, and queen-ten has a straight. Mostly it makes his jacks shy.",
+              why: "King-jack and king-nine made two pair and queen-ten a straight. His other jacks still call, just not three times.",
             },
             {
               id: "queen",
@@ -583,11 +583,11 @@ export const newJob: Lesson = {
               id: "ace",
               label: "[Ah]",
               in: "down",
-              why: "Jacks and nines both think you've got it. So they stop paying.",
+              why: "He calls flops with ace-high, so this one often lands in his hand. It's the overcard to mind.",
             },
           ],
           explain:
-            "The quiet cards leave you with a three-bet hand. A king or ace doesn't beat you often, it just closes a few wallets. The club does both.",
+            "The quiet cards leave you with a three-bet hand. A king or an ace beats you a bit more often and quietens the rest. The [8c] does the most damage: it finishes the flush and two straights at once, and even then you're ahead of about four in five.",
         },
       ],
     },
@@ -651,8 +651,8 @@ export const newJob: Lesson = {
           think: "goal",
           concepts: ["hand-category", "overpair"],
           kind: "choice",
-          prompt:
-            "On the flop, [Ts 6h 4d], you bet $20 with aces and a nit called. What were they?",
+          at: { street: "flop", acts: 2 },
+          prompt: "You bet $20 with aces on [Ts 6h 4d] and a nit called. What are they?",
           options: [
             {
               id: "thick",
@@ -794,8 +794,8 @@ export const newJob: Lesson = {
           think: "goal",
           concepts: ["hand-category", "set"],
           kind: "choice",
-          prompt:
-            "Pocket eights, one last time. The flop was [9d 8h 3h], you bet $21, he called. Job?",
+          at: { street: "flop", acts: 3 },
+          prompt: "Pocket eights, one last time. You bet $20 on [9d 8h 3h] and he called. Job?",
           options: [
             {
               id: "stacks",
@@ -823,8 +823,9 @@ export const newJob: Lesson = {
           think: "goal",
           concepts: ["hand-category", "pot-odds", "out"],
           kind: "choice",
+          at: { street: "turn", acts: 1 },
           prompt:
-            "The turn was the [Th] and he bet $45 into $63. What did your three eights become?",
+            "The turn's the [Th] and he bets $45 into $61. What have your three eights become?",
           options: [
             {
               id: "still-stacks",
@@ -836,37 +837,37 @@ export const newJob: Lesson = {
               id: "gone",
               label: "Nothing: fold, he's told you",
               verdict: "wrong",
-              why: "He has told you. But ten cards still fill you up or make quads, and the price was 29%.",
+              why: "He has told you. But ten cards still fill you up or make quads, and the price is 30%.",
             },
             {
               id: "draw",
               label: "A draw: behind, with ten cards to win it",
               verdict: "best",
-              why: "You beat about one in five of his bets, and catch up on enough of the others. Around 36% in all, for a price of 29.",
+              why: "You beat about one in five of his bets, and catch up on enough of the others. Around 36% in all, for a price of 30.",
             },
           ],
           explain:
-            "A set turned into a draw without losing a card. You called for the same reason you'd call with a flush draw: behind, good outs, decent price, and he pays when it comes.",
+            "A set turned into a draw without losing a card. So you call for the reason you'd call with a flush draw: behind, good outs, decent price, and he pays when it comes.",
         },
         {
           id: "river",
           think: "choose",
           concepts: ["hand-category", "value-target"],
           kind: "act",
-          prompt: "The river is the [3s]. He bets $100 into $153. You have $224.",
+          prompt: "The river is the [3s]. He bets $100 into $151. You have $225.",
           options: [
             { id: "fold", act: "fold", verdict: "wrong", why: "You're full. Look again." },
             {
               id: "call",
               act: "call",
               verdict: "fine",
-              why: "It wins, and it leaves $124 in front of a man holding a flush.",
+              why: "It wins, and it leaves $125 in front of a man holding a flush.",
             },
             {
               id: "shove",
               act: "allin",
               verdict: "best",
-              why: "Flushes and straights bet this, and they aren't going to fold for $124 more. Only nines full, tens full or quads beat you.",
+              why: "Flushes and straights bet this, and they aren't going to fold for $125 more. Only nines full, tens full or quads beat you.",
             },
           ],
           explain:
@@ -1016,7 +1017,7 @@ export const newJob: Lesson = {
           think: "predict",
           concepts: ["showdown-value", "semi-bluff"],
           kind: "sort",
-          prompt: "Seven-six on [Qd 9s 5h 6d]. If you bet $27, where do these go?",
+          prompt: "Seven-six on [Qd 9s 5h 6d]. If you bet $25, where do these go?",
           buckets: [
             { id: "folds-worse", label: "Folds, and you were winning" },
             { id: "calls", label: "Calls, and you're losing" },

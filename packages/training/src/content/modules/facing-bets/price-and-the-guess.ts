@@ -1,6 +1,6 @@
 import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
-import { jacks, jacksKing, jacksManiac, jacksRed, jacksSmall } from "./spots";
+import { jacks, jacksKing, jacksNit, jacksRed, jacksSmall } from "./spots";
 
 const tensRec: Spot = {
   id: "facing-bets.ace-ten-rec-river",
@@ -38,8 +38,7 @@ const jackTenReg: Spot = {
 };
 const threeBetReg: Spot = {
   id: "facing-bets.ace-queen-three-bet-pot",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "HJ",
   cards: "Ac Qc",
   villains: {
@@ -49,14 +48,14 @@ const threeBetReg: Spot = {
     },
   },
   line: {
-    pre: "HJ raise 20, BTN raise 65, HJ call",
-    flop: { cards: "Ad 9s 4c", acts: "HJ check, BTN bet 45, HJ call" },
-    turn: { card: "6h", acts: "HJ check, BTN bet 110, HJ call" },
-    river: { card: "2d", acts: "HJ check, BTN bet 300" },
+    pre: "HJ raise 10, BTN raise 32, HJ call",
+    flop: { cards: "Ad 9s 4c", acts: "HJ check, BTN bet 22, HJ call" },
+    turn: { card: "6h", acts: "HJ check, BTN bet 55, HJ call" },
+    river: { card: "2d", acts: "HJ check, BTN bet 145" },
   },
 };
 const acesStation: Spot = {
-  id: "facing-bets.aces-station-twenty",
+  id: "facing-bets.aces-station-forty",
   stack: 300,
   hero: "CO",
   cards: "Ah Ac",
@@ -70,7 +69,7 @@ const acesStation: Spot = {
     pre: "CO raise 10, BB call",
     flop: { cards: "Jd Td 9s", acts: "BB check, CO bet 20, BB call" },
     turn: { card: "8c", acts: "BB check, CO bet 45, BB call" },
-    river: { card: "3h", acts: "BB bet 20" },
+    river: { card: "3h", acts: "BB bet 40" },
   },
 };
 const aceJackTwo: Spot = {
@@ -123,7 +122,7 @@ export const priceAndTheGuess: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "$2/$5, nine-handed. You open jacks, a {nit} makes it $70, you call. The flop's [7d 6d 4h] and you've called $50 and then $150, on the theory that ace-king bets here too. The river pairs the deuce. They push $700 into $547.\n\nTwo columns. Don't look for an answer yet, only for what goes in them.",
+          text: "$2/$5, nine-handed. You open jacks, a {reg} makes it $70, you call. The flop's [7d 6d 4h]. You've called $50 and then $150, because this one fires ace-king twice on boards like this. The river pairs the deuce. They push $700 into $547.\n\nStart with two columns: what beats you, and what doesn't. The answer can wait.",
         },
         {
           kind: "question",
@@ -133,7 +132,7 @@ export const priceAndTheGuess: Lesson = {
             concepts: ["3-bet", "combo"],
             kind: "sort",
             prompt:
-              "This nit re-raised an early opener. Here's everything they do that with. Which side is each on?",
+              "They re-raised an early opener, which they do with queens or better and ace-king. Which side is each on?",
             buckets: [
               { id: "theirs", label: "Beats jacks" },
               { id: "yours", label: "Loses to jacks" },
@@ -163,7 +162,7 @@ export const priceAndTheGuess: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Before the price, one thing people miss about those columns. They aren't fixed.\n\nSuppose the river had been the [Kh] and not the [2s]. Same nit, same $700, same jacks. Nobody's done anything different. The card did it.",
+          text: "Before the price, one thing people miss about those columns. They aren't fixed.\n\nSuppose the river had been the [Kh] and not the [2s]. Same person, same $700, same jacks. Nobody's done anything different. The card did it.",
         },
         {
           kind: "question",
@@ -243,12 +242,39 @@ export const priceAndTheGuess: Lesson = {
       ],
     },
     {
+      id: "how-many-ace-kings",
+      title: "“They could have ace-king”",
+      table: { spot: jacks },
+      blocks: [
+        {
+          kind: "text",
+          text: "They could. The question is how many of the sixteen are still betting, and it takes more than people think.",
+        },
+        {
+          kind: "compare",
+          head: ["Ace-kings they shove", "Hands you beat", "You win"],
+          rows: [
+            ["None", "0 against 18", "0%"],
+            ["Only the diamonds", "1 against 18", "5%"],
+            ["The suited ones", "4 against 18", "18%"],
+            ["Half", "8 against 18", "31%"],
+            ["All of them", "16 against 18", "47%"],
+          ],
+          note: "You need 36%.",
+        },
+        {
+          kind: "text",
+          text: "Look at the second row. “They might have had the diamond draw” is true, and it's worth five points. Being able to name *a* bluff doesn't get you there. You need somebody who fires ace-king whatever the suits, more often than not.",
+        },
+      ],
+    },
+    {
       id: "not-reasons",
       title: "Two things that aren't reasons",
       blocks: [
         {
           kind: "text",
-          text: "Here's where most people stop counting and start talking.\n\n**“I'm getting a good price.”** The price says how high the bar is. It has no idea whether you clear it. Three to one against somebody who has it every time is three to one on losing.\n\n**“I don't believe them.”** Fine. How much don't you believe them? You need 36%. If the feeling can't be turned into a number of ace-kings, it's a feeling.",
+          text: "This is about where people stop counting and start talking.\n\n**“I'm getting a good price.”** The price says how high the bar is. It has no idea whether you clear it. Three to one against somebody who has it every time is three to one on losing.\n\n**“I don't believe them.”** Fine. How much don't you believe them? You need 36%. If the feeling can't be turned into a number of ace-kings, it's a feeling.",
         },
         {
           kind: "question",
@@ -295,7 +321,7 @@ export const priceAndTheGuess: Lesson = {
               },
               {
                 id: "seen-ak",
-                label: "“They showed ace-high after shoving a river in October”",
+                label: "“They checked ace-king on the river last week”",
                 in: "moves",
               },
             ],
@@ -367,14 +393,14 @@ export const priceAndTheGuess: Lesson = {
           kind: "thinking",
           lines: [
             { think: "read", text: "18 big pairs. Up to 16 ace-kings, if they're still going." },
-            { think: "goal", text: "I win this when they have ace-king and don't otherwise." },
+            { think: "goal", text: "I win this when they have ace-king, and at no other time." },
             {
               think: "predict",
               text: "If I call I need six in ten of those ace-kings to be shoving.",
             },
             {
               think: "choose",
-              text: "“This nit shoves ace-king for $700 on a seven-high board.” I can't say that with a straight face. Fold.",
+              text: "“This person shoves ace-king when it misses, more often than not.” I've paid to see that twice. Call.",
             },
           ],
         },
@@ -383,25 +409,26 @@ export const priceAndTheGuess: Lesson = {
           question: {
             id: "jacks-move",
             think: "choose",
-            concepts: ["nit", "bluff-catcher"],
+            concepts: ["reg", "bluff-catcher"],
             kind: "act",
-            prompt: "One other re-raise in two hours, and it was kings. $700 to call.",
+            prompt:
+              "Three river shoves in pots like this, and you paid to see each one: aces, ace-king, ace-king. $700 to call.",
             options: [
               {
                 id: "fold",
                 act: "fold",
-                verdict: "best",
-                why: "For this to be a call, a nit has to bluff off a stack with ace-high most of the time.",
+                verdict: "fine",
+                why: "Three hands isn't proof, and $700 is a lot to pay for a fourth. But you'd have to believe the two ace-kings were the odd ones out.",
               },
               {
                 id: "call",
                 act: "call",
-                verdict: "wrong",
-                why: "It's a good hand and a fair price, and neither of those puts a bluff in there.",
+                verdict: "best",
+                why: "The bar is about one in three. Two of the three you've seen were the hand you need.",
               },
             ],
             explain:
-              "Say it as a claim about them. “They shove ace-king here” can be checked: watch the next one they show. “I just felt like he had it” can't, so you'll learn nothing from being right or wrong.",
+              "Without those three hands it's a fold. Sixteen ace-kings *exist* for anybody who re-raises, and that's a fact about the deck.\n\nSay it as a claim about them and you can also find out you were wrong. If the next one checks ace-king on the river, your sentence just got weaker, and you'll know to pay less for it. “I felt like they were bluffing” never gets any better.",
           },
         },
       ],
@@ -445,14 +472,14 @@ export const priceAndTheGuess: Lesson = {
               },
             ],
             explain:
-              "You're probably good often enough anyway: missed diamonds, ace-queen, and a check on the turn. And the answer to the sentence comes free with the call. At $12 “I'm not sure” is fine. At $700 it isn't.",
+              "You're probably good often enough anyway: missed diamonds, ace-queen, and a check on the turn. And the answer to the sentence comes free with the call. At $12, not being sure is fine. With $700 in front of you, you want to have seen it.",
           },
         },
         {
           kind: "callout",
           tone: "key",
-          title: "Close isn't the same as cheap",
-          text: "Two calls can both be coin flips. One costs a fifth of the pot and one costs your evening. Use the cheap ones to learn about people, and for the expensive ones wait until you know the sentence is true.",
+          title: "What a mistake costs",
+          text: "Two calls can both be close. One costs a fifth of the pot and one costs your evening. Use the cheap ones to learn about people. For the expensive ones, wait until you've seen the sentence come true.",
         },
       ],
     },
@@ -470,64 +497,64 @@ export const priceAndTheGuess: Lesson = {
               question: {
                 id: "start",
                 think: "choose",
-                concepts: ["nit"],
+                concepts: ["reg", "bluff-catcher"],
                 kind: "act",
-                prompt: "The nit shoves $700.",
+                prompt: "The reg shoves $700. You've seen them do it with ace-king twice.",
                 options: [
                   {
                     id: "fold",
                     act: "fold",
-                    verdict: "best",
-                    why: "The sentence isn't true of this person.",
+                    verdict: "fine",
+                    why: "It's a small sample for a big bet. Reasonable people pass.",
                   },
                   {
                     id: "call",
                     act: "call",
-                    verdict: "wrong",
-                    why: "You need ten ace-kings shoving. You'll get one or two.",
+                    verdict: "best",
+                    why: "You need ten of the sixteen, and the evidence says they fire it.",
                   },
                 ],
-                explain: "18 against you, and next to nothing on your side.",
+                explain: "18 against you, up to 16 on your side, and a sentence you've checked.",
               },
             },
             twists: [
               {
-                id: "maniac",
+                id: "nit",
                 changes: "player",
                 from: "start",
-                say: "Same line, same $700. The seat belongs to a **maniac**, who's re-raised nine times tonight and shown ace-queen and eight-seven after shoving.",
-                table: { spot: jacksManiac },
+                say: "Same line, same $700. The seat belongs to a **nit**, whose only other re-raise tonight was kings.",
+                table: { spot: jacksNit },
                 question: {
-                  id: "maniac",
+                  id: "nit",
                   think: "choose",
-                  concepts: ["maniac", "bluff-catcher"],
+                  concepts: ["nit", "bluff-catcher"],
                   kind: "act",
                   prompt: "$700 to call.",
                   options: [
                     {
                       id: "fold",
                       act: "fold",
-                      verdict: "wrong",
-                      why: "You've got the sentence, and you've seen the proof. This is what it's for.",
+                      verdict: "best",
+                      why: "“This nit shoves ace-king for a stack.” Try saying it with a straight face.",
                     },
                     {
                       id: "call",
                       act: "call",
-                      verdict: "best",
-                      why: "Tens, ace-king, ace-queen, missed diamonds. They shove a lot of what you beat.",
+                      verdict: "wrong",
+                      why: "You need ten ace-kings. You might get the one with the diamonds, on a brave night.",
                     },
                   ],
                   explain:
-                    "Around 32 hands beat you: big pairs, sets, seven-six, a few deuces. More than 60 don't, counting tens down to eights, ace-king, ace-queen and diamonds. You'd need them to fire a third of those.",
+                    "They re-raise the same 34 hands as the reg. Then ace-king gives up, and what's left is the 18. Against this person you'd have been better off letting go when the second bet came, for the same reason.",
                 },
                 shift:
-                  "The price is still 36%. Both columns grew, and yours grew a lot more, all because the sentence about ace-king came true.",
+                  "The price is 36% both times, and so is the count before the flop. One sentence went from true to false and took sixteen hands off your side with it.",
               },
               {
                 id: "one-twenty",
                 changes: "size",
-                from: "start",
-                say: "Back to the nit. They bet **$120** instead of $700.",
+                from: "last",
+                say: "Still the nit. They bet **$120** instead of $700.",
                 table: { spot: jacksSmall },
                 question: {
                   id: "one-twenty",
@@ -541,7 +568,7 @@ export const priceAndTheGuess: Lesson = {
                   within: 1,
                   unit: "combos",
                   explain:
-                    "3 ÷ 21 is 14%. So the sentence only has to be true about one time in five: “this nit sometimes takes a cheap swing with ace-king”. That's a different claim from the last one, and a much easier one to believe. You can call this, and it isn't inconsistent.",
+                    "3 ÷ 21 is 14%. So the sentence only has to be true about one time in five: “this nit sometimes takes a cheap swing with ace-king”. That's a much easier claim to believe than the last one. You can fold to $700 and call $120 on the same night, against the same person, without contradicting yourself.",
                 },
                 shift:
                   "The columns are the same as they were for $700. The price moved the bar from ten ace-kings to three, and that's all it did.",
@@ -550,12 +577,12 @@ export const priceAndTheGuess: Lesson = {
                 id: "red-jacks",
                 changes: "cards",
                 from: "start",
-                say: "$700 again, still the nit. Your jacks are [Jd Jh], so you've got a diamond.",
+                say: "$700 again, from the reg. Your jacks are [Jd Jh], so you've got a diamond.",
                 table: { spot: jacksRed },
                 question: {
                   id: "red-jacks",
                   think: "read",
-                  concepts: ["blocker", "nit"],
+                  concepts: ["blocker", "reg"],
                   kind: "choice",
                   prompt: "Which way does the [Jd] push you?",
                   options: [
@@ -569,24 +596,24 @@ export const priceAndTheGuess: Lesson = {
                       id: "fold-lots",
                       label: "Towards a fold, by a lot: you hold their bluff",
                       verdict: "wrong",
-                      why: "Right direction against someone with lots of diamond draws. How many does this nit re-raise?",
+                      why: "Right direction against someone with lots of diamond draws. How many of those does this one re-raise?",
                     },
                     {
                       id: "nowhere",
                       label: "Hardly anywhere",
                       verdict: "best",
-                      why: "The one diamond draw a nit re-raises is [Ad Kd], and your jack doesn't touch it.",
+                      why: "The one diamond draw on their list is [Ad Kd], and your jack doesn't touch it.",
                     },
                   ],
                   explain:
-                    "In general, holding a card from the draw that missed is bad for a call: those were the bluffs. Here it takes away king-jack and queen-jack of diamonds, which this person folded before the flop. Check the {blocker} against *their* list and it often does nothing at all.",
+                    "In general, holding a card from the draw that missed is bad for a call: those were the bluffs. Here it takes away king-jack and queen-jack of diamonds, which this person doesn't re-raise with. Check the {blocker} against *their* list and it often does nothing at all.",
                 },
                 shift:
                   "Nothing moved. The bar, both columns and the sentence are the ones you started with. Clever-looking detail, no effect.",
               },
             ],
             lesson:
-              "The person moved the columns. The size moved the bar. The diamond moved nothing. When it's close, know which one you're looking at.",
+              "Swapping the person emptied a column. The size moved the bar from ten hands to three. The diamond did nothing at all, and it's the one people would have talked about in the car.",
           },
         },
       ],
@@ -811,13 +838,13 @@ export const priceAndTheGuess: Lesson = {
           concepts: ["read", "bluff-catcher"],
           kind: "choice",
           prompt:
-            "Ace-king and the sets come to 18 combos. $300 to win $747 needs 29%, so about seven bluffs. What are you guessing about?",
+            "Ace-king and the sets come to 18 combos. $145 to win $366 needs 28%, so about seven bluffs. What are you guessing about?",
           options: [
             {
               id: "price",
-              label: "Whether 29% is right",
+              label: "Whether 28% is right",
               verdict: "wrong",
-              why: "300 ÷ 1,047. It's right.",
+              why: "145 ÷ 511. It's right.",
             },
             {
               id: "ak",
@@ -841,7 +868,7 @@ export const priceAndTheGuess: Lesson = {
           concepts: ["underbluff", "bluff-catcher"],
           kind: "act",
           prompt:
-            "From what you've seen: brave on flops and turns, honest on rivers. $300 to call.",
+            "From what you've seen: brave on flops and turns, honest on rivers. $145 to call.",
           options: [
             {
               id: "fold",
@@ -992,7 +1019,7 @@ export const priceAndTheGuess: Lesson = {
       ],
     },
     {
-      id: "aces-twenty",
+      id: "aces-forty",
       table: { spot: acesStation },
       tags: {
         level: 2,
@@ -1010,11 +1037,11 @@ export const priceAndTheGuess: Lesson = {
           concepts: ["pot-odds"],
           kind: "number",
           prompt:
-            "You bet twice, they called twice, and now they lead $20 into $151. What does a call need?",
-          answer: 10,
+            "You bet twice, they called twice, and now they lead $40 into $151. What does a call need?",
+          answer: 17,
           within: 2,
           unit: "%",
-          explain: "20 ÷ 191 is about 10%. One time in ten.",
+          explain: "40 ÷ 231 is about 17%. One time in six.",
         },
         {
           id: "move",
@@ -1033,8 +1060,8 @@ export const priceAndTheGuess: Lesson = {
             {
               id: "call",
               act: "call",
-              verdict: "fine",
-              why: "It's $20, and once in a blue moon it's king-jack feeling friendly. Just don't do it because of the price.",
+              verdict: "wrong",
+              why: "It's a lovely price for a hand that beats nothing. If you'd ever seen this one bet a pair of jacks, that would be different.",
             },
             {
               id: "raise",
@@ -1045,7 +1072,7 @@ export const priceAndTheGuess: Lesson = {
             },
           ],
           explain:
-            "A great price on an empty column. If one in ten of these bets were a lonely pair of jacks, a call would break even. An hour and a half of evidence says they check it.",
+            "A great price on an empty column. If one in six of these bets were a lonely pair of jacks, a call would break even. An hour and a half of evidence says they check it.",
         },
       ],
     },

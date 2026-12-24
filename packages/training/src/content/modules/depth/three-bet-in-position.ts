@@ -4,18 +4,18 @@ import type { Lesson } from "../../types";
 /** Eights in a re-raised pot, last to act. */
 const eights: Spot = {
   id: "depth.88-reraised",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "8d 8h",
   villains: { CO: { type: "rec" } },
   line: {
-    pre: "CO raise 25, BTN raise 80, CO call",
-    flop: { cards: "Qc 9c 4d", acts: "CO check, BTN bet 60, CO call" },
+    pre: "CO raise 10, BTN raise 35, CO call",
+    flop: { cards: "Qc 9c 4d", acts: "CO check, BTN bet 25, CO call" },
     turn: { card: "6d", acts: "CO check" },
   },
 };
 const onFlop = { street: "flop", acts: 1 } as const;
+/** You have kings, and it's the flop. */
 const kings = vary(eights, { id: "depth.kk-reraised", cards: "Ks Kh" });
 const jackTen = vary(eights, { id: "depth.jt-reraised", cards: "Js Ts" });
 const aceKing = vary(eights, { id: "depth.ak-reraised", cards: "As Kd" });
@@ -50,16 +50,24 @@ const aceFiveStation = vary(aceFive, {
   id: "depth.a5-on-k83-station",
   villains: { CO: { type: "station" } },
 });
+const aceFiveNit = vary(aceFive, {
+  id: "depth.a5-on-k83-nit",
+  villains: { CO: { type: "nit" } },
+});
 const aceQueenRaised: Spot = {
   ...eights,
   id: "depth.aq-raised-reraised",
   cards: "As Qh",
   villains: {
-    CO: { type: "rec", notes: "One raise after the flop all night. It was a set of fours." },
+    CO: {
+      type: "rec",
+      tendencies: ["raises-only-the-nuts"],
+      notes: "Just called with two pair earlier. The one raise all night was a set of fours.",
+    },
   },
   line: {
     pre: eights.line.pre,
-    flop: { cards: "Qc 9c 4d", acts: "CO check, BTN bet 60, CO raise 200" },
+    flop: { cards: "Qc 9c 4d", acts: "CO check, BTN bet 25, CO raise 80" },
   },
 };
 
@@ -67,7 +75,8 @@ export const threeBetInPosition: Lesson = {
   id: "depth.three-bet-in-position",
   title: "You re-raised, you're last",
   asks: "They called my re-raise. Now what?",
-  summary: "A small bet with nearly everything, then the turn is where you start thinking.",
+  summary:
+    "Bet your good hands like you mean it, the rest small or not at all, and start thinking on the turn.",
   teaches: ["3-bet-pot"],
   steps: [
     {
@@ -77,12 +86,13 @@ export const threeBetInPosition: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "$2/$5, $1,000 each. A rec raises to $25, you make it $80 on the button with [8d 8h], they call. Flop [Qc 9c 4d], they check.\n\nTwo things happened before the flop. The re-raise threw out most of their bad hands. And it put $167 in the middle, so your $920 is five and a half pots. In an ordinary raised pot it'd be about eighteen. That's all a {3-bet-pot|re-raised pot} is: better hands, fewer bets.",
+          text: "$1/$2, $300 each. A rec raises to $10, you make it $35 on the button with [8d 8h], they call. Flop [Qc 9c 4d], they check.\n\nTwo things happened before the flop. The re-raise threw out most of their bad hands. And it put $73 in the middle, so your $265 is about three and a half pots. In an ordinary raised pot it'd be fourteen. That's all a {3-bet-pot|re-raised pot} is: better hands, fewer bets.",
         },
         {
           kind: "range",
-          title: "What a rec calls $80 with",
+          title: "What a rec calls $35 with",
           board: "Qc 9c 4d",
+          dead: "8d 8h",
           layers: [
             { label: "Pairs", range: "55-88, TT-JJ, 22-33", tone: "medium" },
             {
@@ -109,7 +119,7 @@ export const threeBetInPosition: Lesson = {
                 id: "q4",
                 label: "[Qh 4h]",
                 right: true,
-                why: "They'd have come along for $25. Not for $80.",
+                why: "They'd have come along for $10. Not for $35.",
               },
               {
                 id: "a9o",
@@ -138,7 +148,7 @@ export const threeBetInPosition: Lesson = {
     },
     {
       id: "flop",
-      title: "Sixty dollars",
+      title: "Twenty-five dollars",
       table: { spot: eights, at: onFlop },
       blocks: [
         {
@@ -148,36 +158,93 @@ export const threeBetInPosition: Lesson = {
             think: "choose",
             concepts: ["range-bet", "3-bet-pot"],
             kind: "act",
-            prompt: "$167 in the middle. They've checked to you.",
+            prompt: "$73 in the middle. They've checked to you.",
             options: [
               {
                 id: "check",
                 act: "check",
-                verdict: "fine",
-                why: "Eights like a cheap showdown. But ace-king and ace-jack get to see a card they'd have paid for or folded to.",
+                verdict: "best",
+                why: "Eights like a cheap showdown, and you act last. Ace-jack sees a free card, which costs you a little.",
               },
               {
                 id: "third",
                 act: "bet",
                 size: 0.36,
                 verdict: "best",
-                why: "Ace-high folds, sevens call, and a set tells you about itself.",
+                why: "Some ace-highs fold, sevens call, and a set tells you about itself.",
               },
               {
                 id: "big",
                 act: "bet",
                 size: 0.8,
                 verdict: "wrong",
-                why: "$135 folds the sevens you beat and gets called by the queens you don't.",
+                why: "$60 folds the sevens you beat and gets called by the queens you don't.",
               },
             ],
             explain:
-              "You'd bet about this much with aces, with ace-king and with ace-five. In position in these pots, a third or less with nearly your whole range works on most boards.",
+              "Two right answers. Dealt out against the arena's rec they come within a couple of dollars. A small bet with a medium hand is cheap, and so is no bet. What you don't want is the big one.",
           },
         },
         {
           kind: "text",
-          text: "Why so small? The pot's already big, so $60 is real money to them. And it asks a useful question. Rec players tend to answer honestly: air goes away, one pair calls, and very good hands raise because they've been burned before.\n\nSo when they *just call*, sets and two pair are less likely than they were. You paid $60 to hear that. With $135 you'd have heard the same thing for more, from fewer people.",
+          text: "You'll hear “bet a third with everything” about these pots. It's a decent habit from the button, and it comes with a condition people drop: they have to *fold* enough of what missed. $25 into $73 needs 26% folds to pay for itself, and people who called $35 before the flop hang on to their pairs for $25. Even a nit does. The folding happens on the *second* bet.\n\nThe small bet does buy one thing. Recs answer it honestly: one pair calls, and very good hands raise because they've been burned before. So when they *just call*, sets and two pair are less likely than they were.",
+        },
+      ],
+    },
+    {
+      id: "kings-flop",
+      title: "Small isn't for everyone",
+      table: { spot: kings, at: onFlop },
+      blocks: [
+        {
+          kind: "text",
+          text: "Same flop, same check, and this time you've got [Ks Kh]. Queens, jacks, tens, nines and clubs are all behind you and none of them wants to fold.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "kings-size",
+            think: "choose",
+            concepts: ["value-target", "geometric"],
+            kind: "act",
+            prompt: "$73 in the middle, $265 behind.",
+            options: [
+              {
+                id: "check",
+                act: "check",
+                verdict: "wrong",
+                why: "Two or three bets are left and you've given one away, to somebody who calls.",
+              },
+              {
+                id: "small",
+                act: "bet",
+                size: 0.33,
+                verdict: "fine",
+                why: "It works. You'll need a much bigger bet on the turn to catch up.",
+              },
+              {
+                id: "real",
+                act: "bet",
+                size: 0.67,
+                verdict: "best",
+                why: "$50. The pairs that call $25 call this too, and then it's $173 with $215 behind.",
+              },
+              {
+                id: "all-in",
+                act: "allin",
+                verdict: "wrong",
+                why: "Queens call. The jacks, tens and nines had two more payments in them.",
+              },
+            ],
+            explain:
+              "Dealt out against the arena's rec: three bets of $25 make about $80. $25, then $75, then the rest makes about $100. $50 and then the rest makes about $115. The same hands were calling all along. The small bet only asked them for less.",
+          },
+        },
+        {
+          kind: "callout",
+          tone: "table",
+          title: "Won't they notice?",
+          text: "If you bet $50 with kings and $25 with eights, somebody who's comparing will catch on. Against a reg who watches, use one size for everything. The rec is looking at their own two cards.",
         },
       ],
     },
@@ -188,16 +255,16 @@ export const threeBetInPosition: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "They called. The turn's the [6d] and they check again. $287 in the middle.\n\nThere's a voice here that says: *we've got a pair, there are clubs and overcards everywhere, let's put in $200 and protect it.* It sounds like good housekeeping. Go through what the $200 does.",
+          text: "Back to the eights. Say you bet the $25 and they called. The turn's the [6d] and they check again. $123 in the middle.\n\nYou've met this bet before, in other lessons and probably last Friday: *we've got a pair, there are clubs and overcards everywhere, let's put in $85 and protect it.* The re-raised pot makes the voice louder, because there's more in the middle to worry about. Go through what the $85 does.",
         },
         {
           kind: "question",
           question: {
-            id: "two-hundred",
+            id: "eighty-five",
             think: "predict",
             concepts: ["equity-denial", "showdown-value"],
             kind: "sort",
-            prompt: "You bet $200 with eights. Where does each group go?",
+            prompt: "You bet $85 with eights. Where does each group go?",
             buckets: [
               { id: "beaten-calls", label: "Beats you, calls" },
               { id: "behind-calls", label: "Behind you, calls" },
@@ -231,9 +298,16 @@ export const threeBetInPosition: Lesson = {
                 in: "behind-calls",
               },
               { id: "sevens", label: "Sevens and fives", hands: "77, 55", in: "behind-folds" },
+              {
+                id: "ace-high",
+                label: "Ace-high with no club draw",
+                hands: "AdKh, AhKs, AsKd, AdJh, AhJs, AsJd",
+                in: "behind-folds",
+                why: "This is the part that helps you. They had about six outs, one time in eight.",
+              },
             ],
             explain:
-              "The 12 combos you'd love to be called by are the ones that leave. Around 45 that beat you stay. The draws you were worried about call too, and win about a third of the time. You've put in $200 to be told something you knew.",
+              "The pairs you'd love to be called by are the ones that leave. Around 45 combos that beat you stay. The draws you were worried about call too, and win about a third of the time. Some ace-highs go, and that's worth a little. When you're called, you win about one time in seven. You've put in $85 to be told something you knew.",
           },
         },
         {
@@ -256,7 +330,7 @@ export const threeBetInPosition: Lesson = {
             think: "choose",
             concepts: ["showdown-value", "pot-control", "in-position"],
             kind: "act",
-            prompt: "Your move, with $860 behind.",
+            prompt: "Your move, with $240 behind.",
             options: [
               {
                 id: "check",
@@ -269,18 +343,18 @@ export const threeBetInPosition: Lesson = {
                 act: "bet",
                 size: 0.25,
                 verdict: "fine",
-                why: "$70 gets called by sevens. It also gets called by everything else, and it can be raised.",
+                why: "$30 gets called by sevens. It also gets called by everything else, and it can be raised.",
               },
               {
                 id: "big",
                 act: "bet",
                 size: 0.7,
                 verdict: "wrong",
-                why: "The nervous $200. Better hands call and worse ones go.",
+                why: "The nervous $85. Better hands call and worse ones go.",
               },
             ],
             explain:
-              "Eights win about 27% against what called the flop. That's a hand that wants a showdown, and the button lets you have one card for free. The first player to act doesn't get that.",
+              "How good are eights? If this rec only calls the flop with a pair or a real draw, you win 27%. If they also peel ace-king and king-jack, it's 43%. You don't know which, and it doesn't matter: either way it's a hand that wants a showdown, and the button lets you have one card for free.",
           },
         },
         {
@@ -297,7 +371,7 @@ export const threeBetInPosition: Lesson = {
           kind: "what-if",
           whatIf: {
             id: "turn",
-            title: "They called $60 and checked the six",
+            title: "They called $25 and checked the six",
             start: {
               table: { spot: eights },
               question: {
@@ -341,7 +415,8 @@ export const threeBetInPosition: Lesson = {
                   think: "choose",
                   concepts: ["value-target", "geometric"],
                   kind: "act",
-                  prompt: "Same blank, same check. $287 in the middle and $860 behind.",
+                  prompt:
+                    "Same blank, same check. Say you bet $25 on the flop here too. $123 in the middle and $240 behind.",
                   options: [
                     {
                       id: "check",
@@ -350,31 +425,31 @@ export const threeBetInPosition: Lesson = {
                       why: "Queens, jacks, tens and clubs are all paying. You've skipped them.",
                     },
                     {
-                      id: "sixty",
+                      id: "same-again",
                       act: "bet",
                       size: 0.21,
                       verdict: "wrong",
-                      why: "$60 again, into a pot that's grown by $120. You'd have $800 left for the river and no way to get it in.",
+                      why: "$25 again, into a pot that's grown by $50. You'd have $215 left for the river and a $173 pot. That's an odd shove.",
                     },
                     {
                       id: "big",
                       act: "bet",
-                      size: 0.66,
+                      size: 0.61,
                       verdict: "best",
-                      why: "$190. If they call it's $667 in the middle with $670 behind, and one bet to go.",
+                      why: "$75. If they call it's $273 in the middle with $165 behind, and one comfortable bet to go.",
                     },
                     {
                       id: "all-in",
                       act: "allin",
                       verdict: "wrong",
-                      why: "Three pots. Jacks and tens had one more call in them, at a sane price.",
+                      why: "Two pots at once. Jacks and tens had one more call in them, at a sane price.",
                     },
                   ],
                   explain:
                     "You're 85% against the hands that called. Top pair and jacks are sticky, the six changed nothing, and the size is picked so the river's a normal bet.",
                 },
                 shift:
-                  "The $200 that was nerves with eights is the plan with kings. The same hands call. Now you want them to.",
+                  "The bet that was nerves with eights is the plan with kings. The same hands call. Now you want them to.",
               },
               {
                 id: "jack-ten",
@@ -401,7 +476,7 @@ export const threeBetInPosition: Lesson = {
                       act: "bet",
                       size: 0.5,
                       verdict: "best",
-                      why: "Small pairs and nines fold now, and there's $715 for a $577 river if you want it.",
+                      why: "Small pairs and ace-highs fold now, and there's $180 for a $243 river if you want it.",
                     },
                     {
                       id: "all-in",
@@ -411,7 +486,7 @@ export const threeBetInPosition: Lesson = {
                     },
                   ],
                   explain:
-                    "Close, and it depends on how sticky this rec is. $145 only has to work about a third of the time with no help at all, and you've got help: a 17% shot at the best hand on the river.",
+                    "Close, and it depends on how sticky this rec is. $60 only has to work about a third of the time with no help at all, and you've got help: a 17% shot at the best hand on the river.",
                 },
                 shift:
                   "You were trying to reach a showdown. Jack-high can't win one, so the free card's worth a bit less and the bet's worth a bit more.",
@@ -440,18 +515,18 @@ export const threeBetInPosition: Lesson = {
                       act: "bet",
                       size: 0.25,
                       verdict: "fine",
-                      why: "$70 can still get a look from sevens and tens. You learn little and win little.",
+                      why: "$30 can still get a look from sevens and tens. You learn little and win little.",
                     },
                     {
                       id: "big",
                       act: "bet",
                       size: 0.7,
                       verdict: "wrong",
-                      why: "$200 says “I have a queen” to somebody who either does or folds.",
+                      why: "$85 says “I have a queen” to somebody who either does or folds.",
                     },
                   ],
                   explain:
-                    "Good news: with two queens out there, they hold about a third fewer of them. Your eights go from 27% to about 38%. Still the wrong side of half against their calls, so it's still a hand to show down.",
+                    "Good news: with two queens out there, they hold about a third fewer of them. Your eights gain five to ten points, whichever way you read the call. Still the wrong side of half, so it's still a hand to show down.",
                 },
                 shift:
                   "The board looks completely different and your hand actually improved. The job didn't change, so neither did the play.",
@@ -491,14 +566,14 @@ export const threeBetInPosition: Lesson = {
                     },
                   ],
                   explain:
-                    "Prettiest hand in the deck an hour ago, and here it wins 19%. If the river comes ace or king, you'll bet it. If they check a blank, maybe take one shot. That's all.",
+                    "Prettiest hand in the deck a minute ago, and here it wins somewhere between one in five and one in three. If the river comes ace or king, you'll bet it. If they check a blank, maybe take one shot. That's all.",
                 },
                 shift:
                   "Checked like the eights, for another reason. The eights were ahead of something. This is hoping.",
               },
             ],
             lesson:
-              "The flop bet didn't care much what you had. The turn cares about almost nothing else.",
+              "Five hands got to the same turn the same way, and they wanted three different things from it. Ask what yours wants before you look at the size.",
           },
         },
       ],
@@ -510,7 +585,7 @@ export const threeBetInPosition: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "“Nearly everything, on most boards” has an exception worth knowing by sight. Here's [As Kd] on [7c 6c 5d].\n\nThink about who re-raised and who called. You have lots of ace-king, ace-queen, big pairs. They have sevens, sixes, fives, eights and nines, because those are the hands that call $80 instead of making it $200.",
+          text: "Here's [As Kd] on [7c 6c 5d], a flop worth knowing by sight.\n\nThey still have plenty of ace-queen and king-jack that missed: more than half of what called you has no pair, the same as on a king-high flop. What's different is the other half. Nine combos of sets, thirty of eights to queens, and you've got none of the first and only some of the second. The average barely moved. The **top** of it moved to them.",
         },
         {
           kind: "question",
@@ -519,31 +594,64 @@ export const threeBetInPosition: Lesson = {
             think: "choose",
             concepts: ["range-advantage", "check-raise"],
             kind: "act",
-            prompt: "They check. $167 in the middle.",
+            prompt: "They check. $73 in the middle.",
             options: [
               {
                 id: "check",
                 act: "check",
                 verdict: "best",
-                why: "They have the pairs here and they'll raise them. See a card.",
+                why: "Six outs, last to act, and a free look. If you bet and get raised you lose all of that.",
               },
               {
                 id: "third",
                 act: "bet",
                 size: 0.33,
-                verdict: "wrong",
-                why: "The usual bet, on the one board where they've plenty that raises it. Then you fold six outs.",
+                verdict: "fine",
+                why: "It folds some king-queens. It also runs into every pair, and the good ones raise.",
               },
               {
                 id: "big",
                 act: "bet",
                 size: 1,
                 verdict: "wrong",
-                why: "It isn't scary to a set or a pair with a straight draw. That's a lot of what they've got.",
+                why: "It isn't scary to an overpair, a set or a pair with a straight draw. Which is what calls.",
               },
             ],
             explain:
-              "Kings and aces still bet this flop, and bigger than $60, because so many turn cards are bad for them. It's the *nothing* hands that stop. So before the automatic third, ask: did this flop hit the pairs that call, or the big cards that raised?",
+              "Against the pairs, ace-king wins one time in five here. The free card is worth more than the bluff.",
+          },
+        },
+        {
+          kind: "question",
+          question: {
+            id: "kings-low-board",
+            think: "goal",
+            concepts: ["dynamic", "value-target"],
+            kind: "choice",
+            prompt:
+              "Same flop, and say you have [Ks Kd] instead. What does the board do to your bet?",
+            options: [
+              {
+                id: "bigger",
+                label: "Makes it bigger: $50, while eights and nines still like it",
+                verdict: "best",
+                why: "Any four, eight or club can end the betting. They'll pay now.",
+              },
+              {
+                id: "smaller",
+                label: "Makes it smaller: $25, because it's their kind of board",
+                verdict: "wrong",
+                why: "Their kind of board is full of hands that call. Charge them.",
+              },
+              {
+                id: "none",
+                label: "Makes it a check: sets are out there",
+                verdict: "wrong",
+                why: "Nine combos of them, against dozens that are paying you.",
+              },
+            ],
+            explain:
+              "Against the arena's rec, kings make about $86 when they bet $50 here, $67 when they bet $25 and $63 when they check. A low, wet flop stops the hands that have nothing. It speeds up the hands that have something.",
           },
         },
       ],
@@ -555,7 +663,7 @@ export const threeBetInPosition: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "The deal you made with the small bet was that strong hands would speak up. So listen.\n\nYou have [As Qh], top pair, top kicker. You bet $60 and this rec makes it $200. It's their second raise after the flop all night, and the first was a set.",
+          text: "The deal you made with the small bet was that strong hands would speak up. So listen.\n\nYou have [As Qh], top pair, top kicker. You bet $25 and this rec makes it $80. It's their second raise after the flop all night. The first was a set, and you've watched them just call with two pair.",
         },
         {
           kind: "question",
@@ -564,37 +672,37 @@ export const threeBetInPosition: Lesson = {
             think: "choose",
             concepts: ["check-raise", "3-bet-pot"],
             kind: "act",
-            prompt: "$140 to call, $427 in the middle, $720 behind them.",
+            prompt: "$55 to call, $178 in the middle, $185 behind them.",
             options: [
               {
                 id: "fold",
                 act: "fold",
                 verdict: "best",
-                why: "Sets, the odd queen-nine, the odd club draw. You win about 13% against that and need 25%.",
+                why: "Three nines, three fours, a queen or two. You're close to drawing dead against a set and you need 24%.",
               },
               {
                 id: "call",
                 act: "call",
-                verdict: "fine",
-                why: "Only if you'll fold the turn when they bet again. If you're calling to find out, you've just been told.",
+                verdict: "wrong",
+                why: "If you're calling to find out, you've just been told.",
               },
               {
                 id: "all-in",
                 act: "allin",
                 verdict: "wrong",
-                why: "What worse hand calls $920? King-queen didn't raise.",
+                why: "What worse hand calls $265 here? King-queen just calls the $25.",
               },
             ],
             explain:
-              "Folding top pair feels weak for a $200 raise. But this person has queens with worse kickers all the time, and with those they *call*. What they do with a set is this. Against a reg or a maniac you'd have bluffs to beat, and you'd call.",
+              "This fold belongs to this person. Against an ordinary rec, who raises king-queen and big draws as well, you're about even and you'd put it in: three pots behind, top pair, top kicker. Against a reg or a maniac, more so. You fold here because you've seen what they do with two pair (call) and what they do with a set (this).",
           },
         },
       ],
     },
   ],
   takeaways: [
-    "Re-raised pot: better hands, about a third of the usual bets.",
-    "Flop: a third of the pot or less, with nearly everything, on most boards. Not on the ones full of middling cards.",
+    "Re-raised pot at $200 to $300: better hands, and two bets instead of three.",
+    "Flop: big hands bet two thirds and get paid. Middling hands bet small or check. Air checks, unless you'll bet the turn too at somebody who folds there.",
     "Turn: big with overpairs, check the middling pairs, keep going only with help.",
     "Name what folds before you “protect” anything.",
   ],
@@ -609,7 +717,7 @@ export const threeBetInPosition: Lesson = {
           concepts: ["range-bet", "range-advantage"],
           kind: "sort",
           prompt:
-            "You re-raised on the button and a rec called. Which flops get the small bet with nearly everything, and which make you choose your hands?",
+            "You re-raised on the button and a reg called, one who watches your sizes, so you're using one small size for everything you bet. On which flops can nearly all your hands bet, and where do you pick?",
           buckets: [
             { id: "everything", label: "Nearly everything" },
             { id: "choose", label: "Choose" },
@@ -639,10 +747,10 @@ export const threeBetInPosition: Lesson = {
     },
     {
       id: "ace-five",
-      table: { spot: aceFive },
+      table: { spot: aceFiveNit },
       tags: {
-        level: 2,
-        players: ["rec"],
+        level: 3,
+        players: ["nit"],
         street: "flop",
         depth: "deep",
         position: "in",
@@ -656,42 +764,64 @@ export const threeBetInPosition: Lesson = {
           concepts: ["break-even"],
           kind: "number",
           prompt:
-            "You re-raised with a suited ace and flopped nothing. If you bet $60 into $167 as a pure bluff, how often does it have to work?",
+            "You re-raised with a suited ace and flopped nothing. If you bet $25 into $73 as a pure bluff, how often does it have to work?",
           answer: 26,
           within: 3,
           unit: "%",
-          explain: "$60 ÷ $227 = 26%.",
+          explain: "$25 ÷ $98 = 26%.",
         },
         {
-          id: "move",
+          id: "who-is-here",
+          think: "read",
+          concepts: ["nit", "range"],
+          kind: "sort",
+          prompt: "This nit called $35 before the flop. What does $25 do to each of these?",
+          buckets: [
+            { id: "calls", label: "Calls once" },
+            { id: "folds", label: "Folds" },
+          ],
+          items: [
+            {
+              id: "pairs",
+              label: "Q-Q, J-J, T-T, 9-9",
+              hands: "99-QQ",
+              in: "calls",
+              why: "They don't like the king. They aren't folding a pocket pair for $25 either.",
+            },
+            { id: "ak", label: "A-K", hands: "AK", in: "calls" },
+            { id: "aq", label: "A-Q suited", hands: "AQs", in: "folds" },
+          ],
+          explain:
+            "Three combos fold and more than thirty call. As a one-off, $25 loses money even against the tightest person in the room.",
+        },
+        {
+          id: "plan",
           think: "choose",
-          concepts: ["c-bet", "fold-equity"],
-          kind: "act",
-          prompt: "They check. What do they have that missed?",
+          concepts: ["bluff", "fold-equity", "barrel"],
+          kind: "choice",
+          prompt: "So what do you do with ace-five?",
           options: [
             {
-              id: "check",
-              act: "check",
-              verdict: "fine",
-              why: "You'll win a few with ace-high. You let ace-queen have it a lot.",
-            },
-            {
-              id: "sixty",
-              act: "bet",
-              size: 0.36,
+              id: "two",
+              label: "$25 now and $60 on most turns",
               verdict: "best",
-              why: "Ace-queen, ace-jack, queen-jack, jack-ten: over 40% of what they called with has nothing.",
+              why: "The pairs pay $25 to look and fold to the second one. That's 24 combos.",
             },
             {
-              id: "big",
-              act: "bet",
-              size: 0.9,
+              id: "check",
+              label: "Check, and give up unless an ace comes",
+              verdict: "fine",
+              why: "Costs nothing, wins a little. Against anybody who doesn't fold turns, this is the play.",
+            },
+            {
+              id: "one",
+              label: "$25 now, and stop if they call",
               verdict: "wrong",
-              why: "$150 folds the same missed hands. You've paid $90 extra to say it louder.",
+              why: "You'd be paying them $25 to keep a hand that was about to fold.",
             },
           ],
           explain:
-            "The air folds to $60 as readily as to $150, and pairs call either. When the size isn't changing anyone's mind, pay less.",
+            "A small bluff that stops is the worst of the three. If you start, know that the second bet is the bluff and the first one is what makes it believable. Dealt out against the arena's nit, two bets make about $29, checking makes $6, and one bet loses a few dollars.",
         },
       ],
     },
@@ -719,14 +849,14 @@ export const threeBetInPosition: Lesson = {
               id: "check",
               act: "check",
               verdict: "best",
-              why: "They call with any pair and some of the ace-highs. You have ace-five.",
+              why: "They call with any pair and most of the ace-highs, now and on the turn. You have ace-five.",
             },
             {
               id: "sixty",
               act: "bet",
               size: 0.36,
               verdict: "wrong",
-              why: "The habit. It needs 26% folds from the one person who doesn't do them.",
+              why: "The habit. It needs 26% folds from somebody who folds about 18%, and the second bet does no better.",
             },
             {
               id: "big",
@@ -737,7 +867,7 @@ export const threeBetInPosition: Lesson = {
             },
           ],
           explain:
-            "Betting everything works because they fold enough of their nothing. No folds, no reason. With ace-king you'd bet this flop, and more than $60.",
+            "A bluff needs folds somewhere, on this street or the next. There aren't any here. With ace-king you'd bet this flop, and more than $25.",
         },
       ],
     },
@@ -760,20 +890,20 @@ export const threeBetInPosition: Lesson = {
           concepts: ["showdown-value", "equity-denial"],
           kind: "act",
           prompt:
-            "Tens this time. You bet $60, they called, the turn's a six and they check. $287.",
+            "Tens this time. You bet $25, they called, the turn's a six and they check. $123 in the middle.",
           options: [
             {
               id: "check",
               act: "check",
               verdict: "best",
-              why: "About a third against their calls. Get to the end.",
+              why: "Somewhere between a third and a half against what called. Get to the end.",
             },
             {
               id: "third",
               act: "bet",
               size: 0.33,
               verdict: "fine",
-              why: "Nines and sevens might pay $95. So do all the queens and jacks.",
+              why: "Nines and sevens might pay $40. So do all the queens and jacks.",
             },
             {
               id: "big",
@@ -829,27 +959,27 @@ export const threeBetInPosition: Lesson = {
             },
           ],
           explain:
-            "You check back, they get two chances to bet a good hand, and they take neither. Eights are a bit better than even now.",
+            "You check back, they get two chances to bet a good hand, and they take neither. Eights are comfortably better than even now.",
         },
         {
           id: "move",
           think: "choose",
           concepts: ["thin-value", "showdown-value"],
           kind: "act",
-          prompt: "$287 in the middle.",
+          prompt: "$123 in the middle.",
           options: [
             {
               id: "check",
               act: "check",
               verdict: "best",
-              why: "You'll win a bit over half. Not many worse hands can call a bet.",
+              why: "You'll win more often than not. Not many worse hands can call a bet.",
             },
             {
               id: "small",
               act: "bet",
               size: 0.25,
               verdict: "fine",
-              why: "$70 can be paid by sevens and fives. Tens and nines pay it as well, so it's about break-even.",
+              why: "$30 can be paid by sevens and fives. Tens and nines pay it as well, so it's about break-even.",
             },
             {
               id: "big",
@@ -860,7 +990,7 @@ export const threeBetInPosition: Lesson = {
             },
           ],
           explain:
-            "The check on the turn did its work: you're at the end, it cost $60, and you often have the best hand. You don't have to squeeze every one of them.",
+            "The check on the turn did its work: you're at the end, it cost $25, and you often have the best hand. You don't have to squeeze every one of them.",
         },
       ],
     },
@@ -874,7 +1004,7 @@ export const threeBetInPosition: Lesson = {
           concepts: ["bet-sizing-tell", "3-bet-pot"],
           kind: "choice",
           prompt:
-            "You bet $50 into $165 in a re-raised pot. A rec thinks, and makes it $220. What did your small size do?",
+            "You bet $25 into $75 in a re-raised pot. A rec thinks, and makes it $90. What did your small size do?",
           options: [
             {
               id: "weak",
@@ -886,13 +1016,13 @@ export const threeBetInPosition: Lesson = {
               id: "sorted",
               label: "It got a strong hand to say so on the flop",
               verdict: "best",
-              why: "For $50. You could have found out for $400 later.",
+              why: "For $25. You could have found out for $150 later.",
             },
             {
               id: "mistake",
               label: "It invited trouble, you should have bet more",
               verdict: "wrong",
-              why: "The same hand raises $120 too, and then you've lost $120.",
+              why: "The same hand raises $50 too, and then you've lost $50.",
             },
           ],
           explain:
@@ -918,11 +1048,11 @@ export const threeBetInPosition: Lesson = {
           think: "predict",
           concepts: ["spr", "3-bet-pot"],
           kind: "number",
-          prompt: "$167 in the middle, $920 behind. What's the ratio?",
-          answer: 5.5,
-          within: 0.5,
+          prompt: "$73 in the middle, $265 behind. What's the ratio?",
+          answer: 3.6,
+          within: 0.4,
           unit: ":1",
-          explain: "920 ÷ 167 is 5.5. Two pot-size bets fit, and not three.",
+          explain: "265 ÷ 73 is 3.6. One pot-size bet and most of another.",
         },
         {
           id: "plan",
@@ -934,25 +1064,25 @@ export const threeBetInPosition: Lesson = {
           options: [
             {
               id: "small-big",
-              label: "$60, then about $190, then about $670",
+              label: "$50, then $75, then about $140",
               verdict: "best",
-              why: "The last one is right around the pot.",
+              why: "Each one looks like a bet, and the river is under half the pot.",
             },
             {
               id: "all-small",
-              label: "$60, $90, $130",
+              label: "$25, $25, $25",
               verdict: "wrong",
-              why: "Leaves $640 in front of someone with top pair.",
+              why: "Leaves $190 in front of someone with top pair.",
             },
             {
               id: "now",
-              label: "$167, $500, and the last $250",
+              label: "$75, then the last $190",
               verdict: "fine",
-              why: "It gets there. The jacks and tens don't.",
+              why: "It gets there a street early. Some of the jacks and tens don't.",
             },
           ],
           explain:
-            "Small on the flop doesn't mean a small pot. It only means the turn has to do some work.",
+            "$50 makes it $173, $75 more makes it $323, and there's $140 left. Two or three ordinary bets are all this pot needs.",
         },
       ],
     },

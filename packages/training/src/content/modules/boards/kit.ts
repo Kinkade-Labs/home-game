@@ -74,9 +74,6 @@ export const drill = (
 
 /** The flop, checked to you. */
 export const FLOP = { street: "flop", acts: 1 } as const;
-/**
- * Your flop bet is in and they're about to call it. Stopped before the call and not after, because
- * a call that closes the street brings the turn card with it. The words say they called.
- */
-export const CALLED = { street: "flop", acts: 2 } as const;
+/** You bet the flop and they called. The turn isn't out. */
+export const CALLED = { street: "flop", acts: 3 } as const;
 export const TURN = { street: "turn", acts: 1 } as const;

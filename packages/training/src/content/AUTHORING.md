@@ -54,8 +54,10 @@ export const BET_SIZING: Module = {
 };
 ```
 
-A big module can be a folder; the scripts load every `.ts` file under `modules/`. The module joins
-the app when it's added to `MODULES` in [index.ts](index.ts), in teaching order.
+A big module can be a folder; the scripts load every `.ts` file under `modules/`, and a file somebody
+else has half saved only takes its own module out. The module joins the app when it's added to
+`MODULE_LOADERS` in [loaders.ts](loaders.ts), in teaching order. Import only from `spot`, `types`
+and your own folder: the app fetches one module at a time.
 
 | Id | Looks like | Unique within |
 | --- | --- | --- |
@@ -125,7 +127,26 @@ villain's own `stack` wins over the spot's.
 
 **Stopping early.** One hand can carry a whole lesson: `table: { spot, at: { street: "flop", acts: 1 } }`
 stops after the first act of the flop. Write the full line once and walk through it with `at`.
-`acts: 0` is just after the cards land.
+`acts: 0` is just after the cards land. Stopped on the act that **ends** a street ("he calls", with
+`acts` counting that call), the next card isn't out, the chips are in the middle and it's nobody's
+turn: good for "what did that call tell you?" and "which cards don't you want?", no use for an
+`act`. For the moment after the card lands, use the next street with `acts: 0`.
+
+**Bomb pots.** `bombPot: 10` and everyone at the table antes $10; there's no betting before the flop,
+so `pre` is `""` and the line starts with the flop, one board. Everybody's in, so set `players` and
+write each of them.
+
+```ts
+{
+  id: "our-game.bomb-top-pair",
+  players: 4,
+  bombPot: 10,
+  hero: "BTN",
+  cards: "Kd 9d",
+  villains: { SB: { type: "rec" }, BB: { type: "station" }, CO: { type: "whale" } },
+  line: { pre: "", flop: { cards: "Ks 8h 4c", acts: "SB check, BB check, CO bet 20" } },
+}
+```
 
 **Villains.** Name the people worth knowing about. Anyone else in the line is "unknown". `notes`
 are things you saw, in our words: "Has shown down two rivers, both the nuts." Not a conclusion.
@@ -153,7 +174,9 @@ Small Markdown: blank lines between paragraphs, `**bold**`, `*italic*`, `- ` and
 
 - `[Ah]`, `[Jd Td]`: cards, drawn. Only cards go in square brackets.
 - `{polar}` or `{polar|polarized}`: a glossary word, tap for its meaning. On its own it shows the
-  glossary's term; after the bar, your words. Ids are in [glossary.ts](glossary.ts).
+  glossary's term; after the bar, your words. Ids are in [glossary.ts](glossary.ts). Other words for
+  the same thing (`aka`) link too: `{protection}` opens equity denial. In `teaches` and `concepts`
+  use the entry's own id.
 - `“He'll call”`: quote marks are fine. Curly braces and square brackets aren't, for anything else.
 
 Voice: a friend who plays a lot, talking to friends. Short sentences, real hands, dollar amounts.
@@ -166,7 +189,7 @@ Sources, coaches and videos are never named: the repository is public.
 | `text` | The explanation. One to three short paragraphs beside a table. |
 | `callout` | `key`: the idea to keep. `trap`: the mistake people make. `table`: how it sounds in a live game. At most one or two a lesson each. |
 | `thinking` | The four questions answered out loud for the spot above: `read`, `goal`, `predict`, `choose`. Use the ones that matter here. |
-| `range` | A 13×13 grid. Layers paint in order and later ones win, so put the special hands last. It can't show suits: say in `note` which flush draws are hiding. |
+| `range` | A 13×13 grid. Layers paint in order and later ones win, so put the special hands last. It can't show suits: say in `note` which flush draws are hiding. `board` and `dead` (your own cards, `"Jd Td"`) come out of the count, so it agrees with a `sort` beside the same table. |
 | `spectrum` | A range as a strip from strong to weak. For shape, caps and who calls what. Shares add to 100 and are rough; say so in `note`. |
 | `compare` | A small table: two players, two sizes, two boards. Three columns fit a phone, four barely. |
 | `math` | Sums a line at a time. Each `sum` is worked out and checked against `is`. |
@@ -190,6 +213,28 @@ you write it: 31 covers 30.5 to 31.5, 30.9 covers 30.85 to 30.95. With `unit: "%
 
 ## Questions
 
+**One hand, several stops.** A question may carry `at`, a stop in its own table's hand. Write the
+whole line once, to the river, and ask about each street as it comes:
+
+```ts
+{
+  id: "kq-to-the-river",
+  table: { spot: kingQueen },                              // the line runs to the river
+  questions: [
+    { id: "flop", at: { street: "flop", acts: 1 }, … },    // BB has checked
+    { id: "turn", at: { street: "turn", acts: 1 }, … },
+    { id: "river", … },                                    // no `at`: the end of the line
+  ],
+  tags: { level: 2, street: "river" },
+}
+```
+
+The table shows the hand at that stop and plays on to the next one. Stops go forward. An `act` or a
+`size` has to be your turn there, and a `sort` takes out only the cards that are out by then. It
+works in a lesson's step, too. In a what-if each twist has its own table, so put `at` there. What
+comes after shouldn't show in an earlier question's words, and the line has you doing one thing at
+each stop, so make that the good play or say "say you bet $15".
+
 Every question has a `think` (which of the four it serves), `concepts` (glossary ids, for review),
 a `prompt`, an `explain` and maybe a `hint`. Within a hand, ask in order: early street to late,
 read before choose.
@@ -202,14 +247,20 @@ read before choose.
 | `size` | The lesson is about how much | Bands run in order from `from` and end exactly at `to`. |
 | `number` | One piece of arithmetic they should be able to do in their head | `within` as wide as a good guess: 2 or 3 points for a percent. Percents are 25, not 0.25. |
 | `sort` | Building his range, or splitting it by what it does | With `hands`, the live combos are counted and shown. |
-| `range` | Painting a range from nothing | Put the arguable hands in neither `must` nor `not`. |
+| `range` | Painting a range from nothing | Put the arguable hands in neither `must` nor `not`. `dead` cards come out of the count. |
 | `say` | A plan, or a read with a reason | `points` are what a good answer has, so they can mark themselves. |
 
 **act.** `size` is a share of the pot. For a raise it's the share after calling: `size: 1` facing
 $20 into $21 calls the $20 and raises $61 more, to $81. Before the flop use `to` instead, in
-dollars: `{ act: "raise", to: 35 }`. Amounts are rounded to a dollar, and to $5 from $100; the
-buttons show the dollars, so check them with `show`. Use `allin` for all in. Writing prose about a
-bet, use the dollar amount on the button.
+dollars: `{ act: "raise", to: 35 }`. Amounts are rounded the way people bet: to a dollar under $20,
+to $5 from there up, so half of $81 is a $40 button. `to` is left as you write it. Check the buttons
+with `show`, and in prose about a bet use the dollar amount on the button. Use `allin` for all in.
+When they have less than you the button says what's really at stake, "All in: $62 plays", and so does
+a bet bigger than they can call; two options that come to the same thing are an error.
+
+**Order.** The app shuffles a `choice`, a `pick` and a `sort`, differently each time through. An `act`
+runs fold, check, call, then small to big. So write options in any order, and never point at one by
+its place ("the first option", "option B").
 
 **Verdicts.** `best` for the play you'd make, `fine` for one a good player could make here, `wrong`
 for the rest. Two options can be `best` if you really can't choose. If `fine` needs a paragraph to
@@ -246,17 +297,20 @@ You answer a spot, one thing changes, you think again.
 | `position` | your seat, the villains' seats, who acts when; same people, same preflop amounts | your seat |
 | `players` | the table size, or somebody added or dropped with their acts | who's in |
 | `action` | what people do, further streets included | an act |
+| `action` with `next: true` | nothing: the same hand, a later street | the street |
 
 A line only counts up to `at`, so "same hand, one street later" is an `action` twist with a later
-`at`. Good runs change the answer at least once and leave it alone at least once.
+`at`. Mark it `next: true`: the app says "Next street" instead of "Change something else", and the
+page at the end reads as a hand. Everything up to where the last one stopped has to match. Mix them
+freely: change the cards, then play that hand on. Good runs change the answer at least once and leave it alone at least once.
 
 ## Drills and checkpoints
 
 A drill is a spot with one question or several asked in turn, or a what-if. `tags` feed the
 filters, so the checker holds them to the spot:
 
-- `street`: where the table is. `multiway`: more than one villain still in.
-- `pot`: raises before the flop. None is `limped`, then `single`, `3bet`, `4bet`.
+- `street`: where the table is when the last question is asked. `multiway`: more than one villain still in.
+- `pot`: raises before the flop. None is `limped`, then `single`, `3bet`, `4bet`. A bomb pot is `bomb`.
 - `position`: `in` if you act last of those left, `out` if first, otherwise `middle`.
 - `depth`: `short` to 60 big blinds, `deep` from 150, by the shorter stack at the start of the hand.
 - `players`: types that are in the spot. `level`: 1 one idea, 2 two ideas, 3 it's close.
@@ -284,6 +338,10 @@ A checkpoint's drills mix the module's ideas and never say which one they're abo
 | `spot "x" is a different spot in …` | You changed a copy and kept its id. |
 | `says it changes the cards, but also changes stacks: $200 → $400` | Two changes. Split the twist. |
 | `"value" isn't in the glossary` | Use the id: `{value-bet}`. |
+| `"protection" is another word for "equity-denial"` | Fine as a link. In `teaches` and `concepts`, use the main id. |
+| `comes to "All in: $62 plays", the same as option big` | They have less than either bet. Keep one of them. |
+| `a hand only goes forward` | A question's `at` is earlier than the one before it. |
+| `is marked next, but the hand so far isn't the same` | A bet, a card or a seat changed on the way. Match it, or drop `next`. |
 
 | Warning | Look for |
 | --- | --- |
@@ -292,6 +350,9 @@ A checkpoint's drills mix the module's ideas and never say which one they're abo
 | `the right answer is much the longest` | Trim it, or give the others the same care. |
 | `uses "SPR" before a lesson teaches it` | Link the first use: `{spr}`. |
 | `a 104-word paragraph` | Split it or cut it. |
+| `is the same hand a street later` | Add `next: true`. |
+| `counts 74 combos, 61 with your cards and the board out` | Add `board` and `dead` to the range block, unless it's the range from before the flop. |
+| `says "the first option"` | They're shuffled. Say what it is. |
 | `0.33 of the pot is "fine" in one and "wrong" in the other` | Two questions on one table disagree. |
 
 What it can't tell: whether the villain would play that way, whether the best play is best, whether

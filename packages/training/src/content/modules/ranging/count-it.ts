@@ -72,17 +72,16 @@ const flushCount: Spot = {
 };
 
 const easyOne: Spot = {
-  id: "ranging.twelve-into-ninety",
-  blinds: [2, 5],
-  stack: 600,
+  id: "ranging.eight-into-forty-five",
+  stack: 250,
   hero: "BTN",
   cards: "Jc Jd",
   villains: { BB: { type: "rec" } },
   line: {
-    pre: "BTN raise 20, BB call",
-    flop: { cards: "9h 6s 2c", acts: "BB check, BTN bet 25, BB call" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "9h 6s 2c", acts: "BB check, BTN bet 12, BB call" },
     turn: { card: "Qd", acts: "BB check, BTN check" },
-    river: { card: "4h", acts: "BB bet 15" },
+    river: { card: "4h", acts: "BB bet 8" },
   },
 };
 
@@ -733,7 +732,7 @@ export const COUNT_IT: Lesson = {
           concepts: ["pot-odds"],
           kind: "choice",
           prompt:
-            "She bets $15 into $92. You've got jacks on [9h 6s 2c Qd 4h]. How much counting does this need?",
+            "She bets $8 into $45. You've got jacks on [9h 6s 2c Qd 4h]. How much counting does this need?",
           options: [
             {
               id: "queens",
@@ -745,7 +744,7 @@ export const COUNT_IT: Lesson = {
               id: "full",
               label: "All of it. She might have two pair",
               verdict: "wrong",
-              why: "She might. For $15 you're allowed to find out.",
+              why: "She might. For $8 you're allowed to find out.",
             },
             {
               id: "none",

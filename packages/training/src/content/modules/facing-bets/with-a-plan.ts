@@ -106,7 +106,7 @@ const checkedToYou: Spot = {
   hero: "BTN",
   cards: "Ad Td",
   villains: {
-    HJ: { type: "rec", notes: "Bets good hands on the spot. Hasn't trapped anyone tonight." },
+    HJ: { type: "reg", notes: "Bets good hands on the spot. Hasn't trapped anyone tonight." },
   },
   line: {
     pre: "HJ raise 10, BTN call",
@@ -129,7 +129,7 @@ export const withAPlan: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "$2/$5, $1,000 deep. A reg opens to $20, you call on the button with [8c 7c], and it comes [9h 5c 2s]. They bet $25 into $47.\n\nYou have eight-high. It isn't quite nothing: a six makes a straight, and there's one club out there. You're thinking about calling.",
+          text: "$1/$2, $300 deep. A reg opens to $10, you call on the button with [8c 7c], and it comes [9h 5c 2s]. They bet $12 into $23.\n\nYou have eight-high. It isn't quite nothing: a six makes a straight, and there's one club out there. You're thinking about calling.\n\nYou've walked hands forward a street before. Here the walk comes first, because without it this call is just $12 gone.",
         },
         {
           kind: "question",
@@ -157,7 +157,7 @@ export const withAPlan: Lesson = {
                 id: "pair",
                 label: "I make a pair and get to showdown",
                 verdict: "wrong",
-                why: "A pair of eights or sevens under a nine. It wins sometimes, but nobody calls $25 for that.",
+                why: "A pair of eights or sevens under a nine. It wins sometimes, but nobody calls $12 for that.",
               },
             ],
             explain:
@@ -173,7 +173,7 @@ export const withAPlan: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Do this while the $25 is still in front of you. Which cards let you carry on if they bet again, and which ones end it?",
+          text: "Do this while the $12 is still in front of you. Which cards let you carry on if they bet again, and which ones end it?",
         },
         {
           kind: "question",
@@ -220,7 +220,7 @@ export const withAPlan: Lesson = {
             },
             {
               think: "choose",
-              text: "Call $25. If they check, I bet. If they bet and I've got nothing, I'm gone.",
+              text: "Call $12. If they check, I bet. If they bet and I've got nothing, I'm gone.",
             },
           ],
         },
@@ -276,7 +276,7 @@ export const withAPlan: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "[Qc] on the turn, and they check. $97 in the middle. This is the thing you called for, so don't get shy now.\n\nHere's roughly what checks. Some of it folds to a normal bet, some of it doesn't.",
+          text: "[Qc] on the turn, and they check. $47 in the middle. This is the thing you called for, so don't get shy now.\n\nHere's roughly what checks. Some of it folds to a normal bet, some of it doesn't.",
         },
         {
           kind: "question",
@@ -285,7 +285,7 @@ export const withAPlan: Lesson = {
             think: "predict",
             concepts: ["fold-equity", "range"],
             kind: "sort",
-            prompt: "You bet about $65. What does this reg do with each?",
+            prompt: "You bet about $30. What does this reg do with each?",
             buckets: [
               { id: "folds", label: "Folds" },
               { id: "stays", label: "Stays" },
@@ -304,7 +304,7 @@ export const withAPlan: Lesson = {
                 label: "K-J, K-T suited",
                 hands: "KJ, KTs",
                 in: "folds",
-                why: "They have a straight draw of their own now. Most let it go for $65; a few don't.",
+                why: "They have a straight draw of their own now. Most let it go for $30; a few don't.",
               },
               { id: "small-pairs", label: "6-6, 4-4, 3-3", hands: "66, 44, 33", in: "folds" },
               {
@@ -327,20 +327,20 @@ export const withAPlan: Lesson = {
             think: "choose",
             concepts: ["semi-bluff", "float"],
             kind: "act",
-            prompt: "Your move. $97 in the middle, $955 behind.",
+            prompt: "Your move. $47 in the middle, $278 behind.",
             options: [
               {
                 id: "check",
                 act: "check",
                 verdict: "wrong",
-                why: "You paid $25 to be here. Checking eight-high back is hoping for a club and giving ace-king a free look.",
+                why: "You paid $12 to be here. Checking eight-high back is hoping for a club and giving ace-king a free look.",
               },
               {
                 id: "small",
                 act: "bet",
                 size: 0.25,
                 verdict: "wrong",
-                why: "At $24, ace-king and pocket sixes shrug and call. You wanted them gone.",
+                why: "At $12, ace-king and pocket sixes shrug and call. You wanted them gone.",
               },
               {
                 id: "normal",
@@ -354,11 +354,11 @@ export const withAPlan: Lesson = {
                 act: "bet",
                 size: 1.5,
                 verdict: "wrong",
-                why: "The hands that fold to $145 were folding to $65. You'd be paying $80 extra to lose more to a queen.",
+                why: "The hands that fold to $70 were folding to $30. You'd be paying $40 extra to lose more to a queen.",
               },
             ],
             explain:
-              "$65 to win $97 breaks even at 40%, and they fold more than that. A big turn bet from a caller also looks exactly like what it often is: a hand that hit.",
+              "$30 to win $47 breaks even at 39%, and they fold more than that. A big turn bet from a caller also looks exactly like what it often is: a hand that hit.",
           },
         },
       ],
@@ -374,14 +374,14 @@ export const withAPlan: Lesson = {
         },
         {
           kind: "compare",
-          head: ["Turn, and they bet $75", "What's left of the reason", "Do"],
+          head: ["Turn, and they bet $35", "What's left of the reason", "Do"],
           rows: [
-            ["[Qc]", "Nine clubs, three other sixes, position, deep stacks", "Call"],
+            ["[Qc]", "Nine clubs, three other sixes, position, $243 behind", "Call"],
             ["[2d]", "Four sixes", "Fold"],
-            ["[Jd]", "Four sixes, four tens, deep stacks", "Close. Folding is fine"],
+            ["[Jd]", "Four sixes, four tens, $243 behind", "Close. Folding is fine"],
             ["[Kh]", "Four sixes, and a card they like", "Fold"],
           ],
-          note: "The first bet was $25 of curiosity. This one's $75 and there's another behind it.",
+          note: "The first call was $12 of curiosity. This one's $35, and there may be a river bet after it.",
         },
         {
           kind: "question",
@@ -391,19 +391,19 @@ export const withAPlan: Lesson = {
             concepts: ["implied-odds", "pot-odds"],
             kind: "choice",
             prompt:
-              "On [Qc] you have 12 cards that get there, about 26%, and $75 into $97 asks for 30%. Why is that a call?",
+              "On [Qc] you have 12 cards that get there, about 26%, and $35 into $47 asks for 30%. Why is that a call?",
             options: [
               {
                 id: "close",
-                label: "It's close enough, and I've already put $45 in",
+                label: "It's close enough, and I've already put $22 in",
                 verdict: "wrong",
-                why: "The $45 isn't yours any more. It doesn't get a vote.",
+                why: "The $22 isn't yours any more. It doesn't get a vote.",
               },
               {
                 id: "later",
-                label: "There's $880 behind, and a hidden straight or flush gets some of it",
+                label: "There's $243 behind, and a hidden straight or flush gets some of it",
                 verdict: "best",
-                why: "You're about $11 short on average. An extra $40 when it comes in covers that.",
+                why: "The call is about $5 short on its own. Win another $17 or so each time you get there and it's square.",
               },
               {
                 id: "bluff",
@@ -539,7 +539,7 @@ export const withAPlan: Lesson = {
                 think: "choose",
                 concepts: ["float", "semi-bluff"],
                 kind: "act",
-                prompt: "They bet $25, you called, they check.",
+                prompt: "They bet $12, you called, they check.",
                 options: [
                   {
                     id: "check",
@@ -563,7 +563,7 @@ export const withAPlan: Lesson = {
                 id: "bets-again",
                 changes: "action",
                 from: "start",
-                say: "Instead of checking, they bet **$75**.",
+                say: "Instead of checking, they bet **$35**.",
                 table: { spot: eightSevenBetAgain },
                 question: {
                   id: "bets-again",
@@ -571,7 +571,7 @@ export const withAPlan: Lesson = {
                   concepts: ["implied-odds", "flush-draw"],
                   kind: "act",
                   prompt:
-                    "$75 into $97. Twelve cards help, and there's $880 behind after you call.",
+                    "$35 into $47. Twelve cards help, and there's $243 behind after you call.",
                   options: [
                     {
                       id: "fold",
@@ -602,14 +602,14 @@ export const withAPlan: Lesson = {
                 id: "blank",
                 changes: "board",
                 from: "last",
-                say: "The same $75, but the turn is the [2d] and not the [Qc].",
+                say: "The same $35, but the turn is the [2d] and not the [Qc].",
                 table: { spot: eightSevenBlank },
                 question: {
                   id: "blank",
                   think: "choose",
                   concepts: ["pot-odds", "float"],
                   kind: "act",
-                  prompt: "$75 into $97, and you have eight-high with a gutshot.",
+                  prompt: "$35 into $47, and you have eight-high with a gutshot.",
                   options: [
                     {
                       id: "fold",
@@ -632,7 +632,7 @@ export const withAPlan: Lesson = {
                     },
                   ],
                   explain:
-                    "This is the version that happens most. It costs you $25, once, and it's already in the price of the good versions.",
+                    "This is the version that happens most. It costs you $12, once, and it's already in the price of the good versions.",
                 },
                 shift:
                   "The bet, the price and the person are the same as a moment ago. Eight of your twelve outs were clubs that never turned up, so this time nothing's left of the reason.",
@@ -648,7 +648,7 @@ export const withAPlan: Lesson = {
                   think: "choose",
                   concepts: ["slowplay", "free-card"],
                   kind: "act",
-                  prompt: "Same check, $97 in the middle.",
+                  prompt: "Same check, $47 in the middle.",
                   options: [
                     {
                       id: "check",
@@ -668,7 +668,7 @@ export const withAPlan: Lesson = {
                       act: "bet",
                       size: 1.2,
                       verdict: "wrong",
-                      why: "If it's a trap this is the worst size there is, and if it isn't, $65 did the job.",
+                      why: "If it's a trap this is the worst size there is, and if it isn't, $30 did the job.",
                     },
                   ],
                   explain:
@@ -692,7 +692,7 @@ export const withAPlan: Lesson = {
                   options: [
                     {
                       id: "lead",
-                      label: "Nothing. I bet $65 now and they fold the same hands",
+                      label: "Nothing. I bet $30 now and they fold the same hands",
                       verdict: "wrong",
                       why: "They might, but you'd be betting into everything they have, queens included. You haven't seen them give up.",
                     },
@@ -710,14 +710,14 @@ export const withAPlan: Lesson = {
                     },
                   ],
                   explain:
-                    "From the front you check, and most of the time it checks through. You get a card, and then on the river you can bet. It isn't hopeless. It's just worth much less than the button, so the $25 call on the flop should have been a fold with a lot of hands like this one.",
+                    "From the front you check, and most of the time it checks through. You get a card, and then on the river you can bet. You still win some of these. It's worth much less than the button, so from there the $12 call on the flop is a fold with most hands like this one.",
                 },
                 shift:
                   "The odds of a club or a six are the same from either seat. What you lost was the part of the call that wasn't about cards.",
               },
             ],
             lesson:
-              "The plan was never “hit something”. It was “see what they do, from the button, with a draw as backup”. Take away the seat or the read and the same two cards are worth a lot less.",
+              "The plan was “see what they do, from the button, with a draw as backup”. Take away the seat or the read and the same two cards are worth a lot less.",
           },
         },
       ],
@@ -814,7 +814,7 @@ export const withAPlan: Lesson = {
                 act: "raise",
                 size: 0.8,
                 verdict: "fine",
-                why: "Folds the same hands today. It costs $30 more than calling and folds nothing extra tomorrow.",
+                why: "Folds the same hands today. It costs $38 more than calling, to find out something the turn would have told you.",
               },
             ],
             explain:
@@ -930,7 +930,7 @@ export const withAPlan: Lesson = {
       table: { spot: checkedToYou },
       tags: {
         level: 2,
-        players: ["rec"],
+        players: ["reg"],
         street: "turn",
         depth: "normal",
         position: "in",
@@ -954,7 +954,7 @@ export const withAPlan: Lesson = {
             },
             {
               id: "missed",
-              label: "Queen-high, ace-high and pairs below the king",
+              label: "Ace-high, queen-high and pairs below the king",
               verdict: "best",
               why: "The ace-queens had nothing to begin with, and nines and tens don't like this card.",
             },
@@ -966,7 +966,7 @@ export const withAPlan: Lesson = {
             },
           ],
           explain:
-            "Someone who bets their good hands has just told you this isn't one. The king makes tens nervous too, though not everybody folds them.",
+            "Someone who bets their good hands has just told you this isn't one. The king makes nines and tens nervous too, though a lot of people won't fold those yet.",
         },
         {
           id: "take-it",
@@ -979,25 +979,25 @@ export const withAPlan: Lesson = {
               id: "check",
               act: "check",
               verdict: "fine",
-              why: "Ace-high wins some showdowns against queen-jack. It lets nines and tens off, though, and those can fold.",
+              why: "Ace-high wins some showdowns against queen-jack. It lets ace-queen and sevens off, though, and those would fold.",
             },
             {
               id: "bet",
               act: "bet",
               size: 0.65,
               verdict: "best",
-              why: "Nines, tens and ace-queen are all better than ace-ten, and all of them can let go here.",
+              why: "Ace-queen, sixes and sevens all beat ace-ten right now, and most of them let go here.",
             },
             {
               id: "big",
               act: "bet",
               size: 1.5,
               verdict: "wrong",
-              why: "$70 folds the hands $31 folds. When it's called, it's a king.",
+              why: "$70 folds the hands $30 folds. When it's called, it's a king.",
             },
           ],
           explain:
-            "The bet folds better hands, which is what a bluff is for. You called the flop to get to this exact spot.",
+            "It has to work two times in five, and against somebody who's just told you they missed it does better than that. Against a rec who calls any pair to the end it's much closer, and checking is fine.",
         },
       ],
     },
@@ -1049,11 +1049,11 @@ export const withAPlan: Lesson = {
     },
     {
       id: "eights-means-it",
-      table: { spot: eightsMeansIt, at: { street: "flop", acts: 1 } },
+      table: { spot: eightsMeansIt },
       tags: {
         level: 2,
         players: ["nit"],
-        street: "flop",
+        street: "turn",
         depth: "normal",
         position: "in",
         pot: "single",
@@ -1064,6 +1064,7 @@ export const withAPlan: Lesson = {
           id: "flop",
           think: "choose",
           concepts: ["nit", "pot-odds"],
+          at: { street: "flop", acts: 1 },
           kind: "act",
           prompt: "[8h 8d] on [Qs 7d 3c]. The nit raised and bets $12 into $23.",
           options: [
@@ -1094,27 +1095,28 @@ export const withAPlan: Lesson = {
           id: "turn",
           think: "choose",
           concepts: ["nit", "barrel"],
-          kind: "choice",
+          kind: "act",
           prompt:
             "Say you called. The turn's the [2h] and they bet $30 into $47. Twice tonight they've bet a turn, and showed aces and a set.",
           options: [
             {
               id: "call",
-              label: "Call. The deuce didn't help them",
+              act: "call",
               verdict: "wrong",
-              why: "It didn't have to. They're not betting because of the deuce.",
+              why: "The deuce didn't help them. It didn't have to: they had it before the deuce.",
             },
             {
               id: "fold",
-              label: "Fold. Ace-king would have stopped",
+              act: "fold",
               verdict: "best",
               why: "The one hand you called to beat just left the list.",
             },
             {
               id: "raise",
-              label: "Raise. A nit can fold a queen",
+              act: "raise",
+              size: 0.6,
               verdict: "wrong",
-              why: "Sometimes they can. Not often enough for $90 when it's also aces and sets.",
+              why: "A nit can fold a queen now and then. Not often enough for $95 when it's also aces and sets.",
             },
           ],
           explain:
@@ -1175,11 +1177,11 @@ export const withAPlan: Lesson = {
     },
     {
       id: "whole-float",
-      table: { spot: kingQueen, at: { street: "flop", acts: 1 } },
+      table: { spot: kingQueen },
       tags: {
         level: 3,
         players: ["rec"],
-        street: "flop",
+        street: "river",
         depth: "deep",
         position: "in",
         pot: "single",
@@ -1190,6 +1192,7 @@ export const withAPlan: Lesson = {
           id: "flop",
           think: "choose",
           concepts: ["float", "backdoor"],
+          at: { street: "flop", acts: 1 },
           kind: "act",
           prompt:
             "[Ks Qs] on [Js 8h 3d], $12 into $23, from somebody who goes quiet on turns unless they have it.",
@@ -1216,60 +1219,66 @@ export const withAPlan: Lesson = {
           id: "turn",
           think: "choose",
           concepts: ["semi-bluff"],
-          kind: "choice",
+          at: { street: "turn", acts: 1 },
+          kind: "act",
           prompt:
             "The turn is the [5s] and they check. $47 in the middle, and you have a flush draw now.",
           options: [
             {
               id: "check",
-              label: "Check and take the free card",
-              verdict: "wrong",
-              why: "It's tempting to protect a draw. But they've quit, and a normal bet wins it right there more often than not.",
+              act: "check",
+              verdict: "fine",
+              why: "The free card is worth something. But they've quit, and a normal bet wins it right there about half the time.",
             },
             {
               id: "bet",
-              label: "Bet about $30",
+              act: "bet",
+              size: 0.64,
               verdict: "best",
-              why: "Ace-high and small pairs go, and any spade, king or queen can win it when they don't.",
+              why: "Ace-high and the small pairs go, and any spade, king or queen can win it when they don't.",
             },
             {
               id: "small",
-              label: "Bet $10 to see where I am",
+              act: "bet",
+              size: 0.21,
               verdict: "wrong",
-              why: "Where you are is king-high. $10 gets called by the hands you wanted to fold.",
+              why: "To see where you are? You're at king-high. $10 gets called by the hands you wanted to fold.",
             },
           ],
-          explain: "They check, you bet. The spade only made it easier.",
+          explain:
+            "They check, you bet. It needs to work 39% of the time with nothing, and you have nine spades, three kings and three queens for when it doesn't.",
         },
         {
           id: "river",
           think: "choose",
           concepts: ["bluff", "barrel"],
-          kind: "choice",
+          kind: "act",
           prompt:
-            "They call. The river's the [2c], they check again, and there's $107 in the pot. You missed. Now?",
+            "They called. The river's the [2c], they check again, and there's $107 in the pot. You missed.",
           options: [
             {
               id: "fire",
-              label: "Bet $75. I started this, I'll finish it",
+              act: "bet",
+              size: 0.7,
               verdict: "wrong",
               why: "They checked and called $30. A rec who does that has a jack or an eight, and has decided about it.",
             },
             {
               id: "give-up",
-              label: "Check, and lose to a pair",
+              act: "check",
               verdict: "best",
-              why: "The folding hands folded on the turn. Who's left to bluff?",
+              why: "You'll lose to a pair. The hands that fold did it on the turn.",
             },
             {
               id: "small",
-              label: "Bet $25. It only has to work one time in five",
+              act: "bet",
+              size: 0.23,
               verdict: "wrong",
-              why: "And it'll work about one time in twenty against a pair at that price.",
+              why: "It only has to work one time in five, true. Anyone with a pair pays $25 to see what you've been up to.",
             },
           ],
           explain:
-            "Name the hand that calls $30 on the turn and folds $75 on the river to nothing new. Against this player it's hard. The plan was to win it on the turn; it got called; that's the end of the plan.",
+            "Name the hand that calls $30 on the turn and folds $75 on the river to nothing new. Sevens, sometimes. A jack, hardly ever, and jacks are most of it. $75 has to work 41% of the time and you're a few short. The plan was to win it on the turn. It got called, and that's the end of the plan.",
         },
       ],
     },

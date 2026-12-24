@@ -2,26 +2,8 @@ import type { Spot } from "../../../spot";
 import type { Lesson } from "../../types";
 import { aceQueen, stop, tens } from "./spots";
 
-const whaleOnTheRight: Spot = {
-  id: "whole-hand.kj-whale-right",
-  hero: "BTN",
-  cards: "Kh Jd",
-  villains: {
-    CO: { type: "whale", notes: "In five of the last six hands. Third buy-in, great mood." },
-  },
-  line: { pre: "CO call" },
-};
-const whaleOnTheLeft: Spot = {
-  id: "whole-hand.kj-whale-left",
-  hero: "CO",
-  cards: "Kh Jd",
-  villains: {
-    BTN: { type: "whale", notes: "In five of the last six hands. Third buy-in, great mood." },
-  },
-  line: { pre: "HJ fold" },
-};
-
-const foldedAlready: Spot = {
+/** You're out of it on the button. The nit bets three times and the rec keeps calling. */
+const watchingAlong: Spot = {
   id: "whole-hand.watching-along",
   stack: 300,
   hero: "BTN",
@@ -33,151 +15,47 @@ const foldedAlready: Spot = {
     },
     BB: { type: "rec", notes: "Defends the big blind as if somebody were stealing their car." },
   },
-  line: { pre: "UTG raise 12" },
+  line: {
+    pre: "UTG raise 12, BTN fold, BB call",
+    flop: { cards: "Kd 8s 3c", acts: "BB check, UTG bet 15, BB call" },
+    turn: { card: "6h", acts: "BB check, UTG bet 35, BB call" },
+    river: { card: "2s", acts: "BB check, UTG bet 80" },
+  },
+};
+
+/** Out of this one too. Somebody who never bets, bets. */
+const stationWakesUp: Spot = {
+  id: "whole-hand.station-wakes-up",
+  stack: 300,
+  hero: "SB",
+  cards: "Qc 3d",
+  villains: {
+    HJ: { type: "rec", notes: "Raised, bet twice, then lost interest." },
+    BTN: { type: "station", notes: "Your note from last time: “Calls everything. Never bets.”" },
+  },
+  line: {
+    pre: "HJ raise 12, BTN call, SB fold, BB fold",
+    flop: { cards: "Th 8h 4c", acts: "HJ bet 18, BTN call" },
+    turn: { card: "2s", acts: "HJ bet 40, BTN call" },
+    river: { card: "Kd", acts: "HJ check, BTN bet 90" },
+  },
 };
 
 export const gameNight: Lesson = {
   id: "whole-hand.game-night",
   title: "The habits around the game",
   asks: "What do I do between hands?",
-  summary: "You fold most of them. What to watch, where to sit, how much to bring, and when to go.",
+  summary: "You fold most of them. What to watch, how to guess, what to write down afterwards.",
   teaches: ["read"],
   steps: [
     {
-      id: "where-to-sit",
-      title: "Two chairs left",
-      table: stop(whaleOnTheRight, "pre", 1),
-      blocks: [
-        {
-          kind: "text",
-          text: "You get here late and there are two empty chairs, one each side of the person having the most fun. The one to their left means they act before you nearly all night. That's the chair you're in now: they've limped, and you've got king-jack on the button.",
-        },
-        {
-          kind: "question",
-          question: {
-            id: "kj-seat",
-            think: "choose",
-            concepts: ["isolation", "whale", "position"],
-            kind: "act",
-            prompt: "The whale limps. Everybody else has folded to you.",
-            options: [
-              { id: "fold", act: "fold", verdict: "wrong", why: "This is the pot you came for." },
-              {
-                id: "limp",
-                act: "call",
-                verdict: "wrong",
-                why: "You've got them where you want them, and you're letting the blinds in.",
-              },
-              {
-                id: "raise",
-                act: "raise",
-                to: 15,
-                verdict: "best",
-                why: "They'll call. The blinds won't. You'll see what they do first on every street.",
-              },
-            ],
-            explain:
-              "King-jack's a decent hand. From this chair, against this person, it's a very good one, and you'll get to do it all night. Where you sit decides that before any cards are dealt.",
-          },
-        },
-      ],
-    },
-    {
-      id: "the-other-chair",
-      title: "The other one",
-      blocks: [
-        {
-          kind: "what-if",
-          whatIf: {
-            id: "chairs",
-            title: "Which side of the fun",
-            start: {
-              table: stop(whaleOnTheRight, "pre", 1),
-              question: {
-                id: "why-this-chair",
-                think: "goal",
-                concepts: ["position", "whale"],
-                kind: "choice",
-                prompt: "What are you getting from sitting on the whale's left?",
-                options: [
-                  {
-                    id: "last",
-                    label: "They move before you do, nearly all night",
-                    verdict: "best",
-                    why: "You see whether they're in before you put in a dollar, and then you're last on every street.",
-                  },
-                  {
-                    id: "cards",
-                    label: "More hands that are worth playing",
-                    verdict: "wrong",
-                    why: "The same cards come to both chairs. You just get to play them with more to go on.",
-                  },
-                  {
-                    id: "bluff",
-                    label: "They'll be easier to bluff from there",
-                    verdict: "wrong",
-                    why: "There's no chair that does that.",
-                  },
-                ],
-                explain:
-                  "Loose money on your right, where it moves first. If there's somebody you'd rather not have behind you, like a good reg, the right is a fine place for them too.",
-              },
-            },
-            twists: [
-              {
-                id: "moved",
-                changes: "position",
-                from: "start",
-                say: "Now you took the other chair. You're in the cutoff and the whale's on the button, still to act.",
-                table: { spot: whaleOnTheLeft },
-                question: {
-                  id: "kj-left",
-                  think: "choose",
-                  concepts: ["position", "whale"],
-                  kind: "act",
-                  prompt: "Same king-jack, folded to you.",
-                  options: [
-                    {
-                      id: "fold",
-                      act: "fold",
-                      verdict: "wrong",
-                      why: "It's still a good hand, with only three people behind you.",
-                    },
-                    {
-                      id: "limp",
-                      act: "call",
-                      verdict: "wrong",
-                      why: "The whale comes in, the blinds come in, and you're first of the lot after the blinds.",
-                    },
-                    {
-                      id: "raise",
-                      act: "raise",
-                      to: 12,
-                      verdict: "best",
-                      why: "Still a raise. The whale will call behind you, and you'll have to go first when they do.",
-                    },
-                  ],
-                  explain:
-                    "It's the same raise and a worse night. They'll call with the button, you'll bet into them without knowing anything, and the free cards will be theirs.",
-                },
-                shift:
-                  "Your cards and your play stayed the same. What went is everything that comes after: seeing what they do first, three times a hand, for four hours.",
-              },
-            ],
-            lesson:
-              "Pick the chair if you get the choice. Then leave it alone. Asking to move every time the whale does wins a few dollars, and people notice. It's not worth being that person.",
-          },
-        },
-      ],
-    },
-    {
       id: "what-to-watch",
       title: "You're not in this one",
-      table: { spot: foldedAlready },
+      table: stop(watchingAlong, "pre", 1),
       blocks: [
         {
           kind: "text",
-          text: "You'll fold four hands in five. That's most of the evening, and it's when you learn the most, because you've got nothing to be nervous about.\n\nTwo habits. Look at your cards when it's your turn, and at people until then. And play the hand along: before the river, say in your head what each of them has. Then see.",
+          text: "You'll fold about four hands in five. That's most of the evening, and it's when you learn the most, because you've got nothing to be nervous about.",
         },
         {
           kind: "question",
@@ -193,7 +71,7 @@ export const gameNight: Lesson = {
                 id: "phone",
                 label: "Check the score",
                 verdict: "wrong",
-                why: "We've all done it. It's why the rec's river bluff will be a surprise to you.",
+                why: "We've all done it. It's why the rec's river bluff will come as a surprise.",
               },
               {
                 id: "tells",
@@ -209,24 +87,62 @@ export const gameNight: Lesson = {
               },
             ],
             explain:
-              "Guessing first is what makes it work. If you only look at the cards when they come over, it'll feel as though you knew all along.",
+              "The guess has to come first. If you only look when the cards come over, it'll feel as though you knew all along.",
           },
-        },
-        {
-          kind: "callout",
-          tone: "key",
-          title: "By the end of the first hour",
-          text: "Three questions about each person. Do they **raise** their good hands, or just call? Do they **pay** river bets? Do they **bet** when it's checked to them? Those three cover most of what you'll need to know.",
         },
       ],
     },
     {
-      id: "the-dull-stuff",
-      title: "The dull stuff",
+      id: "play-it-along",
+      title: "Play it along",
+      table: { spot: watchingAlong },
       blocks: [
         {
           kind: "text",
-          text: "**Buy in** for an amount you can play properly with. If a $90 river bet makes you think about the car, the money's too big, and you'll play every big pot badly. Sitting with less is fine too. It's a simpler game.\n\n**Get up** now and then. Eat something. Three hours in, everybody's worse than they were, and the one who's had a walk is worse by less.\n\n**Write it down after**, not at the table. One line a hand, one line a person. Nobody likes playing next to somebody who's taking minutes.",
+          text: "So you're out, and they're off. The big blind called, then called $15, then called $35. The nit has just bet $80, and nobody has said anything yet.\n\nThis is the four questions without the last one. You don't have to choose. You only have to say what each of them has, and it's free.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "guess-the-rec",
+            think: "read",
+            concepts: ["range", "read"],
+            kind: "choice",
+            prompt: "Put the **big blind** into words before the cards come over.",
+            options: [
+              {
+                id: "pair",
+                label: "A king with a bad kicker, or an eight they like",
+                verdict: "best",
+                why: "Two calls on a dry board is a pair. A better king might have re-raised before the flop, and two pair would have raised since.",
+              },
+              {
+                id: "draw",
+                label: "A draw that's been hanging on",
+                verdict: "wrong",
+                why: "To what? King-eight-three with three suits. There's hardly a draw out there.",
+              },
+              {
+                id: "monster",
+                label: "Three of something, waiting to pounce",
+                verdict: "wrong",
+                why: "It happens. A rec with a set has usually pounced by now, twice.",
+              },
+            ],
+            explain:
+              "Say it in groups, then say what they'll do. “An eight, and it'll call.” Now you've got something the showdown can agree or disagree with.",
+          },
+        },
+      ],
+    },
+    {
+      id: "what-you-got",
+      title: "And they turn them over",
+      table: { spot: watchingAlong },
+      blocks: [
+        {
+          kind: "text",
+          text: "The big blind sighs and calls. The nit has [As Ad]. The big blind shows [8h 7h] and says “I knew it”.\n\nYou've just been shown two people's cards for nothing. Tomorrow you'll remember who won. That's the part you don't need.",
         },
         {
           kind: "question",
@@ -235,46 +151,102 @@ export const gameNight: Lesson = {
             think: "read",
             concepts: ["read"],
             kind: "choice",
-            prompt: "Four notes about the same friend. Which one helps you next Friday?",
+            prompt: "Four notes on that hand. Which one helps you next Friday?",
             options: [
               {
                 id: "label",
-                label: "“Terrible player. No idea what they're doing”",
+                label: "“Big blind: terrible player. No idea”",
                 verdict: "wrong",
                 why: "At what? Calling too much and folding too much are opposites, and you play them in opposite ways.",
               },
               {
                 id: "action",
-                label: "“Called $70 on the river with fours. Didn't take long”",
+                label: "“Called $80 on the river with second pair, into the nit”",
                 verdict: "best",
-                why: "What they did, with what, for how much. You can use that in a hand.",
+                why: "What they did, with what, for how much. You know what to bet them next time you've got a king.",
               },
               {
                 id: "result",
-                label: "“Lost $300 to them on the last hand. Lucky”",
+                label: "“Nit won a big one off the big blind”",
                 verdict: "wrong",
-                why: "That's a note about you.",
+                why: "True, and there's nothing to do with it.",
               },
               {
                 id: "vibe",
-                label: "“Seems tricky”",
+                label: "“Seems unhappy. Might tilt”",
                 verdict: "wrong",
-                why: "Based on something, probably. Write down the something.",
+                why: "They might. Then you'll see it in their next few hands, and that's what to write down.",
               },
             ],
             explain:
-              "An action, a hand and a size. After three of those you can put your own word on them, and you'll know where it came from.",
+              "An action, a hand and a size. After three of those you can put your own word on somebody, and you'll know where the word came from.\n\nWrite it in the car. Nobody likes playing next to a person taking minutes.",
           },
         },
       ],
     },
     {
-      id: "your-three",
-      title: "And be good company",
+      id: "three-questions",
+      title: "By the end of the first hour",
       blocks: [
         {
           kind: "text",
-          text: "None of this section is science. Nobody has measured what a good chair is worth in a friend's kitchen. It's what people who've played for a long time say they'd tell themselves.\n\nOne of those things comes up more than any other: be somebody people like playing with. Pay quickly, lose politely, win quietly, and don't explain to people what they did wrong. In a room full of friends that isn't a strategy. It also happens to be the best one there is, because the game's still on next week.",
+          text: "You can't watch everything, so watch for three things about each person. Do they **raise** their good hands, or just call? Do they **pay** river bets? Do they **bet** when it's checked to them?\n\nWith those three you know what their raise means, what to do with your good hands, and what to do with your checks. The rest can wait until you're bored.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "which-answer",
+            think: "read",
+            concepts: ["read", "tendency"],
+            kind: "sort",
+            prompt: "Six things you saw between hands. Which of the three does each one answer?",
+            buckets: [
+              { id: "raise", label: "Raise good hands?" },
+              { id: "pay", label: "Pay rivers?" },
+              { id: "stab", label: "Bet when checked to?" },
+            ],
+            items: [
+              {
+                id: "set",
+                label: "Just called twice, then turned over a set",
+                in: "raise",
+                why: "So their calls can hide a monster. Go slower when they keep calling.",
+              },
+              { id: "fours", label: "Looked up $70 on the end with fours", in: "pay" },
+              {
+                id: "quick",
+                label: "Two checks, and their $20 is in before the second one's finished",
+                in: "stab",
+                why: "Check a good hand to them and let it happen.",
+              },
+              { id: "limp", label: "Limped, called a raise, showed aces", in: "raise" },
+              { id: "muck", label: "Showed top pair as they folded it to $90", in: "pay" },
+              {
+                id: "back",
+                label: "Checked it back twice, then showed king-high",
+                in: "stab",
+                why: "A quiet one. When this person does bet, there's a hand.",
+              },
+            ],
+            explain:
+              "One showdown is a start, two is a habit. If the third one disagrees, believe it and cross something out.",
+          },
+        },
+      ],
+    },
+    {
+      id: "check-yourself",
+      title: "Once an hour, you",
+      blocks: [
+        {
+          kind: "text",
+          text: "There's one more person to watch. Now and then, when nothing's wrong, ask what the last three pots went to showdown with.\n\nIf you know, carry on. If you don't, you've stopped looking, and you'll be playing your own two cards until you get up. So get up. Eat something, walk round the block. Three hours in, everybody's worse than they were, and whoever's had a break is worse by less.",
+        },
+        {
+          kind: "callout",
+          tone: "trap",
+          title: "Waiting for a bad beat to take a break",
+          text: "By then you need the break and don't want it. The good time is after a pot you weren't in.",
         },
         {
           kind: "question",
@@ -284,93 +256,28 @@ export const gameNight: Lesson = {
             concepts: ["read"],
             kind: "say",
             prompt:
-              "Three things for next Friday. One to do before you sit down, one to watch for, one to stop doing.",
+              "Three things for next Friday. One to find out about a real person in our game, one time you'll get up, one thing you'll stop doing.",
             model:
-              "Before: decide I'm leaving at two buy-ins down. Watch: who pays rivers, starting with whoever's on my left. Stop: calling a raise from the big blind with any two suited cards.",
+              "Find out: does whoever's on my left pay rivers? Get up: at ten, whatever's happening. Stop: calling a raise from the big blind with any two suited cards.",
             points: [
-              "Something decided before the first hand",
-              "Something about a real person in our game",
+              "A question about a person that a showdown could answer",
+              "A break you've decided on already",
               "One thing you'll stop",
             ],
             explain:
-              "Three's enough. You'll remember one of them, and that's still one better than last Friday.",
+              "You'll remember one of them, and that's one better than last Friday.\n\nAnd be good company while you're at it. Pay quickly, win quietly, and don't tell people what they did wrong. The game has to still be on next week.",
           },
         },
       ],
     },
   ],
   takeaways: [
-    "Sit with the loose money on your right, if you get the choice.",
     "Guess what they have before they show it. Do it in the hands you've folded.",
     "First hour, each person: do they raise good hands, pay rivers, bet when checked to?",
-    "Bring an amount you can lose, get up now and then, and be good company.",
+    "A note is an action, a hand and a size. Write it down afterwards.",
+    "Can't say what the last three pots were won with? Get up for ten minutes.",
   ],
   drills: [
-    {
-      id: "pick-a-chair",
-      tags: { level: 1 },
-      questions: [
-        {
-          id: "chair-maniac",
-          think: "goal",
-          concepts: ["position", "maniac"],
-          kind: "choice",
-          prompt:
-            "Two chairs. In one, the maniac is on your right. In the other, they're on your left. Everybody else is about the same. Where?",
-          options: [
-            {
-              id: "left",
-              label: "Maniac on your left",
-              verdict: "wrong",
-              why: "You call $2, they make it $17, and it's back on you. Repeat until one of you goes home.",
-            },
-            {
-              id: "right",
-              label: "Maniac on your right",
-              verdict: "best",
-              why: "You see the raise before you decide. Then you can fold the junk, call with position, or make it a big one.",
-            },
-            {
-              id: "far",
-              label: "Doesn't matter with a maniac",
-              verdict: "wrong",
-              why: "It matters most with them. They do something nearly every hand.",
-            },
-          ],
-          explain:
-            "Anybody who puts in a lot of money without waiting: you'd like them to do it before you've done anything.",
-        },
-        {
-          id: "chair-nit",
-          think: "goal",
-          concepts: ["position", "nit", "blinds"],
-          kind: "choice",
-          prompt: "So who would you like on your **left**?",
-          options: [
-            {
-              id: "nits",
-              label: "People who fold",
-              verdict: "best",
-              why: "When you raise the button, they're the blinds. They'll let you have it, politely, all night.",
-            },
-            {
-              id: "whales",
-              label: "People who call",
-              verdict: "wrong",
-              why: "They'll be calling you from behind, with position. Send them to the other side.",
-            },
-            {
-              id: "regs",
-              label: "The best player at the table",
-              verdict: "wrong",
-              why: "They'd be delighted. They want you on their right for the same reasons.",
-            },
-          ],
-          explain:
-            "Tight people on your left cost you nothing. Everyone else there costs you a little, all night.",
-        },
-      ],
-    },
     {
       id: "guess-the-limper",
       table: { spot: aceQueen },
@@ -388,7 +295,7 @@ export const gameNight: Lesson = {
               id: "queen",
               label: "Queen-jack. I can just feel it",
               verdict: "wrong",
-              why: "It's in there, eight ways. That's a guess at a hand, and you'll be “wrong” most of the time without learning much.",
+              why: "It's in there, eight ways. But guess one hand and you'll be “wrong” most of the time without learning much.",
             },
             {
               id: "anything",
@@ -422,7 +329,7 @@ export const gameNight: Lesson = {
           options: [
             {
               id: "flush",
-              label: "[Ad 5d]",
+              label: "[Ad 6d]",
               right: false,
               why: "You had flushes in there. They're allowed to turn up.",
             },
@@ -445,13 +352,14 @@ export const gameNight: Lesson = {
               why: "They'd have raised that on the flop, you said. So maybe they don't raise all their good hands.",
             },
           ],
-          explain: "Winning or losing isn't the news. The news is a hand you'd crossed off.",
+          explain:
+            "You can win this and still have been wrong, or lose it and have been right. What matters is whether the hand was on your list.",
         },
       ],
     },
     {
       id: "nit-and-the-blind",
-      table: { spot: foldedAlready },
+      table: stop(watchingAlong, "pre", 1),
       tags: { level: 1, players: ["nit", "rec"], street: "pre" },
       questions: [
         {
@@ -484,7 +392,7 @@ export const gameNight: Lesson = {
           concepts: ["read"],
           kind: "choice",
           prompt:
-            "The rec calls in the big blind, and you know plenty about the nit already. What would you most like to find out from this hand?",
+            "The big blind's about to call, and you know plenty about the nit already. What would you most like to find out from this hand?",
           options: [
             {
               id: "who",
@@ -494,9 +402,9 @@ export const gameNight: Lesson = {
             },
             {
               id: "pay",
-              label: "Whether the rec pays the nit off",
+              label: "How far the big blind goes with a pair",
               verdict: "best",
-              why: "The nit has it, everybody knows it, and the rec's got a pair. What they do tells you how you'll be betting your good hands at them.",
+              why: "You've never seen it, and it decides how you'll bet your own good hands at them.",
             },
             {
               id: "nit",
@@ -507,6 +415,69 @@ export const gameNight: Lesson = {
           ],
           explain:
             "Pick the thing you don't know yet. After an hour, that's usually about the people who play a lot of hands.",
+        },
+      ],
+    },
+    {
+      id: "the-note-was-wrong",
+      table: { spot: stationWakesUp },
+      tags: { level: 3, players: ["rec", "station"], street: "river" },
+      questions: [
+        {
+          id: "wakes-up",
+          at: { street: "river", acts: 1 },
+          think: "read",
+          concepts: ["station", "range"],
+          kind: "pick",
+          prompt:
+            "You folded a long time ago. The rec raised, bet $18 and $40, then checked the [Kd]. The station called all the way. Before the station does anything: which of these are they likely to have?",
+          options: [
+            { id: "ten", label: "[Jc Ts]", right: true },
+            {
+              id: "hearts",
+              label: "[Jh 9h]",
+              right: true,
+              why: "Flush draw and a straight draw. They were never folding that.",
+            },
+            { id: "eight", label: "[Ad 8d]", right: true },
+            {
+              id: "air",
+              label: "[Qd 5s]",
+              right: false,
+              why: "Even here. Forty dollars with nothing at all, and no card that helps.",
+            },
+          ],
+          explain: "Any pair and any draw, the usual list. Now see what they do with it.",
+        },
+        {
+          id: "amend",
+          think: "read",
+          concepts: ["read", "tendency"],
+          kind: "choice",
+          prompt:
+            "They bet $90. The rec calls with a ten, and the station turns over [Jh 9h], a draw that missed everything. Your note says “Never bets”. What do you do with it?",
+          options: [
+            {
+              id: "new-label",
+              label: "Cross it out. They're a bluffer, call them down",
+              verdict: "wrong",
+              why: "One hand. You were too sure of the first label and you'd be too sure of this one.",
+            },
+            {
+              id: "fluke",
+              label: "Leave it. Everybody does something odd once a night",
+              verdict: "wrong",
+              why: "Somebody paid $90 to see that. It's the best evidence you've had about this person.",
+            },
+            {
+              id: "add",
+              label: "Change it: “Bet a missed draw on the river, once, after a check”",
+              verdict: "best",
+              why: "Exactly what happened. Next time a draw misses and you check to them, one pair is worth a second look.",
+            },
+          ],
+          explain:
+            "“Never” was the mistake in the old note. Write what you saw and the note can grow. Write a verdict and all you can do is tear it up.",
         },
       ],
     },
@@ -582,82 +553,61 @@ export const gameNight: Lesson = {
       ],
     },
     {
-      id: "how-much-to-bring",
+      id: "eleven-oclock",
       tags: { level: 1 },
       questions: [
         {
-          id: "buy-in",
-          think: "goal",
-          concepts: ["effective-stack"],
+          id: "hourly",
+          think: "choose",
+          concepts: ["tilt", "read"],
           kind: "choice",
           prompt:
-            "You can buy in for $100 or $200. Two hundred makes you a bit nervous this month. What should you sit down with?",
+            "Eleven o'clock. Nothing's gone wrong and you're about even. You want to know if you're still playing well. What do you check?",
           options: [
             {
-              id: "hundred",
-              label: "$100, and play it properly",
+              id: "stack",
+              label: "Your stack, against what you bought in for",
+              verdict: "wrong",
+              why: "That's how the cards went. You can play badly for an hour and be up.",
+            },
+            {
+              id: "pots",
+              label: "What the last three pots were won with",
               verdict: "best",
-              why: "Fifty blinds is a real stack. Top pair plays itself more often, and you'll make the right call on the river because you can afford to.",
+              why: "If you know, you've been watching. It takes five seconds and you can't fool it.",
             },
             {
-              id: "two",
-              label: "$200, because a full stack wins more",
-              verdict: "wrong",
-              why: "It wins more for somebody who isn't counting it. Scared money folds the best hand.",
-            },
-            {
-              id: "forty",
-              label: "$40, and hope to spin it up",
-              verdict: "wrong",
-              why: "You'd be all in with the first decent hand and out by eight. You came to play.",
+              id: "feel",
+              label: "Whether you feel tired",
+              verdict: "fine",
+              why: "Worth asking. People are generous with themselves about this one, that's all.",
             },
           ],
           explain:
-            "The right amount is the one you've stopped thinking about once it's chips. That changes from month to month, and it's nobody else's business.",
+            "It's the same test as after a bad beat: can you say what other people have? Try it when you're fine, and you'll know what “fine” sounds like.",
         },
       ],
     },
     {
-      id: "stay-or-go",
+      id: "one-each",
       tags: { level: 2 },
       questions: [
         {
-          id: "late",
-          think: "choose",
-          concepts: ["tilt", "read"],
-          kind: "sort",
-          prompt: "12:30 in the morning. Stay, or go?",
-          buckets: [
-            { id: "stay", label: "Stay" },
-            { id: "go", label: "Go" },
-          ],
-          items: [
-            {
-              id: "down-fine",
-              label: "Down $80, wide awake, and the whale just rebought",
-              in: "stay",
-            },
-            {
-              id: "up-tired",
-              label: "Up $200, and you've just missed your turn twice",
-              in: "go",
-              why: "You're tired. It's been a good night. Those go nicely together.",
-            },
-            {
-              id: "even-regs",
-              label: "Even, and the only ones left are the two best players",
-              in: "go",
-              why: "Unless you're enjoying it, which counts.",
-            },
-            { id: "stuck", label: "Down three buy-ins and wanting it back tonight", in: "go" },
-            {
-              id: "up-good",
-              label: "Up $200, playing well, everyone's still having fun",
-              in: "stay",
-            },
+          id: "one-each-say",
+          think: "read",
+          concepts: ["read", "tendency"],
+          kind: "say",
+          prompt:
+            "Pick the two people you play against most. One line each: something you saw them do, with what hand, for how much.",
+          model:
+            "Sam: called $60 on a river with ace-high, was good. Jo: check-raised a turn to $90 with a set, and I've never seen it with less.",
+          points: [
+            "An action, not an opinion",
+            "The hand they had, if you saw it",
+            "Roughly how much it was for",
           ],
           explain:
-            "Whether you're up or down hardly comes into it. Are you playing well, and are they people you do well against? The number on your stack just makes it hard to ask.",
+            "If you got stuck on one of them, that's your job for Friday. Five years of playing together and all most of us have is “loose”.",
         },
       ],
     },

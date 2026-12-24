@@ -10,8 +10,7 @@ export const stop = (spot: Spot, street: SpotPoint["street"], acts: number): Spo
 /** Ace-jack on a paired jack-high board, re-raised, first to act: the plan and what cancels it. */
 export const aceJack: Spot = {
   id: "whole-hand.aj-paired",
-  blinds: [2, 5],
-  stack: 600,
+  stack: 300,
   hero: "SB",
   cards: "Ac Jh",
   villains: {
@@ -21,8 +20,8 @@ export const aceJack: Spot = {
     },
   },
   line: {
-    pre: "CO raise 15, SB raise 75, BB fold, CO call",
-    flop: { cards: "Js 8s 8d", acts: "SB bet 75, CO call" },
+    pre: "CO raise 8, SB raise 40, BB fold, CO call",
+    flop: { cards: "Js 8s 8d", acts: "SB bet 40, CO call" },
     turn: { card: "3h", acts: "" },
   },
 };
@@ -32,7 +31,7 @@ export const aceJackAceTurn = vary(aceJack, {
 });
 export const aceJackRaised = vary(aceJack, {
   id: "whole-hand.aj-paired-raised",
-  line: { flop: { cards: "Js 8s 8d", acts: "SB bet 75, CO raise 225" }, turn: null },
+  line: { flop: { cards: "Js 8s 8d", acts: "SB bet 40, CO raise 120" }, turn: null },
 });
 
 /** Ace-queen against a limper: three streets of value. */
@@ -76,8 +75,7 @@ export const aceQueenRaised = vary(aceQueen, {
 /** Eight-seven: a draw that grows, misses, and asks whether to finish. */
 export const eightSeven: Spot = {
   id: "whole-hand.87-draw",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "8s 7s",
   villains: {
@@ -88,9 +86,9 @@ export const eightSeven: Spot = {
     },
   },
   line: {
-    pre: "BTN raise 20, BB call",
-    flop: { cards: "Kc 9s 6h", acts: "BB check, BTN bet 25, BB call" },
-    turn: { card: "2s", acts: "BB check, BTN bet 80, BB call" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Kc 9s 6h", acts: "BB check, BTN bet 13, BB call" },
+    turn: { card: "2s", acts: "BB check, BTN bet 40, BB call" },
     river: { card: "3d", acts: "BB check" },
   },
 };
@@ -107,7 +105,7 @@ export const eightSevenHero = vary(eightSeven, {
   villains: {
     BB: {
       type: "rec",
-      notes: "An hour ago they called $180 on a river with third pair. They were right.",
+      notes: "An hour ago they called $90 on a river with third pair. They were right.",
     },
   },
 });
@@ -115,8 +113,6 @@ export const eightSevenHero = vary(eightSeven, {
 /** Tens on queen-jack-nine: check the turn, then the shove. */
 export const tens: Spot = {
   id: "whole-hand.tens-shove",
-  blinds: [2, 5],
-  stack: 400,
   hero: "BTN",
   cards: "Ts Tc",
   villains: {
@@ -127,8 +123,8 @@ export const tens: Spot = {
     },
   },
   line: {
-    pre: "BTN raise 20, BB call",
-    flop: { cards: "Qs Jd 9d", acts: "BB check, BTN bet 20, BB call" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Qs Jd 9d", acts: "BB check, BTN bet 10, BB call" },
     turn: { card: "5h", acts: "BB check, BTN check" },
     river: { card: "3d", acts: "BB allin" },
   },
@@ -138,8 +134,8 @@ export const tensRec = vary(tens, {
   villains: { BB: { type: "rec", notes: "Hasn't put a stack in without a big hand yet." } },
 });
 export const tensSmall = vary(tens, {
-  id: "whole-hand.tens-sixty",
-  line: { river: { card: "3d", acts: "BB bet 60" } },
+  id: "whole-hand.tens-small-bet",
+  line: { river: { card: "3d", acts: "BB bet 30" } },
 });
 
 /** Two pair, five ways, with queen-ten getting there on the turn. */

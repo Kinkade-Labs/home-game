@@ -69,18 +69,17 @@ const aceEight: Spot = {
 };
 const sevensRaise: Spot = {
   id: "facing-bets.sevens-value-raise",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BB",
   cards: "7h 7c",
   villains: {
     CO: { type: "rec", notes: "Loves an ace. Bets small when the kicker worries them." },
   },
   line: {
-    pre: "CO raise 20, BB call",
+    pre: "CO raise 10, BB call",
     flop: { cards: "As Td 7s", acts: "BB check, CO check" },
-    turn: { card: "3h", acts: "BB bet 30, CO call" },
-    river: { card: "2c", acts: "BB check, CO bet 45" },
+    turn: { card: "3h", acts: "BB bet 15, CO call" },
+    river: { card: "2c", acts: "BB check, CO bet 22" },
   },
 };
 const whaleThin: Spot = {
@@ -301,6 +300,10 @@ export const raiseBack: Lesson = {
           text: "This raise looks clever, so people start seeing it everywhere. It needs all four of these.\n\n1. **The top's missing.** They'd have played a monster differently.\n2. **The size says middling.** Not big, not a token chip.\n3. **You could have it.** You called twice in the big blind. You can have diamonds, nine-eight, a set.\n4. **They can fold.** You've seen it. Not “anybody would”.\n\nMiss any one and fold, and be pleased you looked.",
         },
         {
+          kind: "text",
+          text: "And at our stakes, count what's behind. With $200 stacks and the same bets cut in half, you'd have about $115 more to raise with. Ace-ten calls that. This play needs a number that hurts, which mostly means deep.",
+        },
+        {
           kind: "question",
           question: {
             id: "ten-eight-move",
@@ -319,7 +322,7 @@ export const raiseBack: Lesson = {
                 id: "call",
                 act: "call",
                 verdict: "wrong",
-                why: "It feels like the safe middle. It's the only one of the three that can't win: what does it beat?",
+                why: "It feels like the safe middle, and it hardly ever wins. What betting three times does it beat?",
               },
               {
                 id: "small",
@@ -884,7 +887,7 @@ export const raiseBack: Lesson = {
           concepts: ["thin-value", "value-target"],
           kind: "choice",
           prompt:
-            "You have a set on [As Td 7s 3h 2c]. They checked the flop, called $30, and bet $45 into $102 when you checked. “Loves an ace, bets small when the kicker worries them.” What is it?",
+            "You have a set on [As Td 7s 3h 2c]. They checked the flop, called $15, and bet $22 into $51 when you checked. “Loves an ace, bets small when the kicker worries them.” What is it?",
           options: [
             {
               id: "ace",
@@ -920,7 +923,7 @@ export const raiseBack: Lesson = {
             {
               upTo: 0.9,
               verdict: "best",
-              why: "About $110 to $220. An ace grumbles and puts it in.",
+              why: "About $55 to $110. An ace grumbles and puts it in.",
             },
             {
               upTo: 1.3,
@@ -934,7 +937,7 @@ export const raiseBack: Lesson = {
             },
           ],
           explain:
-            "Three sevens would love to play for $1,000. The hand that's paying is ace-nine, and ace-nine has a limit. Ask what it calls.",
+            "Three sevens would love to play for all $275. The hand that's paying is ace-nine, and ace-nine has a limit. Ask what it calls.",
         },
       ],
     },
@@ -999,7 +1002,7 @@ export const raiseBack: Lesson = {
               id: "kings",
               label: "Kings. $150 looks strong",
               verdict: "wrong",
-              why: "A king that bet three times calls $150 without looking up.",
+              why: "It's $80 more to win $327. Most kings that bet three times pay that.",
             },
             {
               id: "rubbish",
@@ -1069,18 +1072,31 @@ export const raiseBack: Lesson = {
       },
       questions: [
         {
+          id: "how-often",
+          think: "predict",
+          concepts: ["fold-equity", "break-even"],
+          kind: "number",
+          prompt:
+            "You know this one. [Ac 8c], and they've bet $20, checked the king, and bet $50 into $82. If you raise to $420, how often do they have to fold?",
+          hint: "What you risk, over what you risk plus what's out there.",
+          answer: 76,
+          within: 3,
+          unit: "%",
+          explain:
+            "420 ÷ (420 + 132) is 76%. Ten-eight's raise only had to work 56% of the time, because there was $278 to win. Here there's less than half that, and one pair still needs a big number before it goes.",
+        },
+        {
           id: "move",
           think: "choose",
           concepts: ["merged", "bluff", "fold-equity"],
           kind: "act",
-          prompt:
-            "You know this one. [Ac 8c], and they've bet $20, checked the king, and bet $50 into $82.",
+          prompt: "So, for real money?",
           options: [
             {
               id: "fold",
               act: "fold",
-              verdict: "fine",
-              why: "Good players fold here every night.",
+              verdict: "best",
+              why: "Losing $20 on the flop and nothing after it is fine. Good players fold here every night.",
             },
             {
               id: "call",
@@ -1099,12 +1115,12 @@ export const raiseBack: Lesson = {
               id: "big",
               act: "raise",
               to: 420,
-              verdict: "best",
-              why: "No top, a middling size, a line that could easily be a big hand, and somebody who folded queens.",
+              verdict: "fine",
+              why: "You've read the hand right and all four boxes are ticked. You also need three folds in four, and you've seen one.",
             },
           ],
           explain:
-            "Run the boxes. Big hands bet that turn, so the top's gone. $50 is a one-pair size. You called and checked, and could easily have a king or better. And an hour ago they folded queens and showed everyone. Any one of those goes, so does the raise.",
+            "Run the boxes. Big hands bet that turn, so the top's gone. $50 is a one-pair size. You could easily have a king or better. And an hour ago they folded queens and showed everyone. That's four, and then there's the price. The boxes tell you a raise *could* work. They don't tell you it works three times in four. If you'd watched this person do it all night, go ahead.",
         },
       ],
     },

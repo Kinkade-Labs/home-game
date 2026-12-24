@@ -61,16 +61,14 @@ const aceJackNit: Spot = {
   },
 };
 
-const foursFullTurn: Spot = {
-  id: "bet-sizing.44-full-turn",
-  blinds: [2, 5],
-  stack: 800,
+const kingsFullTurn: Spot = {
+  id: "bet-sizing.kk-full-turn",
   hero: "BTN",
-  cards: "4d 4h",
+  cards: "Kh Kc",
   villains: { BB: { type: "rec", notes: "Raises the second they make trips. Can't help it." } },
   line: {
-    pre: "BTN raise 20, BB call",
-    flop: { cards: "Ks 9s 4c", acts: "BB check, BTN bet 25, BB call" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Ks 9s 4c", acts: "BB check, BTN bet 15, BB call" },
     turn: { card: "9h", acts: "BB check" },
   },
 };
@@ -125,7 +123,7 @@ export const doesPriceMatter: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Top pair, best kicker, and the [5h] changed nothing. You're betting. Say it's between $40 and $110.\n\nLeave your own hand alone for a second and go through theirs. King-queen calls. $40, $110, they'd pay it in cab fare. A diamond draw has come this far and there's a card to come, so it calls too.\n\nAce-seven called the flop out of curiosity. The curiosity's over.",
+          text: "Top pair, best kicker, and the [5h] changed nothing. You're betting. Say it's between $40 and $110.\n\nLeave your own hand alone for a second and go through theirs. King-queen calls. $40 or $110, they'd pay it in cab fare. A diamond draw has come this far and there's a card to come, so it calls too.\n\nAce-seven called the flop out of curiosity. The curiosity's over.",
         },
         {
           kind: "question",
@@ -146,7 +144,7 @@ export const doesPriceMatter: Lesson = {
                 id: "diamonds",
                 label: "[Ad 4d]",
                 verdict: "wrong",
-                why: "The nut draw with one card to come. They hate folding this at any price you'd normally bet.",
+                why: "The best flush draw, with one card to come. They hate folding this at any price you'd normally bet.",
               },
               {
                 id: "sevens",
@@ -267,13 +265,13 @@ export const doesPriceMatter: Lesson = {
         },
         {
           kind: "text",
-          text: "Hands that do the same thing whatever you charge are {inelastic}. Hands whose answer moves with the price are {elastic}.\n\nSo both ends here are inelastic, for opposite reasons: one end can't fold, the other can't call. **Only the middle hears your bet size.** That's worth sitting with, because most people pick a size by looking at their own hand, and their own hand isn't the one deciding.",
+          text: "Hands that do the same thing whatever you charge are {inelastic}. Hands whose answer moves with the price are {elastic}.\n\nSo both ends here are inelastic, for opposite reasons: one end can't fold, the other can't call. **Only the middle hears your bet size.** Most people pick a size by looking at their own hand, and their own hand isn't the one deciding.",
         },
         {
           kind: "callout",
           tone: "key",
           title: "Sort first, size second",
-          text: "Take two sizes you might really bet, in dollars. Put their hands in three piles: calls both, folds to both, changes its mind. If you do nothing else from this module, do that.",
+          text: "Take two sizes you might really bet, in dollars. Put their hands in three piles: calls both, folds to both, changes its mind. If you only take one habit from this module, take this one.",
         },
       ],
     },
@@ -330,7 +328,7 @@ export const doesPriceMatter: Lesson = {
         },
         {
           kind: "text",
-          text: "That's before their draws get there, so it flatters the big bet a bit: you win about 73% of the time against those 57, not all of it. Work that in and the order holds. $110 first, $40 not far behind, $55 last.\n\nReal people don't all quit at the same dollar, of course. But they do quit in groups.",
+          text: "That's before their draws get there, so it flatters the big bet a bit: you win about 73% of the time against those 57, not all of it. Work that in, along with the pots you win when everybody folds, and the order holds: $110 first, $40 a few dollars behind, $55 last.\n\nReal people don't all quit at the same dollar, of course. But they do quit in groups.",
         },
       ],
     },
@@ -464,11 +462,11 @@ export const doesPriceMatter: Lesson = {
     {
       id: "raising-counts",
       title: "Raising is a change of mind too",
-      table: { spot: foursFullTurn },
+      table: { spot: kingsFullTurn },
       blocks: [
         {
           kind: "text",
-          text: "Here you've turned a full house. $92 in the middle. Think about [Td 9d], which just made three nines and can hardly sit still.\n\nBet $35 and they raise. Bet $90 and a lot of people go quiet, look at the king and the spades, and only call. Same hand, two answers. It's in the middle pile, at the *top* of their range.",
+          text: "Kings full. $51 in the middle, and [Td 9d] has just made three nines and can hardly sit still.\n\nBet $20 and they raise. Bet $70 and a lot of people go quiet, look at the king, and only call. Same hand, two answers. So it's listening to the price as well, from the *top* of their range.",
         },
         {
           kind: "question",
@@ -477,139 +475,39 @@ export const doesPriceMatter: Lesson = {
             kind: "act",
             think: "choose",
             concepts: ["elastic", "slowplay"],
-            prompt: "Fours full. They've checked.",
+            prompt: "Three kings and two nines. They've checked. What do you do?",
+            hint: "How many kings are left for them to have?",
             options: [
               {
                 id: "check",
                 act: "check",
                 verdict: "fine",
-                why: "They might bet a nine for you. They might also check it, and then you've lost a street from everything.",
+                why: "They might bet a nine for you. They might also check it, and then everybody saw a card for nothing.",
               },
               {
                 id: "small",
                 act: "bet",
-                to: 35,
+                to: 20,
                 verdict: "best",
-                why: "Nines raise it, spades and kings call it. Everybody does what you'd like.",
+                why: "Nines raise it. Spades and small pairs call it.",
               },
               {
                 id: "two-thirds",
                 act: "bet",
-                to: 65,
+                to: 35,
                 verdict: "wrong",
-                why: "The draws you'd love to see get there start folding, and the nines stop raising.",
+                why: "The small pairs start folding and the last king would have paid more.",
               },
               {
                 id: "big",
                 act: "bet",
-                to: 125,
-                verdict: "wrong",
-                why: "A king and a nine call. The spades, who are drawing dead and don't know it, leave.",
-              },
-            ],
-            explain:
-              "Two groups listen to the price here. Trips raise a small bet and flat a big one. Flush draws, now that the board has paired, call a small one and fold to a big one. Both want you to come down, so you come down.\n\nIf they were the type to just call with a nine whatever happened, half of that reason goes away, and betting bigger for kings and nines would make sense.",
-          },
-        },
-      ],
-    },
-    {
-      id: "the-path",
-      title: "One path through it",
-      table: { spot: aceQueenWet },
-      blocks: [
-        {
-          kind: "text",
-          text: "Wet, dry, capped, {polar}, {linear}, elastic. You've met all the words. Here's the order to use them in, and what each one hands to the next. Back to ace-queen.",
-        },
-        {
-          kind: "thinking",
-          lines: [
-            {
-              think: "read",
-              text: "**The board.** Wet, and it moves. So strong hands hurry: sets and two pair raised the flop and they're gone. And draws pay now or not at all.",
-            },
-            {
-              think: "read",
-              text: "**Their shape.** Top missing, so {capped}. What's left is pairs and draws, mostly middle. Capped isn't the same as weak: that's a lot of hands that like themselves.",
-            },
-            {
-              think: "goal",
-              text: "**What I want.** Calls from worse. Queens, draws, pair-and-draw.",
-            },
-            {
-              think: "predict",
-              text: "**The piles.** Two prices: 57 don't care, 39 care, 9 are gone. The stubborn pile is the big one, and I beat it.",
-            },
-            {
-              think: "choose",
-              text: "**My shape.** At $110 I'm only betting hands happy to be called by a queen, plus some draws of my own. Big hands and bluffs: polar. A-J stays out of it and checks, or bets small.",
-            },
-          ],
-        },
-        {
-          kind: "text",
-          text: "That last line is where linear and polar earn their keep. A small bet can come from a **linear** range: great hands, good hands, decent hands, straight down the list, because plenty of worse ones still call. As the bet grows, the decent hands have to get off, since nothing worse is paying them. What's left is the top and the bluffs. That's **polar**.\n\nSo you don't decide to be polar. You pick a size for their hands, and the size tells you which of yours belong in it.",
-        },
-      ],
-    },
-    {
-      id: "path-in-short",
-      title: "The path on a napkin",
-      table: { spot: aceJackNit },
-      blocks: [
-        {
-          kind: "compare",
-          head: ["You see", "So they", "So you"],
-          rows: [
-            [
-              "Wet board, draws alive",
-              "Raise the big stuff, call with the rest",
-              "Bet big on blanks. Draws pay now",
-            ],
-            [
-              "Dry board, ace on it",
-              "Sit on big hands, fold the rest",
-              "Big with value, or check. Small buys little",
-            ],
-            ["Mostly middling hands left", "Listen to the price", "Find their number"],
-            ["Monsters or nothing", "Already know", "Big with the nuts. Bluff small or not at all"],
-          ],
-          note: "Starting points. The person across from you gets the last word.",
-        },
-        {
-          kind: "question",
-          question: {
-            id: "nit-path",
-            kind: "act",
-            think: "choose",
-            concepts: ["elastic", "nit", "dry"],
-            prompt:
-              "Try it here. Top pair, dry flop, a nit who called your button raise. $21 in the middle.",
-            options: [
-              {
-                id: "check",
-                act: "check",
+                to: 70,
                 verdict: "fine",
-                why: "It keeps tens and nines around for a bet later. You do miss a small bet that they'd have called.",
-              },
-              {
-                id: "small",
-                act: "bet",
-                size: 0.4,
-                verdict: "best",
-                why: "Tens, nines, eights and sevens can live with $8. That's most of what they have that you beat.",
-              },
-              {
-                id: "big",
-                act: "bet",
-                size: 1,
-                verdict: "wrong",
-                why: "K-J and Q-J call. So do sixes and threes, who've been waiting all night. The pairs in between are gone.",
+                why: "A king pays it and so does a nine. It's just that you've got most of the kings.",
               },
             ],
             explain:
-              "Dry board, so nobody's in a hurry and there are no draws to charge. Their shape: pocket pairs, a few jacks, a couple of sets, some big cards that missed. The biggest group you beat is pocket pairs under the jack, and against this person those listen very carefully to the price. So: a price they'll say yes to.\n\nSwap the nit for a station and the pairs stop listening. Then the $21 is better.",
+              "Leave the nines out of it for a moment. They're going broke at any price. Of the rest, about 58 hands pay $20: spades, small pairs, a stray king. About 13 pay $70, because two of the kings are in your hand. That's $1,160 against $910, and one spade in five makes a flush that's already beaten and pays you again.\n\nSwap your kings for pocket fours. It's a full house either way, but now there are 39 top pairs over there and the $70 is miles better. How strong you are didn't set the size. Who's left to pay you did.",
           },
         },
       ],
@@ -1059,15 +957,15 @@ export const doesPriceMatter: Lesson = {
     },
     {
       id: "full-house-piles",
-      table: { spot: foursFullTurn },
-      tags: tag(3, "turn", "in", "single", "deep", "rec"),
+      table: { spot: kingsFullTurn },
+      tags: tag(2, "turn", "in", "single", "normal", "rec"),
       questions: [
         {
           id: "who-moves",
           kind: "pick",
           think: "predict",
           concepts: ["elastic", "slowplay"],
-          prompt: "Which of these do something different for $35 than for $125?",
+          prompt: "Kings full. Which of these do something different for $20 than for $70?",
           options: [
             {
               id: "nines",
@@ -1079,7 +977,7 @@ export const doesPriceMatter: Lesson = {
               id: "spades",
               label: "[As 5s]",
               right: true,
-              why: "Calls $35. With the board paired, $125 looks like a bad idea to them.",
+              why: "Calls $20. With the board paired, $70 looks like a bad idea to them.",
             },
             {
               id: "king",
@@ -1097,11 +995,50 @@ export const doesPriceMatter: Lesson = {
               id: "eights",
               label: "[8h 8d]",
               right: true,
-              why: "$35, one last time. Not $125.",
+              why: "$20, one last time. Not $70.",
             },
           ],
           explain:
-            "Three of the five are listening, from three different parts of the range: a monster, a draw and a small pair. All three do what you want for the small bet.",
+            "Three of the five are listening, and from three different places: a monster, a draw and a small pair. All three do what you want for the small bet.",
+        },
+      ],
+    },
+    {
+      id: "nit-dry-flop",
+      table: { spot: aceJackNit },
+      tags: tag(2, "flop", "in", "single", "normal", "nit"),
+      questions: [
+        {
+          id: "nit-size",
+          kind: "act",
+          think: "choose",
+          concepts: ["elastic", "nit", "dry"],
+          prompt:
+            "Top pair, top kicker, and a nit who called your button raise. $21 in the middle.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "fine",
+              why: "It keeps tens and nines around for a bet later. You do miss a small bet that they'd have called.",
+            },
+            {
+              id: "small",
+              act: "bet",
+              size: 0.4,
+              verdict: "best",
+              why: "Tens, nines, eights and sevens can live with $8. That's most of what they have that you beat.",
+            },
+            {
+              id: "big",
+              act: "bet",
+              size: 1,
+              verdict: "wrong",
+              why: "K-J and Q-J call. So do sixes and threes, who've been waiting all night. The pairs in between are gone.",
+            },
+          ],
+          explain:
+            "The biggest group you beat is pocket pairs under the jack. There are no draws to charge, and against this person those pairs listen very carefully. So give them a price they'll say yes to.\n\nSwap the nit for a station and the pairs stop listening. Then $20 is better.",
         },
       ],
     },
@@ -1238,6 +1175,7 @@ export const doesPriceMatter: Lesson = {
           {
             id: "turn",
             changes: "action",
+            next: true,
             from: "last",
             say: "You bet $15 and got called. The turn is the [3c]. $51 in the middle.",
             table: { spot: kingQueenFlop, at: { street: "turn", acts: 1 } },
@@ -1318,6 +1256,7 @@ export const doesPriceMatter: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "start",
             say: "The first turn again, the [3c]. You bet $45, they called, and the river is the [6d]. Every draw missed. $141 in the middle.",
             table: { spot: kingQueenFlop },

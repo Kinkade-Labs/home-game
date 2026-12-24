@@ -3,8 +3,11 @@
  * this from the browser: it's everybody's cards. ../AUTHORING.md says how to write one.
  */
 import type { StackSetup } from "../types";
+import { DEFENCE } from "./defence";
 import { OPENERS } from "./openers";
+import { PRESSURE } from "./pressure";
+import { VALUE } from "./value";
 
-export const POOL: readonly StackSetup[] = [...OPENERS];
+export const POOL: readonly StackSetup[] = [...OPENERS, ...DEFENCE, ...VALUE, ...PRESSURE];
 
 export const setupById = (id: string): StackSetup | null => POOL.find((s) => s.id === id) ?? null;

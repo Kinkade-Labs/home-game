@@ -8,7 +8,7 @@ import { LAST_TO_ACT, queenNineDiamonds } from "./spots";
  * and fold to $90. A9, A8, A7 fold to either, so they're left out of the comparison.
  *
  * The averages ($39 for one shot; $56, $40 and $7 for two bets) play that range over every river
- * card: you give up on aces and queens, a ten is your straight, on the rest you bet $120 and the
+ * card: you give up on aces, queens and jacks, a ten is your straight, on the rest you bet $120 and the
  * small pairs call one time in ten; the jacks fold three times in four, half the time, or never.
  */
 export const queenNineBlank = vary(queenNineDiamonds, {
@@ -235,7 +235,7 @@ export const overStreets: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "We ran it over all the river cards, leaving out the ace-highs that fold either way. You stop on an ace or a queen, a ten is your straight, and on the rest you bet $120.",
+          text: "We ran it over all the river cards, leaving out the ace-highs that fold either way. You stop on an ace, a queen or a jack, a ten is your straight, and on the rest you bet $120.",
         },
         {
           kind: "compare",
@@ -438,13 +438,45 @@ export const overStreets: Lesson = {
         },
         {
           kind: "text",
-          text: "Nobody folds a jack for a third of the pot on the end. Short, you get one shot or none, so take it now or check. {spr|Counting the stack in bets} isn't only for good hands.",
+          text: "Nobody folds a jack for a third of the pot on the end. Short, you get one shot or none, so take it now or check. {spr|Counting the stack in bets} isn't only for good hands.\n\nOur game sits in between. At $1/$2 with $200, a $10 raise and a $12 flop bet leave $45 in the middle and $178 behind. Bet $20, get called, and you've got $158 for an $85 pot: all the room you need. Start that hand with $80 and you'd have $38 left. That's one shot.",
         },
         {
           kind: "callout",
           tone: "trap",
           title: "The three-bet tour",
           text: "Betting small, small, big at somebody who pays off rivers, because it worked on Fred. It's the most expensive way there is to lose with queen-high.",
+        },
+      ],
+    },
+    {
+      id: "out-loud",
+      title: "The whole thing, out loud",
+      table: { spot: queenNineDiamonds },
+      blocks: [
+        {
+          kind: "text",
+          text: "Here's how it sounds in your head, in the ten seconds before you reach for chips.",
+        },
+        {
+          kind: "thinking",
+          lines: [
+            {
+              think: "read",
+              text: "He peels with anything, so it's jacks more than any other pair, then sixes, small pairs and ace-high. Not many kings.",
+            },
+            {
+              think: "goal",
+              text: "I can't win a showdown. I need a jack to fold in the end, and I've seen him fold one on a river.",
+            },
+            {
+              think: "predict",
+              text: "$90 gets rid of everything except jacks and kings, and then I'm bluffing the river at exactly those. $40 brings the lot along, and $120 on the end folds most of it.",
+            },
+            {
+              think: "choose",
+              text: "$40. Then $120, unless it's a jack, and I'll think twice about an ace. If he raises, I'm gone.",
+            },
+          ],
         },
       ],
     },
@@ -900,6 +932,7 @@ export const overStreets: Lesson = {
           {
             id: "turn",
             changes: "action",
+            next: true,
             from: "last",
             say: "He calls. The turn's the [9s]. He checks.",
             table: { spot: eightSevenThree, at: { street: "turn", acts: 1 } },
@@ -940,6 +973,7 @@ export const overStreets: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
             say: "He calls $25. The river's the [Qd]. He checks.",
             table: { spot: eightSevenThree },
@@ -961,14 +995,14 @@ export const overStreets: Lesson = {
                   act: "bet",
                   size: 0.25,
                   verdict: "fine",
-                  why: "Cheap, and ace-high does go. Fives and nines call $24 without looking.",
+                  why: "Cheap, and ace-high does go. Fives and nines call $25 without looking.",
                 },
                 {
                   id: "three-quarters",
                   act: "bet",
                   size: 0.75,
                   verdict: "best",
-                  why: "It needs 43%. Ace-high, fives, fours and pocket sixes get you to about 60%, and this is the street he folds on.",
+                  why: "It needs 42%. Ace-high, fives, fours and pocket sixes get you to about 60%, and this is the street he folds on.",
                 },
                 {
                   id: "all-in",
@@ -1003,9 +1037,9 @@ export const overStreets: Lesson = {
           options: [
             {
               id: "own-size",
-              label: "His turn bet had already folded everything that folds",
+              label: "His turn bet folded all the folders",
               verdict: "best",
-              why: "By the river he was talking to top pair and better, and he'd sent everyone else home himself.",
+              why: "By the river he was betting at top pair and better. Everyone else was gone, and he'd done that himself.",
             },
             {
               id: "sticky",
@@ -1021,7 +1055,7 @@ export const overStreets: Lesson = {
             },
           ],
           explain:
-            "Either bluff could have been right. Together they were aimed at the same hands twice, and those hands had left.",
+            "Either bluff could have been right by itself. The second one was aimed at hands the first had already folded.",
         },
       ],
       tags: { level: 2 },

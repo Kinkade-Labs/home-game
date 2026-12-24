@@ -1,6 +1,6 @@
 import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
-import { tens, tensRiver, tensRiverBig, tensRiverNine, tensRiverNit } from "./spots";
+import { tensAgain, tensRiver, tensRiverBig, tensRiverNine, tensRiverNit } from "./spots";
 
 const topPairKing: Spot = {
   id: "think.a9-king-turn",
@@ -127,11 +127,11 @@ export const ONE_STREET_AHEAD: Lesson = {
     {
       id: "before-you-check",
       title: "Not yet. One question first",
-      table: { spot: tens },
+      table: { spot: tensAgain },
       blocks: [
         {
           kind: "text",
-          text: "Our tens again. You've decided to check, which is good. Before your knuckles reach the felt, look at the river that check is going to give you: a blank comes, and they bet $45.",
+          text: "Our tens again, against the same {reg}, and you've decided to check. You also know something about their rivers. After one hand got checked around they took a $20 stab with jack-high. The only big river bet they've shown was a straight.\n\nBefore your knuckles reach the felt, look at where that check is going. A blank comes, and they bet $22.",
         },
         {
           kind: "question",
@@ -140,14 +140,13 @@ export const ONE_STREET_AHEAD: Lesson = {
             think: "predict",
             concepts: ["showdown-value"],
             kind: "choice",
-            prompt:
-              "This rec has already taken one half-hearted stab at a river tonight. What will you do about the $45?",
+            prompt: "The river hasn't happened yet. What will you do about the $22?",
             options: [
               {
                 id: "decide-then",
                 label: "I'll decide when it happens",
                 verdict: "wrong",
-                why: "That's allowed, and it's how the $45 ends up feeling like a surprise. You could see it coming from here.",
+                why: "That's allowed, and it's how the $22 ends up feeling like a surprise. You could see it coming from here.",
               },
               {
                 id: "fold",
@@ -163,7 +162,7 @@ export const ONE_STREET_AHEAD: Lesson = {
               },
             ],
             explain:
-              "You don't choose a check or a bet on its own. You choose it with whatever it leads to. If you don't like where it goes, the time to say so is now, while it's still free.",
+              "You never choose just a check or just a bet. You choose it along with the spot it leads to. If you don't like that spot, the time to say so is now, before anyone's put more money in.",
           },
         },
       ],
@@ -175,7 +174,7 @@ export const ONE_STREET_AHEAD: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "River [2s]. $45 into $92. Nothing got there. Who's holding the chips?",
+          text: "River [2s]. $22 into $45. None of the draws got there. So who's betting?",
         },
         {
           kind: "question",
@@ -184,7 +183,7 @@ export const ONE_STREET_AHEAD: Lesson = {
             think: "read",
             concepts: ["range", "combo"],
             kind: "sort",
-            prompt: "Sort the hands that might bet $45.",
+            prompt: "Sort the hands that might bet $22.",
             buckets: [
               { id: "ahead", label: "You beat it" },
               { id: "behind", label: "Beats you" },
@@ -207,17 +206,17 @@ export const ONE_STREET_AHEAD: Lesson = {
               },
             ],
             explain:
-              "Forty-two queens, forty-two missed draws. They don't all bet, of course. Some queens check and hope, some draws give up. Sets and two pair would mostly want more than $45.",
+              "Forty-two queens, forty-two missed draws. They don't all bet, of course. Some queens check and hope, and some draws give up. Sets and two pair would mostly want more than $22.",
           },
         },
         {
           kind: "math",
           title: "How often do you need to be right?",
           lines: [
-            { say: "You put in $45 to play for", sum: "92 + 45 + 45", is: 182, unit: "$" },
-            { say: "So you need to win", sum: "45 / 182", is: 25, unit: "%" },
+            { say: "You put in $22 to play for", sum: "45 + 22 + 22", is: 89, unit: "$" },
+            { say: "So you need to win", sum: "22 / 89", is: 25, unit: "%" },
             {
-              say: "If every queen bets and one missed draw in three does",
+              say: "If all the queens bet, and one missed draw in three does",
               sum: "14 / (14 + 42)",
               is: 25,
               unit: "%",
@@ -231,7 +230,7 @@ export const ONE_STREET_AHEAD: Lesson = {
             think: "choose",
             concepts: ["showdown-value"],
             kind: "act",
-            prompt: "$45 to call.",
+            prompt: "$22 to call.",
             options: [
               {
                 id: "fold",
@@ -254,7 +253,7 @@ export const ONE_STREET_AHEAD: Lesson = {
               },
             ],
             explain:
-              "Even with every queen betting, one missed draw in three firing makes this break even. You'll often lose it and still be right to call, which takes some getting used to.",
+              "You break even if every queen bets and only a third of the misses do. Real people check some of those queens, so you're doing better than that. You'll still lose this call more often than you win it, and it'll still make you money. That takes some getting used to.",
           },
         },
       ],
@@ -265,7 +264,7 @@ export const ONE_STREET_AHEAD: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Here's a hand we've all played. Check the turn, because “I can win this at showdown”. Then fold the river to a perfectly ordinary bet, because “it didn't feel right”.\n\nBoth sound sensible. They can't both be. If the hand's good enough to get to the end, it's good enough for a normal bet from someone who bluffs. If it isn't, checking the turn didn't get you to the end, it only made losing slower.",
+          text: "Here's a hand we've all played. Check the turn, because “I can win this at showdown”. Then fold the river to a perfectly ordinary bet, because “it didn't feel right”.\n\nBoth sound sensible, and they can't both be. If the hand's good enough to get to the end, it's good enough for a normal bet from someone who bluffs. If it isn't good enough for that, the check didn't get you to the end. It only made losing slower.",
         },
         {
           kind: "question",
@@ -317,25 +316,21 @@ export const ONE_STREET_AHEAD: Lesson = {
     {
       id: "both-branches",
       title: "Walk down both",
-      table: { spot: tens },
+      table: { spot: tensAgain },
       blocks: [
         {
           kind: "text",
-          text: "You can't play out the whole tree, and you don't need to. One street is enough. For each thing you might do: who's still here, and what does my next decision look like?",
+          text: "You can't play out the whole hand in your head, and you don't need to. One street is enough. For each thing you might do: who's still here, and what does my next decision look like?",
         },
         {
           kind: "compare",
           head: ["On the turn", "Who's left", "Your river"],
           rows: [
-            [
-              "Bet $75",
-              "Queens and better, a few draws",
-              "$242 in the pot. You don't want to bet it or call it",
-            ],
-            ["Bet $30", "Queens, eights, draws", "$152. Usually it checks through"],
-            ["Check", "Everyone", "$92, and a normal bet is an easy call"],
+            ["Bet $40", "Queens and better, a few draws", "$125 pot, and you hate every bet"],
+            ["Bet $15", "Queens, eights, draws", "$75 pot. Usually it checks through"],
+            ["Check", "Everyone", "$45 pot, and a normal bet is an easy call"],
           ],
-          note: "All with tens on [Qs 8c 6h 3d], against this rec.",
+          note: "All with tens on [Qs 8c 6h 3d], against this reg.",
         },
         {
           kind: "question",
@@ -345,7 +340,7 @@ export const ONE_STREET_AHEAD: Lesson = {
             concepts: ["line", "runout"],
             kind: "choice",
             prompt:
-              "Say you bet $75, they call, and the river's a blank. They bet $120. How do you like it?",
+              "Say you bet $40, they call, and the river's a blank. They bet $60. How do you like it?",
             options: [
               {
                 id: "fine",
@@ -355,7 +350,7 @@ export const ONE_STREET_AHEAD: Lesson = {
               },
               {
                 id: "awful",
-                label: "Badly. It's mostly the hands that called $75",
+                label: "Badly. It's mostly the hands that called $40",
                 verdict: "best",
                 why: "And those were queens.",
               },
@@ -363,11 +358,11 @@ export const ONE_STREET_AHEAD: Lesson = {
                 id: "raise",
                 label: "Good. Now I can raise them off a queen",
                 verdict: "wrong",
-                why: "You bet the turn to make life simple, and now you're planning a $400 bluff.",
+                why: "You bet the turn to make life simple, and now you're planning to bluff off your stack.",
               },
             ],
             explain:
-              "This is the river people were trying to avoid by betting the turn. They got it anyway, with more money in the middle and a worse list to face.\n\nThe {runout} you should judge a bet by is the ordinary one: a card that changes nothing. If you hate that river, you don't like this bet.",
+              "This is the river people were trying to avoid by betting the turn. They got it anyway, with nearly three times as much in the middle and a worse list to face.\n\nWhen you walk a bet forward, use the most ordinary {runout} there is: a card that changes nothing. It's what usually happens. If you hate that river, you don't like this bet.",
           },
         },
       ],
@@ -378,7 +373,7 @@ export const ONE_STREET_AHEAD: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "A plan is what you'll do **unless something changes**. So the skill is telling “something changed” apart from “I've gone off it”.\n\nMoney you've already put in doesn't count, either way. Calling the turn doesn't mean you owe the river a call.",
+          text: "A plan is what you'll do **unless something changes**. So you need to be able to tell “something changed” from “I've gone off it”.\n\nMoney you've already put in doesn't count, either way. Calling the turn doesn't mean you owe the river a call.",
         },
         {
           kind: "question",
@@ -401,14 +396,14 @@ export const ONE_STREET_AHEAD: Lesson = {
               },
               {
                 id: "already",
-                label: "You're already in for $45 and it's getting expensive",
+                label: "You're already in for $22 and it's getting expensive",
                 in: "mood",
                 why: "That money's in the pot. It isn't yours to save.",
               },
-              { id: "double", label: "They bet $90 where you expected $45", in: "reason" },
+              { id: "double", label: "They bet $60 where you expected $22", in: "reason" },
               {
                 id: "stare",
-                label: "They bet $45, and they look comfortable",
+                label: "They bet $22, and they look comfortable",
                 in: "mood",
                 why: "Unless you've seen them bluff and squirm, comfortable is only a face.",
               },
@@ -452,7 +447,7 @@ export const ONE_STREET_AHEAD: Lesson = {
                 think: "read",
                 concepts: ["range"],
                 kind: "choice",
-                prompt: "You're calling the rec's $45. What's the call resting on?",
+                prompt: "You're calling the reg's $22. What's the call resting on?",
                 options: [
                   {
                     id: "tens-good",
@@ -468,13 +463,13 @@ export const ONE_STREET_AHEAD: Lesson = {
                   },
                   {
                     id: "price",
-                    label: "The price. It's only $45",
+                    label: "The price. It's only $22",
                     verdict: "wrong",
                     why: "The price says you need one in four. Something still has to be the one.",
                   },
                 ],
                 explain:
-                  "Know what holds the call up, and you'll notice when it's gone. Watch it go, three ways.",
+                  "Know what holds the call up, and you'll notice when it's gone. We're going to take it away three times.",
               },
             },
             twists: [
@@ -482,14 +477,14 @@ export const ONE_STREET_AHEAD: Lesson = {
                 id: "nit",
                 changes: "player",
                 from: "start",
-                say: "Same line, same $45. It's a {nit}, who hasn't bet a river all night without showing the goods.",
+                say: "Same line, same $22. It's a {nit}, who hasn't bet a river all night without showing the goods.",
                 table: { spot: tensRiverNit },
                 question: {
                   id: "nit-river",
                   think: "choose",
                   concepts: ["nit"],
                   kind: "act",
-                  prompt: "$45 to call.",
+                  prompt: "$22 to call.",
                   options: [
                     {
                       id: "fold",
@@ -512,61 +507,61 @@ export const ONE_STREET_AHEAD: Lesson = {
                     },
                   ],
                   explain:
-                    "The turn check was still right: you wanted a cheap look at the end, and you got one. Against this person the plan was always “check, and fold if they bet”. It only has to be the plan when you check, and not something you discover on the river.",
+                    "The turn check was still right: you wanted a cheap look at the end, and you got one. Against this person the plan was “check, and fold if they bet”. That's a perfectly good plan as long as you had it when you checked.",
                 },
                 shift:
-                  "The turn play is the same against both. The reason's different, so what comes after it is different too.",
+                  "The turn play is the same against both. You checked the reg to let them bluff and you'd check the nit to see a card for free, so what comes next is different.",
               },
               {
-                id: "ninety",
+                id: "sixty",
                 changes: "size",
                 from: "start",
-                say: "The rec again. They bet $90 instead of $45.",
+                say: "The reg again. They bet $60 instead of $22.",
                 table: { spot: tensRiverBig },
                 question: {
-                  id: "ninety",
-                  think: "read",
+                  id: "sixty",
+                  think: "choose",
                   concepts: ["range", "bet-sizing-tell"],
-                  kind: "choice",
-                  prompt: "The pot was $92. What does the bigger number do to the list?",
+                  kind: "act",
+                  prompt: "$60 to call. The pot was $45.",
                   options: [
                     {
-                      id: "same",
-                      label: "Nothing. Same hands, bigger bet",
-                      verdict: "wrong",
-                      why: "Then every hand they own would come in every size. They don't, for people like this.",
-                    },
-                    {
-                      id: "strong",
-                      label: "More good queens and two pair, fewer missed draws",
+                      id: "fold",
+                      act: "fold",
                       verdict: "best",
-                      why: "The scared stab was the half-pot one. A rec who wants to be paid asks for more.",
+                      why: "The stab you've seen was $20. The big one you've seen was a straight. This is the big one.",
                     },
                     {
-                      id: "bluffs",
-                      label: "More bluffs. They want you out",
+                      id: "call",
+                      act: "call",
                       verdict: "wrong",
-                      why: "Some players, yes. This one's bluff was half the pot, and most recs' are.",
+                      why: "Now you'd need to win 36%, against the size they've only shown you with a real hand.",
+                    },
+                    {
+                      id: "raise",
+                      act: "allin",
+                      verdict: "wrong",
+                      why: "You were beating the hands that fold.",
                     },
                   ],
                   explain:
-                    "And you'd need one in three now instead of one in four. Worse list, worse price: fold, and don't feel clever or silly about it.",
+                    "It costs more to look, and there's probably less to see. With a reg you'd never watched, this would be close: good ones do bluff big. But you planned for “a normal bet”, and this isn't one.",
                 },
                 shift:
-                  "Same player, same card. The size picked different hands out of the same list, and the ones you were calling for didn't come.",
+                  "Same player, same card. The size changed the price, and going by the two hands you've watched it changed the list as well.",
               },
               {
                 id: "nine",
                 changes: "board",
                 from: "start",
-                say: "Back to $45. The river's the [9h] instead of the [2s].",
+                say: "Back to $22. The river's the [9h] instead of the [2s].",
                 table: { spot: tensRiverNine },
                 question: {
                   id: "nine",
                   think: "choose",
                   concepts: ["range", "runout"],
                   kind: "act",
-                  prompt: "$45 to call, on [Qs 8c 6h 3d 9h].",
+                  prompt: "$22 to call, on [Qs 8c 6h 3d 9h].",
                   options: [
                     {
                       id: "fold",
@@ -578,7 +573,7 @@ export const ONE_STREET_AHEAD: Lesson = {
                       id: "call",
                       act: "call",
                       verdict: "wrong",
-                      why: "You need missed draws. Name one that still missed.",
+                      why: "You need missed draws. Try to name one that still missed.",
                     },
                     {
                       id: "raise",
@@ -589,14 +584,14 @@ export const ONE_STREET_AHEAD: Lesson = {
                     },
                   ],
                   explain:
-                    "You planned to call a normal bet on a quiet river. It's a normal bet. It isn't a quiet river. That's a plan working, even though it ends in a fold.",
+                    "You planned to call a normal bet on a quiet river. It's a normal bet, but nothing about that card is quiet. The plan did its job, even though it ends in a fold.",
                 },
                 shift:
-                  "The player, the size and the turn were all the same. One card turned forty-two missed draws into none, and they were what the call was standing on.",
+                  "The player, the size and the turn were all the same. One card used up the missed draws, and they were what the call was standing on.",
               },
             ],
             lesson:
-              "You can lose what holds a call up in three ways: the wrong **person**, the wrong **size** or the wrong **card**. If none of those has happened, do what you said you'd do.",
+              "The call needed missed draws betting a normal amount. The wrong **person**, the wrong **size** or the wrong **card** can each take that away. If none of them has, do what you said you'd do.",
           },
         },
       ],
@@ -702,6 +697,7 @@ export const ONE_STREET_AHEAD: Lesson = {
           {
             id: "river-25",
             changes: "action",
+            next: true,
             from: "last",
             say: "You check. The river's the [7h], and they bet $25.",
             table: { spot: topPairKing },
@@ -716,13 +712,13 @@ export const ONE_STREET_AHEAD: Lesson = {
                   id: "often",
                   label: "Usually. It came, and now they're betting",
                   verdict: "wrong",
-                  why: "Which king called $14 on [9c 5d 2s]? K-9. K-Q was gone by then.",
+                  why: "Which king called $14 on [9c 5d 2s]? K-9, and maybe K-5. K-Q was gone by then.",
                 },
                 {
                   id: "seldom",
                   label: "Seldom. Most of those folded the flop",
                   verdict: "best",
-                  why: "They had king-high at the time, and this person doesn't call with that.",
+                  why: "Most of them had king-high at the time, and this person doesn't call with that.",
                 },
                 {
                   id: "cant-know",
@@ -732,7 +728,7 @@ export const ONE_STREET_AHEAD: Lesson = {
                 },
               ],
               explain:
-                "So $25 is mostly a worse nine, sixes or eights, or a four-three that missed, and now and then an eight-six that didn't. Call, as planned.",
+                "So $25 is a worse nine, sixes or eights, a four-three that missed, and some of the time two pair or an eight-six that got there. You need to win one in four. Call, as planned.",
             },
             shift:
               "Nothing broke the plan. The king looks like a change, but it only matters if it's in their hand, and the flop call says it mostly isn't.",
@@ -770,14 +766,14 @@ export const ONE_STREET_AHEAD: Lesson = {
                 },
               ],
               explain:
-                "The plan had a size in it. That's the part people leave out: “call the river” isn't a plan, “call up to about half the pot” is.",
+                "The plan had a size in it. That's the part people leave out. “I'll call the river” falls apart the first time somebody bets big. “I'll call up to about half the pot” doesn't.",
             },
             shift:
               "One number moved and took the weak hands with it. Your reason for folding is something they did.",
           },
         ],
         lesson:
-          "“Check, call something normal, fold to something huge.” Eight words, decided on the turn, and both rivers were easy.",
+          "“Check, call something normal, fold to something huge.” You decided that on the turn, and then both rivers were easy.",
       },
     },
     {
@@ -856,7 +852,7 @@ export const ONE_STREET_AHEAD: Lesson = {
               id: "shove-draws",
               label: "Shove, to charge the draws",
               verdict: "wrong",
-              why: "They've finished drawing. That bill's closed.",
+              why: "They've finished drawing. You can't charge them for a card that's already out.",
             },
           ],
           explain:
@@ -924,8 +920,8 @@ export const ONE_STREET_AHEAD: Lesson = {
               id: "bet",
               act: "bet",
               size: 0.67,
-              verdict: "wrong",
-              why: "You need folds, and they're more likely to raise.",
+              verdict: "fine",
+              why: "It'll win the pot some of the time. The trouble is what happens the rest of the time, with this person.",
             },
             {
               id: "shove",
@@ -935,7 +931,7 @@ export const ONE_STREET_AHEAD: Lesson = {
             },
           ],
           explain:
-            "Checking keeps the draw, and on the rivers where you hit there's a maniac across the table who likes to bet. That's a branch worth living in.",
+            "Checking keeps the draw, and on the rivers where you hit there's a maniac across the table who likes to bet. Against someone who only calls or folds, the $30 would be the better play.",
         },
       ],
     },
@@ -1100,6 +1096,7 @@ export const ONE_STREET_AHEAD: Lesson = {
           {
             id: "turn",
             changes: "action",
+            next: true,
             from: "last",
             say: "You call. The turn is the [5c], you check, and they bet $22.",
             table: { spot: queenJack, at: { street: "turn", acts: 2 } },
@@ -1138,6 +1135,7 @@ export const ONE_STREET_AHEAD: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
             say: "You call. The river is the [2d], you check, and they bet $75 into $81.",
             table: { spot: queenJack },
@@ -1168,10 +1166,10 @@ export const ONE_STREET_AHEAD: Lesson = {
                 },
               ],
               explain:
-                "Against a reg you'd seen fire a missed J-T here, it's a call. Against a stranger it's close. This one has shown you where the bluffs stop.",
+                "This fold comes from what you've watched and nothing else. Plenty of regs fire a third time with J-T or T-9 here, and against one you'd seen do it, queen-jack is a call. This one has shown you where the bluffs stop.",
             },
             shift:
-              "The card was as blank as the turn. What moved was the number of bets, and with this person the third one is a different animal.",
+              "The card was as blank as the turn. What moved was the number of bets, and with this person the third one means something the first two didn't.",
           },
         ],
         lesson:

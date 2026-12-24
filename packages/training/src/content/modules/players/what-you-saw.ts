@@ -7,8 +7,6 @@ import type { Lesson } from "../../types";
  */
 export const acesRaised: Spot = {
   id: "players.aces-raised",
-  blinds: [2, 5],
-  stack: 575,
   hero: "HJ",
   cards: "As Ac",
   villains: {
@@ -19,8 +17,8 @@ export const acesRaised: Spot = {
     },
   },
   line: {
-    pre: "HJ raise 25, BB call",
-    flop: { cards: "Js 8h 4s", acts: "BB check, HJ bet 25, BB raise 200" },
+    pre: "HJ raise 10, BB call",
+    flop: { cards: "Js 8h 4s", acts: "BB check, HJ bet 10, BB raise 60" },
   },
 };
 export const acesRaisedManiac = vary(acesRaised, {
@@ -35,8 +33,8 @@ export const acesRaisedManiac = vary(acesRaised, {
 export const acesLedInto = vary(acesRaised, {
   id: "players.aces-led-into",
   line: {
-    flop: { cards: "Js 8h 4s", acts: "BB check, HJ bet 25, BB call" },
-    turn: { card: "3d", acts: "BB bet 100" },
+    flop: { cards: "Js 8h 4s", acts: "BB check, HJ bet 10, BB call" },
+    turn: { card: "3d", acts: "BB bet 40" },
   },
 });
 export const eightsRaised = vary(acesRaised, {
@@ -100,8 +98,7 @@ const nitStealCalled = vary(nitSteal, {
 
 const foldsThreeBets: Spot = {
   id: "players.folds-three-bets",
-  blinds: [2, 5],
-  stack: 600,
+  stack: 240,
   hero: "BTN",
   cards: "Ad 5d",
   villains: {
@@ -111,14 +108,14 @@ const foldsThreeBets: Spot = {
         "Raised and then folded to a re-raise four times tonight. You haven't seen a river from them.",
     },
   },
-  line: { pre: "CO raise 15" },
+  line: { pre: "CO raise 10" },
 };
 const foldsThreeBetsRiver = vary(foldsThreeBets, {
   id: "players.folds-three-bets-river",
   line: {
-    pre: "CO raise 15, BTN call",
-    flop: { cards: "Qd 8d 3c", acts: "CO bet 20, BTN call" },
-    turn: { card: "Ks", acts: "CO bet 55, BTN call" },
+    pre: "CO raise 10, BTN call",
+    flop: { cards: "Qd 8d 3c", acts: "CO bet 12, BTN call" },
+    turn: { card: "Ks", acts: "CO bet 30, BTN call" },
     river: { card: "9h", acts: "CO check" },
   },
 });
@@ -137,7 +134,7 @@ export const WHAT_YOU_SAW: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Aces. You make it $25, the big blind calls, and you bet $25 at a flop of [Js 8h 4s]. They make it $200.\n\nYou know this person a bit. They've played about half their hands tonight, and some of those hands were terrible.",
+          text: "Aces. You make it $10, the big blind calls, and you bet $10 at a flop of [Js 8h 4s]. They make it $60.\n\nYou know this person a bit. They've played about half their hands tonight, and some of those hands were terrible.",
         },
         {
           kind: "question",
@@ -195,7 +192,7 @@ export const WHAT_YOU_SAW: Lesson = {
             think: "read",
             concepts: ["range", "combo", "station"],
             kind: "sort",
-            prompt: "This person, this flop, your $25 bet. What do they do with each?",
+            prompt: "This person, this flop, your $10 bet. What do they do with each?",
             buckets: [
               { id: "raise", label: "Raises" },
               { id: "call", label: "Just calls" },
@@ -224,7 +221,7 @@ export const WHAT_YOU_SAW: Lesson = {
               { id: "straight-draws", label: "T-9", hands: "T9", in: "call" },
             ],
             explain:
-              "23 combos raise, and every one of them has you beat. Aces win about 23% of the time from here. You'd be putting in $175 now, and with a pot that size the last $350 is coming too.\n\nCould ace-jack be in there once in a while? Sure. It has to be in there a lot before this is worth $525.",
+              "23 combos raise, and every one of them has you beat. Aces win about 23% of the time from here. You'd be putting in $50 now, and with a pot that size the last $130 is coming too.\n\nCould ace-jack be in there once in a while? Sure. It has to be in there a lot before this is worth $180.",
           },
         },
         {
@@ -234,19 +231,19 @@ export const WHAT_YOU_SAW: Lesson = {
             think: "choose",
             concepts: ["station", "node"],
             kind: "act",
-            prompt: "$175 to call.",
+            prompt: "$50 to call, and $130 behind it.",
             options: [
               {
                 id: "fold",
                 act: "fold",
                 verdict: "best",
-                why: "$50 lost with aces is a cheap hand. Most people lose the other $525 as well.",
+                why: "$20 lost with aces is a cheap hand. Plenty of people lose the other $180 as well.",
               },
               {
                 id: "call",
                 act: "call",
                 verdict: "wrong",
-                why: "Then what? They bet $350 on any turn and you're in the same place with less money. If you believe the raise, believe it now.",
+                why: "Then what? They bet the last $130 on most turns and you're in the same place with less money. If you believe the raise, believe it now.",
               },
               {
                 id: "shove",
@@ -329,7 +326,7 @@ export const WHAT_YOU_SAW: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "“Loose.” Half the notes people keep in their heads look like that, and it's no help at all when they've just made it $200.\n\nA note you can use has three parts: **what they did, on which street, with what.** “Called $80 on the river with fifth pair.” Now you know what to do the next time you have a good king on the river, and the next time you have nothing.",
+          text: "“Loose.” Half the notes people keep in their heads look like that, and it's no help at all when they've just made it $60.\n\nA note you can use has three parts: **what they did, on which street, with what.** “Called $80 on the river with fifth pair.” Now you know what to do the next time you have a good king on the river, and the next time you have nothing.",
         },
         {
           kind: "compare",
@@ -464,6 +461,63 @@ export const WHAT_YOU_SAW: Lesson = {
       ],
     },
     {
+      id: "how-many-times",
+      title: "Out of how many?",
+      blocks: [
+        {
+          kind: "text",
+          text: "A read gets better the more often you've seen it, and the easy thing to forget is what to divide by.\n\n“She's raised my blind twice” sounds like a war. Twice out of two is worth a look. Twice out of fourteen is somebody who got two hands.\n\nSo count the **chances** as well as the times. Then ask how often an ordinary person would do the same by luck.",
+        },
+        {
+          kind: "math",
+          title: "Somebody who plays half their big blinds",
+          lines: [
+            { say: "Folds two in a row", sum: "0.5 ^ 2", is: 25, unit: "%" },
+            { say: "Folds four in a row", sum: "0.5 ^ 4", is: 6, unit: "%" },
+            { say: "Folds six in a row", sum: "0.5 ^ 6", is: 1.6, unit: "%" },
+          ],
+        },
+        {
+          kind: "question",
+          question: {
+            id: "lean-hardest",
+            think: "read",
+            concepts: ["read"],
+            kind: "choice",
+            prompt: "Four things you noticed tonight. Which would you put the most money on?",
+            options: [
+              {
+                id: "two-raises",
+                label: "They've check-raised twice",
+                verdict: "wrong",
+                why: "Out of how many flops? In three hours that could be two sets.",
+              },
+              {
+                id: "six-folds",
+                label: "They've folded their big blind six times out of six",
+                verdict: "best",
+                why: "An ordinary defender does that about once in sixty-four. You don't have to be certain to raise to $8.",
+              },
+              {
+                id: "one-bluff",
+                label: "They bluffed one river",
+                verdict: "fine",
+                why: "It proves they can, which is worth knowing. How often is still a blank.",
+              },
+              {
+                id: "reputation",
+                label: "Two people told you they're crazy",
+                verdict: "wrong",
+                why: "That's a read on two people who lost a pot.",
+              },
+            ],
+            explain:
+              "Once means *they can*. Three out of three means *they probably lean that way*. Six out of six is something you can bet a normal amount on. None of it means they'll do it next time, so keep watching while you're using it.",
+          },
+        },
+      ],
+    },
+    {
       id: "what-if",
       title: "Change one thing",
       blocks: [
@@ -476,26 +530,32 @@ export const WHAT_YOU_SAW: Lesson = {
               table: { spot: acesRaised },
               question: {
                 id: "aces-start",
-                think: "choose",
-                concepts: ["station", "node"],
-                kind: "act",
-                prompt: "Back to the first hand. No raises in three hours, and now this one.",
+                think: "read",
+                concepts: ["read", "node"],
+                kind: "choice",
+                prompt: "The aces again. You folded them. Which fact was holding that fold up?",
                 options: [
-                  { id: "fold", act: "fold", verdict: "best", why: "Sets and two pair." },
                   {
-                    id: "call",
-                    act: "call",
+                    id: "loose",
+                    label: "They play half their hands",
                     verdict: "wrong",
-                    why: "The next bet is all in. Decide now.",
+                    why: "That's the fact that gets people to call.",
                   },
                   {
-                    id: "shove",
-                    act: "allin",
-                    verdict: "wrong",
-                    why: "The hands you want to be up against don't raise here.",
+                    id: "never",
+                    label: "Three hours, and this is their first raise",
+                    verdict: "best",
+                    why: "Take it away and aces are a different hand. Let's take it away.",
+                  },
+                  {
+                    id: "size",
+                    label: "$60 is a big raise",
+                    verdict: "fine",
+                    why: "It helps. Somebody who raises draws makes it $60 as well, though.",
                   },
                 ],
-                explain: "Their calls are full of junk. Their raises aren't.",
+                explain:
+                  "One fact did most of the work, so that's the one to watch when something changes.",
               },
             },
             twists: [
@@ -510,7 +570,7 @@ export const WHAT_YOU_SAW: Lesson = {
                   think: "choose",
                   concepts: ["maniac", "node"],
                   kind: "act",
-                  prompt: "Same $200. Now what?",
+                  prompt: "Same $60. Now what?",
                   options: [
                     {
                       id: "fold",
@@ -528,20 +588,20 @@ export const WHAT_YOU_SAW: Lesson = {
                       id: "shove",
                       act: "allin",
                       verdict: "best",
-                      why: "$350 behind and $277 in the middle: draws and jacks are in too deep to go quietly.",
+                      why: "$91 out there already and $180 to put in. Jacks and big draws won't go quietly at that price.",
                     },
                   ],
                   explain:
                     "A player like this raises T-9, Q-T, 7-6, any jack, plus the sets. Aces are about 75% against the lot. The money can go in.",
                 },
                 shift:
-                  "The question was the same both times: what have I seen this person raise? One answer was “nothing”, the other was “nine-seven”. Your cards, the board and the $200 didn't change.",
+                  "The question was the same both times: what have I seen this person raise? One answer was “nothing”, the other was “nine-seven”. Your cards, the board and the $60 didn't change.",
               },
               {
                 id: "lead",
                 changes: "action",
                 from: "start",
-                say: "Back to the caller. This time they just call your flop bet. The turn is the [3d], and out of nowhere they bet $100 into $102.",
+                say: "Back to the caller. This time they just call your flop bet. The turn is the [3d], and out of nowhere they bet $40 into $41.",
                 table: { spot: acesLedInto },
                 question: {
                   id: "aces-lead",
@@ -579,14 +639,14 @@ export const WHAT_YOU_SAW: Lesson = {
                 id: "eights",
                 changes: "cards",
                 from: "start",
-                say: "Same caller, same $200 raise as at the start. You have [8d 8c].",
+                say: "Same caller, same $60 raise as at the start. You have [8d 8c].",
                 table: { spot: eightsRaised },
                 question: {
                   id: "eights",
                   think: "choose",
                   concepts: ["set", "station"],
                   kind: "act",
-                  prompt: "$175 to call, $350 behind it.",
+                  prompt: "$50 to call, $130 behind it.",
                   options: [
                     {
                       id: "fold",
@@ -628,9 +688,9 @@ export const WHAT_YOU_SAW: Lesson = {
     },
   ],
   takeaways: [
-    "Ask which it is: did I see that, work it out, or guess it?",
-    "A useful note says what they did, on which street, with what.",
-    "How often they play and how often they raise are two different habits. Loose callers have tight raises.",
+    "Ask which it is: did I see that, work it out, or guess it? A useful note says what they did, on which street, with what.",
+    "How often they play and how often they raise are two different habits. Loose callers tend to have tight raises.",
+    "Once says they can. To know how often, count the chances too.",
     "Notice what someone never does. The day they do it, believe them.",
   ],
   drills: [
@@ -784,7 +844,7 @@ export const WHAT_YOU_SAW: Lesson = {
           think: "choose",
           concepts: ["3-bet", "node"],
           kind: "act",
-          prompt: "Two folds to you on the button. The cutoff made it $15.",
+          prompt: "The cutoff made it $10. You're next, on the button.",
           options: [
             {
               id: "fold",
@@ -801,7 +861,7 @@ export const WHAT_YOU_SAW: Lesson = {
             {
               id: "raise",
               act: "raise",
-              to: 50,
+              to: 32,
               verdict: "best",
               why: "Exactly the spot the read is about. When it doesn't work you still have an ace and a suit.",
             },
@@ -836,7 +896,7 @@ export const WHAT_YOU_SAW: Lesson = {
               id: "a-lot",
               label: "A lot: they fold to pressure",
               verdict: "wrong",
-              why: "They fold hands before the flop when it costs $35 to go on. This is a hand they've bet twice.",
+              why: "They fold hands before the flop when it costs another $22 to go on. This is a hand they've bet twice.",
             },
             {
               id: "none",
@@ -947,24 +1007,25 @@ export const WHAT_YOU_SAW: Lesson = {
               id: "check",
               act: "check",
               verdict: "best",
-              why: "The steal was before the flop and the flop. It didn't work this time. Fine.",
+              why: "You raised, you bet, they liked it both times. Queen-high can stop here.",
             },
             {
               id: "small",
               act: "bet",
               size: 0.33,
               verdict: "wrong",
-              why: "Nothing that called the flop folds for $14.",
+              why: "Eights and tens can live with $14. It's the price of one more look.",
             },
             {
               id: "big",
               act: "bet",
               size: 0.9,
-              verdict: "wrong",
-              why: "You might move tens off. You won't move a king, and there are more of those. On an ace this gets more interesting.",
+              verdict: "fine",
+              why: "Tens and eights would go. King-queen and king-jack stay, and there are about as many of those, so this only breaks even. An ace on the turn would have made it a good bet.",
             },
           ],
-          explain: "You spent $20 on something that works most of the time. Keep it at $20.",
+          explain:
+            "The $35 bet needs to work 46% of the time, and it gets about that if every pair under the king folds. That's a lot of trouble for nothing much. The steal was the good part, and it cost $20.",
         },
       ],
     },
@@ -1007,7 +1068,7 @@ export const WHAT_YOU_SAW: Lesson = {
               id: "keep",
               label: "Keep it: one odd hand doesn't undo twenty",
               verdict: "wrong",
-              why: "You didn't see eighteen nit folds. You saw eighteen folds, and they don't come with a reason attached.",
+              why: "You saw eighteen folds. They didn't come with a reason attached.",
             },
             {
               id: "drop",

@@ -4,17 +4,19 @@ import { gutshotBlankTurn, setBlankTurn, setHeartTurn, setNit, tag } from "./spo
 
 const kingsSlowRiver: Spot = {
   id: "bet-sizing.kk-slow-river",
-  blinds: [2, 5],
-  stack: 700,
   hero: "BTN",
   cards: "Ks Kh",
   villains: {
-    BB: { type: "rec", notes: "Bets a king the first chance they get. Didn't here, twice." },
+    BB: {
+      type: "rec",
+      tendencies: ["overfolds-to-big-bets"],
+      notes: "Bets a king the first chance they get. Didn't here, twice.",
+    },
   },
   line: {
-    pre: "BTN raise 20, BB call",
+    pre: "BTN raise 10, BB call",
     flop: { cards: "Kd 8s 3c", acts: "BB check, BTN check" },
-    turn: { card: "5h", acts: "BB check, BTN bet 25, BB call" },
+    turn: { card: "5h", acts: "BB check, BTN bet 12, BB call" },
     river: { card: "2c", acts: "BB check" },
   },
 };
@@ -35,17 +37,16 @@ const whaleTwoPair: Spot = {
 
 const aceKingRiver: Spot = {
   id: "bet-sizing.ak-queen-ace-river",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "CO",
   cards: "As Kc",
   villains: {
-    BB: { type: "rec", notes: "Any ace is a good ace. Called $170 on a river with ace-four." },
+    BB: { type: "rec", notes: "Any ace is a good ace. Called $80 on a river with ace-four." },
   },
   line: {
-    pre: "CO raise 20, BB call",
-    flop: { cards: "Ad 9c 6h", acts: "BB check, CO bet 45, BB call" },
-    turn: { card: "2s", acts: "BB check, CO bet 100, BB call" },
+    pre: "CO raise 10, BB call",
+    flop: { cards: "Ad 9c 6h", acts: "BB check, CO bet 20, BB call" },
+    turn: { card: "2s", acts: "BB check, CO bet 45, BB call" },
     river: { card: "Jd", acts: "BB check" },
   },
 };
@@ -100,13 +101,13 @@ export const bigBets: Lesson = {
   teaches: ["value-target", "inelastic"],
   steps: [
     {
-      id: "seventy-five",
-      title: "Seventy-five is the popular answer",
+      id: "thirty-five",
+      title: "Thirty-five is the popular answer",
       table: { spot: setBlankTurn },
       blocks: [
         {
           kind: "text",
-          text: "Middle set. The [2s] did nothing for the hearts. There's $102 out there and they've checked again.\n\nMost people bet around $75 here. It feels solid: more than half, not showing off. Let's see who it's for.",
+          text: "Middle set. The [2s] did nothing for the hearts. There's $49 out there and they've checked again.\n\nMost people bet around $35 here. It feels solid: more than half, not showing off. Let's see who it's for.",
         },
         {
           kind: "question",
@@ -116,10 +117,10 @@ export const bigBets: Lesson = {
             think: "predict",
             concepts: ["elastic", "inelastic"],
             prompt:
-              "$75 or $150. They're a rec who raises sets and two pair early and calls with the rest.",
+              "$35 or $75. They're a rec who raises sets and two pair early and calls with the rest.",
             buckets: [
               { id: "both", label: "Calls both" },
-              { id: "changes", label: "Calls $75, folds to $150" },
+              { id: "changes", label: "Calls $35, folds to $75" },
               { id: "neither", label: "Folds to both" },
             ],
             items: [
@@ -142,7 +143,7 @@ export const bigBets: Lesson = {
                 label: "T-T down to 7-7",
                 hands: "TT-77",
                 in: "neither",
-                why: "They paid $25 to see if the queen was a joke. $75 says it wasn't.",
+                why: "They paid $12 to see if the queen was a joke. $35 says it wasn't.",
               },
               {
                 id: "small",
@@ -152,7 +153,7 @@ export const bigBets: Lesson = {
               },
             ],
             explain:
-              "Look at the bucket in the middle. Nothing went in it. If you squeezed tens or nines in there you've met a more hopeful rec than we have, and it's still a small pile.\n\nSo $75 and $150 get called by the same people.",
+              "Look at the bucket in the middle. Nothing went in it. If you squeezed tens or nines in there you've met a more hopeful rec than we have, and it's still a small pile.\n\nSo $35 and $75 get called by the same people.",
           },
         },
       ],
@@ -166,13 +167,13 @@ export const bigBets: Lesson = {
           kind: "math",
           title: "About 60 hands call either way",
           lines: [
+            { say: "$35 from each", sum: "35 * 60", is: 2100, unit: "$" },
             { say: "$75 from each", sum: "75 * 60", is: 4500, unit: "$" },
-            { say: "$150 from each", sum: "150 * 60", is: 9000, unit: "$" },
           ],
         },
         {
           kind: "text",
-          text: "Betting $75 doesn't keep fours in. They're gone at $75. It doesn't keep tens in either, not for long. What it does is give a half-price sale to queens and hearts, who had their wallets out.\n\nAnd $40? That one's at least coherent. It really does keep tens and fours. You'd be choosing thirty-odd small pairs at $40 over sixty good customers at $150.",
+          text: "Betting $35 doesn't keep fours in. They're gone at $35. It doesn't keep tens in either, not for long. What it does is give a half-price sale to queens and hearts, who had their wallets out.\n\nAnd $18? That one's at least coherent. It really does keep tens and fours. You'd be choosing thirty-odd small pairs at $18 over sixty good customers at $75.",
         },
         {
           kind: "question",
@@ -199,7 +200,7 @@ export const bigBets: Lesson = {
               {
                 upTo: 1.7,
                 verdict: "best",
-                why: "$125 to $175. A queen grumbles and calls. A heart doesn't even grumble.",
+                why: "$60 to $85. A queen grumbles and calls. A heart doesn't even grumble.",
               },
               {
                 upTo: 2.5,
@@ -263,7 +264,7 @@ export const bigBets: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "People learn that a range with no big hands in it is {capped}, and then learn “capped, so bet big”. Try it here.\n\nTop set. You checked the flop to let them bet, they didn't, and you got $25 out of them on the turn. They bet kings when they have them. So they're capped, no question: there's hardly a king in there.",
+          text: "People learn that a range with no big hands in it is {capped}, and then learn “capped, so bet big”. Try it here.\n\nTop set. You checked the flop to let them bet, they didn't, and you got $12 out of them on the turn. They bet kings when they have them. So they're capped, no question: there's hardly a king in there.",
         },
         {
           kind: "question",
@@ -272,7 +273,7 @@ export const bigBets: Lesson = {
             kind: "act",
             think: "choose",
             concepts: ["capped", "elastic"],
-            prompt: "$92 in the middle. They check the river.",
+            prompt: "$45 in the middle. They check the river.",
             options: [
               {
                 id: "check",
@@ -312,7 +313,7 @@ export const bigBets: Lesson = {
           rows: [
             ["Missing", "Sets, two pair", "Kings and up"],
             ["Left", "Queens, hearts", "Eights, fives, small pairs"],
-            ["The worst one pays", "About $150", "About $35"],
+            ["The worst one pays", "About $75", "About $17"],
           ],
         },
       ],
@@ -378,7 +379,7 @@ export const bigBets: Lesson = {
                 kind: "choice",
                 think: "predict",
                 concepts: ["value-target", "inelastic"],
-                prompt: "You're about to bet $150. Whose number did you use?",
+                prompt: "You're about to bet $75. Whose number did you use?",
                 options: [
                   {
                     id: "weak-queen",
@@ -390,7 +391,7 @@ export const bigBets: Lesson = {
                     id: "tens",
                     label: "Pocket tens",
                     verdict: "wrong",
-                    why: "They're not paying $75, never mind this.",
+                    why: "They're not paying $35, never mind this.",
                   },
                   {
                     id: "nut-draw",
@@ -434,7 +435,7 @@ export const bigBets: Lesson = {
                       act: "bet",
                       size: 1.5,
                       verdict: "wrong",
-                      why: "Now $150 is a price only a flush enjoys. A queen without a heart is leaving.",
+                      why: "Now $75 is a price only a flush enjoys. A queen without a heart is mostly leaving.",
                     },
                   ],
                   explain:
@@ -478,7 +479,7 @@ export const bigBets: Lesson = {
                     },
                   ],
                   explain:
-                    "Everything that made this a lovely turn for a set makes it a poor one for nothing. They're capped, and they aren't folding. Those were two separate questions all along.\n\nThe case for $150 needs a second bullet: they call now, and then a big river bet folds the queens. Deep enough, against someone who can do that, it's a real play. Have the river in mind before you start.",
+                    "Everything that made this a lovely turn for a set makes it a poor one for nothing. They're capped, and they aren't folding. Those were two separate questions all along.\n\nThe case for $75 needs a second bullet: they call now, and then a big river bet folds the queens. Deep enough, against someone who can do that, it's a real play. Have the river in mind before you start.",
                 },
                 shift:
                   "Their range didn't move a card. You went from wanting calls to wanting folds, and they've only got one of those in stock.",
@@ -487,14 +488,14 @@ export const bigBets: Lesson = {
                 id: "nit",
                 changes: "player",
                 from: "start",
-                say: "Your sixes again. The big blind is a nit who folded king-queen on a queen-high board to $140.",
+                say: "Your sixes again. The big blind is a nit who folded king-queen on a queen-high board to $70.",
                 table: { spot: setNit },
                 question: {
                   id: "nit",
                   kind: "act",
                   think: "choose",
                   concepts: ["nit", "elastic"],
-                  prompt: "$102. What's a queen worth to this one?",
+                  prompt: "$49 in the middle. What's a queen worth to this one?",
                   options: [
                     {
                       id: "third",
@@ -508,7 +509,7 @@ export const bigBets: Lesson = {
                       act: "bet",
                       size: 0.65,
                       verdict: "best",
-                      why: "$65 or $70: a queen can live with it. You've seen where it can't.",
+                      why: "$30: a queen can live with it. You've seen where it can't.",
                     },
                     {
                       id: "big",
@@ -519,7 +520,7 @@ export const bigBets: Lesson = {
                     },
                   ],
                   explain:
-                    "Look, it's $65, near enough the bet we were laughing at. Two-thirds of the pot was never the problem. Betting it at someone who'd pay $150 was. This person has a number between the two, so here it's right.",
+                    "Look, it's $30, near enough the bet we were laughing at. Two-thirds of the pot was never the problem. Betting it at someone who'd pay $75 was. This person has a number between the two, so here it's right.",
                 },
                 shift:
                   "Same three questions. The top is still queens, the worst is A-Q or K-Q now, and what it'll pay has halved.",
@@ -556,7 +557,7 @@ export const bigBets: Lesson = {
           think: "predict",
           concepts: ["value-target"],
           prompt:
-            "Ace-king on [Ad 9c 6h 2s Jd]. They called $45 and $100. Which hand should set your river size?",
+            "Ace-king on [Ad 9c 6h 2s Jd]. They called $20 and $45. Which hand should set your river size?",
           options: [
             {
               id: "ace-queen",
@@ -574,7 +575,7 @@ export const bigBets: Lesson = {
               id: "nine",
               label: "[Ts 9s]",
               verdict: "wrong",
-              why: "Third pair after $145 of bets. It was leaving on this street whatever you did.",
+              why: "Third pair after $65 of bets. It was leaving on this street whatever you did.",
             },
           ],
           explain:
@@ -585,34 +586,29 @@ export const bigBets: Lesson = {
           kind: "size",
           think: "choose",
           concepts: ["value-target", "inelastic"],
-          prompt: "$332 in the middle, $635 behind. Set it for ace-four.",
+          prompt: "$151 in the middle, $225 behind. Set it for ace-four.",
           from: 0.2,
-          to: 1.8,
+          to: 1.45,
           bands: [
             {
               upTo: 0.4,
               verdict: "wrong",
-              why: "They paid $170 with that hand on a river. In a smaller pot.",
+              why: "They paid $80 with that hand on a river. In a smaller pot.",
             },
             { upTo: 0.55, verdict: "fine", why: "Sure thing. A little under." },
             {
               upTo: 0.85,
               verdict: "best",
-              why: "$185 to $280. More than you've seen, not wildly more.",
+              why: "$85 to $130. More than you've seen, not wildly more.",
             },
             {
-              upTo: 1.2,
+              upTo: 1.45,
               verdict: "fine",
-              why: "A-Q and A-T pay. The little aces start to feel little.",
-            },
-            {
-              upTo: 1.8,
-              verdict: "wrong",
-              why: "By here the calls are mostly two pair and a set.",
+              why: "A-Q and A-T pay. The little aces start to feel little, and what's left is more and more two pair.",
             },
           ],
           explain:
-            "You have evidence for $170 and a reason to go past it. You don't have evidence for $500. Rivers are where even good customers begin to count.",
+            "You have evidence for $80 and a reason to go past it. You don't have evidence for $225. Rivers are where even good customers begin to count.",
         },
       ],
     },
@@ -780,6 +776,7 @@ export const bigBets: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
             say: "Suppose you'd checked instead, and they checked too. The river is the [4d].",
             table: { spot: jacksRiver },
@@ -801,8 +798,8 @@ export const bigBets: Lesson = {
                   id: "big",
                   act: "bet",
                   size: 1.2,
-                  verdict: "wrong",
-                  why: "A good turn bet, one street late. The draws can't pay it any more.",
+                  verdict: "fine",
+                  why: "Only a ten calls it. If they never fold one it's about as good. You've lost the eights and all the draws.",
                 },
                 {
                   id: "check",
@@ -832,7 +829,7 @@ export const bigBets: Lesson = {
           think: "read",
           concepts: ["capped", "range"],
           prompt:
-            "They checked the flop, checked and called $25 on the turn, checked the river. What fits?",
+            "They checked the flop, checked and called $12 on the turn, checked the river. What fits?",
           options: [
             { id: "eight", label: "[Ah 8h]", right: true },
             {
@@ -859,13 +856,13 @@ export const bigBets: Lesson = {
           think: "predict",
           concepts: ["value-target"],
           prompt:
-            "About 55 of their hands call $35. About a dozen would call $90. How much more does $35 collect, over all of them? In dollars.",
+            "About 55 of their hands call $15. About a dozen would call $45. How much more does $15 collect, over all of them? In dollars.",
           hint: "Two multiplications and a take-away.",
-          answer: 845,
-          within: 100,
+          answer: 285,
+          within: 40,
           unit: "$",
           explain:
-            "55 × 35 is $1,925. 12 × 90 is $1,080. And that dozen isn't twelve happy customers: some of them have the straight.",
+            "55 × 15 is $825. 12 × 45 is $540. And that dozen isn't twelve happy customers: some of them have the straight.",
         },
       ],
     },
@@ -879,13 +876,13 @@ export const bigBets: Lesson = {
           think: "predict",
           concepts: ["pot-odds"],
           prompt:
-            "You bet $150 into $102 with one card to come, and a flush draw calls. What share did they need to win?",
-          hint: "Their $150 over everything, once it's in.",
-          answer: 37,
+            "You bet $75 into $49 with one card to come, and a flush draw calls. What share did they need to win?",
+          hint: "Their $75 over everything, once it's in.",
+          answer: 38,
           within: 3,
           unit: "%",
           explain:
-            "150 ÷ 402 is 37%, and they get there about 20% of the time. They can win a bit back when a heart comes, so don't pay off the river with your eyes shut. Even so, you'd sell that ticket all night.",
+            "75 ÷ 199 is 38%, and they get there about 20% of the time. They can win a bit back when a heart comes, so don't pay off the river with your eyes shut. Even so, you'd sell that ticket all night.",
         },
       ],
     },
@@ -899,12 +896,13 @@ export const bigBets: Lesson = {
           think: "read",
           concepts: ["value-target", "inelastic"],
           prompt:
-            "You have [6s 6c] on [Qh 6h 4d 2s]. A rec called $25 on the flop. Paint the *pairs* that call $150.",
+            "You have [6s 6c] on [Qh 6h 4d 2s]. A rec called $12 on the flop. Paint the *pairs* that call $75.",
           hint: "Which pair on this board doesn't feel like folding?",
+          dead: "6s 6c Qh 6h 4d 2s",
           must: "KQ, QJ, QT",
           not: "TT-77, 55, A4s, 54s",
           explain:
-            "It's queens, and just queens. The rest of the money comes from hearts and 7-5, which the grid can't show you by suit. If your painting reached down to nines, ask yourself when you last saw this person pay $150 with nines on a queen-high board.",
+            "It's queens, and just queens. The rest of the money comes from hearts and 7-5, which the grid can't show you by suit. If your painting reached down to nines, ask yourself when you last saw somebody pay $75 with nines on a queen-high board.",
         },
       ],
     },
@@ -943,6 +941,7 @@ export const bigBets: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
             say: "You bet $60 and got called. The river is the [2d]. $171 in the middle, $215 behind.",
             table: { spot: straightRiver },

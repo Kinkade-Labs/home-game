@@ -69,7 +69,7 @@ const topTwo: Spot = {
 
 const tensRecSmall: Spot = {
   ...tensSmall,
-  id: "whole-hand.tens-sixty-rec",
+  id: "whole-hand.tens-small-bet-rec",
   villains: {
     BB: {
       type: "rec",
@@ -92,7 +92,7 @@ export const theToughSpot: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Third hand. One question a street from here: what do you do, and why? Say the why out loud before you tap.\n\n$2/$5, $400 each. The big blind is a {maniac}. They raise their good hands on the flop, and they've shoved two rivers tonight, once with nine-high and once with a missed straight.",
+          text: "Third hand. One question a street from here: what do you do, and why? Say the why out loud before you tap.\n\n$1/$2, $200 each. The big blind is a {maniac}. They raise their good hands on the flop, and they've shoved two rivers tonight, once with nine-high and once with a missed straight.",
         },
         {
           kind: "question",
@@ -101,7 +101,7 @@ export const theToughSpot: Lesson = {
             think: "choose",
             concepts: ["open-ender", "board-texture"],
             kind: "act",
-            prompt: "You raised the button with tens. They check [Qs Jd 9d]. $42 in the middle.",
+            prompt: "You raised the button with tens. They check [Qs Jd 9d]. $21 in the middle.",
             options: [
               {
                 id: "check",
@@ -143,7 +143,7 @@ export const theToughSpot: Lesson = {
             concepts: ["showdown-value", "maniac", "free-card"],
             kind: "act",
             prompt:
-              "They called. The turn's the [5h] and they check. $82 in the middle, $360 behind. What do you do, and why?",
+              "They called. The turn's the [5h] and they check. $41 in the middle, $180 behind. What do you do, and why?",
             options: [
               {
                 id: "check",
@@ -156,7 +156,7 @@ export const theToughSpot: Lesson = {
                 act: "bet",
                 size: 0.5,
                 verdict: "fine",
-                why: "Nines and draws still call. You just have to know what you're doing when a maniac makes it $180.",
+                why: "Nines and draws still call. You just have to know what you're doing when a maniac makes it $90.",
               },
               {
                 id: "big",
@@ -179,7 +179,7 @@ export const theToughSpot: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "The river's the [3d]. Third diamond, the one card you were hoping to dodge. They look at it, look at you, and push $360 into $82.",
+          text: "The river's the [3d]. Third diamond, the one card you were hoping to dodge. They look at it, look at you, and push $180 into $41.",
         },
         {
           kind: "question",
@@ -225,7 +225,7 @@ export const theToughSpot: Lesson = {
             think: "read",
             concepts: ["polar", "range", "combo"],
             kind: "sort",
-            prompt: "You bet $20 on the flop, they called. The turn went check, check. Now $360.",
+            prompt: "You bet $10 on the flop, they called. The turn went check, check. Now $180.",
             buckets: [
               { id: "beats", label: "Got there" },
               { id: "bluff", label: "Bluffing" },
@@ -259,7 +259,7 @@ export const theToughSpot: Lesson = {
                 label: "A queen, like K-Q or Q-8",
                 hands: "KQ, Q8, Q7",
                 in: "no",
-                why: "Who gets called by worse for $360? Queens bet $60 here, or check.",
+                why: "Who gets called by worse for $180? Queens bet $30 here, or check.",
               },
               {
                 id: "missed",
@@ -289,10 +289,10 @@ export const theToughSpot: Lesson = {
       blocks: [
         {
           kind: "math",
-          title: "$360 to call",
+          title: "$180 to call",
           lines: [
-            { say: "You're playing for", sum: "82 + 360 + 360", is: 802, unit: "$" },
-            { say: "So you need to be good", sum: "360 / 802", is: 45, unit: "%" },
+            { say: "You're playing for", sum: "41 + 180 + 180", is: 401, unit: "$" },
+            { say: "So you need to be good", sum: "180 / 401", is: 45, unit: "%" },
             {
               say: "Give them ten sly straights and sets on top of the flushes",
               sum: "20 + 10",
@@ -358,7 +358,7 @@ export const theToughSpot: Lesson = {
                 think: "choose",
                 concepts: ["bluff-catcher", "maniac"],
                 kind: "act",
-                prompt: "The maniac, all in for $360. Final answer.",
+                prompt: "The maniac, all in for $180. Final answer.",
                 options: [
                   {
                     id: "fold",
@@ -382,7 +382,7 @@ export const theToughSpot: Lesson = {
                 id: "the-rec",
                 changes: "player",
                 from: "start",
-                say: "Same cards, same $360. It's a rec, who hasn't put a stack in without a big hand yet.",
+                say: "Same cards, same $180. It's a rec, who hasn't put a stack in without a big hand yet.",
                 table: { spot: tensRec },
                 question: {
                   id: "tens-rec",
@@ -411,17 +411,17 @@ export const theToughSpot: Lesson = {
                   "The cards they can have are nearly the same. The third of their misses that you needed isn't there, and that was the whole call.",
               },
               {
-                id: "sixty",
+                id: "small-bet",
                 changes: "size",
                 from: "start",
-                say: "Back to the maniac. Instead of shoving, they bet $60.",
+                say: "Back to the maniac. Instead of shoving, they bet $30.",
                 table: { spot: tensSmall },
                 question: {
-                  id: "tens-sixty",
+                  id: "tens-small",
                   think: "choose",
                   concepts: ["pot-odds", "bluff-catcher"],
                   kind: "act",
-                  prompt: "$60 into $82.",
+                  prompt: "$30 into $41.",
                   options: [
                     {
                       id: "fold",
@@ -499,403 +499,331 @@ export const theToughSpot: Lesson = {
   drills: [
     {
       id: "three-barrels-and-a-king",
+      table: { spot: kingQueen },
       tags: {
         level: 2,
         players: ["maniac"],
-        street: "flop",
+        street: "river",
         depth: "normal",
         position: "in",
         pot: "single",
         multiway: false,
       },
-      questions: [],
-      whatIf: {
-        id: "kq-barrels",
-        title: "Top pair, and the bets keep coming",
-        start: {
-          table: stop(kingQueen, "flop", 1),
-          question: {
-            id: "kq-flop",
-            think: "choose",
-            concepts: ["maniac", "giving-rope"],
-            kind: "act",
-            prompt:
-              "They raised, you called with king-queen. [Ks 9s 4d], and they bet $18 into $27. What do you do, and why?",
-            options: [
-              {
-                id: "fold",
-                act: "fold",
-                verdict: "wrong",
-                why: "Top pair, to the first bet from someone who bets this with anything.",
-              },
-              {
-                id: "call",
-                act: "call",
-                verdict: "best",
-                why: "You're ahead of nearly all of it, and they'll keep going if you let them.",
-              },
-              {
-                id: "raise",
-                act: "raise",
-                size: 1,
-                verdict: "fine",
-                why: "Spades and kings might pay. The junk stops here, and the junk was going to bet twice more.",
-              },
-            ],
-            explain:
-              "Decide now that you're calling three times on ordinary cards. It's much easier now than it'll be at $125.",
-          },
+      questions: [
+        {
+          id: "kq-flop",
+          at: { street: "flop", acts: 1 },
+          think: "choose",
+          concepts: ["maniac", "giving-rope"],
+          kind: "act",
+          prompt:
+            "They raised, you called with king-queen. [Ks 9s 4d], and they bet $18 into $27. What do you do, and why?",
+          options: [
+            {
+              id: "fold",
+              act: "fold",
+              verdict: "wrong",
+              why: "Top pair, to the first bet from someone who bets this with anything.",
+            },
+            {
+              id: "call",
+              act: "call",
+              verdict: "best",
+              why: "You're ahead of nearly all of it, and they'll keep going if you let them.",
+            },
+            {
+              id: "raise",
+              act: "raise",
+              size: 1,
+              verdict: "fine",
+              why: "Spades and kings might pay. The junk stops here, and the junk was going to bet twice more.",
+            },
+          ],
+          explain:
+            "Decide now that you're calling three times on ordinary cards. It's much easier now than it'll be at $125.",
         },
-        twists: [
-          {
-            id: "kq-turn",
-            changes: "action",
-            from: "last",
-            say: "You call. The turn's the [6c]. They bet $45.",
-            table: stop(kingQueen, "turn", 1),
-            question: {
-              id: "kq-turn",
-              think: "choose",
-              concepts: ["maniac"],
-              kind: "act",
-              prompt: "$45 into $63.",
-              options: [
-                {
-                  id: "fold",
-                  act: "fold",
-                  verdict: "wrong",
-                  why: "Folding top pair to the second bet is how people lose to this person all night.",
-                },
-                {
-                  id: "call",
-                  act: "call",
-                  verdict: "best",
-                  why: "A six changed nothing, and neither did they.",
-                },
-                {
-                  id: "shove",
-                  act: "allin",
-                  verdict: "wrong",
-                  why: "It would save them from the third bluff.",
-                },
-              ],
-              explain: "You planned this one. The bet's bigger because the pot is.",
+        {
+          id: "kq-turn",
+          at: { street: "turn", acts: 1 },
+          think: "choose",
+          concepts: ["maniac"],
+          kind: "act",
+          prompt: "You call. The turn's the [6c]. They bet $45 into $63.",
+          options: [
+            {
+              id: "fold",
+              act: "fold",
+              verdict: "wrong",
+              why: "Folding top pair to the second bet is how people lose to this person all night.",
             },
-            shift:
-              "Nothing about them or the board. Only the amount, and you knew that was coming.",
-          },
-          {
-            id: "kq-river",
-            changes: "action",
-            from: "last",
-            say: "You call. The river's the [2h]. They're all in.",
-            table: { spot: kingQueen },
-            question: {
-              id: "kq-river",
-              think: "choose",
-              concepts: ["bluff-catcher", "pot-odds", "maniac"],
-              kind: "act",
-              prompt: "$125 to call, $278 in the middle.",
-              options: [
-                {
-                  id: "fold",
-                  act: "fold",
-                  verdict: "wrong",
-                  why: "You need 31%. All the spades missed, and queen-jack, jack-ten and eight-seven did too.",
-                },
-                {
-                  id: "call",
-                  act: "call",
-                  verdict: "best",
-                  why: "Two of the four they showed you were nothing. One in three is all you're asking for.",
-                },
-              ],
-              explain:
-                "The sentence it rests on: “they bet three streets with nothing”. You've seen it twice. The things that beat you are two pairs, sets and ace-king, and they do have them. Just not two times in three.",
+            {
+              id: "call",
+              act: "call",
+              verdict: "best",
+              why: "A six changed nothing, and neither did they.",
             },
-            shift:
-              "The missed draws changed teams. On the turn they were drawing against you, and now they're why you're calling.",
-          },
-        ],
-        lesson:
-          "If you can say on the flop “I'm calling three”, the river's just keeping your word.",
-      },
+            {
+              id: "shove",
+              act: "allin",
+              verdict: "wrong",
+              why: "It would save them from the third bluff.",
+            },
+          ],
+          explain: "You planned this one. The bet's bigger because the pot is.",
+        },
+        {
+          id: "kq-river",
+          think: "choose",
+          concepts: ["bluff-catcher", "pot-odds", "maniac"],
+          kind: "act",
+          prompt:
+            "You call. The river's the [2h]. They're all in. $125 to call, $278 in the middle.",
+          options: [
+            {
+              id: "fold",
+              act: "fold",
+              verdict: "wrong",
+              why: "You need 31%. All the spades missed, and queen-jack, jack-ten and eight-seven did too.",
+            },
+            {
+              id: "call",
+              act: "call",
+              verdict: "best",
+              why: "Two of the four they showed you were nothing. One in three is all you're asking for.",
+            },
+          ],
+          explain:
+            "The sentence it rests on: “they bet three streets with nothing”. You've seen it twice. The things that beat you are two pairs, sets and ace-king, and they do have them. Just not two times in three.\n\nThe missed draws changed teams. On the turn they were drawing against you, and now they're why you're calling.",
+        },
+      ],
     },
     {
       id: "nobody-wanted-it",
+      table: { spot: nines },
       tags: {
         level: 2,
         players: ["rec"],
-        street: "flop",
+        street: "river",
         depth: "deep",
         position: "in",
         pot: "single",
         multiway: false,
       },
-      questions: [],
-      whatIf: {
-        id: "nines-run",
-        title: "Nines on king-high",
-        start: {
-          table: stop(nines, "flop", 1),
-          question: {
-            id: "nines-flop",
-            think: "choose",
-            concepts: ["showdown-value", "pot-control"],
-            kind: "act",
-            prompt:
-              "You raised with nines. [Kh 7s 4s], and they check. $21 in the middle. What do you do, and why?",
-            options: [
-              {
-                id: "check",
-                act: "check",
-                verdict: "best",
-                why: "One bet's worth of value at most, and it'll be there later. Kings don't fold, and most of what does was losing.",
-              },
-              {
-                id: "third",
-                act: "bet",
-                size: 0.33,
-                verdict: "fine",
-                why: "Sevens and fours pay a little. It's a reasonable $7.",
-              },
-              {
-                id: "big",
-                act: "bet",
-                size: 1,
-                verdict: "wrong",
-                why: "You've folded everything you beat.",
-              },
-            ],
-            explain:
-              "Second-best kind of hand: usually ahead, never thrilled about it. It wants a small pot and to see the end.",
-          },
-        },
-        twists: [
-          {
-            id: "nines-river",
-            changes: "action",
-            from: "last",
-            say: "You check. The turn's the [2c], and it goes check, check again. The river's the [2d], and they bet $15.",
-            table: { spot: nines },
-            question: {
-              id: "nines-river",
-              think: "choose",
-              concepts: ["bluff-catcher", "stab", "rec"],
-              kind: "act",
-              prompt: "$15 into $21.",
-              options: [
-                {
-                  id: "fold",
-                  act: "fold",
-                  verdict: "wrong",
-                  why: "What did they see? You checking twice. You've told them this pot's free.",
-                },
-                {
-                  id: "call",
-                  act: "call",
-                  verdict: "best",
-                  why: "You need 29%. About half of this is somebody trying to buy an unwanted pot.",
-                },
-                {
-                  id: "raise",
-                  act: "raise",
-                  size: 1,
-                  verdict: "wrong",
-                  why: "Kings and deuces call, everything you beat folds.",
-                },
-              ],
-              explain:
-                "“Recs don't bluff rivers” is a decent rule for big bets into people who've shown strength. This is a small bet at someone who's shown none. A king would often have bet the turn, after you checked the flop. Ask what you told them before you ask what they told you.",
+      questions: [
+        {
+          id: "nines-flop",
+          at: { street: "flop", acts: 1 },
+          think: "choose",
+          concepts: ["showdown-value", "pot-control"],
+          kind: "act",
+          prompt:
+            "You raised with nines. [Kh 7s 4s], and they check. $21 in the middle. What do you do, and why?",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "best",
+              why: "One bet's worth of value at most, and it'll be there later. Kings don't fold, and most of what does was losing.",
             },
-            shift:
-              "On the flop you were deciding whether to bet. Checking twice changed what **their** bet means: more people take a stab at a pot that's lying on the floor.",
-          },
-        ],
-        lesson:
-          "When you check for a cheap showdown against somebody who takes stabs, part of the deal is calling one.",
-      },
+            {
+              id: "third",
+              act: "bet",
+              size: 0.33,
+              verdict: "fine",
+              why: "Sevens and fours pay a little. It's a reasonable $7.",
+            },
+            {
+              id: "big",
+              act: "bet",
+              size: 1,
+              verdict: "wrong",
+              why: "You've folded everything you beat.",
+            },
+          ],
+          explain:
+            "Second-best kind of hand: usually ahead, never thrilled about it. It wants a small pot and to see the end.",
+        },
+        {
+          id: "nines-river",
+          think: "choose",
+          concepts: ["bluff-catcher", "stab", "rec"],
+          kind: "act",
+          prompt:
+            "You check. The turn's the [2c], and it goes check, check again. The river's the [2d], and they bet $15 into $21.",
+          options: [
+            {
+              id: "fold",
+              act: "fold",
+              verdict: "wrong",
+              why: "What did they see? You checking twice. You've told them this pot's free.",
+            },
+            {
+              id: "call",
+              act: "call",
+              verdict: "best",
+              why: "You need 29%. About half of this is somebody trying to buy an unwanted pot.",
+            },
+            {
+              id: "raise",
+              act: "raise",
+              size: 1,
+              verdict: "wrong",
+              why: "Kings and deuces call, everything you beat folds.",
+            },
+          ],
+          explain:
+            "“Recs don't bluff rivers” is a decent rule for big bets into people who've shown strength. This is a small bet at someone who's shown none. A king would often have bet the turn, after you checked the flop. Ask what you told them before you ask what they told you.\n\nWhen you check for a cheap showdown against somebody who takes stabs, part of the deal is calling one.",
+        },
+      ],
     },
     {
       id: "aces-and-a-heart",
+      table: { spot: aces },
       tags: {
         level: 1,
         players: ["station"],
-        street: "turn",
+        street: "river",
         depth: "deep",
         position: "in",
         pot: "single",
         multiway: false,
       },
-      questions: [],
-      whatIf: {
-        id: "aces-run",
-        title: "Aces, and then a heart",
-        start: {
-          table: stop(aces, "turn", 1),
-          question: {
-            id: "aa-turn",
-            think: "choose",
-            concepts: ["station", "value-target"],
-            kind: "act",
-            prompt:
-              "Aces on [Th 7h 2c 4d]. They called $18 and they check. $57 in the middle. What do you do, and why?",
-            options: [
-              { id: "check", act: "check", verdict: "wrong", why: "They came here to call you." },
-              {
-                id: "half",
-                act: "bet",
-                size: 0.4,
-                verdict: "fine",
-                why: "It gets called. So does more.",
-              },
-              {
-                id: "big",
-                act: "bet",
-                size: 0.8,
-                verdict: "best",
-                why: "Tens, sevens, hearts, gutshots, a mood. Charge them all.",
-              },
-            ],
-            explain: "Easy so far.",
-          },
-        },
-        twists: [
-          {
-            id: "aa-river",
-            changes: "action",
-            from: "last",
-            say: "They call $45. The river's the [9h], and before you can move they bet $100.",
-            table: { spot: aces },
-            question: {
-              id: "aa-river",
-              think: "choose",
-              concepts: ["station", "donk-bet"],
-              kind: "act",
-              prompt: "$100 into $147. What do you do, and why?",
-              options: [
-                {
-                  id: "fold",
-                  act: "fold",
-                  verdict: "best",
-                  why: "Second bet of the night, on the card that finishes a flush and two straights. You're good about one time in fifty.",
-                },
-                {
-                  id: "call",
-                  act: "call",
-                  verdict: "wrong",
-                  why: "You need 29%. Where's it coming from? This person has never bet a ten in their life. They call with tens.",
-                },
-                {
-                  id: "raise",
-                  act: "allin",
-                  verdict: "wrong",
-                  why: "To fold out a hand they've waited since dinner for.",
-                },
-              ],
-              explain:
-                "The better your hand looks, the harder this is, and the hand's got nothing to do with it. Two aces and two nines are the same here: they beat a bluff. There isn't a bluff.",
+      questions: [
+        {
+          id: "aa-turn",
+          at: { street: "turn", acts: 1 },
+          think: "choose",
+          concepts: ["station", "value-target"],
+          kind: "act",
+          prompt:
+            "Aces on [Th 7h 2c 4d]. They called $18 and they check. $57 in the middle. What do you do, and why?",
+          options: [
+            { id: "check", act: "check", verdict: "wrong", why: "They came here to call you." },
+            {
+              id: "half",
+              act: "bet",
+              size: 0.4,
+              verdict: "fine",
+              why: "It gets called. So does more.",
             },
-            shift:
-              "On the turn, aces were ahead of almost everything. One card and one bet later they beat almost nothing that would do this. The bet moved it more than the card did.",
-          },
-        ],
-        lesson:
-          "Overpair, monster, third pair: once somebody makes a bet that only a big hand makes, they're all bluff-catchers. Then it's just whether they bluff.",
-      },
+            {
+              id: "big",
+              act: "bet",
+              size: 0.8,
+              verdict: "best",
+              why: "Tens, sevens, hearts, gutshots, a mood. Charge them all.",
+            },
+          ],
+          explain: "Easy so far.",
+        },
+        {
+          id: "aa-river",
+          think: "choose",
+          concepts: ["station", "donk-bet"],
+          kind: "act",
+          prompt:
+            "They call $45. The river's the [9h], and before you can move they bet $100 into $147. What do you do, and why?",
+          options: [
+            {
+              id: "fold",
+              act: "fold",
+              verdict: "best",
+              why: "Second bet of the night, on the card that finishes a flush and two straights. You're good about one time in fifty.",
+            },
+            {
+              id: "call",
+              act: "call",
+              verdict: "wrong",
+              why: "You need 29%. Where's it coming from? This person has never bet a ten in their life. They call with tens.",
+            },
+            {
+              id: "raise",
+              act: "allin",
+              verdict: "wrong",
+              why: "To fold out a hand they've waited since dinner for.",
+            },
+          ],
+          explain:
+            "The better your hand looks, the harder this is, and the hand's got nothing to do with it. Two aces and two nines are the same here: they beat a bluff. There isn't a bluff.",
+        },
+      ],
     },
     {
       id: "top-two-and-a-nit",
+      table: { spot: topTwo },
       tags: {
         level: 3,
         players: ["nit"],
-        street: "turn",
+        street: "river",
         depth: "deep",
         position: "in",
         pot: "single",
         multiway: false,
       },
-      questions: [],
-      whatIf: {
-        id: "nit-run",
-        title: "Top two pair",
-        start: {
-          table: stop(topTwo, "turn", 1),
-          question: {
-            id: "at-turn",
-            think: "choose",
-            concepts: ["value-target", "nit"],
-            kind: "act",
-            prompt:
-              "Ace-jack on [Ad Jc 6s 9s]. They called $14. They check. $49 in the middle. What do you do, and why?",
-            options: [
-              {
-                id: "check",
-                act: "check",
-                verdict: "wrong",
-                why: "A-Q and A-K are here now. They might not be by the river.",
-              },
-              {
-                id: "good",
-                act: "bet",
-                size: 0.7,
-                verdict: "best",
-                why: "Good aces call. That's who a nit has on this board.",
-              },
-              {
-                id: "over",
-                act: "bet",
-                size: 2,
-                verdict: "wrong",
-                why: "A nit folds ace-queen face up. You've seen it.",
-              },
-            ],
-            explain: "Aces with a worse second card, for one more street and maybe another.",
-          },
-        },
-        twists: [
-          {
-            id: "at-river",
-            changes: "action",
-            from: "last",
-            say: "They call $35. The river's the [4h]. You bet $75, and they make it $200.",
-            table: { spot: topTwo },
-            question: {
-              id: "at-river",
-              think: "choose",
-              concepts: ["nit", "pot-odds", "bluff-catcher"],
-              kind: "act",
-              prompt: "$125 more, $394 in the middle. What do you do, and why?",
-              options: [
-                {
-                  id: "fold",
-                  act: "fold",
-                  verdict: "best",
-                  why: "Sixes, nines, fours, and the one way left to have jacks. The odd worse two pair doesn't get you to 24%.",
-                },
-                {
-                  id: "call",
-                  act: "call",
-                  verdict: "wrong",
-                  why: "You'd need a nit to raise the river with ace-queen, or to be bluffing. Both would be firsts.",
-                },
-                {
-                  id: "shove",
-                  act: "allin",
-                  verdict: "wrong",
-                  why: "It's $41 more for them. They aren't folding a set for $41.",
-                },
-              ],
-              explain:
-                "It hurts, since only eleven hands beat you. That's the wrong eleven to count from. Start from what this person **raises rivers with**, and those eleven are nearly all of it. Against a whale, who raises ace-nine for the fun of it, you'd call and not think twice.",
+      questions: [
+        {
+          id: "at-turn",
+          at: { street: "turn", acts: 1 },
+          think: "choose",
+          concepts: ["value-target", "nit"],
+          kind: "act",
+          prompt:
+            "Ace-jack on [Ad Jc 6s 9s]. They called $14. They check. $49 in the middle. What do you do, and why?",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "wrong",
+              why: "A-Q and A-K are here now. They might not be by the river.",
             },
-            shift:
-              "Two pair was a big hand against what they'd call with. Against what they'd raise with it's a bluff-catcher, and they don't bluff.",
-          },
-        ],
-        lesson:
-          "How many hands beat you on this board is one question. How many of the hands that would do this beat you is the one you're paid for.",
-      },
+            {
+              id: "good",
+              act: "bet",
+              size: 0.7,
+              verdict: "best",
+              why: "Good aces call. That's who a nit has on this board.",
+            },
+            {
+              id: "over",
+              act: "bet",
+              size: 2,
+              verdict: "wrong",
+              why: "A nit folds ace-queen face up. You've seen it.",
+            },
+          ],
+          explain: "Aces with a worse second card, for one more street and maybe another.",
+        },
+        {
+          id: "at-river",
+          think: "choose",
+          concepts: ["nit", "pot-odds", "bluff-catcher"],
+          kind: "act",
+          prompt:
+            "They call $35. The river's the [4h]. You bet $75, and they make it $200. $125 more, $394 in the middle. What do you do, and why?",
+          options: [
+            {
+              id: "fold",
+              act: "fold",
+              verdict: "best",
+              why: "Sixes, nines, fours, and the one way left to have jacks. The odd worse two pair doesn't get you to 24%.",
+            },
+            {
+              id: "call",
+              act: "call",
+              verdict: "wrong",
+              why: "You'd need a nit to raise the river with ace-queen, or to be bluffing. Both would be firsts.",
+            },
+            {
+              id: "shove",
+              act: "allin",
+              verdict: "wrong",
+              why: "It's $41 more for them. They aren't folding a set for $41.",
+            },
+          ],
+          explain:
+            "It hurts, since only eleven hands beat you. That's the wrong eleven to count from. Start from what this person **raises rivers with**, and those eleven are nearly all of it. Against a whale, who raises ace-nine for the fun of it, you'd call and not think twice.",
+        },
+      ],
     },
     {
       id: "find-the-sentence",
@@ -999,11 +927,11 @@ export const theToughSpot: Lesson = {
           concepts: ["pot-odds"],
           kind: "number",
           prompt:
-            "Tens again, and this time a rec bets $60 into $82. How often do you need to be good?",
+            "Tens again, and this time a rec bets $30 into $41. How often do you need to be good?",
           answer: 30,
           within: 2,
           unit: "%",
-          explain: "60 out of 202.",
+          explain: "30 out of 101.",
         },
         {
           id: "polite-read",
@@ -1011,7 +939,7 @@ export const theToughSpot: Lesson = {
           concepts: ["range", "rec"],
           kind: "pick",
           prompt:
-            "Which of these does a rec, who bets when they get there, bet $60 with on this river?",
+            "Which of these does a rec, who bets when they get there, bet $30 with on this river?",
           options: [
             { id: "flush", label: "[Ad 6d]", right: true },
             {
@@ -1082,7 +1010,7 @@ export const theToughSpot: Lesson = {
           concepts: ["read", "population-read"],
           kind: "choice",
           prompt:
-            "You're folding tens to the rec's $360. What would you have to have seen tonight to call?",
+            "You're folding tens to the rec's $180. What would you have to have seen tonight to call?",
           options: [
             {
               id: "loose",
@@ -1094,7 +1022,7 @@ export const theToughSpot: Lesson = {
               id: "flop",
               label: "Them betting a flop with nothing",
               verdict: "wrong",
-              why: "$15 on a flop and $360 on a river are different hobbies. Plenty of people have the first one.",
+              why: "$15 on a flop and $180 on a river are different hobbies. Plenty of people have the first one.",
             },
             {
               id: "shown",

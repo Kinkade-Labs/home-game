@@ -166,7 +166,7 @@ export const LIMPED: Lesson = {
               },
             ],
             explain:
-              "It's a lot of hands with the top sliced off. In a raised pot you can cross out jack-three and eight-three. In here they're sitting in someone's lap. That's what makes a limped flop hard to read: everybody can have the silly two pair.",
+              "It's a lot of hands with the top sliced off. In a raised pot you'd cross out jack-eight offsuit without thinking. In here three of the four could have paid $2 for it. That's what makes a limped flop hard to read: everybody can have the silly two pair.",
           },
         },
       ],
@@ -220,7 +220,7 @@ export const LIMPED: Lesson = {
               { id: "aa", label: "A-A and K-K", hands: "AA, KK", in: "missing" },
             ],
             explain:
-              "Missing at the top, crowded everywhere else. So a jack with a good kicker is stronger here than in a raised pot, but there's far more junk around that can turn into two pair, a small flush, or a straight nobody spotted.",
+              "Missing at the top, crowded everywhere else. (Don't go looking for a chart. Solvers hardly ever limp first in, except from the small blind, so they've got nothing to say about a pot like this.)\n\nSo a jack with a good kicker is stronger here than in a raised pot, but there's far more junk around that can turn into two pair, a small flush, or a straight nobody spotted.",
           },
         },
         {
@@ -504,27 +504,27 @@ export const LIMPED: Lesson = {
                     {
                       id: "fold",
                       act: "fold",
-                      verdict: "fine",
-                      why: "Careful, and close. She has threes in there. She also has jack-three and eight-three.",
+                      verdict: "best",
+                      why: "Threes, eights, and the other jack-eights. You lose to two of those and split with the third.",
                     },
                     {
                       id: "call",
                       act: "call",
-                      verdict: "best",
-                      why: "Top two is somewhere between 35 and 50% against her raises, and you need 35. Call, and let the turn and her next bet tell you more.",
+                      verdict: "fine",
+                      why: "Close enough to the price that nobody would blame you. It's fine if you've seen her raise with one pair. Then you still have to decide about the turn, first to act.",
                     },
                     {
                       id: "shove",
                       act: "allin",
                       verdict: "wrong",
-                      why: "$188 to win $65, and the worse two pairs are the only hands you're beating.",
+                      why: "$188 to win $65, called by the hands that beat you and the ones that split it.",
                     },
                   ],
                   explain:
-                    "Her raise wipes out one pair and draws. What's left is threes, eights, and a few two pairs worse than yours. With ace-jack you'd be at about one in six, and it's a fold without a sigh. Top two is just good enough to look.",
+                    "She calls with one pair and draws, so take those out. What's left is three combos of threes, one of eights, and four of jack-eight, same as yours. Against that you've got about a third of the pot, you need 35%, and there's a turn and a river still to pay for. It feels awful to fold top two. Against a rec who'd raise ace-jack or a big diamond draw, you wouldn't.",
                 },
                 shift:
-                  "Your hand's still top two. You went from betting for value to asking whether you're even ahead, because she's the one who said something.",
+                  "Your hand's still top two. You went from betting for value to asking what you beat, and the answer's nothing. That's about who raised. It isn't about your cards.",
               },
               {
                 id: "ace-jack",
@@ -699,7 +699,7 @@ export const LIMPED: Lesson = {
                 act: "bet",
                 size: 4,
                 verdict: "wrong",
-                why: "$32 gets called by an ace of diamonds and by better flushes.",
+                why: "$30 gets called by an ace of diamonds and by better flushes.",
               },
             ],
             explain:
@@ -729,8 +729,8 @@ export const LIMPED: Lesson = {
                 {
                   id: "call",
                   act: "call",
-                  verdict: "fine",
-                  why: "You could be good. The price is 25%. Only do it if you can fold to the next bet.",
+                  verdict: "wrong",
+                  why: "The price is 25%, and against a raise *and* a cold call you don't have it. If you do call and nothing changes on the turn, what will you do when he bets again?",
                 },
                 {
                   id: "shove",
@@ -1084,6 +1084,7 @@ export const LIMPED: Lesson = {
           {
             id: "turn",
             changes: "action",
+            next: true,
             from: "last",
             say: "The rec and the station both call. The turn's the [Ks], and you're first. $32.",
             table: { spot: twoPairWhole, at: { street: "turn", acts: 0 } },
@@ -1105,7 +1106,7 @@ export const LIMPED: Lesson = {
                   act: "bet",
                   size: 0.8,
                   verdict: "best",
-                  why: "$26. New kings call, nines call, draws call.",
+                  why: "$25. New kings call, nines call, draws call.",
                 },
                 {
                   id: "small",
@@ -1123,6 +1124,7 @@ export const LIMPED: Lesson = {
           {
             id: "quiet-river",
             changes: "action",
+            next: true,
             from: "last",
             say: "You bet $25. The rec folds, the station calls. The river's the [2h]. $82.",
             table: { spot: twoPairQuietRiver },
@@ -1144,7 +1146,7 @@ export const LIMPED: Lesson = {
                   act: "bet",
                   size: 0.75,
                   verdict: "best",
-                  why: "$62. Any king, any nine, and a seven that wants to know.",
+                  why: "$60. Any king, any nine, and a seven that wants to know.",
                 },
                 {
                   id: "shove",

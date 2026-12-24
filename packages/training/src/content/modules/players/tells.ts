@@ -174,7 +174,7 @@ export const TELLS: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Some honesty first. Most of what you've learned so far can be counted: combos, prices, how often a bet needs to work. This can't. It's what a lot of careful people think they've noticed, and people are very good at noticing the times they were right.\n\nSo it's the last thing you add, in small amounts. It can tip a close decision. It shouldn't overturn a clear one.",
+          text: "Most of what you've learned so far can be counted: combos, prices, how often a bet needs to work. This can't. It's what a lot of careful people think they've noticed, and people are very good at noticing the times they were right.\n\nSo it's the last thing you add, in small amounts. It can tip a close decision. It shouldn't overturn a clear one.",
         },
         {
           kind: "text",
@@ -228,7 +228,7 @@ export const TELLS: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "How long somebody takes is the best of the lot, because it's about a decision and you know what the decision was.\n\nYou bet $20 on the turn, right after the third spade. They normally take a few seconds. This time they called before your chips had stopped moving. Think about what they *didn't* need to think about.",
+          text: "How long somebody takes is probably the best of the lot, because it's about a decision and you know what the decision was.\n\nYou bet $20 on the turn, right after the third spade. They normally take a few seconds. This time they called before your chips had stopped moving. Think about what they *didn't* need to think about.",
         },
         {
           kind: "question",
@@ -377,7 +377,7 @@ export const TELLS: Lesson = {
         },
         {
           kind: "text",
-          text: "Against what a rec bets here (some kings, two pair, a slow set, hearts that missed, the odd worse ten) you win about a third of the time. You need 30%. That's a coin toss about a coin toss. A small true thing about this person is enough to settle it.\n\nNow suppose you needed 30% and had 5%. For a tell to fix that, it would have to be right nearly every time. None of them are.",
+          text: "Against what a rec bets here (some kings, two pair, a slow set, hearts that missed, the odd worse ten) you win about a third of the time. You need 30%. Call or fold, there's almost nothing in it. A small true thing about this person is enough to settle it.\n\nNow suppose you needed 30% and had 5%. For a tell to fix that, it would have to be right nearly every time. None of them are.",
         },
         {
           kind: "callout",
@@ -393,7 +393,7 @@ export const TELLS: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You can learn a bit before the first hand. How do they buy in? For the maximum, topped up after every small loss: that's a reg's habit. Four hundred in twenties: here for the evening. Posting straight away in a bad seat instead of waiting: they've come to play some cards.\n\nThey're guesses, and they're good for the first half hour. Then you'll have seen a hand, and a hand beats a haircut, a hoodie and a stack of twenties put together.",
+          text: "You can learn a bit before the first hand. How do they buy in? For the maximum, topped up after every small loss: that's a reg's habit. A round number, in twenties: here for the evening. Posting straight away in a bad seat instead of waiting: they've come to play some cards.\n\nThey're guesses, and they're good for the first half hour. Then you'll have seen a hand, and one hand played in front of you beats all of it.",
         },
         {
           kind: "question",
@@ -603,7 +603,7 @@ export const TELLS: Lesson = {
   ],
   takeaways: [
     "No normal, no tell. Learn how they are with it and without it first.",
-    "Timing's the best of them: an instant call is the middle of their range.",
+    "Timing's the best of them: from somebody who usually thinks, an instant call is most often the middle of their range.",
     "People who'd rather you didn't bet often say so.",
     "Tip a close one. Don't overturn a clear one.",
   ],
@@ -799,7 +799,7 @@ export const TELLS: Lesson = {
               id: "check",
               act: "check",
               verdict: "wrong",
-              why: "You talked yourself into a flush. They'd have paused with one.",
+              why: "You talked yourself into a flush. They'd probably have paused with one.",
             },
             {
               id: "half",

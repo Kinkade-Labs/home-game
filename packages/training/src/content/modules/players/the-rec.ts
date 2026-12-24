@@ -33,7 +33,7 @@ const strangerFolded = vary(stranger, {
     BB: {
       tendencies: ["overfolds-to-big-bets"],
       notes:
-        "Two hands ago: called a flop and a turn, then folded top pair face up to $90 and said “not tonight”.",
+        "An hour in now. Twice they've called a flop and a turn, then folded top pair face up on the river: once to $90, once to $80.",
     },
   },
 });
@@ -97,13 +97,13 @@ const strangerCalledTwice: Spot = {
   id: "players.stranger-called-twice",
   stack: 300,
   hero: "BTN",
-  cards: "Js Ts",
+  cards: "7s 6s",
   villains: { BB: { type: "unknown", notes: "Nothing yet." } },
   line: {
     pre: "BTN raise 10, BB call",
-    flop: { cards: "Ks 8d 4s", acts: "BB check, BTN bet 12, BB call" },
-    turn: { card: "2h", acts: "BB check, BTN bet 35, BB call" },
-    river: { card: "2c", acts: "BB check" },
+    flop: { cards: "As Qd 3s", acts: "BB check, BTN bet 12, BB call" },
+    turn: { card: "9h", acts: "BB check, BTN bet 35, BB call" },
+    river: { card: "Qc", acts: "BB check" },
   },
 };
 
@@ -195,7 +195,7 @@ export const THE_REC: Lesson = {
               "bet big with big hands, small with small ones",
               "believe the big one, have a go at the small one",
             ],
-            ["seldom bluff into strength", "fold more than feels brave"],
+            ["seldom bluff into strength", "fold one pair to their big bets"],
             ["bluff more once everyone has checked", "don't treat a late stab as gospel"],
             ["let go of missed draws and little pairs", "bluff there, and not much else"],
           ],
@@ -203,7 +203,7 @@ export const THE_REC: Lesson = {
         },
         {
           kind: "text",
-          text: "Notice there's no waiting in that list. A bigger value bet costs you very little if you've got them wrong, and you find out the same minute. Wait three hours for proof and they've gone home with their twenties.",
+          text: "Notice there's no waiting in that list. A bigger value bet costs you very little if you've got them wrong, and you find out the same minute. Wait three hours for proof and they've gone home with their twenties.\n\nThat's for the cheap moves. Anything that costs a stack if the guess is wrong, like a huge bluff, can wait until you've seen something.",
         },
       ],
     },
@@ -257,7 +257,7 @@ export const THE_REC: Lesson = {
               { id: "two-pair", label: "K-9 and K-7", hands: "K9, K7s", in: "beats" },
             ],
             explain:
-              "Thirty kings that pay whatever you ask, forty-eight nines that are listening to the price, and about twenty hands that beat you. Most of those twenty would have raised by now, so it's fewer than it looks.",
+              "Thirty kings that mostly pay whatever you ask, forty-eight nines that are listening to the price, and about twenty hands that beat you. Most of those twenty would have raised by now, so it's fewer than it looks.",
           },
         },
         {
@@ -268,32 +268,32 @@ export const THE_REC: Lesson = {
             concepts: ["thin-value", "population-read"],
             kind: "size",
             prompt: "They check. How much?",
-            from: 0.2,
+            from: 0.1,
             to: 1.7,
             bands: [
               {
-                upTo: 0.45,
+                upTo: 0.28,
+                verdict: "wrong",
+                why: "Everything calls and nothing hurts. Thirty kings just got a refund.",
+              },
+              {
+                upTo: 0.55,
                 verdict: "fine",
                 why: "The nines all come along. The kings would have paid double.",
               },
               {
-                upTo: 1.05,
+                upTo: 1.1,
                 verdict: "best",
                 why: "Real money from the kings, and some of the nines can't help themselves.",
               },
               {
-                upTo: 1.35,
-                verdict: "fine",
-                why: "Works against the calling kind of rec. With a total stranger you're guessing they're that kind.",
-              },
-              {
                 upTo: 1.7,
-                verdict: "wrong",
-                why: "Now queen-jack-high isn't the only thing folding. The nines are gone and king-five is thinking about it.",
+                verdict: "fine",
+                why: "The nines are gone and king-five is thinking about it. Great against a rec who pays anything. You don't know yet that this one does.",
               },
             ],
             explain:
-              "Anywhere from two-thirds of the pot up to the pot earns about the same against a stranger: fewer calls, more money each time. Once you've seen them pay off a river, lean to the top of that. The mistake is the check, or the shy $30.",
+              "Anywhere from two-thirds of the pot upwards earns about the same against a stranger, because you get fewer calls and more money from each. So pick the middle of that, and once you've seen them pay off a river, go higher. The mistake is the check, or the shy $30.",
           },
         },
       ],
@@ -454,34 +454,33 @@ export const THE_REC: Lesson = {
               table: { spot: stranger },
               question: {
                 id: "start",
-                think: "choose",
-                concepts: ["population-read", "value-bet"],
-                kind: "act",
-                prompt: "River, checked to you. $131.",
+                think: "predict",
+                concepts: ["population-read", "value-target"],
+                kind: "choice",
+                prompt:
+                  "You're about to bet $100 at this river. If the stranger calls and you win, what do you most expect to see?",
                 options: [
                   {
-                    id: "check",
-                    act: "check",
-                    verdict: "wrong",
-                    why: "Thirty kings were going to pay you.",
-                  },
-                  {
-                    id: "small",
-                    act: "bet",
-                    size: 0.3,
-                    verdict: "fine",
-                    why: "Gets called. It's a bit polite.",
-                  },
-                  {
-                    id: "good",
-                    act: "bet",
-                    size: 0.75,
+                    id: "king",
+                    label: "A king with a worse kicker",
                     verdict: "best",
-                    why: "Kings pay, some nines pay.",
+                    why: "Thirty combos of them, and top pair is what people pay with.",
+                  },
+                  {
+                    id: "nine",
+                    label: "A pair of nines",
+                    verdict: "fine",
+                    why: "There are more nines about, but most of them let $100 go.",
+                  },
+                  {
+                    id: "missed",
+                    label: "Jack-ten that missed",
+                    verdict: "wrong",
+                    why: "That's the hand folding fastest.",
                   },
                 ],
                 explain:
-                  "The usual person in that chair calls with a worse king and some worse than that.",
+                  "King-queen, king-jack, king-ten. You're betting because a guess about the whole room says those call. Now let's lean on the guess.",
               },
             },
             twists: [
@@ -527,7 +526,7 @@ export const THE_REC: Lesson = {
                 id: "folder",
                 changes: "player",
                 from: "start",
-                say: "Back to the river. But two hands ago you watched this stranger call a flop and a turn, then fold top pair face up to $90.",
+                say: "Back to the river, an hour later in the evening. Twice now you've watched this person call a flop and a turn, then fold top pair face up: to $90, and to $80.",
                 table: { spot: strangerFolded },
                 question: {
                   id: "folder",
@@ -558,10 +557,10 @@ export const THE_REC: Lesson = {
                     },
                   ],
                   explain:
-                    "They told you their number: top pair, $90, no. So come in well below it with ace-king. And remember it for the next time you have nothing.",
+                    "Top pair has said no to $80 and to $90. So come in well below that with ace-king. And remember it for the next time you have nothing.",
                 },
                 shift:
-                  "Your guess was “pays rivers”. They showed you the opposite, on the river, with top pair. One hand, and the guess is finished.",
+                  "Your guess was “pays rivers”. One fold would have dented it. Two out of two, on that street, with that hand, and you play what you saw instead.",
               },
               {
                 id: "eights",
@@ -605,7 +604,7 @@ export const THE_REC: Lesson = {
               },
             ],
             lesson:
-              "One picture of the usual rec gave you a bet, a fold and a check. A single fact, on the right street, was enough to change the size.",
+              "One picture of the usual rec gave you a bet, a fold and a check. Two folds, seen on the right street, were enough to change the size.",
           },
         },
         {
@@ -669,143 +668,150 @@ export const THE_REC: Lesson = {
     },
     {
       id: "street-by-street",
+      table: { spot: strangerQueen },
       tags: {
         level: 1,
         players: ["unknown"],
+        street: "river",
         depth: "normal",
         position: "in",
         pot: "single",
         multiway: false,
       },
-      questions: [],
-      whatIf: {
-        id: "street-by-street",
-        title: "One hand, all the way down",
-        start: {
-          table: { spot: strangerQueen, at: { street: "flop", acts: 1 } },
-          question: {
-            id: "flop",
-            think: "choose",
-            concepts: ["value-bet", "population-read"],
-            kind: "act",
-            prompt: "First orbit with this person. You have [Ac Qc] on [Qs 8d 3c] and they check.",
-            options: [
-              {
-                id: "check",
-                act: "check",
-                verdict: "wrong",
-                why: "They'd have paid with an eight, and with king-queen three times over.",
-              },
-              {
-                id: "small",
-                act: "bet",
-                size: 0.33,
-                verdict: "fine",
-                why: "It'll be called. So would twice that.",
-              },
-              {
-                id: "good",
-                act: "bet",
-                size: 0.7,
-                verdict: "best",
-                why: "Queens, eights, threes and nines all look at $15 and shrug.",
-              },
-            ],
-            explain:
-              "Top pair, top kicker, and a person who probably calls with any pair. Start charging.",
-          },
+      questions: [
+        {
+          id: "flop",
+          think: "choose",
+          concepts: ["value-bet", "population-read"],
+          kind: "act",
+          at: { street: "flop", acts: 1 },
+          prompt: "First orbit with this person. You have [Ac Qc] on [Qs 8d 3c] and they check.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "wrong",
+              why: "They'd have paid with an eight, and with king-queen three times over.",
+            },
+            {
+              id: "small",
+              act: "bet",
+              size: 0.33,
+              verdict: "fine",
+              why: "It'll be called. So would twice that.",
+            },
+            {
+              id: "good",
+              act: "bet",
+              size: 0.7,
+              verdict: "best",
+              why: "Queens, eights and pocket nines all look at $15 and shrug.",
+            },
+          ],
+          explain:
+            "Top pair, top kicker, and a person who probably calls with any pair. Start charging.",
         },
-        twists: [
-          {
-            id: "turn",
-            changes: "action",
-            from: "last",
-            say: "They call $15. The turn is the [6h] and they check again.",
-            table: { spot: strangerQueen, at: { street: "turn", acts: 1 } },
-            question: {
-              id: "turn",
-              think: "choose",
-              concepts: ["barrel", "value-bet"],
-              kind: "act",
-              prompt: "$51 in the middle.",
-              options: [
-                {
-                  id: "check",
-                  act: "check",
-                  verdict: "wrong",
-                  why: "Scared of what? Eight-six is six combos.",
-                },
-                {
-                  id: "small",
-                  act: "bet",
-                  size: 0.33,
-                  verdict: "fine",
-                  why: "Keeps everything. A queen would have paid more, and there are lots of queens.",
-                },
-                {
-                  id: "good",
-                  act: "bet",
-                  size: 0.7,
-                  verdict: "best",
-                  why: "The queens aren't folding, and the pot has to grow now if the river bet's going to be worth making.",
-                },
-              ],
-              explain:
-                "The six changed nothing for anyone who called with a queen. Same people, same plan.",
+        {
+          id: "turn-callers",
+          think: "read",
+          concepts: ["population-read", "range"],
+          kind: "choice",
+          at: { street: "turn", acts: 1 },
+          prompt:
+            "They called your $15. The turn's the [6h] and they check. What did that six do to the hands that called?",
+          options: [
+            {
+              id: "straight",
+              label: "It finished a draw, so slow down",
+              verdict: "wrong",
+              why: "Which draw? There was nothing on queen-eight-three to finish.",
             },
-            shift:
-              "Nothing moved except the pot. That's the point: on a quiet turn you don't need a new reason.",
-          },
-          {
-            id: "river",
-            changes: "action",
-            from: "last",
-            say: "Called again. The river is the [2d]. They tap the table.",
-            table: { spot: strangerQueen },
-            question: {
-              id: "river",
-              think: "choose",
-              concepts: ["thin-value", "population-read"],
-              kind: "act",
-              prompt: "$121 in the middle, $140 behind.",
-              options: [
-                {
-                  id: "check",
-                  act: "check",
-                  verdict: "wrong",
-                  why: "“I beat what I beat.” So get paid by it.",
-                },
-                {
-                  id: "half",
-                  act: "bet",
-                  size: 0.4,
-                  verdict: "fine",
-                  why: "Eights join in. You leave something on the table against king-queen.",
-                },
-                {
-                  id: "good",
-                  act: "bet",
-                  size: 0.7,
-                  verdict: "best",
-                  why: "King-queen, queen-jack, queen-ten. They came this far and they aren't leaving now.",
-                },
-                {
-                  id: "shove",
-                  act: "allin",
-                  verdict: "fine",
-                  why: "Right for somebody you've seen pay off a river. A bit much for a first date.",
-                },
-              ],
-              explain:
-                "Three streets with top pair, top kicker, on a dry board, against somebody new. It's the least exciting winning habit in the game.",
+            {
+              id: "nothing",
+              label: "Next to nothing, for nearly all of them",
+              verdict: "best",
+              why: "Queens are still queens and eights are still eights. The odd eight-six got lucky.",
             },
-            shift:
-              "By now their weaker hands have started to leave, so the price matters a bit more than it did on the flop. The queens haven't gone anywhere.",
-          },
-        ],
-        lesson:
-          "Bet, bet, bet. Nothing clever happened. Most of your evening's profit looks like this and nobody tells the story afterwards.",
-      },
+            {
+              id: "folds",
+              label: "It scared them, so expect queens to fold",
+              verdict: "wrong",
+              why: "A six has never scared anybody.",
+            },
+          ],
+          explain:
+            "A quiet card. The people who called $15 are the same people, a bit more invested.",
+        },
+        {
+          id: "turn",
+          think: "choose",
+          concepts: ["barrel", "value-bet"],
+          kind: "act",
+          at: { street: "turn", acts: 1 },
+          prompt: "$51 in the middle.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "wrong",
+              why: "You'd skip a payment, and the river bet gets smaller along with the pot.",
+            },
+            {
+              id: "small",
+              act: "bet",
+              size: 0.33,
+              verdict: "fine",
+              why: "Keeps everything. A queen would have paid more, and there are lots of queens.",
+            },
+            {
+              id: "good",
+              act: "bet",
+              size: 0.7,
+              verdict: "best",
+              why: "The queens aren't folding, and the pot has to grow now if the river bet's going to be worth making.",
+            },
+          ],
+          explain: "On a quiet turn you don't need a new reason to bet. The old one still works.",
+        },
+        {
+          id: "river",
+          think: "choose",
+          concepts: ["thin-value", "population-read"],
+          kind: "act",
+          prompt:
+            "Called again. The river is the [2d] and they tap the table. $121, with $140 behind.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "wrong",
+              why: "“I beat what I beat.” So get paid by it.",
+            },
+            {
+              id: "half",
+              act: "bet",
+              size: 0.4,
+              verdict: "fine",
+              why: "Eights join in. You leave something on the table against king-queen.",
+            },
+            {
+              id: "good",
+              act: "bet",
+              size: 0.7,
+              verdict: "best",
+              why: "King-queen, queen-jack, queen-ten. They came this far and they aren't leaving now.",
+            },
+            {
+              id: "shove",
+              act: "allin",
+              verdict: "fine",
+              why: "Right for somebody you've seen pay off a river. A bit much for a first date.",
+            },
+          ],
+          explain:
+            "The weaker pairs have started to leave, so the price matters more than it did on the flop, and the queens are still there. Bet, bet, bet, against somebody new, with one good pair. Most of an evening's profit looks like this and nobody tells the story afterwards.",
+        },
+      ],
     },
     {
       id: "big-bet",
@@ -838,13 +844,13 @@ export const THE_REC: Lesson = {
               id: "straight",
               label: "Nine-something that just made a straight",
               verdict: "best",
-              why: "Q-9 and 9-7 both got there, and J-T made two pair. All of them called along quietly.",
+              why: "Queen-nine called twice with a gutshot and just got there. Jack-ten made two pair on the same card.",
             },
             {
               id: "missed",
               label: "A draw that missed and gave up being nice",
               verdict: "wrong",
-              why: "Most of the draws on J-8-5-6 were nines and sevens. The ten filled a lot of them.",
+              why: "Possible: seven-six and nine-something had reasons to call. Missed draws mostly check to a stranger, though. They don't bet the pot.",
             },
           ],
           explain:
@@ -862,7 +868,7 @@ export const THE_REC: Lesson = {
               id: "call",
               act: "call",
               verdict: "wrong",
-              why: "You need them to be bluffing about a third of the time. The room manages maybe one in ten here.",
+              why: "You need them to be bluffing about a third of the time. Most people here don't bluff the pot on a river anything like that often.",
             },
             {
               id: "shove",
@@ -1016,31 +1022,31 @@ export const THE_REC: Lesson = {
           concepts: ["bluff", "population-read"],
           kind: "act",
           prompt:
-            "Your spades missed. They've called $12 and $35, and they check. $115 in the middle.",
+            "You had [7s 6s] on [As Qd 3s] and the spades missed. They've called $12 and $35, and they check. $115 in the middle.",
           options: [
             {
               id: "check",
               act: "check",
               verdict: "best",
-              why: "Jack-high loses. It loses for free.",
+              why: "Seven-high loses. It loses for free.",
             },
             {
               id: "half",
               act: "bet",
               size: 0.5,
               verdict: "wrong",
-              why: "Kings and eights called $35. The $58 question gets the same answer.",
+              why: "Aces and queens called $35. The $60 question gets the same answer, and the queens just got a lot better.",
             },
             {
               id: "pot",
               act: "bet",
               size: 1,
               verdict: "wrong",
-              why: "It might get eights out. You'd be risking $115 on a stranger's ability to fold, and that's the one thing you know least about.",
+              why: "It has to work half the time, and it only gets there if they fold some aces. You'd be risking $115 on a stranger's ability to put down top pair, and that's the thing you know least about.",
             },
           ],
           explain:
-            "There was one draw on that flop and you had a good piece of it, so what called is mostly pairs. When you've seen them fold a pair on a river, this hand becomes interesting.",
+            "People play aces and queens, and they keep them. There was one draw on that flop and you were holding a piece of it. If the board had been king-eight-four and blank, a lot more of their calls would have been little pairs, and a pot-sized bet would be a real option.",
         },
       ],
     },
@@ -1164,11 +1170,11 @@ export const THE_REC: Lesson = {
               id: "balanced",
               label: "Nothing, so play balanced until midnight",
               verdict: "wrong",
-              why: "It's a seventy-dollar buy-in and there's a cheese board. Bet your good hands.",
+              why: "It's a Friday and there's a cheese board. Bet your good hands.",
             },
           ],
           explain:
-            "A default belongs to a room. In some home games everybody calls; in others they've all learned to fold rivers because the same person always has it. Yours has a habit too. The eight regulars don't need a default at all: you've got five years of facts.",
+            "A default belongs to a room. In some home games everybody calls; in others they've all learned to fold rivers because the same person always has it. Yours has a habit too. The eight regulars don't need a default at all: you've got five years of facts. They've got five years of facts about you as well, and that gets a lesson of its own in Our Game.",
         },
       ],
     },

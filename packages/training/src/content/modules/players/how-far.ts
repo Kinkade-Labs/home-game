@@ -7,8 +7,7 @@ import type { Lesson } from "../../types";
  */
 export const rangeBettor: Spot = {
   id: "players.bets-every-flop",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BB",
   cards: "Th 9h",
   villains: {
@@ -19,13 +18,13 @@ export const rangeBettor: Spot = {
     },
   },
   line: {
-    pre: "UTG raise 20, HJ fold, CO fold, BTN fold, SB fold, BB call",
-    flop: { cards: "8h 6h 3c", acts: "BB check, UTG bet 25" },
+    pre: "UTG raise 10, HJ fold, CO fold, BTN fold, SB fold, BB call",
+    flop: { cards: "8h 6h 3c", acts: "BB check, UTG bet 12" },
   },
 };
 const rangeBettorAceKing = vary(rangeBettor, {
   id: "players.bets-every-flop-ace-king",
-  line: { flop: { cards: "As Kd 4h", acts: "BB check, UTG bet 25" } },
+  line: { flop: { cards: "As Kd 4h", acts: "BB check, UTG bet 12" } },
 });
 const rangeBettorOnce = vary(rangeBettor, {
   id: "players.bet-one-flop",
@@ -56,8 +55,7 @@ export const notSure: Spot = {
 
 const quitsTurns: Spot = {
   id: "players.quits-turns",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "BTN",
   cards: "Qs Js",
   villains: {
@@ -68,20 +66,19 @@ const quitsTurns: Spot = {
     },
   },
   line: {
-    pre: "HJ raise 20, CO fold, BTN call, SB fold, BB fold",
-    flop: { cards: "Ts 6d 2c", acts: "HJ bet 25, BTN call" },
+    pre: "HJ raise 10, CO fold, BTN call, SB fold, BB fold",
+    flop: { cards: "Ts 6d 2c", acts: "HJ bet 12, BTN call" },
     turn: { card: "4h", acts: "HJ check" },
   },
 };
 const quitsTurnsBets = vary(quitsTurns, {
   id: "players.quits-turns-but-bets",
-  line: { turn: { card: "4h", acts: "HJ bet 65" } },
+  line: { turn: { card: "4h", acts: "HJ bet 32" } },
 });
 
 const wrongStreet: Spot = {
   id: "players.wrong-street",
-  blinds: [2, 5],
-  stack: 600,
+  stack: 240,
   hero: "BTN",
   cards: "7c 6c",
   villains: {
@@ -91,8 +88,8 @@ const wrongStreet: Spot = {
     },
   },
   line: {
-    pre: "BTN raise 15, SB fold, BB call",
-    flop: { cards: "Kd 9s 5h", acts: "BB check, BTN bet 20, BB call" },
+    pre: "BTN raise 8, SB fold, BB call",
+    flop: { cards: "Kd 9s 5h", acts: "BB check, BTN bet 10, BB call" },
     turn: { card: "2d", acts: "BB check" },
   },
 };
@@ -129,7 +126,7 @@ export const HOW_FAR: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "This reg raises up front and bets the flop. Every flop. Nine for nine tonight, and the one time you saw the cards it was ace-king on a board of small stuff.\n\nHere they go again: $20, you call with [Th 9h], the flop's [8h 6h 3c], and before you've finished checking it's $25.",
+          text: "This reg raises up front and bets the flop. Every flop. Nine for nine tonight, and the one time you saw the cards it was ace-king on a board of small stuff.\n\nHere they go again: $10, you call with [Th 9h], the flop's [8h 6h 3c], and before you've finished checking it's $12.",
         },
         {
           kind: "question",
@@ -181,7 +178,7 @@ export const HOW_FAR: Lesson = {
         },
         {
           kind: "text",
-          text: "Cheap, and you'd find out: go now. Tonight, on one hand's evidence if that's all you've got. Betting $90 instead of $60 at someone who seems to call? Nothing to wait for.\n\nExpensive, or you'd never know: go slowly. A stack-sized bluff at a person you once saw fold is the first kind of expensive. Changing how you play against a reg is the second.",
+          text: "Cheap, and you'd find out: go now. Tonight, on one hand's evidence if that's all you've got. Betting $60 instead of $40 at someone who seems to call? Nothing to wait for.\n\nExpensive, or you'd never know: go slowly. A stack-sized bluff at a person you once saw fold is the first kind of expensive. Changing how you play against a reg is the second.",
         },
         {
           kind: "question",
@@ -198,16 +195,16 @@ export const HOW_FAR: Lesson = {
             items: [
               {
                 id: "bigger",
-                label: "Bet the river $30 bigger at a rec who called with third pair",
+                label: "Bet the river $20 bigger at a rec who called with third pair",
                 in: "now",
                 why: "Costs a bet at worst, and they show you the answer.",
               },
               { id: "steal", label: "Raise a tight player's blind a little wider", in: "now" },
               {
                 id: "shove",
-                label: "Shove $600 as a bluff at someone who folded top pair once",
+                label: "Shove $250 as a bluff at someone who folded top pair once",
                 in: "wait",
-                why: "One fold bought you a guess. $600 is a lot for a guess.",
+                why: "One fold bought you a guess. $250 is a lot for a guess.",
               },
               {
                 id: "call-reg",
@@ -244,13 +241,13 @@ export const HOW_FAR: Lesson = {
         },
         {
           kind: "math",
-          title: "Raising to $90",
+          title: "Raising to $42",
           lines: [
-            { say: "You risk $90 to win what's out there", sum: "42 + 25", is: 67, unit: "$" },
+            { say: "You risk $42 to win what's out there", sum: "21 + 12", is: 33, unit: "$" },
             {
               say: "With no help from your cards it has to work",
-              sum: "90 / (90 + 67)",
-              is: 57,
+              sum: "42 / (42 + 33)",
+              is: 56,
               unit: "%",
             },
             { say: "Hands that missed, out of what they bet", sum: "89 / 125", is: 71, unit: "%" },
@@ -264,7 +261,7 @@ export const HOW_FAR: Lesson = {
             concepts: ["check-raise", "semi-bluff", "exploit", "combo-draw"],
             kind: "act",
             prompt:
-              "And your cards do help: nine hearts, three more sevens, and tens and nines if you need them. $25 to you.",
+              "And your cards do help: nine hearts, three more sevens, and tens and nines if you need them. $12 to you.",
             options: [
               {
                 id: "fold",
@@ -281,13 +278,13 @@ export const HOW_FAR: Lesson = {
               {
                 id: "raise",
                 act: "raise",
-                to: 90,
+                to: 42,
                 verdict: "best",
                 why: "The ace-highs go now. When an overpair calls, you've still got a very big draw.",
               },
             ],
             explain:
-              "They'll have aces some of the time and you'll be glad of the hearts. If they shove over the top you've learned they do have it, for $90. Cheap, visible, and on the right street: all three.",
+              "They'll have aces some of the time and you'll be glad of the hearts. It cost $42 to try, you'll see the answer in ten seconds, and the read was about this exact bet.",
           },
         },
       ],
@@ -308,7 +305,7 @@ export const HOW_FAR: Lesson = {
             think: "choose",
             concepts: ["node", "station", "bluff"],
             kind: "act",
-            prompt: "$72 in the middle. You have seven-high and a {gutshot}.",
+            prompt: "$37 in the middle. You have seven-high and a {gutshot}.",
             options: [
               {
                 id: "check",
@@ -328,7 +325,7 @@ export const HOW_FAR: Lesson = {
                 act: "bet",
                 size: 1,
                 verdict: "wrong",
-                why: "You were right about something else, for $72.",
+                why: "You were right about something else, for $35.",
               },
             ],
             explain:
@@ -455,22 +452,33 @@ export const HOW_FAR: Lesson = {
               table: { spot: rangeBettor },
               question: {
                 id: "start",
-                think: "choose",
-                concepts: ["exploit", "check-raise"],
-                kind: "act",
-                prompt: "Nine for nine. [8h 6h 3c], and you have [Th 9h]. $25.",
+                think: "predict",
+                concepts: ["exploit", "read"],
+                kind: "choice",
+                prompt:
+                  "You raised to $42 on [8h 6h 3c] and they folded. What did the raise need that a plain call didn't?",
                 options: [
-                  { id: "fold", act: "fold", verdict: "wrong", why: "No." },
-                  { id: "call", act: "call", verdict: "fine", why: "Good hand to call with." },
                   {
-                    id: "raise",
-                    act: "raise",
-                    to: 90,
+                    id: "draw",
+                    label: "A good draw",
+                    verdict: "fine",
+                    why: "It helped. The call needed that too, though.",
+                  },
+                  {
+                    id: "folds",
+                    label: "Them to have nothing, most of the time",
                     verdict: "best",
-                    why: "Seven in ten have nothing.",
+                    why: "That's the part that came from watching nine flops.",
+                  },
+                  {
+                    id: "nerve",
+                    label: "Nerve",
+                    verdict: "wrong",
+                    why: "Plenty of people with nerve are raising ace-king-four right now.",
                   },
                 ],
-                explain: "A habit you've watched, on the street where it costs them.",
+                explain:
+                  "Three things were propping it up: the habit, the board and your cards. Next we knock them out one at a time.",
               },
             },
             twists: [
@@ -485,7 +493,7 @@ export const HOW_FAR: Lesson = {
                   think: "choose",
                   concepts: ["exploit", "range"],
                   kind: "act",
-                  prompt: "They bet $25, like they always do.",
+                  prompt: "They bet $12, like they always do.",
                   options: [
                     {
                       id: "fold",
@@ -502,7 +510,7 @@ export const HOW_FAR: Lesson = {
                     {
                       id: "raise",
                       act: "raise",
-                      to: 90,
+                      to: 42,
                       verdict: "wrong",
                       why: "This is the flop that *hit* an early raiser. More than half of those hands have an ace or a king in them now.",
                     },
@@ -524,7 +532,7 @@ export const HOW_FAR: Lesson = {
                   think: "choose",
                   concepts: ["exploit", "read"],
                   kind: "act",
-                  prompt: "$25 to you.",
+                  prompt: "$12 to you.",
                   options: [
                     {
                       id: "fold",
@@ -536,12 +544,12 @@ export const HOW_FAR: Lesson = {
                       id: "call",
                       act: "call",
                       verdict: "best",
-                      why: "It doesn't need a read. And you get to watch what they do on the turn, which is a second look for $25.",
+                      why: "It doesn't need a read. And you get to watch what they do on the turn, which is a second look for $12.",
                     },
                     {
                       id: "raise",
                       act: "raise",
-                      to: 90,
+                      to: 42,
                       verdict: "fine",
                       why: "Still a decent play with twelve outs and overcards. It's just the ordinary version, without the extra folds.",
                     },
@@ -580,13 +588,13 @@ export const HOW_FAR: Lesson = {
                     {
                       id: "raise",
                       act: "raise",
-                      to: 90,
+                      to: 42,
                       verdict: "fine",
                       why: "If they really fold everything that missed, it makes a bit. It leans on the read for every cent of that.",
                     },
                   ],
                   explain:
-                    "You need folds 57% of the time. Take ace-king and ace-queen out of the folding pile and you're down to 46%. Ten-nine of hearts could afford that, since it wins nearly half the time anyway. This can't.",
+                    "You need folds 56% of the time. Take ace-king and ace-queen out of the folding pile and you're down to 46%. Ten-nine of hearts could afford that, since it wins nearly half the time anyway. This can't.",
                 },
                 shift:
                   "Their range is identical, and so is the chance they fold. What went is your parachute.",
@@ -643,7 +651,7 @@ export const HOW_FAR: Lesson = {
             },
           ],
           explain:
-            "The danger isn't being wrong. It's being wrong quietly. Check changes against regs now and again even when nothing seems to be the matter.",
+            "Being wrong and finding out is cheap. Being wrong quietly goes on for months. Check changes against regs now and again even when nothing seems to be the matter.",
         },
       ],
     },
@@ -695,7 +703,7 @@ export const HOW_FAR: Lesson = {
           think: "choose",
           concepts: ["fold-equity", "exploit"],
           kind: "act",
-          prompt: "$97 in the middle.",
+          prompt: "$47 in the middle.",
           options: [
             {
               id: "check",
@@ -708,13 +716,13 @@ export const HOW_FAR: Lesson = {
               act: "bet",
               size: 0.6,
               verdict: "best",
-              why: "It needs to work about 38% of the time, and it's been working four in five.",
+              why: "It needs to work about 39% of the time. It's been working four in five.",
             },
             {
               id: "shove",
               act: "allin",
               verdict: "wrong",
-              why: "They fold to $58. The other $700 is there to help when you're wrong.",
+              why: "They fold to $30. The other $248 only comes into it when you're wrong.",
             },
           ],
           explain:
@@ -741,7 +749,7 @@ export const HOW_FAR: Lesson = {
           concepts: ["node", "read"],
           kind: "act",
           prompt:
-            "Same player, same flop, but this time they bet the turn: $65 into $97. You have [Qs Js] on [Ts 6d 2c 4h].",
+            "Same player, same flop, but this time they bet the turn: $32 into $47. You have [Qs Js] on [Ts 6d 2c 4h].",
           options: [
             {
               id: "fold",
@@ -877,7 +885,7 @@ export const HOW_FAR: Lesson = {
               id: "drop",
               label: "Drop it: that's the exact spot, and the exact opposite",
               verdict: "best",
-              why: "You don't have to believe she's a maniac. You just can't fold aces on this read any more.",
+              why: "You don't have to believe she's a maniac. The word “only” is gone, and that's all.",
             },
             {
               id: "flip",
@@ -887,7 +895,7 @@ export const HOW_FAR: Lesson = {
             },
           ],
           explain:
-            "Dropping a read puts you back at the default, which for a turn raise is still mostly good hands. It doesn't take you past it to the other side.",
+            "Dropping a read puts you back at the default, and a turn raise by default is still mostly good hands. So one pair often folds next time too, but now it's a decision, and a good price or a good blocker can change it.",
         },
       ],
     },

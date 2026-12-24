@@ -257,13 +257,68 @@ export const tooGood: Lesson = {
       ],
     },
     {
+      id: "half-match",
+      title: "When the lists half match",
+      blocks: [
+        {
+          kind: "text",
+          text: "Most rivers are messier than that. A check wins some of the time, and a bet folds a few hands you beat *and* a few you don't. So put a price on the check.\n\nSay there's $100 out there and your third pair wins three times in ten if nobody bets. That's $30 you already own, and a bluff has to make more than that. Breaking even isn't good enough any more.",
+        },
+        {
+          kind: "math",
+          title: "Betting $100 into that $100",
+          lines: [
+            { say: "It works half the time", sum: "0.5 * 100 - 0.5 * 100", is: 0, unit: "$" },
+            { say: "It works 65% of the time", sum: "0.65 * 100 - 0.35 * 100", is: 30, unit: "$" },
+          ],
+        },
+        {
+          kind: "text",
+          text: "So the bar went from 50% to 65%, just to draw level with doing nothing. There's a shortcut for a pot-size bet: take what a check wins and add half of it to 50. Win one in ten by checking and the bar's 55. Win four in ten and it's 70.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "one-in-three",
+            think: "choose",
+            concepts: ["showdown-value", "break-even"],
+            kind: "choice",
+            prompt:
+              "Your third pair wins about a third of the time by checking. You reckon a pot-size bet gets through 60% of the time. Bet or check?",
+            options: [
+              {
+                id: "check",
+                label: "Check: 60% isn't enough with this hand",
+                verdict: "best",
+                why: "50 plus half of 33 is about 67. You're seven points short.",
+              },
+              {
+                id: "bet",
+                label: "Bet: a pot-size bluff only needs 50%",
+                verdict: "wrong",
+                why: "With seven-high, yes. This hand was already winning a third of the pot.",
+              },
+              {
+                id: "smaller",
+                label: "Bet, but smaller, so it needs less",
+                verdict: "wrong",
+                why: "It needs less and gets less. And what still folds to a small bet is mostly the stuff you beat.",
+              },
+            ],
+            explain:
+              "The same 60% makes money with nothing in your hand and loses it with third pair. That's what people mean by a hand being too good to bluff.",
+          },
+        },
+      ],
+    },
+    {
       id: "your-bets-did-it",
       title: "Your own bets spend it",
       table: { spot: foursTwoBarrels },
       blocks: [
         {
           kind: "text",
-          text: "Now a pair that shouldn't check. You had [5d 4d] on king-nine-four, bet $12, bet $35, and got two calls. The river's a queen. You've still got a pair of fours, so you've still got {showdown-value}. Haven't you?",
+          text: "Now a pair you can bluff with. You had [5d 4d] on king-nine-four, bet $12, bet $35, and got two calls. The river's a queen. You've still got a pair of fours, so you've still got {showdown-value}. Haven't you?",
         },
         {
           kind: "question",
@@ -300,7 +355,21 @@ export const tooGood: Lesson = {
         },
         {
           kind: "text",
-          text: "Here's the test. Picture him turning over a hand you beat: jack-ten, ace-six, a pair of treys. Ask what you'd have to bet on this river for him to call with it. If the answer's “he wouldn't have it”, those hands are gone. You're not holding a pair any more, you're holding five-high with a story.\n\nSo it's allowed to bluff. Nines are a third of what he's got, he doesn't love that queen, and all of them beat you.",
+          text: "Here's what your bets did to that pair, against an ordinary rec's hands.",
+        },
+        {
+          kind: "compare",
+          head: ["When", "A pair of fours beats"],
+          rows: [
+            ["He checks the flop", "About 6 in 10"],
+            ["He's called $12", "About 4 in 10"],
+            ["He's called $35 more", "About 2 in 10"],
+            ["The queen lands", "Fewer than 1 in 10"],
+          ],
+        },
+        {
+          kind: "text",
+          text: "You can check it at the table. Picture him turning over a hand you beat: ten-eight, ace-six, a pair of treys. Would he have paid $47 to get here with that? If not, those hands are gone. You're not holding a pair any more, you're holding five-high with a story.\n\nSo it's allowed to bluff. Nines are a third of what he's got, he doesn't love that queen, and all of them beat you.",
         },
       ],
     },
@@ -366,7 +435,24 @@ export const tooGood: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You know this one. Ace-eight in the big blind. He bet the flop, checked the king, and now it's $50 into $82.\n\nBig hands bet that turn. So it's a medium pair wanting a little money: tens, jacks, queens, ace-nine. Every one of those beats your eight. The list of things you beat is nearly empty and calling is close to burning $50.",
+          text: "You know this one. Ace-eight in the big blind. He bet the flop, checked the king, and now it's $50 into $82.",
+        },
+        {
+          kind: "thinking",
+          lines: [
+            {
+              think: "read",
+              text: "He bets a big hand on that turn, and he checks a miss on the river. So this $50 is a pair wanting a little money: tens, jacks, queens, ace-nine.",
+            },
+            {
+              think: "goal",
+              text: "All of those beat my eight. A call wins next to nothing. If I'm winning this, it's because something better folds.",
+            },
+            {
+              think: "predict",
+              text: "Jacks shrug and call $150. A really big raise is different: he's faced two of those tonight with a pair like this and let it go both times.",
+            },
+          ],
         },
         {
           kind: "math",
@@ -425,7 +511,7 @@ export const tooGood: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "One more look at shape. Ten-eight, second pair. This reg bets $25, $70, then $230. He checks one pair on rivers, so this is {polar}: jacks and sixes in the pocket and straights, or missed king-queen.",
+          text: "One more look at shape. Ten-eight, second pair. This reg bets $25, $70, then $230. He checks one pair on rivers, so this is {polar}: pocket jacks, pocket sixes and jack-ten, or a king-queen that missed.",
         },
         {
           kind: "question",
@@ -438,9 +524,9 @@ export const tooGood: Lesson = {
             options: [
               {
                 id: "nothing-hands",
-                label: "King-queen and nine-seven, which you already beat",
+                label: "King-queen, which you already beat",
                 verdict: "best",
-                why: "And the sets call. You'd have done the same job by calling, for a lot less.",
+                why: "Nine-seven too. And the sets call. You'd have done the same job by calling, for a lot less.",
               },
               {
                 id: "sets",
@@ -493,7 +579,7 @@ export const tooGood: Lesson = {
                   },
                   {
                     id: "info",
-                    label: "I get to see what he min-raises with",
+                    label: "I get to see what he raised with",
                     verdict: "wrong",
                     why: "Nice to have. You'd get that by calling anything.",
                   },
@@ -555,18 +641,18 @@ export const tooGood: Lesson = {
                       why: "He hasn't raised anything. You've got the best hand nine times in ten and he likes his ace.",
                     },
                     {
-                      id: "third",
+                      id: "two-thirds",
                       act: "bet",
-                      size: 0.4,
+                      size: 0.66,
                       verdict: "best",
-                      why: "Ace-ten, ace-nine, king-queen and king-ten all look at $120 and sigh and call.",
+                      why: "Ace-ten, ace-nine and ace-seven look at $200, sigh and call. Some of the king-queens do too.",
                     },
                     {
                       id: "shove",
                       act: "bet",
                       to: 515,
-                      verdict: "wrong",
-                      why: "Now it's a value bet too big for its customers. An ace with a bad kicker isn't calling $515.",
+                      verdict: "fine",
+                      why: "Some aces can't help themselves, and those pay for a lot. But you've lost the kings, and more of the callers are two pair or better.",
                     },
                   ],
                   explain:
@@ -592,21 +678,21 @@ export const tooGood: Lesson = {
                       id: "check",
                       act: "check",
                       verdict: "best",
-                      why: "Nits fold when they've got nothing much. This one raised a turn into three people. He isn't in that group today.",
+                      why: "He raised a turn. Whatever a nit does with one pair, he isn't holding one pair.",
                     },
                     {
                       id: "shove",
                       act: "bet",
                       to: 450,
-                      verdict: "wrong",
-                      why: "It has to work half the time against somebody whose raises are sets and straights.",
+                      verdict: "fine",
+                      why: "It has to work half the time. A nervous nit lays down ace-king here, with a straight and three spades about. Then it's a good bluff. You'd want to have seen it.",
                     },
                   ],
                   explain:
-                    "The person who folds all night is still the wrong target once he's raised. All the hands he folds with, he folded.",
+                    "Do the lists again. A nit doesn't min-raise king-jack or ace-four, so there's nothing left that you beat: it's ace-king, sets and the odd queen-ten. That makes a bluff allowed, for the same reason it was with nines. Then it all hangs on whether he folds top two or a set for one more bet, and “nits fold” is about their bad hands.",
                 },
                 shift:
-                  "Different person, different range, same two lists, same check. If anything there's less that you beat.",
+                  "The hands you beat vanished, so the first list stopped being a reason to check. The second one, who leaves, is a guess you've got no evidence for.",
               },
             ],
             lesson:
@@ -633,7 +719,7 @@ export const tooGood: Lesson = {
           concepts: ["fold-equity", "showdown-value"],
           kind: "sort",
           prompt:
-            "King-nine-four, deuce, queen. He called twice. You have fives and… well, fours. You bet about $115. Where does each go?",
+            "King-nine-four, deuce, queen. He called twice. You have the five-four, so a pair of fours. You bet about $115. Where does each go?",
           buckets: [
             { id: "better-folds", label: "Better, folds" },
             { id: "better-calls", label: "Better, calls" },
@@ -656,15 +742,22 @@ export const tooGood: Lesson = {
               why: "Two pair on the river, and so pleased about it.",
             },
             {
+              id: "jack-ten",
+              label: "J-T suited",
+              hands: "JTs",
+              in: "better-calls",
+              why: "The queen made it a straight, nine to king. It called two bets hoping for exactly that.",
+            },
+            {
               id: "ace-trey",
-              label: "A-3",
-              hands: "A3",
+              label: "A-3 suited",
+              hands: "A3s",
               in: "worse-folds",
               why: "One of the last hands your four beats. There aren't many.",
             },
           ],
           explain:
-            "The first pile's the big one. That's what makes this a bluff and not a tidy-up.",
+            "48 combos that beat you leave, 37 stay, and only four that you beat go with them. That's a bluff. If the last pile were the big one it would be a tidy-up.",
         },
         {
           id: "act",
@@ -684,7 +777,7 @@ export const tooGood: Lesson = {
               act: "bet",
               size: 0.5,
               verdict: "wrong",
-              why: "Nines call $58. You needed the nines.",
+              why: "Nines call $60. You needed the nines.",
             },
             {
               id: "pot",
@@ -722,7 +815,7 @@ export const tooGood: Lesson = {
               act: "bet",
               size: 0.33,
               verdict: "best",
-              why: "Queens and sevens still call $37. How many kings called two bets on queen-seven-trey? King-queen, and that's about it.",
+              why: "Queens and sevens still call $35. How many kings called two bets on queen-seven-trey? King-queen, and that's about it.",
             },
             {
               id: "big",
@@ -861,6 +954,7 @@ export const tooGood: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
             say: "You call. The turn's the [Kc]: check, check. The river's the [2d], you check, and he bets $50 into $82.",
             table: { spot: aceEight },
@@ -1113,13 +1207,13 @@ export const tooGood: Lesson = {
           concepts: ["showdown-value", "break-even"],
           kind: "number",
           prompt:
-            "$100 in the middle. Your third pair wins 30% of the time if you check. A $100 bluff folds everything you beat, plus some hands you don't. How often does it have to work just to match checking?",
-          hint: "Checking's worth $30. Find the fold rate where the bet makes $30 as well.",
-          answer: 65,
+            "$100 in the middle. Your third pair wins 20% of the time if you check. This time you'd only bet $50. How often does it have to work just to match checking?",
+          hint: "Checking's worth $20. Find how often you'd need to win $100, losing $50 the rest, to make $20.",
+          answer: 47,
           within: 4,
           unit: "%",
           explain:
-            "65% folds win $65 and 35% calls lose $35, which leaves $30. With nothing in your hand it only had to work half the time. The better your hand, the higher the bar.",
+            "Out of 100 goes: 47 folds win $4,700 and 53 calls lose $2,650, which leaves about $20 a time. With nothing in your hand it only had to work one time in three. The better your hand, the higher the bar.",
         },
       ],
       tags: { level: 3 },

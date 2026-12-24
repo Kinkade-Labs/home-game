@@ -3,9 +3,9 @@ import type { Lesson } from "../../types";
 import { aceJack, aceJackThreeWay, jackNine, nineEight } from "./spots";
 
 const onTurn = { street: "turn", acts: 2 } as const;
-const BIG_THEN_80 = {
-  flop: "CO check, BTN bet 35, CO call",
-  turn: { card: "3d", acts: "CO check, BTN bet 80" },
+const BIG_THEN_45 = {
+  flop: "CO check, BTN bet 20, CO call",
+  turn: { card: "3d", acts: "CO check, BTN bet 45" },
 };
 
 const aceJackNit = vary(aceJack, {
@@ -20,11 +20,11 @@ const aceJackManiac = vary(aceJack, {
     BTN: { type: "maniac", notes: "Three bets, then turned over seven-high. Twice tonight." },
   },
 });
-const aceJackTen = jackNine("aj-ten-turn", "Ah Jh", BIG_THEN_80.flop, {
-  turn: { card: "Ts", acts: "CO check, BTN bet 80" },
+const aceJackTen = jackNine("aj-ten-turn", "Ah Jh", BIG_THEN_45.flop, {
+  turn: { card: "Ts", acts: "CO check, BTN bet 45" },
 });
-const kingNineTurn = jackNine("k9-turn", "Kh 9h", BIG_THEN_80.flop, { turn: BIG_THEN_80.turn });
-const nutDrawTurn = jackNine("a7-turn", "As 7s", BIG_THEN_80.flop, { turn: BIG_THEN_80.turn });
+const kingNineTurn = jackNine("k9-turn", "Kh 9h", BIG_THEN_45.flop, { turn: BIG_THEN_45.turn });
+const nutDrawTurn = jackNine("a7-turn", "As 7s", BIG_THEN_45.flop, { turn: BIG_THEN_45.turn });
 
 const aceTenManiac: Spot = {
   id: "out-of-position.at-walk",
@@ -60,8 +60,7 @@ const queensNit: Spot = {
 
 const tensQuitter: Spot = {
   id: "out-of-position.tt-quitter",
-  blinds: [2, 5],
-  stack: 700,
+  stack: 200,
   hero: "HJ",
   cards: "Tc Th",
   villains: {
@@ -72,20 +71,19 @@ const tensQuitter: Spot = {
         "Bets most flops. You've watched four of those reach a turn, and four times they checked.",
     },
   },
-  line: { pre: "HJ raise 20, BTN call", flop: { cards: "Qs 7d 3c", acts: "HJ check, BTN bet 30" } },
+  line: { pre: "HJ raise 12, BTN call", flop: { cards: "Qs 7d 3c", acts: "HJ check, BTN bet 18" } },
 };
 
 const aceJackBothIn: Spot = {
   id: "out-of-position.aj-both-in",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "HJ",
   cards: "Ah Jh",
   villains: { CO: { type: "rec" }, BTN: { type: "rec" } },
   line: {
-    pre: "HJ raise 20, CO call, BTN call",
-    flop: { cards: "Js 9s 2c", acts: "HJ check, CO bet 35, BTN call, HJ call" },
-    turn: { card: "3d", acts: "HJ check, CO bet 120, BTN call" },
+    pre: "HJ raise 12, CO call, BTN call",
+    flop: { cards: "Js 9s 2c", acts: "HJ check, CO bet 20, BTN call, HJ call" },
+    turn: { card: "3d", acts: "HJ check, CO bet 60, BTN call" },
   },
 };
 
@@ -104,7 +102,7 @@ export const checkCall: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You have [Ah Jh] this time. You checked, they bet the big one, $35, and you called. The turn's a [3d], which helped nobody. You check again. They bet again: $80.",
+          text: "You have [Ah Jh] this time. You checked, they bet the big one, $20, and you called. The turn's a [3d], which helped nobody. You check again. They bet again: $45.",
         },
         {
           kind: "question",
@@ -113,7 +111,7 @@ export const checkCall: Lesson = {
             think: "choose",
             concepts: ["showdown-value", "pot-odds"],
             kind: "act",
-            prompt: "$80 to call, $197 in the middle.",
+            prompt: "$45 to call, $112 in the middle.",
             options: [
               {
                 id: "fold",
@@ -131,8 +129,8 @@ export const checkCall: Lesson = {
                 id: "raise",
                 act: "raise",
                 size: 0.7,
-                verdict: "wrong",
-                why: "By now a raise from you looks like a set. Worse jacks finally fold, and the hands that beat you don't.",
+                verdict: "fine",
+                why: "Against somebody who can't fold a jack it makes more. Most people wake up when you raise a turn, though. Then the worse jacks go and the hands that beat you stay.",
               },
             ],
             explain:
@@ -148,7 +146,7 @@ export const checkCall: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Check-calling gets a bad name because of how people use it: they don't want to fold and they don't want to raise, so they do the thing in the middle and hope. Used on purpose, it's the right play for a particular sort of hand. One where **raising folds everything you beat** and **folding gives up too much**.\n\nThat's A-J here. It was sevens against the $20. You're not calling to be brave. You're calling because their betting {range} is worth more to you than a raise would leave of it.",
+          text: "Check-calling gets a bad name because of how people use it: they don't want to fold and they don't want to raise, so they do the thing in the middle and hope. Used on purpose, it's the right play for a particular sort of hand. One where **raising folds most of what you beat** and **folding gives up too much**.\n\nThat's A-J here, against most people. It was sevens against the $10. You're not calling to be brave. You're calling because their betting {range} is worth more to you than a raise would leave of it.",
         },
         {
           kind: "question",
@@ -183,7 +181,7 @@ export const checkCall: Lesson = {
               },
               {
                 id: "invested",
-                label: "“I've already got $55 in”",
+                label: "“I've already got $32 in”",
                 in: "excuse",
                 why: "The pot has it. You're paying for what happens from here.",
               },
@@ -201,7 +199,7 @@ export const checkCall: Lesson = {
               },
             ],
             explain:
-              "A real reason has the other person in it, and tells you what you'll do next. If yours would sound the same against anyone, you haven't decided yet. You've just postponed it for $80.",
+              "A real reason has the other person in it, and tells you what you'll do next. If yours would sound the same against anyone, you haven't decided yet. You've just postponed it for $45.",
           },
         },
       ],
@@ -213,14 +211,14 @@ export const checkCall: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Your flop decision set this turn up. Against the **big** bet you folded your little pairs and ace-highs, so what reached the turn is good: jacks, strong draws, the odd nine. Top pair and the good draws can carry on.\n\nAgainst the **small** bet you raised your best hands and kept the sevens and A-Q around. So your turn hands are weaker. But so are theirs. Here's one: [9h 8h], after calling $20, now facing $50.",
+          text: "Your flop decision set this turn up. Against the **big** bet you folded your little pairs and ace-highs, so what reached the turn is good: jacks, strong draws, the odd nine. Top pair and the good draws can carry on.\n\nAgainst the **small** bet you raised your best hands and kept the sevens and A-Q around. So your turn hands are weaker. But so are theirs. Here's one: [9h 8h], after calling $10, now facing $30.",
         },
         {
           kind: "compare",
           head: ["On the flop you called", "Turn hands that go on", "Turn hands that stop"],
           rows: [
-            ["$35", "Any good jack, the big draws", "Nines, plain {gutshot|gutshots}"],
-            ["$20", "Jacks, nines, any real draw", "Sevens, ace-high"],
+            ["$20", "Any good jack, the big draws", "Nines, plain {gutshot|gutshots}"],
+            ["$10", "Jacks, nines, any real draw", "Sevens, ace-high"],
           ],
           note: "For a normal-sized second bet on a blank, from somebody who doesn't bet twice for fun.",
         },
@@ -231,30 +229,30 @@ export const checkCall: Lesson = {
             think: "choose",
             concepts: ["showdown-value", "bet-sizing-tell"],
             kind: "act",
-            prompt: "$50 to call, $137 in the middle.",
+            prompt: "$30 to call, $77 in the middle.",
             options: [
               {
                 id: "fold",
                 act: "fold",
                 verdict: "fine",
-                why: "Not a big mistake. You're about even with what bets here, though, and the price asks for 27%.",
+                why: "Not a big mistake. You win nearly four in ten against what bets here, though, and the price asks for 28%.",
               },
               {
                 id: "call",
                 act: "call",
                 verdict: "best",
-                why: "Second pair beats their draws and the hands that got here on $20 worth of courage.",
+                why: "Second pair beats their draws and the hands that got here on $10 worth of courage.",
               },
               {
                 id: "raise",
                 act: "raise",
                 size: 1,
                 verdict: "wrong",
-                why: "Draws and jacks call, nothing else does. You were happier when it was $50.",
+                why: "Draws and jacks call, nothing else does. You were happier when it was $30.",
               },
             ],
             explain:
-              "After a small first bet, second pair is good enough for one more. If the first bet had been $35 you'd have been up against twice as many jacks, and this same nine would be a fold now.",
+              "After a small first bet, second pair is good enough for one more. If the first bet had been $20 you'd have been up against twice as many jacks, and this same nine would be a fold now.",
           },
         },
       ],
@@ -273,7 +271,7 @@ export const checkCall: Lesson = {
           title: "This button on J-9-2-3-4, one bet at a time",
           rows: [
             {
-              label: "Bets the flop, $35",
+              label: "Bets the flop, $20",
               parts: [
                 { label: "Two pair or better", share: 8, tone: "value" },
                 { label: "Jacks", share: 27, tone: "accent" },
@@ -283,7 +281,7 @@ export const checkCall: Lesson = {
               ],
             },
             {
-              label: "Bets again, $80",
+              label: "Bets again, $45",
               parts: [
                 { label: "Two pair or better", share: 16, tone: "value" },
                 { label: "Jacks", share: 50, tone: "accent" },
@@ -292,7 +290,7 @@ export const checkCall: Lesson = {
               ],
             },
             {
-              label: "Bets a third time, $200",
+              label: "Bets a third time, $100",
               parts: [
                 { label: "Two pair or better", share: 67, tone: "value" },
                 { label: "Jacks", share: 27, tone: "accent" },
@@ -315,14 +313,14 @@ export const checkCall: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You called the $80. The river's the [4h]. You check, and they bet $200.",
+          text: "You called the $45. The river's the [4h]. You check, and they bet $100.",
         },
         {
           kind: "math",
           title: "What A-J needs",
           lines: [
-            { say: "The pot if you call", sum: "477 + 200", is: 677, unit: "$" },
-            { say: "So you need to win", sum: "200 / 677", is: 30, unit: "%" },
+            { say: "The pot if you call", sum: "257 + 100", is: 357, unit: "$" },
+            { say: "So you need to win", sum: "100 / 357", is: 28, unit: "%" },
           ],
         },
         {
@@ -332,7 +330,7 @@ export const checkCall: Lesson = {
             think: "choose",
             concepts: ["bluff-catcher", "underbluff"],
             kind: "act",
-            prompt: "Top pair, top kicker. $200 to call.",
+            prompt: "Top pair, top kicker. $100 to call.",
             options: [
               {
                 id: "fold",
@@ -354,7 +352,7 @@ export const checkCall: Lesson = {
               },
             ],
             explain:
-              "By our count A-J is good a bit over one time in four, and you need three in ten. That's thin either way. What tips it: most people bet their misses on the river even less often than you'd guess. You've seen two big bets from this person and they were top pair and a set.",
+              "By our count A-J is good about one time in four, and you need a little more than that. In our bots' hands it's worse. That's thin either way, and what tips it is that most people bet their misses on the river even less often than you'd guess. You've seen two big bets from this person and they were top pair and a set.",
           },
         },
         {
@@ -372,7 +370,7 @@ export const checkCall: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Three-way, with [Ah Jh] again. You checked, the cutoff checked, and the **button** bet $45. It's on you, and the cutoff still gets a turn after you.\n\nHeads-up your call ends the street. That's called {closing-the-action|closing the action}, and it's one of the few nice things about being first: once they've bet, you get the last word. With somebody behind you, you don't. You can call $45 and find it's $200.",
+          text: "Three-way, with [Ah Jh] again. You checked, the cutoff checked, and the **button** bet $25. It's on you, and the cutoff still gets a turn after you.\n\nHeads-up your call ends the street. That's called {closing-the-action|closing the action}, and it's one of the few nice things about being first: once they've bet, you get the last word. With somebody behind you, you don't. You can call $25 and find it's $100.",
         },
         {
           kind: "question",
@@ -381,7 +379,7 @@ export const checkCall: Lesson = {
             think: "choose",
             concepts: ["closing-the-action", "multiway"],
             kind: "act",
-            prompt: "$45 to call, $112 in the middle, one person still to speak.",
+            prompt: "$25 to call, $64 in the middle, one person still to speak.",
             options: [
               {
                 id: "fold",
@@ -392,19 +390,19 @@ export const checkCall: Lesson = {
               {
                 id: "call",
                 act: "call",
-                verdict: "best",
-                why: "Best jack, fair price, and the player behind you has mostly given up on this one.",
+                verdict: "fine",
+                why: "Best jack, fair price. But you've left the cutoff a cheap look at a turn card with whatever they checked.",
               },
               {
                 id: "raise",
                 act: "raise",
                 size: 1,
-                verdict: "fine",
-                why: "It has a point: two people drawing, one of them for free. You do end up in a big pot with one pair.",
+                verdict: "best",
+                why: "Two checks invited a loose bet, and worse jacks and draws pay a raise. The cutoff now needs a real hand to stay.",
               },
             ],
             explain:
-              "The risk behind you is real and it's small here, because the cutoff **checked** this wet flop when they had the chance to bet. If they hadn't acted yet, or if they'd been the one to raise before the flop, you'd want a better hand to call with. Always check who's still to speak before you put the money in.",
+              "With somebody still to act, a call lets them in cheaply or lets them raise, and you don't get to pick which. So raise your good hands, fold the weak ones, and keep the plain call for hands that don't mind company, like a flush draw. Here the risk is small, because the cutoff **checked** this wet flop when they could have bet. Always check who's still to speak before you put the money in.",
           },
         },
       ],
@@ -417,7 +415,7 @@ export const checkCall: Lesson = {
           kind: "what-if",
           whatIf: {
             id: "second-barrel",
-            title: "A-J and the $80",
+            title: "A-J and the $45",
             start: {
               table: { spot: aceJack, at: onTurn },
               question: {
@@ -425,7 +423,7 @@ export const checkCall: Lesson = {
                 think: "choose",
                 concepts: ["showdown-value"],
                 kind: "act",
-                prompt: "The rec bets $35, you call. Blank turn, $80.",
+                prompt: "The rec bets $20, you call. Blank turn, $45.",
                 options: [
                   {
                     id: "fold",
@@ -450,7 +448,7 @@ export const checkCall: Lesson = {
                   think: "choose",
                   concepts: ["scare-card", "wet"],
                   kind: "act",
-                  prompt: "Same $80. The board is J-T-9 with three spades.",
+                  prompt: "Same $45. The board is J-T-9 with three spades.",
                   options: [
                     {
                       id: "fold",
@@ -462,7 +460,7 @@ export const checkCall: Lesson = {
                       id: "call",
                       act: "call",
                       verdict: "wrong",
-                      why: "You'd need three in ten. Against what bets this card you have about two, and one more bill to come.",
+                      why: "You'd need three in ten. Against what bets this card you have under two, and one more bill to come.",
                     },
                   ],
                   explain:
@@ -482,7 +480,7 @@ export const checkCall: Lesson = {
                   think: "choose",
                   concepts: ["nit", "bluff-catcher"],
                   kind: "choice",
-                  prompt: "$80 again. What's your plan for the rest of the hand?",
+                  prompt: "$45 again. What's your plan for the rest of the hand?",
                   options: [
                     {
                       id: "one-more",
@@ -520,7 +518,7 @@ export const checkCall: Lesson = {
                   think: "choose",
                   concepts: ["maniac", "bluff-catcher"],
                   kind: "choice",
-                  prompt: "Same $80. What's the plan for the rest of it?",
+                  prompt: "Same $45. What's the plan for the rest of it?",
                   options: [
                     {
                       id: "raise",
@@ -542,10 +540,10 @@ export const checkCall: Lesson = {
                     },
                   ],
                   explain:
-                    "They'll have it sometimes, and it'll look very silly, and it'll still have been a call. Decide now that you're calling the river, because it won't feel any better when it's $200.",
+                    "They'll have it sometimes, and it'll look very silly, and it'll still have been a call. Decide now that you're calling the river, because it won't feel any better when it's $100.",
                 },
                 shift:
-                  "Same call as against the nit, tonight. The reason and the river are opposite: the nit's third bet has no misses in it and this one's is mostly misses.",
+                  "Same call as against the nit. The reason and the river are opposite: the nit's third bet has no misses in it and this one's is mostly misses.",
               },
             ],
             lesson:
@@ -580,7 +578,7 @@ export const checkCall: Lesson = {
           think: "choose",
           concepts: ["showdown-value", "bet-sizing-tell"],
           kind: "act",
-          prompt: "You called $35 with [Kh 9h]. Blank turn, and it's $80 now.",
+          prompt: "You called $20 with [Kh 9h]. Blank turn, and it's $45 now.",
           options: [
             {
               id: "fold",
@@ -592,7 +590,7 @@ export const checkCall: Lesson = {
               id: "call",
               act: "call",
               verdict: "wrong",
-              why: "You win about a quarter of these and need nearly three in ten, with a river bet still to face.",
+              why: "You win about one in five of these and need nearly three in ten, with a river bet still to face.",
             },
             {
               id: "raise",
@@ -683,7 +681,7 @@ export const checkCall: Lesson = {
           think: "choose",
           concepts: ["showdown-value"],
           kind: "act",
-          prompt: "Tens on [Qs 7d 3c]. They bet $30 into $47.",
+          prompt: "Tens on [Qs 7d 3c]. They bet $18 into $27.",
           options: [
             {
               id: "fold",
@@ -695,7 +693,7 @@ export const checkCall: Lesson = {
               id: "call",
               act: "call",
               verdict: "best",
-              why: "Four turns out of four they've checked. $30 may well be the whole bill.",
+              why: "Four turns out of four they've checked. $18 may well be the whole bill.",
             },
             {
               id: "raise",
@@ -713,7 +711,7 @@ export const checkCall: Lesson = {
           think: "predict",
           concepts: ["read"],
           kind: "choice",
-          prompt: "And if this is the time they **do** bet the turn, $80 on a blank?",
+          prompt: "And if this is the time they **do** bet the turn, $45 on a blank?",
           options: [
             {
               id: "call",
@@ -769,7 +767,7 @@ export const checkCall: Lesson = {
           think: "choose",
           concepts: ["implied-odds", "pot-odds"],
           kind: "act",
-          prompt: "$80 to call into $197, with $665 behind if you do.",
+          prompt: "$45 to call, $112 in the middle, and $223 behind if you do.",
           options: [
             {
               id: "fold",
@@ -792,7 +790,7 @@ export const checkCall: Lesson = {
             },
           ],
           explain:
-            "A little short on the straight price, made up by what you win when it lands. How much do you need? About $130 more, on average, just on the times the flush comes. There's $665 back there and they like their hand.",
+            "A little short on the straight price, made up by what you win when it lands. How much do you need? About $70 more, on average, just on the times the flush comes. There's $223 back there and they like their hand.",
         },
       ],
     },
@@ -842,6 +840,7 @@ export const checkCall: Lesson = {
           {
             id: "turn",
             changes: "action",
+            next: true,
             from: "last",
             say: "The turn is the [9s]. You check, and they bet $40.",
             table: { spot: aceTenManiac, at: { street: "turn", acts: 2 } },
@@ -879,6 +878,7 @@ export const checkCall: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
             say: "The river is the [Kd]. You check, and they bet $100.",
             table: { spot: aceTenManiac },
@@ -1046,30 +1046,29 @@ export const checkCall: Lesson = {
           concepts: ["multiway", "bluff-catcher"],
           kind: "act",
           prompt:
-            "Three of you saw the turn. The cutoff bets again, $120, and the button calls again. $412 in the middle.",
+            "Three of you saw the turn. The cutoff bets again, $60, and the button calls again. $219 in the middle.",
           options: [
             {
               id: "fold",
               act: "fold",
-              verdict: "fine",
-              why: "Right if either of them is tight. Two loose players do this with K-J and a flush draw.",
+              verdict: "wrong",
+              why: "You need 22%. Two loose players do this with K-J and a flush draw, and you beat both.",
             },
             {
               id: "call",
               act: "call",
               verdict: "best",
-              why: "You need 23%, and the best jack is still good about that often or better against these two.",
+              why: "The best jack is ahead of these two far more often than one time in five.",
             },
             {
-              id: "raise",
-              act: "raise",
-              size: 0.8,
-              verdict: "wrong",
-              why: "Neither of them has given any sign of leaving, and the ones who like $545 have you beat.",
+              id: "shove",
+              act: "allin",
+              verdict: "fine",
+              why: "If they're both as loose as they look, it wins the most. It's also one pair for $268 into two people who've put money in twice.",
             },
           ],
           explain:
-            "Two people makes you careful. It doesn't make you deaf to the price. The bettor's mostly a jack, the caller's mostly a draw, and you have the ace to go with yours. Call, and know that a big river bet with both still in is where A-J gets off.",
+            "Two people makes you careful. It doesn't make you deaf to the price. The bettor's mostly a jack, the caller's mostly a draw, and you have the ace to go with yours. A nine would be long gone. Call, and know that a big river bet with both still in is where A-J gets off.",
         },
       ],
     },
@@ -1092,7 +1091,7 @@ export const checkCall: Lesson = {
           concepts: ["range"],
           kind: "choice",
           prompt:
-            "Forget A-J for a second. You've checked and called $35 with a whole list of hands. How does that list hold up against a second bet?",
+            "Forget A-J for a second. You've checked and called $20 with a whole list of hands. How does that list hold up against a second bet?",
           options: [
             {
               id: "unknown",
@@ -1110,7 +1109,7 @@ export const checkCall: Lesson = {
               id: "well",
               label: "Well. The weak ones folded on the flop, so it's jacks, big pairs and draws",
               verdict: "best",
-              why: "You did the folding when it was $35.",
+              why: "You did the folding when it was $20.",
             },
           ],
           explain:
@@ -1137,7 +1136,7 @@ export const checkCall: Lesson = {
           concepts: ["bluff-catcher", "out-of-position"],
           kind: "say",
           prompt:
-            "Before you call the $30 with tens, say the whole plan: what you're calling to beat, what you do if they check the turn, and what you do if they don't.",
+            "Before you call the $18 with tens, say the whole plan: what you're calling to beat, what you do if they check the turn, and what you do if they don't.",
           model:
             "I'm beating sevens, threes, ace-high and air, and they bet all of that here. If they check the turn I'll check an overcard, or bet small on a blank to get a call from a seven. If they bet the turn, I fold, because this one doesn't bet twice without a queen.",
           points: [
@@ -1147,7 +1146,7 @@ export const checkCall: Lesson = {
             "The reason was about this person, not about tens",
           ],
           explain:
-            "If you can say that before the $30 goes in, the turn's easy. If you can't, you weren't calling. You were putting it off.",
+            "If you can say that before the $18 goes in, the turn's easy. If you can't, you weren't calling. You were putting it off.",
         },
       ],
     },

@@ -1,6 +1,6 @@
 import type { Spot } from "../../../spot";
 import type { Lesson } from "../../types";
-import { aceQueen, nineSeven, tens, tensStation } from "./spots";
+import { aceQueen, nineSeven, tens, tensRec } from "./spots";
 
 const eightsLow: Spot = {
   id: "think.88-overcards",
@@ -122,7 +122,7 @@ export const WHAT_IS_IT_FOR: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "$2/$5, a thousand each. You raise tens on the button, the {rec} in the big blind calls. You bet $25 on [Qs 8c 6h] and get called. The turn is the [3d]. They check.\n\nYou've got a good pair, there's a queen out there, and part of you would like this to be over.",
+          text: "You raise tens on the button and a {reg} calls in the big blind. You bet $12 on [Qs 8c 6h] and get called. The turn is the [3d]. They check.\n\nYou've been watching this one. Twice tonight they've called a flop with middle pair, and both times they folded it when the second bet came.\n\nYou've got a good pair, there's a queen out there, and part of you would like this to be over.",
         },
         {
           kind: "question",
@@ -131,7 +131,7 @@ export const WHAT_IS_IT_FOR: Lesson = {
             think: "choose",
             concepts: ["showdown-value"],
             kind: "act",
-            prompt: "$92 in the middle. What do you do?",
+            prompt: "$45 in the middle. What do you do?",
             options: [
               {
                 id: "check",
@@ -149,34 +149,34 @@ export const WHAT_IS_IT_FOR: Lesson = {
               {
                 id: "big",
                 act: "bet",
-                size: 0.82,
+                size: 0.89,
                 verdict: "wrong",
                 why: "The most popular answer at the table. Stay with us for a minute.",
               },
             ],
             explain:
-              "Lots of people bet about $75 here and feel grown-up doing it. They're “protecting”. So let's ask it the question you'd ask anyone who turns up looking busy: what exactly do you do here?",
+              "Lots of people bet about $40 here and feel grown-up doing it. They're “protecting”. So ask the $40 what you'd ask anyone who turns up looking busy: what exactly do you do here?",
           },
         },
       ],
     },
     {
       id: "who-does-what",
-      title: "Watch the $75 at work",
+      title: "Watch the $40 at work",
       table: { spot: tens },
       blocks: [
         {
           kind: "text",
-          text: "A bet makes money in two ways. A **worse hand calls** it. Or a **better hand folds**, or a worse one that had a decent chance of catching you. That's the whole list.",
+          text: "A bet can make you money in two ways. A **worse hand calls** it. Or somebody **folds a hand that could have won**: one that's beating you now, or one with a decent chance of catching up.\n\nThat's the whole list. So put their hands in piles and see which of the two is happening.",
         },
         {
           kind: "question",
           question: {
-            id: "seventy-five",
+            id: "thirty-eight",
             think: "predict",
             concepts: ["value-bet", "bluff"],
             kind: "sort",
-            prompt: "You bet $75. Where does each group go?",
+            prompt: "You bet $40 at the person you've been watching. Where does each group go?",
             buckets: [
               { id: "calls-ahead", label: "Calls, beating you" },
               { id: "calls-behind", label: "Calls, behind you" },
@@ -189,27 +189,38 @@ export const WHAT_IS_IT_FOR: Lesson = {
                 hands: "KQ, QJ, QT, Q9",
                 in: "calls-ahead",
               },
-              { id: "sets", label: "8-8, 6-6, Q-8", hands: "88, 66, Q8", in: "calls-ahead" },
+              {
+                id: "sets",
+                label: "8-8, 6-6, suited Q-8",
+                hands: "88, 66, Q8s",
+                in: "calls-ahead",
+              },
               {
                 id: "eights",
-                label: "A-8, K-8, J-8, 9-8, 8-7",
-                hands: "A8, K8, J8, 98, 87",
+                label: "Eights: A-8, 9-8, suited K-8, J-8, 8-7",
+                hands: "A8, 98, K8s, J8s, 87s",
                 in: "folds",
-                why: "They called $25. $75 with a queen on the board is a different conversation.",
+                why: "Middle pair and a second bet. You've watched them fold this twice tonight.",
               },
-              { id: "sixes", label: "Sixes", hands: "A6, K6s, 76s, 65s", in: "folds" },
+              { id: "sixes", label: "Suited sixes", hands: "A6s, 76s, 65s", in: "folds" },
               { id: "pairs", label: "9-9 and 7-7", hands: "99, 77", in: "folds" },
-              { id: "gutshots", label: "J-9 and J-T", hands: "J9, JT", in: "folds" },
+              {
+                id: "gutshots",
+                label: "J-9 and J-T",
+                hands: "J9, JT",
+                in: "folds",
+                why: "Four cards to hit, and a big price for one look.",
+              },
               {
                 id: "open-enders",
-                label: "9-7 and 7-5 suited",
-                hands: "97, 75s",
-                in: "calls-behind",
-                why: "Eight cards to hit. Lots of people pay for that.",
+                label: "T-9, and suited 9-7 and 7-5",
+                hands: "T9, 97s, 75s",
+                in: ["calls-behind", "folds"],
+                why: "Eight cards to hit. Some regs pay $40 for that and some don't, so either pile will do.",
               },
             ],
             explain:
-              "Look at the folds pile. 117 hands, and you were beating every one. Now look at who called: 57 that beat you and 20 draws.\n\nThe worse hands left, the better hands stayed, and you paid $75 to arrange it.",
+              "Look at the folds. 78 hands, and you were beating every one. Now the calls: 50 that beat you, and a few draws.\n\nThe worse hands left, the better hands stayed, and you paid $40 to arrange it.",
           },
         },
       ],
@@ -221,19 +232,19 @@ export const WHAT_IS_IT_FOR: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Protection is real. Making a hand fold before it catches up is called {equity-denial|denying equity}, and sometimes it's the best thing a bet does. But it has to pass a test: **which hand do you want gone, does this bet make it go, and was it much of a threat?**\n\nTry it on nine-eight.",
+          text: "Protection is real. Making a hand fold before it catches up is called {equity-denial|denying equity}, and sometimes it's the best thing a bet does. But you have to be able to say **which hand** you want gone, whether this bet **makes it go**, and whether it was **much of a threat**.\n\nTry it on nine-eight.",
         },
         {
           kind: "math",
           title: "How dangerous is 9-8?",
           lines: [
             { say: "Cards that beat your tens: two eights, three nines", sum: "2 + 3", is: 5 },
-            { say: "Out of the 44 you haven't seen", sum: "5 / 44", is: 11, unit: "%" },
+            { say: "Out of the 44 you'd both be waiting on", sum: "5 / 44", is: 11, unit: "%" },
           ],
         },
         {
           kind: "text",
-          text: "So the bet works. Nine-eight folds. You've chased off a hand that was losing to you eight times in nine and might have paid you something later.\n\nWhat you're worried about is a queen, and no amount of protecting makes a queen fold.",
+          text: "So the bet works: nine-eight folds. You've chased off a hand that was going to lose to you eight times in nine, and that might have called something small on the river.\n\nWhat you're worried about is a queen, and no amount of protecting makes a queen fold.",
         },
         {
           kind: "question",
@@ -258,13 +269,13 @@ export const WHAT_IS_IT_FOR: Lesson = {
               },
               {
                 id: "many-live",
-                label: "Lots of hands with six or more cards to hit, and they'd all go",
+                label: "When most of what folds had six or more cards to hit",
                 verdict: "best",
                 why: "Eights on [7s 5h 2d], everyone holding two bigger cards. Take it now.",
               },
             ],
             explain:
-              "Name the hand, check it folds, check it was a danger. Pass all three and protect away. If what's left is “I didn't want to face a river bet”, that's fear, and fear pays retail.",
+              "K-J against eights on that board gets there about one time in four by the river. K-J, Q-T, A-9 and the rest of them make up most of what's out there, so folding them out is worth real money. Nine-eight against your tens is five cards and one look.\n\nIf the honest reason is “I didn't want to face a river bet”, that's nerves. It happens to everybody. Just don't call it protection.",
           },
         },
       ],
@@ -283,7 +294,7 @@ export const WHAT_IS_IT_FOR: Lesson = {
           lines: [
             {
               think: "read",
-              text: "Queens, a lot of eights and sixes, draws. They're one pair or less most of the time.",
+              text: "Queens, eights, sixes, some draws. One pair or less, most of the time.",
             },
             {
               think: "goal",
@@ -291,14 +302,14 @@ export const WHAT_IS_IT_FOR: Lesson = {
             },
             {
               think: "predict",
-              text: "Check: the eights and sixes stay in and still lose. The draws that miss may try a bet on the river, and I can call it. A queen wins, but it wins one more bet at most instead of two.",
+              text: "Check: the eights and sixes stay in and still lose. A draw that misses may try a bet on the river, and I can call it. A queen beats me, but it gets one more bet out of me at most, where the $40 made it two.",
             },
             { think: "choose", text: "Check, and expect to call a normal bet on a quiet river." },
           ],
         },
         {
           kind: "text",
-          text: "Tens here have {showdown-value}: good enough to win a lot if nobody bets, not good enough to want a big bet called.",
+          text: "Tens here have {showdown-value}: good enough to win a lot if nobody bets, not good enough to want a big bet called. Hands like that make up a large part of anyone's evening, and most of the money people waste goes in with them.",
         },
         {
           kind: "question",
@@ -326,7 +337,7 @@ export const WHAT_IS_IT_FOR: Lesson = {
               },
             ],
             explain:
-              "Three jobs, and one price: a {free-card} for the draws. Compare that with the $75, which had none.",
+              "What you give up is a {free-card} for the draws. That's the price of the check, and on a board with more draws or a hand with more to lose it would be too high. Here you get plenty for it.",
           },
         },
       ],
@@ -338,38 +349,38 @@ export const WHAT_IS_IT_FOR: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "We said $30 was fine. Same cards, same person, so what's different?",
+          text: "We said $15 was fine. Same cards, same person, so what's different?",
         },
         {
           kind: "compare",
           head: ["You bet", "Eights", "Queens", "Its job"],
           rows: [
-            ["$30", "Call, a lot", "Call", "Money from eights"],
-            ["$75", "Fold", "Call", "…"],
-            ["$180", "Fold", "Some fold, some don't", "A bluff, with a hand that didn't need one"],
+            ["$15", "Call, mostly", "Call", "Money from eights"],
+            ["$40", "Fold", "Call", "…"],
+            ["$90", "Fold", "Some fold, some don't", "A bluff, with a hand that didn't need one"],
           ],
         },
         {
           kind: "text",
-          text: "$30 can finish the sentence: “I'm betting so that **nine-eight** calls.” It's a small, slightly nervous {value-bet} and it's close with checking. $75 can't finish it. The size isn't something you add on at the end; a size that folds the hand you named has just sacked itself.",
+          text: "$15 can finish the sentence: “I'm betting so that **nine-eight** calls.” It's a small, slightly nervous {value-bet} and it's close with checking. $40 can't finish it.\n\nSo the size is part of the reason. Name the hand first, then ask what that hand will pay. If you pick $40 because it's what you always bet, you can fold out the very hand you were betting for.",
         },
         {
           kind: "callout",
           tone: "key",
           title: "Finish the sentence",
-          text: "“I'm betting so that ___ calls.” Or “I'm betting so that ___ folds.” Put a hand in the blank, and be honest about which side of yours it's on. If nothing goes in there, check.",
+          text: "“I'm betting so that ___ calls.” Or “I'm betting so that ___ folds.” Put a hand in the blank, and be honest about whether you're beating it. If nothing goes in there, check.",
         },
       ],
     },
     {
       id: "what-if",
-      title: "Same $75, three more times",
+      title: "Same $40, three more times",
       blocks: [
         {
           kind: "what-if",
           whatIf: {
             id: "tens",
-            title: "Does the $75 have a job now?",
+            title: "Does the $40 have a job now?",
             start: {
               table: { spot: tens },
               question: {
@@ -377,13 +388,13 @@ export const WHAT_IS_IT_FOR: Lesson = {
                 think: "goal",
                 concepts: ["value-bet"],
                 kind: "choice",
-                prompt: "Tens, the rec, $75. One last time: who's it for?",
+                prompt: "Tens, the reg, $40. One last time: who's it for?",
                 options: [
                   {
                     id: "eights",
                     label: "Eights",
                     verdict: "wrong",
-                    why: "They called $25. They're not calling this, most of the time.",
+                    why: "They called $12. You've watched what this person does with them next.",
                   },
                   {
                     id: "queens",
@@ -391,24 +402,29 @@ export const WHAT_IS_IT_FOR: Lesson = {
                     verdict: "wrong",
                     why: "They'd be delighted, and you wouldn't.",
                   },
-                  { id: "nobody", label: "Nobody", verdict: "best", why: "Quite." },
+                  {
+                    id: "nobody",
+                    label: "Nobody",
+                    verdict: "best",
+                    why: "A draw might pay, and that's as good as it gets.",
+                  },
                 ],
-                explain: "No job. Now we change one thing at a time, and the same $75 finds work.",
+                explain: "No job. Now we change one thing at a time, and the same $40 finds work.",
               },
             },
             twists: [
               {
-                id: "station",
+                id: "rec",
                 changes: "player",
                 from: "start",
-                say: "Still tens. The big blind is now a {station} who called $80 on a river with fourth pair and showed it proudly.",
-                table: { spot: tensStation },
+                say: "Still tens. The big blind is now a {rec}, who called two bets with bottom pair last orbit and said “I had to see it”.",
+                table: { spot: tensRec },
                 question: {
-                  id: "station",
+                  id: "rec",
                   think: "goal",
-                  concepts: ["value-bet", "station"],
+                  concepts: ["value-bet", "rec"],
                   kind: "choice",
-                  prompt: "$75 now?",
+                  prompt: "$40 now?",
                   options: [
                     {
                       id: "no",
@@ -420,39 +436,39 @@ export const WHAT_IS_IT_FOR: Lesson = {
                       id: "value",
                       label: "Yes: eights, sixes and nines pay it",
                       verdict: "best",
-                      why: "The hands that folded a minute ago are now the customers.",
+                      why: "The hands that folded a minute ago are the ones paying you.",
                     },
                     {
                       id: "bluff",
                       label: "Yes: it might fold a queen",
                       verdict: "wrong",
-                      why: "This person didn't fold fourth pair.",
+                      why: "Someone who won't fold bottom pair isn't folding top pair.",
                     },
                   ],
                   explain:
-                    "There are around 90 worse pairs calling, and under 60 queens or better. You'll lose this bet sometimes. It wins more often than it loses, which is all a value bet has to do.",
+                    "This person also plays more eights to begin with: K-8 offsuit, J-8, 8-7, all of it. Call it 84 worse pairs against 57 hands that are queens or better. You'll lose this bet sometimes. It wins more often than it loses, which is all a value bet has to do.",
                 },
                 shift:
-                  "Your cards and the queen are where they were. The eights changed their mind, and that gave the bet a job.",
+                  "Your cards and the queen are where they were. The eights changed their mind, and that gave the bet a job. This is why question one comes before “what's my bet for?”.",
               },
               {
                 id: "ace-queen",
                 changes: "cards",
                 from: "start",
-                say: "The rec's back. You've got [As Qd].",
+                say: "The reg's back. You've got [As Qd].",
                 table: { spot: aceQueen },
                 question: {
                   id: "ace-queen",
                   think: "choose",
                   concepts: ["value-bet"],
                   kind: "act",
-                  prompt: "They check. $92 in the middle.",
+                  prompt: "They check. $45 in the middle.",
                   options: [
                     {
                       id: "check",
                       act: "check",
                       verdict: "wrong",
-                      why: "K-Q would have paid you, and it won't offer.",
+                      why: "Q-J would have paid you, and it won't offer.",
                     },
                     {
                       id: "small",
@@ -464,29 +480,29 @@ export const WHAT_IS_IT_FOR: Lesson = {
                     {
                       id: "big",
                       act: "bet",
-                      size: 0.82,
+                      size: 0.89,
                       verdict: "best",
-                      why: "K-Q, Q-J, Q-T and the good draws all call this.",
+                      why: "Q-J, Q-T, Q-9 and some of the draws call this.",
                     },
                   ],
                   explain:
-                    "The callers are the ones who called your tens. Queens, and a few draws. Now the queens are worse than yours.",
+                    "The hands that call are the ones that called your tens: queens, and a few draws. Now the queens are worse than yours.",
                 },
                 shift:
-                  "Not one thing about them moved. They call and fold with exactly the same hands, and the job went from empty to obvious.",
+                  "They call and fold with the same hands as before. You're on the other side of them now, so the job went from empty to obvious.",
               },
               {
                 id: "nine-seven",
                 changes: "cards",
                 from: "start",
-                say: "Same rec. Now you've got [9s 7s], and any five or ten makes your straight.",
+                say: "Same reg. Now you've got [9s 7s], and any five or ten makes your straight.",
                 table: { spot: nineSeven },
                 question: {
                   id: "nine-seven",
                   think: "goal",
                   concepts: ["bluff", "semi-bluff"],
                   kind: "choice",
-                  prompt: "$75 with nine-high. Has it got a job?",
+                  prompt: "$40 with nine-high. Has it got a job?",
                   options: [
                     {
                       id: "calls",
@@ -498,24 +514,24 @@ export const WHAT_IS_IT_FOR: Lesson = {
                       id: "none",
                       label: "No: a queen calls",
                       verdict: "wrong",
-                      why: "She does, and then you've still got eight cards to beat her with.",
+                      why: "It does, and then you've still got eight cards to beat it with.",
                     },
                     {
                       id: "folds",
                       label: "Yes: A-8, 9-8 and sixes all fold",
                       verdict: "best",
-                      why: "And every one of them was beating you.",
+                      why: "And all of those were beating you.",
                     },
                   ],
                   explain:
-                    "The folds pile from the second screen is back. With tens you were beating all of it, so folding it was a waste. With nine-high you're beating none of it. That's a {bluff}, with a backup plan when it's called.",
+                    "The folds pile from the second screen is back. With tens you were beating all of it, so folding it out won you nothing. With nine-high nearly all of it beats you. That's a {bluff}, and when it's called you can still make your straight.",
                 },
                 shift:
-                  "They still fold the same hands they folded at the start. Folding an eight is worthless to tens and worth the whole pot to nine-high.",
+                  "They fold the same hands they folded at the start. Folding an eight is worthless to tens and worth the whole pot to nine-high.",
               },
             ],
             lesson:
-              "Four versions of one bet. It had no job, then it got paid by worse, then it got paid by worse queens, then it folded out better. The $75 never changed. The blank in the sentence did.",
+              "Four versions of one bet, and the $40 was the only thing that stayed put. Whether it was any good came from who might call it and what you were holding when they did.",
           },
         },
       ],
@@ -526,7 +542,7 @@ export const WHAT_IS_IT_FOR: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Think about what you'd learn from the $75. If they call, they've got a queen, or a draw, or an eight and a stubborn streak. If they fold, the hand's over and the news is no use to you. That's a lot of money for a shrug.\n\nYou will find out things when you bet. It's a nice extra on a bet that already had a reason.",
+          text: "Think about what you'd learn from the $40. If they call, they've got a queen, or a draw, or an eight and a stubborn streak. If they fold, the hand's over and the news is no use to you. That's a lot of money for a shrug.\n\nYou will find things out when you bet. It's a nice extra on a bet that already had a reason.",
         },
         {
           kind: "callout",
@@ -541,7 +557,7 @@ export const WHAT_IS_IT_FOR: Lesson = {
     "“I'm betting so that ___ calls” or “so that ___ folds.” Put a hand in the blank.",
     "If the hands that fold were losing and the hands that call are winning, check.",
     "Protecting? Name the hand, make sure it folds, make sure it was a threat.",
-    "A check can be the busiest thing you do all hand.",
+    "Checking a middling pair keeps worse hands in and keeps the pot a size you like.",
   ],
   drills: [
     {
@@ -804,7 +820,7 @@ export const WHAT_IS_IT_FOR: Lesson = {
               act: "bet",
               size: 0.5,
               verdict: "wrong",
-              why: "Which ace folds for $27? They called to get here.",
+              why: "Which ace folds for $25? They called to get here.",
             },
             {
               id: "big",
@@ -936,6 +952,7 @@ export const WHAT_IS_IT_FOR: Lesson = {
           {
             id: "turn",
             changes: "action",
+            next: true,
             from: "last",
             say: "They call. The turn is the [5s] and they check.",
             table: { spot: flushDraw, at: { street: "turn", acts: 1 } },
@@ -975,6 +992,7 @@ export const WHAT_IS_IT_FOR: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
             say: "The river is the [2d]. You've made the best flush there is. They check.",
             table: { spot: flushDraw },
@@ -1010,11 +1028,11 @@ export const WHAT_IS_IT_FOR: Lesson = {
                 "Third job in three streets. Now you want calls, and you know exactly which hand is calling.",
             },
             shift:
-              "The kings that made the turn bet pointless are the reason for this one. Same people, other side of the counter.",
+              "The kings that made the turn bet pointless are the reason for this one. They were always going to call. Now you want them to.",
           },
         ],
         lesson:
-          "Fold something, see something, sell something. The cards in your hand stayed the same and the job changed twice.",
+          "You held the same two cards throughout. The job changed on each street, because who was left changed, and then the board did.",
       },
     },
     {
@@ -1047,7 +1065,7 @@ export const WHAT_IS_IT_FOR: Lesson = {
               id: "eights",
               label: "Eights",
               verdict: "fine",
-              why: "They'd call something small. The question is whether you'd rather have a little from everyone or a lot from the jacks.",
+              why: "They'd call something small. So it's a little from everyone or a lot from the jacks, and you've been told the jacks pay.",
             },
             {
               id: "fours",

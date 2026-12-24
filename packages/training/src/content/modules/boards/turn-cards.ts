@@ -5,14 +5,19 @@ import { ask, best, CALLED, drill, fine, key, move, no, tags, text, trap, wrong,
 /** Queens on jack-nine-deuce with two clubs: one flop, four turns. */
 export const queens: Spot = {
   id: "boards.qq-j92",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "Qs Qh",
-  villains: { BB: { type: "rec" } },
+  villains: {
+    BB: {
+      type: "rec",
+      notes:
+        "Calls most flops. Twice tonight let a pair go when the turn looked bad and the bet was big.",
+    },
+  },
   line: {
-    pre: "BTN raise 20, BB call",
-    flop: { cards: "Jc 9c 2s", acts: "BB check, BTN bet 25, BB call" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Jc 9c 2s", acts: "BB check, BTN bet 12, BB call" },
     turn: { card: "3h", acts: "BB check" },
   },
 };
@@ -22,8 +27,9 @@ const queensNine = vary(queens, { id: "boards.qq-j92-nine", line: turn("9d") });
 const queensKing = vary(queens, { id: "boards.qq-j92-king", line: turn("Kd") });
 const queensRaised = vary(queens, {
   id: "boards.qq-j92-raised",
+  villains: { BB: { notes: "The one flop you've seen them raise tonight, they had a set." } },
   line: {
-    flop: { cards: "Jc 9c 2s", acts: "BB check, BTN bet 25, BB raise 90, BTN call" },
+    flop: { cards: "Jc 9c 2s", acts: "BB check, BTN bet 12, BB raise 45, BTN call" },
     turn: { card: "5c", acts: "BB check" },
   },
 });
@@ -57,15 +63,14 @@ const tensTwice: Spot = {
 };
 const checkRaised: Spot = {
   id: "boards.ak-k74-raised",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "Ad Kc",
   villains: { BB: { type: "nit" } },
   line: {
-    pre: "BTN raise 20, BB call",
-    flop: { cards: "Kh 7h 4s", acts: "BB check, BTN bet 25, BB raise 85, BTN call" },
-    turn: { card: "7c", acts: "BB bet 130" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Kh 7h 4s", acts: "BB check, BTN bet 12, BB raise 40, BTN call" },
+    turn: { card: "7c", acts: "BB bet 65" },
   },
 };
 const setHand: Spot = {
@@ -107,7 +112,7 @@ export const turnCards: Lesson = {
       table: { spot: queens, at: CALLED },
       blocks: [
         text(
-          "Queens on jack-nine-deuce with two clubs. You bet $25, a loose {rec} calls, and there's $92 in the middle.\n\nThe next card is one of these four. Go with your gut.",
+          "Queens on jack-nine-deuce with two clubs. You bet $12, a loose {rec} calls, and there's $45 in the middle.\n\nThe next card is one of these four. Go with your gut.",
         ),
         ask({
           id: "which-turn-hurts",
@@ -120,7 +125,7 @@ export const turnCards: Lesson = {
             fine(
               "club",
               "[5c]",
-              "The obvious one, and it's bad: about 36 combos pass you, mostly flushes.",
+              "The obvious one, and it's bad: about 36 combos are ahead of you, mostly flushes.",
             ),
             fine("nine", "[9d]", "Every nine that called has trips now: 42 combos."),
             best(
@@ -140,7 +145,7 @@ export const turnCards: Lesson = {
       table: { spot: queens, at: CALLED },
       blocks: [
         text(
-          "You can't judge a turn card on its own. You judge it against the hands that called your $25. This is a wet, moving board, so most people have already raised jacks, nines, deuces and jack-nine. Here's what's left, more or less.",
+          "You can't judge a turn card on its own. You judge it against the hands that called your $12. This is a wet, moving board, so most people have already raised jacks, nines, deuces and jack-nine. Here's what's left, more or less.",
         ),
         ask({
           id: "sort-callers",
@@ -178,8 +183,8 @@ export const turnCards: Lesson = {
           kind: "compare",
           head: ["Turn", "It's a", "Beats you now", "What it does"],
           rows: [
-            ["[3h]", "Blank", "1 in 90", "Nothing. Same hands, one card fewer"],
-            ["[5c]", "Draw gets there", "1 in 7", "The flushes are home. Everyone else shrinks"],
+            ["[3h]", "Blank", "1 in 40", "Nothing. Same hands, one card fewer"],
+            ["[5c]", "Draw gets there", "1 in 8", "The flushes are home. Everyone else shrinks"],
             ["[9d]", "Board pairs", "1 in 6", "Nines fall in love. Draws get nervous"],
             ["[Kd]", "Overcard", "1 in 5", "Some two pairs, a straight, and quiet jacks"],
           ],
@@ -195,7 +200,7 @@ export const turnCards: Lesson = {
       title: "Nothing happened. Good",
       table: { spot: queens },
       blocks: [
-        text("The [3h], and they check. You put $70 into $92."),
+        text("The [3h], and they check. You put $35 into $45."),
         ask({
           id: "who-pays-the-blank",
           think: "predict",
@@ -207,7 +212,7 @@ export const turnCards: Lesson = {
             yes("club-draw", "[Ac 7c]"),
             yes("qt", "[Qd Tc]", "Open-ended. Kings and eights."),
             yes("k9", "[Kh 9h]", "Most of the time. It's been good so far and nothing's changed."),
-            no("66", "[6s 6d]", "It had a look for $25. It isn't having another for $70."),
+            no("66", "[6s 6d]", "It had a look for $12. It isn't having another for $35."),
           ],
           explain:
             "Nearly everything that liked the flop still likes it: 60 combos of jacks, 60-odd of nines, a hundred draws. Their big hands raised already, and the draws missed. On a wet board a blank is *your* card, so bet as if you'd been waiting for it.",
@@ -242,7 +247,7 @@ export const turnCards: Lesson = {
             best(
               "few",
               "Hardly any: the draws were in the calling pile",
-              "Most people raise the hands they've made and call with the ones they're hoping for.",
+              "Most recs raise the hands they've made and call with the ones they're hoping for.",
             ),
             wrong(
               "same",
@@ -261,7 +266,7 @@ export const turnCards: Lesson = {
       table: { spot: queensNine },
       blocks: [
         text(
-          "The [9d] pairs the board and does three things at once.\n\nNines went from second pair to the best hand they've held all night. They're not folding for the rest of the evening.\n\nJacks didn't move, and they've got one more thing to worry about.\n\nAnd draws, oddly, get *worse* without missing. A flush might now lose to a full house. People don't work that out, they just feel it, so a club draw that would have called $70 without looking starts to think.",
+          "The [9d] pairs the board and does three things at once.\n\nNines went from second pair to the best hand they've held all night. They're not folding for the rest of the evening.\n\nJacks didn't move, and they've got one more thing to worry about.\n\nAnd draws, oddly, get *worse* without missing. A flush might now lose to a full house. People don't work that out, they just feel it, so a club draw that would have called $35 without looking starts to think.",
         ),
         ask({
           id: "draws-on-paired",
@@ -269,7 +274,7 @@ export const turnCards: Lesson = {
           concepts: ["paired-board", "elastic"],
           kind: "choice",
           prompt:
-            "You bet $70 into $92 on the [3h] turn, and separately on this [9d] turn. Which hand's answer changes?",
+            "You bet $35 into $45 on the [3h] turn, and separately on this [9d] turn. Which hand's answer changes?",
           options: [
             best(
               "clubs",
@@ -298,7 +303,7 @@ export const turnCards: Lesson = {
       table: { spot: queensKing },
       blocks: [
         text(
-          "No flush, no pair on the board. You'd be forgiven for thinking it's a blank with a crown on.\n\nCount what it did. King-jack, king-nine and queen-ten went past you. That's the part you can lose a big pot to. The bigger cost is everyone it *didn't* help. Ace-jack was top pair. It's second pair now, and so is jack-ten. The nines are third pair. They were good for two more bets and now they're good for one small one, maybe.",
+          "No flush, no pair on the board. You'd be forgiven for thinking it's a blank with a crown on.\n\nCount what it did. King-jack, king-nine and queen-ten went past you. That's the part you can lose a big pot to. The bigger cost is everyone it *didn't* help. Ace-jack was top pair. It's second pair now, and so is jack-ten. The nines are third pair. They were good for two more bets, and now they're good for one small one.",
         ),
         ask({
           id: "lifted-stranded",
@@ -325,7 +330,7 @@ export const turnCards: Lesson = {
             { id: "small", label: "8-8 down to 5-5", hands: "88-55", in: "stranded" },
           ],
           explain:
-            "Every card does both jobs at once. It lifts part of the range and strands the rest. The lifted hands won't fold and the stranded ones won't pay, so your comfortable three-street hand just became a one-more-bet hand, and you were ahead the whole time.",
+            "Every card does both jobs at once. It lifts part of the range and strands the rest. The lifted hands won't fold and the stranded ones won't pay, so your comfortable three-street hand just became a one-more-bet hand. You're still ahead of about four in five of them.",
         }),
       ],
     },
@@ -366,7 +371,7 @@ export const turnCards: Lesson = {
           note: "Counted from a loose rec's flop calls. The shares are close enough to argue about; the shape is the point.",
         },
         text(
-          "How big each half is was partly up to you, one street ago. You bet $25, so nines, small pairs and {gutshot|gutshots} came along. Bet $60 and you'd be looking at good jacks and the better draws. Then the club is much worse for you (more of what's left has clubs) and the king strands fewer people, since the nines went home on the flop.\n\nBig flop bets keep the hands that don't scare. Small ones keep everybody, including the people the next card will frighten off.",
+          "How big each half is was partly up to you, one street ago. You bet $12, so nines, small pairs and {gutshot|gutshots} came along. Bet $30 and you'd be looking at good jacks and the better draws. Then the club is much worse for you (more of what's left has clubs) and the king strands fewer people, since the nines went home on the flop.\n\nBig flop bets keep the hands that don't scare. Small ones keep everybody, including the people the next card will frighten off.",
         ),
         key(
           "One question for every turn",
@@ -390,7 +395,7 @@ export const turnCards: Lesson = {
                 think: "choose",
                 concepts: ["brick", "value-bet"],
                 kind: "act",
-                prompt: "[3h]. Checked to you, $92 in the middle.",
+                prompt: "[3h]. Checked to you, $45 in the middle.",
                 options: [
                   move("check", "check", "wrong", "Everyone who called is still calling."),
                   move("small", "bet", "fine", "Fine, and cheap.", 0.33),
@@ -457,22 +462,16 @@ export const turnCards: Lesson = {
                       "check",
                       "check",
                       "fine",
-                      "Nines will bet the river for you to think about. It's not much worse than betting.",
+                      "Fine, though the draws get their card for nothing and you'll have a harder river.",
                     ),
                     move(
                       "small",
                       "bet",
                       "best",
-                      "Keeps the jacks and the nervous draws paying. If a nine raises, you've spent $30.",
+                      "Keeps the jacks and the nervous draws paying. If a nine raises, you've spent $15.",
                       0.33,
                     ),
-                    move(
-                      "big",
-                      "bet",
-                      "wrong",
-                      "Draws that called $25 on the flop fold. Nines don't.",
-                      0.75,
-                    ),
+                    move("big", "bet", "wrong", "The nervous draws fold. Nines don't.", 0.75),
                   ],
                   explain:
                     "Same small bet as on the club. This time it's to keep the *draws* in, since they've turned shy.",
@@ -496,32 +495,33 @@ export const turnCards: Lesson = {
                     move(
                       "check",
                       "check",
-                      "best",
-                      "Second pair now, the nines have stopped paying, and jacks will pay you on the river just as well.",
+                      "fine",
+                      "Close. You save a little against the kings, and the clubs get to look for free. You'd bet a quiet river instead.",
                     ),
                     move(
                       "small",
                       "bet",
-                      "fine",
-                      "Draws and jacks call. So do the kings, and there are more of those than you'd like.",
+                      "best",
+                      "Clubs, straight draws and jacks all pay this. On the river the draws won't, so this is the street to ask.",
                       0.33,
                     ),
                     move(
                       "big",
                       "bet",
                       "wrong",
-                      "Name the worse hand that calls $70 here. A club draw. That's about it.",
+                      "You've watched this person let pairs go here. That leaves the clubs paying you and the kings beating you.",
                       0.75,
                     ),
                   ],
                   explain:
-                    "A hand that was good for three bets has one left in it. Take the {free-card} and get that bet on the river.",
+                    "A hand that was good for three bets has one left in it. Take it now, while the draws still have a card to come, and plan on turning your queens over cheaply.\n\nAgainst somebody who never folds a pair you'd make it bigger. That's a different person from the one in the note.",
                 },
-                shift: "Nobody made a sound and you lost a street. That's what a quiet card costs.",
+                shift:
+                  "The same $15 as the other two, and this time it's the last one. Nobody at the table made a sound and you lost a street.",
               },
             ],
             lesson:
-              "You had queens every time and you were ahead every time. The bet went big, small, small, none, and each time the reason was somebody else's hand.",
+              "You had queens every time and you were usually ahead every time. One big bet and three small ones, and the small ones had three different reasons: flushes that won't fold, draws that might, and jacks that have had enough.",
           },
         },
       ],
@@ -606,12 +606,13 @@ export const turnCards: Lesson = {
           move(
             "big",
             "bet",
-            "wrong",
-            "The heart draws you're charging have just started folding, and the eights are delighted.",
+            "fine",
+            "Jacks still pay it, so do the eights, and you'll lose some hearts that would have paid you $16.",
             0.8,
           ),
         ],
-        explain: "Draws listen to the price on a paired board. Bet an amount they'll say yes to.",
+        explain:
+          "Draws listen to the price on a paired board. Bet an amount they'll say yes to. If you knew this person called hearts for any price, you'd go bigger and not think about it.",
       },
     ),
     drill(
@@ -686,7 +687,7 @@ export const turnCards: Lesson = {
         concepts: ["check-raise", "nit", "paired-board"],
         kind: "choice",
         prompt:
-          "A nit check-raised king-seven-four, you called, and the seven pairs. Then they bet $130. What did the seven do to what they raised with?",
+          "A nit check-raised king-seven-four, you called, and the seven pairs. Then they bet $65. What did the seven do to what they raised with?",
         options: [
           best(
             "filled",
@@ -701,7 +702,7 @@ export const turnCards: Lesson = {
           wrong(
             "draws",
             "Hurt their flush draws, so they're bluffing",
-            "A nit check-raising a flush draw, then firing $130 into a paired board? You've met a different nit.",
+            "A nit check-raising a flush draw, then firing $65 into a paired board? You've met a different nit.",
           ),
         ],
         explain:
@@ -712,7 +713,7 @@ export const turnCards: Lesson = {
         think: "choose",
         concepts: ["nit", "pot-odds"],
         kind: "act",
-        prompt: "Pot's $342 with their bet. $130 to you.",
+        prompt: "Pot's $166 with their bet. $65 to you.",
         options: [
           move(
             "fold",
@@ -724,7 +725,7 @@ export const turnCards: Lesson = {
             "call",
             "call",
             "wrong",
-            "You need 28%. King-queen isn't in here, so what are you beating?",
+            "You need 28%. King-queen usually isn't in here, so what are you beating?",
           ),
           move(
             "shove",
@@ -747,7 +748,7 @@ export const turnCards: Lesson = {
         concepts: ["check-raise", "scare-card"],
         kind: "choice",
         prompt:
-          "This time they check-raised the flop to $90 and you called. The [5c] lands and they check. What's their most likely hand?",
+          "This time they check-raised the flop to $45 and you called. The [5c] lands and they check. What's their most likely hand?",
         options: [
           wrong(
             "flush",
@@ -773,7 +774,7 @@ export const turnCards: Lesson = {
         think: "choose",
         concepts: ["showdown-value", "scare-card"],
         kind: "act",
-        prompt: "$222 in the middle. You have queens, no club.",
+        prompt: "$111 in the middle. You have queens, no club.",
         options: [
           move(
             "check",
@@ -785,7 +786,7 @@ export const turnCards: Lesson = {
             "small",
             "bet",
             "wrong",
-            "Too small to fold two pair, and it only gets called by hands that beat you.",
+            "Too small to fold two pair, and what calls it mostly beats you.",
             0.33,
           ),
           move(
@@ -916,6 +917,7 @@ export const turnCards: Lesson = {
           {
             id: "ten-pairs",
             changes: "action",
+            next: true,
             from: "start",
             say: "They call $14. The turn is the [Td] and they check.",
             table: { spot: setHand, at: { street: "turn", acts: 1 } },
@@ -951,6 +953,7 @@ export const turnCards: Lesson = {
           {
             id: "spade-river",
             changes: "action",
+            next: true,
             from: "last",
             say: "They call $25. The river's the [2s] and they bet $40 into $99.",
             table: { spot: setHand },
@@ -1003,7 +1006,7 @@ export const turnCards: Lesson = {
         prompt:
           "Without looking back: who did this king help, who did it leave behind, and what does that do to your next bet?",
         model:
-          "It helped king-jack, king-nine, king-ten and queen-ten. It left ace-jack, jack-ten and all the nines behind. I'm still ahead most of the time, but the ones behind me won't pay much, so I check here and bet something small on a quiet river.",
+          "It helped king-jack, king-nine, king-ten and queen-ten. It left ace-jack, jack-ten and all the nines behind. I'm still ahead most of the time, but the ones behind me won't pay much, so it's one small bet now, while the draws can still call, and then I turn them over.",
         points: [
           "You named a hand that made two pair and the one that made a straight",
           "You named the pairs that got smaller",

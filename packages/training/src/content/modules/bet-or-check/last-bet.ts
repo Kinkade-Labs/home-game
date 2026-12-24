@@ -135,7 +135,7 @@ export const LAST_BET: Lesson = {
                 act: "bet",
                 size: 0.5,
                 verdict: "fine",
-                why: "Sevens, nines and sixes call. They were going to call a good deal more than $51.",
+                why: "Sevens, nines and sixes call. They were going to call a good deal more than $50.",
               },
               {
                 id: "big",
@@ -763,7 +763,7 @@ export const LAST_BET: Lesson = {
                   act: "bet",
                   size: 0.35,
                   verdict: "fine",
-                  why: "A jack might pay $41. About half of what calls beats you, so it's work for no wages.",
+                  why: "A jack might pay $40. About half of what calls beats you, so it's work for no wages.",
                 },
                 {
                   id: "bet",

@@ -8,11 +8,14 @@ import { liveCombos, parseRange } from "../poker";
 import {
   type ActAmount,
   actAmounts,
+  carriesOn,
   heroOptions,
+  nextProblem,
   type PlayedSpot,
   playSpot,
   type Spot,
   type SpotAt,
+  type SpotPoint,
   sizeToAmount,
   twistProblem,
   whyIllegal,
@@ -74,7 +77,8 @@ const KNOWN = new Set(
   (
     "wet dry static dynamic linear merged balance line float position read deep out set air hero " +
     "commitment leak brick table-image tilt showdown blinds bluff limp heads-up kicker trips " +
-    "straddle nuts flush-draw slowplay villain node stab barrel"
+    "straddle nuts flush-draw slowplay villain node stab barrel draw tell flat tendency baseline " +
+    "trapper side-pot dead-money run-it-twice bomb-pot bounty match-the-stack inducing"
   ).split(" "),
 );
 
@@ -116,6 +120,7 @@ interface Told {
 
 export class Checker {
   readonly problems: Problem[] = [];
+  /** By every id, other words' included. */
   readonly terms: Map<string, GlossaryEntry>;
   readonly spots = new Map<string, { json: string; path: string }>();
   readonly played = new Map<string, PlayedSpot | null>();
@@ -126,7 +131,9 @@ export class Checker {
     readonly modules: Module[],
     readonly glossary: GlossaryEntry[],
   ) {
-    this.terms = new Map(glossary.map((e) => [e.id, e]));
+    this.terms = new Map(
+      glossary.flatMap((e) => [e.id, ...(e.aka ?? []).map((a) => a.id)].map((id) => [id, e])),
+    );
   }
 
   error(path: string, message: string) {
@@ -194,11 +201,49 @@ export class Checker {
 
   concepts(path: string, ids: string[], what: string) {
     for (const id of ids) {
-      if (!this.terms.has(id)) this.error(path, `${what} "${id}" isn't in the glossary`);
+      const entry = this.terms.get(id);
+      if (!entry) this.error(path, `${what} "${id}" isn't in the glossary`);
+      // Progress is kept by the one id, or somebody's reps on one idea would count as two.
+      else if (entry.id !== id) {
+        this.error(path, `${what} "${id}" is another word for "${entry.id}": use that id here`);
+      }
     }
   }
 
   // --- Spots ---------------------------------------------------------------------------------
+
+  /**
+   * Questions asked in turn about one table: each one's own stop (`at`), going forward. Returns
+   * where the last of them leaves it.
+   */
+  inTurn(path: string, questions: Question[], table: SpotAt | undefined): SpotAt | undefined {
+    let last: SpotAt | undefined;
+    for (const q of questions) {
+      const here = stopOf(q, table);
+      if (q.at && !table) {
+        this.error(`${path} question ${q.id}`, "stops at a point in the hand, but has no table");
+      }
+      if (here && last && orderOf(here) < orderOf(last)) {
+        this.error(
+          `${path} question ${q.id}`,
+          `stops at ${pointText(here)}, before the question it follows (${pointText(last)}): a hand only goes forward`,
+        );
+      }
+      last = here ?? last;
+    }
+    return last ?? table;
+  }
+
+  /** The table a question is asked at: its own stop, when it has one. */
+  tableFor(path: string, q: Question, table: SpotAt | undefined, whole: PlayedSpot | null) {
+    const here = stopOf(q, table);
+    return q.at && here ? this.spot(path, here) : whole;
+  }
+
+  /** Takes note of a spot's id without dealing it: another module's. */
+  name(path: string, spot: Spot) {
+    if (!this.spots.has(spot.id)) this.spots.set(spot.id, { json: canonical(spot), path });
+  }
 
   /** Deals it once; the same id must always be the same spot. */
   spot(path: string, table: SpotAt): PlayedSpot | null {
@@ -233,6 +278,22 @@ export class Checker {
     }
   }
 
+  /** Cards taken out of a count: written as cards, none twice, none on the block's own board. */
+  dead(path: string, text: string | undefined, board = ""): string[] {
+    if (!text?.trim()) return [];
+    try {
+      const dead = parseCards(text);
+      const all = [...dead, ...parseCards(board)];
+      if (new Set(all).size < all.length) {
+        this.error(path, `dead "${text}" has a card twice, or one that's on the board`);
+      }
+      return dead;
+    } catch (error) {
+      this.error(path, `dead "${text}": ${(error as Error).message}`);
+      return [];
+    }
+  }
+
   range(path: string, what: string, notation: string, dead: string[] = []): Set<string> {
     try {
       parseRange(notation);
@@ -261,6 +322,7 @@ export class Checker {
     this.text(path, q.prompt, "prompt", true);
     this.text(path, q.hint, "hint");
     this.concepts(path, q.concepts, "concept");
+    this.unplaced(path, q);
     if (!q.concepts.length) this.warn(path, "has no concepts, so it teaches the review nothing");
     if (/\b(because|since)\b/i.test(q.prompt)) {
       this.warn(path, "the prompt explains itself (because, since): save it for the explanation");
@@ -348,6 +410,18 @@ export class Checker {
     this.text(path, q.explain, "explain", true);
   }
 
+  /** The app shuffles the options, so words that point at one by its place point at nothing. */
+  unplaced(path: string, q: Question) {
+    if (q.kind !== "choice" && q.kind !== "pick" && q.kind !== "act") return;
+    const all = [q.prompt, q.hint, q.explain, ...q.options.map((o) => o.why)];
+    for (const text of all) {
+      const found = text?.match(
+        /\b(the (first|second|third|last|top|bottom) (option|answer|choice)|(option|answer|choice) [A-E1-5]\b|(option|answer|choice) (above|below))/i,
+      )?.[0];
+      if (found) this.warn(path, `says "${found}", but the options are shuffled: name it instead`);
+    }
+  }
+
   verdicts(path: string, options: { verdict: Verdict }[]) {
     if (!options.some((o) => o.verdict === "best")) this.error(path, "no option is best");
     if (options.every((o) => o.verdict === "best")) this.error(path, "every option is best");
@@ -424,12 +498,12 @@ export class Checker {
     }
   }
 
-  /** Two questions on one table shouldn't mark the same bet differently. */
+  /** Two questions on one table, at the same point in the hand, shouldn't mark the same bet differently. */
   agree(path: string, questions: Question[]) {
     for (const size of questions) {
       if (size.kind !== "size") continue;
       for (const act of questions) {
-        if (act.kind !== "act") continue;
+        if (act.kind !== "act" || pointKey(act.at) !== pointKey(size.at)) continue;
         for (const o of act.options) {
           if (o.size === undefined || o.size < size.from || o.size > size.to) continue;
           const band = size.bands.find((b) => (o.size as number) <= b.upTo);
@@ -545,6 +619,7 @@ export class Checker {
     const must = this.range(path, "must", q.must);
     const not = q.not.trim() ? this.range(path, "not", q.not) : new Set<string>();
     if (q.start?.trim()) this.range(path, "start", q.start);
+    this.dead(path, q.dead);
     if (!q.must.trim()) this.error(path, "must is empty: there's nothing to paint");
     const both = [...must].filter((c) => not.has(c));
     if (both.length) {
@@ -552,9 +627,30 @@ export class Checker {
     }
   }
 
+  /** A range block beside a table that counts hands the table says nobody can have. */
+  uncounted(path: string, b: Extract<Block, { kind: "range" }>, table: PlayedSpot | null) {
+    if (!table?.board.length || b.board || b.dead) return;
+    const count = (dead: string[]) =>
+      new Set(
+        b.layers.flatMap((l) => {
+          try {
+            return liveCombos(l.range, dead).map((c) => [...c.cards].sort().join(""));
+          } catch {
+            return [];
+          }
+        }),
+      ).size;
+    const [all, live] = [count([]), count([...table.heroCards, ...table.board])];
+    if (all === live) return;
+    this.warn(
+      path,
+      `range "${b.title}" counts ${all} combos, ${live} with your cards and the board out: add board "${table.board.join(" ")}" and dead "${table.heroCards.join(" ")}", or say it's from before the flop`,
+    );
+  }
+
   // --- Blocks --------------------------------------------------------------------------------
 
-  block(path: string, b: Block, table: PlayedSpot | null, hasTable: boolean) {
+  block(path: string, b: Block, table: PlayedSpot | null, at: SpotAt | undefined) {
     switch (b.kind) {
       case "text":
         this.text(path, b.text, "text", true);
@@ -575,6 +671,8 @@ export class Checker {
           if (!layer.range.trim()) this.error(path, `range layer "${layer.label}" is empty`);
         }
         if (b.board) this.board(path, b.board);
+        this.dead(path, b.dead, b.board);
+        this.uncounted(path, b, table);
         this.text(path, b.title, "range title", true);
         this.text(path, b.note, "range note");
         break;
@@ -613,7 +711,7 @@ export class Checker {
         for (const [i, line] of b.lines.entries()) this.sum(`${path} math line ${i + 1}`, line);
         break;
       case "question":
-        this.question(`${path} question ${b.question.id}`, b.question, table, hasTable);
+        this.ask(`${path} question ${b.question.id}`, b.question, table, at);
         break;
       case "what-if":
         this.whatIf(path, b.whatIf);
@@ -676,6 +774,11 @@ export class Checker {
     }
   }
 
+  /** A question at the point in the hand it's asked. */
+  ask(path: string, q: Question, whole: PlayedSpot | null, table: SpotAt | undefined) {
+    this.question(path, q, this.tableFor(path, q, table, whole), !!table);
+  }
+
   whatIf(path: string, w: WhatIf) {
     const at = `${path} what-if ${w.id}`;
     this.text(at, w.title, "title", true);
@@ -687,18 +790,30 @@ export class Checker {
       w.twists.map((t) => t.id),
     );
     if (!w.twists.length) this.error(at, "has no twists");
+    for (const q of [w.start.question, ...w.twists.map((t) => t.question)]) {
+      if (q.at) {
+        this.error(
+          at,
+          `question ${q.id} has its own stop: in a what-if the table's "at" says where it is`,
+        );
+      }
+    }
     let last = w.start.table;
     for (const twist of w.twists) {
       const here = `${at} twist ${twist.id}`;
       this.text(here, twist.say, "say", true);
       const table = this.spot(here, twist.table);
       try {
-        const why = twistProblem(
-          twist.from === "start" ? w.start.table : last,
-          twist.table,
-          twist.changes,
-        );
+        const from = twist.from === "start" ? w.start.table : last;
+        const why = twist.next
+          ? twist.changes === "action"
+            ? nextProblem(from, twist.table)
+            : `is marked next, but changes the ${twist.changes}: only an action twist is the next street`
+          : twistProblem(from, twist.table, twist.changes);
         if (why) this.error(here, why);
+        else if (!twist.next && twist.changes === "action" && carriesOn(from, twist.table)) {
+          this.warn(here, "is the same hand a street later: mark it next: true");
+        }
       } catch {
         // A line that doesn't read was reported when the spot didn't deal.
       }
@@ -715,11 +830,10 @@ export class Checker {
     const table = step.table ? this.spot(path, step.table) : null;
     this.text(path, step.title, "title");
     if (!step.blocks.length) this.error(path, "has no blocks");
-    for (const block of step.blocks) this.block(path, block, table, !!step.table);
-    this.agree(
-      path,
-      step.blocks.flatMap((b) => (b.kind === "question" ? [b.question] : [])),
-    );
+    for (const block of step.blocks) this.block(path, block, table, step.table);
+    const asked = step.blocks.flatMap((b) => (b.kind === "question" ? [b.question] : []));
+    this.inTurn(path, asked, step.table);
+    this.agree(path, asked);
     return step.blocks.flatMap((b) =>
       b.kind === "question" ? [b.question.id] : b.kind === "what-if" ? questionIds(b.whatIf) : [],
     );
@@ -729,16 +843,18 @@ export class Checker {
     const table = drill.table ? this.spot(path, drill.table) : null;
     if (!drill.questions.length && !drill.whatIf) this.error(path, "asks nothing");
     for (const q of drill.questions) {
-      this.question(`${path} question ${q.id}`, q, table, !!drill.table);
+      this.ask(`${path} question ${q.id}`, q, table, drill.table);
     }
+    const end = this.inTurn(path, drill.questions, drill.table);
     this.agree(path, drill.questions);
     if (drill.whatIf) this.whatIf(path, drill.whatIf);
     this.unique(path, "question", [
       ...drill.questions.map((q) => q.id),
       ...(drill.whatIf ? questionIds(drill.whatIf) : []),
     ]);
-    const first = drill.table ?? drill.whatIf?.start.table;
-    if (first) this.tags(path, drill, table ?? this.spot(path, first));
+    // Where the asking ends is what the drill is filed under.
+    const shown = drill.questions.length ? end : (drill.table ?? drill.whatIf?.start.table);
+    if (shown) this.tags(path, drill, this.spot(path, shown));
   }
 
   /** The tags drive the drill filters, so they have to be what the spot is. */
@@ -749,7 +865,10 @@ export class Checker {
         this.error(path, `is tagged ${what} "${said}", but the spot is "${is}"`);
       }
     };
-    wrong("street", tags.street, table.street);
+    // Between streets, waiting on the next card, it's about either.
+    const streets = ["pre", "flop", "turn", "river"] as const;
+    const coming = table.closed && streets[streets.indexOf(table.street) + 1];
+    if (tags.street !== coming) wrong("street", tags.street, table.street);
     const villains = table.live.filter((p) => p !== table.spot.hero);
     for (const type of tags.players ?? []) {
       if (!Object.values(table.spot.villains).some((v) => v.type === type)) {
@@ -764,7 +883,7 @@ export class Checker {
     if (table.street === "pre" || !pre.length) return;
     wrong("multiway", tags.multiway, villains.length > 1);
     const pots = ["limped", "single", "3bet", "4bet"] as const;
-    wrong("pot", tags.pot, pots[Math.min(raises, 3)]);
+    wrong("pot", tags.pot, table.spot.bombPot ? "bomb" : pots[Math.min(raises, 3)]);
     const order = ["SB", "BB", "UTG", "UTG1", "UTG2", "MP", "LJ", "HJ", "CO", "BTN"];
     const seats = table.live.toSorted((a, b) => order.indexOf(a) - order.indexOf(b));
     const place = seats.indexOf(table.spot.hero);
@@ -826,12 +945,14 @@ export class Checker {
     for (const entry of this.glossary) {
       if (known.has(entry.id) || lesson.teaches.includes(entry.id) || KNOWN.has(entry.id)) continue;
       const used = spoken(entry.term);
+      const own = [entry.id, ...(entry.aka ?? []).map((a) => a.id)].join("|");
+      const linked = new RegExp(`\\{(${own})[|}]`);
       // "Fold equity" isn't "equity".
       const longer = this.glossary
         .filter((e) => e !== entry && e.term.toLowerCase().includes(entry.term.toLowerCase()))
         .map((e) => spoken(e.term));
       for (const { path: at, text } of this.told) {
-        if (new RegExp(`\\{${entry.id}[|}]`).test(text)) break;
+        if (linked.test(text)) break;
         // What's linked to something else ("{range-advantage}") isn't this word used plainly.
         const plain = longer.reduce(
           (left, term) => left.replace(term, " "),
@@ -890,23 +1011,23 @@ export class Checker {
   }
 
   dictionary() {
-    const ids = this.glossary.map((e) => e.id);
-    const lessons = new Map(this.modules.flatMap((m) => m.lessons).map((l) => [l.id, l]));
+    const ids = this.glossary.flatMap((e) => [e.id, ...(e.aka ?? []).map((a) => a.id)]);
     for (const [i, entry] of this.glossary.entries()) {
       const path = `glossary ${entry.id}`;
       if (!SLUG.test(entry.id)) this.error(path, "an id is lower-case words joined by dashes");
-      if (ids.indexOf(entry.id) !== i) this.error(path, "is in the glossary twice");
+      if (this.glossary.findIndex((e) => e.id === entry.id) !== i) {
+        this.error(path, "is in the glossary twice");
+      }
+      for (const { id, term } of entry.aka ?? []) {
+        if (!SLUG.test(id)) this.error(path, `aka "${id}" is lower-case words joined by dashes`);
+        if (ids.filter((x) => x === id).length > 1) this.error(path, `aka "${id}" is used twice`);
+        if (!term.trim()) this.error(path, `aka "${id}" has no term`);
+      }
       if (!entry.term.trim()) this.error(path, "has no term");
       this.text(path, entry.short, "", true);
       this.text(path, entry.example, "example");
       if (words(entry.short) > 60)
         this.warn(path, `is ${words(entry.short)} words: one or two sentences`);
-      if (entry.lesson === undefined) continue;
-      const lesson = lessons.get(entry.lesson);
-      if (!lesson) this.error(path, `is taught in "${entry.lesson}", which doesn't exist`);
-      else if (!lesson.teaches.includes(entry.id)) {
-        this.error(path, `says ${entry.lesson} teaches it, but that lesson doesn't list it`);
-      }
     }
   }
 }
@@ -916,6 +1037,20 @@ function spoken(term: string): RegExp {
   const word = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return new RegExp(`(?<![\\w-])${word}(e?s)?(?![\\w-])`, /[A-Z]{2}/.test(term) ? "g" : "gi");
 }
+
+/** The table a question is asked at: its own stop in the hand, or the table as it's given. */
+export function stopOf(q: Question, table: SpotAt | undefined): SpotAt | undefined {
+  return table && q.at ? { spot: table.spot, at: q.at } : table;
+}
+
+const pointKey = (at?: SpotPoint) => (at ? `${at.street} ${at.acts}` : "");
+const pointText = ({ at }: SpotAt) =>
+  at
+    ? `${at.acts} acts into the ${at.street === "pre" ? "preflop betting" : at.street}`
+    : "its end";
+/** How far through the hand a stop is: later is bigger. */
+const orderOf = ({ at }: SpotAt) =>
+  at ? ["pre", "flop", "turn", "river"].indexOf(at.street) * 100 + at.acts : 1000;
 
 function questionIds(w: WhatIf): string[] {
   return [w.start.question.id, ...w.twists.map((t) => t.question.id)];
@@ -943,12 +1078,49 @@ function canonical(value: unknown): string {
   );
 }
 
-/** Everything wrong with the curriculum, in the order it's written. */
-export function checkContent(modules: Module[], glossary: GlossaryEntry[]): Problem[] {
+/** Every table in a module, and where it is. */
+function tablesIn(module: Module): { path: string; table: SpotAt }[] {
+  const inRun = (path: string, w: WhatIf) =>
+    [w.start.table, ...w.twists.map((t) => t.table)].map((table) => ({ path, table }));
+  const inDrills = (path: string, drills: DrillItem[]) =>
+    drills.flatMap((d) => [
+      ...(d.table ? [{ path: `${path} ${d.id}`, table: d.table }] : []),
+      ...(d.whatIf ? inRun(`${path} ${d.id}`, d.whatIf) : []),
+    ]);
+  return [
+    ...module.lessons.flatMap((l) => [
+      ...l.steps.flatMap((s, i) => {
+        const path = `${l.id} step ${i + 1}`;
+        return [
+          ...(s.table ? [{ path, table: s.table }] : []),
+          ...s.blocks.flatMap((b) => (b.kind === "what-if" ? inRun(path, b.whatIf) : [])),
+        ];
+      }),
+      ...inDrills(`${l.id} drill`, l.drills),
+    ]),
+    ...inDrills(`${module.id} checkpoint`, module.checkpoint),
+  ];
+}
+
+/**
+ * Everything wrong with the curriculum, in the order it's written. With `only`, a module's id, the
+ * others aren't dealt: just what it shares with them (order, spot ids, terms already taught).
+ */
+export function checkContent(
+  modules: Module[],
+  glossary: GlossaryEntry[],
+  only?: string,
+): Problem[] {
   const checker = new Checker(modules, glossary);
   checker.dictionary();
   checker.order();
   const known = new Set<string>();
-  for (const module of modules) checker.module(module, known);
+  for (const module of modules) {
+    if (only === undefined || module.id === only) checker.module(module, known);
+    else {
+      for (const { path, table } of tablesIn(module)) checker.name(path, table.spot);
+      for (const id of module.lessons.flatMap((l) => l.teaches)) known.add(id);
+    }
+  }
   return checker.problems;
 }

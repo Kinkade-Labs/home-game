@@ -4,8 +4,7 @@ import { eightSeven, eightSevenFive, eightSevenHero, eightSevenNine, stop } from
 
 const sixFive: Spot = {
   id: "whole-hand.65-missed-hearts",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "BTN",
   cards: "6h 5h",
   villains: {
@@ -13,13 +12,13 @@ const sixFive: Spot = {
       type: "rec",
       tendencies: ["overfolds-to-big-bets"],
       notes:
-        "Called $25, called $70, then folded top pair face up to a pot-sized bet. Looked proud of it.",
+        "Called $13, called $35, then folded top pair face up to a pot-sized bet. Looked proud of it.",
     },
   },
   line: {
-    pre: "BTN raise 20, BB call",
-    flop: { cards: "Jh 8c 3h", acts: "BB check, BTN bet 25, BB call" },
-    turn: { card: "2s", acts: "BB check, BTN bet 65, BB call" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Jh 8c 3h", acts: "BB check, BTN bet 13, BB call" },
+    turn: { card: "2s", acts: "BB check, BTN bet 33, BB call" },
     river: { card: "Kc", acts: "BB check" },
   },
 };
@@ -43,22 +42,22 @@ const aceJackAirQueen = vary(aceJackAir, {
   line: { turn: { card: "Qh", acts: "BB check" } },
 });
 
-const jackTen: Spot = {
-  id: "whole-hand.jt-station-nothing",
+const queenJackAir: Spot = {
+  id: "whole-hand.qj-station-nothing",
   hero: "BTN",
-  cards: "Js Ts",
+  cards: "Qs Js",
   villains: {
     BB: {
       type: "station",
       tendencies: ["calls-any-size"],
-      notes: "Hasn't folded an ace since you met.",
+      notes: "Hasn't folded a pair since you met, or a draw, or a feeling.",
     },
   },
   line: {
     pre: "BTN raise 10, BB call",
-    flop: { cards: "Ah 8d 3c", acts: "BB check, BTN check" },
-    turn: { card: "9h", acts: "BB check, BTN check" },
-    river: { card: "Qc", acts: "BB check" },
+    flop: { cards: "9h 7h 6c", acts: "BB check, BTN check" },
+    turn: { card: "Ts", acts: "BB check, BTN check" },
+    river: { card: "Kd", acts: "BB check" },
   },
 };
 
@@ -68,7 +67,11 @@ const sixFiveSpades: Spot = {
   hero: "CO",
   cards: "6s 5s",
   villains: {
-    BB: { type: "rec", notes: "Folds small pairs on rivers. Tens and better, they pay." },
+    BB: {
+      type: "rec",
+      notes:
+        "Folds little pairs on rivers. Paid one off with second pair earlier and was pleased about it.",
+    },
   },
   line: {
     pre: "CO raise 10, BB call",
@@ -107,7 +110,7 @@ export const stealingOne: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Second hand, fewer questions. $2/$5, a thousand each. You raised the button with [8s 7s], a rec called from the big blind, and the flop is [Kc 9s 6h]. They check.\n\nYou've got nothing. You've also got eight cards that make a straight.",
+          text: "Second hand, fewer questions. $1/$2, $300 each. You raised the button with [8s 7s], a rec called from the big blind, and the flop is [Kc 9s 6h]. They check.\n\nYou've got nothing. You've also got eight cards that make a straight.",
         },
         {
           kind: "question",
@@ -116,13 +119,13 @@ export const stealingOne: Lesson = {
             think: "choose",
             concepts: ["semi-bluff", "open-ender", "fold-equity"],
             kind: "act",
-            prompt: "$42 in the middle.",
+            prompt: "$21 in the middle.",
             options: [
               {
                 id: "check",
                 act: "check",
                 verdict: "fine",
-                why: "A free card has its charms. But eight-high never wins by checking, and they'd fold a lot of better hands for $25.",
+                why: "A free card has its charms. But eight-high never wins by checking, and they'd fold a lot of better hands for $13.",
               },
               {
                 id: "bet",
@@ -174,7 +177,7 @@ export const stealingOne: Lesson = {
             think: "choose",
             concepts: ["semi-bluff", "barrel"],
             kind: "act",
-            prompt: "They check again. $92 in the middle, $955 behind. What do you do, and why?",
+            prompt: "They check again. $47 in the middle, $277 behind. What do you do, and why?",
             options: [
               {
                 id: "check",
@@ -185,7 +188,7 @@ export const stealingOne: Lesson = {
               {
                 id: "bet",
                 act: "bet",
-                size: 0.87,
+                size: 0.85,
                 verdict: "best",
                 why: "Ace-highs and small pairs start folding. The rest call into a pot you'll win a third of the time by drawing out.",
               },
@@ -193,7 +196,7 @@ export const stealingOne: Lesson = {
                 id: "shove",
                 act: "allin",
                 verdict: "wrong",
-                why: "$955 to win $92. Kings were calling, and now they're calling for everything.",
+                why: "$277 to win $47. Kings were calling, and now they're calling for everything.",
               },
             ],
             explain:
@@ -209,12 +212,12 @@ export const stealingOne: Lesson = {
       blocks: [
         {
           kind: "math",
-          title: "$80 into $92",
+          title: "$40 into $47",
           lines: [
             {
               say: "With no outs at all, it has to work",
-              sum: "80 / (80 + 92)",
-              is: 47,
+              sum: "40 / (40 + 47)",
+              is: 46,
               unit: "%",
             },
             {
@@ -225,16 +228,16 @@ export const stealingOne: Lesson = {
             },
             {
               say: "And called, the pot you're playing for is",
-              sum: "92 + 80 + 80",
-              is: 252,
+              sum: "47 + 40 + 40",
+              is: 127,
               unit: "$",
             },
-            { say: "A third of that is", sum: "252 * 15 / 46", is: 82, unit: "$" },
+            { say: "A third of that is", sum: "127 * 15 / 46", is: 41, unit: "$" },
           ],
         },
         {
           kind: "text",
-          text: "So the times they call, you roughly get your $80 back just from the cards you'll hit. That's rough: once in a while you'll make a small flush and lose to a bigger one, and when you hit you'll often win another bet.\n\nWhich means every fold is close to free money. With six-high and no draw, the same $80 would need to work about half the time.",
+          text: "So the times they call, you roughly get your $40 back just from the cards you'll hit. Not to the dollar: once in a while you'll make a small flush and lose to a bigger one, and when you hit you'll often win another bet.\n\nWhich means every fold is close to free money. With six-high and no draw, the same $40 would need to work about half the time.",
         },
         {
           kind: "callout",
@@ -251,7 +254,7 @@ export const stealingOne: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Three of diamonds. You've got eight-high, there's $252 in the middle, and they check for the third time. On the flop the draw did half your thinking. Now it's only about them.",
+          text: "Three of diamonds. You've got eight-high, there's $127 in the middle, and they check for the third time. On the flop the draw did half your thinking. Now it's only about them.",
         },
         {
           kind: "question",
@@ -260,7 +263,7 @@ export const stealingOne: Lesson = {
             think: "read",
             concepts: ["range", "fold-equity"],
             kind: "sort",
-            prompt: "They called $25 and $80. Say you bet about $190. Who folds?",
+            prompt: "They called $13 and $40. Say you bet about $95. Who folds?",
             buckets: [
               { id: "folds", label: "Folds" },
               { id: "some", label: "Some fold" },
@@ -315,7 +318,7 @@ export const stealingOne: Lesson = {
             concepts: ["break-even", "bluff", "barrel"],
             kind: "act",
             prompt:
-              "$252 in the middle, $875 behind. This is the person who's folded a small pair on the river twice tonight. What do you do, and why?",
+              "$127 in the middle, $237 behind. This is the person who's folded a small pair on the river twice tonight. What do you do, and why?",
             options: [
               {
                 id: "check",
@@ -328,7 +331,7 @@ export const stealingOne: Lesson = {
                 act: "bet",
                 size: 0.33,
                 verdict: "fine",
-                why: "Folds the busted draws, and that alone just pays for it. The small pairs might look you up for $83.",
+                why: "Folds the busted draws, and that alone just pays for it. The small pairs might look you up for $40.",
               },
               {
                 id: "most",
@@ -340,21 +343,21 @@ export const stealingOne: Lesson = {
               {
                 id: "shove",
                 act: "allin",
-                verdict: "wrong",
-                why: "$875 to win $252 has to work nearly four times in five. Kings don't fold that often.",
+                verdict: "fine",
+                why: "$237 to win $127 has to work 65% of the time. The first pile gets you to 47, so you'd need nearly every nine to go too. They might. It's a lot to hang on a guess.",
               },
             ],
             explain:
-              "$190 into $252 needs to work 43% of the time. The draws, sixes and small pairs are 106 of the 225 hands, 47% by themselves. Add a third of the nines and you're at 56%.",
+              "$95 into $127 needs to work 43% of the time. The draws, sixes and small pairs are 106 of the 225 hands, 47% by themselves. Add a third of the nines and you're at 56%.",
           },
         },
         {
           kind: "compare",
           head: ["You bet", "Needs", "Who goes", "Gets"],
           rows: [
-            ["$83", "25%", "The busted draws", "About 31%"],
-            ["$190", "43%", "Draws, sixes, small pairs, some nines", "47% to 60%"],
-            ["$875", "78%", "All that, and some kings", "Nowhere near"],
+            ["$40", "24%", "The busted draws", "About 31%"],
+            ["$95", "43%", "Draws, sixes, small pairs, some nines", "47% to 60%"],
+            ["$237", "65%", "All that, and nearly every nine", "75% at the very best"],
           ],
           note: "Counted from the hands above. It's a guess about a person written as a number, so leave some slack.",
         },
@@ -373,7 +376,7 @@ export const stealingOne: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You slide out $190 and they go quiet. Before they do anything, answer this.",
+          text: "You slide out $95 and they go quiet. Before they do anything, answer this.",
         },
         {
           kind: "question",
@@ -388,7 +391,7 @@ export const stealingOne: Lesson = {
                 id: "they-fold",
                 label: "They fold",
                 verdict: "wrong",
-                why: "They might fold a king to a phone call from home. You'd still want to know if $190 was a good idea.",
+                why: "They might fold a king to a phone call from home. You'd still want to know if $95 was a good idea.",
               },
               {
                 id: "enough",
@@ -425,7 +428,7 @@ export const stealingOne: Lesson = {
                 think: "choose",
                 concepts: ["bluff", "break-even"],
                 kind: "act",
-                prompt: "The [3d], $252 in the middle, the one who folds small pairs.",
+                prompt: "The [3d], $127 in the middle, the one who folds small pairs.",
                 options: [
                   {
                     id: "check",
@@ -503,7 +506,7 @@ export const stealingOne: Lesson = {
                   think: "choose",
                   concepts: ["bluff", "fold-equity", "scare-card"],
                   kind: "act",
-                  prompt: "They check. $252 in the middle.",
+                  prompt: "They check. $127 in the middle.",
                   options: [
                     {
                       id: "check",
@@ -516,7 +519,7 @@ export const stealingOne: Lesson = {
                       act: "bet",
                       size: 0.33,
                       verdict: "best",
-                      why: "The draws that missed are about a third of what's left, and they fold to $83 as happily as to $190.",
+                      why: "The draws that missed are about a third of what's left, and they fold to $40 as happily as to $95.",
                     },
                     {
                       id: "most",
@@ -530,13 +533,13 @@ export const stealingOne: Lesson = {
                     "The group the big bet was leaning on was the nines. They've got three of a kind now and they're staying. What's left to fold is the busted draws, and those don't care about the price. So pay less for them.",
                 },
                 shift:
-                  "Same eight-high, same person. The hands in the middle moved from “might fold” to “can't”, so the extra $107 stopped buying much.",
+                  "Same eight-high, same person. The hands in the middle moved from “might fold” to “can't”, so the extra $55 stopped buying much.",
               },
               {
                 id: "the-caller",
                 changes: "player",
                 from: "start",
-                say: "Back to the [3d]. Now it's someone who called $180 with third pair an hour ago, and was right.",
+                say: "Back to the [3d]. Now it's someone who called $90 with third pair an hour ago, and was right.",
                 table: { spot: eightSevenHero },
                 question: {
                   id: "87-caller",
@@ -556,14 +559,14 @@ export const stealingOne: Lesson = {
                       act: "bet",
                       size: 0.33,
                       verdict: "fine",
-                      why: "Only the busted draws fold, about 31% against a price of 25%. If you've counted a few too many draws, that's a losing bet.",
+                      why: "Only the busted draws fold, about 31% against a price of 24%. If you've counted a few too many draws, that's a losing bet.",
                     },
                     {
                       id: "most",
                       act: "bet",
                       size: 0.75,
                       verdict: "wrong",
-                      why: "You need 43% and you've got the busted draws. They were paid for a hero call an hour ago. They're hoping for another.",
+                      why: "You need 43% and you've got the busted draws. They got paid for a {hero-call|hero call} an hour ago. They're hoping for another.",
                     },
                   ],
                   explain:
@@ -589,140 +592,117 @@ export const stealingOne: Lesson = {
   drills: [
     {
       id: "one-to-finish",
+      table: { spot: sixFive },
       tags: {
         level: 2,
         players: ["rec"],
-        street: "flop",
+        street: "river",
         depth: "deep",
         position: "in",
         pot: "single",
         multiway: false,
       },
-      questions: [],
-      whatIf: {
-        id: "65-run",
-        title: "Six-five of hearts",
-        start: {
-          table: stop(sixFive, "flop", 1),
-          question: {
-            id: "65-flop",
-            think: "choose",
-            concepts: ["semi-bluff", "flush-draw"],
-            kind: "act",
-            prompt: "A flush draw on the button. They check. $42 in the middle.",
-            options: [
-              {
-                id: "check",
-                act: "check",
-                verdict: "fine",
-                why: "You'll see the turn. You'll also still have six-high.",
-              },
-              {
-                id: "bet",
-                act: "bet",
-                size: 0.6,
-                verdict: "best",
-                why: "Ace-highs and king-highs fold and nine hearts do the rest.",
-              },
-              {
-                id: "big",
-                act: "bet",
-                size: 2,
-                verdict: "wrong",
-                why: "This person folds to big bets, and you'd be using that up on a $42 pot.",
-              },
-            ],
-            explain:
-              "Bet with help. And notice what you know about them: small is fine, big is frightening. Keep that for later.",
-          },
+      questions: [
+        {
+          id: "65-flop",
+          at: { street: "flop", acts: 1 },
+          think: "choose",
+          concepts: ["semi-bluff", "flush-draw"],
+          kind: "act",
+          prompt: "$1/$2, $300 each. A flush draw on the button. They check. $21 in the middle.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "fine",
+              why: "You'll see the turn. You'll also still have six-high.",
+            },
+            {
+              id: "bet",
+              act: "bet",
+              size: 0.6,
+              verdict: "best",
+              why: "Ace-highs and king-highs fold and nine hearts do the rest.",
+            },
+            {
+              id: "big",
+              act: "bet",
+              size: 2,
+              verdict: "wrong",
+              why: "This person folds to big bets, and you'd be using that up on a $21 pot.",
+            },
+          ],
+          explain:
+            "Bet with help. And notice what you know about them: small is fine, big is frightening. Keep that for later.",
         },
-        twists: [
-          {
-            id: "65-turn",
-            changes: "action",
-            from: "last",
-            say: "They call $25. The turn's the [2s], which gives you a straight draw as well. They check.",
-            table: stop(sixFive, "turn", 1),
-            question: {
-              id: "65-turn",
-              think: "choose",
-              concepts: ["barrel", "semi-bluff"],
-              kind: "act",
-              prompt: "$92 in the middle.",
-              options: [
-                {
-                  id: "check",
-                  act: "check",
-                  verdict: "fine",
-                  why: "Cheap, and it makes a river bluff look like exactly that.",
-                },
-                {
-                  id: "bet",
-                  act: "bet",
-                  size: 0.7,
-                  verdict: "best",
-                  why: "Twelve cards help you, and it builds a pot that makes the river bet a serious number.",
-                },
-                {
-                  id: "shove",
-                  act: "allin",
-                  verdict: "wrong",
-                  why: "It would fold a lot. It also risks $755 for $92.",
-                },
-              ],
-              explain:
-                "Any heart, any four: twelve outs. The bet's for the river as much as for now.",
+        {
+          id: "65-turn",
+          at: { street: "turn", acts: 1 },
+          think: "choose",
+          concepts: ["barrel", "semi-bluff"],
+          kind: "act",
+          prompt:
+            "They call $13. The turn's the [2s], which gives you a straight draw as well. They check. $47 in the middle.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "fine",
+              why: "Cheap, and it makes a river bluff look like exactly that.",
             },
-            shift:
-              "You picked up three more cards and the reason to bet got stronger. Their range got a bit stronger too, which is fine while you've got help.",
-          },
-          {
-            id: "65-river",
-            changes: "action",
-            from: "last",
-            say: "They call $65. The river's the [Kc]. Nothing. They check.",
-            table: { spot: sixFive },
-            question: {
-              id: "65-river",
-              think: "choose",
-              concepts: ["bluff", "break-even", "scare-card"],
-              kind: "act",
-              prompt: "$222 in the middle, $690 behind.",
-              options: [
-                {
-                  id: "check",
-                  act: "check",
-                  verdict: "wrong",
-                  why: "Six-high, and an overcard they're frightened of, and a person who folds top pair to big bets.",
-                },
-                {
-                  id: "third",
-                  act: "bet",
-                  size: 0.33,
-                  verdict: "wrong",
-                  why: "They call $75. They've been calling $75 all night. It's the number they like.",
-                },
-                {
-                  id: "pot",
-                  act: "bet",
-                  size: 1,
-                  verdict: "best",
-                  why: "Has to work half the time. Eights, small pairs and missed draws are more than that, and the jacks are wobbling.",
-                },
-              ],
-              explain:
-                "Who called twice? Jacks, eights, pairs like tens, and draws. The king didn't help many of those, and you'd bet a king here. Against a person who's shown you a big fold, that's a pot-sized bet. Against a station it's a check, with the same cards and the same king.",
+            {
+              id: "bet",
+              act: "bet",
+              size: 0.7,
+              verdict: "best",
+              why: "Twelve cards help you, and it builds a pot that makes the river bet a serious number.",
             },
-            shift:
-              "The help ran out, so the reason had to change. It went from “I might get there” to “eights and jacks don't call this”.",
-          },
-        ],
-        lesson:
-          "Small, medium, big. Two bets with help and one with a reason. The reason came from watching a hand you weren't in.",
-      },
+            {
+              id: "shove",
+              act: "allin",
+              verdict: "wrong",
+              why: "It would fold a lot. It also risks $277 for $47.",
+            },
+          ],
+          explain: "Any heart, any four: twelve outs. The bet's for the river as much as for now.",
+        },
+        {
+          id: "65-river",
+          think: "choose",
+          concepts: ["bluff", "break-even", "scare-card"],
+          kind: "act",
+          prompt:
+            "They call $33. The river's the [Kc]. Nothing. They check. $113 in the middle, $244 behind.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "wrong",
+              why: "Six-high, and an overcard they're frightened of, and a person who folds top pair to big bets.",
+            },
+            {
+              id: "third",
+              act: "bet",
+              size: 0.33,
+              verdict: "wrong",
+              why: "They call that. They've been calling $35 all night. It's the number they like.",
+            },
+            {
+              id: "pot",
+              act: "bet",
+              size: 1,
+              verdict: "best",
+              why: "Has to work half the time. Eights, small pairs and missed draws are more than that, and the jacks are wobbling.",
+            },
+          ],
+          explain:
+            "Who called twice? Jacks, eights, pairs like tens, and draws. The king didn't help many of those, and you'd bet a king here. Against a person who's shown you a big fold, that's a pot-sized bet. Against a station it's a check, with the same cards and the same king.\n\nThe help ran out, so the reason had to change, and the new one came from watching a hand you weren't in.",
+        },
+      ],
     },
     {
       id: "one-to-stop",
+      table: { spot: aceJackAir },
       tags: {
         level: 2,
         players: ["rec"],
@@ -732,86 +712,80 @@ export const stealingOne: Lesson = {
         pot: "single",
         multiway: false,
       },
-      questions: [],
+      questions: [
+        {
+          id: "aj-air-flop",
+          at: { street: "flop", acts: 1 },
+          think: "choose",
+          concepts: ["c-bet", "fold-equity"],
+          kind: "act",
+          prompt:
+            "You raised, they called, and you've missed [Kd 7h 3c]. They check. $21 in the middle.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "fine",
+              why: "Ace-high wins a few of these for free.",
+            },
+            {
+              id: "half",
+              act: "bet",
+              size: 0.5,
+              verdict: "best",
+              why: "All the queen-highs, jack-highs and worse go for $11. That's a lot of what a big blind has.",
+            },
+            {
+              id: "pot",
+              act: "bet",
+              size: 1,
+              verdict: "wrong",
+              why: "The same hands fold to $11. The kings and sevens don't fold to either.",
+            },
+          ],
+          explain:
+            "One cheap shot at a dry board. What matters is what you do after it gets called.",
+        },
+      ],
       whatIf: {
         id: "aj-stop-run",
         title: "Ace-jack with no pair",
         start: {
-          table: stop(aceJackAir, "flop", 1),
+          table: { spot: aceJackAir },
           question: {
-            id: "aj-air-flop",
+            id: "aj-air-turn",
             think: "choose",
-            concepts: ["c-bet", "fold-equity"],
+            concepts: ["barrel", "showdown-value"],
             kind: "act",
             prompt:
-              "You raised, they called, and you've missed [Kd 7h 3c]. They check. $21 in the middle.",
+              "They call $10. The turn's the [7s]. They check. $41 in the middle, $280 behind.",
             options: [
               {
                 id: "check",
                 act: "check",
-                verdict: "fine",
-                why: "Ace-high wins a few of these for free.",
+                verdict: "best",
+                why: "Kings stay. Sevens have three of them. The hands that would fold are mostly worse aces, and you beat those already.",
               },
               {
                 id: "half",
                 act: "bet",
-                size: 0.5,
-                verdict: "best",
-                why: "All the queen-highs, jack-highs and worse go for $11. That's a lot of what a big blind has.",
+                size: 0.55,
+                verdict: "wrong",
+                why: "Name the hand that folds and beats you. Fives, maybe. It's a short list for $25.",
               },
               {
-                id: "pot",
+                id: "big",
                 act: "bet",
-                size: 1,
+                size: 1.5,
                 verdict: "wrong",
-                why: "The same hands fold to $11. The kings and sevens don't fold to either.",
+                why: "Now you're turning ace-high into seven-high. The kings are still here.",
               },
             ],
             explain:
-              "One cheap shot at a dry board. What matters is what you do after it gets called.",
+              "About four in ten of what called has a king or a seven, and isn't going anywhere. The rest is small pairs, which might fold, and ace-highs, which you're beating. You've got no draw to help you. This is where a bluff should end.",
           },
         },
         twists: [
-          {
-            id: "aj-air-turn",
-            changes: "action",
-            from: "last",
-            say: "They call $10. The turn's the [7s]. They check.",
-            table: { spot: aceJackAir },
-            question: {
-              id: "aj-air-turn",
-              think: "choose",
-              concepts: ["barrel", "showdown-value"],
-              kind: "act",
-              prompt: "$41 in the middle, $280 behind.",
-              options: [
-                {
-                  id: "check",
-                  act: "check",
-                  verdict: "best",
-                  why: "Kings stay. Sevens have three of them. The hands that would fold are mostly worse aces, and you beat those already.",
-                },
-                {
-                  id: "half",
-                  act: "bet",
-                  size: 0.55,
-                  verdict: "wrong",
-                  why: "Name the hand that folds and beats you. Fives, maybe. It's a short list for $23.",
-                },
-                {
-                  id: "big",
-                  act: "bet",
-                  size: 1.5,
-                  verdict: "wrong",
-                  why: "Now you're turning ace-high into seven-high. The kings are still here.",
-                },
-              ],
-              explain:
-                "About four in ten of what called has a king or a seven, and isn't going anywhere. The rest is small pairs, which might fold, and ace-highs, which you're beating. You've got no draw to help you. This is where a bluff should end.",
-            },
-            shift:
-              "The flop bet worked on hands that had nothing. Those are gone. What's left called for a reason, and the seven gave some of them a better one.",
-          },
           {
             id: "aj-air-queen",
             changes: "board",
@@ -853,131 +827,115 @@ export const stealingOne: Lesson = {
     },
     {
       id: "one-to-skip",
+      table: { spot: queenJackAir },
       tags: {
         level: 1,
         players: ["station"],
-        street: "flop",
+        street: "river",
         depth: "normal",
         position: "in",
         pot: "single",
         multiway: false,
       },
-      questions: [],
-      whatIf: {
-        id: "jt-run",
-        title: "Jack-high against a station",
-        start: {
-          table: stop(jackTen, "flop", 1),
-          question: {
-            id: "jt-flop",
-            think: "choose",
-            concepts: ["station", "bluff"],
-            kind: "act",
-            prompt: "[Js Ts] on [Ah 8d 3c]. They check to you.",
-            options: [
-              {
-                id: "check",
-                act: "check",
-                verdict: "best",
-                why: "Nothing to be called by, nobody to fold. An ace, an eight, a three and half the deck are staying.",
-              },
-              {
-                id: "third",
-                act: "bet",
-                size: 0.33,
-                verdict: "wrong",
-                why: "“It's only $7.” It's $7 to be called by an eight.",
-              },
-              {
-                id: "big",
-                act: "bet",
-                size: 0.8,
-                verdict: "wrong",
-                why: "They don't hear the volume.",
-              },
-            ],
-            explain:
-              "Some bluffs should be stopped and some shouldn't start. This is the second kind.",
-          },
+      questions: [
+        {
+          id: "qj-flop",
+          at: { street: "flop", acts: 1 },
+          think: "choose",
+          concepts: ["station", "bluff"],
+          kind: "act",
+          prompt: "Queen-jack on [9h 7h 6c]. They check to you. $21 in the middle.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "best",
+              why: "On this board they've got a pair, a heart or two, or a card that might make a straight. All of it's staying.",
+            },
+            {
+              id: "third",
+              act: "bet",
+              size: 0.33,
+              verdict: "wrong",
+              why: "It has to work a quarter of the time. On a dry ace-high flop even a station misses and lets it go. Here maybe one hand in seven does.",
+            },
+            {
+              id: "big",
+              act: "bet",
+              size: 0.8,
+              verdict: "wrong",
+              why: "They don't hear the volume. The same hands call, and you've paid more to find out.",
+            },
+          ],
+          explain:
+            "Two things kill this one: who they are, and how much of the deck fits this flop. Some bluffs need stopping. This one shouldn't start.",
         },
-        twists: [
-          {
-            id: "jt-turn",
-            changes: "action",
-            from: "last",
-            say: "It checks through. The turn's the [9h], so now you can make a straight at both ends. They check.",
-            table: stop(jackTen, "turn", 1),
-            question: {
-              id: "jt-turn",
-              think: "choose",
-              concepts: ["free-card", "open-ender"],
-              kind: "act",
-              prompt: "$21 in the middle.",
-              options: [
-                {
-                  id: "check",
-                  act: "check",
-                  verdict: "best",
-                  why: "Eight cards make your hand, and the next one's free.",
-                },
-                {
-                  id: "bet",
-                  act: "bet",
-                  size: 0.6,
-                  verdict: "wrong",
-                  why: "Against someone who folds, a fine bet. Here you're paying for a card you could have for nothing.",
-                },
-              ],
-              explain:
-                "The draw is a reason to bet when they can also fold. Take that away and a draw's a reason to look for free.",
+        {
+          id: "qj-turn",
+          at: { street: "turn", acts: 1 },
+          think: "choose",
+          concepts: ["free-card", "open-ender"],
+          kind: "act",
+          prompt:
+            "It checks through. The turn's the [Ts], so now an eight or a king makes you a straight. They check. $21 in the middle.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "best",
+              why: "Eight cards make your hand, and the next one's free.",
             },
-            shift:
-              "Your hand got a lot better and the answer didn't change, because the reason for checking was never your hand.",
-          },
-          {
-            id: "jt-river",
-            changes: "action",
-            from: "last",
-            say: "It checks through again. The river's the [Qc]. They check.",
-            table: { spot: jackTen },
-            question: {
-              id: "jt-river",
-              think: "choose",
-              concepts: ["inelastic", "value-target", "overbet"],
-              kind: "act",
-              prompt: "You've got the best possible hand and $21 to show for it. $190 behind.",
-              options: [
-                {
-                  id: "third",
-                  act: "bet",
-                  size: 0.4,
-                  verdict: "wrong",
-                  why: "All that patience for eight dollars.",
-                },
-                {
-                  id: "pot",
-                  act: "bet",
-                  size: 1,
-                  verdict: "fine",
-                  why: "Paid by anything with a pair. You've seen what they pay, though.",
-                },
-                {
-                  id: "double",
-                  act: "bet",
-                  size: 2,
-                  verdict: "best",
-                  why: "An ace isn't folding, and neither is a queen that just arrived. The pot's small, so make the bet a real one.",
-                },
-              ],
-              explain:
-                "They call any size and any ace. It's the same habit that made the flop bluff silly. Now you're on the right side of it.",
+            {
+              id: "bet",
+              act: "bet",
+              size: 0.6,
+              verdict: "wrong",
+              why: "Against someone who folds, a fine bet. Here you're paying for a card you could have for nothing, and anybody with an eight is already there.",
             },
-            shift: "They're who they were on the flop. You finally have something to sell.",
-          },
-        ],
-        lesson:
-          "Checking twice with nothing cost nothing, and the straight got paid by the person you decided not to bluff.",
-      },
+          ],
+          explain:
+            "A draw is a reason to bet when they might also fold. Take that away and it's a reason to look for free.\n\nYour hand got a lot better and the answer didn't change. The reason for checking was never your hand.",
+        },
+        {
+          id: "qj-river",
+          think: "choose",
+          concepts: ["inelastic", "value-target", "overbet"],
+          kind: "act",
+          prompt:
+            "It checks through again. The river's the [Kd]. They check. King-high straight, the best hand there is, and $21 to show for it. $190 behind.",
+          options: [
+            {
+              id: "small",
+              act: "bet",
+              size: 0.4,
+              verdict: "wrong",
+              why: "All that patience for eight dollars.",
+            },
+            {
+              id: "pot",
+              act: "bet",
+              size: 1,
+              verdict: "fine",
+              why: "Paid by anything with a pair. You've seen what they pay, though.",
+            },
+            {
+              id: "triple",
+              act: "bet",
+              size: 3,
+              verdict: "best",
+              why: "Any eight has a straight, and there are kings, two pairs and tens as well. The pot's small, so bet what the hand's worth and forget the pot.",
+            },
+            {
+              id: "shove",
+              act: "allin",
+              verdict: "fine",
+              why: "The eights call this too, and one of those pays for a lot of folds. You'll lose the sevens and sixes, even here.",
+            },
+          ],
+          explain:
+            "The habit that made the flop bluff silly is the one paying you now. You didn't have to outplay anybody. You waited until you had something to sell them.",
+        },
+      ],
     },
     {
       id: "count-then-act",
@@ -1011,26 +969,31 @@ export const stealingOne: Lesson = {
           concepts: ["fold-equity", "range"],
           kind: "sort",
           prompt:
-            "They called $14 and $35 on ten-nine-high, and the river's the [Qd]. They fold small pairs and pay with tens. So $80 does what?",
+            "They called $14 and $35 on ten-nine-high, and the river's the [Qd]. You've seen them pay a river with second pair. So $80 does what?",
           buckets: [
             { id: "folds", label: "Folds" },
-            { id: "half", label: "About half fold" },
             { id: "stays", label: "Stays" },
           ],
           items: [
             {
               id: "missed",
-              label: "8-7, 7-6, 8-6 suited and the like",
-              hands: "87, 86s, 76s, J7s, K8s",
+              label: "8-7, 7-6 suited and missed spades",
+              hands: "87, 86s, 76s, J7s, As8s, As7s, As3s, Ks8s, Ks7s, Ks3s, 8s3s",
               in: "folds",
             },
             { id: "small", label: "8-8, 7-7, 6-6, 5-5, A-4", hands: "55-88, A4", in: "folds" },
-            { id: "nines", label: "A nine", hands: "A9, K9, J9, 98", in: "half" },
+            {
+              id: "nines",
+              label: "A nine",
+              hands: "A9, K9, J9, 98",
+              in: "stays",
+              why: "It's third pair now, but they called twice with it and this is the person who pays with second.",
+            },
             { id: "tens", label: "A ten", hands: "AT, KT, JT, T8", in: "stays" },
             {
               id: "queens",
               label: "A new pair of queens",
-              hands: "AQ, KQ, QJ, Q8",
+              hands: "KQ, QJ, Q8",
               in: "stays",
               why: "They were drawing on the flop. The card you were hoping would scare people is their hand.",
             },
@@ -1041,7 +1004,8 @@ export const stealingOne: Lesson = {
               in: "stays",
             },
           ],
-          explain: "About 60 fold for sure, and half the nines makes 84. That's 84 of 269, or 31%.",
+          explain:
+            "63 fold and 197 don't. That's 24%. Even if half the nines had second thoughts it'd be 87 out of 260, a third.",
         },
         {
           id: "act",
@@ -1054,7 +1018,7 @@ export const stealingOne: Lesson = {
               id: "check",
               act: "check",
               verdict: "best",
-              why: "You need 40% and you've got about 31%. The queen was a good card for calling hands and a bad one for you.",
+              why: "You need 40% and you've got something like a quarter. The queen was a good card for calling hands and a bad one for you.",
             },
             {
               id: "bet",
@@ -1071,7 +1035,7 @@ export const stealingOne: Lesson = {
             },
           ],
           explain:
-            "The queen looks scary, and it's their card: K-Q, Q-J and J-8 all improved. Put a three there instead and there are far fewer hands that stay.",
+            "The queen looks scary, and it's their card: K-Q, Q-J and J-8 all improved. And there's nobody in particular you can name who lets go for $80. If you'd seen this person fold nines, count again: that pile's 48 hands and it changes the answer.",
         },
       ],
     },
@@ -1172,7 +1136,7 @@ export const stealingOne: Lesson = {
           think: "choose",
           concepts: ["bluff", "showdown-value"],
           kind: "act",
-          prompt: "$252 in the middle. They check.",
+          prompt: "$127 in the middle. They check.",
           options: [
             {
               id: "check",

@@ -6,8 +6,8 @@ const noSpade = vary(threeSpades, { id: "ranging.three-spades-no-ace", cards: "A
 const threeOnFlop = vary(threeSpades, {
   id: "ranging.three-spades-on-the-flop",
   line: {
-    flop: { cards: "Js 8s 3s", acts: "BB check, BTN bet 25, BB call" },
-    river: { card: "2d", acts: "BB bet 120" },
+    flop: { cards: "Js 8s 3s", acts: "BB check, BTN bet 12, BB call" },
+    river: { card: "2d", acts: "BB bet 60" },
   },
 });
 const nitBets = vary(threeSpades, {
@@ -17,34 +17,32 @@ const nitBets = vary(threeSpades, {
 
 const missedHearts: Spot = {
   id: "ranging.missed-hearts",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "As Qd",
   villains: {
     BB: { type: "reg", notes: "Bets big on rivers when his draw misses. You've seen two." },
   },
   line: {
-    pre: "BTN raise 20, BB call",
-    flop: { cards: "Qh 9h 4c", acts: "BB check, BTN bet 25, BB call" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Qh 9h 4c", acts: "BB check, BTN bet 12, BB call" },
     turn: { card: "2s", acts: "BB check, BTN check" },
-    river: { card: "7d", acts: "BB bet 100" },
+    river: { card: "7d", acts: "BB bet 50" },
   },
 };
 const missedHeartsAce = vary(missedHearts, { id: "ranging.missed-hearts-ace", cards: "Ah Qd" });
 
 const spadesMissed: Spot = {
   id: "ranging.spades-missed",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 250,
   hero: "BTN",
   cards: "7h 6h",
   villains: {
     BB: { type: "rec", notes: "Folds when his draws miss. Calls with any pair he's fond of." },
   },
   line: {
-    pre: "BTN raise 20, BB call",
-    flop: { cards: "Kc 8s 4s", acts: "BB check, BTN bet 25, BB call" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Kc 8s 4s", acts: "BB check, BTN bet 12, BB call" },
     turn: { card: "2d", acts: "BB check, BTN check" },
     river: { card: "Jh", acts: "BB check" },
   },
@@ -56,14 +54,13 @@ const spadesMissedSpades = vary(spadesMissed, {
 
 const bareAce: Spot = {
   id: "ranging.bare-ace-bluff",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 250,
   hero: "BTN",
   cards: "As Kd",
   villains: { BB: { type: "rec" } },
   line: {
-    pre: "BTN raise 20, BB call",
-    flop: { cards: "Qs 9s 4d", acts: "BB check, BTN bet 20, BB call" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Qs 9s 4d", acts: "BB check, BTN bet 10, BB call" },
     turn: { card: "6c", acts: "BB check, BTN check" },
     river: { card: "3s", acts: "BB check" },
   },
@@ -92,12 +89,11 @@ const wideFlop: Spot = {
 };
 const fourBet: Spot = {
   id: "ranging.ace-five-against-the-raise",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "Ac 5c",
   villains: { CO: { type: "reg" } },
-  line: { pre: "CO raise 20" },
+  line: { pre: "CO raise 10" },
 };
 const kingsBlock: Spot = {
   id: "ranging.two-kings-gone",
@@ -140,7 +136,7 @@ export const YOUR_TWO_CARDS: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You bet the flop, he called, and the turn was checked through. The [2s] makes it three spades and the {reg} fires $120 into $92.\n\nYou've got top pair with the [As] in your hand. You beat his bluffs and lose to his flushes, so the size has already told you what your jack is: a bluff-catcher. You need to be good 36% of the time.",
+          text: "You bet the flop, he called, and the turn was checked through. The [2s] makes it three spades and the {reg} fires $60 into $45.\n\nYou've got top pair with the [As] in your hand. You beat his bluffs and lose to his flushes, so the size has already told you what your jack is: a {bluff-catcher}. You need to be good 36% of the time.",
         },
         {
           kind: "question",
@@ -193,7 +189,7 @@ export const YOUR_TWO_CARDS: Lesson = {
             concepts: ["polar", "combo"],
             kind: "sort",
             prompt:
-              "He bets $120. Put his hands where they go. The counts already know you have the [As].",
+              "He bets $60. Put his hands where they go. The counts already know you have the [As].",
             buckets: [
               { id: "value", label: "Bets it for value" },
               { id: "bluff", label: "Bluffs, some of the time" },
@@ -206,7 +202,7 @@ export const YOUR_TWO_CARDS: Lesson = {
                 label: "K-J, Q-J, J-T",
                 hands: "KJ, QJ, JT",
                 in: "checks",
-                why: "Good enough to show down, not good enough to bet $120 into three spades.",
+                why: "Good enough to show down, not good enough to bet $60 into three spades.",
               },
               {
                 id: "big",
@@ -447,7 +443,7 @@ export const YOUR_TWO_CARDS: Lesson = {
           kind: "what-if",
           whatIf: {
             id: "the-ace",
-            title: "$120 into $92",
+            title: "$60 into $45",
             start: {
               table: { spot: threeSpades },
               question: {
@@ -456,7 +452,7 @@ export const YOUR_TWO_CARDS: Lesson = {
                 concepts: ["blocker", "bluff-catcher"],
                 kind: "act",
                 prompt:
-                  "The reg bets $120. You have [As Jh]. You think he bets his flushes, and about half of his missed straight draws.",
+                  "The reg bets $60. You have [As Jh]. You think he bets his flushes, and about half of his missed straight draws.",
                 options: [
                   {
                     id: "fold",
@@ -563,14 +559,14 @@ export const YOUR_TWO_CARDS: Lesson = {
                 id: "nit",
                 changes: "player",
                 from: "start",
-                say: "Back to the first board. You have [As Jh]. A nit bets $120. Four hours, no bluffs.",
+                say: "Back to the first board. You have [As Jh]. A nit bets $60. Four hours, no bluffs.",
                 table: { spot: nitBets },
                 question: {
                   id: "nit",
                   think: "choose",
                   concepts: ["nit", "blocker"],
                   kind: "act",
-                  prompt: "$120, and you've got the ace of spades.",
+                  prompt: "$60, and you've got the ace of spades.",
                   options: [
                     {
                       id: "fold",
@@ -673,7 +669,7 @@ export const YOUR_TWO_CARDS: Lesson = {
             concepts: ["bluff-catcher", "unblock"],
             kind: "choice",
             prompt:
-              "The reg bets $100 into $92, and you've seen him do this twice with a busted draw. You hold [As Qd]. What do your cards do to his bluffs?",
+              "The reg bets $50 into $45, and you've seen him do this twice with a busted draw. You hold [As Qd]. What do your cards do to his bluffs?",
             options: [
               {
                 id: "leave",
@@ -826,7 +822,7 @@ export const YOUR_TWO_CARDS: Lesson = {
           "Bluff with cards that leave the folders in his hand. There's a whole lesson on which misses to use later on.",
       },
       questions: [],
-      tags: tags(2, "river", "in", ["rec"]),
+      tags: tags(2, "river", "in", ["rec"], { depth: "normal" }),
     },
     {
       id: "does-it-matter-yet",
@@ -1041,6 +1037,7 @@ export const YOUR_TWO_CARDS: Lesson = {
         {
           id: "turn-list",
           think: "read",
+          at: { street: "turn", acts: 3 },
           concepts: ["range", "3-bet-pot"],
           kind: "choice",
           prompt:

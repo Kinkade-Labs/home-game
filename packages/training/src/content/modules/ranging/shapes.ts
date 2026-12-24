@@ -1,11 +1,7 @@
 import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
-import { kingTen, tags } from "./spots";
+import { kingTenBig as bigBet, callCall, kingTen, recThreeBet, tags } from "./spots";
 
-const bigBet = vary(kingTen, {
-  id: "ranging.king-ten-big",
-  line: { river: { card: "2h", acts: "BB bet 160" } },
-});
 const bigBetAceSeven = vary(bigBet, { id: "ranging.ace-seven-big", cards: "Ah 7h" });
 const stationBets = vary(kingTen, {
   id: "ranging.king-ten-station",
@@ -14,70 +10,34 @@ const stationBets = vary(kingTen, {
 
 const kingHigh: Spot = {
   id: "ranging.king-queen-river",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "Kh Qs",
   villains: {
     BB: { type: "reg", notes: "Checked top pair on two rivers tonight and called with it." },
   },
   line: {
-    pre: "BTN raise 20, BB call",
-    flop: { cards: "Kd 9c 4s", acts: "BB check, BTN bet 25, BB call" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Kd 9c 4s", acts: "BB check, BTN bet 12, BB call" },
     turn: { card: "2h", acts: "BB check, BTN check" },
-    river: { card: "7d", acts: "BB bet 130" },
+    river: { card: "7d", acts: "BB bet 65" },
   },
 };
 const kingHighNine = vary(kingHigh, { id: "ranging.nine-eight-river", cards: "9h 8h" });
 
-const callCall: Spot = {
-  id: "ranging.call-call",
-  hero: "CO",
-  cards: "As Ad",
-  villains: { BB: { type: "rec" } },
-  line: {
-    pre: "CO raise 10, BB call",
-    flop: { cards: "Qh 8h 3c", acts: "BB check, CO bet 15, BB call" },
-    turn: { card: "4s", acts: "BB check, CO bet 35, BB call" },
-    river: { card: "2d", acts: "BB check" },
-  },
-};
-const recThreeBet: Spot = {
-  id: "ranging.rec-three-bets",
-  hero: "HJ",
-  cards: "Ad Qd",
-  villains: { BTN: { type: "rec" } },
-  line: { pre: "HJ raise 10, CO fold, BTN raise 35, SB fold, BB fold" },
-};
 const wholeHand: Spot = {
   id: "ranging.shape-by-shape",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BB",
   cards: "Ac Jc",
   villains: { CO: { type: "reg" } },
   line: {
-    pre: "CO raise 15, BB call",
-    flop: { cards: "Js 8d 4c", acts: "BB check, CO bet 12, BB call" },
+    pre: "CO raise 8, BB call",
+    flop: { cards: "Js 8d 4c", acts: "BB check, CO bet 6, BB call" },
     turn: { card: "3h", acts: "BB check, CO check" },
-    river: { card: "Kd", acts: "BB bet 30, CO raise 180" },
+    river: { card: "Kd", acts: "BB bet 15, CO raise 90" },
   },
 };
-const yourBet: Spot = {
-  id: "ranging.your-river-bet",
-  hero: "BTN",
-  cards: "Kc Js",
-  villains: {
-    BB: { type: "station", notes: "Has called three rivers tonight, twice with third pair." },
-  },
-  line: {
-    pre: "BTN raise 10, BB call",
-    flop: { cards: "Kh 8s 5d", acts: "BB check, BTN bet 14, BB call" },
-    turn: { card: "2c", acts: "BB check, BTN bet 35, BB call" },
-    river: { card: "6d", acts: "BB check" },
-  },
-};
-
 export const SHAPES: Lesson = {
   id: "ranging.shapes",
   title: "Linear, merged, condensed, polar",
@@ -88,13 +48,13 @@ export const SHAPES: Lesson = {
   needs: ["ranging.capped"],
   steps: [
     {
-      id: "sixty-dollars",
-      title: "Sixty into eighty-two",
+      id: "twenty-dollars",
+      title: "Twenty into forty-one",
       table: { spot: kingTen },
       blocks: [
         {
           kind: "text",
-          text: "You bet the flop with [Kh Th], he called, and the turn went check, check. Now the river's a harmless [2h] and he bets $60 into $82.\n\nHe's a decent {reg}. He's got straights here, and sets. He's also got plain old tens, and he's happy to bet those for a price like this.",
+          text: "You bet the flop with [Kh Th], he called, and the turn went check, check. Now the river's a harmless [2h] and he bets $20 into $41.\n\nHe's a decent {reg}. He's got straights here, and sets. He's also got plain old tens, and he's happy to bet those for a price like this.",
         },
         {
           kind: "question",
@@ -103,7 +63,7 @@ export const SHAPES: Lesson = {
             think: "read",
             concepts: ["range", "kicker"],
             kind: "choice",
-            prompt: "Facing this $60, would you rather hold your king-ten or [As 7s]?",
+            prompt: "Facing this $20, would you rather hold your king-ten or [As 7s]?",
             options: [
               {
                 id: "small-difference",
@@ -115,7 +75,7 @@ export const SHAPES: Lesson = {
                 id: "no-difference",
                 label: "Doesn't matter. Both only beat a bluff",
                 verdict: "wrong",
-                why: "King-ten beats his worse tens, and at $60 there are plenty of those in there.",
+                why: "King-ten beats his worse tens, and at $20 there are plenty of those in there.",
               },
               {
                 id: "big-difference",
@@ -125,7 +85,7 @@ export const SHAPES: Lesson = {
               },
             ],
             explain:
-              "King-ten wins about 54% against the hands he'd bet $60 with. Ace-seven wins 9%. Hold on to those two numbers. We're going to change the bet and watch them do something odd.",
+              "King-ten wins about 56% against the hands he'd bet $20 with. Ace-seven wins 14%. Hold on to those two numbers. We're going to change the bet and watch them do something odd.",
           },
         },
       ],
@@ -190,7 +150,7 @@ export const SHAPES: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Preflop is the easiest place to see it, because the grid does the drawing. You raise, and someone re-raises you.\n\nHere's a {linear} way to do it: tens and up, A-J suited and up, K-Q suited, A-Q and A-K. Strong, then good, then decent, then stop. It's what you'd do against a person who calls too much, and it's what most recs do without ever having heard the word.",
+          text: "Preflop is the easiest place to see it, because the grid does the drawing. You met these two shapes when you were picking your own re-raises. Now you're on the other end: you raise, and someone re-raises *you*.\n\nHere's a {linear} way to do it: tens and up, A-J suited and up, K-Q suited, A-Q and A-K. Strong, then good, then decent, then stop. Most recs do it like this without ever having heard the word. They re-raise when they like their cards, and that's top down.",
         },
         {
           kind: "range",
@@ -275,7 +235,7 @@ export const SHAPES: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Where did the medium hands go? They called. So calling lists look like the piece the polar list is missing. That's {condensed}.\n\nHere's one you've built already. She called the flop on [Qh 8h 3c], called the [4s], and checked the [2d]. The sets raised. The nothing-hands folded. Twice.",
+          text: "Where did the medium hands go? They called. So calling lists look like the piece the polar list is missing. That's {condensed}.\n\nYou've built one like this already. She called the flop on [Qh 8h 3c], called the [4s], and checked the [2d]. The sets raised. The nothing-hands folded. Twice.",
         },
         {
           kind: "question",
@@ -328,7 +288,7 @@ export const SHAPES: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Back to king-ten. Same hand, same everything, except this time he bets **$160** into $82.\n\nPut yourself in his seat with [Qs Td]. Would you bet $160? What would call you that you beat?",
+          text: "Back to king-ten. Same hand, same everything, except this time he bets **$80** into $41.\n\nPut yourself in his seat with [Qs Td]. Would you bet $80? What would call you that you beat?",
         },
         {
           kind: "question",
@@ -337,19 +297,19 @@ export const SHAPES: Lesson = {
             think: "read",
             concepts: ["polar", "merged", "combo"],
             kind: "sort",
-            prompt: "Which of his hands would bet either amount, and which would only bet the $60?",
+            prompt: "Which of his hands would bet either amount, and which would only bet the $20?",
             buckets: [
-              { id: "both", label: "$60 or $160" },
-              { id: "small", label: "Only the $60" },
+              { id: "both", label: "$20 or $80" },
+              { id: "small", label: "Only the $20" },
               { id: "check", label: "Checks" },
             ],
             items: [
               {
                 id: "tens",
-                label: "Tens: Q-T, J-T, T-9",
-                hands: "QT, JT, T9",
+                label: "Tens: A-T, Q-T, J-T, T-9",
+                hands: "AT, QT, JT, T9",
                 in: "small",
-                why: "$60 gets paid by sevens. $160 only gets paid by hands that beat a ten.",
+                why: "$20 gets paid by sevens. $80 only gets paid by hands that beat a ten.",
               },
               {
                 id: "missed",
@@ -375,7 +335,7 @@ export const SHAPES: Lesson = {
               { id: "two-pair", label: "T-7 and 7-6 suited", hands: "T7s, 76s", in: "both" },
             ],
             explain:
-              "Look at the tens. At $60 they're in, 24 combos of them, and the bet is {merged}. At $160 they've gone, and nothing's come in to replace them. Straights, sets and air. Same man, same river, and the shape changed because the *middle* got up and left.",
+              "Look at the tens. At $20 they're in, 32 combos of them, and the bet is {merged}. At $80 they've gone, and nothing's come in to replace them. Straights, sets and air. Same man, same river, and the shape changed because the *middle* got up and left.",
           },
         },
       ],
@@ -391,14 +351,14 @@ export const SHAPES: Lesson = {
         },
         {
           kind: "compare",
-          head: ["You hold", "Vs the $60", "Vs the $160"],
+          head: ["You hold", "Vs the $20", "Vs the $80"],
           rows: [
-            ["[Kh Th], top pair", "54%", "38%"],
-            ["[9s Th], top pair, small kicker", "18%", "35%"],
-            ["[Ah 7h], second pair", "9%", "41%"],
+            ["[Kh Th], top pair", "56%", "38%"],
+            ["[9s Th], top pair, small kicker", "19%", "35%"],
+            ["[Ah 7h], second pair", "14%", "41%"],
             ["[2s 2c], a set", "82%", "49%"],
           ],
-          note: "Counted against 68 combos for the $60 and 32 for the $160: straights, sets, two pair, and J-9, J-8, Q-9 suited as bluffs. The small gaps in the last column are only card removal.",
+          note: "Both bets have straights, sets, two pair, and J-9, J-8 and Q-9 suited as bluffs. The $20 has all his tens in it too: about 70 combos against 32. The small gaps in the last column are only the cards you hold.",
         },
         {
           kind: "question",
@@ -436,35 +396,22 @@ export const SHAPES: Lesson = {
       ],
     },
     {
-      id: "what-to-do-with-it",
-      title: "What each shape tells you",
+      id: "size-hints",
+      title: "The size hints. The person decides",
       blocks: [
         {
           kind: "text",
-          text: "You'll learn what to do about all this in the modules on betting and calling. But a shape already tells you which question to ask next, and which one is a waste of time.",
-        },
-        {
-          kind: "compare",
-          head: ["Shape", "Your medium hand", "So ask"],
-          rows: [
-            ["Linear, merged", "Beats part of it. Kickers count", "How much of it am I ahead of?"],
-            [
-              "Condensed",
-              "Sits right in the crowd",
-              "What do *they* call with? They're not raising",
-            ],
-            ["Polar", "Beats the air, loses to the rest", "How often is it air, from this person?"],
-          ],
-        },
-        {
-          kind: "text",
-          text: "A solver goes polar with big bets and merged with small ones on purpose. Most people at your table never decided anything of the sort. They bet big because the hand is big, and a polar *looking* bet from them often has no bluffs in it at all. So the picture you want is what this person actually bets, not what the size ought to mean.",
+          text: "Someone who's studied goes two-ended with big bets and top-down with small ones, on purpose. Hardly anyone at your table ever decided that. They bet big because the hand is big. So the same $80 that has straights *and* missed draws from this reg may be only the straights from the man next to him.\n\nWork out the shape from what this person does with their medium hands and with their misses. Those are two separate facts, and a showdown gives you either one.",
         },
         {
           kind: "callout",
           tone: "trap",
           title: "“I can't fold top pair”",
           text: "Against a merged bet, sure. Against big-hands-or-nothing it isn't top pair any more. It's a guess about how often he bluffs, wearing a nice shirt.",
+        },
+        {
+          kind: "text",
+          text: "What you *do* about each shape gets the next lesson to itself. First, watch it change.",
         },
       ],
     },
@@ -484,13 +431,13 @@ export const SHAPES: Lesson = {
                 think: "choose",
                 concepts: ["merged", "pot-odds"],
                 kind: "act",
-                prompt: "The reg bets $60 into $82. You have K-T.",
+                prompt: "The reg bets $20 into $41. You have K-T.",
                 options: [
                   {
                     id: "fold",
                     act: "fold",
                     verdict: "wrong",
-                    why: "You're ahead of all his worse tens, and you only need 30%.",
+                    why: "You're ahead of all his worse tens, and you only need 25%.",
                   },
                   {
                     id: "call",
@@ -506,7 +453,7 @@ export const SHAPES: Lesson = {
                     why: "His tens fold and his straights don't. You'd turn the good shape into the bad one all by yourself.",
                   },
                 ],
-                explain: "54% against a price of 30%. You can call this without reading his mind.",
+                explain: "56% against a price of 25%. You can call this without reading his mind.",
               },
             },
             twists: [
@@ -514,7 +461,7 @@ export const SHAPES: Lesson = {
                 id: "size",
                 changes: "size",
                 from: "start",
-                say: "He bets $160 instead.",
+                say: "He bets $80 instead.",
                 table: { spot: bigBet },
                 question: {
                   id: "size",
@@ -552,7 +499,7 @@ export const SHAPES: Lesson = {
                 id: "cards",
                 changes: "cards",
                 from: "last",
-                say: "Still $160. But you've got [Ah 7h].",
+                say: "Still $80. But you've got [Ah 7h].",
                 table: { spot: bigBetAceSeven },
                 question: {
                   id: "cards",
@@ -571,7 +518,7 @@ export const SHAPES: Lesson = {
                       id: "slightly",
                       label: "A bit worse, since some of his tens now beat you",
                       verdict: "wrong",
-                      why: "His tens aren't betting $160. That's what makes it polar.",
+                      why: "His tens aren't betting $80. That's what makes it polar.",
                     },
                     {
                       id: "same",
@@ -589,14 +536,14 @@ export const SHAPES: Lesson = {
                 id: "station",
                 changes: "player",
                 from: "start",
-                say: "Back to K-T and a $60 bet. The man betting is a station. He's bet one river all night, and it was a straight.",
+                say: "Back to K-T and a $20 bet. The man betting is a station. He's bet one river all night, and it was a straight.",
                 table: { spot: stationBets },
                 question: {
                   id: "station",
                   think: "read",
                   concepts: ["station", "merged"],
                   kind: "choice",
-                  prompt: "What shape is his $60?",
+                  prompt: "What shape is his $20?",
                   options: [
                     {
                       id: "merged",
@@ -618,7 +565,7 @@ export const SHAPES: Lesson = {
                     },
                   ],
                   explain:
-                    "Same $60, much shorter list, and it's all from the left-hand end. If he's betting good tens as well you win a bit over a third of the time. If he isn't, hardly ever.",
+                    "Same $20, much shorter list, and it's all from the left-hand end. If he's betting A-T, Q-T and J-T as well you win a bit over a third of the time. If he isn't, hardly ever.",
                 },
                 shift:
                   "The number on the bet didn't change and the shape did. A size suggests a shape. The person decides it.",
@@ -820,7 +767,7 @@ export const SHAPES: Lesson = {
       id: "king-queen-then-nine",
       whatIf: {
         id: "rank",
-        title: "$130 on the river",
+        title: "$65 on the river",
         start: {
           table: { spot: kingHigh },
           question: {
@@ -829,7 +776,7 @@ export const SHAPES: Lesson = {
             concepts: ["polar", "bluff-catcher"],
             kind: "choice",
             prompt:
-              "This reg has checked top pair on two rivers tonight and called with it. Now he bets $130 into $92 on [Kd 9c 4s 2h 7d]. What's your K-Q ahead of?",
+              "This reg has checked top pair on two rivers tonight and called with it. Now he bets $65 into $45 on [Kd 9c 4s 2h 7d]. What's your K-Q ahead of?",
             options: [
               {
                 id: "kings",
@@ -901,71 +848,6 @@ export const SHAPES: Lesson = {
       tags: tags(3, "river", "in", ["reg"]),
     },
     {
-      id: "aces-into-the-middle",
-      table: { spot: callCall },
-      tags: tags(2, "river", "in", ["rec"], { depth: "normal" }),
-      questions: [
-        {
-          id: "shape",
-          think: "read",
-          concepts: ["condensed", "capped"],
-          kind: "choice",
-          prompt:
-            "She's called twice on [Qh 8h 3c 4s] and checked the [2d]. Which of these describes what's left?",
-          options: [
-            {
-              id: "ends",
-              label: "A set or a busted draw",
-              verdict: "wrong",
-              why: "Where did all her queens go? She'd have to have folded top pair.",
-            },
-            {
-              id: "top",
-              label: "Two pair and better. She's called twice",
-              verdict: "wrong",
-              why: "On two hearts those raised the flop.",
-            },
-            {
-              id: "middle",
-              label: "One pair and missed hearts",
-              verdict: "best",
-              why: "The top raised, the bottom folded.",
-            },
-          ],
-          explain: "Condensed: lots of queens and eights, no top, some hearts that never arrived.",
-        },
-        {
-          id: "aces-worth",
-          think: "read",
-          concepts: ["condensed", "value-target"],
-          kind: "choice",
-          prompt: "Your aces beat nearly all of that. Why does the shape matter to them?",
-          options: [
-            {
-              id: "customers",
-              label: "The middle is where the calls come from",
-              verdict: "best",
-              why: "Lots of hands good enough to pay, very few that raise you.",
-            },
-            {
-              id: "danger",
-              label: "It means you should slow down",
-              verdict: "wrong",
-              why: "Slow down for what? The hands that beat you raised two streets ago.",
-            },
-            {
-              id: "nothing",
-              label: "It doesn't. Aces are aces",
-              verdict: "wrong",
-              why: "Put them against a polar list and they'd be a bluff-catcher too.",
-            },
-          ],
-          explain:
-            "Big pairs love a condensed range. It's full of second-best hands that don't want to believe it.",
-        },
-      ],
-    },
-    {
       id: "rather-face",
       tags: tags(2, "river", "in", [], { depth: undefined }),
       questions: [
@@ -1009,10 +891,11 @@ export const SHAPES: Lesson = {
         {
           id: "open",
           think: "read",
+          at: { street: "flop", acts: 2 },
           concepts: ["linear"],
           kind: "choice",
           prompt:
-            "He raised before the flop, then bet $12 into $32 on [Js 8d 4c]. He does that with nearly every flop. What did the flop bet do to his range?",
+            "He raised before the flop, then bet $6 into $17 on [Js 8d 4c]. He does that with nearly every flop. What did the flop bet do to his range?",
           options: [
             {
               id: "nothing",
@@ -1024,7 +907,7 @@ export const SHAPES: Lesson = {
               id: "polar",
               label: "Made it polar",
               verdict: "wrong",
-              why: "His middle bet as well. For $12, why not?",
+              why: "His middle bet as well. For $6, why not?",
             },
             {
               id: "strong",
@@ -1039,6 +922,7 @@ export const SHAPES: Lesson = {
         {
           id: "turn-check",
           think: "read",
+          at: { street: "turn", acts: 2 },
           concepts: ["condensed"],
           kind: "choice",
           prompt: "Turn [3h]: you check and he checks behind. Now what does it look like?",
@@ -1070,84 +954,29 @@ export const SHAPES: Lesson = {
           concepts: ["polar"],
           kind: "choice",
           prompt:
-            "River [Kd]. You bet $30 with A-J for value and he raises to $180. What shape is that?",
+            "River [Kd]. You bet $15 with A-J for value and he raises to $90. What shape is that?",
           options: [
             {
               id: "merged",
               label: "Merged: any king is raising",
               verdict: "wrong",
-              why: "K-T calls $30. Six times your bet needs more than that, or a lot less.",
+              why: "K-T calls $15. Six times your bet needs more than that, or a lot less.",
             },
             {
               id: "polar",
               label: "Polar: the king made him something, or he's at it",
               verdict: "best",
-              why: "His eights and tens would call or fold. None of them makes it $180.",
+              why: "His eights and tens would call or fold. None of them makes it $90.",
             },
             {
               id: "same",
               label: "Still condensed. He checked the turn",
               verdict: "wrong",
-              why: "That was before a king came and before he put in $180. The middle doesn't do this.",
+              why: "That was before a king came and before he put in $90. The middle doesn't do this.",
             },
           ],
           explain:
             "One player, one hand, three shapes. So your ace-jack went from “ahead of most of it” to “beats a bluff” in a single raise. Whether to call is about how often this reg turns ace-high into a raise. Most don't, very often.",
-        },
-      ],
-    },
-    {
-      id: "your-own-shape",
-      table: { spot: yourBet },
-      tags: tags(3, "river", "in", ["station"], { depth: "normal" }),
-      questions: [
-        {
-          id: "say",
-          think: "read",
-          concepts: ["merged", "station"],
-          kind: "say",
-          prompt:
-            "He's called two streets and checked. You're going to bet some hands here and check others. Name the shape of your betting range against him, and say which of your hands go in it.",
-          model:
-            "Merged. I bet everything from sets down through K-J, K-T, probably K-9 and maybe A-8, because he's called rivers with third pair. No bluffs, because he's called rivers with third pair. My missed hands check and lose quietly.",
-          points: [
-            "You said merged, or “value all the way down”",
-            "You had medium hands in the bet, not only the big ones",
-            "You left the bluffs out",
-            "Your reason was about him",
-          ],
-          explain:
-            "People bet polar here out of habit: the big hands for value, the busted ones as a bluff, and K-J checks because it's “only top pair”. Against him that's two mistakes out of three.",
-        },
-        {
-          id: "do-it",
-          think: "choose",
-          concepts: ["merged", "value-target"],
-          kind: "act",
-          prompt: "So, K-J. $119 in the middle, $141 behind.",
-          options: [
-            {
-              id: "check",
-              act: "check",
-              verdict: "wrong",
-              why: "You'd win what's there. He'd have paid with a worse king, an eight, sometimes a five.",
-            },
-            {
-              id: "sixty",
-              act: "bet",
-              size: 0.5,
-              verdict: "best",
-              why: "Worse kings, eights and a stubborn pocket pair all look at $60 and find a reason.",
-            },
-            {
-              id: "allin",
-              act: "allin",
-              verdict: "fine",
-              why: "He might. You start to lose the eights, though, and they're most of your customers.",
-            },
-          ],
-          explain:
-            "If you'd seen him fold a river tonight you'd drop the size, and if you'd seen him raise one you'd still bet and then believe him.",
         },
       ],
     },

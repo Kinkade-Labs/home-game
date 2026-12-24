@@ -51,12 +51,11 @@ const nitCallsFlop: Spot = {
 };
 const pairedEights: Spot = {
   id: "ranging.paired-eights",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 250,
   hero: "CO",
   cards: "Kh Kc",
   villains: { BB: { type: "rec" } },
-  line: { pre: "CO raise 20, BB call", flop: { cards: "8c 8d 3h", acts: "BB check, CO bet 20" } },
+  line: { pre: "CO raise 10, BB call", flop: { cards: "8c 8d 3h", acts: "BB check, CO bet 10" } },
 };
 const stationHand: Spot = {
   id: "ranging.station-queen-high",
@@ -74,17 +73,16 @@ const stationHand: Spot = {
 };
 const regFloats: Spot = {
   id: "ranging.reg-float",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "CO",
   cards: "Ts Td",
   villains: {
     BTN: { type: "reg", notes: "Called a flop with nothing earlier and took it on the turn." },
   },
   line: {
-    pre: "CO raise 20, BTN call, SB fold, BB fold",
-    flop: { cards: "Kd 7s 4c", acts: "CO bet 20, BTN call" },
-    turn: { card: "2h", acts: "" },
+    pre: "CO raise 10, BTN call, SB fold, BB fold",
+    flop: { cards: "Kd 7s 4c", acts: "CO bet 10, BTN call" },
+    turn: { card: "2h", acts: "CO check, BTN bet 20" },
   },
 };
 const nitTiny: Spot = {
@@ -113,13 +111,91 @@ export const SUBTRACT: Lesson = {
   needs: ["ranging.starting-point"],
   steps: [
     {
+      id: "will-it-move",
+      title: "First, look at it from her side",
+      table: { spot: tenHigh, at: flopBet },
+      blocks: [
+        {
+          kind: "text",
+          text: "The {rec} called your $10 from the big blind with about a quarter of all hands. The flop is [Th 8h 4c], she checks, you bet $12 into $21. She's thinking.\n\nSay she has [8s 8d]. Three eights, a lovely hand. But there are two cards to come, and it isn't only your cards that can beat her.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "wince",
+            think: "read",
+            concepts: ["dynamic", "set"],
+            kind: "pick",
+            prompt: "Which turn cards would make her wince with three eights?",
+            hint: "Which cards finish a flush or a straight for somebody?",
+            options: [
+              { id: "heart", label: "[2h]", right: true, why: "Two hearts just became a flush." },
+              {
+                id: "seven",
+                label: "[7s]",
+                right: true,
+                why: "J-9 and 9-6 are straights now, and both of those like calling flops.",
+              },
+              {
+                id: "queen",
+                label: "[Qc]",
+                right: true,
+                why: "J-9 again, from the other end: eight, nine, ten, jack, queen.",
+              },
+              {
+                id: "king",
+                label: "[Ks]",
+                right: false,
+                why: "It would frighten a pair of tens. A set doesn't care about an {overcard}.",
+              },
+              {
+                id: "four",
+                label: "[4d]",
+                right: false,
+                why: "Now she has a full house. She'd like another one of those.",
+              },
+            ],
+            explain:
+              "Count them all and it's 28 of the 47 cards she can't see. More than half the deck puts out a flush or a straight that beats three of a kind. If you were her, would you wait?",
+          },
+        },
+      ],
+    },
+    {
+      id: "wet-or-dry",
+      title: "Two questions for any flop",
+      blocks: [
+        {
+          kind: "text",
+          text: "That was one flop. Give her three sevens on [Ad 7s 2h] and do it again. Now the only cards that can hurt are a three, a four or a five, twelve in all, and only if you're holding something like 5-4.\n\nBefore you read anybody's call, ask the board two things. They take five seconds.",
+        },
+        {
+          kind: "compare",
+          head: ["", "[Th 8h 4c]", "[Ad 7s 2h]"],
+          rows: [
+            [
+              "Who's got a reason to stay?",
+              "Any pair, any two hearts, J-9, 9-7, 7-6, Q-J",
+              "An ace, a seven, a pocket pair",
+            ],
+            ["Can the next card change who's winning?", "More than half of them", "Hardly any"],
+            ["So a big hand…", "wants the money in now", "can take its time"],
+          ],
+        },
+        {
+          kind: "text",
+          text: "People call the first kind {wet} and the second kind {dry}. The next module takes boards apart properly. For reading a call you need the bottom row: **on a board that can change, big hands hurry. On one that can't, they don't have to.** Hold on to that for the next ten minutes.",
+        },
+      ],
+    },
+    {
       id: "three-piles",
       title: "Raise, call or fold?",
       table: { spot: tenHigh, at: flopBet },
       blocks: [
         {
           kind: "text",
-          text: "Your friend the {rec} called from the big blind with about a quarter of all hands. The flop is [Th 8h 4c]: a ten for you, and plenty for everyone else. She checks, you bet $12 into $21.\n\nBefore she says a word, do her thinking for her. She raised two pair on a flop an hour ago and she was quick about it.",
+          text: "Back to the ten-high flop. Your $12 is out there and she still hasn't moved, so do her thinking for her, one group at a time. You know one thing about her: she raised two pair on a flop an hour ago and she was quick about it.",
         },
         {
           kind: "question",
@@ -155,7 +231,7 @@ export const SUBTRACT: Lesson = {
                 label: "T-8 suited",
                 hands: "T8s",
                 in: "raise",
-                why: "Same, only more nervous.",
+                why: "Two pair, and even more nervous than a set.",
               },
               {
                 id: "open-enders",
@@ -174,7 +250,7 @@ export const SUBTRACT: Lesson = {
                 label: "Sets: T-T, 8-8, 4-4",
                 hands: "TT, 88, 44",
                 in: "raise",
-                why: "Half the deck is a bad card for a set here. She wants the money in now.",
+                why: "You did the count for her. She wants the money in now.",
               },
               {
                 id: "overs",
@@ -258,7 +334,7 @@ export const SUBTRACT: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Same two people, same cards in your hand, same $12. But the flop is [Ad 7s 2h].\n\nShe has nine combos of sets and two pair here as well: 7-7, 2-2, A-7, A-2. It's the same nine by pure luck. She calls.",
+          text: "Same two people, same cards in your hand, same $12. But the flop is [Ad 7s 2h].\n\nShe has nine combos of sets and two pair here as well: 7-7, 2-2, and A-7 and A-2 suited. It's the same nine by pure luck. She calls.",
         },
         {
           kind: "question",
@@ -271,9 +347,9 @@ export const SUBTRACT: Lesson = {
             options: [
               {
                 id: "still-there",
-                label: "They're nearly all still in the call",
+                label: "Most are still in the call. You can't cross them off",
                 verdict: "best",
-                why: "Nothing's coming that scares her. She'd love you to keep betting.",
+                why: "Nothing's coming that scares her, so nothing made her raise.",
               },
               {
                 id: "gone",
@@ -283,13 +359,13 @@ export const SUBTRACT: Lesson = {
               },
               {
                 id: "half",
-                label: "Half of them, since you can't be sure",
+                label: "Half and half, so take half of them out",
                 verdict: "fine",
-                why: "A fair hedge with a stranger. The board pushes it well towards “still there”, though.",
+                why: "A fair hedge with a stranger. The board leans it towards “still there”, though.",
               },
             ],
             explain:
-              "On ten-eight-four with two hearts, waiting is dangerous: a heart, a seven, a nine, a jack. A set hurries. On ace-seven-deuce there's nothing to run from, so a set takes its time and the call lets it through.",
+              "On ten-eight-four waiting is dangerous, so a set hurries, and a call tells you it isn't there. On ace-seven-deuce there's nothing to run from. Plenty of recs will raise it anyway, because it's a set and they're pleased with it. But you can't say “she'd have raised that” and mean it, so it stays on the list.",
           },
         },
         {
@@ -314,7 +390,7 @@ export const SUBTRACT: Lesson = {
               ],
             },
           ],
-          note: "This call took out the bottom and left the top alone, so big hands went from 3% of her list to 8%. On the wet board the same call took them to about zero.",
+          note: "This call took out the bottom and left the top alone, so big hands went from 3% of her list to 8%. If she raises half of them it's 4%, which still isn't zero. On the wet board the same call took them to about zero.",
         },
       ],
     },
@@ -663,7 +739,7 @@ export const SUBTRACT: Lesson = {
                     },
                   ],
                   explain:
-                    "The set and two-pair combos all came through, and so did her aces. All you lost was the rubbish.",
+                    "She might have raised a few of the sets. You can't count on it, so they stay on the list with her aces. All you lost was the rubbish.",
                 },
                 shift:
                   "She's the same person paying the same price. The board changed what her big hands *wanted*, so the same word means something else.",
@@ -722,7 +798,8 @@ export const SUBTRACT: Lesson = {
   ],
   takeaways: [
     "Ask each group what it wanted to do. If it could have and didn't, it's gone.",
-    "On a wet board a call loses its top. On a dry one the top is still there, smiling.",
+    "Two questions for the flop: who's got a reason to stay, and can the next card change who's winning?",
+    "If it can, big hands hurry and a call loses its top. If it can't, the top is still there, smiling.",
     "If you can't say what the hand would have done instead, you haven't removed it.",
   ],
   drills: [
@@ -770,6 +847,50 @@ export const SUBTRACT: Lesson = {
           ],
           explain:
             "If she calls, you're looking at worse kings, nines and diamonds: 76 combos in the call pile, all of them behind your ace-king for now. If she raises, you're looking at the eight that aren't.",
+        },
+      ],
+    },
+    {
+      id: "will-they-hurry",
+      tags: tags(1, "flop", "in", [], { depth: undefined }),
+      questions: [
+        {
+          id: "sort",
+          think: "read",
+          concepts: ["wet", "dry"],
+          kind: "sort",
+          prompt:
+            "Somebody at your table flops a set on each of these. Does the board tell them to hurry?",
+          hint: "Ignore how pretty it looks. How many next cards could beat a set?",
+          buckets: [
+            { id: "hurry", label: "Hurry" },
+            { id: "wait", label: "They can wait" },
+          ],
+          items: [
+            { id: "k72", label: "[Kc 7d 2s]", in: "wait" },
+            {
+              id: "jt8",
+              label: "[Js Td 8c]",
+              in: "hurry",
+              why: "No flush draw, and it doesn't need one. A seven, a nine, a queen, a king: four ways to a straight.",
+            },
+            { id: "q94", label: "[Qd 9d 4s]", in: "hurry" },
+            {
+              id: "a83",
+              label: "[As 8d 3c]",
+              in: "wait",
+              why: "A two, a four or a five helps somebody with a wheel draw. That's nobody, nearly.",
+            },
+            { id: "986", label: "[9s 8s 6d]", in: "hurry" },
+            {
+              id: "aq5",
+              label: "[Ah Qc 5d]",
+              in: "wait",
+              why: "Big cards, so it feels busy. But only K-J, K-T and J-T are drawing at anything, and they're a few cards short.",
+            },
+          ],
+          explain:
+            "Two suited cards, or cards close together, and a big hand gets nervous. High cards on their own don't do it.",
         },
       ],
     },
@@ -868,7 +989,7 @@ export const SUBTRACT: Lesson = {
     {
       id: "trips-or-not",
       table: { spot: pairedEights },
-      tags: tags(2, "flop", "in", ["rec"]),
+      tags: tags(2, "flop", "in", ["rec"], { depth: "normal" }),
       questions: [
         {
           id: "paired-call",
@@ -876,7 +997,7 @@ export const SUBTRACT: Lesson = {
           concepts: ["paired-board", "trips"],
           kind: "choice",
           prompt:
-            "$20 into $42 on [8c 8d 3h]. She calls. What did that do to the big hands in her list?",
+            "You bet $10 into $21 on [8c 8d 3h] and say she calls. What did that do to the big hands in her list?",
           options: [
             {
               id: "removed",
@@ -923,16 +1044,17 @@ export const SUBTRACT: Lesson = {
     },
     {
       id: "float-or-not",
-      table: { spot: regFloats, at: { street: "flop", acts: 1 } },
-      tags: tags(2, "flop", "out", ["reg"]),
+      table: { spot: regFloats },
+      tags: tags(2, "turn", "out", ["reg"]),
       questions: [
         {
           id: "extra-hands",
           think: "read",
+          at: { street: "flop", acts: 2 },
           concepts: ["float", "reg"],
           kind: "choice",
           prompt:
-            "You bet $20 into $47 on [Kd 7s 4c] and he calls on the button. What's in his call that wouldn't be in the rec's?",
+            "You bet $10 into $23 on [Kd 7s 4c] and he calls on the button. What's in his call that wouldn't be in the rec's?",
           options: [
             {
               id: "sets",
@@ -962,7 +1084,7 @@ export const SUBTRACT: Lesson = {
           concepts: ["float", "stab"],
           kind: "choice",
           prompt:
-            "Say the turn is the [2h], you check, and he bets $40. What does knowing about floats change?",
+            "The turn is the [2h], you check, and he bets $20. What does knowing about floats change?",
           options: [
             {
               id: "no-change",
@@ -996,6 +1118,7 @@ export const SUBTRACT: Lesson = {
         {
           id: "flop",
           think: "read",
+          at: { street: "flop", acts: 3 },
           concepts: ["station", "range"],
           kind: "choice",
           prompt:
@@ -1026,6 +1149,7 @@ export const SUBTRACT: Lesson = {
         {
           id: "turn",
           think: "read",
+          at: { street: "turn", acts: 3 },
           concepts: ["station", "range"],
           kind: "sort",
           prompt: "Turn [Jc]. You bet $40 into $49 and he calls again. Now what's still in?",

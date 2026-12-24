@@ -11,31 +11,32 @@ import {
   queenTen,
 } from "./spots";
 
-const ninesDeep = vary(nines, { id: "out-of-position.nines-deep", stack: 1400 });
+const ninesDeep = vary(nines, { id: "out-of-position.nines-deep", stack: 600 });
+
+/** The same, with the two hundred most of us sit down with. */
+const aceJackTwoHundred = vary(aceJackSmall, { id: "out-of-position.aj-small-200", stack: 200 });
 
 const aceKingClubs: Spot = {
   id: "out-of-position.ak-clubs",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "UTG",
   cards: "Ac Kc",
   villains: {
     BTN: { type: "rec", notes: "Bets when you check. Has folded to both raises you've made." },
   },
   line: {
-    pre: "UTG raise 20, BTN call",
-    flop: { cards: "Qc 7c 2d", acts: "UTG check, BTN bet 20" },
+    pre: "UTG raise 12, BTN call",
+    flop: { cards: "Qc 7c 2d", acts: "UTG check, BTN bet 10" },
   },
 };
 
 const secondPair: Spot = {
   id: "out-of-position.76-second-pair",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "CO",
   cards: "7h 6h",
   villains: { BTN: { type: "rec" } },
-  line: { pre: "CO raise 20, BTN call", flop: { cards: "Ts 7s 3c", acts: "CO check, BTN bet 20" } },
+  line: { pre: "CO raise 12, BTN call", flop: { cards: "Ts 7s 3c", acts: "CO check, BTN bet 10" } },
 };
 
 const sixesWet: Spot = {
@@ -84,13 +85,12 @@ const kingQueenTwoIn: Spot = {
 
 const foursMissed: Spot = {
   id: "out-of-position.44-missed",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "HJ",
   cards: "4h 4c",
   villains: { BTN: { type: "rec" } },
   line: {
-    pre: "HJ raise 20, BTN call",
+    pre: "HJ raise 12, BTN call",
     flop: { cards: "Ks Jh 4d", acts: "HJ check, BTN check" },
     turn: { card: "7h", acts: "" },
   },
@@ -125,7 +125,7 @@ export const checkRaise: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Same flop, new hand: [Qs Ts]. You checked, and the button bet $20. The one who bets small when they're not sure.\n\nYou have a flush draw and a king or an eight for the straight. Fifteen cards make you a very big hand, and right now you have queen-high.",
+          text: "Same flop, new hand: [Qs Ts]. You checked, and the button bet $10. This is the one who bets small when they're not sure.\n\nYou have a flush draw and a king or an eight for the straight. Fifteen cards make you a very big hand, and right now you have queen-high.",
         },
         {
           kind: "question",
@@ -134,7 +134,7 @@ export const checkRaise: Lesson = {
             think: "choose",
             concepts: ["check-raise", "fold-equity"],
             kind: "act",
-            prompt: "$20 to call, $67 in the middle, $780 behind.",
+            prompt: "$10 to call, $37 in the middle, $288 behind.",
             options: [
               {
                 id: "fold",
@@ -158,13 +158,13 @@ export const checkRaise: Lesson = {
               {
                 id: "big",
                 act: "raise",
-                size: 1.61,
+                size: 1.49,
                 verdict: "best",
                 why: "Weak hands leave. Strong ones call, and you're still about 60% against them.",
               },
             ],
             explain:
-              "They fold a fair amount and you win $67 with queen-high. They call and you have the better of it anyway. There aren't many bets in poker you'd be glad to make either way.",
+              "About half the time they fold and you win $37 with queen-high. The rest of the time they call, and you have the better of it anyway. There aren't many bets in poker you'd be glad to make either way.",
           },
         },
       ],
@@ -176,14 +176,14 @@ export const checkRaise: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Think about what the button's chair was worth a minute ago. They got to see you check, and then choose. So they chose: a loose little bet, with whatever they had, because you looked done.\n\nThen you make it $160. Now **they're** the one facing a number, with $20 already in and a pair of nines in their hand. For once they're the ones guessing, and they paid $20 to get there.",
+          text: "Think about what the button's chair was worth a minute ago. They got to see you check, and then choose. So they chose: a loose little bet, with whatever they had, because you looked done.\n\nThen you make it $80. Now **they're** the one facing a number, with $10 already in and a pair of nines in their hand. For once they're the ones guessing, and they paid $10 to get there.",
         },
         {
           kind: "thinking",
           lines: [
             {
               think: "read",
-              text: "$20 from this one: draws, little pairs, ace-high, a few jacks. Hardly any two pair or sets.",
+              text: "$10 from this one: draws, little pairs, ace-high, a few jacks. Hardly any two pair or sets.",
             },
             {
               think: "goal",
@@ -191,14 +191,14 @@ export const checkRaise: Lesson = {
             },
             {
               think: "predict",
-              text: "If I call, they get a free river when they want one and a bet in when they don't. If I make it $160, about four in ten go away, and jacks and draws call. I'm fine against those.",
+              text: "If I call, they get a free river when they want one and a bet in when they don't. If I make it $80, about half of it goes away, and draws, nines and jacks call. I'm fine against those.",
             },
-            { think: "choose", text: "So, $160." },
+            { think: "choose", text: "So, $80." },
           ],
         },
         {
           kind: "text",
-          text: "It doesn't move the button. If they call, you're first on the turn with a big pot, and the next lesson is about exactly that. But the pot's big now and stacks are only a bet and a half deep. Remember what a short stack did to the price of the seat? You've just made one.",
+          text: "It doesn't move the button. If they call, you're first on the turn with a big pot, and the next lesson is about exactly that. But the pot's $187 now with $208 behind: one more bet. Remember what a short stack did to the price of the seat? You've just made one.",
         },
       ],
     },
@@ -218,7 +218,7 @@ export const checkRaise: Lesson = {
             think: "goal",
             concepts: ["check-raise", "semi-bluff", "showdown-value"],
             kind: "sort",
-            prompt: "Facing the $20. Which yes does each hand have, if either?",
+            prompt: "Facing the $10. Which yes does each hand have, if either?",
             buckets: [
               { id: "big-pot", label: "Wants a huge pot" },
               { id: "all-right", label: "All right if called" },
@@ -276,16 +276,16 @@ export const checkRaise: Lesson = {
     },
     {
       id: "how-much",
-      title: "Why $160 and not $60",
+      title: "Why $80 and not $30",
       table: { spot: queenTen },
       blocks: [
         {
           kind: "text",
-          text: "Three times the bet is what most people were taught. $60, please. So go through the button's hands and ask each one about both numbers.",
+          text: "Three times the bet is what most people were taught. $30, please. So go through the button's hands and ask each one about both numbers.",
         },
         {
           kind: "compare",
-          head: ["They have", "You make it $60", "You make it $160"],
+          head: ["They have", "You make it $30", "You make it $80"],
           rows: [
             ["[Kh Jd]", "Calls", "Calls, with a sigh"],
             ["[As 5s]", "Calls", "Calls"],
@@ -293,26 +293,26 @@ export const checkRaise: Lesson = {
             ["[5c 5d]", "Often calls", "Folds"],
             ["[Ac 8d]", "Folds", "Folds"],
           ],
-          note: "A guess about this kind of player: once they like a hand, they'll pay to see the next card and not look hard at the number.",
+          note: "A guess about this kind of player, and our bots agree: after a $10 bet the rec calls a raise to $40 a little over half the time, and a raise to $80 a little under.",
         },
         {
           kind: "math",
           title: "What the button pays for the next card",
           lines: [
-            { say: "At $60, they call $40 to play for", sum: "67 + 60 + 40", is: 167, unit: "$" },
-            { say: "So they need", sum: "40 / 167", is: 24, unit: "%" },
+            { say: "At $30, they call $20 to play for", sum: "37 + 30 + 20", is: 87, unit: "$" },
+            { say: "So they need", sum: "20 / 87", is: 23, unit: "%" },
             {
-              say: "At $160, they call $140 to play for",
-              sum: "67 + 160 + 140",
-              is: 367,
+              say: "At $80, they call $70 to play for",
+              sum: "37 + 80 + 70",
+              is: 187,
               unit: "$",
             },
-            { say: "So they need", sum: "140 / 367", is: 38, unit: "%" },
+            { say: "So they need", sum: "70 / 187", is: 37, unit: "%" },
           ],
         },
         {
           kind: "text",
-          text: "K-J calls both, so the small raise is a $100 gift. The fives call one and fold the other, and folding is what you wanted from them when you've got queen-high. With a set you'd have liked the fives to stay, but they had $40 to give you and that's all they had.\n\nA balanced player raises about three or four times the bet and expects a lot of folds, some of them top pair. People here don't fold top pair to one raise. So charge them for it. Eight times the bet looks odd the first time you do it, and then K-J calls.",
+          text: "K-J calls both, so the small raise is a $50 gift. The fives call one and fold the other, and folding is what you wanted from them when you've got queen-high. With a set you'd have liked the fives to stay, but they had $20 to give you and that's all they had.\n\nA balanced player raises about three or four times the bet and expects a lot of folds, some of them top pair. People here don't fold top pair to one raise. So charge them for it. Eight times the bet looks odd the first time you do it, and then K-J calls.",
         },
         {
           kind: "question",
@@ -322,7 +322,7 @@ export const checkRaise: Lesson = {
             concepts: ["check-raise", "inelastic"],
             kind: "size",
             prompt:
-              "Set the raise. The slider is the share of the pot you add on top of their $20.",
+              "Set the raise. The slider is the share of the pot you add on top of their $10.",
             from: 0.4,
             to: 3,
             bands: [
@@ -334,16 +334,16 @@ export const checkRaise: Lesson = {
               {
                 upTo: 2.1,
                 verdict: "best",
-                why: "Weak hands go, jacks and draws stay, and there's a pot-and-a-half or so left for the turn.",
+                why: "Weak hands go, jacks and draws stay, and there's about one good bet left for the turn.",
               },
               {
                 upTo: 3,
                 verdict: "wrong",
-                why: "Somewhere past $200 the jacks start doing arithmetic. You've left yourself nothing useful to bet on the turn, either.",
+                why: "Somewhere past $110 the jacks start doing arithmetic. You've left yourself nothing useful to bet on the turn, either.",
               },
             ],
             explain:
-              "Anywhere from about $100 to $200 does the job. Go to the top of that when the board's wet and the stacks are deep, and nearer the bottom when it's dry or you're short.",
+              "Anywhere from about $50 to $110 does the job. Go to the top of that when the board's wet and the stacks are deep, and nearer the bottom when it's dry or you're short.",
           },
         },
       ],
@@ -355,7 +355,7 @@ export const checkRaise: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Now the button bets $35, the size they use when they like it. You have [9c 9d] and you're raising. The comfortable number, the one your hand wants to reach for, is about $90.",
+          text: "Now the button bets $20, the size they use when they like it. You have [9c 9d] and you're raising. The comfortable number, the one your hand wants to reach for, is about $45.",
         },
         {
           kind: "question",
@@ -364,29 +364,29 @@ export const checkRaise: Lesson = {
             think: "predict",
             concepts: ["check-raise", "bet-sizing-tell"],
             kind: "choice",
-            prompt: "What does $90 do that $200 doesn't?",
+            prompt: "What does $45 do that $100 doesn't?",
             options: [
               {
                 id: "discount",
                 label: "It lets a jack and a flush draw see the turn at a discount",
                 verdict: "best",
-                why: "They were calling $200. You charged them $90 and kept most of your stack out of the pot.",
+                why: "They were calling $100. You charged them $45 and kept most of your stack out of the pot.",
               },
               {
                 id: "folds",
                 label: "It gets more folds from the weak part of their hands",
                 verdict: "wrong",
-                why: "Smaller raises get fewer folds. And the weak part mostly bet $20.",
+                why: "Smaller raises get fewer folds. And the weak part mostly bet $10.",
               },
               {
                 id: "keeps",
-                label: "It keeps in hands that would fold to $200",
+                label: "It keeps in hands that would fold to $100",
                 verdict: "wrong",
                 why: "A few nines, perhaps. The money's with the jacks and draws, and those are staying for either.",
               },
             ],
             explain:
-              "Against a big bet a middling raise is the worst of the three answers. It folds nobody new and it doesn't get the stacks in. If your hand's good enough to raise here, it's good enough for $200. If $200 frightens you, call.",
+              "Against a big bet a middling raise is the worst of the three answers. It hardly folds anybody and it doesn't get the stacks in. If your hand's good enough to raise here, it's good enough for $100. If $100 frightens you, call.",
           },
         },
       ],
@@ -444,7 +444,7 @@ export const checkRaise: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Three-way now. You checked the set, the cutoff bet $35, the button called, and it's back on you with $137 out there.\n\nThis is where checking first to two people pays best. Two of them have put money in, and they did it without knowing you were interested.",
+          text: "Three-way now. You checked the set, the cutoff bet $20, the button called, and it's back on you with $79 out there.\n\nThis is where checking first to two people pays best. Two of them have put money in, and they did it without knowing you were interested.",
         },
         {
           kind: "question",
@@ -453,7 +453,7 @@ export const checkRaise: Lesson = {
             think: "choose",
             concepts: ["multiway", "check-raise"],
             kind: "act",
-            prompt: "$35 to call. Everybody has about $745 to $780 behind.",
+            prompt: "$20 to call. Everybody has about $268 to $288 behind.",
             options: [
               {
                 id: "call",
@@ -466,7 +466,7 @@ export const checkRaise: Lesson = {
                 act: "raise",
                 size: 0.35,
                 verdict: "wrong",
-                why: "About $95 in a $137 pot. Both of them were staying for that. It's a bill with the total left off.",
+                why: "About $55 in a $79 pot. Both of them were staying for that. It's a bill with the total left off.",
               },
               {
                 id: "big",
@@ -477,7 +477,7 @@ export const checkRaise: Lesson = {
               },
             ],
             explain:
-              "Big hands like the crowd: more customers, and $70 that's already theirs to lose. The bluffs are what change. Now a raise has to get past two people who've both shown interest, so save it for the monsters and the very best draws. [Kd Qd], which raised the lone $20, just folds or calls here.",
+              "Big hands like the crowd: more customers, and $40 of theirs already in the middle. The bluffs are what change. Now a raise has to get past two people who've both shown interest, so save it for the monsters and the very best draws. [Kd Qd], which could raise the lone $10, just calls here.",
           },
         },
       ],
@@ -498,7 +498,7 @@ export const checkRaise: Lesson = {
                 think: "choose",
                 concepts: ["check-raise", "set"],
                 kind: "act",
-                prompt: "Middle set. The {rec} stabs $20.",
+                prompt: "Middle set. The {rec} stabs $10.",
                 options: [
                   {
                     id: "call",
@@ -509,7 +509,7 @@ export const checkRaise: Lesson = {
                   {
                     id: "raise",
                     act: "raise",
-                    size: 1.61,
+                    size: 1.49,
                     verdict: "best",
                     why: "Jacks and draws pay now. After a spade or a ten they'll pay less, or beat you.",
                   },
@@ -530,7 +530,7 @@ export const checkRaise: Lesson = {
                   think: "choose",
                   concepts: ["maniac", "giving-rope"],
                   kind: "act",
-                  prompt: "Same set, same $20.",
+                  prompt: "Same set, same $10.",
                   options: [
                     {
                       id: "call",
@@ -541,7 +541,7 @@ export const checkRaise: Lesson = {
                     {
                       id: "raise",
                       act: "raise",
-                      size: 1.61,
+                      size: 1.49,
                       verdict: "fine",
                       why: "You'll still get paid when they have something. You end the bluffs, and the bluffs are most of it.",
                     },
@@ -563,7 +563,7 @@ export const checkRaise: Lesson = {
                   think: "choose",
                   concepts: ["check-raise", "value-target"],
                   kind: "act",
-                  prompt: "Top pair, top kicker, facing $20.",
+                  prompt: "Top pair, top kicker, facing $10.",
                   options: [
                     {
                       id: "call",
@@ -574,7 +574,7 @@ export const checkRaise: Lesson = {
                     {
                       id: "raise",
                       act: "raise",
-                      size: 1.61,
+                      size: 1.49,
                       verdict: "best",
                       why: "The hands that call are worse jacks and draws. That's a value raise.",
                     },
@@ -589,14 +589,14 @@ export const checkRaise: Lesson = {
                 id: "ace-jack-big",
                 changes: "size",
                 from: "last",
-                say: "Still A-J. They make it $35.",
+                say: "Still A-J. They make it $20.",
                 table: { spot: aceJackBig },
                 question: {
                   id: "ace-jack-big",
                   think: "choose",
                   concepts: ["bet-sizing-tell", "check-raise"],
                   kind: "act",
-                  prompt: "$35 to call, $82 in the middle.",
+                  prompt: "$20 to call, $47 in the middle.",
                   options: [
                     {
                       id: "fold",
@@ -608,27 +608,27 @@ export const checkRaise: Lesson = {
                       id: "call",
                       act: "call",
                       verdict: "best",
-                      why: "Worse jacks keep betting, two pair doesn't get your stack, and you see the turn for $35.",
+                      why: "Worse jacks keep betting, two pair doesn't get your stack, and you see the turn for $20.",
                     },
                     {
                       id: "raise",
                       act: "raise",
-                      size: 1.41,
-                      verdict: "fine",
-                      why: "Good if you know they pay raises off with K-J. If they only call $200 with two pair, you've sorted them the wrong way.",
+                      size: 1.19,
+                      verdict: "best",
+                      why: "If they pay it with K-J, and most recs do, this wins more than calling. If they only call $100 with two pair, you've sorted them the wrong way.",
                     },
                   ],
                   explain:
-                    "This is the closest one in the lesson, and good players split on it. The big bet has the hands that beat you in it. Without a read on how lightly they call a big raise, calling keeps the worse jacks in and the pot under control.",
+                    "Good players split on this one, and we've marked both right. The usual advice is to slow down, because the big bet has the hands that beat you in it. It does: about one in twelve. It also has three times as many worse jacks. So the thing to know is whether K-J calls a raise. Our bot rec does and the raise comes out well ahead. Against somebody you've seen fold a jack, just call.",
                 },
                 shift:
-                  "Fifteen dollars. The hand went from near the top of what's out there to the upper middle, without a card changing.",
+                  "Against $10 almost nothing over there beat you, so raising was easy. Against $20 a few things do, and you need a reason: a worse hand, by name, that pays.",
               },
               {
                 id: "deep",
                 changes: "depth",
                 from: "start",
-                say: "Nines again, facing $20 again. You each started with $1,400.",
+                say: "Nines again, facing $10 again. You each started with $600.",
                 table: { spot: ninesDeep },
                 question: {
                   id: "deep",
@@ -651,20 +651,20 @@ export const checkRaise: Lesson = {
                     },
                     {
                       id: "bigger",
-                      label: "A bit bigger: $200 or so instead of $160",
+                      label: "A bit bigger: $100 or so instead of $80",
                       verdict: "best",
-                      why: "It has $1,380 to get in over three streets. It needs a head start.",
+                      why: "There's $588 to get in over three streets. It needs a head start.",
                     },
                   ],
                   explain:
-                    "At $200 and a call the turn pot is $447 with $1,180 behind. That's two bets of a size people recognise. Start at $60 and you'd need three enormous ones.",
+                    "At $100 and a call the turn pot is $227 with $488 behind. That's two bets of a size people recognise. Start at $30 and it's an $87 pot with $558 behind, and nobody's paying that off.",
                 },
                 shift:
                   "The reason to raise is the same. The number goes up, since this bet decides how big the next two can be.",
               },
             ],
             lesson:
-              "The raise survived a different hand and a deeper stack. It didn't survive someone who bets for you, and it wobbled when their bet got serious.",
+              "You kept raising with a different hand and with more behind. You stopped for someone who'll do the betting for you, and you thought twice when their bet got serious.",
           },
         },
       ],
@@ -695,7 +695,7 @@ export const checkRaise: Lesson = {
           think: "choose",
           concepts: ["check-raise", "semi-bluff"],
           kind: "act",
-          prompt: "Nut flush draw and two overcards. They bet $20 into $47.",
+          prompt: "Nut flush draw and two overcards. They bet $10 into $27.",
           options: [
             {
               id: "fold",
@@ -740,7 +740,7 @@ export const checkRaise: Lesson = {
           think: "choose",
           concepts: ["showdown-value", "check-raise"],
           kind: "act",
-          prompt: "[7h 6h] on ten-seven-three, two spades. They bet $20 into $47.",
+          prompt: "[7h 6h] on ten-seven-three, two spades. They bet $10 into $27.",
           options: [
             {
               id: "fold",
@@ -887,25 +887,70 @@ export const checkRaise: Lesson = {
             {
               id: "call",
               act: "call",
-              verdict: "best",
-              why: "Nothing on this board is catching you, and sevens might bet again.",
+              verdict: "fine",
+              why: "Nothing on this board is catching you, and sevens might bet again. You'll get less in, though, and there's only $108.",
             },
             {
               id: "small",
               act: "raise",
               size: 0.53,
-              verdict: "fine",
-              why: "About $35. A king calls and the rest goes in on the turn. You lose the sevens.",
+              verdict: "best",
+              why: "Kings call and a fair few sevens do, and the rest goes in on the turn.",
             },
             {
               id: "shove",
               act: "allin",
-              verdict: "wrong",
-              why: "Kings think it over and everything else is gone. $108 into $37 is a wet-board idea.",
+              verdict: "fine",
+              why: "Kings mostly call and everything else mostly leaves. It works. $35 gets the same kings and keeps some of the others.",
             },
           ],
           explain:
-            "The reasons for a giant raise were draws to charge and a deep stack to move. Neither is here. A small bet on a dry board is mostly small hands: let them stay, and if you do raise, keep it little.",
+            "The reasons for a giant raise were draws to charge and a deep stack to move. Neither is here. So the raise can be three or four times their bet instead of eight, and the whole stack still goes in by the turn.",
+        },
+      ],
+    },
+    {
+      id: "two-hundred",
+      table: { spot: aceJackTwoHundred },
+      tags: {
+        level: 2,
+        players: ["rec"],
+        street: "flop",
+        depth: "normal",
+        position: "out",
+        pot: "single",
+        multiway: false,
+      },
+      questions: [
+        {
+          id: "size",
+          think: "choose",
+          concepts: ["check-raise", "spr"],
+          kind: "size",
+          prompt:
+            "Friday money: $200 each. You checked ace-jack, they bet $10, and you're raising. Pick the size with the turn in mind.",
+          hint: "What's in the middle and what's behind, if they call?",
+          from: 0.3,
+          to: 3,
+          bands: [
+            {
+              upTo: 0.7,
+              verdict: "fine",
+              why: "To $40 or less. They call, and there's more than a pot-sized bet to find on the turn.",
+            },
+            {
+              upTo: 1.5,
+              verdict: "best",
+              why: "$50 to $80. Call it $60: that's $147 in the middle and $128 behind. One bet, and it's a normal one.",
+            },
+            {
+              upTo: 3,
+              verdict: "wrong",
+              why: "At this depth that's most of your stack. The nines and thin draws go, and they were paying you.",
+            },
+          ],
+          explain:
+            "With $300 you made it $80. With $200, $60 does the same thing: it leaves one bet of about the pot. Count what's left behind before you count what's in front.",
         },
       ],
     },
@@ -1006,8 +1051,7 @@ export const checkRaise: Lesson = {
           answer: 10,
           within: 2,
           unit: "%",
-          explain:
-            "0.5 × 0.2 is 0.1. One in ten. A raise that needed folds just stopped getting any.",
+          explain: "0.5 × 0.2 is 0.1. One in ten. So if you raise here, it can't be for the folds.",
         },
         {
           id: "flop",
@@ -1025,19 +1069,19 @@ export const checkRaise: Lesson = {
             {
               id: "call",
               act: "call",
-              verdict: "best",
-              why: "The price is wonderful, and two people will be there to pay when the spade comes.",
+              verdict: "fine",
+              why: "The price is wonderful, and two people will be there to pay when the spade comes. Nothing wrong with it.",
             },
             {
               id: "raise",
               act: "raise",
               size: 1.1,
-              verdict: "fine",
-              why: "Your hand can stand it. You'd be building a pot with king-high and no folds, so why not wait and see?",
+              verdict: "best",
+              why: "You win about 45% of these against two people. Whatever goes in, nearly half of it's yours and you're putting in a third.",
             },
           ],
           explain:
-            "Heads-up against a small stab, raise it. Here the folds are gone and the callers are what you want: you've got a draw, a lovely price, and nobody left to raise behind you.",
+            "You just worked out that nobody's folding. Raise anyway. A flush draw with two overcards is the favourite here, king-high and all, so you **want** both of them in. A smaller draw, [5s 4s] say, would just call: its flush can lose, and its pairs never win.",
         },
       ],
     },
@@ -1089,31 +1133,31 @@ export const checkRaise: Lesson = {
           think: "choose",
           concepts: ["check-raise", "value-bet"],
           kind: "act",
-          prompt: "The [7h] on the turn. $47 in the middle, and you're first again.",
+          prompt: "The [7h] on the turn. $27 in the middle, and you're first again.",
           options: [
             {
               id: "check",
               act: "check",
               verdict: "wrong",
-              why: "Fool me once. They've shown you they won't always bet it for you, and there are two streets left.",
+              why: "They've shown you they won't always bet it for you, and there are two streets left.",
+            },
+            {
+              id: "small",
+              act: "bet",
+              size: 0.5,
+              verdict: "fine",
+              why: "They call. With hearts and straight draws all over this board, they'd have called twice that.",
             },
             {
               id: "bet",
               act: "bet",
-              size: 0.7,
+              size: 1,
               verdict: "best",
-              why: "A jack or a weak king pays this and maybe the river too.",
-            },
-            {
-              id: "huge",
-              act: "bet",
-              size: 2,
-              verdict: "wrong",
-              why: "Making up for the missed street. They don't know you missed one, and a jack can't call $95.",
+              why: "A jack, a weak king and every draw pays $25, and it starts to make up for the flop.",
             },
           ],
           explain:
-            "The trap didn't work, which happens. Put the money in yourself now at a size the hands they have left can call. Two decent bets still make a decent pot.",
+            "The trap didn't work, which happens. Put the money in yourself now, and don't be small about it: the board is full of cards they want to see.",
         },
       ],
     },
@@ -1135,7 +1179,7 @@ export const checkRaise: Lesson = {
           think: "goal",
           concepts: ["check-raise", "showdown-value"],
           kind: "pick",
-          prompt: "Facing this $20, which of these hands should **not** be making it $160?",
+          prompt: "Facing this $10, which of these hands should **not** be making it $80?",
           options: [
             {
               id: "eights",

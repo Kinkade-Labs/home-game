@@ -85,7 +85,7 @@ export const PLAYERS: Record<PlayerType, PlayerGuide> = {
         "Shows down few hands. The ones you see are strong.",
       ],
     },
-    sure: "Twenty quiet hands could be a nit or a normal person with bad cards: someone who plays a quarter of their hands still gets a dry spell like that fairly often. Trust it after an hour, or as soon as you see them fold a hand most people wouldn't. They can also just be having a night. If they limp queen-six and call a raise, start over.",
+    sure: "Twenty quiet hands is a hint. Someone who plays a quarter of their hands still plays two or fewer in twenty about one time in eleven, so at a full table somebody often looks like a nit by accident. If it goes on for two hours it's hardly ever that. Seeing them fold a hand most people wouldn't gets you there sooner. They can also just be having a night. If they limp queen-six and call a raise, start over.",
   },
 
   reg: {

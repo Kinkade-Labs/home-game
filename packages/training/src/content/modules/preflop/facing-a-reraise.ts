@@ -11,14 +11,13 @@ const MANIAC_RERAISE =
 
 const kingJack: Spot = {
   id: "preflop.king-jack-reraised",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "CO",
   cards: "Ks Js",
   villains: {
     BTN: { type: "rec", notes: "Calls and calls. This is his first re-raise in four hours." },
   },
-  line: { pre: "CO raise 20, BTN raise 70, SB fold, BB fold" },
+  line: { pre: "CO raise 10, BTN raise 35, SB fold, BB fold" },
 };
 const kingJackManiac = vary(kingJack, {
   id: "preflop.king-jack-maniac-reraise",
@@ -27,7 +26,7 @@ const kingJackManiac = vary(kingJack, {
   },
 });
 const sixesReraised = vary(kingJack, { id: "preflop.sixes-reraised", cards: "6c 6d" });
-const sixesShort = vary(sixesReraised, { id: "preflop.sixes-reraised-short", stack: 300 });
+const sixesDeep = vary(sixesReraised, { id: "preflop.sixes-reraised-deep", stack: 600 });
 
 const aceKingShort: Spot = {
   id: "preflop.ace-king-two-hundred",
@@ -39,12 +38,11 @@ const aceKingShort: Spot = {
 
 const queensRec: Spot = {
   id: "preflop.queens-reraised-rec",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "Qh Qd",
   villains: { SB: { type: "rec", notes: "Hardly ever re-raises." } },
-  line: { pre: "BTN raise 20, SB raise 80, BB fold" },
+  line: { pre: "BTN raise 10, SB raise 40, BB fold" },
 };
 const aceQueenNit: Spot = {
   id: "preflop.ace-queen-nit-reraise",
@@ -54,33 +52,43 @@ const aceQueenNit: Spot = {
   villains: { BTN: { type: "nit" } },
   line: { pre: "HJ raise 10, CO fold, BTN raise 35, SB fold, BB fold" },
 };
-const foursShort: Spot = {
-  id: "preflop.fours-reraised-short",
+const foursDeep: Spot = {
+  id: "preflop.fours-reraised-deep",
+  stack: 500,
   hero: "CO",
   cards: "4s 4h",
-  villains: { BB: { type: "nit" } },
+  villains: {
+    BB: { type: "nit", notes: "Paid off a set with aces an hour ago. Showed them, twice." },
+  },
   line: { pre: "CO raise 10, BTN fold, SB fold, BB raise 35" },
 };
-const foursDeep = vary(foursShort, { id: "preflop.fours-reraised-deep", stack: 600 });
+const foursShort = vary(foursDeep, { id: "preflop.fours-reraised-short", stack: 200 });
+const foursReg = vary(foursDeep, {
+  id: "preflop.fours-reraised-reg",
+  villains: {
+    BB: {
+      type: "reg",
+      notes: "Re-raises one late open in seven. Folded kings face up on a low flop.",
+    },
+  },
+});
 const acesRec: Spot = {
   id: "preflop.aces-reraised-rec",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "CO",
   cards: "Ad Ac",
   villains: {
     BTN: { type: "rec", notes: "Last time he re-raised it was kings. He told us all about it." },
   },
-  line: { pre: "CO raise 20, BTN raise 70, SB fold, BB fold" },
+  line: { pre: "CO raise 10, BTN raise 35, SB fold, BB fold" },
 };
 const tensReg: Spot = {
   id: "preflop.tens-reraised-reg",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "BTN",
   cards: "Td Tc",
   villains: { BB: { type: "reg", notes: "Re-raises about one button in eight." } },
-  line: { pre: "BTN raise 20, SB fold, BB raise 85" },
+  line: { pre: "BTN raise 10, SB fold, BB raise 42" },
 };
 const nineEightReg: Spot = {
   id: "preflop.king-ten-reraised-reg",
@@ -104,7 +112,7 @@ export const FACING_A_RERAISE: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "$2/$5. You open [Ks Js] from the cutoff to $20. The button's been calling along happily all night. This time he makes it $70.\n\nYou've got a good-looking hand, a thousand dollars, and you play better than he does after the flop. That last bit is probably true.",
+          text: "You open [Ks Js] from the cutoff to $10. The button's been calling along happily all night. This time he makes it $35.\n\nYou've got a good-looking hand, $290 behind it, and you play better than he does after the flop. That last bit is probably true.",
         },
         {
           kind: "question",
@@ -113,7 +121,7 @@ export const FACING_A_RERAISE: Lesson = {
             think: "choose",
             concepts: ["3-bet", "domination", "overfold"],
             kind: "act",
-            prompt: "$97 in the middle, $50 to you.",
+            prompt: "$48 in the middle, $25 to you.",
             options: [
               {
                 id: "fold",
@@ -130,7 +138,7 @@ export const FACING_A_RERAISE: Lesson = {
               {
                 id: "raise",
                 act: "raise",
-                to: 210,
+                to: 105,
                 verdict: "wrong",
                 why: "He waited four hours for this. He isn't leaving because you raised.",
               },
@@ -179,7 +187,7 @@ export const FACING_A_RERAISE: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "It feels weak. You raised, he raised, you folded, and he got to look pleased. A solver would tell you to keep going with enough hands that his bluffs don't profit.\n\nFine. Where are his bluffs? If he hasn't got any, there's nothing to protect yourself from. Each time he picks up kings and wins $27 with them, *that's* you getting the better of him.",
+          text: "It feels weak. You raised, he raised, you folded, and he got to look pleased. A solver would tell you to keep going with enough hands that his bluffs don't profit.\n\nFine. Where are his bluffs? If he hasn't got any, there's nothing to protect yourself from. Each time he picks up kings and wins $13 with them, *that's* you getting the better of him.",
         },
         {
           kind: "question",
@@ -216,7 +224,7 @@ export const FACING_A_RERAISE: Lesson = {
           kind: "callout",
           tone: "trap",
           title: "“I'll outplay him after the flop”",
-          text: "With what? He has an overpair or ace-king and doesn't fold it. Being good after the flop is mostly about getting people off medium hands, and he hasn't got any.",
+          text: "With what? He has an {overpair} or ace-king and doesn't fold it. Being good after the flop is mostly about getting people off medium hands, and he hasn't got any.",
         },
       ],
     },
@@ -227,7 +235,7 @@ export const FACING_A_RERAISE: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Same rec, same $70, and you've got sixes. You're behind everything he has. But there's one flop you'd love, and he can't fold kings when it comes.",
+          text: "Same rec, same $35, and you've got sixes. You're behind everything he has. But there's one flop you'd love, and he can't fold kings when it comes. Is $25 a fair price for the chance?",
         },
         {
           kind: "math",
@@ -235,17 +243,27 @@ export const FACING_A_RERAISE: Lesson = {
           lines: [
             {
               say: "You flop a set about once in 8.5 tries, so you pay for the 7.5 misses",
-              sum: "7.5 * 50",
-              is: 375,
+              sum: "7.5 * 25",
+              is: 187.5,
               unit: "$",
             },
-            { say: "The pot already covers $97 of that", sum: "375 - 97", is: 278, unit: "$" },
-            { say: "He has this many times your call behind", sum: "930 / 50", is: 18.6 },
+            { say: "The pot already covers $48 of that", sum: "187.5 - 48", is: 139.5, unit: "$" },
+            { say: "He has this much behind to win it from", sum: "300 - 35", is: 265, unit: "$" },
           ],
         },
         {
           kind: "text",
-          text: "So you need about $280 more from him, on average, each time the six comes. He's got $930. But he won't always pay: sometimes he has ace-king and misses, and sometimes your set loses.\n\nThat's why the rule of thumb is higher than the sum: call when there's **at least 15 times your call behind**, against somebody who can't let go. Here it's nearly 19. If the six doesn't come, fold and mean it.",
+          text: "So you need about $140 more from him, *on average*, every time the six comes. He's got $265.\n\nIt sounds like enough until you play it out. Four times in ten he has ace-king, and if no ace or king comes with your six he's not paying anyone $140. Now and then he has jacks and the flop brings a jack too. When it does all go right you win the $265, and you need that to happen more than half the time just to break even.",
+        },
+        {
+          kind: "callout",
+          tone: "key",
+          title: "At least 15 times",
+          text: "Call for a set when there's **15 times your call behind**, against somebody who can't let go. Here it's $265 for $25, not quite 11. Close, and a fold. With $600 stacks it'd be 22 times, and an easy call.",
+        },
+        {
+          kind: "text",
+          text: "That's worth knowing about our game. At $200 to $300 a small pair can usually call a *raise*, because $10 times 15 is $150. It can hardly ever call a *re-raise*.",
         },
       ],
     },
@@ -326,7 +344,7 @@ export const FACING_A_RERAISE: Lesson = {
             concepts: ["4-bet", "in-position", "out-of-position"],
             kind: "sort",
             prompt:
-              "$2/$5, $1,000 each. A reg who re-raises plenty has done it again. What do you mostly do?",
+              "$1/$2, $400 each. A reg who re-raises plenty has done it again. What do you mostly do?",
             buckets: [
               { id: "call", label: "Call" },
               { id: "raise", label: "Raise again" },
@@ -359,13 +377,13 @@ export const FACING_A_RERAISE: Lesson = {
     },
     {
       id: "what-if",
-      title: "$70, again and again",
+      title: "$35, again and again",
       blocks: [
         {
           kind: "what-if",
           whatIf: {
             id: "king-jack",
-            title: "You opened to $20 and it's $70",
+            title: "You opened to $10 and it's $35",
             start: {
               table: { spot: kingJack },
               question: {
@@ -390,7 +408,7 @@ export const FACING_A_RERAISE: Lesson = {
                   {
                     id: "raise",
                     act: "raise",
-                    to: 210,
+                    to: 105,
                     verdict: "wrong",
                     why: "Bluffing kings with a king.",
                   },
@@ -410,7 +428,7 @@ export const FACING_A_RERAISE: Lesson = {
                   think: "choose",
                   concepts: ["maniac", "3-bet"],
                   kind: "act",
-                  prompt: "Same $70.",
+                  prompt: "Same $35.",
                   options: [
                     {
                       id: "fold",
@@ -427,7 +445,7 @@ export const FACING_A_RERAISE: Lesson = {
                     {
                       id: "raise",
                       act: "raise",
-                      to: 220,
+                      to: 110,
                       verdict: "fine",
                       why: "It'll win now sometimes. When he shoves you've got K-J and a headache.",
                     },
@@ -449,70 +467,72 @@ export const FACING_A_RERAISE: Lesson = {
                   think: "choose",
                   concepts: ["set-mining", "implied-odds"],
                   kind: "act",
-                  prompt: "$50 more, $930 behind.",
+                  prompt: "$25 more, and he has $265 behind.",
                   options: [
                     {
                       id: "fold",
                       act: "fold",
-                      verdict: "fine",
-                      why: "It's not a big mistake. You'd be leaving some money, and saving yourself a few bad turns.",
+                      verdict: "best",
+                      why: "Eleven times your call. You'd need most of it, most of the time.",
                     },
                     {
                       id: "call",
                       act: "call",
-                      verdict: "best",
-                      why: "Nearly 19 times your call behind, against someone who'll put it in with kings.",
+                      verdict: "fine",
+                      why: "Close. If he's never folded an overpair in his life, you're about even.",
                     },
                     {
                       id: "raise",
                       act: "raise",
-                      to: 210,
+                      to: 105,
                       verdict: "wrong",
                       why: "He's got jacks or better and you've got sixes.",
                     },
                   ],
                   explain:
-                    "K-J wants to make a pair and lose to a better one. Sixes make nothing or a monster, and he pays the monster.",
+                    "The right idea, short of money. K-J makes a pair and loses to a better one. Sixes make nothing or a monster, and he pays the monster. He just can't pay it enough.",
                 },
                 shift:
-                  "It's the same strong range that made K-J fold. Strength is bad news for a hand that makes one pair and good news for a hand that makes a set.",
+                  "Still a fold, and for a new reason. K-J folded because his hands are too good. For sixes his good hands are the attraction, and it's the $265 that lets you down.",
               },
               {
-                id: "short",
+                id: "deep",
                 changes: "depth",
                 from: "last",
-                say: "Sixes again, and you both started with **$300**.",
-                table: { spot: sixesShort },
+                say: "Sixes again, late at night, and you both started with **$600**.",
+                table: { spot: sixesDeep },
                 question: {
-                  id: "short",
+                  id: "deep",
                   think: "choose",
                   concepts: ["set-mining", "effective-stack"],
                   kind: "act",
-                  prompt: "$50 more, $230 behind.",
+                  prompt: "$25 more, and he has $565 behind.",
                   options: [
                     {
                       id: "fold",
                       act: "fold",
-                      verdict: "best",
-                      why: "Under five times your call. You'd need all of it every time the six comes, and more.",
+                      verdict: "wrong",
+                      why: "This is the night to look. He can't fold kings, and he's got $565.",
                     },
                     {
                       id: "call",
                       act: "call",
-                      verdict: "wrong",
-                      why: "You need about $280 on average and there's only $230 there.",
+                      verdict: "best",
+                      why: "22 times your call. You still need $140 on average, and now that's a quarter of what he has.",
                     },
                     {
                       id: "raise",
-                      act: "allin",
+                      act: "raise",
+                      to: 105,
                       verdict: "wrong",
-                      why: "He's calling, and you're a 2 to 1 dog at best.",
+                      why: "Four times the price for the same look, and he may well raise again.",
                     },
                   ],
-                  explain: "The prize shrank and the ticket didn't.",
+                  explain:
+                    "The ticket costs the same and the prize doubled. No six, no more money.",
                 },
                 shift:
-                  "Same cards, same man, same $50. All a small pair wants from a re-raised pot is the money behind, and it isn't there.",
+                  "Same cards, same man, same $25. All a small pair wants from a re-raised pot is the money behind, and now it's there.",
               },
             ],
             lesson:
@@ -605,7 +625,7 @@ export const FACING_A_RERAISE: Lesson = {
           think: "choose",
           concepts: ["in-position", "4-bet"],
           kind: "act",
-          prompt: "$60 more to call, $920 behind.",
+          prompt: "$30 more to call, $260 behind.",
           options: [
             {
               id: "fold",
@@ -622,96 +642,136 @@ export const FACING_A_RERAISE: Lesson = {
             {
               id: "raise",
               act: "raise",
-              to: 200,
-              verdict: "wrong",
-              why: "Jacks might fold. Aces and kings won't, and now it's a $400 pot with those.",
+              to: 100,
+              verdict: "fine",
+              why: "Fine if he pays off with jacks. If he folds those, you've built a $200 pot with aces, kings and ace-king.",
             },
           ],
           explain:
-            "Raising again sorts his hands the wrong way round. If he hates folding jacks, a raise gets better. If the stacks were $200, you'd just get it in.",
+            "Raising again mostly sorts his hands the wrong way round. If he hates folding jacks, a raise gets better. With $120 each you'd just get it in.",
         },
       ],
     },
     {
       id: "fours-two-depths",
-      tags: { level: 1, players: ["nit"], street: "pre", depth: "normal" },
+      tags: { level: 2, players: ["nit"], street: "pre", depth: "deep" },
       questions: [],
       whatIf: {
         id: "fours",
-        title: "Fours against a nit's re-raise",
+        title: "Fours, and who's going to pay",
         start: {
-          table: { spot: foursShort },
+          table: { spot: foursDeep },
           question: {
-            id: "short",
+            id: "deep",
             think: "choose",
-            concepts: ["set-mining"],
+            concepts: ["set-mining", "deep"],
             kind: "act",
-            prompt: "$25 more to you. $200 stacks, so $165 behind him.",
+            prompt: "The nit makes it $35. It's $25 more to you, and you both have $500 tonight.",
             options: [
               {
                 id: "fold",
                 act: "fold",
-                verdict: "best",
-                why: "6.6 times your call. You need 15.",
+                verdict: "wrong",
+                why: "He has a big pair, he's in love with it, and there's nearly 19 times your call to win.",
               },
               {
                 id: "call",
                 act: "call",
-                verdict: "wrong",
-                why: "You'd miss seven times in eight to win $165, sometimes.",
+                verdict: "best",
+                why: "He'll have an overpair most of the time, and you've seen what he does with those.",
               },
               {
-                id: "shove",
-                act: "allin",
+                id: "raise",
+                act: "raise",
+                to: 90,
                 verdict: "wrong",
-                why: "A nit re-raised. He isn't checking whether you're serious.",
+                why: "He'll put in more. You'd rather he did it after the four comes.",
               },
             ],
-            explain: "“It's only $25” is right. It's only $165, too.",
+            explain:
+              "And if the flop's K-9-5, you're done. Don't decide fours are a bluff-catcher because you paid $35 to be there.",
           },
         },
         twists: [
           {
-            id: "deep",
+            id: "short",
             changes: "depth",
             from: "start",
-            say: "Now you've both got **$600**.",
-            table: { spot: foursDeep },
+            say: "Same nit, same $35. You both started with **$200**.",
+            table: { spot: foursShort },
             question: {
-              id: "deep",
+              id: "short",
               think: "choose",
-              concepts: ["set-mining", "deep"],
+              concepts: ["set-mining", "effective-stack"],
               kind: "act",
-              prompt: "$25 more, $565 behind.",
+              prompt: "$25 more to you, $165 behind him.",
               options: [
                 {
                   id: "fold",
                   act: "fold",
-                  verdict: "wrong",
-                  why: "This is the good version. He has a big pair and you've got 22 times your call to win.",
+                  verdict: "best",
+                  why: "Under seven times your call. You need 15.",
                 },
                 {
                   id: "call",
                   act: "call",
+                  verdict: "wrong",
+                  why: "You'd miss seven times in eight to win $165, sometimes.",
+                },
+                {
+                  id: "shove",
+                  act: "allin",
+                  verdict: "wrong",
+                  why: "A nit re-raised. He isn't checking whether you're serious.",
+                },
+              ],
+              explain: "“It's only $25” is right. It's only $165, too.",
+            },
+            shift:
+              "He's as stubborn as he was. The set you're hoping for just isn't worth as much.",
+          },
+          {
+            id: "reg",
+            changes: "player",
+            from: "start",
+            say: "Back to $500. The big blind's a **reg** who re-raises one late open in seven, and you've watched him fold kings face up on a low flop.",
+            table: { spot: foursReg },
+            question: {
+              id: "reg",
+              think: "choose",
+              concepts: ["set-mining", "implied-odds"],
+              kind: "act",
+              prompt: "Same $25, same money behind.",
+              options: [
+                {
+                  id: "fold",
+                  act: "fold",
                   verdict: "best",
-                  why: "He'll have an overpair most of the time and he'll believe in it.",
+                  why: "He has a big pair less often, and when he does he can put it down.",
+                },
+                {
+                  id: "call",
+                  act: "call",
+                  verdict: "fine",
+                  why: "You've got position, and you can steal the odd flop from him. That's a different plan from hoping for a four, so be honest about which one it is.",
                 },
                 {
                   id: "raise",
                   act: "raise",
-                  to: 90,
+                  to: 100,
                   verdict: "wrong",
-                  why: "He'll put in more. You'd rather he did it after the four comes.",
+                  why: "Some of his re-raises fold. The ones that don't have you crushed.",
                 },
               ],
               explain:
-                "And if the flop's K-9-5, you're done. Don't decide fours are a bluff-catcher because you paid $35 to be there.",
+                "All that money's still sitting there. It's his to keep, because the hands he re-raises are mostly A-Q, tens and ace-five, and those don't pay $400 to a set.",
             },
             shift:
-              "The hand, the price and the nit are all the same. The money behind is the whole decision.",
+              "The stacks didn't move. The 15 rule has two halves, and this time it's “somebody who can't let go” that went missing.",
           },
         ],
-        lesson: "Multiply the call by 15 and look at the shorter stack. That's the sum.",
+        lesson:
+          "Multiply the call by 15 and look at the shorter stack. Then ask if this person really hands it over.",
       },
     },
     {
@@ -724,7 +784,7 @@ export const FACING_A_RERAISE: Lesson = {
           think: "choose",
           concepts: ["4-bet", "value-bet"],
           kind: "act",
-          prompt: "He's made it $70 and you've got aces. How much?",
+          prompt: "He's made it $35 and you've got aces. $300 each. How much?",
           options: [
             {
               id: "call",
@@ -735,14 +795,14 @@ export const FACING_A_RERAISE: Lesson = {
             {
               id: "tiny",
               act: "raise",
-              to: 145,
+              to: 75,
               verdict: "fine",
-              why: "He calls. He'd have called double.",
+              why: "He calls. He'd have called nearly double.",
             },
             {
               id: "big",
               act: "raise",
-              to: 275,
+              to: 130,
               verdict: "best",
               why: "Kings aren't folding, so ask for more than the usual three times.",
             },
@@ -750,11 +810,11 @@ export const FACING_A_RERAISE: Lesson = {
               id: "shove",
               act: "allin",
               verdict: "fine",
-              why: "Kings call and complain. Jacks and ace-king might find a fold at $980.",
+              why: "Kings call and complain. Jacks and ace-king might find a fold at $300.",
             },
           ],
           explain:
-            "Three times $70 is $210, and that's for people who might fold. This one told you what his last re-raise was. Go up until you think jacks would start to wonder.",
+            "Three times $35 is $105, and that's for people who might fold. This one told you what his last re-raise was. Go up until you think jacks would start to wonder.",
         },
       ],
     },
@@ -768,7 +828,7 @@ export const FACING_A_RERAISE: Lesson = {
           think: "choose",
           concepts: ["in-position", "reg", "4-bet"],
           kind: "act",
-          prompt: "$65 more to call, and you have the button.",
+          prompt: "$32 more to call, and you have the button.",
           options: [
             {
               id: "fold",
@@ -785,7 +845,7 @@ export const FACING_A_RERAISE: Lesson = {
             {
               id: "raise",
               act: "raise",
-              to: 210,
+              to: 105,
               verdict: "wrong",
               why: "His ace-fives fold and his queens don't. That's backwards.",
             },
@@ -849,7 +909,7 @@ export const FACING_A_RERAISE: Lesson = {
           items: [
             { id: "a", label: "$35 of $200", in: "can" },
             { id: "b", label: "$90 of $200", in: "cannot" },
-            { id: "c", label: "$210 of $1,000", in: "can" },
+            { id: "c", label: "$110 of $600", in: "can" },
             { id: "d", label: "$50 of $120", in: "cannot" },
             {
               id: "e",
@@ -859,7 +919,7 @@ export const FACING_A_RERAISE: Lesson = {
             },
           ],
           explain:
-            "About 30% of the smaller stack is where it tips. $35 of $200 is 18%, $210 of $1,000 is 21%, and the others are past it.",
+            "About 30% of the smaller stack is where it tips. $35 of $200 and $110 of $600 are both about 18%, and the others are past it.",
         },
       ],
     },
@@ -873,13 +933,13 @@ export const FACING_A_RERAISE: Lesson = {
           concepts: ["4-bet", "in-position"],
           kind: "number",
           prompt:
-            "$2/$5, $1,500 each. You opened the button to $20, the small blind made it $90, and you want to raise again. By the rule, how much?",
+            "$1/$2, $600 each. You opened the button to $10, the small blind made it $44, and you want to raise again. By the rule, how much?",
           hint: "You have position.",
-          answer: 225,
-          within: 30,
+          answer: 110,
+          within: 15,
           unit: "$",
           explain:
-            "Two and a half times $90 is $225, which is 15% of your stack, so you can still get away. Out of position you'd make it about $270.",
+            "Two and a half times $44 is $110, which is 18% of your stack, so you can still get away. Out of position you'd make it about $130. At $300 each it'd be more than a third, and you'd be married to it.",
         },
       ],
     },

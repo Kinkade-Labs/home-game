@@ -1,11 +1,10 @@
 import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
 
-/** Against the maniac bot: folds about 69% to a raise on K-8-3, about 33% on J-9-8 with hearts. */
+/** Against the maniac bot: folds about 69% to a raise to $60 on K-8-3, about 38% to $75 on J-9-8 with hearts. */
 export const tensDown: Spot = {
   id: "players.maniac-top-pair",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BB",
   cards: "Qs Ts",
   villains: {
@@ -13,14 +12,14 @@ export const tensDown: Spot = {
       type: "maniac",
       tendencies: ["barrels-too-much"],
       notes:
-        "Has raised ten of the last twenty-five hands. Called down once: three bets with jack-high.",
+        "Has raised ten of the last twenty-five hands. Called down twice, after three bets each time: jack-high, and ace-five with no pair.",
     },
   },
   line: {
-    pre: "CO raise 25, BB call",
-    flop: { cards: "Th 7c 2d", acts: "BB check, CO bet 40, BB call" },
-    turn: { card: "4s", acts: "BB check, CO bet 110, BB call" },
-    river: { card: "9h", acts: "BB check, CO bet 280" },
+    pre: "CO raise 12, BB call",
+    flop: { cards: "Th 7c 2d", acts: "BB check, CO bet 18, BB call" },
+    turn: { card: "4s", acts: "BB check, CO bet 45, BB call" },
+    river: { card: "9h", acts: "BB check, CO bet 110" },
   },
 };
 const thinBettor = vary(tensDown, {
@@ -35,36 +34,34 @@ const thinBettor = vary(tensDown, {
 const heartsRiver = vary(tensDown, {
   id: "players.maniac-heart-river",
   line: {
-    flop: { cards: "Th 7h 2d", acts: "BB check, CO bet 40, BB call" },
+    flop: { cards: "Th 7h 2d", acts: "BB check, CO bet 18, BB call" },
   },
 });
 
 /** A set on a dry board: a raise folds what you want betting. */
 export const dryEights: Spot = {
   id: "players.maniac-dry-set",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BB",
   cards: "8c 8d",
   villains: {
     BTN: { type: "maniac", notes: "Bets every flop that's checked to them, and most turns." },
   },
   line: {
-    pre: "BTN raise 25, BB call",
-    flop: { cards: "Kd 8s 3h", acts: "BB check, BTN bet 40" },
+    pre: "BTN raise 12, BB call",
+    flop: { cards: "Kd 8s 3h", acts: "BB check, BTN bet 18" },
   },
 };
 const wetNines = vary(dryEights, {
   id: "players.maniac-wet-set",
   cards: "9c 9d",
-  line: { flop: { cards: "Jh 9h 8s", acts: "BB check, BTN bet 45" } },
+  line: { flop: { cards: "Jh 9h 8s", acts: "BB check, BTN bet 20" } },
 });
 const dryQueenHigh = vary(dryEights, { id: "players.maniac-dry-queen-high", cards: "Qh Jd" });
 
 const secondPairTurn: Spot = {
   id: "players.maniac-second-pair",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "BB",
   cards: "Ah 9h",
   villains: {
@@ -74,9 +71,9 @@ const secondPairTurn: Spot = {
     },
   },
   line: {
-    pre: "CO raise 25, BB call",
-    flop: { cards: "Qd 9s 4c", acts: "BB check, CO bet 35, BB call" },
-    turn: { card: "2h", acts: "BB check, CO bet 90" },
+    pre: "CO raise 12, BB call",
+    flop: { cards: "Qd 9s 4c", acts: "BB check, CO bet 16, BB call" },
+    turn: { card: "2h", acts: "BB check, CO bet 40" },
   },
 };
 const secondPairRec = vary(secondPairTurn, {
@@ -91,8 +88,8 @@ const secondPairRec = vary(secondPairTurn, {
 const secondPairKingRiver = vary(secondPairTurn, {
   id: "players.maniac-king-river",
   line: {
-    turn: { card: "2h", acts: "BB check, CO bet 90, BB call" },
-    river: { card: "Kd", acts: "BB check, CO bet 230" },
+    turn: { card: "2h", acts: "BB check, CO bet 40, BB call" },
+    river: { card: "Kd", acts: "BB check, CO bet 100" },
   },
 });
 
@@ -114,32 +111,29 @@ const riverJam: Spot = {
 
 const preflopTens: Spot = {
   id: "players.maniac-preflop",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "BTN",
   cards: "Td Tc",
   villains: {
     CO: {
       type: "maniac",
-      notes:
-        "Raised eight of the last twenty. Sizes from $15 to $45, with no pattern you can find.",
+      notes: "Raised eight of the last twenty. Sizes from $7 to $25, with no pattern you can find.",
     },
   },
-  line: { pre: "CO raise 30" },
+  line: { pre: "CO raise 14" },
 };
 const preflopSuited = vary(preflopTens, { id: "players.maniac-preflop-seven-six", cards: "7s 6s" });
 
 const shortStack: Spot = {
   id: "players.maniac-short",
-  blinds: [2, 5],
-  stack: 200,
+  stack: 80,
   hero: "BB",
   cards: "As Kc",
   villains: {
     CO: { type: "maniac", notes: "Lost two buy-ins already. Bets whenever it's checked to them." },
   },
   line: {
-    pre: "CO raise 25, BB raise 75, CO call",
+    pre: "CO raise 10, BB raise 30, CO call",
     flop: { cards: "Kh 9h 5c", acts: "" },
   },
 };
@@ -158,7 +152,7 @@ export const THE_MANIAC: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "They've raised nearly half the hands since you sat down. This time it's $25 and you call with eights. The flop is [Kd 8s 3h]. You check, and before your hand's off the table they've bet $40.\n\nYou have a set, and somebody who can't stop betting. What now?",
+          text: "They've raised nearly half the hands since you sat down. This time it's $12 and you call with eights. The flop is [Kd 8s 3h]. You check, and before your hand's off the table they've bet $18.\n\nYou have a set, and somebody who can't stop betting. What now?",
         },
         {
           kind: "question",
@@ -167,7 +161,7 @@ export const THE_MANIAC: Lesson = {
             think: "choose",
             concepts: ["giving-rope", "set", "maniac"],
             kind: "act",
-            prompt: "$92 in the middle, $40 to call.",
+            prompt: "$43 in the middle, $18 to call.",
             options: [
               {
                 id: "fold",
@@ -184,13 +178,13 @@ export const THE_MANIAC: Lesson = {
               {
                 id: "raise",
                 act: "raise",
-                to: 130,
+                to: 60,
                 verdict: "wrong",
-                why: "Seven times in ten they fold. You win $92 and send home everybody who was about to bet $110.",
+                why: "Seven times in ten they fold. You win $43 and send home everybody who was about to bet $45 on the turn.",
               },
             ],
             explain:
-              "Their bet is a king one time in five or so. The rest is ace-seven, ten-five, and energy. A raise tells the energy to stop. There's hardly a card in the deck that hurts you, so let them carry on.",
+              "Their bet is a king or better about one time in four. The rest is small pairs, ace-seven, ten-five, and energy. A raise tells the energy to stop. There's hardly a card in the deck that hurts you, so let them carry on.",
           },
         },
       ],
@@ -206,7 +200,7 @@ export const THE_MANIAC: Lesson = {
         },
         {
           kind: "spectrum",
-          title: "The maniac's $40 bet on K-8-3",
+          title: "The maniac's $18 bet on K-8-3",
           rows: [
             {
               label: "You raise",
@@ -244,8 +238,8 @@ export const THE_MANIAC: Lesson = {
         {
           kind: "callout",
           tone: "trap",
-          title: "Joining in",
-          text: "The other answer is to out-raise them. Two maniacs is one too many, and the other one's had more practice.",
+          title: "Out-raising them",
+          text: "It feels like standing up to them. Mostly it's putting in $60 with nothing against somebody who enjoys that more than you do.",
         },
       ],
     },
@@ -256,7 +250,7 @@ export const THE_MANIAC: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Same person, same kind of hand. Now it's [9c 9d] on [Jh 9h 8s] and they bet $45.\n\nHalf the deck changes this board. A heart, a seven, a ten, a queen: any of them can beat you, or scare off the person who was about to pay you.",
+          text: "Same person, same kind of hand. Now it's [9c 9d] on [Jh 9h 8s] and they bet $20.\n\nHalf the deck changes this board. A heart, a seven, a ten, a queen: any of them can beat you, or scare off the person who was about to pay you.",
         },
         {
           kind: "question",
@@ -265,7 +259,7 @@ export const THE_MANIAC: Lesson = {
             think: "choose",
             concepts: ["dynamic", "set", "maniac"],
             kind: "act",
-            prompt: "$97 in the middle, $45 to call.",
+            prompt: "$45 in the middle, $20 to call.",
             options: [
               {
                 id: "call",
@@ -276,19 +270,19 @@ export const THE_MANIAC: Lesson = {
               {
                 id: "raise",
                 act: "raise",
-                to: 160,
+                to: 75,
                 verdict: "best",
-                why: "Here they've got jacks, tens, queens and hearts to go with it, so two times in three somebody comes along and pays.",
+                why: "Here they've got jacks, tens, queens and hearts to go with it, so three times in five they come along and pay.",
               },
               {
                 id: "shove",
                 act: "allin",
                 verdict: "wrong",
-                why: "$975 into $97. Queen-ten and ten-seven say thank you.",
+                why: "$288 to win $45. Queen-ten and ten-seven say thank you.",
               },
             ],
             explain:
-              "On the king-high board a raise folded about seven in ten. On this one it's more like three in ten, because everything has a piece. So you're charging draws instead of chasing off nothing.\n\nTwo reasons to raise a maniac: the board's about to move, or the stacks are short enough to finish it now.",
+              "On the king-high board a raise folded about seven in ten. On this one it's under four in ten, because so much of it has a piece. So you're charging draws instead of chasing off nothing.\n\nTwo reasons to raise a maniac: the board's about to move, or the stacks are short enough to finish it now.",
           },
         },
       ],
@@ -300,7 +294,7 @@ export const THE_MANIAC: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Sets are easy. Most of the time you'll have something like this: [Qs Ts] on [Th 7c 2d], top pair and an ordinary kicker. They bet $40.\n\nYou're going to call. But call *what*? If they do what they usually do, this hand costs $40, then about $110, then about $280. Decide now whether that's fine. On the river, with $280 staring at you, everybody remembers the time they had aces.",
+          text: "Sets are easy. Most of the time you'll have something like this: [Qs Ts] on [Th 7c 2d], top pair and an ordinary kicker. They bet $18.\n\nYou're going to call. But call *what*? If they do what they usually do, this hand costs $18, then about $45, then about $110. Decide now whether that's fine. On the river, with $110 staring at you, everybody remembers the time they had aces.",
         },
         {
           kind: "question",
@@ -310,7 +304,7 @@ export const THE_MANIAC: Lesson = {
             concepts: ["bluff-catcher", "maniac"],
             kind: "sort",
             prompt:
-              "[Th 7c 2d], and $430 of bets on the way. Which of these are you taking to the end, if the board stays quiet?",
+              "[Th 7c 2d], and $170 or so of bets on the way. Which of these are you taking to the end, if the board stays quiet?",
             buckets: [
               { id: "down", label: "Call down" },
               { id: "once", label: "Call once, then see" },
@@ -329,7 +323,7 @@ export const THE_MANIAC: Lesson = {
                 id: "a7",
                 label: "[Ad 7d]",
                 in: "once",
-                why: "It beats bluffs too. Second pair for the whole $430 is a lot to ask on every runout.",
+                why: "It beats bluffs too. Second pair for the whole $170 is a lot to ask on every runout.",
               },
               {
                 id: "qj",
@@ -352,19 +346,19 @@ export const THE_MANIAC: Lesson = {
     },
     {
       id: "river",
-      title: "$280",
+      title: "$110",
       table: { spot: tensDown },
       blocks: [
         {
           kind: "text",
-          text: "The [4s], $110. The [9h], $280. Here it is.",
+          text: "The [4s], $45. The [9h], $110. Here it is.",
         },
         {
           kind: "math",
           title: "What the call needs",
           lines: [
-            { say: "You pay $280 to play for", sum: "352 + 280 + 280", is: 912, unit: "$" },
-            { say: "So you need to be good", sum: "280 / 912", is: 31, unit: "%" },
+            { say: "You pay $110 to play for", sum: "151 + 110 + 110", is: 371, unit: "$" },
+            { say: "So you need to be good", sum: "110 / 371", is: 30, unit: "%" },
           ],
         },
         {
@@ -374,7 +368,7 @@ export const THE_MANIAC: Lesson = {
             think: "choose",
             concepts: ["bluff-catcher", "maniac", "pot-odds"],
             kind: "act",
-            prompt: "Queen-ten. The nine helped jack-eight and eight-six. $280 to call.",
+            prompt: "Queen-ten. The nine helped jack-eight and eight-six. $110 to call.",
             options: [
               {
                 id: "fold",
@@ -411,7 +405,7 @@ export const THE_MANIAC: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Preflop it's the same thinking in another order. Hands that make a good top pair go **up**: ace-jack, king-queen, tens. Re-raise them. You're ahead, and you'd rather play with just the maniac.\n\nHands that need a cheap look go **down**. Seven-six suited wants to pay $10 and see what happens. At this table it costs $30, and then somebody makes it $100.",
+          text: "Preflop it's the same thinking in another order. Hands that make a good top pair go **up**: ace-jack, king-queen, tens. Re-raise them. You're ahead, and you'd rather play with just the maniac.\n\nHands that need a cheap look go **down**. Seven-six suited wants to pay $5 and see what happens. At this table it costs $14, and then somebody makes it $45.",
         },
         {
           kind: "question",
@@ -482,7 +476,7 @@ export const THE_MANIAC: Lesson = {
         },
         {
           kind: "text",
-          text: "**How sure?** Aces twice in one orbit looks just like this, so wait until you've seen the junk. Then hold on to it: they'll have it sometimes, and that doesn't mean they stopped. If they go quiet for half an hour, start again.",
+          text: "**How sure?** Aces twice in one orbit looks just like this, so wait until you've seen the junk. Seen once, call a normal bet lighter. Seen twice or three times, call down and don't flinch when they turn over a real one, because they'll have it sometimes. If they go quiet for half an hour, start again.",
         },
       ],
     },
@@ -494,31 +488,38 @@ export const THE_MANIAC: Lesson = {
           kind: "what-if",
           whatIf: {
             id: "queen-ten",
-            title: "$40, $110, $280",
+            title: "$18, $45, $110",
             start: {
               table: { spot: tensDown },
               question: {
                 id: "start",
-                think: "choose",
-                concepts: ["maniac"],
-                kind: "act",
-                prompt: "The maniac's third bet, and you've got [Qs Ts] on [Th 7c 2d 4s 9h].",
+                think: "read",
+                concepts: ["maniac", "read"],
+                kind: "choice",
+                prompt:
+                  "You called them all the way with [Qs Ts]. Which thing you'd seen did most to make that right?",
                 options: [
                   {
-                    id: "fold",
-                    act: "fold",
-                    verdict: "wrong",
-                    why: "Every night, because this time it feels real.",
+                    id: "raises",
+                    label: "They've raised ten of the last twenty-five hands",
+                    verdict: "fine",
+                    why: "It says they come in with a lot. It doesn't say what they do on rivers.",
                   },
                   {
-                    id: "call",
-                    act: "call",
+                    id: "junk",
+                    label: "Two showdowns tonight: jack-high, and ace-high",
                     verdict: "best",
-                    why: "You beat all the nothing, and some of the something.",
+                    why: "The same line, with nothing in it. That's what you're calling against.",
                   },
-                  { id: "raise", act: "allin", verdict: "wrong", why: "Only better hands call." },
+                  {
+                    id: "fast",
+                    label: "They bet without thinking",
+                    verdict: "wrong",
+                    why: "People also bet a set without thinking.",
+                  },
                 ],
-                explain: "You decided this on the flop.",
+                explain:
+                  "Two showdowns and a lot of raising. That's decent evidence, and at 30% you don't need it to be perfect. Now let's move things around.",
               },
             },
             twists: [
@@ -533,7 +534,7 @@ export const THE_MANIAC: Lesson = {
                   think: "choose",
                   concepts: ["scare-card", "maniac"],
                   kind: "act",
-                  prompt: "Same $280.",
+                  prompt: "Same $110.",
                   options: [
                     {
                       id: "fold",
@@ -555,7 +556,7 @@ export const THE_MANIAC: Lesson = {
                     },
                   ],
                   explain:
-                    "Did they bet because the heart came, or because it's the river? This person bets rivers. You're still ahead more often than not, and you only need 31%.",
+                    "Did they bet because the heart came, or because it's the river? This person bets rivers. You're still ahead more often than not, and you only need 30%.",
                 },
                 shift:
                   "The card looks frightening and did a little damage. Your reason for calling was all the hands with nothing, and those didn't pick up hearts.",
@@ -571,7 +572,7 @@ export const THE_MANIAC: Lesson = {
                   think: "choose",
                   concepts: ["thin-value", "reg"],
                   kind: "act",
-                  prompt: "$40, $110, $280.",
+                  prompt: "$18, $45, $110.",
                   options: [
                     {
                       id: "fold",
@@ -593,7 +594,7 @@ export const THE_MANIAC: Lesson = {
                     },
                   ],
                   explain:
-                    "Both of them bet all the time. One bets nothing, the other bets one good pair, relentlessly. You can only tell them apart by what gets turned over.",
+                    "Both of them bet all the time. One bets a lot of nothing, the other bets one good pair, relentlessly. You can only tell them apart by what gets turned over.",
                 },
                 shift:
                   "The betting's identical. How *often* somebody bets doesn't tell you what's in it, so wait until you've seen the junk before you call it junk.",
@@ -630,7 +631,7 @@ export const THE_MANIAC: Lesson = {
           think: "choose",
           concepts: ["maniac", "bluff-catcher"],
           kind: "act",
-          prompt: "[Qh Jd] on [Kd 8s 3h]. You check, they bet $40 like they always do.",
+          prompt: "[Qh Jd] on [Kd 8s 3h]. You check, they bet $18 like they always do.",
           options: [
             {
               id: "fold",
@@ -642,12 +643,12 @@ export const THE_MANIAC: Lesson = {
               id: "call",
               act: "call",
               verdict: "wrong",
-              why: "And when they bet $110 on a blank? You'd be calling with queen-high out of stubbornness.",
+              why: "And when they bet $45 on a blank? You'd be calling with queen-high out of stubbornness.",
             },
             {
               id: "raise",
               act: "raise",
-              to: 130,
+              to: 60,
               verdict: "fine",
               why: "It works a lot tonight, honestly. It also turns you into the second maniac, and the first one doesn't always fold.",
             },
@@ -678,7 +679,7 @@ export const THE_MANIAC: Lesson = {
             think: "choose",
             concepts: ["bluff-catcher", "maniac"],
             kind: "act",
-            prompt: "[Ah 9h] on [Qd 9s 4c 2h]. They bet $35, and now $90 into $122.",
+            prompt: "[Ah 9h] on [Qd 9s 4c 2h]. They bet $16, and now $40 into $57.",
             options: [
               {
                 id: "fold",
@@ -716,7 +717,7 @@ export const THE_MANIAC: Lesson = {
               think: "choose",
               concepts: ["rec", "population-read"],
               kind: "act",
-              prompt: "$90 to call.",
+              prompt: "$40 to call.",
               options: [
                 {
                   id: "fold",
@@ -747,8 +748,9 @@ export const THE_MANIAC: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "start",
-            say: "Back to the maniac. You call. The river's the [Kd], and they bet $230 into $302.",
+            say: "Back to the maniac. You call. The river's the [Kd], and they bet $100 into $137.",
             table: { spot: secondPairKingRiver },
             question: {
               id: "river",
@@ -860,7 +862,7 @@ export const THE_MANIAC: Lesson = {
           think: "choose",
           concepts: ["3-bet", "linear", "maniac"],
           kind: "act",
-          prompt: "They make it $30. You're on the button with [Td Tc].",
+          prompt: "They make it $14. You're on the button with [Td Tc].",
           options: [
             {
               id: "fold",
@@ -877,7 +879,7 @@ export const THE_MANIAC: Lesson = {
             {
               id: "raise",
               act: "raise",
-              to: 100,
+              to: 45,
               verdict: "best",
               why: "Worse pairs and king-jack come along, everyone else goes, and you're ahead with position.",
             },
@@ -903,7 +905,7 @@ export const THE_MANIAC: Lesson = {
               id: "fold",
               act: "fold",
               verdict: "fine",
-              why: "Perfectly good. It costs three times what this hand wants to pay.",
+              why: "Perfectly good. It costs nearly three times what this hand wants to pay.",
             },
             {
               id: "call",
@@ -914,13 +916,13 @@ export const THE_MANIAC: Lesson = {
             {
               id: "raise",
               act: "raise",
-              to: 100,
+              to: 45,
               verdict: "wrong",
               why: "They don't fold as much as you'd need, and then you're playing a big pot with seven-high against somebody who loves big pots.",
             },
           ],
           explain:
-            "It's close, and it leans to calling only because you're last to act with $800 each. From the blinds, or with $300, let it go.",
+            "It's close, and it leans to calling only because you're last to act and there's $300 each. From the blinds, or with $120 in front of you, let it go.",
         },
       ],
     },
@@ -943,7 +945,7 @@ export const THE_MANIAC: Lesson = {
           concepts: ["spr", "giving-rope", "maniac"],
           kind: "act",
           prompt:
-            "You re-raised with [As Kc] and they called. [Kh 9h 5c]. $152 in the middle and $125 left each. You're first.",
+            "You re-raised with [As Kc] and they called. [Kh 9h 5c]. $61 in the middle and $50 left each. You're first.",
           options: [
             {
               id: "check",
@@ -1022,7 +1024,7 @@ export const THE_MANIAC: Lesson = {
           concepts: ["maniac", "tilt", "read"],
           kind: "choice",
           prompt:
-            "The maniac's lost $900 and has folded for forty minutes. Now they raise, bet the flop and bet the turn. How do you treat it?",
+            "The maniac's lost $500 and has folded for forty minutes. Now they raise, bet the flop and bet the turn. How do you treat it?",
           options: [
             {
               id: "same",
@@ -1067,16 +1069,16 @@ export const THE_MANIAC: Lesson = {
           concepts: ["maniac", "bluff-catcher"],
           kind: "say",
           prompt:
-            "[Qs Ts] on [Th 7c 2d]. They bet $40. Say the plan for all three streets before you call.",
+            "[Qs Ts] on [Th 7c 2d]. They bet $18. Say the plan for all three streets before you call.",
           model:
-            "I call, and I call again on most turns, because top pair beats their bluffs and they'll keep firing. I'm ready to put in about $430. A quiet river, I call. If an ace or a king comes and they bet big, it's closer. If they raise me after I've bet, or they suddenly check twice and then go big, I believe it. I don't raise, unless a card comes that makes me want to charge draws.",
+            "I call, and I call again on most turns, because top pair beats their bluffs and they'll keep firing. I'm ready to put in about $170. A quiet river, I call. If an ace or a king comes and they bet big, it's closer. If they raise me after I've bet, or they suddenly check twice and then go big, I believe it. I don't raise, unless a card comes that makes me want to charge draws.",
           points: [
             "You know roughly what the whole hand costs",
             "You said why this hand is good enough: it beats a bluff",
             "You named a river that would worry you",
             "You're not raising and folding out the nothing",
           ],
-          explain: "It's easier to be brave for $430 when you agreed to it at $40.",
+          explain: "It's easier to be brave for $170 when you agreed to it at $18.",
         },
       ],
     },

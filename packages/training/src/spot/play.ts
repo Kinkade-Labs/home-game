@@ -84,9 +84,11 @@ export interface PlayedSpot {
   frames: SpotFrame[];
   /** The last frame's: what the hero sees at the decision. */
   view: TableView;
-  /** Whose turn it is. */
-  toAct: Position;
+  /** Whose turn it is. Null when it stopped on the act that ended a street (`closed`). */
+  toAct: Position | null;
   heroToAct: boolean;
+  /** The betting on this street is over and the next card isn't out: nobody has anything to do. */
+  closed?: true;
   /** Everything in the middle, this street's bets included. Dollars, like the rest here. */
   pot: number;
   /** What the player to act must add to call; 0 when they can check. */
@@ -123,6 +125,9 @@ const AVATARS: Record<PlayerType, SpotPublicPlayer["avatar"]> = {
   maniac: "alien",
   unknown: "ghost",
 };
+
+/** What happens after a street's betting is over: none of it is said when the hand stops there. */
+const AFTER_STREET = new Set(["board", "street", "show", "award", "hand-end", "runs", "muck"]);
 
 const DEFAULT = { players: 6, blinds: [1, 2] as [number, number], stack: 200 };
 const NOW = 0;
@@ -215,6 +220,8 @@ class Playing {
   readonly seats: Position[];
   readonly random: Random;
   readonly board: Card[];
+  /** Stopped on the act that ended this street, with what everyone had put in on it. */
+  closed: { street: Street; committed: Record<string, number> } | null = null;
 
   constructor(
     readonly spot: Spot,
@@ -241,6 +248,17 @@ class Playing {
       if (!(stack > 0)) fail(`${seat} needs chips`);
       return stack;
     });
+    const ante = spot.bombPot;
+    if (ante !== undefined) {
+      if (!(ante > 0)) fail("a bomb pot needs an ante in dollars, like bombPot: 5");
+      if (stacks.some((stack) => stack <= cents(ante))) {
+        fail(`everyone needs more than the ${money(ante)} ante`);
+      }
+      if (spot.line.pre.trim()) {
+        fail("a bomb pot has no betting before the flop: leave line.pre empty");
+      }
+      if (!spot.line.flop) fail("a bomb pot starts on the flop: write one");
+    }
     const named = spotCards(spot);
     this.board = named.board;
     // Everyone else gets whatever's left. Nothing outside this class ever sees these.
@@ -266,6 +284,16 @@ class Playing {
       runItTwice: "off",
       sideGames: [],
       repeatingBombPots: [],
+      // Every hand is one: the dealer's own modifier (rules/modifiers.ts) takes the antes.
+      ...(ante === undefined
+        ? {}
+        : {
+            game: {
+              mode: "fixed" as const,
+              gameType: "nlhe",
+              bomb: { boards: 1, ante: cents(ante) },
+            },
+          }),
     });
     this.state = openTable(spot.id, "Training", HERO_ID, settings).state;
     this.seats.forEach((seat, i) => {
@@ -331,9 +359,15 @@ class Playing {
   /** Deals: a frame before it, then the blinds (and your cards, unless a straddle's still to come). */
   deal() {
     const [small, big] = this.spot.blinds ?? DEFAULT.blinds;
-    this.frame("pre", null, true, `${money(small)}/${money(big)}`, []);
+    const ante = this.spot.bombPot;
+    const opens = ante === undefined ? `${money(small)}/${money(big)}` : `${money(ante)} bomb pot`;
+    this.frame("pre", null, true, opens, []);
     const out = wake(this.state, this.ctx);
     this.state = out.state;
+    if (ante !== undefined) {
+      this.frame("pre", null, true, `Everyone antes ${money(ante)}`, out.events);
+      return;
+    }
     const blinds = `Blinds ${money(small)} and ${money(big)}`;
     this.frame(
       "pre",
@@ -355,6 +389,72 @@ class Playing {
     }
     this.state = out.state;
     this.frame(street, act, auto, text, out.events);
+  }
+
+  /**
+   * Stops on the act just played, which ended `street`: the chips go in the middle and nothing
+   * after it happens. The dealer has already gone on (the next card, or everyone's hands in an
+   * all-in), so the table is drawn from before the act, with only the act added.
+   */
+  close(street: Street) {
+    const last = this.frames.at(-1);
+    const view = this.frames.at(-2)?.view;
+    if (!last?.act || !view?.hand) throw new Error("Nothing has been played.");
+    if (street === "river" || this.live.length < 2) {
+      throw new SpotError(
+        this.spot.id,
+        street,
+        `stop at the decision: ${whyOver(this)}`,
+        actText(last.act),
+      );
+    }
+    const events = last.events.slice(
+      0,
+      Math.max(
+        1,
+        last.events.findIndex((e) => AFTER_STREET.has(e.type)),
+      ),
+    );
+    const { hand } = view;
+    const seats = hand.seats.map((s) => {
+      const out = { ...s };
+      for (const e of events) {
+        if (!("player" in e) || e.player !== s.id) continue;
+        if (e.type === "fold") out.folded = true;
+        if (e.type === "call" || e.type === "return") {
+          const paid = e.type === "call" ? e.amount : -e.amount;
+          out.stack -= paid;
+          out.committed += paid;
+          out.allIn = out.stack === 0;
+        }
+      }
+      return out;
+    });
+    const before = hand.potTotal - hand.seats.reduce((sum, s) => sum + s.committed, 0);
+    const pot = before + seats.reduce((sum, s) => sum + s.committed, 0);
+    this.closed = { street, committed: Object.fromEntries(seats.map((s) => [s.id, s.committed])) };
+    const { wager: _, ...rest } = hand;
+    this.frames.splice(-1, 1, {
+      ...last,
+      events,
+      view: {
+        ...view,
+        hand: {
+          ...rest,
+          toAct: null,
+          options: null,
+          currentBet: 0,
+          pot,
+          potTotal: pot,
+          seats: seats.map((s) => ({ ...s, committed: 0 })),
+        },
+      },
+    });
+  }
+
+  /** Still in the hand. */
+  get live(): Position[] {
+    return this.seats.filter((p) => !this.hand.players[seatId(p, this.spot.hero)]?.folded);
   }
 
   straddle(act: SpotAct) {
@@ -488,7 +588,8 @@ function potOf(state: TableState): number {
 /**
  * Deals the spot at the real table and plays its line to the decision (or to `at`). Preflop,
  * anyone the line skips folds (the big blind checks its option); after the flop every act must be
- * there. Throws `SpotError` for a line that couldn't happen, and for one that runs past the last
+ * there. Stopped on the act that ends a street, the next card stays in the deck and it's nobody's
+ * turn (`closed`). Throws `SpotError` for a line that couldn't happen, and for one that runs past the last
  * decision: a finished hand has nothing to ask, and would turn over cards nobody named.
  */
 export function playSpot({ spot, at }: SpotAt): PlayedSpot {
@@ -514,6 +615,10 @@ export function playSpot({ spot, at }: SpotAt): PlayedSpot {
       table.play(act);
     }
     const next = STREETS[i + 1];
+    if (here && stop === acts.length && ends(table, street, lines, next)) {
+      table.close(street);
+      break;
+    }
     const more = next !== undefined && hasStreet(spot.line, next);
     if (stop < acts.length) {
       reach(table, acts[stop] as SpotAct, lines, street, stop);
@@ -528,6 +633,26 @@ export function playSpot({ spot, at }: SpotAt): PlayedSpot {
     if (street === "pre") toDecision(table);
   }
   return summary(table);
+}
+
+/**
+ * Whether the street is over after the last act written for it. Before the flop, with a flop to
+ * come, everyone nobody wrote down folds first, as they would on the way there.
+ */
+function ends(
+  table: Playing,
+  street: Street,
+  lines: Record<Street, SpotAct[]>,
+  next: Street | undefined,
+): boolean {
+  if (street === "pre" && next && hasStreet(table.spot.line, next)) {
+    while (!table.over && table.street === "pre" && lines.pre.length) {
+      const turn = table.toAct as Position;
+      mustNotReturn(table, turn, lines);
+      table.auto(turn);
+    }
+  }
+  return table.frames.at(-1)?.act != null && (table.over || table.street !== street);
 }
 
 function checkPoint(spot: Spot, lines: Record<Street, SpotAct[]>, at: SpotPoint | undefined) {
@@ -666,7 +791,49 @@ function toDecision(table: Playing) {
   walk((p) => p in table.spot.villains);
 }
 
+/** The hand as it stands when it stopped on the act that ended a street. */
+function closedSummary(table: Playing, closed: NonNullable<Playing["closed"]>): PlayedSpot {
+  const { spot, frames, seats } = table;
+  const { street, committed } = closed;
+  const view = (frames.at(-1) as SpotFrame).view;
+  const hand = view.hand as NonNullable<TableView["hand"]>;
+  const seat = (p: Position) => {
+    const id = seatId(p, spot.hero);
+    const found = hand.seats.find((s) => s.id === id);
+    if (!found) throw new Error(`${p} isn't in the hand.`);
+    return { ...found, put: committed[id] ?? 0 };
+  };
+  const live = seats.filter((p) => !seat(p).folded);
+  const started = (p: Position) => seat(p).stack + seat(p).put;
+  const others = live.filter((p) => p !== spot.hero).map(started);
+  const effective = Math.min(started(spot.hero), Math.max(0, ...others));
+  const before = hand.potTotal - seats.reduce((sum, p) => sum + seat(p).put, 0);
+  const board = [...(hand.boards[0] ?? [])];
+  return {
+    spot,
+    street,
+    frames,
+    view,
+    toAct: null,
+    heroToAct: false,
+    closed: true,
+    pot: hand.potTotal / 100,
+    toCall: 0,
+    price: null,
+    uncalled: 0,
+    stacks: Object.fromEntries(seats.map((p) => [p, seat(p).stack / 100])),
+    live,
+    effective: effective / 100,
+    spr: street === "pre" || before <= 0 ? null : effective / before,
+    board,
+    heroCards: [...(hand.you?.cards ?? [])],
+    players: publicPlayers(spot, seats),
+    history: historyOf(spot, frames, street, board),
+  };
+}
+
 function summary(table: Playing): PlayedSpot {
+  if (table.closed) return closedSummary(table, table.closed);
   const { spot, frames, seats } = table;
   const view = table.view();
   const hand = table.hand;
@@ -709,15 +876,17 @@ function summary(table: Playing): PlayedSpot {
     board: [...(hand.boards[0] ?? [])],
     heroCards: [...player(spot.hero).hole],
     players: publicPlayers(spot, seats),
-    history: historyOf(frames, street, [...(hand.boards[0] ?? [])]),
+    history: historyOf(spot, frames, street, [...(hand.boards[0] ?? [])]),
   };
 }
 
-function historyOf(frames: SpotFrame[], now: Street, board: Card[]): SpotStreet[] {
+function historyOf(spot: Spot, frames: SpotFrame[], now: Street, board: Card[]): SpotStreet[] {
   return STREETS.slice(0, STREETS.indexOf(now) + 1).map((street) => {
     const during = frames.filter((f) => f.street === street && f.act);
     const lines = during.filter((f) => !f.auto).map((f) => f.text);
-    if (street === "pre" && !lines.length && during.length && street === now)
+    if (street === "pre" && spot.bombPot !== undefined)
+      lines.push(`Everyone antes ${money(spot.bombPot)}`);
+    else if (street === "pre" && !lines.length && during.length && street === now)
       lines.push("Folds to you");
     // The last frame of a street that closed shows the pot swept in; nobody has bet the next yet.
     const last = [...frames].reverse().find((f) => f.street === street) ?? frames.at(-1);
@@ -735,9 +904,9 @@ export function heroOptions(played: PlayedSpot): BetOptions | null {
   return played.heroToAct && opts?.kind === "bet" ? opts : null;
 }
 
-/** Live bets come in round numbers: whole dollars, and fives from $100. */
+/** Live bets come in round numbers: whole dollars, and fives from $20. */
 function roundBet(dollars: number, bigBlind: number): number {
-  const step = bigBlind < 1 ? 0.25 : dollars >= 100 ? 5 : 1;
+  const step = bigBlind < 1 ? 0.25 : dollars >= 20 ? 5 : 1;
   return Math.round(dollars / step) * step;
 }
 
@@ -754,6 +923,25 @@ export function sizeToAmount(played: PlayedSpot, share: number): number {
   const called = mine / 100 + played.toCall;
   const amount = roundBet(called + share * (played.pot + played.toCall), bigBlind);
   return Math.max(opts.minTo / 100, Math.min(opts.maxTo / 100, amount));
+}
+
+/** The same before it's rounded: for two sizes that would round to one bet. */
+function closeAmount(played: PlayedSpot, share: number): number {
+  const opts = heroOptions(played);
+  if (!opts) return 0;
+  const mine = played.view.hand?.seats.find((s) => s.id === HERO_ID)?.committed ?? 0;
+  const called = mine / 100 + played.toCall;
+  const amount = Math.round(called + share * (played.pot + played.toCall));
+  return Math.max(opts.minTo / 100, Math.min(opts.maxTo / 100, amount));
+}
+
+/**
+ * The most of a bet anybody left can match, as a total for the street in dollars: everything past
+ * it comes straight back.
+ */
+export function mostMatched(played: PlayedSpot): number {
+  const others = (played.view.hand?.seats ?? []).filter((s) => s.id !== HERO_ID && !s.folded);
+  return Math.max(0, ...others.map((s) => s.stack + s.committed)) / 100;
 }
 
 export interface ActAmount {
@@ -792,17 +980,31 @@ export function whyIllegal(played: PlayedSpot, act: ActAmount["act"]): string | 
 
 type ActQuestion = Extract<Question, { kind: "act" }>;
 
-/** The real amounts behind an `act` question's options, for its buttons. */
+/**
+ * The real amounts behind an `act` question's options, for its buttons. A bet nobody left can cover
+ * says what it's really for: "All in: $62 plays".
+ */
 export function actAmounts(played: PlayedSpot, question: ActQuestion): ActAmount[] {
   const allIn = (heroOptions(played)?.allInTo ?? 0) / 100;
-  return question.options.map(({ id, act, size, to }) => {
+  const matched = mostMatched(played);
+  const round = question.options.map((o) =>
+    o.size === undefined || o.to !== undefined ? null : sizeToAmount(played, o.size),
+  );
+  return question.options.map(({ id, act, size, to }, i) => {
     if (act === "fold" || act === "check") {
       return { id, act, amount: null, label: act === "fold" ? "Fold" : "Check", size: "" };
     }
     if (act === "call") {
       return { id, act, amount: played.toCall, label: `Call ${money(played.toCall)}`, size: "" };
     }
-    const amount = act === "allin" ? allIn : (to ?? sizeToAmount(played, size ?? 0));
+    const twice = round.some((r, n) => n !== i && r !== null && r === round[i]);
+    const amount =
+      act === "allin"
+        ? allIn
+        : (to ?? (twice ? closeAmount(played, size ?? 0) : sizeToAmount(played, size ?? 0)));
+    if (amount >= matched && matched > 0 && allIn > matched) {
+      return { id, act, amount, label: `All in: ${money(matched)} plays`, size: "" };
+    }
     if (amount === allIn) return { id, act, amount, label: `All in ${money(amount)}`, size: "" };
     const label = `${act === "bet" ? "Bet" : "Raise to"} ${money(amount)}`;
     return { id, act, amount, label, size: to === undefined ? sizeWords(size ?? 0) : "" };

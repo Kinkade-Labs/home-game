@@ -34,30 +34,28 @@ const whaleKings: Spot = {
 };
 const heartsMissed: Spot = {
   id: "facing-bets.eights-hearts-missed",
-  blinds: [2, 5],
-  stack: 600,
+  stack: 300,
   hero: "BB",
   cards: "Ts 8s",
   villains: { CO: { type: "reg" } },
   line: {
-    pre: "CO raise 20, BB call",
-    flop: { cards: "Kh 8h 4c", acts: "BB check, CO bet 25, BB call" },
-    turn: { card: "Ac", acts: "BB check, CO bet 60, BB call" },
-    river: { card: "3d", acts: "BB check, CO bet 140" },
+    pre: "CO raise 10, BB call",
+    flop: { cards: "Kh 8h 4c", acts: "BB check, CO bet 12, BB call" },
+    turn: { card: "Ac", acts: "BB check, CO bet 30, BB call" },
+    river: { card: "3d", acts: "BB check, CO bet 70" },
   },
 };
 const nitAces: Spot = {
   id: "facing-bets.aces-nit-river",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "CO",
   cards: "Ad As",
   villains: { BB: { type: "nit", notes: "Four hours in, hasn't been the first to bet a river." } },
   line: {
-    pre: "CO raise 20, BB call",
-    flop: { cards: "Td 9c 4s", acts: "BB check, CO bet 30, BB call" },
-    turn: { card: "8h", acts: "BB check, CO bet 70, BB call" },
-    river: { card: "Tc", acts: "BB bet 200" },
+    pre: "CO raise 10, BB call",
+    flop: { cards: "Td 9c 4s", acts: "BB check, CO bet 15, BB call" },
+    turn: { card: "8h", acts: "BB check, CO bet 35, BB call" },
+    river: { card: "Tc", acts: "BB bet 100" },
   },
 };
 const straightDraws: Spot = {
@@ -78,6 +76,33 @@ const straightDraws: Spot = {
     river: { card: "2c", acts: "CO bet 65" },
   },
 };
+/** A small flush when the board pairs: it still beats a lot of what bets. */
+const smallFlush: Spot = {
+  id: "facing-bets.seven-six-small-flush",
+  hero: "BTN",
+  cards: "7h 6h",
+  villains: { BB: { type: "rec", notes: "Bets three of a kind as if it might evaporate." } },
+  line: {
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Kh 9h 3s", acts: "BB check, BTN bet 12, BB call" },
+    turn: { card: "2h", acts: "BB check, BTN bet 30, BB call" },
+    river: { card: "9s", acts: "BB bet 60" },
+  },
+};
+const smallLead: Spot = {
+  id: "facing-bets.ace-jack-small-river-bet",
+  hero: "BTN",
+  cards: "Ah Jd",
+  villains: {
+    BB: { type: "rec", notes: "Bet $25 on an earlier river with king-ten on a king, and said so." },
+  },
+  line: {
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Js 8d 4c", acts: "BB check, BTN bet 12, BB call" },
+    turn: { card: "6h", acts: "BB check, BTN bet 28, BB call" },
+    river: { card: "2s", acts: "BB bet 30" },
+  },
+};
 export const whatYouBeat: Lesson = {
   id: "facing-bets.what-you-beat",
   title: "What do I actually beat?",
@@ -92,7 +117,7 @@ export const whatYouBeat: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "$2/$5. You raise to $25 on the button with [Ah 8h] and a loose rec calls from the big blind. The flop is [Jc 8c 6c]. They don't wait for you. They bet $25 into $52.",
+          text: "$1/$2. You raise to $10 on the button with [Ah 8h] and a loose rec calls from the big blind. The flop is [Jc 8c 6c]. They don't wait for you. They bet $10 into $21.",
         },
         {
           kind: "question",
@@ -124,19 +149,19 @@ export const whatYouBeat: Lesson = {
               },
             ],
             explain:
-              "You have second pair with an ace and it's $25 to win $77. Call. But hold on to the picture: *a pair and a club*. It matters a lot in three minutes.",
+              "You have second pair with an ace and it's $10 to win $31. Call. But hold on to the picture: *a pair and a club*. It matters a lot in three minutes.",
           },
         },
       ],
     },
     {
       id: "three-answers",
-      title: "Then $50. Then $100.",
+      title: "Then $20. Then $40.",
       table: { spot: threeClubs },
       blocks: [
         {
           kind: "text",
-          text: "The turn's the [3d] and they bet $50. You call. The river's the [2s] and they bet $100. The pot's $302 and you have a pair of eights.\n\nHere's the question for this whole business of facing bets. **Of the hands making this bet, which ones lose to mine?** It has three possible answers.\n\n- **Some of the good ones.** They're betting a worse hand for value. That's an easy call, sometimes a raise.\n- **Only the ones with nothing.** Now your hand is a {bluff-catcher}. It wins when they're bluffing and at no other time.\n- **None of them.** Fold. It doesn't matter how cheap it is.",
+          text: "The turn's the [3d] and they bet $20. You call. The river's the [2s] and they bet $40. The pot's $121 and you have a pair of eights.\n\nHere's the question for this whole business of facing bets. **Of the hands making this bet, which ones lose to mine?** It has three possible answers.\n\n- **Some of the good ones.** They're betting a worse hand for value. That's an easy call, sometimes a raise.\n- **Only the ones with nothing.** Now your hand is a {bluff-catcher}. It wins when they're bluffing and at no other time.\n- **None of them.** Fold. It doesn't matter how cheap it is.",
         },
         {
           kind: "question",
@@ -145,13 +170,13 @@ export const whatYouBeat: Lesson = {
             think: "read",
             concepts: ["bluff-catcher", "value-target"],
             kind: "choice",
-            prompt: "$100, after $25 and $50. What's your pair of eights?",
+            prompt: "$40, after $10 and $20. What's your pair of eights?",
             options: [
               {
                 id: "value",
                 label: "Ahead of some of what they bet for value",
                 verdict: "wrong",
-                why: "Name one. For $100 on the third street, a worse pair would have to think sixes were worth three bets.",
+                why: "Name one. It would have to be somebody who thought a pair of sixes was worth three bets.",
               },
               {
                 id: "catcher",
@@ -223,7 +248,7 @@ export const whatYouBeat: Lesson = {
               },
             ],
             explain:
-              "Twelve of the 46 missed the flush and still beat you. And look at the ones you do beat. How many of them would put in a third bet, for $100?",
+              "Twelve of the 46 missed the flush and still beat you. And look at the ones you do beat. How many of them would put in a third bet?",
           },
         },
       ],
@@ -248,7 +273,7 @@ export const whatYouBeat: Lesson = {
             },
             { say: "Your side, if they fire all the 9-7s and T-9s", sum: "6 + 6", is: 12 },
             { say: "How often you're good", sum: "12 / (46 + 12)", is: 21, unit: "%" },
-            { say: "How often you have to be", sum: "100 / (302 + 100)", is: 25, unit: "%" },
+            { say: "How often you have to be", sum: "40 / (121 + 40)", is: 25, unit: "%" },
           ],
         },
         {
@@ -258,7 +283,7 @@ export const whatYouBeat: Lesson = {
             think: "choose",
             concepts: ["bluff-catcher", "pot-odds"],
             kind: "act",
-            prompt: "$100 to call.",
+            prompt: "$40 to call.",
             options: [
               {
                 id: "fold",
@@ -431,7 +456,7 @@ export const whatYouBeat: Lesson = {
               },
             ],
             explain:
-              "About half and half, and you need 25%. There isn't a single bluff in that list and it's still a clear call. This is top pair beating worse value, so you can skip the next three lessons and put the $60 in.",
+              "About half and half, and you need 25%. There isn't a single bluff in that list and it's still a clear call. Top pair beating worse value. Put the $60 in and save the hard thinking for later.",
           },
         },
       ],
@@ -452,7 +477,7 @@ export const whatYouBeat: Lesson = {
                 think: "read",
                 concepts: ["bluff-catcher"],
                 kind: "choice",
-                prompt: "[Ah 8h], $25, $50, $100. Which of these is on *your* side of the list?",
+                prompt: "[Ah 8h], $10, $20, $40. Which of these is on *your* side of the list?",
                 options: [
                   {
                     id: "acj",
@@ -470,7 +495,7 @@ export const whatYouBeat: Lesson = {
                     id: "kc8",
                     label: "[Kc 8d], every time",
                     verdict: "wrong",
-                    why: "You beat it, but it has a pair of eights. It isn't betting $100 with that.",
+                    why: "You beat it, but it has a pair of eights. It isn't betting a third time with that.",
                   },
                 ],
                 explain: "It has to lose to you *and* be willing to bet. Nine-seven does both.",
@@ -489,7 +514,7 @@ export const whatYouBeat: Lesson = {
                   concepts: ["bluff-catcher", "open-ender"],
                   kind: "choice",
                   prompt:
-                    "They bet $25, $50 and $100 on [Jc 8d 6h 3d 2s]. What's happened to your side of the list?",
+                    "They bet $10, $20 and $40 on [Jc 8d 6h 3d 2s]. What's happened to your side of the list?",
                   options: [
                     {
                       id: "shorter",
@@ -672,7 +697,7 @@ export const whatYouBeat: Lesson = {
         level: 1,
         players: ["reg"],
         street: "river",
-        depth: "normal",
+        depth: "deep",
         position: "out",
         pot: "single",
         multiway: false,
@@ -705,7 +730,7 @@ export const whatYouBeat: Lesson = {
           think: "choose",
           concepts: ["bluff-catcher", "scare-card"],
           kind: "act",
-          prompt: "Third pair now. The reg has bet $25, $60, and now $140 into $212.",
+          prompt: "Third pair now. The reg has bet $12, $30, and now $70 into $105.",
           options: [
             {
               id: "fold",
@@ -733,13 +758,13 @@ export const whatYouBeat: Lesson = {
       ],
     },
     {
-      id: "whale-kings",
-      table: { spot: whaleKings },
+      id: "ace-jack-small-bet",
+      table: { spot: smallLead },
       tags: {
         level: 1,
-        players: ["whale"],
+        players: ["rec"],
         street: "river",
-        depth: "deep",
+        depth: "normal",
         position: "in",
         pot: "single",
         multiway: false,
@@ -748,56 +773,58 @@ export const whatYouBeat: Lesson = {
         {
           id: "name-one",
           think: "read",
-          concepts: ["value-bet"],
-          kind: "choice",
-          prompt: "Name a hand that bets here for value and loses to [Ks Qd].",
+          concepts: ["value-bet", "kicker"],
+          kind: "pick",
+          prompt:
+            "They called $12 and $28, and now they put $30 into $101 on [Js 8d 4c 6h 2s]. Which of these bet for value and lose to your [Ah Jd]?",
           options: [
+            { id: "kj", label: "[Kc Jh]", right: true, why: "Top pair, worse {kicker}." },
+            { id: "jt", label: "[Jc Tc]", right: true },
             {
-              id: "kt",
-              label: "[Kh Th]",
-              verdict: "best",
-              why: "Top pair, thinks it's good, isn't.",
+              id: "j8",
+              label: "[Jh 8h]",
+              right: false,
+              why: "For value, yes. It's two pair, so it beats you.",
             },
-            { id: "k9", label: "[Kh 9h]", verdict: "wrong", why: "Bets for value. Has two pair." },
             {
-              id: "qj",
-              label: "[Qh Jh]",
-              verdict: "wrong",
-              why: "You beat it, but it isn't value. That would be a bluff.",
+              id: "t9",
+              label: "[Th 9h]",
+              right: false,
+              why: "You beat it, but it missed. If it bets, that's a bluff.",
             },
           ],
           explain:
-            "If you can name one quickly and this person really does bet it, you're not catching a bluff. You're winning a pot.",
+            "If you can name one quickly, and this person really does bet it, you aren't catching a bluff. You're just ahead of some of it.",
         },
         {
           id: "move",
           think: "choose",
-          concepts: ["whale", "pot-odds"],
+          concepts: ["pot-odds", "value-target"],
           kind: "act",
-          prompt: "$60 to call, $181 in the middle.",
+          prompt: "$30 to call. $131 out there.",
           options: [
             {
               id: "fold",
               act: "fold",
               verdict: "wrong",
-              why: "You need to win a quarter of the time against somebody who bets king-six.",
+              why: "You need 19%, against somebody who bets a jack this way.",
             },
             {
               id: "call",
               act: "call",
               verdict: "best",
-              why: "Ahead about half the time. No heroics needed.",
+              why: "More worse jacks than two pairs, for less than a third of the pot.",
             },
             {
               id: "raise",
               act: "raise",
-              size: 0.8,
-              verdict: "wrong",
-              why: "The kings that would call are about as many as the two pairs that love it. Take the call.",
+              size: 0.4,
+              verdict: "fine",
+              why: "King-jack may well sigh and pay $95. So does the eight-six that got there on the turn, and it doesn't sigh.",
             },
           ],
           explain:
-            "Worse kings and nines, plenty of them. The two pairs are there as well, which is why a call is plenty.",
+            "About 28 worse jacks and 22 better hands, before you ask why the better ones bet so little. Most people with two pair want more than $30 for it.",
         },
       ],
     },
@@ -838,8 +865,8 @@ export const whatYouBeat: Lesson = {
       ],
     },
     {
-      id: "set-river",
-      table: { spot: setFlushRiver },
+      id: "small-flush",
+      table: { spot: smallFlush },
       tags: {
         level: 2,
         players: ["rec"],
@@ -851,39 +878,62 @@ export const whatYouBeat: Lesson = {
       },
       questions: [
         {
-          id: "price",
-          think: "predict",
-          concepts: ["pot-odds"],
-          kind: "number",
-          prompt: "They've shoved $140 into $121. How often do your sevens need to be good?",
-          hint: "$140, divided by everything once you've called.",
-          answer: 35,
-          within: 3,
-          unit: "%",
-          explain: "140 ÷ (121 + 140 + 140) is 35%.",
+          id: "who-leads",
+          think: "read",
+          concepts: ["trips", "value-bet"],
+          kind: "sort",
+          prompt:
+            "You made a small flush on the turn. The river's the [9s], which pairs the board, and they bet $60 into $105. Here's what might do that. How does [7h 6h] stand?",
+          buckets: [
+            { id: "you", label: "You beat it" },
+            { id: "them", label: "It beats you" },
+          ],
+          items: [
+            {
+              id: "trips",
+              label: "Three nines: A-9, T-9, and suited nines",
+              hands: "A9, Q9s, J9s, T9s, T9o, 98s, 97s",
+              in: "you",
+            },
+            { id: "boats", label: "K-9, 9-9, 3-3, 2-2", hands: "K9, 99, 33, 22", in: "them" },
+            {
+              id: "flushes",
+              label: "A bigger flush",
+              hands: "AhQh, AhJh, AhTh, Ah8h, Ah5h, Ah4h, QhJh, QhTh, JhTh, Jh8h, Th8h",
+              in: "them",
+            },
+          ],
+          explain:
+            "24 each way. With the set of sevens, the hearts arrived and nothing worse wanted to bet. Here somebody with a nine has just made the best hand they've had all night, and they'd like to be paid for it.",
         },
         {
           id: "move",
           think: "choose",
-          concepts: ["bluff-catcher", "scare-card"],
+          concepts: ["pot-odds", "value-bet"],
           kind: "act",
-          prompt: "Check-call, check-call, heart, all in.",
+          prompt: "$60 to call.",
           options: [
             {
               id: "fold",
               act: "fold",
-              verdict: "best",
-              why: "17 flushes. To get to 35% you'd need about nine hands you beat, all shoving. King-jack mostly doesn't.",
+              verdict: "wrong",
+              why: "You need 27%. The nines alone are half of it.",
             },
             {
               id: "call",
               act: "call",
+              verdict: "best",
+              why: "You beat hands that are betting for value. No bluffs required.",
+            },
+            {
+              id: "raise",
+              act: "allin",
               verdict: "wrong",
-              why: "“It's a set” is about your hand. Which of theirs are you calling to beat?",
+              why: "The nines start folding and the full houses don't. You'd be charging the wrong half.",
             },
           ],
           explain:
-            "What would make it a call: you've seen this person shove two pair on a scary river, or shove air. Either one puts real hands on your side. Without that it's a bluff-catcher against somebody who isn't bluffing.",
+            "The board's just as frightening as the one that made you fold a set. What changed is that people love betting three of a kind. If this were a nit who'd check trips on a flush board, the good half disappears and so does the call.",
         },
       ],
     },
@@ -906,9 +956,9 @@ export const whatYouBeat: Lesson = {
           concepts: ["nit", "trips"],
           kind: "sort",
           prompt:
-            "The nit called $30 on [Td 9c 4s], called $70 on the [8h], and leads $200 on the [Tc]. Sort what they could have.",
+            "The nit called $15 on [Td 9c 4s], called $35 on the [8h], and leads $100 on the [Tc]. Sort what they could have.",
           buckets: [
-            { id: "bets", label: "Bets $200" },
+            { id: "bets", label: "Bets $100" },
             { id: "checks", label: "Checks the river" },
           ],
           items: [
@@ -932,7 +982,7 @@ export const whatYouBeat: Lesson = {
           think: "choose",
           concepts: ["nit", "bluff-catcher"],
           kind: "act",
-          prompt: "$200 into $242. You've got [Ad As].",
+          prompt: "$100 into $121. You've got [Ad As].",
           options: [
             {
               id: "fold",
@@ -948,8 +998,7 @@ export const whatYouBeat: Lesson = {
             },
             {
               id: "raise",
-              act: "raise",
-              size: 0.8,
+              act: "allin",
               verdict: "wrong",
               why: "Trip tens has been folding for four hours to have this hand.",
             },
@@ -1072,7 +1121,7 @@ export const whatYouBeat: Lesson = {
           concepts: ["monotone", "range"],
           kind: "choice",
           prompt:
-            "Rewind to the turn. They led $25 on three clubs and now $50 on a blank. What do most of the hands still betting have in common?",
+            "Rewind to the turn. They led $10 on three clubs and now $20 on a blank. What do most of the hands still betting have in common?",
           options: [
             {
               id: "club",

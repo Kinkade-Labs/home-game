@@ -2,22 +2,21 @@
  * The hands this module comes back to. Each is written once, to its last street, and the lessons
  * stop it early with `at`. The ranges the lessons draw from these spots are in ranges.ts.
  */
-import type { Spot } from "../../../spot";
+import { type Spot, vary } from "../../../spot";
 import type { DrillTags } from "../../types";
 
 /** Two callers, one flop: a nit in the cutoff and a rec in the big blind. */
 export const twoCallers: Spot = {
   id: "ranging.two-callers",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "HJ",
   cards: "Ac Kc",
   villains: {
     CO: { type: "nit", notes: "Re-raised once in three hours. It was kings." },
-    BB: { type: "rec", notes: "Showed down aces earlier. He'd just called the raise with them." },
+    BB: { type: "rec", notes: "Showed down aces earlier. She'd just called the raise with them." },
   },
   line: {
-    pre: "HJ raise 20, CO call, BTN fold, SB fold, BB call",
+    pre: "HJ raise 10, CO call, BTN fold, SB fold, BB call",
     flop: { cards: "9s 6d 2c", acts: "BB check" },
   },
 };
@@ -60,7 +59,10 @@ export const aceQueen: Spot = {
   hero: "BTN",
   cards: "Ah Qc",
   villains: {
-    BB: { type: "rec", notes: "Two pair on a wet flop: he couldn't get the raise in fast enough." },
+    BB: {
+      type: "rec",
+      notes: "Two pair on a flop full of draws: she couldn't get the raise in fast enough.",
+    },
   },
   line: {
     pre: "BTN raise 20, BB call",
@@ -72,31 +74,58 @@ export const aceQueen: Spot = {
 /** King-ten on a quiet board, and a river bet. */
 export const kingTen: Spot = {
   id: "ranging.king-ten",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "Kh Th",
   villains: { BB: { type: "reg" } },
   line: {
-    pre: "BTN raise 20, BB call",
-    flop: { cards: "Tc 7d 3s", acts: "BB check, BTN bet 20, BB call" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Tc 7d 3s", acts: "BB check, BTN bet 10, BB call" },
     turn: { card: "6c", acts: "BB check, BTN check" },
-    river: { card: "2h", acts: "BB bet 60" },
+    river: { card: "2h", acts: "BB bet 20" },
   },
+};
+
+/** The same river, and four times the bet. */
+export const kingTenBig = vary(kingTen, {
+  id: "ranging.king-ten-big",
+  line: { river: { card: "2h", acts: "BB bet 80" } },
+});
+
+/** Aces, and somebody who's called twice and checked. */
+export const callCall: Spot = {
+  id: "ranging.call-call",
+  hero: "CO",
+  cards: "As Ad",
+  villains: { BB: { type: "rec" } },
+  line: {
+    pre: "CO raise 10, BB call",
+    flop: { cards: "Qh 8h 3c", acts: "BB check, CO bet 15, BB call" },
+    turn: { card: "4s", acts: "BB check, CO bet 35, BB call" },
+    river: { card: "2d", acts: "BB check" },
+  },
+};
+
+/** A rec re-raises your ace-queen. */
+export const recThreeBet: Spot = {
+  id: "ranging.rec-three-bets",
+  hero: "HJ",
+  cards: "Ad Qd",
+  villains: { BTN: { type: "rec" } },
+  line: { pre: "HJ raise 10, CO fold, BTN raise 35, SB fold, BB fold" },
 };
 
 /** A straight draw that missed, and someone who bet twice and stopped. */
 export const leadCheck: Spot = {
   id: "ranging.lead-then-check",
-  blinds: [2, 5],
-  stack: 800,
+  stack: 300,
   hero: "BTN",
   cards: "Tc 8c",
   villains: { BB: { type: "rec" } },
   line: {
-    pre: "BTN raise 20, BB call",
-    flop: { cards: "Js 9s 4d", acts: "BB bet 25, BTN call" },
-    turn: { card: "2c", acts: "BB bet 50, BTN call" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Js 9s 4d", acts: "BB bet 12, BTN call" },
+    turn: { card: "2c", acts: "BB bet 25, BTN call" },
     river: { card: "6h", acts: "BB check" },
   },
 };
@@ -118,16 +147,15 @@ export const twoSizes: Spot = {
 /** The ace of spades on a board with three of them. */
 export const threeSpades: Spot = {
   id: "ranging.three-spades",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "As Jh",
   villains: { BB: { type: "reg" } },
   line: {
-    pre: "BTN raise 20, BB call",
-    flop: { cards: "Js 8s 3d", acts: "BB check, BTN bet 25, BB call" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Js 8s 3d", acts: "BB check, BTN bet 12, BB call" },
     turn: { card: "5c", acts: "BB check, BTN check" },
-    river: { card: "2s", acts: "BB bet 120" },
+    river: { card: "2s", acts: "BB bet 60" },
   },
 };
 

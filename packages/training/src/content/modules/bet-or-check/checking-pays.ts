@@ -4,20 +4,20 @@ import { IN, IN_3BET, IN_100, OUT_100 } from "./spots";
 
 const topSet: Spot = {
   id: "bet-or-check.kings-full-of-patience",
-  blinds: [2, 5],
-  stack: 1000,
+  stack: 300,
   hero: "BTN",
   cards: "Kd Kc",
   villains: {
     CO: {
-      type: "reg",
+      type: "maniac",
+      tendencies: ["stabs-when-checked-to"],
       notes: "When you check behind, they bet the next street. You've seen it three times tonight.",
     },
   },
   line: {
-    pre: "CO raise 20, BTN raise 70, CO call",
+    pre: "CO raise 10, BTN raise 35, CO call",
     flop: { cards: "Ks 8h 3d", acts: "CO check, BTN check" },
-    turn: { card: "5c", acts: "CO bet 80" },
+    turn: { card: "5c", acts: "CO bet 45" },
   },
 };
 const onFlop = { street: "flop", acts: 1 } as const;
@@ -30,7 +30,7 @@ const topSetStation = vary(topSet, {
   id: "bet-or-check.kings-station",
   villains: { CO: { type: "station" } },
 });
-const topSetShort = vary(topSet, { id: "bet-or-check.kings-short", stack: 300 });
+const topSetShort = vary(topSet, { id: "bet-or-check.kings-short", stack: 120 });
 
 const aceKingManiac: Spot = {
   id: "bet-or-check.ak-maniac-behind",
@@ -44,15 +44,6 @@ const aceKingManiac: Spot = {
   },
 };
 const atFirst = { street: "flop", acts: 0 } as const;
-const aceKingStation = vary(aceKingManiac, {
-  id: "bet-or-check.ak-station-behind",
-  villains: { BTN: { type: "station" } },
-});
-const setOfSevens = vary(aceKingManiac, {
-  id: "bet-or-check.sevens-maniac-behind",
-  cards: "7s 7c",
-});
-
 const acesWet: Spot = {
   id: "bet-or-check.aces-moving-flop",
   hero: "BTN",
@@ -105,7 +96,13 @@ const sevensFull: Spot = {
   stack: 300,
   hero: "BTN",
   cards: "7c 7d",
-  villains: { BB: { type: "rec" } },
+  villains: {
+    BB: {
+      type: "reg",
+      tendencies: ["stabs-when-checked-to"],
+      notes: "If the flop checks through, they bet the turn. Set your watch by it.",
+    },
+  },
   line: {
     pre: "BTN raise 10, BB call",
     flop: { cards: "7s 2h 2c", acts: "BB check, BTN check" },
@@ -128,7 +125,7 @@ export const CHECKING_PAYS: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You re-raised kings, a {reg} called, and the flop is [Ks 8h 3d]. Two kings in your hand, one on the table. They check.",
+          text: "You re-raised kings, a {maniac} called, and the flop is [Ks 8h 3d]. Two kings in your hand, one on the table. They check.",
         },
         {
           kind: "question",
@@ -137,7 +134,7 @@ export const CHECKING_PAYS: Lesson = {
             think: "choose",
             concepts: ["giving-rope", "slowplay"],
             kind: "act",
-            prompt: "$147 in the middle and $930 behind. What do you do with it?",
+            prompt: "$73 in the middle and $265 behind. What do you do with it?",
             options: [
               {
                 id: "check",
@@ -150,18 +147,18 @@ export const CHECKING_PAYS: Lesson = {
                 act: "bet",
                 size: 0.33,
                 verdict: "fine",
-                why: "Queens and jacks probably call it once. Then they start to wonder, and that's about all you'll get from them.",
+                why: "Small pairs and ace-high call it some of the time. Half of what they have just folds, though, and it was all drawing next to dead.",
               },
               {
                 id: "big",
                 act: "bet",
                 size: 0.8,
                 verdict: "wrong",
-                why: "Who calls $120? You have two of the kings and the board has a third. You've mostly bet at people who are leaving.",
+                why: "Who calls $60? You have two of the kings and the board has a third. You've mostly bet at people who are leaving.",
               },
             ],
             explain:
-              "There's one king left in the deck. The hand you'd love them to have is nearly impossible, so your customers are pairs that don't like this flop. They need a reason to feel better, and a check is one.",
+              "There's one king left in the deck. The hand you'd love them to have is nearly impossible. What they mostly have is a small pair, an ace, or nothing, and this person bets nothing all night long. They just need an opening, and a check is one.",
           },
         },
       ],
@@ -182,40 +179,44 @@ export const CHECKING_PAYS: Lesson = {
             think: "predict",
             concepts: ["giving-rope", "value-target"],
             kind: "sort",
-            prompt: "The reg called your re-raise with these. When do they put more in?",
+            prompt: "They called your re-raise with these. When do they put more in?",
             buckets: [
               { id: "bet", label: "If you bet now" },
               { id: "check", label: "If you check now" },
             ],
             items: [
               {
-                id: "ak",
-                label: "A-K",
-                hands: "AK",
+                id: "kings",
+                label: "K-Q, K-J and K-T",
+                hands: "KQ, KJ, KT",
                 in: "bet",
-                why: "It has the last king and it'll pay three times. Checking costs you a street here.",
+                why: "The last king in the deck. It'll pay three times, so checking costs you a street here.",
               },
-              { id: "kq", label: "K-Q suited", hands: "KQs", in: "bet" },
-              { id: "eights", label: "8-8", hands: "88", in: "bet" },
+              { id: "sets", label: "8-8 and 3-3", hands: "88, 33", in: "bet" },
               {
-                id: "queens",
-                label: "Q-Q and J-J",
-                hands: "QQ, JJ",
-                in: "check",
-                why: "They might call one bet. After a check they start to think they're winning.",
+                id: "pairs",
+                label: "7-7 down to 4-4",
+                hands: "77-44",
+                in: ["bet", "check"],
+                why: "They'd pay once either way. After a check they start to think they're winning.",
               },
-              { id: "tens", label: "T-T and 9-9", hands: "TT, 99", in: "check" },
               {
-                id: "ace-high",
-                label: "A-Q and A-J suited",
-                hands: "AQs, AJs",
+                id: "aces",
+                label: "A-J, A-T and A-9",
+                hands: "AJ, AT, A9",
                 in: "check",
-                why: "They fold to a bet. If you check, some of them take a stab, and an ace on the turn is the worst good news they'll get all night.",
+                why: "Half of these fold now. If you check, they bet some and catch an ace with others, which is the worst good news they'll get all night.",
               },
-              { id: "jt", label: "J-T and T-9 suited", hands: "JTs, T9s", in: "check" },
+              {
+                id: "junk",
+                label: "Q-J, and suited J-T, T-9, 9-7, 7-6",
+                hands: "QJ, JTs, T9s, 97s, 76s",
+                in: "check",
+                why: "Bet, and they're gone. Check, and they bluff.",
+              },
             ],
             explain:
-              "8 combos would rather you bet. 40 would rather you checked. The short list pays more each, which is why the small bet isn't crazy. But it's 8 against 40.",
+              "18 combos would rather you bet. 80 would rather you checked. The small pairs don't mind. The short list pays more each, which is why the small bet isn't crazy. But it's 18 against 80.",
           },
         },
       ],
@@ -227,20 +228,20 @@ export const CHECKING_PAYS: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "Take pocket queens and play them both ways, from their chair.\n\n**You bet $50.** They look at the king, sigh, and call once. You bet the turn. They've now seen you re-raise and bet twice. They fold, and they're right.\n\n**You check.** They were braced for ace-king, and it never came. On the turn they bet $80, for value, with some relief. You call. On the river they bet again or call yours, because as far as they're concerned you've got jacks.",
+          text: "Take queen-jack, which has nothing at all, and play it both ways from their chair.\n\n**You bet $25.** Queen-high, no draw, in front of somebody who re-raised. Even this person lets it go.\n\n**You check.** You looked at the flop and tapped the table. On the turn they bet $45, because somebody ought to. You call. On the river there's a good chance they try once more, because queen-high can't win any other way.",
         },
         {
           kind: "compare",
           head: ["They hold", "You bet now", "You check now"],
           rows: [
-            ["[Qs Qh]", "About $50", "$80, and often a river bet"],
-            ["[Ah Js]", "$0", "A stab, or an ace on the turn"],
-            ["[As Kh]", "Three streets", "Two streets"],
+            ["[Qh Js]", "$0", "$45, and maybe a river bluff"],
+            ["[6h 6c]", "$25, then a sigh", "$45, feeling good about it"],
+            ["[Kh Qh]", "Three streets", "Two streets"],
           ],
         },
         {
           kind: "text",
-          text: "Queens only ever had two bets in them. If you spend one on the flop, they put it in unhappily and the second never comes. The check doesn't get an extra street from them. It gets the streets where they think they're winning.\n\nSolvers check hands like this too, mostly so their checks aren't all weak. You've got a simpler reason: this person bets.",
+          text: "King-queen is the hand people think of when they bet, and it's the bottom row. It pays you either way. The top row only pays you if you check, and there are a lot more hands like it.\n\nSolvers check hands like yours sometimes too, mostly so their checks aren't all weak. You've got a simpler reason: this person bets.",
         },
       ],
     },
@@ -270,20 +271,44 @@ export const CHECKING_PAYS: Lesson = {
               },
               {
                 id: "ace",
-                label: "An ace, when it hits ace-queen",
+                label: "An ace, when it hits ace-jack",
                 verdict: "wrong",
-                why: "Ace-queen just went from folding to paying you three streets. You want that card.",
+                why: "Ace-jack just went from folding to paying you for the rest of the hand. You want that card.",
               },
               {
-                id: "queen",
-                label: "A queen, when they have pocket queens",
+                id: "seven",
+                label: "A seven, when they have pocket sevens",
                 verdict: "wrong",
                 why: "They make a set and lose the rest of their stack. It's a lovely card.",
               },
             ],
             explain:
-              "The free card costs nothing here, and some of the cards help you. So the only real price is that street from ace-king.\n\nOn most flops you can't say that. It's why the quiet board comes first when you're thinking of waiting.",
+              "The free card costs nothing here, and some of the cards help you. So the only real price is that street from a king.\n\nOn most flops you can't say that. It's why the quiet board comes first when you're thinking of waiting.",
           },
+        },
+      ],
+    },
+    {
+      id: "does-it-fit",
+      title: "Can you still get it all in?",
+      table: { spot: topSet },
+      blocks: [
+        {
+          kind: "text",
+          text: "There's one more bill to check before you pass up a street. You want their whole stack with this hand, so ask whether it still fits into the streets that are left.",
+        },
+        {
+          kind: "math",
+          title: "You checked, they bet $45, you call",
+          lines: [
+            { say: "In the middle on the river", sum: "73 + 45 + 45", is: 163, unit: "$" },
+            { say: "Behind", sum: "265 - 45", is: 220, unit: "$" },
+            { say: "So the river bet is", sum: "220 / 163", is: 1.3, unit: ":1" },
+          ],
+        },
+        {
+          kind: "text",
+          text: "One big river bet and it's in. Fine. If you'd both sat down with $1,000 it would be closer to six pots, there'd be one street to do it in, and skipping the flop would hurt a lot more. The deeper you are, the sooner a monster has to start betting. There's a lesson on exactly that when we get to stacks.\n\nThe next lesson says to bet your whole range on flops very like this one, and against most people you should. This person's the exception, because they pay more for a check.",
         },
       ],
     },
@@ -294,16 +319,16 @@ export const CHECKING_PAYS: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "The turn is the [5c] and $80 comes in. That's what you paid for. It could be queens feeling good about themselves, nines looking for a cheap fold, or ace-jack with an idea.",
+          text: "The turn is the [5c] and $45 comes in. That's what you paid for. It could be sixes feeling good about themselves, ace-jack with an idea, or queen-jack with no idea at all.",
         },
         {
           kind: "question",
           question: {
-            id: "facing-80",
+            id: "facing-45",
             think: "choose",
             concepts: ["giving-rope"],
             kind: "act",
-            prompt: "$80 to you, into $147.",
+            prompt: "$45 to you, into $73.",
             options: [
               {
                 id: "call",
@@ -316,7 +341,7 @@ export const CHECKING_PAYS: Lesson = {
                 act: "raise",
                 size: 0.7,
                 verdict: "wrong",
-                why: "Ace-king calls. Queens, nines and the bluffs all fold, and those were the whole reason you checked.",
+                why: "King-queen calls. Everything else folds, and everything else was the whole reason you checked.",
               },
               {
                 id: "shove",
@@ -357,7 +382,7 @@ export const CHECKING_PAYS: Lesson = {
             concepts: ["giving-rope", "population-read"],
             kind: "choice",
             prompt:
-              "A rec bets $60 into $90 on the river in two different hands. In one you'd bet the flop and turn. In the other you'd checked both. Where do you call with second pair?",
+              "A rec bets $40 into $60 on the river in two different hands. In one you'd bet the flop and turn. In the other you'd checked both. Where do you call with second pair?",
             options: [
               {
                 id: "second",
@@ -458,20 +483,20 @@ export const CHECKING_PAYS: Lesson = {
                 think: "choose",
                 concepts: ["giving-rope"],
                 kind: "act",
-                prompt: "The reg checks. Quiet flop.",
+                prompt: "The maniac checks. Quiet flop.",
                 options: [
                   {
                     id: "check",
                     act: "check",
                     verdict: "best",
-                    why: "40 combos start betting or paying after a check. 8 would have paid now.",
+                    why: "80 combos start betting or paying after a check. 18 were sure to pay now.",
                   },
                   {
                     id: "small",
                     act: "bet",
                     size: 0.33,
                     verdict: "fine",
-                    why: "One call from the pairs, three from ace-king.",
+                    why: "One call from the pairs, three from a king.",
                   },
                 ],
                 explain: "Nothing to fear, and somebody who bets.",
@@ -482,7 +507,7 @@ export const CHECKING_PAYS: Lesson = {
                 id: "moving",
                 changes: "board",
                 from: "start",
-                say: "Same kings, same reg. The flop is [Ks Qs Th].",
+                say: "Same kings, same maniac. The flop is [Ks Qs Th].",
                 table: { spot: straighteningFlop },
                 question: {
                   id: "moving",
@@ -549,7 +574,7 @@ export const CHECKING_PAYS: Lesson = {
                       act: "bet",
                       size: 0.6,
                       verdict: "best",
-                      why: "Queens call, nines call, eight-seven calls. Start now, there are three streets.",
+                      why: "Queens call, nines call, fours call. Start now, there are three streets.",
                     },
                   ],
                   explain:
@@ -562,26 +587,26 @@ export const CHECKING_PAYS: Lesson = {
                 id: "short",
                 changes: "depth",
                 from: "start",
-                say: "The reg again, but you both started with $300.",
+                say: "The maniac again, but you both started with $120.",
                 table: { spot: topSetShort, at: onFlop },
                 question: {
                   id: "short",
                   think: "predict",
                   concepts: ["spr", "giving-rope"],
                   kind: "choice",
-                  prompt: "$147 in the middle, $230 behind. What does that do to the check?",
+                  prompt: "$73 in the middle, $85 behind. What does that do to the check?",
                   options: [
                     {
                       id: "cheaper",
-                      label: "Makes it cheaper: two bets get it all in anyway",
+                      label: "Makes it cheaper: one bet gets it all in anyway",
                       verdict: "best",
-                      why: "Ace-king was the one hand you lost a street from. Now there's no third street to lose.",
+                      why: "King-queen was the hand you lost a street from. Now one street is all you need.",
                     },
                     {
                       id: "hurry",
                       label: "Rules it out: with this little behind you just shove",
                       verdict: "wrong",
-                      why: "You'll get it in against ace-king whatever you do. Shoving only changes what nines do, and they fold.",
+                      why: "You'll get it in against a king whatever you do. Shoving only changes what the rest do, and they fold.",
                     },
                     {
                       id: "same",
@@ -591,10 +616,10 @@ export const CHECKING_PAYS: Lesson = {
                     },
                   ],
                   explain:
-                    "$110 on the turn and $120 on the river is the whole stack. Waiting costs you nothing against the good hands and still gives the others a chance to do something silly.",
+                    "They bet $45 on the turn, and there's $40 left for the river. Waiting costs you nothing against the good hands and still gives the others a chance to do something silly.",
                 },
                 shift:
-                  "The play stayed the same. The price of it dropped, because with short stacks you didn't need all three streets.",
+                  "The play stayed the same. The price of it dropped, because with short stacks you never needed all three streets.",
               },
             ],
             lesson:
@@ -656,6 +681,7 @@ export const CHECKING_PAYS: Lesson = {
           {
             id: "turn",
             changes: "action",
+            next: true,
             from: "start",
             say: "You check, they bet $20, you call. The turn is the [4d], you check again, and they bet $50. Of course they do.",
             table: { spot: aceKingManiac },
@@ -937,7 +963,7 @@ export const CHECKING_PAYS: Lesson = {
     },
     {
       id: "sevens-full",
-      tags: { ...IN, level: 3, street: "flop", players: ["rec"] },
+      tags: { ...IN, level: 3, street: "flop", players: ["reg"] },
       questions: [],
       whatIf: {
         id: "sevens-full",
@@ -955,14 +981,14 @@ export const CHECKING_PAYS: Lesson = {
                 id: "check",
                 act: "check",
                 verdict: "best",
-                why: "Queen-ten, king-nine and jack-eight have nothing yet. Let them have something.",
+                why: "They have nothing yet, and they'll bet the turn with it. Let them have a go.",
               },
               {
                 id: "small",
                 act: "bet",
                 size: 0.33,
                 verdict: "fine",
-                why: "Pocket pairs and ace-high look you up, and the pot starts growing. Against a station this would be the play.",
+                why: "Pocket pairs and ace-high look you up now and then. Against a rec or a station this would be the play: they weren't going to bet for you, and they were going to call.",
               },
               {
                 id: "big",
@@ -973,13 +999,14 @@ export const CHECKING_PAYS: Lesson = {
               },
             ],
             explain:
-              "A check has two kinds of customer: people who'll bet, and people who are one card short. This flop is mostly the second kind. The case for $7 is real, since $21 is a small pot to have a full house in. It's close.",
+              "A check has two kinds of customer: people who'll bet, and people who are one card short. This reg on this flop is both. Two times in three they fold to $7, so there's not much to collect today.",
           },
         },
         twists: [
           {
             id: "turn",
             changes: "action",
+            next: true,
             from: "start",
             say: "You check. The turn is the [Qh] and they bet $12.",
             table: { spot: sevensFull, at: { street: "turn", acts: 1 } },
@@ -1010,7 +1037,7 @@ export const CHECKING_PAYS: Lesson = {
                 },
               ],
               explain:
-                "That's one name on the check's list turning into money. It bets for you now and it calls the river.",
+                "Not all of it is a queen. Some of that $12 is ace-eight and jack-ten doing what this person does when a flop checks through. You're happy to hear from any of them.",
             },
             shift:
               "Your hand is the same. Theirs went from nothing to something, and that was the whole idea.",
@@ -1018,6 +1045,7 @@ export const CHECKING_PAYS: Lesson = {
           {
             id: "river",
             changes: "action",
+            next: true,
             from: "last",
             say: "You call. The river is the [9s] and they check.",
             table: { spot: sevensFull },
@@ -1037,9 +1065,9 @@ export const CHECKING_PAYS: Lesson = {
                 {
                   id: "bet",
                   act: "bet",
-                  size: 0.8,
+                  size: 0.5,
                   verdict: "best",
-                  why: "So that a queen calls. It bet the turn; it likes itself.",
+                  why: "So that a queen calls, or a nine, or ace-high that can't believe it. The bluffs were folding to anything.",
                 },
               ],
               explain:
@@ -1050,115 +1078,6 @@ export const CHECKING_PAYS: Lesson = {
           },
         ],
         lesson: "Wait while they need a card. Stop waiting when they've got one.",
-      },
-    },
-    {
-      id: "ak-what-if",
-      tags: { level: 2, players: ["maniac"] },
-      questions: [],
-      whatIf: {
-        id: "ak-behind",
-        title: "Top pair, first to act",
-        start: {
-          table: { spot: aceKingManiac, at: atFirst },
-          question: {
-            id: "maniac",
-            think: "predict",
-            concepts: ["giving-rope"],
-            kind: "choice",
-            prompt: "You check to the maniac on [Kc 7h 2s]. What happens most often?",
-            options: [
-              {
-                id: "bet",
-                label: "They bet, with nearly anything",
-                verdict: "best",
-                why: "It's their turn, after all.",
-              },
-              {
-                id: "check",
-                label: "They check, sensing a trap",
-                verdict: "wrong",
-                why: "You're thinking about what they think. They aren't.",
-              },
-              {
-                id: "strong",
-                label: "They bet only a king or better",
-                verdict: "wrong",
-                why: "That's a different player with a different nickname.",
-              },
-            ],
-            explain: "So the check's list is most of a very long list of hands.",
-          },
-        },
-        twists: [
-          {
-            id: "station",
-            changes: "player",
-            from: "start",
-            say: "There's a station behind you now.",
-            table: { spot: aceKingStation, at: atFirst },
-            question: {
-              id: "station",
-              think: "choose",
-              concepts: ["station", "value-bet"],
-              kind: "act",
-              prompt: "Same ace-king, same flop, you're first.",
-              options: [
-                {
-                  id: "check",
-                  act: "check",
-                  verdict: "wrong",
-                  why: "They check behind with a seven they'd have called three bets with.",
-                },
-                {
-                  id: "bet",
-                  act: "bet",
-                  size: 0.75,
-                  verdict: "best",
-                  why: "So that sevens, worse kings and pocket pairs call. Now, and again on the turn.",
-                },
-              ],
-              explain: "One of these two pays when they bet and the other pays when you do.",
-            },
-            shift:
-              "Nothing about your hand or the board. Only which of their buttons is stuck: the maniac's is on bet, the station's is on call.",
-          },
-          {
-            id: "set",
-            changes: "cards",
-            from: "start",
-            say: "Back to the maniac. You have [7s 7c]: a set.",
-            table: { spot: setOfSevens, at: atFirst },
-            question: {
-              id: "set",
-              think: "choose",
-              concepts: ["giving-rope"],
-              kind: "act",
-              prompt: "You're first. The hand's better. Is the plan?",
-              options: [
-                {
-                  id: "check",
-                  act: "check",
-                  verdict: "best",
-                  why: "Same person, same board, same habit.",
-                },
-                {
-                  id: "bet",
-                  act: "bet",
-                  size: 0.75,
-                  verdict: "fine",
-                  why: "They might raise you, which would be delightful. The check gets the junk to pay as well.",
-                },
-              ],
-              explain:
-                "Going from top pair to a set makes you happier about the end of the hand. Their next move is the same either way: they were betting.",
-            },
-            shift:
-              "A much bigger hand and the same play. You'd raise sooner with this one, on the turn or when a draw shows up, because you want all of it.",
-          },
-        ],
-        lesson:
-          "The person decides whether you check. Your hand decides how far you go afterwards.",
       },
     },
     {
@@ -1208,7 +1127,7 @@ export const CHECKING_PAYS: Lesson = {
     {
       id: "say-rope",
       table: { spot: topSet, at: onFlop },
-      tags: { ...IN_3BET, level: 2, street: "flop", players: ["reg"] },
+      tags: { ...IN_3BET, level: 2, street: "flop", players: ["maniac"] },
       questions: [
         {
           id: "defend",
@@ -1218,7 +1137,7 @@ export const CHECKING_PAYS: Lesson = {
           prompt:
             "Your friend saw you check three kings and thinks you're mad. Explain it, and say when they'd be right.",
           model:
-            "There's one king left, so hardly anything can call me. What they mostly have is a pocket pair or ace-high, and this person bets when I check. Nothing on that board can catch me, so waiting's cheap. If the flop had draws on it, or this was someone who only calls, I'd be betting and you'd be right.",
+            "There's one king left, so hardly anything can call me. What they mostly have is a small pair, an ace or nothing, and this person bets all of it when I check. Nothing on that board can catch me, so waiting's cheap. If the flop had draws on it, or this was someone who only calls, I'd be betting and you'd be right.",
           points: [
             "You said which hands a check earns from",
             "You said why the next card doesn't scare you",

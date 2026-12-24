@@ -63,7 +63,7 @@ export const AGAINST_A_RANGE: Lesson = {
       blocks: [
         {
           kind: "text",
-          text: "You raise [Jc Js] to $20 and the button makes it $70. Three hours in, it's the first time he's re-raised anyone.\n\nPut him on a short list: queens or better, and ace-king. Say you both turned your cards over right now and let the board run out. The share of the time you'd win is your {equity}.",
+          text: "You raise [Jc Js] to $10 and the button makes it $35. Three hours in, it's the first time he's re-raised anyone.\n\nPut him on a short list: queens or better, and ace-king. Say you both turned your cards over right now and let the board run out. The share of the time you'd win is your {equity}.",
         },
         {
           kind: "question",
@@ -74,11 +74,11 @@ export const AGAINST_A_RANGE: Lesson = {
             kind: "number",
             prompt:
               "Against queens, kings, aces and ace-king, how often do jacks win? Have a guess.",
-            answer: 37,
+            answer: 36,
             within: 7,
             unit: "%",
             explain:
-              "About 37%. A lot of people say 50 here because it's jacks. Jacks are a big hand against the deck. Against **this** list they're behind, and by the end of the next two screens you'll be able to get to 37 without a computer.",
+              "About 36%. A lot of people say 50 here because it's jacks. Jacks are a big hand against the deck. Against **this** list they're behind, and two screens from now you'll be able to get there without a computer.",
           },
         },
       ],
@@ -95,16 +95,16 @@ export const AGAINST_A_RANGE: Lesson = {
           kind: "compare",
           head: ["Shape", "Favourite wins", "For example"],
           rows: [
-            ["Pair over a smaller pair", "**80%**", "[Qh Qc] v [7d 7s]: 81%"],
+            ["Pair over a smaller pair", "**80%**", "[Qh Qc] v [7d 7s]: 80%"],
             ["One of your cards is in trouble", "**70%**", "A-K v A-Q: 73%. Q-Q v A-J: 71%"],
             ["Two big cards v two small ones", "**60%**", "A-K v 7-6: 61%"],
             ["Pair v two bigger cards", "**55%**", "J-J v A-K: 56%"],
           ],
-          note: "The real numbers wander three points or so either way with suits and gaps. Nobody has ever lost money because they said 70 when it was 73.",
+          note: "The real numbers wander three or four points either way with suits and gaps. Nobody has ever lost money because they said 70 when it was 73.",
         },
         {
           kind: "text",
-          text: "The second one covers two things that feel different and cost the same: sharing a card and losing the kicker, or having one card under their pair and one over it. Either way you've got about three cards left to save you.",
+          text: "The second one covers two things that feel different and cost the same: sharing a card and losing the kicker, or having one card under their pair and one over it. Either way you've got about three cards left to save you.\n\nFour shapes don't cover everything. A pair against two smaller cards is still about 80 ([Kc Ks] v [9d 8d]: 78%). A pair against somebody who needs the very card you've got two of is about 90 ([Ac As] v [Ad Kh]: 93%). And when both kickers are tiny, like ace-three against ace-deuce, the board usually plays for both of you and it's close to a coin.",
         },
         {
           kind: "question",
@@ -173,7 +173,7 @@ export const AGAINST_A_RANGE: Lesson = {
         },
         {
           kind: "text",
-          text: "Dealt out in full it's 36.6%. You were a point away, and all you did was find the middle.\n\nIf the piles aren't even, lean towards the big one. Twice as many hands at 20 as at 55? Go a third of the way up: a bit over 30.",
+          text: "Dealt out in full it's 36%. You were a point and a half away, and all you did was find the middle.\n\nIf the piles aren't even, lean towards the big one. Twice as many hands at 20 as at 55? Go a third of the way up: a bit over 30.",
         },
         {
           kind: "callout",
@@ -197,11 +197,11 @@ export const AGAINST_A_RANGE: Lesson = {
           head: ["He re-raises with", "Jacks win"],
           rows: [
             ["Only aces and kings", "19%"],
-            ["Queens or better, ace-king", "37%"],
+            ["Queens or better, ace-king", "36%"],
             ["Tens or better, ace-queen or better", "47%"],
-            ["Any fives or better, any suited ace, most big cards", "65%"],
+            ["Fives or better, any suited ace, ace-seven and up, most big cards", "65%"],
           ],
-          note: "The first list is two hands long. The last is about a fifth of the deck. Your cards are the same all the way down.",
+          note: "The first list is two hands long. The last is nearly a fifth of everything he can be dealt. Your cards are the same all the way down.",
         },
         {
           kind: "tool",
@@ -217,7 +217,7 @@ export const AGAINST_A_RANGE: Lesson = {
             concepts: ["equity", "overpair"],
             kind: "choice",
             prompt:
-              "Keep him on queens or better and ace-king. Swap your jacks for eights. What happens to your 37%?",
+              "Keep him on queens or better and ace-king. Swap your jacks for eights. What happens to your 36%?",
             options: [
               {
                 id: "drops",
@@ -239,7 +239,7 @@ export const AGAINST_A_RANGE: Lesson = {
               },
             ],
             explain:
-              "Jacks win 37%, tens 37%, eights 36%. There isn't a nine, ten or jack in his range for them to beat. Strength isn't something your cards have. It's how many of **his** hands they get past.",
+              "Jacks, tens and eights all win 36%. There isn't a nine, ten or jack in his range for them to beat. Strength isn't something your cards have. It's how many of **his** hands they get past.",
           },
         },
       ],
@@ -261,10 +261,11 @@ export const AGAINST_A_RANGE: Lesson = {
             ["{open-ender|Open-ender}", "1 in 3", "34%"],
             ["Two {overcard|overcards}", "1 in 4", "26%"],
             ["One pair v two pair", "1 in 4", "26%"],
-            ["Smaller pair", "1 in 5", "18%"],
+            ["Smaller pair, using the board", "1 in 5", "20%"],
+            ["Smaller pair, both in your hand", "1 in 11", "9%"],
             ["Same pair, worse kicker", "1 in 8", "13%"],
           ],
-          note: "Worked out for typical hands. Yours will be a couple of points either side, depending on backdoors and overcards.",
+          note: "Worked out for typical hands. Yours will be a couple of points either side, depending on backdoors and overcards. The two smaller pairs get mixed up a lot. Against a queen on [Qh 8s 3c], ace-eight has five cards that save it. Pocket nines have two.",
         },
         {
           kind: "question",
@@ -360,7 +361,7 @@ export const AGAINST_A_RANGE: Lesson = {
           kind: "what-if",
           whatIf: {
             id: "jacks-run",
-            title: "$50 more to see a flop",
+            title: "$25 more to see a flop",
             start: {
               table: { spot: jacks },
               question: {
@@ -369,7 +370,7 @@ export const AGAINST_A_RANGE: Lesson = {
                 concepts: ["equity", "pot-odds"],
                 kind: "act",
                 prompt:
-                  "$97 in the middle, $50 to you, so you need about one in three. It's the man who hasn't re-raised in three hours.",
+                  "$48 in the middle, $25 to you. Two of those in there, plus yours: about one in three. It's the man who hasn't re-raised in three hours.",
                 options: [
                   {
                     id: "fold",
@@ -381,12 +382,12 @@ export const AGAINST_A_RANGE: Lesson = {
                     id: "call",
                     act: "call",
                     verdict: "best",
-                    why: "37% against queens-plus and ace-king, and $930 behind for the times you flop a jack.",
+                    why: "36% against queens-plus and ace-king, and $365 behind him for the times you flop a jack.",
                   },
                   {
                     id: "raise",
                     act: "raise",
-                    to: 180,
+                    to: 90,
                     verdict: "wrong",
                     why: "The hands that call or shove are the ones that have you at 20%. Ace-king might fold, and that was the pile you were doing fine against.",
                   },
@@ -424,7 +425,7 @@ export const AGAINST_A_RANGE: Lesson = {
                     {
                       id: "raise",
                       act: "raise",
-                      to: 180,
+                      to: 90,
                       verdict: "best",
                       why: "About 65% against what he does this with, and he isn't known for folding.",
                     },
@@ -433,7 +434,7 @@ export const AGAINST_A_RANGE: Lesson = {
                     "Now most of his list is smaller pairs, one overcard and general nonsense. Your 20s became 80s. With the best hand and a customer, put more in.",
                 },
                 shift:
-                  "Two jacks, $50, same seats. Your hand went from an underdog to nearly a two-to-one favourite because the list got longer.",
+                  "Two jacks, $25, same seats. Your hand went from an underdog to nearly a two-to-one favourite because the list got longer.",
               },
               {
                 id: "reg",
@@ -458,7 +459,7 @@ export const AGAINST_A_RANGE: Lesson = {
                       id: "half",
                       label: "Around half",
                       verdict: "best",
-                      why: "51%. Some 20s, a big pile of 55s, and a few 70s.",
+                      why: "50%. Some 20s, a big pile of 55s, and a few 70s.",
                     },
                     {
                       id: "two-thirds",
@@ -468,7 +469,7 @@ export const AGAINST_A_RANGE: Lesson = {
                     },
                   ],
                   explain:
-                    "51%, and calling is the ordinary play: ahead of enough, behind enough. Raising again folds the wheel aces you beat and keeps the queens.",
+                    "Dead on 50%, and calling is the ordinary play: ahead of enough, behind enough. Raising again folds the wheel aces you beat and keeps the queens.",
                 },
                 shift:
                   "The middle case. Still a call, as it was against the nit, but there you were scraping past the price and here you're well clear of it.",
@@ -491,10 +492,10 @@ export const AGAINST_A_RANGE: Lesson = {
                   within: 6,
                   unit: "%",
                   explain:
-                    "22% against the pairs, 40% against ace-king, 31% overall. Jacks had 37%. That's a small gap for hands people think of as worlds apart.",
+                    "22% against the pairs, 41% against ace-king, 31% overall. Jacks had 36%. That's a small gap for hands people think of as worlds apart.",
                 },
                 shift:
-                  "You gave up two jacks for six-high and lost six points. Against a list this strong nearly everything's an underdog, so raw equity stops telling hands apart and what happens after the flop starts to matter.",
+                  "You gave up two jacks for six-high and lost five points. Against a list this strong nearly everything's an underdog, so raw equity stops telling hands apart and what happens after the flop starts to matter.",
               },
             ],
             lesson: "Your two cards don't have a number. They have a number against somebody.",
@@ -626,13 +627,13 @@ export const AGAINST_A_RANGE: Lesson = {
               id: "maniac-raises",
               label: "A maniac re-raises for the third time in a row",
               verdict: "wrong",
-              why: "His list is long. Ace-king is about 62% against it.",
+              why: "His list is long. Ace-king is about 61% against it.",
             },
             {
               id: "reg-reraises",
               label: "A reg on the button re-raises",
               verdict: "fine",
-              why: "It drops, to around half. He does this with worse aces too.",
+              why: "It drops, to around 55. He does this with worse aces too.",
             },
           ],
           explain:
@@ -682,14 +683,14 @@ export const AGAINST_A_RANGE: Lesson = {
             { id: "sets", label: "Sevens and deuces", hands: "77, 22", in: "crushed" },
             {
               id: "slow",
-              label: "Aces and kings he just called with",
-              hands: "AA, KK",
-              in: ["crushed"],
+              label: "Aces, kings and jacks he just called with",
+              hands: "AA, KK, JJ",
+              in: "crushed",
               why: "Most people re-raise these. Give him all of them for now and see if it matters.",
             },
           ],
           explain:
-            "28 at about 80%, 9 at about even, 18 at about 10%. Half his list is hands you've got in bad shape, and that's with every aces and kings combo left in.",
+            "28 at about 80%, 9 at about even, 21 at about 10%. Half his list is hands you've got in bad shape, and that's with every slow-played monster left in.",
         },
         {
           id: "estimate",
@@ -697,11 +698,11 @@ export const AGAINST_A_RANGE: Lesson = {
           concepts: ["equity"],
           kind: "number",
           prompt: "Half the pile at 80, a third at 10, the rest at 50. Roughly what do you win?",
-          answer: 52,
+          answer: 50,
           within: 7,
           unit: "%",
           explain:
-            "40 from the first pile, 3 from the second, about 8 from the third: 51. Dealt out in full it's 51.6%. You just did in your head what the software does.",
+            "40 from the first pile, 3 or so from the second, about 8 from the third: 51. Dealt out in full it's 49%. You just did in your head what the software does, and you were two points off.",
         },
         {
           id: "move",
@@ -720,11 +721,11 @@ export const AGAINST_A_RANGE: Lesson = {
               id: "call",
               act: "call",
               verdict: "best",
-              why: "You need 45% and you've got about 52. If he re-raises kings and aces, it's more.",
+              why: "You need 45% and you've got about 50. If he'd have re-raised kings, aces and jacks, it's over 60.",
             },
           ],
           explain:
-            "A quarter of a bet was in there, plus two: 1 in 2.23, which is 45%. You clear it by a few points against a range that includes every scary hand. Take king-jack and ace-jack away, though, and you'd be folding.",
+            "A quarter of a bet was in there, plus two: 1 in 2.23, which is 45%. You clear it by four or five points against a range that includes every scary hand. Take king-jack and ace-jack away, though, and you'd be folding.",
         },
       ],
     },
@@ -744,7 +745,7 @@ export const AGAINST_A_RANGE: Lesson = {
               id: "barely-ahead",
               label: "The good half only pays 55% and the bad half only 20%",
               verdict: "best",
-              why: "Ahead of half isn't half. The good pile is nearly a coin flip and the bad pile is a disaster. 37%.",
+              why: "Ahead of half isn't half. The good pile is nearly a coin flip and the bad pile is a disaster. 36%.",
             },
             {
               id: "nothing-wrong",
@@ -760,7 +761,7 @@ export const AGAINST_A_RANGE: Lesson = {
             },
           ],
           explain:
-            "Before the river “ahead” doesn't pay anything. You're ahead of ace-king by a hair and behind queens by a mile, so the average lands at 37% and it's a fold. On the river it's different: ahead is ahead, and beating half of it is winning half the time.",
+            "Before the river “ahead” doesn't pay anything. You're ahead of ace-king by a hair and behind queens by a mile, so the average lands at 36% and it's a fold. On the river it's different: ahead is ahead, and beating half of it is winning half the time.",
         },
       ],
     },
@@ -784,7 +785,7 @@ export const AGAINST_A_RANGE: Lesson = {
                 id: "fold",
                 act: "fold",
                 verdict: "best",
-                why: "45% needed. Against queens-plus and ace-king you have 37, and he may not even have the ace-king.",
+                why: "45% needed. Against queens-plus and ace-king you have 36, and he may not even have the ace-king.",
               },
               {
                 id: "call",
@@ -794,7 +795,7 @@ export const AGAINST_A_RANGE: Lesson = {
               },
             ],
             explain:
-              "He isn't doing this with nines. Middle of 20 and 55, and the price wants 45. Eight points short with nothing left to win later.",
+              "He isn't doing this with nines. Middle of 20 and 55, and the price wants 45. Eight or nine points short, with nothing left to win later.",
           },
         },
         twists: [
@@ -828,7 +829,7 @@ export const AGAINST_A_RANGE: Lesson = {
                 "Smaller pairs at 80, one overcard at 70, two overcards at 55, and some bigger pairs. The middle of all that is about 65%.",
             },
             shift:
-              "The price is what it was, 45%. Your jacks went from 37 to about 65 because he shoves things you beat.",
+              "The price is what it was, 45%. Your jacks went from 36 to about 65 because he shoves things you beat.",
           },
           {
             id: "ace-queen",
@@ -853,7 +854,7 @@ export const AGAINST_A_RANGE: Lesson = {
                   id: "call",
                   act: "call",
                   verdict: "best",
-                  why: "About 58% against that list. Against the nit's list it'd be 25%.",
+                  why: "About 58% against that list. Against the nit's list it'd be 24%.",
                 },
               ],
               explain:
@@ -887,7 +888,7 @@ export const AGAINST_A_RANGE: Lesson = {
               id: "ace-king",
               label: "Ace-king",
               in: "six-five",
-              why: "40% with six-five, 26% with ace-queen. Sharing the ace is poison.",
+              why: "41% with six-five, 26% with ace-queen. Sharing the ace is poison.",
             },
             {
               id: "tens",

@@ -8,6 +8,7 @@ import { overbets } from "./overbet";
 import { smallBets } from "./small";
 import { theMiddle } from "./the-middle";
 import { theirNumber } from "./their-number";
+import { twoShapes } from "./two-shapes";
 import { twoTargets } from "./two-targets";
 
 export const BET_SIZING: Module = {
@@ -22,6 +23,7 @@ export const BET_SIZING: Module = {
     theirNumber,
     smallBets,
     bigBets,
+    twoShapes,
     overbets,
     theMiddle,
     dollars,
