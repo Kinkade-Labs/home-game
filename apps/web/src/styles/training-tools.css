@@ -1,0 +1,1276 @@
+/* Training: the tools and the drills hub (../training/tools, ../training/drill-hub). Class names of
+   its own (`tl-…`, `dh-…`); the grid, the strips and the buttons are training.css's. The tools are
+   laid out by the room they're given, since they also sit inside lessons. */
+
+.tl {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--s-20);
+}
+.tl > * {
+  min-width: 0;
+}
+.tl-say {
+  max-width: 34ch;
+  font-size: var(--t-24);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+  transition: opacity var(--fast) var(--ease) 120ms;
+}
+.tl-say[aria-busy] {
+  opacity: 0.55;
+}
+.tl-say {
+  color: var(--text-2);
+}
+.tr .tl-say strong {
+  color: var(--text);
+  font-weight: 500;
+}
+.tl h3 {
+  font-size: var(--t-16);
+  font-weight: 600;
+}
+.tl-means {
+  color: var(--text-2);
+  max-width: 60ch;
+  text-wrap: pretty;
+}
+.tl-wait {
+  min-height: 320px;
+  color: var(--text-3);
+}
+
+/* money */
+.tl-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-12);
+}
+.tl-money label {
+  display: block;
+  margin-bottom: var(--s-4);
+  color: var(--text-2);
+  font-size: var(--t-14);
+}
+.tl-money > div {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  height: 52px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-ctl);
+  background: var(--bg-sunk);
+}
+.tl-money > div:focus-within {
+  border-color: var(--amber-line);
+}
+.tl-money button {
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font-size: var(--t-20);
+}
+.tl-money button:disabled {
+  opacity: 0.3;
+}
+.tl-money div > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-3);
+  font: 400 var(--t-20) / 1 var(--mono);
+}
+.tl-money i {
+  font-style: normal;
+}
+.tl-money input {
+  width: 4ch;
+  min-width: 0;
+  field-sizing: content;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--text);
+  font-size: var(--t-24);
+}
+.tr .tl-money input:focus-visible {
+  outline: 0;
+}
+
+/* switches, loose buttons, selects */
+.tl-seg {
+  display: flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--bg-sunk);
+  border: 1px solid var(--line);
+}
+.tl-seg button {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 var(--s-4);
+  border: 0;
+  border-radius: var(--r-ctl);
+  background: none;
+  color: var(--text-2);
+  font-size: var(--t-15);
+}
+.tl-seg button[aria-pressed="true"] {
+  background: var(--surface-3);
+  color: var(--text);
+  font-weight: 500;
+}
+.tl-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-8);
+}
+.tl-quick button {
+  flex: 1 0 auto;
+  min-width: 48px;
+  min-height: 44px;
+  padding: 0 var(--s-12);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+  font-size: var(--t-15);
+}
+.tl-quick button[aria-pressed="true"] {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+.tl-pick {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+}
+.tl-pick select {
+  appearance: none;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 34px 0 var(--s-12);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+  color: var(--text);
+  font: 400 var(--t-16) var(--sans);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.tl-pick select:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+.tl-pick .tr-i {
+  position: absolute;
+  right: 10px;
+  top: 13px;
+  color: var(--text-3);
+  pointer-events: none;
+}
+
+/* cards in their places, and the pad */
+.tl-cards {
+  display: grid;
+  gap: var(--s-12);
+}
+.tl-hands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-16) var(--s-12);
+}
+.tl-hands .l {
+  display: flex;
+  gap: var(--s-8);
+  align-items: baseline;
+  margin-bottom: var(--s-4);
+  color: var(--text-2);
+  font-size: var(--t-14);
+}
+.tl-hands .l small {
+  color: var(--text-3);
+  font-size: var(--t-13);
+}
+.tl-hands [role="group"] > div {
+  display: flex;
+  gap: 4px;
+}
+.tl-hands .slot {
+  position: relative;
+  width: 44px;
+  height: 60px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+}
+.tl-hands .slot[data-street] {
+  margin-left: 4px;
+}
+.tl-hands .slot .tr-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border-radius: 6px;
+  font-size: 23px;
+  line-height: 1;
+}
+.tl-hands .slot .tr-card i {
+  font-size: 21px;
+}
+.tl-hands .gap {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border: 1.5px dashed var(--line-2);
+  border-radius: 6px;
+  color: var(--text-3);
+  font: 600 23px / 1 var(--fig);
+}
+.tl-hands .slot[aria-expanded="true"] > * {
+  box-shadow: 0 0 0 2px var(--amber);
+  border-color: transparent;
+}
+.tl-hands .slot[aria-expanded="true"] .gap {
+  color: var(--text);
+}
+.tl-pad {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 420px;
+  padding: var(--s-8);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  animation: tr-in var(--fast) var(--ease);
+}
+.tl-pad button {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--surface-3);
+  font: 600 var(--t-20) / 1 var(--fig);
+}
+.tl-pad button:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+.tl-pad .r[aria-pressed="true"] {
+  background: var(--amber);
+  color: var(--amber-ink);
+}
+.tl-pad > div {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.2fr);
+  gap: 6px;
+}
+.tl-pad [data-s] {
+  background: var(--card-face);
+  color: var(--card-black);
+  font: 400 26px / 1 var(--sans);
+}
+.tl-pad [data-s="h"],
+.tl-pad [data-s="d"] {
+  color: var(--card-red);
+}
+.tr[data-suits="four"] .tl-pad [data-s="d"] {
+  color: #2a5fb8;
+}
+.tr[data-suits="four"] .tl-pad [data-s="c"] {
+  color: #237a4b;
+}
+.tl-pad .done {
+  background: none;
+  color: var(--text-2);
+  font: 400 var(--t-15) / 1 var(--sans);
+}
+.tl-deal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-4) var(--s-20);
+  color: var(--text-2);
+  font-size: var(--t-14);
+}
+.tl-cards + .tl-deal {
+  margin-top: calc(-1 * var(--s-12));
+}
+.tl-deal > span:first-child:not(.tl-pick) {
+  flex: 1 1 180px;
+}
+
+/* lengths */
+.tl-bar {
+  display: flex;
+  gap: 2px;
+}
+.tl-bar > span {
+  display: grid;
+  gap: var(--s-4);
+  flex: 1 1 0;
+  min-width: 52px;
+}
+.tl-bar b {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  background: var(--surface-3);
+  font-size: var(--t-16);
+  font-weight: 400;
+  white-space: nowrap;
+}
+.tl-bar > :first-child b {
+  border-radius: 7px 0 0 7px;
+}
+.tl-bar > :last-child b {
+  border-radius: 0 7px 7px 0;
+}
+.tl-bar > :only-child b {
+  border-radius: 7px;
+}
+.tl-bar [data-lit] b {
+  background: var(--amber);
+  color: var(--amber-ink);
+  font-weight: 700;
+}
+.tl-bar small {
+  color: var(--text-2);
+  font-size: var(--t-13);
+  line-height: 1.25;
+}
+.tl-figs {
+  display: grid;
+}
+.tl-figs > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--s-16);
+  padding: var(--s-12) 0;
+  border-top: 1px solid var(--line);
+}
+.tl-figs dt {
+  color: var(--text-2);
+}
+.tl-figs dd {
+  text-align: right;
+}
+.tl-figs dd b {
+  font-size: var(--t-20);
+  font-weight: 400;
+}
+.tl-figs > div:has(small) dd {
+  display: contents;
+}
+.tl-figs small {
+  grid-column: 1 / -1;
+  margin-top: calc(-1 * var(--s-16));
+  text-align: left;
+  color: var(--text-3);
+  font-size: var(--t-13);
+}
+.tl-short {
+  display: grid;
+  gap: var(--s-12);
+  padding-top: var(--s-20);
+  border-top: 1px solid var(--line);
+}
+.tl table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.tl table :is(th, td) {
+  height: 44px;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+  text-align: right;
+  white-space: nowrap;
+}
+.tl table :is(th, td):first-child {
+  text-align: left;
+}
+.tl table thead th {
+  height: 32px;
+  color: var(--text-3);
+  font-size: var(--t-13);
+}
+.tl table th button {
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.tl table tr[data-on] :is(th, td) {
+  color: var(--amber);
+}
+
+/* the strip with its parts to tap */
+.tl-strip {
+  display: grid;
+  gap: var(--s-12);
+}
+.tl-strip .strip [data-dim] {
+  opacity: 0.28;
+}
+.tl-strip ul {
+  display: grid;
+}
+.tr .tl-strip li {
+  display: block;
+}
+.tl-strip li :is(button, div) {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: var(--s-12);
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 5px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  text-align: left;
+  line-height: 1.3;
+}
+.tl-strip li:first-child > * {
+  border-top: 0;
+}
+.tl-strip li i {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  color: #0b0f16;
+  font: 700 var(--t-14) / 1 var(--mono);
+}
+.tl-strip li i[data-tone="air"] {
+  color: #fff;
+}
+.tl-strip li small {
+  display: block;
+  font-size: var(--t-13);
+}
+.tr .tl-strip li b {
+  display: inline;
+  font-size: var(--t-16);
+  font-weight: 400;
+}
+.tl-strip button[aria-pressed="true"] {
+  color: var(--amber);
+}
+.tl-key small.fig {
+  min-width: 4ch;
+  text-align: right;
+}
+.tl-key li > span {
+  min-height: 36px;
+}
+.tl-key li > span > span {
+  flex: 1;
+}
+
+/* who */
+.tl-who {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+.tl-who button {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 6px 0 4px;
+  border: 0;
+  border-radius: var(--r-ctl);
+  background: none;
+  color: var(--text-2);
+  font-size: var(--t-12);
+  line-height: 1.2;
+}
+.tl-who .tr-face {
+  width: 34px;
+  height: 34px;
+  opacity: 0.62;
+  transition: opacity var(--fast) var(--ease);
+}
+.tl-who button[aria-pressed="true"] {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.tl-who button[aria-pressed="true"] .tr-face {
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--amber);
+}
+.tl-from {
+  display: grid;
+  gap: var(--s-12);
+}
+.tl-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-8);
+}
+.tl-picks .tl-pick {
+  flex: 1 1 150px;
+}
+
+/* the hand so far, and what's left after each street */
+.tl-line {
+  display: grid;
+}
+.tl-line li {
+  display: grid;
+  gap: var(--s-8);
+  padding: var(--s-12) 0 var(--s-8);
+  border-top: 1px solid var(--line);
+}
+.tl-line .what {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-8);
+}
+.tl-line .what h3 {
+  flex: 0 0 46px;
+}
+.tl-line li:first-child .what h3 {
+  flex: 1 0 100%;
+}
+.tl-line .what .tl-pick {
+  flex: 1 1 120px;
+}
+.tl-stuck {
+  color: var(--text-3);
+  font-size: var(--t-15);
+  line-height: 44px;
+}
+.tl-line .left {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--s-4) 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.tl-line .says {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-12);
+  color: var(--text-2);
+  font-size: var(--t-14);
+}
+.tl-line .says b {
+  font-weight: 400;
+}
+.tl-line [data-on] .says {
+  color: var(--text);
+}
+.tl-line [data-on] .says span:first-child::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 8px 1px 0;
+  border-radius: 50%;
+  background: var(--amber);
+}
+.tl-mini {
+  display: block;
+  border-radius: 4px;
+  background: var(--bg-sunk);
+  overflow: hidden;
+}
+.tr .tl-mini .strip {
+  height: 16px;
+  gap: 1px;
+  border-radius: 4px;
+  overflow: hidden;
+  transition: width 420ms var(--ease);
+}
+.tr .tl-mini .strip span {
+  min-width: 1px;
+  border-radius: 0;
+}
+.tr .tl-mini .strip .plain {
+  flex-grow: 1;
+  background: var(--text-3);
+}
+.tl-everyone ul {
+  display: grid;
+}
+.tl-everyone button {
+  display: grid;
+  grid-template-columns: 28px 58px minmax(0, 1fr) 4ch;
+  align-items: center;
+  gap: var(--s-8);
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  text-align: left;
+  font-size: var(--t-15);
+}
+.tl-everyone .fig {
+  text-align: right;
+  font-weight: 400;
+}
+.tl-everyone button[aria-pressed="true"] .nm {
+  color: var(--amber);
+}
+.tl-theirs {
+  display: grid;
+  align-content: start;
+  gap: var(--s-16);
+}
+.tl-two > div {
+  display: grid;
+  align-content: start;
+  gap: var(--s-20);
+}
+.tl-theirs .live {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+/* A hand they only sometimes have is dimmer the rarer it is: after a street or two that's most of
+   them, and half-filled squares would be all you saw. */
+.tr .tl .tr-grid button[data-part] {
+  color: hsl(0 0% calc((58% - var(--w)) * 1000) / calc(48% + var(--w)));
+  text-shadow: none;
+}
+.tr .tl .tr-grid button[data-part]:is([data-tone="air"], [data-tone="gone"]) {
+  color: #fff;
+}
+.tr .tl .tr-grid button[data-part]::before {
+  inset: 0;
+  background: var(--surface);
+  opacity: calc(100% - var(--w));
+}
+
+.tl .slide {
+  margin-inline: 0;
+}
+
+/* a range in writing */
+.tl-notation label {
+  display: grid;
+  gap: var(--s-4);
+  color: var(--text-2);
+  font-size: var(--t-14);
+}
+.tl-notation input {
+  width: 100%;
+  height: 48px;
+  padding: 0 var(--s-12);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-ctl);
+  background: var(--bg-sunk);
+  color: var(--text);
+  font: 400 var(--t-16) var(--mono);
+}
+.tl-notation input[aria-invalid="true"] {
+  border-color: var(--down);
+}
+.tl-notation small {
+  color: var(--down);
+  font-size: var(--t-13);
+}
+.tl-paint .families button[aria-pressed="true"] {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+/* outs */
+.tl-outs {
+  display: grid;
+  gap: var(--s-20);
+}
+.tl-outs h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-12);
+  margin-bottom: var(--s-8);
+  font-weight: 500;
+}
+.tl-outs h3 b {
+  font-weight: 400;
+  white-space: nowrap;
+}
+.tl-outs p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tl-outs .tr-card {
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 5px;
+  font-size: var(--t-18);
+}
+.tl-outs [data-not] h3 {
+  color: var(--text-2);
+}
+.tl-outs [data-not] h3 b {
+  color: var(--down);
+}
+.tl-outs [data-not] .tr-card {
+  opacity: 0.6;
+}
+.tl-outs [data-not="not an out"] .tr-card {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+.tl-outs [data-not]:not([data-not="not an out"]) h3 b {
+  color: var(--text-2);
+}
+
+/* combos */
+.tl-blocks {
+  display: grid;
+  gap: var(--s-8);
+}
+.tl-blocks li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-12);
+  color: var(--text-2);
+}
+.tl-blocks b {
+  color: var(--text);
+  font-weight: 400;
+}
+.tl-count button {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto 18px;
+  align-items: center;
+  gap: var(--s-12);
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  text-align: left;
+}
+.tl-count button:disabled {
+  color: var(--text-3);
+  cursor: default;
+}
+.tl-count button > b {
+  font: 600 var(--t-18) / 1 var(--fig);
+}
+.tl-count .fig b {
+  font-weight: 400;
+}
+.tl-count s {
+  color: var(--text-3);
+  margin-right: 4px;
+}
+.tl-count .bar {
+  position: relative;
+  height: 12px;
+}
+.tl-count .bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: var(--hatch), var(--surface);
+}
+.tl-count .bar i[data-on] {
+  background: var(--amber);
+}
+.tl-count .tr-i {
+  color: var(--text-3);
+}
+.tl-count p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: var(--s-4) 0 var(--s-16);
+}
+
+/* ===== the page round them ===== */
+.tl-page {
+  display: grid;
+  gap: var(--s-20);
+}
+.tl-page > * {
+  min-width: 0;
+}
+.tl-page nav ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-8);
+}
+.tl-page nav li a {
+  display: grid;
+  align-content: center;
+  min-height: 44px;
+  padding: 0 var(--s-12);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+  text-align: center;
+  text-decoration: none;
+}
+.tl-page nav b {
+  font-weight: 400;
+}
+.tl-page nav li span {
+  display: none;
+}
+.tl-page nav a[aria-current] {
+  border-color: var(--amber);
+}
+.tl-page nav a[aria-current] b {
+  color: var(--amber);
+  font-weight: 500;
+}
+.tl-tool > h1 {
+  margin-bottom: var(--s-12);
+  color: var(--text-2);
+  font: 400 var(--t-16) / 1.3 var(--mono);
+}
+
+@container (min-width: 480px) {
+  .tl-figs {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--s-20);
+  }
+  .tl-figs > div {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--s-4);
+  }
+  .tl-figs dd {
+    text-align: left;
+  }
+  .tl-figs dd b {
+    font-size: 28px;
+  }
+  .tl-figs small {
+    margin: 0;
+  }
+}
+@media (min-width: 1000px) {
+  .tl-page {
+    grid-template-columns: 210px minmax(0, 1fr);
+    gap: var(--s-64);
+  }
+  .tl-page nav {
+    position: sticky;
+    top: var(--s-24);
+    align-self: start;
+  }
+  .tl-page nav ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-top: var(--s-8);
+  }
+  .tl-page nav li a {
+    padding: var(--s-12);
+    border: 0;
+    background: none;
+    text-align: left;
+  }
+  .tl-page nav li a:hover {
+    background: var(--surface);
+  }
+  .tl-page nav li a[aria-current] {
+    background: var(--surface-2);
+  }
+  .tl-page nav li span {
+    display: block;
+    color: var(--text-3);
+    font-size: var(--t-14);
+    line-height: 1.35;
+  }
+  .tl-page .tl-say {
+    font-size: 28px;
+    max-width: 44ch;
+  }
+  .tl-page .tl:not(.tl-two) {
+    max-width: 640px;
+  }
+}
+/* grid items can't see their own container, so the two columns go by the page */
+@media (min-width: 1180px) {
+  .tl-page .tl-two {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+    column-gap: var(--s-48);
+    align-items: start;
+  }
+  .tl-page .tl-two > .tl-say {
+    grid-column: 1 / -1;
+  }
+  .tl-page .tl-two > .tl-theirs {
+    grid-area: 2 / 2 / span 3;
+  }
+  .tl-page .tl-two > :not(.tl-say, .tl-theirs) {
+    grid-column: 1;
+  }
+}
+
+/* ===== the drills hub ===== */
+.dh .tr-top h1 {
+  font-size: var(--t-18);
+  font-weight: 500;
+}
+.dh > main {
+  display: grid;
+  gap: var(--s-32);
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--s-20) var(--s-16) var(--s-48);
+}
+.dh h2 {
+  font-size: var(--t-24);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.dh-due {
+  gap: var(--s-8);
+}
+.dh-due .go {
+  flex-wrap: wrap;
+  margin-top: var(--s-12);
+  gap: var(--s-8) var(--s-20);
+}
+.dh-head p,
+.dh-none p {
+  margin-top: var(--s-4);
+  color: var(--text-2);
+  font-size: var(--t-15);
+  max-width: 52ch;
+  text-wrap: pretty;
+}
+.dh-cols,
+.dh-cols aside {
+  display: grid;
+  align-content: start;
+  gap: var(--s-48);
+}
+.dh-cols > *,
+.dh-cols aside > * {
+  min-width: 0;
+}
+.dh-build,
+.dh-math,
+.dh-ifs {
+  display: grid;
+  align-content: start;
+  gap: var(--s-20);
+}
+.dh-group h3 {
+  margin-bottom: var(--s-8);
+  color: var(--text-2);
+  font-size: var(--t-14);
+}
+.dh-group > div,
+.dh-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-8);
+}
+.dh-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-8);
+  min-height: 44px;
+  padding: 0 var(--s-12);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+  font-size: var(--t-15);
+}
+.dh-chip .tr-face {
+  width: 26px;
+  height: 26px;
+  margin-left: -4px;
+}
+.dh-chip small {
+  color: var(--text-3);
+  font-size: var(--t-13);
+}
+.dh-chip em {
+  color: var(--amber);
+  font-size: var(--t-13);
+}
+.dh-chip[aria-pressed="true"] {
+  border-color: var(--amber);
+  background: linear-gradient(var(--amber-soft), var(--amber-soft)), var(--surface);
+}
+.dh-go {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: grid;
+  gap: var(--s-4);
+  margin-inline: calc(-1 * var(--s-16));
+  padding: var(--s-16) var(--s-16) calc(var(--s-12) + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--bg) 16px);
+}
+.dh-go p {
+  display: flex;
+  align-items: center;
+  gap: var(--s-12);
+  min-height: 24px;
+  color: var(--text-2);
+  font-size: var(--t-14);
+}
+.dh-go p .tr-quiet {
+  margin: -10px 0;
+}
+.dh-timer {
+  display: flex;
+  align-items: center;
+  gap: var(--s-12);
+  min-height: 44px;
+  cursor: pointer;
+}
+.dh-timer input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--amber);
+}
+.dh-timer small {
+  display: block;
+  color: var(--text-3);
+  font-size: var(--t-13);
+}
+.dh-ifs li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.dh-more {
+  display: flex;
+  align-items: center;
+  gap: var(--s-20);
+}
+
+/* the math reps */
+.dh-streak {
+  color: var(--text-2);
+  font-size: var(--t-14);
+  white-space: nowrap;
+}
+.dh-streak b {
+  color: var(--amber);
+  font-size: var(--t-18);
+}
+.dh-clock {
+  height: 3px;
+  background: var(--surface-2);
+}
+.dh-clock i {
+  display: block;
+  height: 100%;
+  background: var(--text-3);
+  transform-origin: left;
+  animation: dh-clock linear forwards;
+}
+@keyframes dh-clock {
+  to {
+    transform: scaleX(0);
+  }
+}
+.dh-show {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-12) var(--s-24);
+}
+.dh-show small {
+  display: block;
+  margin-bottom: var(--s-4);
+  color: var(--text-3);
+  font-size: var(--t-13);
+}
+.dh-show .tr-cards {
+  gap: 4px;
+}
+.dh-show .tr-card {
+  justify-content: center;
+  min-width: 42px;
+  height: 46px;
+  border-radius: 6px;
+  font-size: 22px;
+}
+.dh-show .range {
+  flex: 1 1 100%;
+}
+.dh-show .range .fig {
+  color: var(--text-2);
+  font-size: var(--t-15);
+  overflow-wrap: anywhere;
+}
+.dh-options {
+  display: grid;
+  gap: var(--s-8);
+}
+.dh-options[data-short] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.dh-options button {
+  min-height: 56px;
+  padding: var(--s-8) var(--s-16);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-ctl);
+  background: var(--surface-2);
+  line-height: 1.35;
+  text-align: left;
+}
+.dh-options[data-short] button {
+  font: 400 var(--t-24) / 1 var(--mono);
+  text-align: center;
+}
+.dh-options button:active,
+.dh-pad .keys button:active {
+  background: var(--surface-3);
+}
+@media (hover: hover) {
+  .dh-options button:hover,
+  .dh-pad .keys button:hover {
+    background: var(--surface-3);
+  }
+}
+.dh-pad {
+  display: grid;
+  gap: var(--s-12);
+  max-width: 380px;
+}
+.dh-pad .out {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-8);
+  color: var(--text-2);
+  font: 400 var(--t-24) / 1 var(--mono);
+}
+.dh-pad .out b {
+  color: var(--text);
+  font-size: var(--t-48);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+}
+.dh-pad .out b[data-empty] {
+  color: var(--surface-3);
+}
+.dh-pad .keys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.dh-pad .keys button {
+  display: grid;
+  place-items: center;
+  min-height: 50px;
+  border: 0;
+  border-radius: var(--r-ctl);
+  background: var(--surface-2);
+  font: 400 var(--t-24) / 1 var(--mono);
+}
+@media (min-width: 641px) {
+  .dh > main {
+    padding: var(--s-32) var(--s-24) var(--s-64);
+  }
+  .dh-go {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--s-20);
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  .dh-go .tr-btn {
+    min-width: 200px;
+  }
+}
+@media (min-width: 1000px) {
+  .dh-cols {
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: var(--s-64);
+  }
+}
+.tl .tl-start {
+  justify-self: start;
+}
+
+/* in a lesson, the long parts fold away */
+.tl-fold summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+  list-style: none;
+}
+.tl-fold summary::-webkit-details-marker {
+  display: none;
+}
+.tl-fold[open] summary .tr-i {
+  rotate: 180deg;
+}
+.tl-fold > div {
+  display: grid;
+  gap: var(--s-16);
+  padding-top: var(--s-8);
+}
+.dh-chip:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.dh-timer input {
+  color-scheme: dark;
+}
+.dh-run .tr-q .ask {
+  font-size: var(--t-20);
+  line-height: 1.5;
+}
+.dh-run .ask .tr-card {
+  font-size: 1.12em;
+}
+/* on a phone the question's at the top and the answers are where your thumb is */
+@media (max-width: 640px) {
+  .dh-run .tr-page {
+    align-content: stretch;
+    padding-bottom: calc(var(--s-20) + env(safe-area-inset-bottom));
+  }
+  .dh-run .tr-q[data-asking] {
+    display: flex;
+    flex-direction: column;
+  }
+  .dh-run .tr-q[data-asking] > :is(.dh-options, .dh-pad) {
+    margin-top: auto;
+  }
+  .dh-pad {
+    max-width: none;
+  }
+}

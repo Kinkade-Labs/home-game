@@ -114,7 +114,7 @@ interface Told {
   text: string;
 }
 
-class Checker {
+export class Checker {
   readonly problems: Problem[] = [];
   readonly terms: Map<string, GlossaryEntry>;
   readonly spots = new Map<string, { json: string; path: string }>();

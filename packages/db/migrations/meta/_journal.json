@@ -50,6 +50,13 @@
       "when": 1798100197124,
       "tag": "0006_training",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1798104534767,
+      "tag": "0007_stack_builder",
+      "breakpoints": true
     }
   ]
 }

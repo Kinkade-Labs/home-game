@@ -377,6 +377,11 @@ export class TableRoom extends DurableObject<Env> {
     }
   }
 
+  /** How much of the log a screen is sent when it connects. */
+  protected helloLog(): number {
+    return HELLO_LOG;
+  }
+
   private broadcast(entries: LogEntry[]) {
     const table = this.table;
     if (!table) return;
@@ -397,7 +402,7 @@ export class TableRoom extends DurableObject<Env> {
     const log = this.ctx.storage.sql
       .exec<{ seq: number; at: number; event: string }>(
         "SELECT seq, at, event FROM log ORDER BY seq DESC LIMIT ?",
-        HELLO_LOG,
+        this.helloLog(),
       )
       .toArray()
       .reverse()

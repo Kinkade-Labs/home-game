@@ -12,6 +12,8 @@
  *   stays in this object's storage until the owner guesses or asks.
  * - Only the player who opened it can join it, and nothing of it reaches the database: no
  *   results, stats, money or settle-up.
+ * - It waits for its owner. With nobody connected no bot moves and no clock runs, so closing the
+ *   tab costs no hands and an abandoned table stops for good.
  */
 import {
   GAME_TYPES,
@@ -51,7 +53,15 @@ const BOT_DELAY_MS = 1_200;
 // Allow the discard to land and everyone to read the public card before the bot decides.
 const FACE_UP_DELAY_MS = 2_100;
 /** An arena bot's housekeeping: a rebuy, a vote. */
-const CHORE_DELAY_MS = 250;
+const CHORE_DELAY_MS = 60;
+/** A bot's move in a hand its owner has asked to skip. */
+const SKIP_DELAY_MS = 110;
+/** And how long a skipped hand's end stays up: a pot picked up, or cards to read. */
+const SKIPPED_MS = 1_200;
+const SKIPPED_SHOWDOWN_MS = 3_000;
+
+/** An arena's whole session, so its numbers survive a dropped connection: about 250 hands. */
+const ARENA_LOG = 8_000;
 
 /** Who the bots are in free-play Hold'em, seat by seat: a normal table, and nobody says. */
 const FREE_PLAY: PlayerType[] = [
@@ -72,6 +82,8 @@ export class PracticeRoom extends TableRoom {
   private cursor: practice.ScriptCursor = { hand: 0, used: {} };
   private botRandom: Random = practiceBotRandom();
   private arena: StoredArena | null = null;
+  /** The hand its owner is out of and wants over with. */
+  private skipping: number | null = null;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -121,7 +133,21 @@ export class PracticeRoom extends TableRoom {
     if (request.headers.get(PLAYER_HEADER) !== this.owner) {
       return new Response("This practice table is someone else's.", { status: 403 });
     }
+    // Your clock stopped while you were gone: you come back to all of it.
+    const table = this.table;
+    if (table && this.alone() && table.deadline && table.hand?.toAct === this.owner) {
+      table.deadline = Date.now() + table.settings.turnSeconds * 1000;
+    }
     return super.fetch(request);
+  }
+
+  /** Nobody's at the screen. */
+  private alone(): boolean {
+    return !this.ctx.getWebSockets().some((ws) => ws.readyState === WebSocket.OPEN);
+  }
+
+  protected helloLog(): number {
+    return this.arena ? ARENA_LOG : super.helloLog();
   }
 
   // -------------------------------------------------------------------------------------------
@@ -142,6 +168,35 @@ export class PracticeRoom extends TableRoom {
     const answers = this.arena.bots.map(reveal);
     await this.ctx.storage.put("arena", this.arena);
     return answers;
+  }
+
+  /**
+   * You're out of the hand (or it's over): the bots finish it quickly and the next one's dealt.
+   * They play it as they would have. Only the waiting goes.
+   */
+  async skip(viewer: string): Promise<{ hand: number } | null> {
+    const table = this.table;
+    if (!this.arena || !table || viewer !== this.owner) return null;
+    const hand = table.hand;
+    if (!hand) throw new ArenaError("There's no hand to skip.");
+    const you = hand.players[viewer];
+    if (hand.phase !== "done" && you && !you.folded)
+      throw new ArenaError("You're still in this hand.");
+    // Over already: a moment for anybody who's rebuying, then deal.
+    if (hand.phase === "done") await this.dealBy(Date.now() + 500);
+    else {
+      this.skipping = hand.number;
+      await this.afterCommit();
+    }
+    return { hand: hand.number };
+  }
+
+  /** Brings the next deal forward, and tells the screen. */
+  private async dealBy(at: number): Promise<boolean> {
+    const table = this.table;
+    if (!table?.nextDealAt || table.nextDealAt <= at) return false;
+    await this.commit({ state: { ...table, nextDealAt: at }, events: [], whispers: [] });
+    return true;
   }
 
   /**
@@ -252,6 +307,12 @@ export class PracticeRoom extends TableRoom {
   /** After every change: if a bot has something to do, wake up shortly to do it. */
   protected async afterCommit() {
     if (!this.table || !this.scenario || this.table.status === "ended") return;
+    const { hand } = this.table;
+    if (hand && hand.number === this.skipping && hand.phase === "done") {
+      const shown = Object.values(hand.shown).some((cards) => cards.length > 0);
+      this.skipping = null;
+      if (await this.dealBy(Date.now() + (shown ? SKIPPED_SHOWDOWN_MS : SKIPPED_MS))) return;
+    }
     const next = practice.botCommand(this.table, this.scenario, this.cursor, practiceBotRandom());
     if (!next) return;
     const due = Date.now() + this.delay(this.table, next.command.type === "act");
@@ -264,6 +325,7 @@ export class PracticeRoom extends TableRoom {
   private delay(table: TableState, deciding: boolean): number {
     const hand = table.hand;
     if (hand?.pendingFaceUp) return FACE_UP_DELAY_MS;
+    if (hand && deciding && hand.number === this.skipping) return SKIP_DELAY_MS;
     const gameType = hand && GAME_TYPES[hand.plan.gameTypeId];
     if (!this.clever || !hand?.toAct || !gameType) {
       return this.arena && !deciding ? CHORE_DELAY_MS : BOT_DELAY_MS;
@@ -274,6 +336,8 @@ export class PracticeRoom extends TableRoom {
   }
 
   async alarm() {
+    // Whatever was due happens when they're back: connecting sets the clock again.
+    if (this.alone()) return;
     const due = await this.ctx.storage.get<number>("botDue");
     if (this.table && this.scenario && due !== undefined && Date.now() >= due) {
       await this.ctx.storage.delete("botDue");

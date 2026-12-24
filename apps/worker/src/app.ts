@@ -46,6 +46,7 @@ import { sha256 } from "./passwords";
 import { displayNameOf } from "./players";
 import { ArenaError, parseArena } from "./practice-arena";
 import { gameId, parseSettings, storedSettings } from "./settings";
+import { stack } from "./stack";
 import { PLAYER_HEADER, SESSION_HEADER } from "./table-room";
 import { training } from "./training";
 import { iceServers } from "./voice";
@@ -188,6 +189,7 @@ app.use("/api/*", async (c, next) => {
 
 app.route("/api", beacon);
 app.route("/api/arcade", arcade);
+app.route("/api/training/stack", stack);
 app.route("/api/training", training);
 
 function requireAdmin(c: { env: Env; get: (k: "user") => string }) {
@@ -413,6 +415,11 @@ app.get("/api/practice/:id/reveal", (c) =>
     const bots = await practiceTable(c)?.reveal(c.get("user"));
     return bots ? { bots } : null;
   }),
+);
+
+/** Done with this hand: the bots finish it quickly, and the next one's dealt. */
+app.post("/api/practice/:id/skip", (c) =>
+  arenaAnswer(c, () => practiceTable(c)?.skip(c.get("user"))),
 );
 
 app.get("/api/practice/:id/hands/:n/range", (c) =>

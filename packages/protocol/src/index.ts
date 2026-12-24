@@ -31,8 +31,9 @@ import type {
   TableView,
   TournamentSettings,
 } from "@home-game/dealer";
-import type { PlayerType, Tendency } from "@home-game/training";
+import type { PlayerType, Position, Tendency } from "@home-game/training";
 import type { ConceptStrength, ItemKind, ItemProgress } from "@home-game/training/drills";
+import type { Coach, Deal, StackPlayed } from "@home-game/training/stack";
 
 export const AVATARS = [
   "shark",
@@ -499,8 +500,13 @@ export interface ArenaRangeStreet {
   /** For the grid: "AKs" to how much of it they have, 0 to 1. Hands they don't have are left out. */
   cells: Record<string, number>;
   /** What those hands are on this board, strongest first. Shares add up to 1. Empty before the flop. */
-  holds: { label: string; share: number }[];
+  holds: { label: string; share: number; kind: ArenaHoldKind }[];
+  /** What most of each cell's hands are on this board, for the grid's colours. */
+  kinds: Record<string, ArenaHoldKind>;
 }
+
+/** Ahead of what usually calls, in the middle, drawing, or nothing. */
+export type ArenaHoldKind = "value" | "medium" | "draw" | "air";
 
 export type {
   BombPot,
@@ -732,6 +738,122 @@ export interface TrainingReview {
   items: string[];
   /** All that's ready, however many were asked for. */
   due: number;
+}
+
+// The daily Stack Builder (`/api/training/stack`). Money is in dollars, as in the training spots,
+// and dates are the group's (`dayOf` in @home-game/training/stack), not the browser's.
+
+export interface StackPerson {
+  username: string;
+  displayName: string;
+  avatar: Avatar;
+}
+
+/** How somebody's day went. */
+export interface StackResult extends StackPerson {
+  score: number;
+  /** What they had to be staked, if they went broke. Already off the score. */
+  staked: number;
+  /** What they had after each hand, before any stake for the next. */
+  stacks: number[];
+  /** What they did, hand by hand: "You bet $75 (half pot)". */
+  lines: string[][];
+}
+
+/** A person's last seven days, for the days you've finished or that are over. */
+export interface StackWeek extends StackPerson {
+  /** Their average score over the days they played. */
+  average: number;
+  /** Oldest day first; null for a day off. */
+  scores: (number | null)[];
+}
+
+/** `GET /api/training/stack`. */
+export interface StackHome {
+  date: string;
+  /** Your run today, if you've sat down. */
+  run: StackRunSummary | null;
+  /** A run from yesterday that you can still finish. */
+  open: StackRunSummary | null;
+  /** Who has finished today. Not how it went, until you have too. */
+  finished: StackPerson[];
+  week: StackWeek[];
+  /** The days you've finished, up to the last five weeks. */
+  days: { date: string; score: number }[];
+}
+
+export interface StackRunSummary {
+  date: string;
+  /** Hands finished, 0 to 5. */
+  hand: number;
+  stack: number;
+  staked: number;
+  /** Null until it's finished. */
+  score: number | null;
+}
+
+export interface StackHandDone {
+  /** From 0. */
+  hand: number;
+  start: number;
+  /** How much of `start` was a stake: they'd gone broke. */
+  staked: number;
+  end: number;
+  line: string[];
+}
+
+/** The hand they're in. Everything here is the dealer's view for them: nobody else's cards. */
+export interface StackHandNow {
+  hand: number;
+  staked: number;
+  /** Moves made so far: send it with the next one. */
+  moves: number;
+  played: StackPlayed;
+}
+
+/** `GET /api/training/stack/run?date=`, and `POST /api/training/stack/start`. */
+export interface StackRunView {
+  run: StackRunSummary;
+  done: StackHandDone[];
+  /** Null once all five are played. */
+  now: StackHandNow | null;
+}
+
+/** `POST /api/training/stack/act`: one move. Refused with 409 if the hand has moved on. */
+export interface StackMove {
+  date: string;
+  hand: number;
+  moves: number;
+  action: Action;
+}
+
+export interface StackMoved {
+  run: StackRunSummary;
+  now: StackHandNow;
+  /** When that finished the hand. */
+  over: { done: StackHandDone; holds: Partial<Record<Position, string>> } | null;
+}
+
+/** One hand of a day that's over for you: all of it, face up, with the coach. */
+export interface StackReviewHand {
+  hand: number;
+  title: string;
+  tests: string[];
+  deal: Deal;
+  coach: Coach;
+  /** For `playDeal`: the same dice as on the day. */
+  dice: string;
+  /** What you did, or null if you didn't play the day. */
+  actions: Action[] | null;
+}
+
+/** `GET /api/training/stack/review?date=`: once you've finished it, or once it's a past day. */
+export interface StackReview {
+  run: StackRunSummary | null;
+  done: StackHandDone[];
+  hands: StackReviewHand[];
+  /** Everybody who finished it, best first. */
+  board: StackResult[];
 }
 
 export type { ConceptStrength, ItemKind, ItemProgress };

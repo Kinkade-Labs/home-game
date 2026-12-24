@@ -4,7 +4,7 @@
  * never takes the room you need to act.
  */
 import type { PracticeInfo } from "@home-game/protocol";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 export function PracticeBanner({ info, phone }: { info: PracticeInfo; phone: boolean }) {
   const freePlay = info.scenario.startsWith("free-");
@@ -34,6 +34,15 @@ export function PracticeBanner({ info, phone }: { info: PracticeInfo; phone: boo
           ) : null}
         </div>
       ) : null}
+    </section>
+  );
+}
+
+/** An arena has no steps to follow: its line says how the session's going, and opens it. */
+export function ArenaBanner({ score }: { score: ReactNode }) {
+  return (
+    <section className="practice arena" aria-label="Arena">
+      {score}
     </section>
   );
 }

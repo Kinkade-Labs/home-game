@@ -10,6 +10,7 @@
     "./drills": "./src/drills/index.ts",
     "./players": "./src/players.ts",
     "./stack": "./src/stack/index.ts",
+    "./stack/pool": "./src/stack/pool/index.ts",
     "./spot": "./src/spot/index.ts",
     "./poker": "./src/poker/index.ts"
   },

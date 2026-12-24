@@ -29,6 +29,7 @@ import { and, eq, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { AccountError } from "./accounts";
 import { admins, type Env } from "./env";
+import { mergeStack } from "./stack";
 import { mergeTraining } from "./training";
 
 /** Log rows rewritten per statement: one bound JSON value, well under D1's 2 MB. */
@@ -144,6 +145,7 @@ export async function mergePlayers(env: Env, by: string, keep: string, duplicate
           ),
         ),
       ...mergeTraining(db, keep, duplicate),
+      ...mergeStack(db, keep, duplicate),
       // Whoever's signed in on the duplicate stays signed in, as the account that's kept.
       db.update(sessions).set(to).where(eq(sessions.username, duplicate)),
       ...logs,

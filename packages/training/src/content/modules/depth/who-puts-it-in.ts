@@ -1,0 +1,1179 @@
+import { type Spot, vary } from "../../../spot";
+import type { Lesson } from "../../types";
+import { nines, nines80, nines500, nines1200 } from "./spots";
+
+/** Aces in a small re-raised pot, first to act. */
+const aces: Spot = {
+  id: "depth.aa-first",
+  stack: 250,
+  hero: "SB",
+  cards: "As Ad",
+  villains: { BTN: { type: "rec" } },
+  line: {
+    pre: "BTN raise 12, SB raise 40, BB fold, BTN call",
+    flop: { cards: "9h 6c 2s", acts: "" },
+  },
+};
+const acesSmallBets: Spot = {
+  ...aces,
+  id: "depth.aa-fifteen",
+  line: {
+    pre: aces.line.pre,
+    flop: { cards: "9h 6c 2s", acts: "SB bet 15, BTN call" },
+    turn: { card: "4d", acts: "SB bet 40, BTN call" },
+    river: { card: "Jc", acts: "" },
+  },
+};
+const acesStabber = vary(aces, {
+  id: "depth.aa-stabber",
+  villains: {
+    BTN: {
+      type: "rec",
+      tendencies: ["stabs-when-checked-to"],
+      notes: "Checked to three times tonight. Bet three times.",
+    },
+  },
+});
+const acesStation = vary(aces, {
+  id: "depth.aa-station",
+  villains: { BTN: { type: "station" } },
+});
+const acesWet = vary(aces, {
+  id: "depth.aa-wet",
+  line: { flop: { cards: "Jh Th 8c", acts: "" } },
+});
+const acesCheckedBack: Spot = {
+  ...aces,
+  id: "depth.aa-checked-back",
+  line: {
+    pre: aces.line.pre,
+    flop: { cards: "9h 6c 2s", acts: "SB check, BTN check" },
+    turn: { card: "4d", acts: "" },
+  },
+};
+
+const queens: Spot = {
+  id: "depth.qq-maniac",
+  hero: "BB",
+  cards: "Qs Qd",
+  villains: { CO: { type: "maniac" } },
+  line: { pre: "CO raise 12, BB raise 40, CO call", flop: { cards: "Tc 5d 3h", acts: "" } },
+};
+const queensStation = vary(queens, {
+  id: "depth.qq-station",
+  villains: { CO: { type: "station" } },
+});
+const queensNit = vary(queens, { id: "depth.qq-nit", villains: { CO: { type: "nit" } } });
+
+const kings: Spot = {
+  id: "depth.kk-station-in",
+  hero: "BTN",
+  cards: "Kh Kd",
+  villains: { HJ: { type: "station", notes: "Has bet once in two hours. Has called throughout." } },
+  line: { pre: "HJ call, BTN raise 15, HJ call", flop: { cards: "Js 7d 7c", acts: "HJ check" } },
+};
+
+const jacks: Spot = {
+  id: "depth.jj-nit",
+  hero: "BTN",
+  cards: "Js Jd",
+  villains: { UTG: { type: "nit" } },
+  line: {
+    pre: "UTG raise 12, BTN raise 36, UTG call",
+    flop: { cards: "Jc 7d 2h", acts: "UTG check" },
+  },
+};
+
+const straddledJack: Spot = {
+  id: "depth.aj-straddled-flop",
+  hero: "BTN",
+  cards: "Ac Jd",
+  villains: { HJ: { type: "rec" } },
+  line: {
+    pre: "UTG straddle, HJ straddle, CO fold, BTN raise 30, SB fold, BB fold, UTG fold, HJ call",
+    flop: { cards: "Jh 8s 3d", acts: "HJ check" },
+  },
+};
+
+export const whoPutsItIn: Lesson = {
+  id: "depth.who-puts-it-in",
+  title: "The money's going in. Who starts?",
+  asks: "Two bets left and I love my hand. Bet or trap?",
+  summary: "Short stacks settle whether it goes in. The person across from you settles how.",
+  teaches: ["slowplay", "geometric"],
+  steps: [
+    {
+      id: "aces",
+      title: "Two bets left",
+      table: { spot: aces },
+      blocks: [
+        {
+          kind: "text",
+          text: "$1/$2, $250 each. The button raises to $12, you make it $40 with aces, they call. The flop is as friendly as it gets: [9h 6c 2s].\n\n$82 in the middle, $210 behind. Two and a half pots. You aren't folding aces here for two and a half pots, so *whether* the money goes in is settled. What's left is how.",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "first-move",
+            think: "choose",
+            concepts: ["geometric", "commitment"],
+            kind: "act",
+            prompt: "First to act, against a rec you don't know much about.",
+            options: [
+              {
+                id: "check",
+                act: "check",
+                verdict: "fine",
+                why: "It works if they bet. You don't know yet that they do.",
+              },
+              {
+                id: "fifteen",
+                act: "bet",
+                size: 0.18,
+                verdict: "wrong",
+                why: "“Keep them in.” They were in. Now you're two streets away from an awkward river. We'll get to it.",
+              },
+              {
+                id: "thirty-five",
+                act: "bet",
+                size: 0.43,
+                verdict: "best",
+                why: "Pairs and big cards call. And look at the turn it makes: $152 in the middle, $175 behind.",
+              },
+              {
+                id: "all-in",
+                act: "allin",
+                verdict: "wrong",
+                why: "Tens and jacks call. Eights, sevens and ace-queen would have paid something, and now they don't.",
+              },
+            ],
+            explain:
+              "$35 is an easy yes for nearly everything they called with, and it turns your last $175 into one bet about the size of the pot. The turn shove looks normal because you built it on the flop.",
+          },
+        },
+      ],
+    },
+    {
+      id: "their-habits",
+      title: "It's about them",
+      blocks: [
+        {
+          kind: "text",
+          text: "You'll hear two rules about short stacks. “It's shallow, so trap.” And “it's shallow, so just bet, bet, bet.” People argue about it. They're each describing a different opponent.\n\nWhen you check, one kind of person puts money in with hands that wouldn't have called. Another kind says thank you and checks too. When you bet, the first might get out of the way, and the second calls you down with a pair of eights.",
+        },
+        {
+          kind: "compare",
+          head: ["They...", "So you", "Because"],
+          rows: [
+            ["Bet when you check", "Check", "Their king-ten puts in $45"],
+            ["Call and don't bet", "Bet", "Their eights only pay if asked"],
+            [
+              "Fold unless they have it",
+              "Bet small, or check once",
+              "Eights need a price, or a turn",
+            ],
+            ["You don't know", "Bet", "More people call than bet"],
+          ],
+        },
+        {
+          kind: "callout",
+          tone: "key",
+          title: "One question",
+          text: "Which puts more of their **worse hands** in for a stack: my bet, or my check? The number of chips behind doesn't answer that. It only tells you there's time for one or two tries.",
+        },
+      ],
+    },
+    {
+      id: "small-bet",
+      title: "What $15 did",
+      table: { spot: acesSmallBets },
+      blocks: [
+        {
+          kind: "text",
+          text: "Here's the same hand played “softly, softly”. $15 on the flop, called. $40 on the turn, called. Nobody made a mistake you'd notice at the time.",
+        },
+        {
+          kind: "math",
+          title: "Two ways to get to the end",
+          lines: [
+            {
+              say: "Small and small: the river pot",
+              sum: "82 + 2 * 15 + 2 * 40",
+              is: 192,
+              unit: "$",
+            },
+            { say: "Left for the river", sum: "210 - 15 - 40", is: 155, unit: "$" },
+            { say: "$35 on the flop: the turn pot", sum: "82 + 2 * 35", is: 152, unit: "$" },
+            { say: "Left for the turn", sum: "210 - 35", is: 175, unit: "$" },
+          ],
+        },
+        {
+          kind: "question",
+          question: {
+            id: "awkward",
+            think: "predict",
+            concepts: ["geometric", "value-target"],
+            kind: "choice",
+            prompt:
+              "River jack. You have aces, $155 behind, $192 in the middle. What did the small bets cost you?",
+            options: [
+              {
+                id: "streets",
+                label: "A turn shove, when there was still a card to come",
+                verdict: "best",
+                why: "Pairs and draws call on the turn because they might improve. Eights on a jack river have stopped hoping.",
+              },
+              {
+                id: "scared",
+                label: "Nothing, they're still in the hand",
+                verdict: "wrong",
+                why: "With $155 still in front of them. You wanted that in the middle.",
+              },
+              {
+                id: "protection",
+                label: "The chance to make them fold the flop",
+                verdict: "wrong",
+                why: "You didn't want a fold on the flop, and there's hardly anything that catches up to aces.",
+              },
+            ],
+            explain:
+              "Your river bet is now $155 with no cards to come, a jack out there and a story that says “I have a big pair”. It'll still get called sometimes. The other line had the same $155 and change going in a street earlier, when people are cheerful.",
+          },
+        },
+        {
+          kind: "text",
+          text: "So plan it backwards. Name the last bet first (“I shove the turn, about the pot”), then pick the flop bet that makes it fit. Betting the same share of the pot each time so the last one is all in is called {geometric} sizing. You don't need the formula. You need to do the subtraction before the chips go in.",
+        },
+      ],
+    },
+    {
+      id: "free-card",
+      title: "What does the free card cost?",
+      blocks: [
+        {
+          kind: "text",
+          text: "The fear in checking a big hand is the card that beats you. Price it before you let it decide.\n\nYou have [As Ad] on [9h 6c 2s] and they have king-queen. A king doesn't beat you. They need two more good cards, so they win about 3% of the time. Checking aces here gives away nearly nothing.\n\nNow make it [Ts Tc].",
+        },
+        {
+          kind: "question",
+          question: {
+            id: "price-free-card",
+            think: "predict",
+            concepts: ["free-card", "out"],
+            kind: "number",
+            prompt:
+              "You have tens on [9h 6c 2s], they have king-queen. If you check and they check, what's the chance the turn card puts them ahead?",
+            hint: "Six cards, out of the 45 neither of you has or can see.",
+            answer: 13,
+            within: 2,
+            unit: "%",
+            explain:
+              "Three kings and three queens: 6 ÷ 45 is 13%. In an $82 pot that's about $11 of risk for the check. If the check gets a $45 bet out of king-queen even half the time, you're well ahead. If they never bet, you've paid $11 for nothing.",
+          },
+        },
+        {
+          kind: "text",
+          text: "On [Jh Th 8c] the sums change. Hearts, queens, nines, sevens: half the deck helps somebody or freezes them. A free card there isn't $11, and it often ends the betting even when you're still in front. The wetter it is, the better your reason to check has to be.",
+        },
+      ],
+    },
+    {
+      id: "people",
+      title: "Change the person, then the board",
+      blocks: [
+        {
+          kind: "what-if",
+          whatIf: {
+            id: "aces",
+            title: "Aces, two and a half pots",
+            start: {
+              table: { spot: aces },
+              question: {
+                id: "why-bet",
+                think: "goal",
+                concepts: ["value-target"],
+                kind: "choice",
+                prompt: "Unknown rec, nine-high flop. Which of their hands is your $35 mainly for?",
+                options: [
+                  {
+                    id: "pairs",
+                    label: "Pocket pairs from fives to queens",
+                    verdict: "best",
+                    why: "They're most of what calls a re-raise and calls again here.",
+                  },
+                  {
+                    id: "sets",
+                    label: "Nines and sixes",
+                    verdict: "wrong",
+                    why: "Those are the ones you'd rather not meet.",
+                  },
+                  {
+                    id: "overs",
+                    label: "King-queen, so it folds",
+                    verdict: "wrong",
+                    why: "It has a 3% chance. Let it stay as long as it likes.",
+                  },
+                ],
+                explain:
+                  "Pairs pay. The plan's built around getting their whole stack from a hand like eights or jacks.",
+              },
+            },
+            twists: [
+              {
+                id: "stabber",
+                changes: "player",
+                from: "start",
+                say: "You've now watched this rec get checked to three times. They bet all three.",
+                table: { spot: acesStabber },
+                question: {
+                  id: "stabber",
+                  think: "choose",
+                  concepts: ["slowplay", "stab"],
+                  kind: "act",
+                  prompt: "Same flop, first to act.",
+                  options: [
+                    {
+                      id: "check",
+                      act: "check",
+                      verdict: "best",
+                      why: "King-queen, ace-ten and seven-high all put money in. None of them would've called much.",
+                    },
+                    {
+                      id: "thirty-five",
+                      act: "bet",
+                      size: 0.43,
+                      verdict: "fine",
+                      why: "Still makes money from the pairs. It lets the rest of their hands off.",
+                    },
+                    {
+                      id: "all-in",
+                      act: "allin",
+                      verdict: "wrong",
+                      why: "They like betting. You've taken away the only thing they wanted to do.",
+                    },
+                  ],
+                  explain:
+                    "They'll bet about half the pot with hands that were folding, and the pairs will bet too. Then you can call and let them do it again on the turn, or put it in if the turn's ugly.",
+                },
+                shift:
+                  "The stacks still say it's all going in. The habit says who should do the work.",
+              },
+              {
+                id: "station",
+                changes: "player",
+                from: "start",
+                say: "Same seat, now it's a {station}.",
+                table: { spot: acesStation },
+                question: {
+                  id: "station",
+                  think: "choose",
+                  concepts: ["station", "geometric"],
+                  kind: "act",
+                  prompt: "Same aces, same nine-high.",
+                  options: [
+                    {
+                      id: "check",
+                      act: "check",
+                      verdict: "wrong",
+                      why: "They'll check back a pair of eights and be grateful.",
+                    },
+                    {
+                      id: "thirty-five",
+                      act: "bet",
+                      size: 0.43,
+                      verdict: "fine",
+                      why: "It works. They'd have paid more.",
+                    },
+                    {
+                      id: "fifty-five",
+                      act: "bet",
+                      size: 0.67,
+                      verdict: "best",
+                      why: "Same callers as $35. The turn is then $155 into $192, and they call that as well.",
+                    },
+                    {
+                      id: "all-in",
+                      act: "allin",
+                      verdict: "wrong",
+                      why: "Even they notice two and a half pots. Take it in two spoonfuls.",
+                    },
+                  ],
+                  explain:
+                    "They call and don't bet, so you do the betting. And since the price doesn't move them, make it a proper one.",
+                },
+                shift:
+                  "Your hand, the pot and the plan (all of it by the turn) are what they were. You've gone back to being the one who asks.",
+              },
+              {
+                id: "wet",
+                changes: "board",
+                from: "start",
+                say: "The unknown rec is back. The flop is [Jh Th 8c].",
+                table: { spot: acesWet },
+                question: {
+                  id: "wet",
+                  think: "choose",
+                  concepts: ["wet", "dynamic", "commitment"],
+                  kind: "act",
+                  prompt: "First to act with aces, no heart.",
+                  options: [
+                    {
+                      id: "check",
+                      act: "check",
+                      verdict: "wrong",
+                      why: "Queen-jack takes the free card, and the seven, nine, queen and heart that follow all stop the betting.",
+                    },
+                    {
+                      id: "small",
+                      act: "bet",
+                      size: 0.25,
+                      verdict: "wrong",
+                      why: "$20 to draw at $210. They'll be glad to.",
+                    },
+                    {
+                      id: "big",
+                      act: "bet",
+                      size: 0.85,
+                      verdict: "best",
+                      why: "Jacks, tens and every draw call now. It leaves $140 into $222 for the turn.",
+                    },
+                    {
+                      id: "all-in",
+                      act: "allin",
+                      verdict: "fine",
+                      why: "Clumsy and close. Plenty of recs call with a pair and a draw, and you don't have to look at the turn.",
+                    },
+                  ],
+                  explain:
+                    "You're about 70% against what they called with, where it was nearly 90% on the last board. They'll pay to stay, and next street some of them won't. So get the most in while the answer's yes.",
+                },
+                shift:
+                  "Nothing about the person changed. The board put a clock on it, so whether they'd stab stopped mattering.",
+              },
+            ],
+            lesson:
+              "The ratio told you it's all going in. The person told you who bets. The board told you how long you had.",
+          },
+        },
+      ],
+    },
+    {
+      id: "four-stacks",
+      title: "A set at four stacks",
+      blocks: [
+        {
+          kind: "text",
+          text: "And here's the other end of it. You have a monster every time. What moves is how much has to go in, and so how early you have to start.\n\nThe rec on the button bets and keeps betting. You've seen three streets from them twice, once with a hand.",
+        },
+        {
+          kind: "what-if",
+          whatIf: {
+            id: "nines",
+            title: "Second set in the big blind",
+            start: {
+              table: { spot: nines80 },
+              question: {
+                id: "nines-eighty",
+                think: "choose",
+                concepts: ["slowplay", "effective-stack"],
+                kind: "act",
+                prompt:
+                  "$80 each to start. You checked, they bet $15 into $21, and they have $55 left.",
+                options: [
+                  {
+                    id: "call",
+                    act: "call",
+                    verdict: "best",
+                    why: "The pot's $51 and they've $55 left. That's one bet, and they're the one who'll make it.",
+                  },
+                  {
+                    id: "forty-five",
+                    act: "raise",
+                    to: 45,
+                    verdict: "fine",
+                    why: "Kings and flush draws go with it. The bluffs that were about to fire again don't.",
+                  },
+                  {
+                    id: "all-in",
+                    act: "allin",
+                    verdict: "wrong",
+                    why: "It ends the hand for everything except kings and draws. You had time.",
+                  },
+                ],
+                explain:
+                  "One bet left and a volunteer to make it. Against somebody who'd slow down on the turn, raise now.",
+              },
+            },
+            twists: [
+              {
+                id: "two-hundred",
+                changes: "depth",
+                from: "start",
+                say: "$200 each. They have $175 after the bet.",
+                table: { spot: nines },
+                question: {
+                  id: "nines-two-hundred",
+                  think: "choose",
+                  concepts: ["geometric", "spr"],
+                  kind: "act",
+                  prompt: "Same $15.",
+                  options: [
+                    {
+                      id: "call",
+                      act: "call",
+                      verdict: "fine",
+                      why: "They might fire twice more. A spade might also land and turn everyone sensible.",
+                    },
+                    {
+                      id: "forty-five",
+                      act: "raise",
+                      to: 45,
+                      verdict: "best",
+                      why: "Call, and there's $111 in the middle with $145 behind. The turn is a shove.",
+                    },
+                    {
+                      id: "hundred",
+                      act: "raise",
+                      to: 115,
+                      verdict: "wrong",
+                      why: "You only need two more bets. Paying for them all at once loses the weak kings.",
+                    },
+                  ],
+                  explain: "One call won't set it up any more. One ordinary raise does.",
+                },
+                shift:
+                  "You stopped waiting for them. There are two bets to place now and you'd like to be in charge of one.",
+              },
+              {
+                id: "five-hundred",
+                changes: "depth",
+                from: "start",
+                say: "$500 each. $475 behind them.",
+                table: { spot: nines500 },
+                question: {
+                  id: "nines-five-hundred",
+                  think: "choose",
+                  concepts: ["geometric", "deep"],
+                  kind: "act",
+                  prompt: "Same $15.",
+                  options: [
+                    {
+                      id: "call",
+                      act: "call",
+                      verdict: "wrong",
+                      why: "Then the turn pot's $51 with $475 behind. You're hoping they'll bet nine pots for you.",
+                    },
+                    {
+                      id: "forty-five",
+                      act: "raise",
+                      to: 45,
+                      verdict: "fine",
+                      why: "Fine, a bit short. You'd have to overbet a later street to finish.",
+                    },
+                    {
+                      id: "seventy-five",
+                      act: "raise",
+                      to: 75,
+                      verdict: "best",
+                      why: "$171 in the middle, $415 behind. About $115 on the turn and $300 on the river.",
+                    },
+                    {
+                      id: "all-in",
+                      act: "allin",
+                      verdict: "wrong",
+                      why: "Better hands don't exist, more or less, and worse ones leave.",
+                    },
+                  ],
+                  explain:
+                    "Three bets to place, so the first one has to be bigger. A king that calls $45 mostly calls $75 too.",
+                },
+                shift:
+                  "The only new thing is the river. You raised more on the flop so that a normal river bet would reach.",
+              },
+              {
+                id: "twelve-hundred",
+                changes: "depth",
+                from: "start",
+                say: "$1,200 each. $1,175 behind them.",
+                table: { spot: nines1200 },
+                question: {
+                  id: "nines-twelve-hundred",
+                  think: "choose",
+                  concepts: ["geometric", "deep"],
+                  kind: "act",
+                  prompt: "Same $15. How much this time?",
+                  options: [
+                    {
+                      id: "call",
+                      act: "call",
+                      verdict: "wrong",
+                      why: "You flopped a set 600 blinds deep and you're playing a $51 pot.",
+                    },
+                    {
+                      id: "forty-five",
+                      act: "raise",
+                      to: 45,
+                      verdict: "wrong",
+                      why: "Now you'd need a river bet of three or four pots. Those only get called by kings full of regret.",
+                    },
+                    {
+                      id: "one-thirty",
+                      act: "raise",
+                      to: 130,
+                      verdict: "best",
+                      why: "$281 in the middle, $1,060 behind. $230 and $830 finish it, and neither is more than about a pot.",
+                    },
+                  ],
+                  explain:
+                    "$130 over a $15 bet looks rude. A rec with a king mostly asks “do I have a king?”, and a draw asks “do I have a draw?”. If this one folds kings to $130, come back to $90 and accept you won't get it all.",
+                },
+                shift:
+                  "Nothing about your hand or theirs changed from $80 to $1,200. Call, $45, $75, $130: the stack picked each number.",
+              },
+            ],
+            lesson:
+              "Look at the top pair run from the last lesson next to this one. There, more money made you do **less**. Here it makes you do more, sooner. Depth doesn't have an opinion about betting. Your hand does.",
+          },
+        },
+      ],
+    },
+  ],
+  takeaways: [
+    "Under about three pots behind, it's going in. Ask who's likelier to put it there.",
+    "They bet when you check? Check. They call and don't bet? Bet.",
+    "Name the last bet, then pick this one so it fits.",
+    "Deep with a monster, start early and start bigger. Nobody lets you catch up on the river.",
+  ],
+  drills: [
+    {
+      id: "queens-by-person",
+      tags: {
+        level: 1,
+        players: ["maniac"],
+        street: "flop",
+        depth: "normal",
+        position: "out",
+        pot: "3bet",
+        multiway: false,
+      },
+      questions: [],
+      whatIf: {
+        id: "queens",
+        title: "Queens on a dull flop, three people",
+        start: {
+          table: { spot: queens },
+          question: {
+            id: "maniac",
+            think: "choose",
+            concepts: ["slowplay", "maniac"],
+            kind: "act",
+            prompt: "You re-raised the maniac and they called. $81 in the middle, $160 behind.",
+            options: [
+              {
+                id: "check",
+                act: "check",
+                verdict: "best",
+                why: "They'll bet, whatever they have. That's the business model.",
+              },
+              {
+                id: "bet",
+                act: "bet",
+                size: 0.45,
+                verdict: "fine",
+                why: "Reasonable. It lets the hopeless half of their hands go for free.",
+              },
+              {
+                id: "all-in",
+                act: "allin",
+                verdict: "wrong",
+                why: "They'd have done this for you, with worse.",
+              },
+            ],
+            explain:
+              "Two pots behind, a dry board and somebody who can't leave a check alone. Overcards cost you a little; a free $45 from seven-six more than covers it.",
+          },
+        },
+        twists: [
+          {
+            id: "station",
+            changes: "player",
+            from: "start",
+            say: "The caller is a station.",
+            table: { spot: queensStation },
+            question: {
+              id: "station",
+              think: "choose",
+              concepts: ["station", "geometric"],
+              kind: "act",
+              prompt: "Same flop.",
+              options: [
+                {
+                  id: "check",
+                  act: "check",
+                  verdict: "wrong",
+                  why: "It'll go check, check, and an ace will come.",
+                },
+                {
+                  id: "bet",
+                  act: "bet",
+                  size: 0.6,
+                  verdict: "best",
+                  why: "About $50, then a turn shove of $110 into $180.",
+                },
+                {
+                  id: "all-in",
+                  act: "allin",
+                  verdict: "fine",
+                  why: "A few of them really do call this with a five. In two bets, nearly all do.",
+                },
+              ],
+              explain: "You're the only person in this pot who's going to bet. So bet.",
+            },
+            shift:
+              "Same two pots behind. The maniac makes checking free money; the station makes it a missed payday.",
+          },
+          {
+            id: "nit",
+            changes: "player",
+            from: "start",
+            say: "Now it's a nit.",
+            table: { spot: queensNit },
+            question: {
+              id: "nit",
+              think: "read",
+              concepts: ["nit", "range"],
+              kind: "choice",
+              prompt:
+                "A nit raised, you re-raised, they called. What do they have on ten-five-three?",
+              options: [
+                {
+                  id: "pairs",
+                  label: "Tens, jacks, some nines, and ace-king",
+                  verdict: "best",
+                  why: "The hands too good to fold and not good enough to raise again.",
+                },
+                {
+                  id: "any-ten",
+                  label: "Any ten and a lot of draws",
+                  verdict: "wrong",
+                  why: "Which ten? They folded king-ten an hour ago.",
+                },
+                {
+                  id: "monsters",
+                  label: "Aces and kings, waiting",
+                  verdict: "wrong",
+                  why: "Those would have made a third raise. Usually. If you get check-raised, reconsider.",
+                },
+              ],
+              explain:
+                "Jacks and nines pay a bit, ace-king folds, and tens has you beaten. A smallish bet for the pairs is good, and here you do slow down if they raise. Two pots behind doesn't mean you must lose them.",
+            },
+            shift:
+              "“It's shallow, it's going in” assumed worse hands were coming with it. A nit's calls don't include many.",
+          },
+        ],
+        lesson: "Three people, one ratio, three different jobs.",
+      },
+    },
+    {
+      id: "kings-station",
+      table: { spot: kings },
+      tags: {
+        level: 1,
+        players: ["station"],
+        street: "flop",
+        depth: "normal",
+        position: "in",
+        pot: "single",
+        multiway: false,
+      },
+      questions: [
+        {
+          id: "move",
+          think: "choose",
+          concepts: ["station", "slowplay"],
+          kind: "act",
+          prompt: "$33 in the middle and $185 behind. They check.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "wrong",
+              why: "You're setting a trap for someone who's asleep in it.",
+            },
+            { id: "small", act: "bet", size: 0.33, verdict: "fine", why: "Called. So was $30." },
+            {
+              id: "pot",
+              act: "bet",
+              size: 0.9,
+              verdict: "best",
+              why: "Jacks, sixes, ace-high, they're all calling. $30 now means $93 on the turn, and $155 to go.",
+            },
+          ],
+          explain:
+            "You're 87% against a station's jacks, and only a seven is really a problem. The one thing that can go wrong is not betting.",
+        },
+      ],
+    },
+    {
+      id: "jacks-nit",
+      table: { spot: jacks },
+      tags: {
+        level: 3,
+        players: ["nit"],
+        street: "flop",
+        depth: "normal",
+        position: "in",
+        pot: "3bet",
+        multiway: false,
+      },
+      questions: [
+        {
+          id: "who-pays",
+          think: "read",
+          concepts: ["nit", "value-target"],
+          kind: "sort",
+          prompt:
+            "You've flopped top set. A nit raised up front, called your re-raise and checked. What do these do if you bet $50 into $75?",
+          buckets: [
+            { id: "stays", label: "Stays in" },
+            { id: "goes", label: "Goes away" },
+          ],
+          items: [
+            { id: "queens", label: "Q-Q", hands: "QQ", in: "stays" },
+            {
+              id: "tens",
+              label: "T-T and 9-9",
+              hands: "TT, 99",
+              in: "goes",
+              why: "Some peel once. Nits don't like fifties.",
+            },
+            { id: "ak", label: "A-K", hands: "AK", in: "goes" },
+            { id: "aq", label: "A-Q suited", hands: "AQs", in: "goes" },
+          ],
+          explain:
+            "Six combos stay and 32 leave. You own the jacks, so there's no top pair to pay you.",
+        },
+        {
+          id: "move",
+          think: "choose",
+          concepts: ["elastic", "slowplay"],
+          kind: "act",
+          prompt: "So how do you start?",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "fine",
+              why: "Ace-king might catch something. On this board nothing gets there to hurt you.",
+            },
+            {
+              id: "small",
+              act: "bet",
+              size: 0.27,
+              verdict: "best",
+              why: "$20. Tens, nines and maybe ace-king come along, and two more bets still get the rest in.",
+            },
+            {
+              id: "big",
+              act: "bet",
+              size: 0.67,
+              verdict: "wrong",
+              why: "It gets paid by queens, who were paying anyway.",
+            },
+          ],
+          explain:
+            "They won't bet it for you and they won't call much. When neither works well, make it cheap and let them catch a second-best hand. If they were a rec, $45 and don't look back.",
+        },
+      ],
+    },
+    {
+      id: "two-equal-bets",
+      table: { spot: aces },
+      tags: {
+        level: 2,
+        players: ["rec"],
+        street: "flop",
+        depth: "normal",
+        position: "out",
+        pot: "3bet",
+        multiway: false,
+      },
+      questions: [
+        {
+          id: "size",
+          think: "choose",
+          concepts: ["geometric"],
+          kind: "size",
+          prompt:
+            "You want exactly two bets, flop and turn, each about the same share of the pot, and nothing left after. $82 in the middle, $210 behind. What's the flop bet?",
+          from: 0.2,
+          to: 1.6,
+          bands: [
+            {
+              upTo: 0.4,
+              verdict: "wrong",
+              why: "The turn would have to be well over the pot to finish.",
+            },
+            {
+              upTo: 0.6,
+              verdict: "fine",
+              why: "Smaller now and a pot-size turn. Works fine in practice.",
+            },
+            {
+              upTo: 0.85,
+              verdict: "best",
+              why: "$60 makes it $202 with $150 behind. Both bets are about three-quarters of the pot.",
+            },
+            {
+              upTo: 1.1,
+              verdict: "fine",
+              why: "Bigger first, smaller second. Good if they call flops and hate turns.",
+            },
+            {
+              upTo: 1.6,
+              verdict: "wrong",
+              why: "That's nearly all of it now, and the turn is a formality.",
+            },
+          ],
+          explain:
+            "Try a size, add it twice to the pot, take it off the stack, and see if what's left looks like the same bet. $60: pot $202, left $150. Three-quarters both times.",
+        },
+      ],
+    },
+    {
+      id: "river-price",
+      table: { spot: acesSmallBets },
+      tags: {
+        level: 2,
+        players: ["rec"],
+        street: "river",
+        depth: "normal",
+        position: "out",
+        pot: "3bet",
+        multiway: false,
+      },
+      questions: [
+        {
+          id: "their-price",
+          think: "predict",
+          concepts: ["pot-odds"],
+          kind: "number",
+          prompt:
+            "You're here now, so make the best of it. If you shove $155 into $192, what share do they need to call?",
+          answer: 31,
+          within: 3,
+          unit: "%",
+          explain: "$155 to play for $502. 155 ÷ 502 is 31%.",
+        },
+        {
+          id: "move",
+          think: "choose",
+          concepts: ["value-bet", "commitment"],
+          kind: "act",
+          prompt: "The river's a jack. First to act.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "wrong",
+              why: "Eights and tens check behind, and you've finished the job of not getting paid.",
+            },
+            {
+              id: "half",
+              act: "bet",
+              size: 0.45,
+              verdict: "fine",
+              why: "$85 gets a few more looks from eights. It leaves $70 in your stack that a queen would have paid.",
+            },
+            {
+              id: "all-in",
+              act: "allin",
+              verdict: "best",
+              why: "Less than the pot. Queens and tens call, plenty of ace-jacks too, and only jacks, nines and a few others beat you.",
+            },
+          ],
+          explain:
+            "It got here awkwardly and it's still a value bet. Don't let the first mistake pick the second one.",
+        },
+      ],
+    },
+    {
+      id: "checked-back",
+      table: { spot: acesCheckedBack },
+      tags: {
+        level: 1,
+        players: ["rec"],
+        street: "turn",
+        depth: "normal",
+        position: "out",
+        pot: "3bet",
+        multiway: false,
+      },
+      questions: [
+        {
+          id: "move",
+          think: "choose",
+          concepts: ["slowplay", "geometric"],
+          kind: "act",
+          prompt:
+            "You checked to see if they'd bet. They didn't. The turn's a four. $82 in the middle, $210 behind.",
+          options: [
+            { id: "check", act: "check", verdict: "wrong", why: "You asked once. They told you." },
+            {
+              id: "fifty-five",
+              act: "bet",
+              size: 0.67,
+              verdict: "best",
+              why: "They look at your check and think their eights are good. Two streets are left and this needs both.",
+            },
+            {
+              id: "all-in",
+              act: "allin",
+              verdict: "wrong",
+              why: "The eights that believe you're weak still don't believe it for $210.",
+            },
+          ],
+          explain:
+            "A check that gets checked isn't a disaster. It's an answer: this person doesn't start things. $55 now leaves $155 into $192 for the river.",
+        },
+      ],
+    },
+    {
+      id: "straddled-top-pair",
+      table: { spot: straddledJack },
+      tags: {
+        level: 2,
+        players: ["rec"],
+        street: "flop",
+        depth: "normal",
+        position: "in",
+        pot: "single",
+        multiway: false,
+      },
+      questions: [
+        {
+          id: "how-many",
+          think: "predict",
+          concepts: ["straddle", "spr"],
+          kind: "number",
+          prompt:
+            "Two straddles, you made it $30, one caller. There's $67 in the middle and you both have $170. What's the ratio of stack to pot?",
+          answer: 2.5,
+          within: 0.3,
+          unit: ":1",
+          explain:
+            "$170 ÷ $67 is about 2.5. One raise went in, and you're playing the same depth as a re-raised pot.",
+        },
+        {
+          id: "move",
+          think: "choose",
+          concepts: ["commitment", "geometric"],
+          kind: "act",
+          prompt: "Top pair, top kicker. The rec checks.",
+          options: [
+            {
+              id: "check",
+              act: "check",
+              verdict: "wrong",
+              why: "“One raise, keep it small” is a 100-blind habit. You've got 25.",
+            },
+            {
+              id: "forty-five",
+              act: "bet",
+              size: 0.67,
+              verdict: "best",
+              why: "It leaves $125 into $157. Worse jacks and eights that call this call that.",
+            },
+            {
+              id: "all-in",
+              act: "allin",
+              verdict: "wrong",
+              why: "Two and a half pots in one go loses the eights.",
+            },
+          ],
+          explain:
+            "Nobody re-raised and it feels like an ordinary flop. The straddles did the re-raising. Two bets and it's in.",
+        },
+      ],
+    },
+    {
+      id: "free-card-to-draw",
+      tags: { level: 2, street: "flop" },
+      questions: [
+        {
+          id: "which-check",
+          think: "predict",
+          concepts: ["free-card", "wet", "dynamic"],
+          kind: "choice",
+          prompt:
+            "A re-raised pot, two pots behind, against someone who bets whenever it's checked to them. In which of these is the check worst?",
+          options: [
+            {
+              id: "aces-dry",
+              label: "[As Ac] on [Kd 7s 2c]",
+              verdict: "wrong",
+              why: "About the safest check there is. Kings bet and so does air.",
+            },
+            {
+              id: "set-dry",
+              label: "[7h 7c] on [Kd 7s 2c]",
+              verdict: "wrong",
+              why: "You're not afraid of any card.",
+            },
+            {
+              id: "aces-wet",
+              label: "[As Ac] on [Jh Th 9h]",
+              verdict: "best",
+              why: "No heart, and half the deck beats you or freezes the hand. When they do bet, you don't even like it.",
+            },
+            {
+              id: "queens-dry",
+              label: "[Qs Qc] on [8d 3s 3c]",
+              verdict: "wrong",
+              why: "An ace or king is annoying and comes about one time in six. The stab is worth more than that.",
+            },
+          ],
+          explain:
+            "Even against the right person, a trap needs a board that sits still. Otherwise you're the one it closes on.",
+        },
+      ],
+    },
+    {
+      id: "can-they-fold",
+      tags: { level: 1, street: "turn" },
+      questions: [
+        {
+          id: "pick",
+          think: "predict",
+          concepts: ["commitment", "fold-equity"],
+          kind: "choice",
+          prompt:
+            "You bet $40 on the flop and a rec called with $30 left behind. There's $140 in the middle. You turn a big hand. Check or bet?",
+          options: [
+            {
+              id: "check",
+              label: "Check, so they don't get away",
+              verdict: "wrong",
+              why: "Get away from what? They're being asked for $30 to win $170.",
+            },
+            {
+              id: "bet",
+              label: "Put the $30 in",
+              verdict: "best",
+              why: "They need 15%. Any pair, any draw, some ace-highs.",
+            },
+            {
+              id: "small",
+              label: "Bet $10 to keep them in",
+              verdict: "wrong",
+              why: "It gets called by the same hands and wins you $20 less.",
+            },
+          ],
+          explain:
+            "$30 into $140 isn't a bet anybody folds to with a reason to call. If a river bricks their draw, though, they'll fold that same $30.",
+        },
+      ],
+    },
+  ],
+};

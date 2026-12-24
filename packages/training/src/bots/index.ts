@@ -12,7 +12,7 @@ export {
 } from "./policy";
 export { PREFLOP, type PreflopRanges } from "./preflop-ranges";
 export { type Dials, makeProfile, type Profile, type ProfileInput } from "./profile";
-export { type RangeShape, rangeShape } from "./shape";
+export { type HoldKind, type RangeShape, rangeShape } from "./shape";
 export {
   type Decision,
   decisionsOf,

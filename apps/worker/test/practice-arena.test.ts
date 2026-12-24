@@ -23,10 +23,17 @@ const { ArenaError, parseArena } = await import("../src/practice-arena");
 function objectContext() {
   const db = new Database(":memory:");
   const kept = new Map<string, unknown>();
+  const socket = {
+    readyState: WebSocket.OPEN as number,
+    send: () => {},
+    deserializeAttachment: () => null,
+  };
   let alarm: number | null = null;
   let ready: Promise<unknown> = Promise.resolve();
   return {
     kept,
+    /** The owner's screen, connected or not. */
+    socket,
     alarmAt: () => alarm,
     ready: () => ready,
     ctx: {
@@ -34,7 +41,8 @@ function objectContext() {
         ready = work();
         return ready;
       },
-      getWebSockets: () => [],
+      getWebSockets: () => [socket],
+      getTags: () => ["hunter"],
       storage: {
         get: async (key: string) => structuredClone(kept.get(key)),
         put: async (key: string, value: unknown) => {
@@ -331,6 +339,62 @@ describe("an arena table", () => {
       Date.now = real;
     }
     expect(() => table.handRange("hunter", 1, player)).toThrow("over");
+  });
+
+  test("waits for its owner, and sends the whole session when they're back", async () => {
+    const { table, object } = await open();
+    await play(table, object, 30);
+    const log = table.replayData("hunter")?.log ?? [];
+    expect(log.length).toBeGreaterThan(400);
+    const hello = table.hello("hunter");
+    expect(hello.t === "hello" && hello.log.length).toBe(log.length);
+
+    object.socket.readyState = WebSocket.CLOSED;
+    const before = structuredClone(table.table);
+    const real = Date.now;
+    Date.now = () => real() + 3_600_000;
+    try {
+      for (let i = 0; i < 5; i++) await table.alarm();
+      expect(table.table).toEqual(before);
+      object.socket.readyState = WebSocket.OPEN;
+      await table.run({ type: "connected", player: "hunter", connected: true });
+    } finally {
+      Date.now = real;
+    }
+    await play(table, object, 32);
+    expect(table.table?.handNumber).toBeGreaterThanOrEqual(32);
+  });
+
+  test("skips to the next hand once you're out of this one", async () => {
+    const { table, object } = await open();
+    const real = Date.now;
+    let now = real();
+    Date.now = () => now;
+    const step = async () => {
+      now = Math.max(now, object.alarmAt() ?? now);
+      await table.alarm();
+    };
+    const state = () => table.table as TableState;
+    try {
+      while (state().hand?.toAct !== "hunter") await step();
+      await expect(table.skip("hunter")).rejects.toThrow("still in");
+      expect(await table.skip("someone-else")).toBeNull();
+      const number = state().hand?.number as number;
+      await table.run({ type: "act", player: "hunter", action: { type: "fold" } });
+      if (state().hand?.phase !== "done") {
+        const from = now;
+        await table.skip("hunter");
+        while (state().hand?.phase !== "done") await step();
+        expect(now - from).toBeLessThan(4_000);
+      } else await table.skip("hunter");
+      const over = now;
+      while (state().hand?.number === number) await step();
+      expect(now - over).toBeLessThanOrEqual(3_000);
+      // Only the waiting goes: the hand after that takes its time again.
+      expect(state().handNumber).toBe(number + 1);
+    } finally {
+      Date.now = real;
+    }
   });
 
   test("matched stacks keep the bots as deep as you", async () => {

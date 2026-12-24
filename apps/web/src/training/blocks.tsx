@@ -5,6 +5,7 @@ import { useDock } from "./dock";
 import { Icon, type IconName } from "./icons";
 import { unitText } from "./marks";
 import { Inline, Prose, plainText } from "./text";
+import { EMBEDDED } from "./tools/embed";
 
 type Of<K extends Block["kind"]> = Extract<Block, { kind: K }>;
 
@@ -206,7 +207,7 @@ export function MathBlock({
  * opens with. One that isn't registered shows its numbers instead.
  */
 export type ToolProps = { title: string; preset: Record<string, string | number> };
-export const TOOLS: Partial<Record<Of<"tool">["tool"], ComponentType<ToolProps>>> = {};
+export const TOOLS: Partial<Record<Of<"tool">["tool"], ComponentType<ToolProps>>> = EMBEDDED;
 
 export function ToolBlock({ block }: { block: Of<"tool"> }) {
   const Tool = TOOLS[block.tool];

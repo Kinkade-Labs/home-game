@@ -1,9 +1,40 @@
 /** The curriculum: the modules in order, and finding things in them. */
 import { GLOSSARY } from "./glossary";
+import { BET_OR_CHECK } from "./modules/bet-or-check";
+import { BET_SIZING } from "./modules/bet-sizing";
+import { BLUFFING } from "./modules/bluffing";
+import { BOARDS } from "./modules/boards";
+import { DEPTH } from "./modules/depth";
+import { FACING_BETS } from "./modules/facing-bets";
+import { MATH } from "./modules/math";
+import { MULTIWAY } from "./modules/multiway";
+import { OUT_OF_POSITION } from "./modules/out-of-position";
+import { PLAYERS_MODULE } from "./modules/players";
+import { PREFLOP } from "./modules/preflop";
+import { RANGING } from "./modules/ranging";
+import { THINK } from "./modules/think";
+import { WHOLE_HAND } from "./modules/whole-hand";
+import { YOUR_HAND } from "./modules/your-hand";
 import type { DrillItem, GlossaryEntry, Lesson, Module } from "./types";
 
 /** In the order they're taught. */
-export const MODULES: Module[] = [];
+export const MODULES: Module[] = [
+  THINK,
+  MATH,
+  PREFLOP,
+  RANGING,
+  BOARDS,
+  YOUR_HAND,
+  BET_OR_CHECK,
+  BET_SIZING,
+  PLAYERS_MODULE,
+  BLUFFING,
+  FACING_BETS,
+  OUT_OF_POSITION,
+  MULTIWAY,
+  DEPTH,
+  WHOLE_HAND,
+];
 
 export interface LessonAt {
   module: Module;

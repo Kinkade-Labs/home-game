@@ -368,3 +368,66 @@ export const trainingBatches = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.username, t.id] })],
 );
+
+/**
+ * The daily Stack Builder (packages/training/src/stack). The day's five hands, written down the
+ * first time anybody opens the day, so a new pool of setups never changes a day under way.
+ */
+export const stackDays = sqliteTable("stack_days", {
+  /** The group's date, "2026-12-24". */
+  date: text("date").primaryKey(),
+  /** Which setups, and how many times each had been used, JSON: [{id, reuse}, …]. */
+  hands: text("hands").notNull(),
+});
+
+/** A player's one run at a day. Its finished hands are in `stack_hands`. */
+export const stackRuns = sqliteTable(
+  "stack_runs",
+  {
+    username: text("username")
+      .notNull()
+      .references(() => players.username, { onDelete: "cascade" }),
+    date: text("date").notNull(),
+    /** The hand they're on, from 0; 5 once they've finished. */
+    hand: integer("hand").notNull().default(0),
+    /** What they've done in it so far, JSON: the dealer's actions. */
+    actions: text("actions").notNull().default("[]"),
+    /** How many that is: a move made twice only counts if this hasn't changed. */
+    moves: integer("moves").notNull().default(0),
+    /** What they have, from the last finished hand. */
+    stack: integer("stack").notNull(),
+    /** What they've been staked after going broke. It comes off the score. */
+    staked: integer("staked").notNull().default(0),
+    startedAt: integer("started_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+    finishedAt: integer("finished_at"),
+    /** The stack less the stakes, once they've finished. */
+    score: integer("score"),
+  },
+  (t) => [primaryKey({ columns: [t.username, t.date] }), index("stack_runs_date").on(t.date)],
+);
+
+/** Each finished hand of a run. Others see its line once they've finished the day themselves. */
+export const stackHands = sqliteTable(
+  "stack_hands",
+  {
+    username: text("username")
+      .notNull()
+      .references(() => players.username, { onDelete: "cascade" }),
+    date: text("date").notNull(),
+    hand: integer("hand").notNull(),
+    /** What they sat down with, and how much of that was a stake for this hand. */
+    startStack: integer("start_stack").notNull(),
+    staked: integer("staked").notNull().default(0),
+    endStack: integer("end_stack").notNull(),
+    /** What they did, JSON: the dealer's actions. */
+    actions: text("actions").notNull(),
+    /** The same in words, JSON: ["You bet $75 (half pot)", …]. */
+    line: text("line").notNull(),
+    at: integer("at").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.username, t.date, t.hand] }),
+    index("stack_hands_date").on(t.date),
+  ],
+);

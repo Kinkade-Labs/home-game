@@ -45,6 +45,7 @@ import "../styles/hand-feed.css";
 import "../styles/table-rooms.css";
 import { NoteButton } from "../home/feedback";
 import { ordinal, gameTitle as titleOf } from "../home/format";
+import { useArena } from "../training/arena/hook";
 import { SitOutBar, StraddleBar } from "./asks";
 import {
   type Ahead,
@@ -85,7 +86,7 @@ import { commandFor, ideaText, nextText, showOf, stakesLine, withoutRepeat } fro
 import { firstName, roundResult, shownNames } from "./log-view";
 import { AmountDialog, EnterDialog, MyMenu, PickDialog, PlayerMenu, StackDialog } from "./menus";
 import { type Notice, NoticeBanner, noticeFor, type Payout, PayoutBanner } from "./payout";
-import { PracticeBanner } from "./practice-banner";
+import { ArenaBanner, PracticeBanner } from "./practice-banner";
 import { FRIEND_CHEER, REACTION_EMOJI, REACTION_LABEL } from "./reactions";
 import { RebuyCard } from "./rebuy-card";
 import { ReplayModal } from "./replay-modal";
@@ -103,7 +104,7 @@ import { VoiceBar } from "./voice-bar";
 import { VoiceControl, VoicePanel } from "./voice-panel";
 import { WaitBar } from "./wait-bar";
 
-type Panel = "sizes" | "chat" | "log" | "settings" | "info" | "lineup";
+type Panel = "sizes" | "chat" | "log" | "settings" | "info" | "lineup" | "arena";
 type Dlg =
   | { t: "sit"; seat: number }
   | { t: "rebuy" }
@@ -547,7 +548,13 @@ export function TablePage({
     setTimeout(() => bubbles.current?.bubble(m.username, m.text), 30);
   }, []);
 
+  /** Whether this practice table is an arena, for when it ends. */
+  const arenaRef = useRef(false);
+
   // Voice goes over the table's socket, which comes just below.
+  // Goes up when an action didn't reach the table (it was refused, or the connection dropped on the
+  // way): the control you pressed comes back, to press again.
+  const [unsent, setUnsent] = useState(0);
   const socketSend = useRef<(m: ClientMessage) => boolean>(() => false);
   const sendVoice = useCallback((m: ClientMessage) => socketSend.current(m), []);
   const { voice, seats: voiceSeats, onVoice, onSignal } = useVoice(sendVoice, say, rootRef);
@@ -582,6 +589,7 @@ export function TablePage({
       onEnded: (gameId) => {
         // Not from whatever else you're looking at: the voice just ends with the game.
         if (awayRef.current) voice.leave();
+        else if (arenaRef.current) navigate("/training/arena", { replace: true });
         else navigate(practice ? "/practice" : `/past/${gameId}`, { replace: true });
       },
     },
@@ -698,6 +706,19 @@ export function TablePage({
   const myTurn = !!(options || drawOptions || bringIn || flipping) && live?.toAct === you;
   // The control comes up when the table shows your turn.
   const upNow = myTurn && turn === you;
+  // An arena: a practice table of the types you picked, with panels of its own (../training/arena).
+  const showArena = useCallback((on: boolean) => setPanel(on ? "arena" : null), []);
+  const arena = useArena({
+    id,
+    data,
+    phone,
+    upNow,
+    connection,
+    shown: panel === "arena",
+    show: showArena,
+    command,
+  });
+  arenaRef.current = arena !== null;
   const ask = live?.runTwice ?? null;
   // A replay asks nothing: it only shows what happened.
   const asked = !replay && !!ask && !!you && ask.asked.includes(you);
@@ -949,7 +970,7 @@ export function TablePage({
   // ¡Destino!'s papel picado hangs where the side-game strip goes.
   const tournament = view.tournament ?? null;
   // Side games: the host changes them, and anyone seated may look and ask.
-  const sideOpens = !tournament && !replaying && !destino && (host || !!mySeat);
+  const sideOpens = !tournament && !replaying && !destino && !arena && (host || !!mySeat);
   const openSide = sideOpens ? () => setOverlay({ kind: "dlg", dlg: { t: "side" } }) : null;
   const sideWaiting = host ? (view.sideGameIdeas?.length ?? 0) : 0;
   const hasStrip =
@@ -963,7 +984,7 @@ export function TablePage({
   const room = mySeat?.rebuy ?? view.settings.buyIn;
   const requests = (host ? view.rebuyRequests.length : 0) + (phone ? sideWaiting : 0);
   // The lineup: the host's to change, and anyone seated may look and ask.
-  const lineupOpens = !tournament && !replaying && (host || !!mySeat);
+  const lineupOpens = !tournament && !replaying && !arena && (host || !!mySeat);
   const ideas = (view.proposals ?? []).map((p) => ({
     id: p.id,
     who: p.player === you ? "You" : firstName(data.players, p.player),
@@ -987,10 +1008,15 @@ export function TablePage({
       : null;
 
   const tapSeat = (player: string, el: HTMLElement | null) =>
-    setOverlay({ kind: "player", who: player, anchor: el });
+    arena && player !== you
+      ? arena.open({ t: "player", player })
+      : setOverlay({ kind: "player", who: player, anchor: el });
 
   const onAct = (action: Action) => {
-    command({ type: "act", action }).catch((e: Error) => say(e.message));
+    command({ type: "act", action }).catch((e: Error) => {
+      say(e.message);
+      setUnsent((n) => n + 1);
+    });
   };
 
   const dlg = overlay?.kind === "dlg" ? overlay.dlg : null;
@@ -1077,7 +1103,9 @@ export function TablePage({
   const alert = bountyAlert(view, bountyName);
   const tableDetails = (
     <>
-      {data.practice && <PracticeBanner info={data.practice} phone={phone} />}
+      {arena
+        ? !phone && <ArenaBanner score={arena.score} />
+        : data.practice && <PracticeBanner info={data.practice} phone={phone} />}
       <NextStrip show={lineup} canOpen={lineupOpens} onOpen={() => open("lineup")} />
       {tournament && <BlindClock t={tournament} offset={data.offset} />}
       {!destino && <Strip view={view} alert={alert} waiting={sideWaiting} onOpen={openSide} />}
@@ -1198,8 +1226,20 @@ export function TablePage({
               ) : (
                 <Link
                   className="ib back"
-                  to={practice ? "/practice" : "/"}
-                  aria-label={practice ? "Back to Practice" : "Back to Home"}
+                  to={arena ? "/training/arena" : practice ? "/practice" : "/"}
+                  aria-label={
+                    arena
+                      ? "Your session, and the way out"
+                      : practice
+                        ? "Back to Practice"
+                        : "Back to Home"
+                  }
+                  onClick={(e) => {
+                    // An arena adds the session up before you go.
+                    if (!arena || e.metaKey || e.ctrlKey) return;
+                    e.preventDefault();
+                    arena.open({ t: "session" });
+                  }}
                 >
                   <BackIcon />
                 </Link>
@@ -1278,6 +1318,7 @@ export function TablePage({
                   ) : null}
                 </button>
               ) : null}
+              {phone && arena?.score}
               {phone && feed}
               <div className="tools" hidden={replaying}>
                 {lineupOpens ? (
@@ -1375,10 +1416,11 @@ export function TablePage({
                             : view
                       }
                       you={you}
-                      players={data.players}
+                      players={arena?.players ?? data.players}
                       places={places}
                       acting={turn}
-                      sec={sec}
+                      // Nobody's waiting at an arena: the clock says so only near its end.
+                      sec={arena && sec !== null && sec > 60 ? null : sec}
                       note={upNow ? (drawNote ?? note) : null}
                       pot={potOf(view)}
                       onSeat={(p) => {
@@ -1413,7 +1455,8 @@ export function TablePage({
                     />
                   </TableSpace>
                 )}
-                {phone && !replaying && (
+                {arena?.corner}
+                {phone && !replaying && !arena && (
                   <div className="chat-anchor">
                     {voiceButton}
                     {chatButton}
@@ -1450,7 +1493,7 @@ export function TablePage({
                     />
                   ) : mySeat && (limit || bringIn) && restLimit.current ? (
                     <LimitControl
-                      key={restLimit.current.key}
+                      key={`${restLimit.current.key}:${unsent}`}
                       options={restLimit.current.options}
                       round={restLimit.current.round}
                       what={limitWhat}
@@ -1461,7 +1504,7 @@ export function TablePage({
                   ) : mySeat ? (
                     // Watching, there's no bet control: the bar is only who's acting.
                     <BetControl
-                      key={bar.key}
+                      key={`${bar.key}:${unsent}`}
                       spot={bar.spot}
                       sizes={bar.sizes}
                       onSettings={() => open("sizes")}
@@ -1518,7 +1561,7 @@ export function TablePage({
                     <WaitBar
                       view={view}
                       you={you}
-                      players={data.players}
+                      players={arena?.players ?? data.players}
                       offset={data.offset}
                       ahead={ahead}
                       setAhead={setAhead}
@@ -1640,6 +1683,8 @@ export function TablePage({
             onCommand={send}
             onClose={closePanel}
           />
+
+          {arena?.panel}
 
           {overlay?.kind === "player" ? (
             <PlayerMenu

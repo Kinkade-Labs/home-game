@@ -5,7 +5,7 @@
  */
 import { practice } from "@home-game/dealer";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { post } from "../api";
 import { errorText, Msg } from "./ui";
 
@@ -67,6 +67,19 @@ export function PracticeView() {
         </div>
       </div>
       <Msg error={error} />
+
+      <article className="other pr-arena" aria-label="The arena">
+        <div className="info">
+          <h4>The arena</h4>
+          <p>
+            Hold'em against the types you pick: nits, stations, maniacs. Then see what each of them
+            could have had.
+          </p>
+        </div>
+        <Link className="btn primary" to="/training/arena">
+          Set up a table
+        </Link>
+      </article>
 
       <div className="practice-grid">
         <section className="pr-bots" aria-labelledby="h-bots">

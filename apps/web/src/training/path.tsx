@@ -1,5 +1,6 @@
 /** /training: where you are, one way to carry on, and the modules in the order they build. */
 import type { Card, Module } from "@home-game/training";
+import { Suspense } from "react";
 import { Link } from "react-router-dom";
 import { Av } from "../avatars";
 import { allLessons, type Found, lessonPath, useContent } from "./content";
@@ -72,7 +73,15 @@ export function PathPage() {
               <li key={x.path}>
                 <Link to={`/training/${x.path}`}>
                   <b>{x.title}</b>
-                  <span>{x.about}</span>
+                  <span>
+                    {x.Line ? (
+                      <Suspense fallback={x.about}>
+                        <x.Line />
+                      </Suspense>
+                    ) : (
+                      x.about
+                    )}
+                  </span>
                   <Icon name="next" />
                 </Link>
               </li>
