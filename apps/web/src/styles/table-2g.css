@@ -2760,20 +2760,6 @@ body:has(.room[data-state]:not([data-away])) {
   right: auto;
   left: 5px;
 }
-.room .friend .whatever {
-  position: absolute;
-  left: 50%;
-  bottom: 96%;
-  padding: 2px 9px;
-  border-radius: 10px;
-  background: #fff;
-  color: #17101d;
-  box-shadow: 0 2px 6px #0004;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 18px;
-  transform: translateX(-50%);
-}
 /* Rat Jack opening ¡Destino!: his cart rolls in (eight frames), then he sits with a taco (four)
    and maracas. */
 .room .fiesta-jack .jack {
