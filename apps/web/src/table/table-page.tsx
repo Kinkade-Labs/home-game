@@ -495,7 +495,7 @@ export function TablePage({
               if (e.kind === "jack") play("maracas");
               const cheer = FRIEND_CHEER[e.kind];
               const sent =
-                e.kind === "sandworm"
+                e.kind === "sandworm" || e.kind === "chilly"
                   ? `${cheer} — ${name(e.from)}`
                   : `${REACTION_EMOJI[e.kind]} ${REACTION_LABEL[e.kind]}, from ${name(e.from)}`;
               b.friend(e.kind, e.to, own, own ? cheer : sent);

@@ -55,13 +55,22 @@ of your stack at the start of every hand, with the chips you bought marked. A pa
 have the line too. Only you are shown it.
 
 From the same menu, throw something at them: a rat, cheese, a clown, applause or salt;
-a chicken, a baby bottle, tissues, a limp noodle, a fish, a whale or a white flag for weak play. Or send a friend over (mostly from A Song of Rat and Man): **Rat Jack** pushes his taco
-cart in and shakes his maracas; **Sol** nods off, crumbles to ash and rises as a butterfly;
-**Dumpling Sam** steams until he blows; **Rat King Sam** marches in and eats his cheese; **Connor** the
-peacock struts out of a closet and fans his tail; **Hunter** the lion pounces on the seat and roars;
-**Angst** (Jake) stomps over, flips his hair, scowls, brushes it back and walks off.
-Choose **Lisan al-Ghaib** to send a sand raider riding a sandworm to cheer on the player. One
-visits at a time. Tap your own seat to celebrate with any of them (Dumpling Sam skips in laughing).
+a chicken, a baby bottle, tissues, a limp noodle, a fish, a whale or a white flag for weak play.
+Or send a friend over (mostly from A Song of Rat and Man). One visits at a time.
+
+| Button | What happens at the seat |
+| --- | --- |
+| **Rat Jack** | Rat Jack pushes his taco cart in and shakes his maracas. |
+| **From the Ashes** | Sol nods off, crumbles to ash and rises as a butterfly. |
+| **Steaming** | Dumpling Sam steams until he blows. |
+| **You Rat** | Rat King Sam marches in and eats his cheese. |
+| **Cocky** | Connor the peacock struts out of a closet and fans his tail. |
+| **Gotcha** | Hunter the lion pounces on the seat and roars. |
+| **Screw You** | Jake stomps over, flips his hair, scowls, brushes it back and walks off. |
+| **Lisan al-Ghaib** | A sand raider rides a sandworm over to cheer on the player. |
+| **Running Cold** | An ice surfer shivers, freezes solid and shatters into ice cubes. |
+
+Tap your own seat to celebrate with any of them (Dumpling Sam skips in laughing).
 Rat Jack opens ¡Destino! too, while everyone decides.
 
 After everyone folds, tap a **?** on the board to rabbit hunt, or press `R`.

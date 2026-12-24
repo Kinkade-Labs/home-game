@@ -2325,7 +2325,13 @@ body:has(.room[data-state]:not([data-away])) {
 }
 .room[data-state="player"] #pm {
   display: block;
+  max-height: calc(100dvh - 84px);
+  overflow-y: auto;
   animation: room-rise var(--fast) var(--ease);
+}
+.room .pop.dlg:has(.friends) {
+  max-height: 76dvh;
+  overflow-y: auto;
 }
 .room .pm-h {
   display: flex;
@@ -2676,6 +2682,41 @@ body:has(.room[data-state]:not([data-away])) {
     opacity: 0;
   }
 }
+.room .friend .ice-trail {
+  position: absolute;
+  right: 50%;
+  bottom: 0;
+  width: 155%;
+  height: 13%;
+  transform-origin: right center;
+  background:
+    linear-gradient(transparent 25%, #edffff 31%, transparent 49%, #119edb 72%, #ddffff),
+    repeating-linear-gradient(118deg, #a6ffff 0 4%, #489bd5 5% 10%, #bffbff 12% 15%);
+  mask-image: linear-gradient(to right, transparent, black 78%);
+  clip-path: polygon(
+    0 30%,
+    45% 21%,
+    36% 0,
+    76% 30%,
+    100% 24%,
+    100% 98%,
+    62% 76%,
+    41% 98%,
+    50% 68%,
+    0 61%
+  );
+}
+.room .friend .ice-cube {
+  position: absolute;
+  left: 50%;
+  translate: -50% -100%;
+  border-radius: 22%;
+  border: 1px solid #eaffff;
+  background: linear-gradient(135deg, #fff 10%, #71cdf8 42%, #c5fcff 66%, #3da2da 70%);
+  box-shadow:
+    inset 2px -2px 1px #217fc687,
+    0 0 5px #73deff99;
+}
 .room .friend .maraca {
   position: absolute;
   bottom: 30%;
@@ -2880,22 +2921,11 @@ body:has(.room[data-state]:not([data-away])) {
   margin: 0 0 var(--s-8);
   padding: 0;
   min-width: 0;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .room .reacts.friends button {
   padding: 0;
   font-size: 10.5px;
-}
-/* The title takes two lines in the narrower desktop menu. */
-@media (min-width: 761px), (max-width: 367px) {
-  .room .reacts.friends button[data-throw="sandworm"] {
-    text-wrap: balance;
-    line-height: 1.05;
-  }
-  .room .reacts.friends [data-throw="sandworm"] .friend-face {
-    width: 30px;
-    height: 30px;
-  }
 }
 .room .reacts.friends legend {
   padding: 0 0 6px;
@@ -3336,7 +3366,9 @@ body:has(.room[data-state]:not([data-away])) {
     border-top: 1px solid var(--line-2);
     padding: var(--s-8) var(--s-20) calc(var(--s-20) + env(safe-area-inset-bottom));
   }
-  .room[data-state="player"] #pm {
+  .room[data-state="player"] #pm,
+  .room .pop.dlg:has(.friends) {
+    max-height: 94dvh;
     animation: room-up var(--d-spring) var(--spring);
   }
   .room .pop .grab {
@@ -3345,13 +3377,13 @@ body:has(.room[data-state]:not([data-away])) {
   .room .reacts button {
     height: 68px;
   }
-  /* the friends in rows of four, then the twelve things to throw in two rows of six */
+  /* Five friends then four, followed by the things to throw in two rows of six. */
   .room #pm .reacts {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  .room .reacts.friends,
-  .room #pm .reacts.friends {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .room .reacts.friends {
+    display: flex;
+    flex-wrap: wrap;
   }
   .room .reacts.friends,
   .room #pm .reacts {
@@ -3364,9 +3396,14 @@ body:has(.room[data-state]:not([data-away])) {
     font-size: 10.5px;
     white-space: nowrap;
   }
-  .room #pm .reacts [data-throw="sandworm"],
-  .room .reacts.friends [data-throw="sandworm"] {
+  .room #pm .reacts.friends button,
+  .room .reacts.friends button {
+    flex: 1 0 17%;
+    height: 64px;
     white-space: normal;
+    min-width: 0;
+    line-height: 1.05;
+    text-wrap: balance;
   }
   .room .k-set {
     height: 52px;

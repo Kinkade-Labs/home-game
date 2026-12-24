@@ -38,6 +38,7 @@ export const REACTION_EMOJI: Record<Reaction, string> = {
   hunter: "🦁",
   angst: "🖤",
   sandworm: "☀️",
+  chilly: "🥶",
 };
 
 /** The menu's label under each. */
@@ -55,16 +56,17 @@ export const REACTION_LABEL: Record<Reaction, string> = {
   whale: "Whale",
   flag: "Give up",
   jack: "Rat Jack",
-  sol: "Caterpillar",
-  dumpling: "Dumpling",
-  sam: "Rat King",
-  connor: "Peacock",
-  hunter: "Lion",
-  angst: "Angst",
+  sol: "From the Ashes",
+  dumpling: "Steaming",
+  sam: "You Rat",
+  connor: "Cocky",
+  hunter: "Gotcha",
+  angst: "Screw You",
   sandworm: "Lisan al-Ghaib",
+  chilly: "Running Cold",
 };
 
-/** "Marcus sent the peacock to Dev". By animal, not by person: everyone knows who they are. */
+/** "Marcus sent the peacock to Dev". */
 export const FRIEND_NAME: Record<Friend, string> = {
   jack: "Rat Jack",
   sol: "the caterpillar",
@@ -74,6 +76,7 @@ export const FRIEND_NAME: Record<Friend, string> = {
   hunter: "the lion",
   angst: "the angst",
   sandworm: "the sandworm",
+  chilly: REACTION_LABEL.chilly,
 };
 
 /** What the bubble says when you call one over to your own seat. */
@@ -86,6 +89,7 @@ export const FRIEND_CHEER: Record<Friend, string> = {
   hunter: "ROAR 🦁",
   angst: "Nobody gets me 🖤",
   sandworm: "Lisan al-Ghaib!",
+  chilly: `${REACTION_LABEL.chilly} ${REACTION_EMOJI.chilly}`,
 };
 
 /** "Marcus threw a rat at Dev": 2G's words for each. */

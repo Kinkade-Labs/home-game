@@ -1,6 +1,6 @@
 /**
  * The friends you can send to a seat: characters from A Song of Rat and Man, with the art they have
- * there, plus Dumpling Sam, Angst and the sandworm (public/friends). Each visits a seat, does their bit
+ * there, plus the table's own acts (public/friends). Each visits a seat, does their bit
  * and goes. One at a time, and they take no taps. Rat Jack also opens ¡Destino!.
  */
 import type { Friend } from "@home-game/dealer";
@@ -67,6 +67,9 @@ const ANGST_FLIPS: Strip = {
 /** His head alone: all of him is too small to know on a button. */
 const ANGST_FACE: Strip = { src: "/friends/angst-face.webp", frames: 1, ms: 0, ground: 1 };
 const SANDWORM: Strip = { src: "/friends/sandworm.webp", frames: 5, ms: 0, ground: 0.97 };
+const CHILLY: Strip = { src: "/friends/chilly.webp", frames: 6, ms: 0, ground: 0.97 };
+const CHILLY_FACE: Strip = { src: "/friends/chilly-face.webp", frames: 1, ms: 0, ground: 1 };
+const FROZEN = 4;
 const WING = path("wing");
 
 /** Where a strip's picture sits to show one frame. */
@@ -82,6 +85,7 @@ const FACE: Record<Friend, [Strip, number]> = {
   hunter: [HUNTER_ROARS, 2],
   angst: [ANGST_FACE, 0],
   sandworm: [SANDWORM, 3],
+  chilly: [CHILLY_FACE, 0],
 };
 
 /** One of them standing still, for the buttons. */
@@ -576,6 +580,74 @@ const ACTS: Record<Friend, Act> = {
       );
     },
     pose: (v) => v.hold(SANDWORM, 3),
+  },
+
+  /** Surfs in on ice, shivers, freezes solid and breaks into tumbling cubes. */
+  chilly: {
+    needs: () => [CHILLY.src],
+    scale: 1.35,
+    run: async (v) => {
+      const fromLeft = v.x + v.size / 2 >= innerWidth / 2;
+      const side = fromLeft ? -1 : 1;
+      const start = fromLeft ? -v.size : innerWidth;
+      v.hold(CHILLY, 0);
+      const trail = v.prop("ice-trail", true);
+      if (!fromLeft) {
+        v.body.style.scale = "-1 1";
+        trail.style.scale = "-1 1";
+      }
+      const brake = v.spot(side * v.size * 0.44);
+      await v.move(
+        v.el,
+        [{ transform: `translate(${start}px,${v.y}px)` }, { transform: brake }],
+        Math.min(880, 360 + Math.abs(start - v.x) * 0.65),
+        "ease-in",
+      );
+      if (!v.el.isConnected) return;
+      v.hold(CHILLY, 1);
+      void v.move(trail, [{ opacity: 1 }, { opacity: 0, transform: "scaleX(.15)" }], 340);
+      await v.move(v.el, [{ transform: brake }, { transform: v.spot() }], 230);
+      for (const frame of [2, 3]) {
+        if (!v.el.isConnected) return;
+        v.hold(CHILLY, frame);
+        await v.body
+          .animate(
+            [0, -2, 2, 0].map((x) => ({ translate: `${x}px 0` })),
+            { duration: 90, iterations: 4 },
+          )
+          .finished.catch(() => {});
+      }
+      v.hold(CHILLY, FROZEN);
+      await wait(1050);
+      if (!v.el.isConnected) return;
+      v.hold(CHILLY, 5);
+      await wait(230);
+      if (!v.el.isConnected) return;
+      v.body.style.visibility = "hidden";
+      // Scatter from his silhouette, landing level with his boots, above your own cards.
+      await Promise.all(
+        Array.from({ length: 18 }, (_, i) => {
+          const cube = v.prop("ice-cube");
+          const size = v.size * (0.07 + (i % 4) * 0.025);
+          cube.style.width = cube.style.height = `${size}px`;
+          const x = ((i % 3) - 1) * 0.14;
+          const y = 0.09 + Math.floor(i / 3) * 0.14;
+          const drift = (i % 2 ? 1 : -1) * (0.16 + (i % 5) * 0.18);
+          const lift = 1.15 + (i % 4) * 0.22;
+          const arc = Array.from({ length: 9 }, (_, step) => {
+            const t = step / 8;
+            const left = (x + drift * t) * v.size;
+            const top = (y + (1 - y) * t - lift * t * (1 - t)) * v.size;
+            return {
+              transform: `translate(${left}px,${top}px) rotate(${drift * 650 * t}deg)`,
+              opacity: Math.min(1, (1 - t) * 4),
+            };
+          });
+          return v.move(cube, arc, 460 + (i % 5) * 52, "linear");
+        }),
+      );
+    },
+    pose: (v) => v.hold(CHILLY, FROZEN),
   },
 };
 

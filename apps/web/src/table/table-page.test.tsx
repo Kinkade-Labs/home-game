@@ -74,13 +74,23 @@ function renderPractice(phone: boolean, nit = false) {
   };
 }
 
-it("sends the Lisan al-Ghaib cheer to the seat you tapped", () => {
+it.each([
+  ["Rat Jack", "jack"],
+  ["From the Ashes", "sol"],
+  ["Steaming", "dumpling"],
+  ["You Rat", "sam"],
+  ["Cocky", "connor"],
+  ["Gotcha", "hunter"],
+  ["Screw You", "angst"],
+  ["Lisan al-Ghaib", "sandworm"],
+  ["Running Cold", "chilly"],
+])("sends %s to the seat you tapped", (label, kind) => {
   const { container, command } = renderPractice(true);
   const seat = container.querySelector<HTMLButtonElement>(".seat[data-p]");
   if (!seat) throw new Error("Expected an occupied seat");
   fireEvent.click(seat);
-  fireEvent.click(screen.getByRole("button", { name: "Lisan al-Ghaib" }));
-  expect(command).toHaveBeenCalledWith({ type: "react", to: seat.dataset.p, kind: "sandworm" });
+  fireEvent.click(screen.getByRole("button", { name: label }));
+  expect(command).toHaveBeenCalledWith({ type: "react", to: seat.dataset.p, kind });
 });
 
 it("asks a seated player who hasn't answered about a nit round, until they have", () => {
