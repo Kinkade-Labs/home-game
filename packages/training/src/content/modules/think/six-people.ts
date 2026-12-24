@@ -301,7 +301,7 @@ export const SIX_PEOPLE: Lesson = {
                     },
                   ],
                   explain:
-                    "People get this one backwards. The reg's the strongest player of the six, so the bet looks the scariest.\n\nBut this one bets king-ten here on purpose, hoping a worse king or an eight pays. If they do that with even a third of their worse kings, you've got your 29%. Don't count on many bluffs: nobody was drawing to much on this board.\n\nThere are regs who'd only ever call with king-ten. Against one of those you're back to the nit, and you fold. If you're not sure which you've got, it's close.",
+                    "People get this one backwards. The reg's the strongest player of the six, so the bet looks the scariest.\n\nBut this one bets king-ten here on purpose, hoping a worse king or an eight pays. If they do that with half of their worse kings, you've got your 29%. Don't count on many bluffs: nobody was drawing to much on this board.\n\nThere are regs who'd only ever call with king-ten. Against one of those you're back to the nit, and you fold. If you're not sure which you've got, it's close.",
                 },
                 shift:
                   "You folded to the loosest player at the table and you're calling the best one. How well they play didn't come into it. You were asking which hands they bet.",

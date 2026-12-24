@@ -165,7 +165,7 @@ export const BREAK_EVEN: Lesson = {
               },
             ],
             explain:
-              "15 call for sure, 29 fold, and 12 are arguing with themselves. Split those and it's 35 folds out of 56, about 62%. You needed 50. If every ten, nine and eight calls, you're still at 52.\n\nLook at which pile is doing the work, though. Eighteen of those folds are sixes, fives and threes that called the flop. Against somebody who'd have let them go back then, you'd get 17 folds out of 38, well under half. Whether he calls flops with threes matters more here than anything you can do with a calculator.",
+              "15 call for sure, 29 fold, and 12 are arguing with themselves. Split those and it's 35 folds out of 56, about 62%. You needed 50. If every ten, nine and eight calls, you're still at 52.\n\nLook at which pile is doing the work, though. Eighteen of those folds are sixes, fives and threes that called the flop. Against somebody who'd have let them go back then, you'd get 17 folds out of 38, which isn't half. Whether he calls flops with threes matters more here than anything you can do with a calculator.",
           },
         },
         {

@@ -752,7 +752,7 @@ export const OUT_LOUD: Lesson = {
             },
           ],
           explain:
-            "The card is scary because *you* don't have it. Your nine is still good about two times in three.",
+            "The card is scary because *you* don't have it. Your nine is still good more often than not.",
         },
         {
           id: "bet-again",
@@ -821,7 +821,7 @@ export const OUT_LOUD: Lesson = {
               },
             ],
             explain:
-              "Your ace-king is still ahead, and K-J just went past it. Two-thirds of the time you're good, which isn't as comfortable as it looks.",
+              "Your ace-king is still ahead, and K-J just went past it. You're good a bit more than half the time, which isn't as comfortable as it looks.",
           },
         },
         twists: [

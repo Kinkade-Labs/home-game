@@ -739,7 +739,7 @@ export const OPENING: Lesson = {
               act: "raise",
               to: 10,
               verdict: "best",
-              why: "Sometimes they fold. When they don't, you're last to act with a hand that makes hidden straights.",
+              why: "Sometimes they fold. When they don't, you've got the button and a hand that makes hidden straights.",
             },
           ],
           explain:

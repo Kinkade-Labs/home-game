@@ -486,7 +486,7 @@ export const PRICE: Lesson = {
                       id: "call",
                       act: "call",
                       verdict: "wrong",
-                      why: "28% is a decent price. Against the hands he bets you'd win something like one time in ten, and that's if he let you see both cards.",
+                      why: "28% is a decent price. Against the kings he bets you'd win about one time in twenty-five, and that's if he let you see both cards.",
                     },
                   ],
                   explain:

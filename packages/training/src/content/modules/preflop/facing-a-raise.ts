@@ -614,7 +614,7 @@ export const FACING_A_RAISE: Lesson = {
                       id: "call",
                       act: "call",
                       verdict: "best",
-                      why: "Last to act, $288 behind, and hearts and straights he won't see coming. Go quietly if an ace flops and he keeps betting.",
+                      why: "You've got the button, $288 behind, and hearts and straights he won't see coming. Go quietly if an ace flops and he keeps betting.",
                     },
                     {
                       id: "raise",
@@ -788,7 +788,7 @@ export const FACING_A_RAISE: Lesson = {
               id: "call",
               act: "call",
               verdict: "best",
-              why: "Often good as it is on a low flop, big when a seven comes, and last to act the whole way.",
+              why: "Often good as it is on a low flop, big when a seven comes, and you've got the button the whole way.",
             },
             {
               id: "raise",

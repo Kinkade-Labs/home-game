@@ -669,7 +669,7 @@ export const THEIR_SIZE: Lesson = {
             },
           ],
           explain:
-            "And he bet $25. So the crowd you beat stayed home: your K-Q is up against aces, kings, sets and A-Q far more than it'd like. It wins about one time in five against those, and about four in five against the $8 hands.",
+            "And he bet $25. So the crowd you beat stayed home: your K-Q is up against aces, kings, sets and A-Q far more than it'd like. It wins about one time in eight against those, and about four in five against the $8 hands.",
         },
       ],
     },

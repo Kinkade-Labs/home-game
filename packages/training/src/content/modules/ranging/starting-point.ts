@@ -609,7 +609,7 @@ export const STARTING_POINT: Lesson = {
                     },
                   ],
                   explain:
-                    "He went from 84 combos to about 174. All the extra ones are at the bottom. The cap didn't move an inch.",
+                    "He went from 84 combos to about 180. All the extra ones are at the bottom. The cap didn't move an inch.",
                 },
                 shift:
                   "The bottom moved a long way and the top didn't. Two people can be missing exactly the same hands and still be holding very different ones.",

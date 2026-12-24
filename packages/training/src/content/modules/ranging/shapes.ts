@@ -168,8 +168,8 @@ export const SHAPES: Lesson = {
               },
               {
                 id: "missed",
-                label: "Missed draws: J-9, J-8 suited",
-                hands: "J9s, J8s",
+                label: "Missed draws: J-9, J-8, Q-9 suited",
+                hands: "J9s, J8s, Q9s",
                 in: "both",
                 why: "The only way they win is if you fold, and some go bigger to make sure.",
               },

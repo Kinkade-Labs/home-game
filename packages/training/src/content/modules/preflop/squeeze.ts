@@ -517,7 +517,7 @@ export const SQUEEZE: Lesson = {
               id: "call",
               act: "call",
               verdict: "best",
-              why: "Good price, last to act, and two people who pay when it gets there.",
+              why: "Good price, the button, and two people who pay when it gets there.",
             },
             {
               id: "raise",

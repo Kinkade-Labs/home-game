@@ -989,7 +989,7 @@ export const WHAT_CAN_THEY_HAVE: Lesson = {
           must: "KK+",
           not: "22-99, A2s-ATs, A2o-AJo, KTo+, QTo+, JTo, KTs, QTs+, JTs, T9s, 98s, 87s, 76s",
           explain:
-            "Aces and kings for certain. Queens and A-K probably. That's sixteen to thirty-odd combos, and you beat none of them with A-J.",
+            "Aces and kings for certain. Queens and A-K probably. With your ace out of the deck that's nine combos, or twenty-seven at the most, and you beat none of them with A-J.",
         },
         {
           id: "move",

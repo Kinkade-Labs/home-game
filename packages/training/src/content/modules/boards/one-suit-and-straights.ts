@@ -236,7 +236,7 @@ export const oneSuitAndStraights: Lesson = {
         }),
         trap(
           "“But I've got aces”",
-          "You've got one pair with no way to improve that matters. On this flop [9d 8d] is a favourite over you and [Ad Kc] isn't far behind. It was a great hand two minutes ago. The board gets a vote.",
+          "You've got one pair with no way to improve that matters. On this flop [9d 8d] has you nearly dead, and [Ad Kc] is only just behind you. It was a great hand two minutes ago. The board gets a vote.",
         ),
       ],
     },

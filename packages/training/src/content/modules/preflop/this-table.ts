@@ -133,7 +133,7 @@ export const THIS_TABLE: Lesson = {
                 act: "raise",
                 to: 10,
                 verdict: "best",
-                why: "One of them folds too many flops and the other plays too many hands. You're last to act against both, with $490 left to play with.",
+                why: "One of them folds too many flops and the other plays too many hands. You act after both of them from the flop on, with $490 left to play with.",
               },
             ],
             explain:
@@ -409,7 +409,7 @@ export const THIS_TABLE: Lesson = {
                     act: "raise",
                     to: 10,
                     verdict: "best",
-                    why: "Deep, last to act, and against people who make mistakes later.",
+                    why: "Deep, on the button, and against people who make mistakes later.",
                   },
                 ],
                 explain: "The loan gets approved.",
@@ -563,7 +563,7 @@ export const THIS_TABLE: Lesson = {
             },
           ],
           explain:
-            "Deep, last to act, and against somebody who quits when they miss, which is about two flops in three. Below $300 or so, or with a station in the big blind, let it go.",
+            "Deep, on the button, and against somebody who quits when they miss, which is about two flops in three. Below $300 or so, or with a station in the big blind, let it go.",
         },
       ],
     },

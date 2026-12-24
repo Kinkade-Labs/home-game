@@ -294,7 +294,7 @@ export const LATER_MONEY: Lesson = {
                 id: "fold",
                 act: "fold",
                 verdict: "wrong",
-                why: "Nineteen times the call behind, last to act, and he has the kind of hand that pays a set.",
+                why: "Nineteen times the call behind, you've got the button, and he has the kind of hand that pays a set.",
               },
               {
                 id: "call",
@@ -799,7 +799,7 @@ export const LATER_MONEY: Lesson = {
                 },
               ],
               explain:
-                "As a set-mine it's worse. He rarely has a hand that can pay a whole stack. But fours beat a lot of what he raises, and you're last to act. That isn't implied odds. It's just having the better hand more often.",
+                "As a set-mine it's worse. He rarely has a hand that can pay a whole stack. But fours beat a lot of what he raises, and you've got the button. That isn't implied odds. It's just having the better hand more often.",
             },
             shift:
               "Same button, new reason. Against the nit you wanted a four and a big pair across from you. Against this one you often don't need the four.",

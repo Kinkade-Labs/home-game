@@ -984,7 +984,7 @@ export const LIMPERS: Lesson = {
               act: "raise",
               to: 15,
               verdict: "best",
-              why: "Buys you the whale to yourself, last to act, 200 blinds deep.",
+              why: "Buys you the whale to yourself, with the button, 200 blinds deep.",
             },
           ],
           explain:

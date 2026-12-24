@@ -324,7 +324,7 @@ export const SHORT_JAM: Lesson = {
         },
         {
           kind: "text",
-          text: "Now do it with the ace-jack. He folds, and you're up about $8. He turns up with tens, jacks or ace-queen, and it costs you about $70, because now you've got $190 in against two hands that beat yours. He'd have to fold nine times in ten for you to break even, and just calling already makes you money. **So shove ace-king, jacks and queens. Call with ace-jack.** Nines are in between: they need him to fold about three times in four.",
+          text: "Now do it with the ace-jack. He folds, and you're up about $8. He turns up with tens, jacks or ace-queen, and it costs you about $70, because now you've got $190 in against two hands that beat yours. He'd have to fold nine times in ten for you to break even, and just calling already makes you money. **So shove ace-king, jacks and queens. Call with ace-jack.** Nines are in between: they need him to fold about two times in three.",
         },
         {
           kind: "text",
@@ -755,12 +755,12 @@ export const SHORT_JAM: Lesson = {
           concepts: ["isolation", "fold-equity"],
           kind: "number",
           prompt:
-            "Nines, with the cutoff still to act. Say you shove. When he folds you make about $14 on average. When he calls, with tens, jacks or ace-queen, you lose about $37. How often does he have to fold for you to break even?",
-          hint: "$37 against $14. How many folds pay for one call?",
-          answer: 73,
+            "Nines, with the cutoff still to act. Say you shove. When he folds you make about $14 on average. When he calls, with tens, jacks or ace-queen, you lose about $28. How often does he have to fold for you to break even?",
+          hint: "$28 against $14. How many folds pay for one call?",
+          answer: 67,
           within: 4,
           unit: "%",
-          explain: "37 ÷ (37 + 14) is 73%. It takes nearly three folds to pay for one call.",
+          explain: "28 ÷ (28 + 14) is 67%. It takes two folds to pay for one call.",
         },
         {
           id: "shove-or-call",

@@ -935,7 +935,7 @@ export const BLINDS: Lesson = {
             },
           ],
           explain:
-            "It hurts because it's A-Q suited. His range doesn't know that. Against queens and up and A-K you've got about a quarter.",
+            "It hurts because it's A-Q suited. His range doesn't know that. Against queens and up and A-K you've got about 29%, and the price is 36.",
         },
       ],
     },

@@ -336,7 +336,7 @@ export const THREE_BET_SHAPE: Lesson = {
             ["A-J suited", "54%", "48%"],
             ["K-Q suited", "49%", "44%"],
           ],
-          note: "He lets about one in three go. Tens and A-Q make money when they're called. A-J and K-Q suited need the folds and the button as well.",
+          note: "He raises about one hand in six and lets about one in three of those go. Tens and A-Q make money when they're called. A-J and K-Q suited need the folds and the button as well.",
         },
       ],
     },
@@ -732,7 +732,7 @@ export const THREE_BET_SHAPE: Lesson = {
               id: "call",
               act: "call",
               verdict: "best",
-              why: "Last to act, deep enough, and when you make something he'll want to see it.",
+              why: "On the button, deep enough, and when you make something he'll want to see it.",
             },
             {
               id: "raise",
