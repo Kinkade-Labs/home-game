@@ -119,6 +119,8 @@ export const FRIENDS = [
   "angst",
   "sandworm",
   "chilly",
+  "vacuum",
+  "sloth",
 ] as const;
 export type Friend = (typeof FRIENDS)[number];
 

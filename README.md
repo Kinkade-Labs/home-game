@@ -3,7 +3,7 @@ kind: app
 company: personal
 state: building
 patterns: [stack, workers-and-deploys, data, secrets-and-access, testing]
-checked: 2026-12-23
+checked: 2026-12-24
 covers: [package.json, packages/arcade/src/rat-and-man, apps/worker/src/arcade.ts, apps/worker/src/battle.ts, apps/worker/src/battle-room.ts, apps/worker/wrangler.jsonc, apps/worker/src/practice-room.ts, apps/worker/src/app.ts, apps/worker/src/accounts.ts, apps/worker/src/table-room.ts, apps/web/vite.config.ts, .github/workflows/home-game.yml, .env.example, scripts]
 ---
 
@@ -67,8 +67,10 @@ Or send a friend over (mostly from A Song of Rat and Man). One visits at a time.
 | **Cocky** | Connor the peacock struts out of a closet and fans his tail. |
 | **Gotcha** | Hunter the lion pounces on the seat and roars. |
 | **Screw You** | Jake stomps over, flips his hair, scowls, brushes it back and walks off. |
-| **Lisan al-Ghaib** | A sand raider rides a sandworm over to cheer on the player. |
+| **Lisan al-Ghaib** | Charlie rides a sandworm over to cheer on the player. |
 | **Running Cold** | An ice surfer shivers, freezes solid and shatters into ice cubes. |
+| **Suck Out** | A vacuum rolls over and gobbles up a trail of chips. |
+| **Sloth** | A sloth checks its watch, yawns and falls asleep waiting. |
 
 Tap your own seat to celebrate with any of them (Dumpling Sam skips in laughing).
 Rat Jack opens ¡Destino! too, while everyone decides.

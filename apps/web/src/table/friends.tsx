@@ -66,10 +66,12 @@ const ANGST_FLIPS: Strip = {
 };
 /** His head alone: all of him is too small to know on a button. */
 const ANGST_FACE: Strip = { src: "/friends/angst-face.webp", frames: 1, ms: 0, ground: 1 };
-const SANDWORM: Strip = { src: "/friends/sandworm.webp", frames: 5, ms: 0, ground: 0.97 };
+const SANDWORM: Strip = { src: "/friends/sandworm.webp", frames: 6, ms: 0, ground: 0.95 };
 const CHILLY: Strip = { src: "/friends/chilly.webp", frames: 6, ms: 0, ground: 0.97 };
 const CHILLY_FACE: Strip = { src: "/friends/chilly-face.webp", frames: 1, ms: 0, ground: 1 };
 const FROZEN = 4;
+const VACUUM: Strip = { src: "/friends/vacuum.webp", frames: 4, ms: 0, ground: 0.98 };
+const SLOTH: Strip = { src: "/friends/sloth.webp", frames: 6, ms: 0, ground: 1 };
 const WING = path("wing");
 
 /** Where a strip's picture sits to show one frame. */
@@ -86,6 +88,8 @@ const FACE: Record<Friend, [Strip, number]> = {
   angst: [ANGST_FACE, 0],
   sandworm: [SANDWORM, 3],
   chilly: [CHILLY_FACE, 0],
+  vacuum: [VACUUM, 2],
+  sloth: [SLOTH, 3],
 };
 
 /** One of them standing still, for the buttons. */
@@ -534,7 +538,7 @@ const ACTS: Record<Friend, Act> = {
     pose: (v) => v.hold(ANGST_FLIPS, ANGST_SCOWL),
   },
 
-  /** The raider rides in, salutes the player at the crest and dives back under the felt. */
+  /** Charlie rides in, salutes the player at the crest and dives back under the felt. */
   sandworm: {
     needs: () => [SANDWORM.src],
     scale: 1.45,
@@ -562,8 +566,8 @@ const ACTS: Record<Friend, Act> = {
         [2, 180],
         [3, 900],
         [2, 140],
-        [1, 180],
-        [4, 170],
+        [4, 180],
+        [5, 170],
       ] as const) {
         if (!v.el.isConnected) return;
         v.hold(SANDWORM, frame);
@@ -648,6 +652,90 @@ const ACTS: Record<Friend, Act> = {
       );
     },
     pose: (v) => v.hold(CHILLY, FROZEN),
+  },
+
+  /** Face the middle of the table, leaving room for chips to fly into the nozzle. */
+  vacuum: {
+    needs: () => [VACUUM.src],
+    scale: 1.3,
+    run: async (v) => {
+      const dir = v.x + v.size / 2 < innerWidth / 2 ? 1 : -1;
+      const edge = dir === 1 ? -v.size : innerWidth;
+      const off = `translate(${edge}px,${v.y}px)`;
+      if (dir < 0) v.body.style.scale = "-1 1";
+      v.hold(VACUUM, 0);
+      await v.move(v.el, [{ transform: off }, { transform: v.spot() }], 520);
+      if (!v.el.isConnected) return;
+      v.hold(VACUUM, 1);
+      v.body.animate([{ rotate: "-1deg" }, { rotate: "1deg" }], {
+        duration: 60,
+        iterations: 24,
+        direction: "alternate",
+      });
+      // These are props. The pot and the player's stack stay where they are.
+      for (let i = 0; i < 10; i++) {
+        if (!v.el.isConnected) return;
+        if (i === 6) v.hold(VACUUM, 2);
+        const chip = v.prop("suction-chip");
+        const x = dir * v.size;
+        const lift = v.size * (0.18 + (i % 4) * 0.13);
+        void v.move(
+          chip,
+          [
+            { transform: `translate(${x * 1.65}px,0)`, opacity: 0 },
+            {
+              transform: `translate(${x * 1.4}px,-${lift}px) rotate(120deg)`,
+              opacity: 1,
+              offset: 0.32,
+            },
+            {
+              transform: `translate(${x * 0.55}px,-${lift * 0.4}px) rotate(320deg)`,
+              opacity: 1,
+              offset: 0.84,
+            },
+            { transform: `translate(${x * 0.28}px,0) rotate(400deg) scale(.2)`, opacity: 0 },
+          ],
+          480,
+          "ease-in",
+        );
+        await wait(100);
+      }
+      await wait(390);
+      if (!v.el.isConnected) return;
+      v.hold(VACUUM, 3);
+      await v.move(
+        v.body,
+        [0, -10, 4, -3, 0].map((a) => ({ rotate: `${a * dir}deg` })),
+        440,
+      );
+      await wait(330);
+      await v.move(v.el, [{ transform: v.spot() }, { transform: off }], 480, "ease-in");
+    },
+    pose: (v) => v.hold(VACUUM, 2),
+  },
+
+  /** Checks the time, gives the player a long look and falls asleep waiting. */
+  sloth: {
+    needs: () => [SLOTH.src],
+    scale: 1.35,
+    run: async (v) => {
+      const above = v.spot(0, -v.y - v.size);
+      v.hold(SLOTH, 0);
+      v.body.style.transformOrigin = "50% 10%";
+      v.body.animate([{ rotate: "-8deg" }, { rotate: "5deg" }, { rotate: "0deg" }], {
+        duration: 1000,
+        easing: "ease-in-out",
+      });
+      await v.move(v.el, [{ transform: above }, { transform: v.spot() }], 480);
+      for (const [frame, ms] of [250, 320, 460, 850, 560, 800].entries()) {
+        if (!v.el.isConnected) return;
+        v.hold(SLOTH, frame);
+        if (frame === 5) v.prop("snooze").textContent = "Zzz";
+        await wait(ms);
+      }
+      await v.move(v.el, [{ transform: v.spot() }, { transform: above }], 420, "ease-in");
+    },
+    pose: (v) => v.hold(SLOTH, 3),
   },
 };
 

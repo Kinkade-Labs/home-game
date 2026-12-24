@@ -39,6 +39,8 @@ export const REACTION_EMOJI: Record<Reaction, string> = {
   angst: "🖤",
   sandworm: "☀️",
   chilly: "🥶",
+  vacuum: "🌪️",
+  sloth: "🦥",
 };
 
 /** The menu's label under each. */
@@ -64,6 +66,8 @@ export const REACTION_LABEL: Record<Reaction, string> = {
   angst: "Screw You",
   sandworm: "Lisan al-Ghaib",
   chilly: "Running Cold",
+  vacuum: "Suck Out",
+  sloth: "Sloth",
 };
 
 /** "Marcus sent the peacock to Dev". */
@@ -77,6 +81,8 @@ export const FRIEND_NAME: Record<Friend, string> = {
   angst: "the angst",
   sandworm: "the sandworm",
   chilly: REACTION_LABEL.chilly,
+  vacuum: "the vacuum",
+  sloth: "the sloth",
 };
 
 /** What the bubble says when you call one over to your own seat. */
@@ -90,6 +96,8 @@ export const FRIEND_CHEER: Record<Friend, string> = {
   angst: "Nobody gets me 🖤",
   sandworm: "Lisan al-Ghaib!",
   chilly: `${REACTION_LABEL.chilly} ${REACTION_EMOJI.chilly}`,
+  vacuum: "Suck Out! 🌪️",
+  sloth: "Still thinking… 🦥",
 };
 
 /** "Marcus threw a rat at Dev": 2G's words for each. */

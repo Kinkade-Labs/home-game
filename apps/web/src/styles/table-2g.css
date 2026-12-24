@@ -2717,6 +2717,44 @@ body:has(.room[data-state]:not([data-away])) {
     inset 2px -2px 1px #217fc687,
     0 0 5px #73deff99;
 }
+.room .friend .suction-chip {
+  position: absolute;
+  left: 50%;
+  top: 93%;
+  translate: -50% -50%;
+  width: 15%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #e53631;
+  background:
+    radial-gradient(circle, currentColor 34%, white 36% 42%, transparent 44%),
+    repeating-conic-gradient(currentColor 0deg 40deg, white 40deg 60deg);
+  box-shadow: 0 2px 0 #15112399;
+}
+.room .friend .suction-chip:nth-child(3n) {
+  color: #2671da;
+}
+.room .friend .suction-chip:nth-child(3n + 1) {
+  color: #e99813;
+}
+.room .friend .snooze {
+  position: absolute;
+  top: 32%;
+  right: 6%;
+  color: #fff;
+  font: bold 18px system-ui;
+  text-shadow: 0 1px 4px #152021;
+  animation: sloth-snooze 800ms ease-out both;
+}
+@keyframes sloth-snooze {
+  from {
+    transform: scale(0.45);
+  }
+  to {
+    transform: translate(25%, -95%) rotate(-12deg);
+    opacity: 0;
+  }
+}
 .room .friend .maraca {
   position: absolute;
   bottom: 30%;
@@ -2921,11 +2959,17 @@ body:has(.room[data-state]:not([data-away])) {
   margin: 0 0 var(--s-8);
   padding: 0;
   min-width: 0;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 .room .reacts.friends button {
+  flex: 1 0 22%;
+  min-width: 0;
   padding: 0;
   font-size: 10.5px;
+  line-height: 1.05;
+  text-wrap: balance;
 }
 .room .reacts.friends legend {
   padding: 0 0 6px;
@@ -3377,16 +3421,9 @@ body:has(.room[data-state]:not([data-away])) {
   .room .reacts button {
     height: 68px;
   }
-  /* Five friends then four, followed by the things to throw in two rows of six. */
+  /* The twelve things to throw in two rows of six. */
   .room #pm .reacts {
     grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-  .room .reacts.friends {
-    display: flex;
-    flex-wrap: wrap;
-  }
-  .room .reacts.friends,
-  .room #pm .reacts {
     gap: 4px;
   }
   .room .reacts.friends button,
@@ -3398,12 +3435,14 @@ body:has(.room[data-state]:not([data-away])) {
   }
   .room #pm .reacts.friends button,
   .room .reacts.friends button {
-    flex: 1 0 17%;
     height: 64px;
     white-space: normal;
-    min-width: 0;
-    line-height: 1.05;
-    text-wrap: balance;
+  }
+  /* Six friends then five where there's room for their labels. */
+  @media (min-width: 380px) {
+    .room .reacts.friends button {
+      flex-basis: 15%;
+    }
   }
   .room .k-set {
     height: 52px;
