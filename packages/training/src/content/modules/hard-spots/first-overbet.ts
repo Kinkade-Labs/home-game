@@ -8,12 +8,12 @@ import {
   compare,
   drill,
   item,
+  key,
   move,
   number,
   sort,
   step,
   steps,
-  sums,
   tags,
   text,
   trap,
@@ -32,7 +32,7 @@ const aceKing: Spot = {
     BB: {
       type: "rec",
       notes:
-        "Called $30 on a flop with ace-four tonight, then $75, then a shove. Raises sets straight away.",
+        "Paid three streets with ace-four tonight, the last one a shove. Pocket sixes called $20 on a flop and folded to $30. Both flop raises they've shown were sets. Two pair and good aces just called.",
     },
   },
   line: {
@@ -41,28 +41,25 @@ const aceKing: Spot = {
   },
 };
 const short = vary(aceKing, { id: "hard-spots.ace-king-first-big-short", stack: 120 });
+const deep = vary(aceKing, { id: "hard-spots.ace-king-first-big-deep", stack: 500 });
 const fiveFour = vary(aceKing, { id: "hard-spots.five-four-first-big", cards: "5c 4c" });
 const nit = vary(aceKing, {
   id: "hard-spots.ace-king-first-big-nit",
   villains: { BB: { type: "nit", notes: "Folded ace-ten on the turn tonight and showed it." } },
 });
-const wet = vary(aceKing, {
-  id: "hard-spots.ace-king-first-big-wet",
-  line: { flop: { cards: "Ac Td 9d", acts: "BB check" } },
-});
 const aceKingAll = vary(aceKing, {
-  id: "hard-spots.ace-king-three-big-bets",
+  id: "hard-spots.ace-king-three-pot-bets",
   line: {
-    flop: { cards: "Ac 8d 3s", acts: "BB check, BTN bet 30, BB call" },
-    turn: { card: "9h", acts: "BB check, BTN bet 80, BB call" },
+    flop: { cards: "Ac 8d 3s", acts: "BB check, BTN bet 20, BB call" },
+    turn: { card: "9h", acts: "BB check, BTN bet 60, BB call" },
     river: { card: "5c", acts: "BB check" },
   },
 });
 const aceKingRaised = vary(aceKing, {
   id: "hard-spots.ace-king-first-big-raised",
-  line: { flop: { cards: "Ac 8d 3s", acts: "BB check, BTN bet 30, BB raise 95" } },
+  line: { flop: { cards: "Ac 8d 3s", acts: "BB check, BTN bet 20, BB raise 75" } },
 });
-const eights: Spot = {
+const deuces: Spot = {
   id: "hard-spots.deuces-deep-dry",
   stack: 500,
   hero: "BTN",
@@ -70,7 +67,7 @@ const eights: Spot = {
   villains: {
     BB: {
       type: "station",
-      notes: "Has never folded a king on a flop. Not much of a turn folder, either.",
+      notes: "Has never folded a king on a flop. Folds small pairs to $20 as fast as to $30.",
     },
   },
   line: {
@@ -78,38 +75,44 @@ const eights: Spot = {
     flop: { cards: "Kc 7s 2c", acts: "BB check" },
   },
 };
-const queens: Spot = {
-  id: "hard-spots.queen-jack-draw-first-big",
-  stack: 300,
-  hero: "BTN",
-  cards: "Qc Jc",
-  villains: { BB: { type: "rec", notes: "Check-raises strong aces and two pair on the flop." } },
+/** A draw that can't stand a raise, out of position. */
+const nineEight: Spot = {
+  id: "hard-spots.nine-eight-diamonds-first-bet",
+  stack: 250,
+  hero: "HJ",
+  cards: "9d 8d",
+  villains: {
+    BTN: {
+      type: "rec",
+      notes: "Raises a good king on two-tone flops, to about three times the bet.",
+    },
+  },
   line: {
-    pre: "BTN raise 10, BB call",
-    flop: { cards: "Ac 8c 3d", acts: "BB check" },
+    pre: "HJ raise 12, BTN call",
+    flop: { cards: "Kd 4d 2c", acts: "" },
   },
 };
 
 export const firstOverbet: Lesson = {
   id: "hard-spots.first-overbet",
-  title: "The big one first",
-  asks: "Can I bet more than the pot on the flop, when they could still have anything?",
+  title: "The first bet of three",
+  asks: "How big does the flop bet have to be if I want it all in by the river?",
   summary:
-    "Yes, when the hands you want pay any price, and three ordinary bets won't get the money in.",
+    "Big enough that the last bet isn't a shock. No bigger, if somebody would have paid the smaller one.",
   teaches: ["overbet", "geometric"],
   steps: [
     step(
-      "thirty-into-twenty-one",
-      "Thirty into twenty-one",
+      "which-first-bet",
+      "Three ways to start",
       { spot: aceKing },
       text(
-        "[Ah Kd] on [Ac 8d 3s], and a rec who's shown you what an ace is worth to them. $21 in the middle, $290 behind.\n\nYou know the usual flop bet here: ten, twelve, maybe fourteen dollars. You also know the rule about betting more than the pot, which is that you do it when the top of their range is missing. It isn't missing. They could have a set. So this ought to be a bad idea.",
+        "[Ah Kd] on [Ac 8d 3s], and a rec who's shown you what an ace is worth to them. $21 in the middle, $290 behind.\n\nYou know the usual flop bet here: ten, twelve, maybe fourteen dollars. You also know from **Size it for the next street** that you want room for the rest of it. So: $14, $20 or $30?",
       ),
       ask(
         act(
           "first-size",
-          { think: "choose", on: ["overbet", "value-bet"] },
-          "They check. How do you start?",
+          { think: "choose", on: ["overbet", "geometric"] },
+          "They check. Read the note, especially the bit about pocket sixes.",
           [
             move(
               "check",
@@ -120,75 +123,60 @@ export const firstOverbet: Lesson = {
             move(
               "normal",
               "bet",
-              "fine",
-              "It gets called a bit more often. It also leaves most of their stack where it is.",
+              "wrong",
+              "Everybody calls it. It also leaves you two streets to do three streets' work.",
               0.66,
+            ),
+            move(
+              "pot",
+              "bet",
+              "best",
+              "Three pot-size bets gets $290 in, and the eights and small pairs still come along.",
+              1,
             ),
             move(
               "big",
               "bet",
-              "best",
-              "To them it's thirty dollars and they've got an ace. They've paid it before.",
+              "fine",
+              "Gets it all in too. It folds the eights and sixes to do it.",
               1.4,
             ),
+            move("jam", "allin", "wrong", "$290 into $21. Even ace-four has a think."),
           ],
-          "$30 is one and a half times the pot, which sounds outrageous. Nobody at the table hears it that way. They hear thirty dollars.",
+          "The rule about betting more than the pot is that you do it when their best hands are missing. Theirs aren't missing here. So you need another reason, and “it all has to go in” is the usual one. At this depth, pot-size already does that.",
         ),
       ),
     ),
     step(
-      "same-aces",
-      "Who minds?",
+      "what-share",
+      "What the stack asks for",
       { spot: aceKing },
       text(
-        "Go through what they called $10 with. **Aces**: calling, and hardly glancing at the number. **King-jack, ten-nine**: gone, for $10 or for $30. **Eights and small pairs**: these are the ones that care, and some of them leave.\n\nSo tripling the bet loses you a few eights. Here's what our practice rec does with it.",
+        "$21 out there and three bets to get the rest in. If each bet is the same share of the pot, what share does it have to be?",
       ),
       compare(
-        ["First bet", "They call", "Average collected"],
-        [
-          ["$14", "42%", "$5.90"],
-          ["$30", "35%", "$10.50"],
-        ],
-      ),
-      sums(
-        "And what's in the hands that care least",
-        ["Aces you beat", "34 + 8 + 30", 72],
-        ["Ace-eight, ace-three, sets", "12 + 6", 18],
-      ),
-      text(
-        "Four aces you beat for every hand that beats you. The sets being there costs you something. It costs the small bet something too, because you weren't folding ace-king to one raise of $14 either.",
-      ),
-    ),
-    step(
-      "three-bets-fit",
-      "The part people never work out",
-      { spot: aceKing },
-      text(
-        "You want all $300 in with an ace like this one. There's $21 out there and three bets to do it in. If each bet is the same share of the pot, what share does it have to be?",
-      ),
-      compare(
-        ["You both have", "Flop, turn, river", "Share of the pot"],
+        ["You both started with", "Flop, turn, river", "Share of the pot"],
         [
           ["$120", "$13, $30, $67", "Under two thirds"],
           ["$200", "$18, $47, $125", "About 85%"],
           ["$300", "$22, $66, $202", "The whole pot"],
           ["$500", "$28, $100, $362", "1.3 times"],
         ],
-        "A $10 raise and one caller.",
+        "A $10 raise and one caller. At the table you'd round them.",
       ),
       text(
-        "Look at the $300 row. With **normal** bets, say $14, $30 and $60, you finish the hand with $186 still in front of you. To play for stacks at the depth we usually sit with, pot-sized is the ordinary size.\n\nAnd the first bet's the cheapest place to be big. An extra $16 on the flop makes the pot $32 bigger, and the next two bets are priced off that.",
+        "Find your stack and you've got your first bet. With **normal** bets at $300, say $14, $30 and $60, you finish the hand with $186 still in front of you.",
       ),
       ask(
         choice(
-          "where-to-be-big",
+          "too-late",
           { think: "predict", on: ["geometric"] },
           "You bet $14, get called, and decide on the turn that you want it all in after all. There's $49 in the middle and $276 behind. What's wrong?",
           [
             best(
-              "too-late",
+              "arithmetic",
               "Two bets now have to do the work of three",
-              "You'd need about one and a quarter times the pot, twice. Each one is a bigger surprise than $30 was.",
+              "You'd need about one and a quarter times the pot, twice.",
             ),
             wrong(
               "weak",
@@ -198,91 +186,109 @@ export const firstOverbet: Lesson = {
             wrong(
               "nothing",
               "Nothing, just bet big from here",
-              "You can. You'll be asking for $60 and then $215, to somebody who thought this was a $14 hand.",
+              "You can. It's $60 and then $216, to somebody who thought this was a $14 hand.",
             ),
           ],
-          "You don't get the flop back. $30, $80 and $180 adds up to $290, and no single one of those is shocking when it arrives.",
+          "You don't get the flop back. An extra $6 there makes every later bet easier to say yes to.",
         ),
       ),
     ),
     step(
+      "price-plans",
+      "Price the whole plan",
+      { spot: aceKing },
+      text(
+        "Here's what they called $10 with: 72 aces you beat, 18 hands that beat you (ace-eight, ace-three, sets), 57 eights and small pairs, and about 80 hands with nothing. Every ace calls every bet, sets raise at once and you fold, and the small pairs do what the note says: three in four call $14 or $20, none call $30.",
+      ),
+      compare(
+        ["Your bets", "Worth, from here"],
+        [
+          ["$14, $30, $60", "$41"],
+          ["$14, $50, $150", "$63"],
+          ["$20, $60, $210", "$79"],
+          ["$30, $80, $180", "$76"],
+        ],
+        "Counts the times an ace catches up.",
+      ),
+      text(
+        "The big jump is from the first line to the third: $38 a hand, for sizing up. The choice between $20 and $30 is worth three dollars. All $30 buys you is a slightly smaller river bet, and it pays for it with the sixes.",
+      ),
+      ask(
+        number(
+          "aces-to-swing",
+          { think: "predict", on: ["geometric", "elastic"] },
+          "Over the whole range, the eights and small pairs make the $20 plan $650 better. Now suppose some aces would pay a $180 river and fold to $210. Each of those costs you about $130. How many of the 72 aces would it take to make $30 the better start?",
+          [5, 1, "combos"],
+          "$650 ÷ $130 is five. Five aces in 72 is nothing. So if you think the last $30 matters to anybody, start with $30. If the sixes always fold anyway, start with $30. This note has them paying $20, and aces paying a shove, so I start with $20.",
+        ),
+      ),
+      key(
+        "Two questions for the first bet",
+        "Does the rest of the money fit after it? Then: who leaves at this price that would have paid the smaller one?",
+      ),
+    ),
+    step(
       "raise-test",
-      "The raise test",
+      "If they raise",
       { spot: aceKingRaised },
       text(
-        "A big first bet has one new cost: sometimes they raise, and the pot's already serious. So before you bet, finish this: **if they make it $95, I…**\n\nThey raise sets straight away. They've just made it $95.",
+        "A big first bet has one new cost: sometimes they raise, and the pot's already serious. So before you bet, finish this: **if they make it $75, I…**\n\nThey've just made it $75. Both flop raises they've shown were sets. Two pair and good aces have only called.",
       ),
       ask(
         act(
           "raised",
           { think: "choose", on: ["overbet", "bluff-catcher"] },
-          "$65 to call, $146 in the middle. You know what they raise.",
+          "$55 to call, $116 in the middle.",
           [
             move(
               "fold",
               "fold",
               "best",
-              "They call with aces and raise with sets. This is a raise.",
+              "You win about 2% against sets. There's nothing to draw to.",
             ),
             move(
               "call",
               "call",
-              "fine",
-              "You need 31%, and if they ever do it with ace-eight you've got outs. It gets worse on the turn.",
+              "wrong",
+              "You need 32%. Even if ace-eight and ace-three raised as well you'd have 15%.",
             ),
             move("jam", "allin", "wrong", "Every ace you beat has already told you it calls."),
           ],
-          "You lost $30 and found out for certain. A hand that can say “then I fold” or “then I'm delighted” is happy to start big. The ones in between aren't.",
+          "You lost $20 and got a clear answer. That's cheaper than it feels.",
         ),
       ),
       ask(
-        sort(
-          "who-starts",
-          { think: "goal", on: ["overbet"] },
-          "You bet $30 and they raise. Which hands have an easy answer, and which would hate it?",
-          { easy: "Easy answer", hates: "Hates it" },
-          [
-            item("set", "A set", "easy", undefined, "Delighted."),
-            item("nothing", "Five-four, nothing much", "easy", undefined, "Gone, and it cost $30."),
-            item(
-              "weak-ace",
-              "Ace-six",
-              "hates",
-              undefined,
-              "Too good to throw away, too bad to go on with. Bet it smaller.",
-            ),
-            item(
-              "big-draw",
-              "Queen-jack with a flush draw",
-              "hates",
-              undefined,
-              "You'd have to fold nine or more good cards, or pay a lot to keep them.",
-            ),
-          ],
-          "“I can fold it easily” makes a hand allowed to start big. It isn't a reason to. The reason has to be who pays, or who leaves.",
+        number(
+          "good-aces-raising",
+          { think: "read", on: ["bluff-catcher", "combo"] },
+          "Say it's six sets, plus some ace-queen, ace-jack or ace-ten that got excited. You win 86% against those. How many of those 24 combos have to raise before you've got your 32%?",
+          [4, 1, "combos"],
+          "Three gets you to 30%, four to 36%. That's just to see this street, and there are two more bets coming, so I'd want eight. One in three good aces raising. If you've seen this person do that, don't fold.",
         ),
       ),
     ),
     step(
       "bluffs",
-      "What about with nothing?",
+      "Now with nothing",
       { spot: fiveFour },
       text(
-        "Some strong players say that if you bet your good aces this way, you should bet some rubbish this way too. Look at the bill for [5c 4c] against our practice rec.",
+        "Same flop, same person, [5c 4c]. Who do you want to leave? Aces won't. The 90 empty hands go for any price. In the middle are 51 eights and small pairs, and you know their number: they call $20 and fold to $30.\n\nWith ace-king you wanted them in. With five-four you want them out.",
       ),
       compare(
-        ["First bet", "Has to work", "They fold"],
+        ["First bet", "Has to work", "They fold", "Worth"],
         [
-          ["$10", "32%", "48%"],
-          ["$30", "59%", "57%"],
+          ["Check", "", "", "$6 to $9"],
+          ["$10", "32%", "34%", "$6 to $12"],
+          ["$30", "59%", "53%", "$5 to $14"],
         ],
+        "The low number is if you give up after it. The high one is if a deuce or two clubs also gets you paid, $60 after the small bet and $100 after the big one.",
       ),
       text(
-        "Three times the money buys nine more folds in a hundred. The king-highs were leaving anyway. So if it's one stab and give up, stab small.\n\nThe case for the big bluff is about later: bet $30, $80 and $180, and aces have to fold by the end. That can work against somebody who lets an ace go. It's a disaster against this one, who paid all three with ace-four.\n\nSo that's what the argument comes down to. It isn't about the flop. Write down what people do with a middling ace on the **river**, facing real money. Ten of those and you'll know which side is right about your table. Until then, big is for hands that want a call.",
+        "On folds alone $30 fails: it needs 59% and gets 53%. But five-four isn't nothing. A deuce makes a straight, and clubs can come twice. Count those and all three choices land within a few dollars of each other.\n\nSo don't take a stand here. I bet small because it risks the least when I'm wrong about the sixes. Good players who like $30 are counting on aces folding by the river, and this person paid all three with ace-four.",
       ),
       trap(
         "Copying your own big bet",
-        "It worked with ace-king because aces don't fold. That's the same reason it doesn't work with five-four. If you find yourself saying “it'll look strong”, check whether these are people who fold to strong.",
+        "It worked with ace-king because of who called. If you're doing it with five-four, it has to be because of who folds. Those are different people in the same range, and they hear different numbers.",
       ),
     ),
     steps(
@@ -293,14 +299,20 @@ export const firstOverbet: Lesson = {
           table: { spot: aceKing },
           question: act(
             "start",
-            { think: "choose", on: ["overbet"] },
-            "$21 in the middle, $290 behind, and they pay with any ace.",
+            { think: "choose", on: ["overbet", "geometric"] },
+            "$21 in the middle, $290 behind. They pay with any ace, and sixes pay $20 and fold to $30.",
             [
-              move("normal", "bet", "fine", "Money, but not all of it.", 0.66),
-              move("big", "bet", "best", "Same callers, twice the pot.", 1.4),
-              move("check", "check", "wrong", "Nobody here bets for you."),
+              move(
+                "normal",
+                "bet",
+                "wrong",
+                "$16 a hand behind, even if you bet pot from the turn.",
+                0.66,
+              ),
+              move("pot", "bet", "best", "Fits the stack, keeps the sixes.", 1),
+              move("big", "bet", "fine", "Fits the stack, loses the sixes.", 1.4),
             ],
-            "Aces don't look at the number.",
+            "The smallest first bet that still gets everything in.",
           ),
         },
         [
@@ -311,10 +323,9 @@ export const firstOverbet: Lesson = {
             { spot: short },
             act(
               "run-short",
-              { think: "choose", on: ["geometric", "overbet"] },
+              { think: "choose", on: ["geometric"] },
               "$21, they check.",
               [
-                move("check", "check", "wrong", "Still three streets of value."),
                 move(
                   "normal",
                   "bet",
@@ -322,17 +333,48 @@ export const firstOverbet: Lesson = {
                   "$14, about $30, and the rest. It all goes in by itself.",
                   0.66,
                 ),
+                move("pot", "bet", "fine", "Gets there early. A few sixes leave for no reason.", 1),
+                move("big", "bet", "wrong", "Nothing needed it, and the pairs are gone.", 1.4),
+              ],
+              "Three ordinary bets reach $110. Nothing's stranded.",
+            ),
+            "They pay exactly as before. What went away is the need, so the bet shrank with the stack.",
+          ),
+          twist(
+            "deep",
+            "depth",
+            "$500 each instead.",
+            { spot: deep },
+            act(
+              "run-deep",
+              { think: "choose", on: ["geometric", "overbet"] },
+              "$21, they check. $490 behind.",
+              [
+                move(
+                  "normal",
+                  "bet",
+                  "wrong",
+                  "You'd be asking for twice the pot at the end, or stopping short.",
+                  0.66,
+                ),
+                move(
+                  "pot",
+                  "bet",
+                  "fine",
+                  "$20, $60 and then $410 into $181. That river's a big ask, even here.",
+                  1,
+                ),
                 move(
                   "big",
                   "bet",
-                  "fine",
-                  "The aces pay this as well. You lose a few eights for no reason.",
+                  "best",
+                  "$30, $105, $355 into $291. Now the river's a bet they've seen before.",
                   1.4,
                 ),
               ],
-              "Three ordinary bets reach $110. Nothing's stranded, so you can keep the eights in too.",
+              "Here's the real case for betting more than the pot on a flop. It costs you the sixes and it buys $200.",
             ),
-            "They still don't mind the price. What went away is the need: at this depth the money gets there on its own.",
+            "Same person and same cards. At $300 the bigger bet bought you nothing. At $500 the last bet needs it.",
           ),
           twist(
             "nit",
@@ -365,114 +407,92 @@ export const firstOverbet: Lesson = {
                   1.4,
                 ),
               ],
-              "The plan needed a person who pays three times. This one pays once and gets worried.",
+              "The table of stacks and shares assumed somebody who pays three times. This one pays once and gets worried.",
             ),
-            "The board and your hand are perfect for it. The customer isn't. Stacks go in with people who call, not with boards that look right.",
-          ),
-          twist(
-            "wet",
-            "board",
-            "Back to the first person. The flop's [Ac Td 9d] now.",
-            { spot: wet },
-            act(
-              "run-wet",
-              { think: "choose", on: ["wet", "overbet"] },
-              "$21, they check.",
-              [
-                move("check", "check", "wrong", "Every draw in the deck would like a free card."),
-                move("normal", "bet", "fine", "Good. The draws and the aces both pay.", 0.75),
-                move(
-                  "big",
-                  "bet",
-                  "best",
-                  "Draws pay this today and won't pay on the river. So do the aces.",
-                  1.2,
-                ),
-              ],
-              "Same big bet, for a different reason. Here it's partly the draws, and they only pay while there's a card to come. They raise their big hands, so a call still tells you something.",
-            ),
-            "On the quiet board you bet big because the river needed it. On this one you bet big because the river might be ruined. Your plan for later is much shakier, so be ready to slow down.",
+            "The stack still says $20. The customer says otherwise, and the customer decides. Money goes in with people who call.",
           ),
           twist(
             "nothing",
             "cards",
-            "[Ac 8d 3s] again, same person. You've got [5c 4c].",
+            "Back to the first person. You've got [5c 4c].",
             { spot: fiveFour },
             act(
               "run-nothing",
               { think: "choose", on: ["bluff", "break-even"] },
               "$21, they check.",
               [
-                move("check", "check", "fine", "A free look at a deuce. No harm in it."),
+                move("check", "check", "fine", "A free look at a deuce. About as good as betting."),
                 move(
                   "small",
                   "bet",
                   "best",
-                  "$10 needs to work a third of the time and works about half.",
+                  "$10 has to work a third of the time, and does.",
                   0.48,
                 ),
                 move(
                   "big",
                   "bet",
-                  "wrong",
-                  "$30 needs 59% and gets 57%. And there's no second bluff at somebody who pays with ace-four.",
+                  "fine",
+                  "Folds the sixes. Only do it with a plan for a deuce.",
                   1.4,
                 ),
               ],
-              "The hands that leave, leave for $10.",
+              "It's close three ways, so take the one that costs least when you've misread them.",
             ),
-            "Nothing about them changed. With ace-king you were talking to their aces, with five-four you're talking to everything else, and those two groups hear different numbers.",
+            "Nothing about them changed. The sixes went from customers to targets because your cards did.",
           ),
         ],
-        "Big first when the payers don't mind, the stacks need it, and you know what you'll do about a raise.",
+        "Stack first, then who leaves. The size you want at $300 isn't the one you want at $120 or $500.",
       ),
     ),
   ],
   takeaways: [
-    "Work out what share gets all the money in. At $300 it's the whole pot, three times.",
-    "Thirty dollars is thirty dollars. Aces don't hear “one and a half times the pot”.",
-    "Before you start big: if they raise, I… A set and a nothing-hand can answer. Ace-six can't.",
-    "One stab with nothing? Make it small.",
+    "Three pot-size bets is $300. Two thirds is about $120. More than the pot is for deeper than that.",
+    "Of the bets that get it all in, take the one that loses the fewest callers.",
+    "Before you start big: if they raise, I… Know it before the chips go out.",
+    "The same middling pairs are customers when you've got it and targets when you haven't.",
   ],
   drills: [
     drill(
-      "leftover",
+      "by-depth",
       undefined,
-      { level: 1 },
-      number(
-        "stranded",
-        { think: "predict", on: ["geometric"] },
-        "$300 each. You raised to $10, one caller, and you bet $14, $30 and $60 with the best hand. All called. How much is still in front of you?",
-        [186, 6, "$"],
-        "300 − 10 − 14 − 30 − 60. Three bets called, a lovely hand, and most of your stack never left home.",
+      { level: 2 },
+      sort(
+        "stack-to-size",
+        { think: "predict", on: ["geometric", "spr"] },
+        "$10 raise, one caller, $21 in the middle. You want the lot in by the river with three bets of the same share. Which first bet fits each stack?",
+        { less: "About two thirds or less", pot: "About the pot", more: "More than the pot" },
+        [
+          item("eighty", "$80 each", "less", undefined, "$70 behind. Half-pot bets get there."),
+          item("one-twenty", "$120 each", "less"),
+          item("three", "$300 each", "pot", undefined, "$22, $66, $202."),
+          item("two-seventy", "$270 each", "pot"),
+          item("five", "$500 each", "more", undefined, "$28, $100, $362."),
+          item("six", "$600 each", "more"),
+        ],
+        "A pot-size bet that's called triples the pot. $21 becomes $63, then $189, then $567. Half of that last one is yours, so three pots is about $280 each.",
       ),
     ),
     drill(
       "deuces-deep",
-      { spot: eights },
+      { spot: deuces },
       tags(2, "flop", "in", "station", { depth: "deep" }),
       act(
         "deuces-first",
         { think: "choose", on: ["overbet", "geometric"] },
-        "$500 each. A set of deuces on [Kc 7s 2c], $21 in the middle, and somebody who doesn't fold kings.",
+        "$500 each. A set of deuces on [Kc 7s 2c], $21 in the middle.",
         [
-          move("small", "bet", "wrong", "$500 behind and you've asked for seven dollars.", 0.33),
-          move(
-            "normal",
-            "bet",
-            "fine",
-            "Fine. You'll need two enormous bets later to finish the job.",
-            0.75,
-          ),
+          move("small", "bet", "wrong", "$490 behind and you've asked for seven dollars.", 0.33),
+          move("pot", "bet", "fine", "Fine. It leaves $410 for the river, into a pot of $181.", 1),
           move(
             "big",
             "bet",
             "best",
-            "At this depth three equal bets are 1.3 times the pot. Start there.",
+            "Kings pay either way, and small pairs fold either way. So nobody's lost by going bigger.",
             1.4,
           ),
         ],
-        "The deeper you are, the bigger the first bet has to be. It's the one they find easiest to say yes to.",
+        "This one passes both questions. The stack asks for 1.3 times the pot, and there's no sixes-pay-$20 note to hold you back.",
       ),
     ),
     drill(
@@ -482,15 +502,15 @@ export const firstOverbet: Lesson = {
       act(
         "ace-king-turn",
         { think: "choose", on: ["value-bet", "geometric"], at: { street: "turn", acts: 1 } },
-        "They called $30. The [9h]. $81 in the middle, $260 behind.",
+        "They called $20. The [9h]. $61 in the middle, $270 behind.",
         [
           move("check", "check", "wrong", "You built this pot in order to bet it."),
-          move("half", "bet", "fine", "Aces pay. It leaves $220 to go into $161.", 0.5),
+          move("half", "bet", "wrong", "Aces pay. It leaves $240 to go into $121.", 0.5),
           move(
             "pot",
             "bet",
             "best",
-            "It leaves $180 behind a pot of about $240, which is an easy river.",
+            "It leaves $210 behind a pot of $181, and they've paid a shove like that.",
             1,
           ),
         ],
@@ -499,46 +519,48 @@ export const firstOverbet: Lesson = {
       act(
         "ace-king-river",
         { think: "choose", on: ["value-bet"] },
-        "They called again. The [5c]. $241 in the middle, $180 behind.",
+        "They called again. The [5c]. $181 in the middle, $210 behind.",
         [
           move("check", "check", "wrong", "They paid a shove with ace-four tonight."),
-          move("half", "bet", "fine", "It'll be called. So will the rest.", 0.4),
-          move(
-            "jam",
-            "allin",
-            "best",
-            "Three quarters of the pot. By now it's not even a big bet.",
-          ),
+          move("half", "bet", "fine", "It'll be called. So will the rest.", 0.5),
+          move("jam", "allin", "best", "A bit over one pot. Same as the last two."),
         ],
-        "$180 into $241. If you'd started with $14 it would have been about $245 into $110, and even this person would look twice.",
+        "Sets raised the flop, so what beats you is ace-eight, ace-three, ace-five and nine-eight. They've got about twice as many aces that don't.",
       ),
     ),
     drill(
-      "queen-jack-hates-it",
-      { spot: queens },
-      tags(3, "flop", "in", "rec"),
+      "draw-hates-it",
+      { spot: nineEight },
+      tags(3, "flop", "out", "rec"),
+      number(
+        "raise-price-draw",
+        { think: "predict", on: ["pot-odds", "nut-draw"] },
+        "Nine-eight of diamonds, first to act, $27 in the middle. Say you open for $40 and they make it $120. What would you need to win to call $80 more?",
+        [30, 2, "%"],
+        "80 ÷ (27 + 40 + 120 + 80) is 30%. A flush comes on the next card about one time in five.",
+      ),
       act(
-        "queen-jack-size",
-        { think: "choose", on: ["overbet", "nut-draw"] },
-        "Queen-jack of clubs, a flush draw, on [Ac 8c 3d]. They check-raise good aces and two pair. $21.",
+        "nine-eight-size",
+        { think: "choose", on: ["overbet", "semi-bluff"] },
+        "This rec raises a good king on two-tone flops, to about three times the bet.",
         [
-          move("check", "check", "fine", "A free card for a hand that would hate to be raised."),
+          move("check", "check", "fine", "A cheap card for a hand that would hate to be raised."),
           move(
             "small",
             "bet",
             "best",
-            "Folds the king-highs, keeps the price down, and a raise doesn't ruin you.",
+            "$11. They fold their ace-highs, and a raise to $35 costs you $24 more with $200 behind to win.",
             0.4,
           ),
           move(
             "big",
             "bet",
             "wrong",
-            "When they make it $95 you're folding nine good cards or paying $65 to see one.",
+            "When they raise, you either throw away nine good cards or pay $80 to see one.",
             1.4,
           ),
         ],
-        "It looks like the best bluffing hand in the world. It's the one with the most to lose when they raise.",
+        "It looks like a fine bluffing hand, and it is one. It has a lot to lose when they raise, so make the raise small enough to call.",
       ),
     ),
     drill(
@@ -548,9 +570,9 @@ export const firstOverbet: Lesson = {
       number(
         "how-many-more",
         { think: "predict", on: ["ev", "elastic"] },
-        "You'd be called 60% of the time for $12. At $30, how often do you need to be called to collect the same, if it's always worse hands calling?",
+        "You'd be called 60% of the time for $12. At $30, how often do you need to be called to collect the same, if only worse hands call and nobody raises?",
         [24, 2, "%"],
-        "0.6 × 12 = 7.2, and 7.2 ÷ 30 is 24%. A big bet can lose more than half its callers and still come out level. That's why it's worth asking who really minds.",
+        "0.6 × 12 = 7.2, and 7.2 ÷ 30 is 24%. A big bet can lose more than half its callers and still come out level. But count the callers you beat: chips from hands that beat you go the other way.",
       ),
     ),
     drill(
@@ -560,19 +582,25 @@ export const firstOverbet: Lesson = {
       act(
         "ace-six-size",
         { think: "choose", on: ["thin-value", "overbet"] },
-        "Same flop, same person, but you've got ace-six. They call with any ace and any eight.",
+        "Same flop, same person, but you've got ace-six.",
         [
           move("check", "check", "fine", "Two bets is about right, and they can be later ones."),
           move(
             "normal",
             "bet",
             "best",
-            "Worse aces and eights pay. It isn't a hand to play for $300 with.",
+            "Eights, small pairs and little aces pay. It isn't a hand to play for $300 with.",
             0.6,
           ),
-          move("big", "bet", "wrong", "Ace-nine and up want this pot more than you do.", 1.4),
+          move(
+            "big",
+            "bet",
+            "wrong",
+            "It folds the eights and sixes, which were most of your customers.",
+            1.4,
+          ),
         ],
-        "They'd pay. The trouble is which aces. You beat ace-five, ace-four and ace-deuce and you lose to the rest, so make a pot that size.",
+        "Folding this to a raise is easy: they raise sets. The hard part is choosing the bet. You beat ace-five, ace-four and ace-deuce and lose to the other aces, so the money has to come from pairs of eights.",
       ),
     ),
     drill(
@@ -585,14 +613,14 @@ export const firstOverbet: Lesson = {
         "Why did you bet $30 into $21? Reason, or excuse?",
         { reason: "Reason", excuse: "Excuse" },
         [
-          item("aces-pay", "Any ace pays it, and I beat most aces", "reason"),
-          item("stack", "I want $300 in and I've got three bets", "reason"),
+          item("stack", "We've got $500 each and I want it in", "reason"),
+          item("pairs-gone", "Their small pairs fold to any bet, and aces pay any bet", "reason"),
           item(
             "scary",
             "It looks scary, and I've got nothing",
             "excuse",
             undefined,
-            "Who's scared? The ones who fold to $10.",
+            "Who's scared? Name the hand that calls $10 and folds to $30.",
           ),
           item(
             "range",
@@ -619,7 +647,7 @@ export const firstOverbet: Lesson = {
       choice(
         "after-raise-grade",
         { think: "goal", on: ["ev", "overbet"] },
-        "You fold, and later they tell you it was a set of threes. Was $30 too much?",
+        "You fold, and later they tell you it was a set of threes. Was $20 too much?",
         [
           best(
             "no",
@@ -629,7 +657,7 @@ export const firstOverbet: Lesson = {
           wrong(
             "yes",
             "Yes, $14 would have lost less",
-            "By $16, this once. It would have won less every other time.",
+            "By $6, this once. Over the whole range it makes $16 a hand less.",
           ),
           wrong(
             "check",

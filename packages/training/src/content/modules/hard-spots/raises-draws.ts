@@ -569,7 +569,7 @@ export const raisesDraws: Lesson = {
       tags(3, "turn", "in", "rec"),
       choice(
         "fives-redraw",
-        { think: "predict", on: ["set", "outs"] },
+        { think: "predict", on: ["set", "out"] },
         "Bottom set. They raised your flop bet, the [2d] makes a flush possible, and they bet $50. Suppose you're behind. When do you have ten cards that save you?",
         [
           best(

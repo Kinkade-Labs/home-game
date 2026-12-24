@@ -1,11 +1,10 @@
-import type { Spot } from "../../../spot";
+import { type Spot, vary } from "../../../spot";
 import type { Lesson } from "../../types";
 import {
   act,
   ask,
   best,
   choice,
-  compare,
   drill,
   item,
   key,
@@ -17,6 +16,7 @@ import {
   sort,
   step,
   steps,
+  sums,
   tags,
   text,
   trap,
@@ -35,7 +35,8 @@ const story: Spot = {
   villains: {
     BTN: {
       type: "rec",
-      notes: "Hasn't raised after the flop tonight. Showed one river bet: a straight.",
+      notes:
+        "Hasn't raised after the flop tonight. Bet one river big and had a straight. Bets one pair small on rivers, if at all.",
     },
     BB: { type: "station", notes: "In for the company." },
   },
@@ -46,20 +47,58 @@ const story: Spot = {
     river: { card: "8h", acts: "CO check, BTN bet 90" },
   },
 };
+const storyManiac = vary(story, {
+  id: "hard-spots.ace-jack-kitchen-maniac",
+  villains: {
+    BTN: {
+      type: "maniac",
+      notes:
+        "Bet three rivers tonight after somebody checked, about $90 each. Showed queen-jack, king-jack and a missed flush draw.",
+    },
+  },
+});
+const storySmall = vary(story, {
+  id: "hard-spots.ace-jack-kitchen-small",
+  line: { river: { card: "8h", acts: "CO check, BTN bet 30" } },
+});
 const AFTER_FLOP = { street: "flop", acts: 3 } as const;
 const TURN = { street: "turn", acts: 1 } as const;
 
-const wonIt: Spot = {
-  id: "hard-spots.king-ten-won-it",
+const nitHand: Spot = {
+  id: "hard-spots.king-ten-against-the-nit",
   stack: 250,
   hero: "BB",
   cards: "Kd Tc",
-  villains: { HJ: { type: "nit", notes: "Third hand they've played in two hours." } },
+  villains: {
+    HJ: {
+      type: "nit",
+      notes: "Third hand they've played in two hours. Usually checks one pair on the river.",
+    },
+  },
   line: {
     pre: "HJ raise 12, BB call",
     flop: { cards: "Kh 9s 5c", acts: "BB check, HJ bet 15, BB call" },
     turn: { card: "3d", acts: "BB check, HJ bet 40, BB call" },
     river: { card: "Ts", acts: "BB check, HJ bet 90" },
+  },
+};
+/** A whole hand to review: the bet that was made, and the one that wasn't. */
+const aceQueen: Spot = {
+  id: "hard-spots.ace-queen-two-prices",
+  stack: 250,
+  hero: "CO",
+  cards: "Ac Qd",
+  villains: {
+    BTN: {
+      type: "rec",
+      notes: "Calls $30 with a pair of nines and folds it to $60. Pays either with a queen.",
+    },
+  },
+  line: {
+    pre: "CO raise 10, BTN call, SB fold, BB call",
+    flop: { cards: "Qh 9d 4h", acts: "BB check, CO bet 20, BTN call, BB fold" },
+    turn: { card: "2s", acts: "CO bet 30, BTN call" },
+    river: { card: "6c", acts: "" },
   },
 };
 
@@ -71,7 +110,7 @@ export const questionYourself: Lesson = {
   title: "Question yourself properly",
   asks: "I want to go over a hand on my own. What do I ask, and in what order?",
   summary:
-    "Six questions in a fixed order, tried on somebody else's hand and then on one of yours.",
+    "Six questions in order, with a count in the middle. Try them on a friend's hand, then on yours.",
   teaches: ["leak"],
   steps: [
     step(
@@ -79,7 +118,7 @@ export const questionYourself: Lesson = {
       "“So I've got ace-jack…”",
       { spot: story },
       text(
-        "Kitchen, one in the morning. A friend tells you a hand.\n\n“I've got ace-jack, I flop top pair, I bet, I bet, and this guy hits his river card and gets me for ninety. I called. Unlucky, right?”\n\nThat's how we all tell it: my cards, my bad luck, the last bet. You've already learned to put the other person's cards back in the deck and look for the first weak step. This is **how** you look. There's an order, and the order matters, because every question sets up the next.",
+        "Kitchen, one in the morning. A friend tells you a hand.\n\n“I've got ace-jack, I flop top pair, I bet, I bet, and this guy hits his river card and gets me for ninety. I called. Unlucky, right?”\n\n**What did I get wrong?** taught you to look for the first weak step. This is what you do when every step sounds reasonable: you make each one give you a number, and see if the numbers agree with each other.",
       ),
       ask(
         choice(
@@ -103,7 +142,7 @@ export const questionYourself: Lesson = {
               "It's the bet he remembers. It may not be where it went wrong.",
             ),
           ],
-          "He never mentioned the station in the big blind. And she matters a lot, because she was still to act when the button called the flop.",
+          "He never mentioned the station in the big blind. She was still to act when the button called the flop, so that call was a bit stronger than it sounds.",
         ),
       ),
     ),
@@ -112,14 +151,17 @@ export const questionYourself: Lesson = {
       "The order",
       undefined,
       text(
-        "1. **Rebuild it.** Seats, stacks, every caller, the pot on each street. Out loud, in order.\n2. **What did I know, and how?** Saw it, worked it out, or guessed it.\n3. **Where's the first choice somebody could argue with?** Stop there. Don't go to the river yet.\n4. **What did I expect to happen?** Name one hand and what it does at two prices.\n5. **What was the other road worth?** Price the play I didn't make, as fairly as mine.\n6. **Did my next move fit my last one?** If I checked so that they'd bet, what did I do when they bet?",
+        "1. **Rebuild it.** Seats, stacks, who called and who was behind them, the pot on each street.\n2. **What did I know, and how?** Saw it, worked it out, or guessed.\n3. **Where's the first choice somebody could argue with?**",
+      ),
+      text(
+        "4. **What did I expect?** Name a hand and what it does at two prices.\n5. **What was the other road worth?** Count the play I didn't make, as fairly as mine.\n6. **What did the size or the card change about my plan?** If the answer's “nothing”, my next move should be the one I'd planned.",
       ),
       text(
         "Then, and only then, what they had. Write one line about **them**, and leave your own mark alone.",
       ),
       key(
-        "Cheapest street first",
-        "The river costs the most and usually isn't the mistake. Start at the front, and stop at the first thing you couldn't defend to somebody who likes you.",
+        "Lock your answer first",
+        "Decide what each street was worth before you say what they turned over. After that you're not reviewing the hand, you're reviewing the ending.",
       ),
     ),
     step(
@@ -127,7 +169,7 @@ export const questionYourself: Lesson = {
       "One and two: rebuild, and what did you know?",
       { spot: story, at: AFTER_FLOP },
       text(
-        "Six-handed, $300 each. He opened [Ah Jd] to $10, the button and the big blind called. $31. On [Js 7s 4d] he bet $15 and the button called **with the station still behind him**. Then she called too.\n\n“What did you know about the button?” “He's a bit loose.” “Did you see that, or guess it?” Silence. “He hasn't raised after the flop all night. And he showed a straight earlier, when he bet a river.” That was in there all along. It just wasn't in the story.",
+        "Six-handed, $300 each. He opened [Ah Jd] to $10, the button and the big blind called. $31. On [Js 7s 4d] he bet $15 and the button called **with the station still behind him**. Then she called too.\n\n“What did you know about the button?” “He's a bit loose.” “Did you see that, or guess it?” Silence. “He hasn't raised after the flop all night. He bet one river big and it was a straight. When he's got one pair he bets small or checks.” That was in there all along. It just wasn't in the story.",
       ),
       ask(
         pick(
@@ -135,13 +177,9 @@ export const questionYourself: Lesson = {
           { think: "read", on: ["read"] },
           "Which of these will change how you judge this hand?",
           [
-            yes(
-              "called-first",
-              "The button called with someone still behind him",
-              "That call's a bit stronger than one that ends the action.",
-            ),
-            yes("river-straight", "The one river bet he's shown was a straight"),
-            yes("behind", "He had $230 left on the river"),
+            yes("called-first", "The button called with someone still behind him"),
+            yes("river-straight", "His one big river bet was a straight"),
+            yes("small-pairs", "With one pair he bets rivers small"),
             no(
               "earlier",
               "Our friend had lost with aces an hour before",
@@ -153,16 +191,16 @@ export const questionYourself: Lesson = {
               "That's a memory with the ending painted over it.",
             ),
           ],
-          "Three facts, and two of them weren't in the story. Most bad reviews are perfectly good thinking about a hand that didn't quite happen.",
+          "Three facts, and none of them were in the story. Most bad reviews are perfectly good thinking about a hand that didn't quite happen.",
         ),
       ),
     ),
     step(
       "first-argument",
-      "Three and four: the first real choice",
+      "Three and four: a prediction",
       { spot: story, at: TURN },
       text(
-        "The raise is fine. The flop bet's fine. So go to the turn: [9c], $76 in the middle, and he bet $45 into two people.\n\nNow ask him for a **prediction**. Not “I wanted value”. A hand, and what it does. “King-jack calls $45 and calls $70. Ten-nine calls $45 and probably calls $70. Ace-seven calls $25 and folds $45.” Good. That can be wrong, so it's worth something.",
+        "The raise is fine. The flop bet's fine. So go to the turn: [9c], $76 in the middle, and he bet $45 into two people.\n\nAsk him for a **prediction**. Not “I wanted value”. A hand, and what it does. “King-jack calls $45 and calls $70. Ten-nine calls either. Ace-seven calls $25 and folds $45.” Good. That can be wrong, so it's worth something.",
       ),
       ask(
         sort(
@@ -195,267 +233,248 @@ export const questionYourself: Lesson = {
               "And look at that. The nine made a straight.",
             ),
           ],
-          "A prediction you can lose is the only kind that teaches you anything. The turn bet passes, by the way: jacks, sevens and draws all call it. You had to check. That's what a review is.",
+          "The turn bet passes, by the way: jacks, sevens and draws all call it. You had to check. That's what a review is.",
         ),
       ),
     ),
     step(
-      "river-questions",
-      "Five and six: the other road, and does it fit?",
+      "river-count",
+      "Five: count the other road",
       { spot: story },
       text(
-        "River [8h]. Any ten is a straight now. He checked, the button bet $90, he called.\n\n“Why did you check?” “Because I hated the card.” “And then you called $90?” That's question six, and it's the one that hurts. The check said **I don't like this**. The call said **I don't believe you**. He could have a reason for each. He can't have the same reason for both.",
+        "River [8h]. He checked, the button bet $90, he called. The other road is a fold, and folding's worth zero. So what's the call worth? Name every hand that could be there.",
       ),
-      compare(
-        ["What bets $90 here", "Combos"],
-        [
-          ["Tens: a straight", "32"],
-          ["Sets, two pair", "21"],
-          ["Missed spades, if he bets them all", "10"],
-        ],
-        "With our friend's cards and the board out of the deck.",
+      ask(
+        sort(
+          "river-range",
+          { think: "read", on: ["combo", "bluff-catcher"] },
+          "These called the flop and the turn. Who beats ace-jack on [Js 7s 4d 9c 8h]?",
+          { beats: "Beats him", loses: "He beats it" },
+          [
+            item(
+              "straights",
+              "Straights: jack-ten, ten-nine, ten-eight, six-five, and spades with a ten",
+              "beats",
+              "JT, T9s, T8s, 65s, QsTs, KsTs, AsTs",
+              "Any ten does it. So does six-five.",
+            ),
+            item("sets", "Sevens, fours, nines", "beats", "77, 44, 99"),
+            item(
+              "two-pair",
+              "Two pair",
+              "beats",
+              "J9s, J8s, J7s, 98s, 97s, 87s",
+              "Several of these only got there on the end.",
+            ),
+            item("jacks", "King-jack, queen-jack", "loses", "KJ, QJ"),
+            item(
+              "spades",
+              "Spades that missed",
+              "loses",
+              "AsKs, AsQs, KsQs, As6s, As5s, As3s, As2s, Ks6s, Ks5s, Qs6s",
+            ),
+          ],
+          "40 beat him and 26 don't. That's everything he could **have**. What matters is which of them bet $90.",
+        ),
+      ),
+      sums(
+        "$90 to call into $256",
+        ["What he needs", "90 / (256 + 90)", 26, "%"],
+        ["If every missed spade bets and no jack does", "10 / (40 + 10)", 20, "%"],
       ),
       ask(
         act(
           "river-verdict",
           { think: "choose", on: ["bluff-catcher"] },
-          "$90 to call, $256 in the middle. You're him.",
+          "You're him. $90 to call. With one pair this man bets small.",
           [
             move(
               "fold",
               "fold",
               "best",
-              "You need 26%. Even if he bets every missed spade, you've got 16%.",
+              "Even if he fires every spade that missed, you're six points short.",
             ),
             move(
               "call",
               "call",
               "wrong",
-              "It needs a bluff, from a man who's shown one river bet and had a straight.",
+              "It needs 15 hands you beat. There are ten, and you've never seen him bluff one.",
             ),
             move("jam", "allin", "wrong", "A ten isn't folding."),
           ],
-          "So the finding is: good flop, good turn, good check, and then a call that didn't go with the check. One thing to fix. It wasn't bad luck and it wasn't a bad night either.",
+          "So the finding is: good flop, good turn, good check, and a call that's five combos short. That's a much more useful thing to know than “unlucky”.",
         ),
-      ),
-      trap(
-        "Finding five things wrong",
-        "If the review ends with “I played it terribly”, you've stopped reviewing. Find the first thing you can't defend, fix that, and leave the rest alone until next time.",
       ),
     ),
     step(
-      "your-turn-1",
+      "what-changed",
+      "Six: what changed?",
+      { spot: story },
+      text(
+        "“Why did you check the river?” “Because I hated the card.” That's allowed. A check gives up a value bet. It doesn't promise to fold, and it doesn't promise to call.\n\nSo don't ask whether he was scared. Ask **what the bet told him that the check hadn't**. A bet of $90 took the plain jacks out, because this man bets those small. If he'd bet $30, they'd be back in.",
+      ),
+      trap(
+        "“I checked, so I had to fold.” “I checked, so I had to call”",
+        "Both of those let an old decision make the new one. You've got a new size and sometimes a new card. Count again.",
+      ),
+      ask(
+        choice(
+          "right-finding",
+          { think: "goal", on: ["leak"] },
+          "What's the one line he should write down?",
+          [
+            best(
+              "count",
+              "“$90 took his jacks out. I needed 15 and there were ten”",
+              "A size, a hand, and a number. He can use it on Friday.",
+            ),
+            wrong(
+              "scared",
+              "“If I check because I'm scared, I don't then call”",
+              "Sounds wise. Against somebody who bets jacks for $90 it'd be a mistake.",
+            ),
+            wrong(
+              "ten-nine",
+              "“Watch out for ten-nine”",
+              "He'll be watching out for it for years.",
+            ),
+          ],
+          "A rule about your feelings only works until the feelings are wrong. Write down the count.",
+        ),
+      ),
+    ),
+    step(
+      "your-turn",
       "Your hand",
       undefined,
       text(
-        "Now pick one of yours. A real one, from the last few weeks, that still bothers you. If you can't think of one, take a pot you won.\n\nFirst three questions. Go slowly on the first.",
+        "Now pick one of yours. A real one, from the last few weeks, that still bothers you. If you can't think of one, take a pot you won.",
       ),
       ask(
         say(
           "own-rebuild",
           { think: "read", on: ["leak"] },
-          `**Rebuild it.** Seats, stacks, who called and who was still behind them, the pot on every street. ${HAND_PROMPT}`,
+          `**One and two.** Seats, stacks, who called and who was behind them, the pot on each street. Then one line on what you knew about them, and whether you saw it or guessed it. ${HAND_PROMPT}`,
           [
             "You said the stacks, theirs as well as yours.",
             "You included the people who folded later.",
             "You know the pot on each street, roughly.",
+            "You named something they did, and how you know.",
             "You didn't say what they turned out to have.",
           ],
-          "Six of us, $250 each. I opened the cutoff to $10, Dana called on the button, Lou in the big blind. $31. Flop queen-nine-four, two hearts. Lou checked, I bet $20, Dana called with Lou still to go, Lou folded. $71.",
+          "Six of us, $250 each. I opened ace-queen in the cutoff to $10, Dana called on the button, Lou in the big blind. $31. Flop queen-nine-four, two hearts. Lou checked, I bet $20, Dana called with Lou still to go, Lou folded. $71. I've seen Dana call $30 with second pair and fold it to $60.",
           "If you couldn't fill in a stack or a pot, that's already a finding. You can't have been using a number you don't remember.",
-        ),
-      ),
-      ask(
-        say(
-          "own-knowledge",
-          { think: "read", on: ["read"] },
-          "**What did you know about them, and how?** One line, and say which it was: saw it, worked it out, or guessed.",
-          [
-            "You named something they did, not a type.",
-            "You said how you know it.",
-            "You left out anything you learned at the showdown.",
-          ],
-          "Dana called a river with second pair in September. Saw it. I also thought she was fed up that night, which was a guess.",
-          "Guesses are allowed. They just can't be holding up a $90 call on their own.",
-        ),
-      ),
-    ),
-    step(
-      "your-turn-2",
-      "The first arguable choice",
-      undefined,
-      ask(
-        say(
-          "own-first-choice",
-          { think: "goal", on: ["leak"] },
-          "**Walk forward from the deal and stop at the first decision a good player might argue with.** What was it, and what did you expect to happen? Name one of their hands and what it does at two prices.",
-          [
-            "It's earlier than the street that upset you, or you checked that it isn't.",
-            "You named an actual hand of theirs.",
-            "You said what it does at two different prices, or facing a check.",
-            "It's a prediction that could have been wrong.",
-          ],
-          "The turn. I bet $30 into $71 with ace-queen. I thought king-queen calls $30 or $60, and nine-eight calls $30 and folds $60. So why did I bet $30, if I was after the queens?",
-          "You'll often see the answer while you're saying it. That's normal, and it's why you say it out loud.",
         ),
       ),
       ask(
         say(
           "own-other-road",
           { think: "predict", on: ["ev"] },
-          "**Price the road you didn't take, then check your next move fits.** What would the other play have won or lost, and against which hands? And did what you did afterwards match your reason?",
+          "**Three, four and five.** Walk forward to the first decision a good player might argue with. Which of their hands did you expect to do what, at your price and at one other? Then count both roads.",
           [
-            "You gave the other play its best case, not its worst.",
-            "You used a number, even a rough one.",
-            "You checked the street after: same reason, or a new fact.",
-            "You ended with one thing to fix, or with nothing.",
+            "It's a decision, with a street. It might not be the one that upset you.",
+            "You named actual hands of theirs, and what each does at two prices.",
+            "You gave the other play its best case.",
+            "There's a number at the end, even a rough one.",
+            "You were willing to find nothing wrong.",
           ],
-          "$60 on the turn loses the nines, and gets $30 more from about 20 queens. Better by a bit. On the river I checked, because I was scared of a card that didn't change anything. That's the thing to fix: name the card that scares me **before** it comes.",
-          "One line, for the phone, and you're finished. The hand's allowed to stop bothering you now.",
+          "The turn. I bet $30 into $71 and I've been telling myself it should've been $60. Queens, about 20 combos, pay either: $30 more from each. Nines, about 20, pay $30 and fold to $60: $30 less from each. Those cancel. Then eight hands that beat me cost $30 more. So $60 was worse, and I can stop being cross about it.",
+          "Sometimes the other road's no better. That's a finding too, and it's the one people skip.",
         ),
       ),
     ),
     steps(
       whatIf(
         "story-run",
-        "The same hand, asked differently",
+        "The same hand, asked again",
         {
           table: { spot: story },
-          question: choice(
+          question: act(
             "start",
-            { think: "goal", on: ["leak"] },
-            "He checked the river, called $90 and lost to ten-nine. What's the one line he should write down?",
+            { think: "choose", on: ["bluff-catcher"] },
+            "The quiet one. 40 hands beat ace-jack, ten missed spades don't, and he bets plain jacks small. $90 to call.",
             [
-              best(
-                "fit",
-                "“If I check from fear, I don't then call big”",
-                "It's about a decision, and he can use it on Friday.",
-              ),
-              wrong(
-                "ten-nine",
-                "“Watch out for ten-nine”",
-                "He'll be watching out for it for years.",
-              ),
-              wrong(
-                "bet-more",
-                "“Bet more on the turn to protect”",
-                "Tens weren't folding a {gutshot} and a pair for $20 more.",
+              move("fold", "fold", "best", "Ten, and you need 15."),
+              move(
+                "call",
+                "call",
+                "wrong",
+                "20% for a 26% price, and that's if he bluffs every one.",
               ),
             ],
-            "One line, one decision, and it's his own.",
+            "Fold, whatever he turns over.",
           ),
         },
         [
           twist(
             "he-bluffs",
             "player",
-            "Same hand. But the button's a maniac who's shot at three rivers tonight and shown two missed draws.",
-            {
-              spot: {
-                ...story,
-                id: "hard-spots.ace-jack-kitchen-maniac",
-                villains: {
-                  ...story.villains,
-                  BTN: {
-                    type: "maniac",
-                    notes:
-                      "Bet three rivers tonight after somebody checked. Showed two missed draws and a pair of threes.",
-                  },
-                },
-              },
-            },
-            choice(
-              "maniac-review",
-              { think: "goal", on: ["inducing"] },
-              "He checked, called $90 and lost to ten-nine. Now what's the line?",
+            "The button's a maniac. Bet three rivers tonight after a check, about $90 each: queen-jack, king-jack and a missed flush draw.",
+            { spot: storyManiac },
+            act(
+              "maniac-call",
+              { think: "choose", on: ["bluff-catcher", "read"] },
+              "$90 to call into $256. Same 40 hands beat you.",
               [
-                best(
-                  "nothing",
-                  "“Nothing. I checked so he'd bet, and he bet”",
-                  "Question six passes. The check and the call have one reason between them.",
+                move(
+                  "fold",
+                  "fold",
+                  "wrong",
+                  "Now there are 26 hands you beat, and you needed 15.",
                 ),
-                wrong(
-                  "same",
-                  "“If I check because I hate the card, I don't call”",
-                  "That isn't why he checked this time.",
-                ),
-                wrong(
-                  "fold-more",
-                  "“Fold when a straight gets there”",
-                  "Against this person, that's how they win every pot.",
-                ),
+                move("call", "call", "best", "Ten misses plus 16 jacks. 39% against 26%."),
+                move("jam", "allin", "wrong", "It folds the 26 and gets called by the 40."),
               ],
-              "It's close on the numbers, and he has a reason you could say out loud. It lost. That happens to good calls.",
+              "“He's a maniac” wouldn't have been enough. Even all ten missed draws leave you short. It's the 16 jacks he bets that pay for this call.",
             ),
-            "Same cards, same bets, same result. The review flipped, because what he knew was different. The hand on its own never tells you.",
+            "Same cards, same card on the river, same price. Sixteen named hands moved from “bets small” to “bets $90”.",
           ),
           twist(
-            "he-wins",
-            "action",
-            "Back to the quiet one. Suppose the button had bet $30, not $90, and our friend had folded.",
-            {
-              spot: {
-                ...story,
-                id: "hard-spots.ace-jack-kitchen-small",
-                line: { ...story.line, river: { card: "8h", acts: "CO check" } },
-              },
-            },
-            choice(
-              "small-review",
-              { think: "goal", on: ["pot-odds"] },
-              "He says “I hated the card, so I folded. Fits perfectly.” Is the review over?",
+            "small-bet",
+            "size",
+            "Back to the quiet one. He bets $30 instead of $90.",
+            { spot: storySmall },
+            act(
+              "small-call",
+              { think: "choose", on: ["pot-odds", "bet-sizing-tell"] },
+              "$30 to call into $196.",
               [
-                best(
-                  "price",
-                  "No. $30 into $166 only needs 13%",
-                  "Fitting together is one question. The price is another.",
+                move(
+                  "fold",
+                  "fold",
+                  "wrong",
+                  "You need 13%, and this is the bet he makes with a jack.",
                 ),
-                wrong(
-                  "yes",
-                  "Yes. The check and the fold match",
-                  "They match. They can match and both be wrong.",
+                move(
+                  "call",
+                  "call",
+                  "best",
+                  "King-jack and queen-jack bet this. So do a few misses.",
                 ),
-                wrong(
-                  "unlucky",
-                  "Yes, since he'd have lost anyway",
-                  "You don't know that, and it wouldn't matter.",
+                move(
+                  "raise",
+                  "raise",
+                  "wrong",
+                  "A straight that bet small is still a straight.",
+                  0.7,
                 ),
               ],
-              "King-jack bets $30 there. So do a few missed spades. Question five, the other road, is the one that catches this.",
+              "Folding “because I hated the card” would have fitted the check perfectly and cost him money.",
             ),
-            "The reason was the same good reason. A different price made it the wrong one. Ask all six, even when the first answer sounds neat.",
+            "He checked for the same reason both times. The size changed the price and it changed the hands, and that's what question six is for.",
           ),
         ],
-        "The questions don't change. The answers do, and it's usually question two that changes them.",
+        "What did I know, what could they have, what did this size take out? The feeling when you checked isn't on the list.",
       ),
     ),
   ],
   takeaways: [
-    "Rebuild, what I knew, first arguable choice, prediction, other road, does it fit. Then their cards.",
+    "Rebuild, what I knew, first arguable choice, prediction, other road, what changed. Then their cards.",
     "Make a prediction that could be wrong: this hand, this price, this answer.",
-    "“I checked because…” Then look at what you did next.",
-    "End with one line about you and one about them.",
+    "“I needed 15 and there were ten” is a finding. “Unlucky” isn't.",
+    "Count the road you didn't take, and be ready to find it was worse.",
   ],
   drills: [
-    drill(
-      "put-in-order",
-      undefined,
-      { level: 1 },
-      sort(
-        "early-late",
-        { think: "read", on: ["leak"] },
-        "Going over a hand. Which questions come before you look at the river, and which come after?",
-        { before: "Before", after: "After" },
-        [
-          item("stacks", "How much did everyone start with?", "before"),
-          item("behind", "Who was still to act when they called?", "before"),
-          item("expect", "Which hand did I think would call my flop bet?", "before"),
-          item("fits", "Did my river call match my river check?", "after"),
-          item("had", "What did they have?", "after", undefined, "Right at the end."),
-        ],
-        "By the time you reach the big bet you should already know whether the hand went wrong somewhere cheaper.",
-      ),
-    ),
     drill(
       "missing-person",
       { spot: story, at: AFTER_FLOP },
@@ -485,69 +504,120 @@ export const questionYourself: Lesson = {
       { spot: story },
       tags(2, "river", "out", "rec"),
       number(
-        "what-he-needed",
-        { think: "predict", on: ["pot-odds"] },
-        "$166 in the middle, and the button bet $90. What did the call have to win?",
-        [26, 2, "%"],
-        "90 ÷ (166 + 90 + 90). About one time in four.",
-      ),
-      choice(
         "how-many-bluffs",
-        { think: "read", on: ["bluff-catcher"] },
-        "53 combos beat him. There are 10 missed spade draws. What would the button have to do for the call to be right?",
-        [
-          best(
-            "more",
-            "Bet more than missed draws: a pair of sevens, say",
-            "Every missed spade isn't enough: that's 16%.",
-          ),
-          wrong(
-            "all",
-            "Bet every one of his missed draws",
-            "Then you're at 16%, and you need 26%.",
-          ),
-          wrong("half", "Bet about half his missed draws", "Then you're at 9%."),
-        ],
-        "It takes about 19 bluffs. So the review doesn't rest on a feeling about him. It rests on nine hands that aren't there.",
+        { think: "read", on: ["bluff-catcher", "combo"] },
+        "40 hands beat ace-jack and bet $90. The call needs 26%. How many hands he beats have to be betting too?",
+        [15, 1, "combos"],
+        "14 out of 54 is 25.9%, and the price is 26.0%. So it takes 15. A handy way to do it: the price is about one to three, so you want a bit more than one for every three that beat you.",
       ),
     ),
     drill(
-      "review-a-win",
-      { spot: wonIt },
-      tags(2, "river", "out", "nit"),
+      "price-the-other-road",
+      { spot: aceQueen, at: { street: "turn", acts: 0 } },
+      tags(3, "turn", "out", "rec"),
+      number(
+        "sixty-or-thirty",
+        { think: "predict", on: ["ev", "elastic"] },
+        "You've got ace-queen and $71 in the middle. 20 worse queens call $30 or $60. 20 nines call $30 and fold to $60. Eight better hands call either. Leaving out the draw-outs, how much **better** is $30 than $60, over all 48 hands?",
+        [240, 20, "$"],
+        "The queens pay $30 less: minus $600. The nines pay $30 instead of nothing: plus $600. The better hands cost you $30 less, eight times: plus $240. It's five dollars a hand, and it comes entirely from being beaten less.",
+      ),
+      act(
+        "ace-queen-turn",
+        { think: "choose", on: ["value-bet", "elastic"] },
+        "The [2s]. You're first, $71 in the middle.",
+        [
+          move("check", "check", "wrong", "40 worse hands were ready to pay $30."),
+          move("thirty", "bet", "best", "Queens and nines both say yes.", 0.42),
+          move("sixty", "bet", "fine", "About $5 a hand worse on that count.", 0.85),
+        ],
+        "The nines don't always lose, so letting them in costs a little too. It still doesn't get $60 in front. You need about eight more queens, or eight fewer nines.",
+      ),
+      say(
+        "ace-queen-river",
+        { think: "goal", on: ["leak"] },
+        "You bet $30, they called, and the river's the [6c]. Before you find out what they had: write the one line you'd keep about your own turn bet, and one prediction for the river.",
+        [
+          "Your line has a size and a hand in it.",
+          "Your prediction names what a nine does now, at a price.",
+          "Neither one mentions how it turned out.",
+        ],
+        "“$30 keeps the nines, $60 loses them, and it's nearly a wash.” River: a nine pays $40 and folds to $90. If they fold a nine to $40, I'm wrong about them.",
+        "That took a minute, and it's worth more than an hour of thinking about how it ended.",
+      ),
+    ),
+    drill(
+      "review-the-nit",
+      { spot: nitHand },
+      tags(3, "river", "out", "nit"),
       choice(
         "first-weak-step",
-        { think: "goal", on: ["leak"] },
-        "You win this one: you call the river and the nit shows ace-king. Two pair, $157 from them. Rebuild it from the deal. Where's the first thing you couldn't defend?",
+        { think: "goal", on: ["leak"], at: { street: "turn", acts: 2 } },
+        "You've got king-ten. The nit's bet $40 on the turn and you're about to call. Walk back from the deal. Where's the first thing you couldn't defend?",
         [
           best(
             "preflop",
-            "Calling before the flop, against this nit",
+            "Calling $12 before the flop",
             "Third hand in two hours. Most kings they've got are better than yours.",
           ),
           wrong(
-            "river",
-            "Calling $90 with two pair",
-            "That one's easy to defend. You beat ace-king and aces.",
+            "flop",
+            "Calling $15 on the flop",
+            "Top pair, one bet. If you're going to be here at all, that's what you came for.",
           ),
           wrong(
-            "nothing",
-            "Nothing, I got $157",
-            "That's a result. You didn't have the ten until the river.",
+            "turn",
+            "Calling this $40",
+            "It's the next one along. You were already behind when you got here.",
           ),
         ],
-        "The next question is the turn. $40 more with king-ten against somebody who bets twice with better: another one that needed a ten. You were rescued, and nothing will ever remind you of it unless you do.",
+        "Lock that in. Nothing on the river can change it.",
+      ),
+      number(
+        "nit-count",
+        { think: "read", on: ["bluff-catcher", "combo"] },
+        "The [Ts] gives you two pair and they bet $90 into $135. You need 28.6%. Eleven sets beat you. How many of their 14 aces and ace-kings have to be betting this?",
+        [5, 1, "combos"],
+        "Four in 15 is 27%, just short. Five in 16 is 31%.",
       ),
       act(
         "nit-river",
-        { think: "choose", on: ["bluff-catcher"] },
-        "And the river itself, for fairness: $90 to call, $225 in the middle.",
+        { think: "choose", on: ["bluff-catcher", "pot-odds"] },
+        "$90 to call. They usually check one pair here.",
         [
-          move("fold", "fold", "wrong", "You finally beat ace-king."),
-          move("call", "call", "best", "Ace-king and aces lose to you now. Sets don't."),
-          move("jam", "allin", "fine", "Ace-king might pay. So will the sets.", undefined),
+          move("fold", "fold", "best", "“Usually” leaves three or four of the 14. You need five."),
+          move(
+            "call",
+            "call",
+            "fine",
+            "It's a combo or two either way. If you've seen this nit bet aces three times, call.",
+          ),
+          move("jam", "allin", "wrong", "Ace-king might fold now, and the sets won't."),
         ],
-        "A good decision at the end of two poor ones. Give each its own mark.",
+        "A very close one, and you've decided it. Don't scroll on until you have.",
+      ),
+      choice(
+        "nit-reveal",
+        { think: "goal", on: ["leak"] },
+        "They show ace-king. Your two pair was good. What changes in the review?",
+        [
+          best(
+            "note",
+            "A line about them: “bet $90 on a river with ace-king”",
+            "That's one more of the 14. Next time the count comes out differently.",
+          ),
+          wrong(
+            "river",
+            "The river: folding was a mistake",
+            "It was right on what you knew. Now you know a bit more.",
+          ),
+          wrong(
+            "preflop",
+            "Preflop: king-ten was fine after all",
+            "You needed a ten on the river to beat the hand you were always up against.",
+          ),
+        ],
+        "The mark for each decision was locked before the cards came over. The notebook's the only thing that moves.",
       ),
     ),
     drill(
@@ -575,15 +645,22 @@ export const questionYourself: Lesson = {
     drill(
       "new-fact-or-excuse",
       undefined,
-      { level: 3 },
+      { level: 2 },
       sort(
         "changed-mind",
         { think: "goal", on: ["leak"] },
         "Your plan changed between streets. A new fact, or an excuse?",
         { fact: "New fact", excuse: "Excuse" },
         [
-          item("raise", "They raised, and I've never seen them raise", "fact"),
+          item("raise", "They raised, and I haven't seen them raise all night", "fact"),
           item("card", "The river finished the draw I'd put them on", "fact"),
+          item(
+            "size",
+            "They bet $90, and with one pair they bet small",
+            "fact",
+            undefined,
+            "A size takes hands out just like a card puts them in.",
+          ),
           item(
             "scared",
             "I suddenly didn't like it",
@@ -598,34 +675,9 @@ export const questionYourself: Lesson = {
             undefined,
             "You knew that when you sized the bets.",
           ),
-          item("fold", "The player I was worried about folded", "fact"),
           item("late", "It was late and I wanted to see it", "excuse"),
         ],
         "Changing your mind is fine. Question six only asks what changed it.",
-      ),
-    ),
-    drill(
-      "one-line-each",
-      undefined,
-      { level: 2 },
-      choice(
-        "useful-note",
-        { think: "read", on: ["leak"] },
-        "Which of these would still be useful in a month?",
-        [
-          best(
-            "action",
-            "“Called twice, bet $90 on the river: straight”",
-            "An action, a size, a hand, and how many times.",
-          ),
-          wrong(
-            "feeling",
-            "“Played badly, tired, need to focus”",
-            "True, perhaps. What would you do differently on the turn?",
-          ),
-          wrong("label", "“He's a total rec”", "You knew that. What does he do?"),
-        ],
-        "One line about them, one about you, and both should have a verb in them.",
       ),
     ),
     drill(
@@ -635,14 +687,14 @@ export const questionYourself: Lesson = {
       say(
         "review-your-win",
         { think: "goal", on: ["leak"] },
-        "Take the biggest pot you've **won** recently. Rebuild it, and find the first decision a good player might argue with.",
+        "Take the biggest pot you've **won** recently. Find the first decision a good player might argue with, and count the road you didn't take.",
         [
           "You started before the flop.",
-          "You found something, or you checked every step and honestly found nothing.",
+          "You counted something: hands, or dollars.",
           "You didn't mention that it worked.",
           "You've got one line to keep.",
         ],
-        "I won $400 with a flush. I'd called a big turn bet drawing to nine cards with not much behind, so the price was never there. The river saved me. Line: count what's behind before I call a turn with a draw.",
+        "I won $400 with a flush. On the turn they bet $80 into $120 and I called with nine cards to come. That's $80 for $280, so 29%, and I had 20%. I'd have needed about $125 more on the river, and there was only $90 behind. Line: with a draw, look at what's behind before the price.",
         "Winning pots are where the mistakes hide, because nobody goes back to look.",
       ),
     ),

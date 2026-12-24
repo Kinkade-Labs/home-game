@@ -1,26 +1,26 @@
 import type { Spot, SpotPoint } from "../../../spot/types";
 import type { DrillItem } from "../../types";
-import { act, best, choice, drill, move, tags, wrong } from "./kit";
+import { act, best, choice, drill, item, move, number, sort, tags, wrong } from "./kit";
 
 const at = (street: SpotPoint["street"], acts: number): SpotPoint => ({ street, acts });
 
-const queenTen: Spot = {
-  id: "hard-spots.cp-queen-ten-river-queen",
+const jackTen: Spot = {
+  id: "hard-spots.cp-jack-ten-small-river",
   stack: 300,
-  hero: "BB",
-  cards: "Qh Th",
+  hero: "BTN",
+  cards: "Jc Tc",
   villains: {
     CO: {
       type: "rec",
       notes:
-        "Calls rivers with pocket pairs, and checks them behind. The rivers they've bet were all monsters.",
+        "Bets a queen small on rivers. With one, called a raise to $100 twice out of three times. Folded it both times somebody moved all in.",
     },
   },
   line: {
-    pre: "CO raise 10, BB call",
-    flop: { cards: "Qs 7d 3c", acts: "BB check, CO bet 12, BB call" },
-    turn: { card: "7h", acts: "BB check, CO check" },
-    river: { card: "Qd", acts: "" },
+    pre: "CO raise 10, BTN call",
+    flop: { cards: "Qs 9d 4h", acts: "CO bet 12, BTN call" },
+    turn: { card: "2s", acts: "CO bet 25, BTN call" },
+    river: { card: "8h", acts: "CO bet 25" },
   },
 };
 const smallFlush: Spot = {
@@ -32,7 +32,7 @@ const smallFlush: Spot = {
     BB: {
       type: "reg",
       notes:
-        "Lets one pair go on scary rivers. Raises rivers all in with full houses, and about as often with one big card of the suit.",
+        "Lets one pair go on scary rivers. Raises rivers all in with full houses, and just as often with one big card of the suit.",
     },
   },
   line: {
@@ -54,50 +54,48 @@ const aceJack: Spot = {
   },
   line: {
     pre: "CO raise 10, BB call",
-    flop: { cards: "Td 8c 3h", acts: "BB check, CO bet 10, BB call" },
-    turn: { card: "Qs", acts: "BB check, CO bet 40, BB call" },
+    flop: { cards: "Td 8c 3h", acts: "BB check, CO bet 11, BB call" },
+    turn: { card: "Qs", acts: "BB check, CO bet 45, BB call" },
     river: { card: "2d", acts: "BB check" },
   },
 };
-const fives: Spot = {
-  id: "hard-spots.cp-fives-three-way",
-  stack: 300,
-  hero: "SB",
-  cards: "5s 5h",
+/** A set on the turn, first to act, a payer next and a sometimes-bettor last. */
+const eights: Spot = {
+  id: "hard-spots.cp-eights-limper-between",
+  stack: 240,
+  hero: "BB",
+  cards: "8h 8d",
   villains: {
-    BB: {
-      type: "station",
-      notes: "Pays one bet with any pair or draw. Folds when it's two bets to her.",
-    },
-    CO: {
+    HJ: { type: "station", notes: "Pays one bet with any pair or draw. Two bets, she lets go." },
+    BTN: {
       type: "reg",
-      notes: "Bets the turn when a flop checks through. Can fold a king to a check-raise.",
+      notes: "When a flop gets checked round, bets the turn about half the time.",
     },
   },
   line: {
-    pre: "CO raise 10, BTN fold, SB call, BB call",
-    flop: { cards: "Kc Td 2h", acts: "SB check, BB check, CO check" },
-    turn: { card: "5d", acts: "SB bet 20, BB call, CO call" },
-    river: { card: "8c", acts: "" },
+    pre: "HJ call, BTN raise 15, SB fold, BB call, HJ call",
+    flop: { cards: "As Jd 4c", acts: "BB check, HJ check, BTN check" },
+    turn: { card: "8s", acts: "BB bet 30, HJ call, BTN call" },
+    river: { card: "3d", acts: "" },
   },
 };
-const aceTen: Spot = {
-  id: "hard-spots.cp-ace-ten-small-river",
+const pocketEights: Spot = {
+  id: "hard-spots.cp-eights-tempting-price",
   stack: 300,
   hero: "BB",
-  cards: "Ad Td",
+  cards: "8s 8d",
   villains: {
-    BTN: {
-      type: "rec",
+    CO: {
+      type: "reg",
       notes:
-        "Bets rivers small with one pair and with misses. Folded jacks to a river shove last month, and still brings it up.",
+        "Checks the turn with a lot of queens to look harmless, then bets the river. Straight draws that missed bet the river too. King-high and ace-high just turn it over.",
     },
   },
   line: {
-    pre: "BTN raise 10, BB call",
-    flop: { cards: "Th 6c 3s", acts: "BB check, BTN bet 10, BB call" },
-    turn: { card: "9h", acts: "BB check, BTN bet 25, BB call" },
-    river: { card: "2s", acts: "BB check, BTN bet 30" },
+    pre: "CO raise 10, BB call",
+    flop: { cards: "Qh 9c 4s", acts: "BB check, CO bet 12, BB call" },
+    turn: { card: "6d", acts: "BB check, CO check" },
+    river: { card: "2c", acts: "BB check, CO bet 12" },
   },
 };
 const aceKing: Spot = {
@@ -156,17 +154,24 @@ const kingJackThin: Spot = {
     river: { card: "4h", acts: "BB check" },
   },
 };
-const sixes: Spot = {
-  id: "hard-spots.cp-sixes-five-hundred",
-  stack: 500,
-  hero: "HJ",
-  cards: "6s 6h",
-  villains: { BB: { type: "rec", notes: "Doesn't fold an ace. It's practically a motto." } },
+/** Ace-high that wins a few showdowns, against people who fold second pair. */
+const missedHearts: Spot = {
+  id: "hard-spots.cp-ace-jack-missed-hearts",
+  stack: 300,
+  hero: "BTN",
+  cards: "Ah Jh",
+  villains: {
+    BB: {
+      type: "rec",
+      notes:
+        "Calls flops and turns with any pair. On rivers, folded second pair or worse to $80 and up four times out of four. Doesn't fold a king.",
+    },
+  },
   line: {
-    pre: "HJ raise 10, BB call",
-    flop: { cards: "Ad 6c 2s", acts: "BB check, HJ bet 30, BB call" },
-    turn: { card: "Jh", acts: "BB check, HJ bet 100, BB call" },
-    river: { card: "9c", acts: "BB check" },
+    pre: "BTN raise 10, BB call",
+    flop: { cards: "Th 8h 3c", acts: "BB check, BTN bet 12, BB call" },
+    turn: { card: "Ks", acts: "BB check, BTN bet 30, BB call" },
+    river: { card: "2d", acts: "BB check" },
   },
 };
 const missed: Spot = {
@@ -225,50 +230,48 @@ const queens: Spot = {
 
 export const checkpoint: DrillItem[] = [
   drill(
-    "queen-ten-full",
-    { spot: queenTen },
-    tags(2, "river", "out", "rec"),
-    act(
-      "flop",
-      { think: "choose", on: ["value-bet"], at: at("flop", 2) },
-      "Top pair in the big blind. They bet $12 into $21.",
-      [
-        move("fold", "fold", "wrong", "Top pair, dry board, one bet."),
-        move("call", "call", "best", "Nothing can catch you, and they may bet again."),
-        move("raise", "raise", "wrong", "Most of what calls a raise has a better queen.", 0.8),
-      ],
-      "Quiet board, medium kicker. Call.",
-    ),
+    "jack-ten-gets-there",
+    { spot: jackTen },
+    tags(3, "river", "in", "rec"),
     act(
       "turn",
-      { think: "choose", on: ["inducing"], at: at("turn", 0) },
-      "The [7h]. $45 in the middle, you're first.",
+      { think: "choose", on: ["pot-odds"], at: at("turn", 1) },
+      "Open-ended on [Qs 9d 4h 2s]. They bet $25 into $47.",
       [
+        move("fold", "fold", "wrong", "Eight cards make the nuts, and this person pays rivers."),
+        move("call", "call", "best", "26% needed, 17% there, and the rest comes on the river."),
         move(
-          "check",
-          "check",
-          "best",
-          "They bet the flop. See what they do now, and keep the pot sensible.",
+          "raise",
+          "raise",
+          "wrong",
+          "Queens don't fold here, and you're still on jack-high.",
+          0.7,
         ),
-        move("bet", "bet", "fine", "Pocket pairs pay. It's reasonable.", 0.5),
       ],
-      "You learn something either way. They check behind, which on this board says a middling pair or nothing.",
+      "You're nine points short today. You need about $50 more when you hit, and they've got $250.",
+    ),
+    number(
+      "shove-rate",
+      { think: "predict", on: ["check-raise", "value-target"] },
+      "The [8h]. You've got the best hand and they bet $25. A raise to $100 gets paid two times in three. How often would an all in, $228 more than calling, have to be paid to earn the same?",
+      [22, 3, "%"],
+      "Two thirds of $75 is $50, and $50 ÷ $228 is 22%.",
     ),
     act(
       "river",
-      { think: "choose", on: ["inducing", "value-bet"] },
-      "The [Qd]. Queens full. $45, and you're first again.",
+      { think: "choose", on: ["value-bet", "value-target"] },
+      "$25 to call, $122 in the middle, $253 behind.",
       [
+        move("call", "call", "wrong", "It's the nuts and a queen's looking at you."),
+        move("raise", "raise", "best", "They've paid this price twice in three tries.", 0.52),
         move(
-          "check",
-          "check",
-          "wrong",
-          "A hand this good feels like a trap. This person checks behind and shows you eights.",
+          "jam",
+          "allin",
+          "fine",
+          "It only has to work one time in four or five. You've seen two tries and two folds, though.",
         ),
-        move("bet", "bet", "best", "Pocket pairs call and don't bet. So bet.", 0.66),
-        move("huge", "bet", "wrong", "Pocket nines will pay thirty. They won't pay ninety.", 2),
       ],
-      "One list has hands on it: the ones that call. Your hand got enormous and that changed nothing about who puts the money in.",
+      "The raise is sized for a queen that already said yes. If one of those two folds had been a call, I'd shove.",
     ),
   ),
   drill(
@@ -276,46 +279,48 @@ export const checkpoint: DrillItem[] = [
     { spot: smallFlush },
     tags(3, "river", "in", "reg"),
     act(
-      "flop",
-      { think: "choose", on: ["semi-bluff"], at: at("flop", 1) },
-      "[7h 6h] on [Kh 9h 4c]. $21, they check.",
-      [
-        move("check", "check", "fine", "A free card. Fine."),
-        move("bet", "bet", "best", "Folds plenty of better high cards, and nine cards help.", 0.6),
-      ],
-      "Seven-high wants folds or hearts.",
-    ),
-    act(
       "turn",
       { think: "choose", on: ["value-bet"], at: at("turn", 1) },
-      "The [2h]. $45, they check.",
+      "You bet $12 on [Kh 9h 4c] and they called. The [2h]. $45, they check.",
       [
         move("check", "check", "wrong", "A king still pays today."),
         move("bet", "bet", "best", "Kings, nines and one big heart all call.", 0.66),
       ],
       "Small flushes get paid now or not at all.",
     ),
+    sort(
+      "who-just-calls",
+      { think: "predict", on: ["ev", "combo"] },
+      "The [9d]. $105, they check. Full houses and bluffs shove, about equally. One pair folds. These are the hands that would just **call** $40. Which way does each one count?",
+      { good: "Worse than yours", bad: "Better than yours" },
+      [
+        item("trips", "Ace-nine, ten-nine, nine-eight, jack-nine", "good", "A9s, T9s, 98s, J9s"),
+        item(
+          "little",
+          "Five-four, five-three and four-three of hearts",
+          "good",
+          "5h4h, 5h3h, 4h3h",
+        ),
+        item("ace-high", "Ace-high flushes", "bad", "AhQh, AhJh, AhTh, Ah8h, Ah5h, Ah4h, Ah3h"),
+        item("the-rest", "Queen, jack and ten-high flushes", "bad", "QhJh, QhTh, JhTh, Jh8h, Th8h"),
+      ],
+      "11 against 12.",
+    ),
     act(
       "river",
       { think: "choose", on: ["ev", "inducing"] },
-      "The [9d]. $105, they check. Read their note again.",
+      "$105, and it's on you.",
       [
         move(
           "check",
           "check",
           "best",
-          "Kings fold, full houses shove, and the bluffs were losing to you already.",
+          "The shoves cancel out, and the calls are 11 against 12. There's nothing here to win.",
         ),
-        move(
-          "small",
-          "bet",
-          "wrong",
-          "You'd have to call the shove, and you'd be right to. You'd still rather have checked.",
-          0.38,
-        ),
-        move("big", "bet", "wrong", "Only nines and better flushes pay this.", 1),
+        move("small", "bet", "fine", "About a dollar worse. Two more trips and it's right.", 0.38),
+        move("big", "bet", "wrong", "Trips start folding. Bigger flushes don't.", 1),
       ],
-      "Half their shoves are bluffs, so you'd be getting a fine price to call one. But you'd be playing for $248 against hands you'd already beaten for nothing. With one pair folding, nobody's left to pay for the experiment.",
+      "Shoves that are half bluffs come to zero, measured from a check: you win $248 as often as you lose it. So look at who simply calls. If you'd thought of nine-seven and queen-nine as well, you'd have found a small bet.",
     ),
   ),
   drill(
@@ -323,28 +328,12 @@ export const checkpoint: DrillItem[] = [
     { spot: aceJack },
     tags(3, "river", "in", "rec"),
     act(
-      "flop",
-      { think: "choose", on: ["c-bet"], at: at("flop", 1) },
-      "Two overcards on [Td 8c 3h]. $21, they check.",
-      [
-        move("check", "check", "fine", "Ace-high does all right by checking."),
-        move("bet", "bet", "best", "A cheap stab. Six cards give you top pair.", 0.5),
-      ],
-      "Either's fine. One small bet, then think again.",
-    ),
-    act(
       "turn",
       { think: "choose", on: ["semi-bluff", "elastic"], at: at("turn", 1) },
-      "The [Qs]. Any king or nine is a straight now. $41, they check.",
+      "You bet $11 on [Td 8c 3h] and they called. The [Qs]: any king or nine is a straight now. $43, they check.",
       [
         move("check", "check", "fine", "Eight outs for nothing. You're leaving some folds behind."),
-        move(
-          "small",
-          "bet",
-          "wrong",
-          "Every ten and eight calls this, and they all beat you.",
-          0.33,
-        ),
+        move("small", "bet", "wrong", "Tens and eights call this, and they all beat you.", 0.33),
         move(
           "big",
           "bet",
@@ -358,107 +347,75 @@ export const checkpoint: DrillItem[] = [
     act(
       "river",
       { think: "choose", on: ["bluff", "elastic"] },
-      "They called. The [2d] misses. $121 in the middle, $140 behind.",
+      "They called $45. The [2d] misses. $133 in the middle, $134 behind.",
       [
         move("check", "check", "best", "The hands you could move left on the turn."),
+        move("small", "bet", "wrong", "A queen isn't leaving for $45 either.", 0.33),
         move("jam", "allin", "wrong", "It's a queen, and they call a queen to the felt."),
       ],
       "The turn bet was the bluff. It got its chance, and you had eight outs when it didn't work. That's all that hand had in it.",
     ),
   ),
   drill(
-    "fives-lead",
-    { spot: fives },
-    tags(3, "river", "out", "station", { multiway: true }),
-    act(
-      "flop",
-      { think: "choose", on: ["multiway"], at: at("flop", 0) },
-      "Pocket fives, first to act, three of you, [Kc Td 2h]. $30.",
-      [
-        move("check", "check", "best", "You missed. Next hand, probably."),
-        move("bet", "bet", "wrong", "Into a station and a raiser, with fives?", 0.5),
-      ],
-      "Set or nothing, and it's nothing.",
+    "eights-lead",
+    { spot: eights },
+    tags(3, "river", "out", "station", { multiway: true, pot: "single" }),
+    number(
+      "his-rate",
+      { think: "predict", on: ["cold-call", "ev"], at: at("turn", 0) },
+      "The [8s] gives you a set. $46, you're first, then the station, then the reg. Lead $30 and she pays six times in ten, he pays four in ten: $30 on average. Check, and if he bets $30 you call, and she still pays six in ten: $48. How often does he have to bet for the check to be as good?",
+      [63, 4, "%"],
+      "$30 ÷ $48 is 62½%.",
     ),
     act(
       "turn",
       { think: "choose", on: ["cold-call", "donk-bet"], at: at("turn", 0) },
-      "It checked through, and the [5d] lands. $30. The station's next, then the reg, who usually bets here.",
+      "He bets a turn like this about half the time.",
       [
         move(
           "check",
           "check",
           "fine",
-          "He'll bet and you can raise. But then it's two bets to her, and she's the one with the money.",
+          "$24 on average, if you then just call. Raise, and you lose her.",
         ),
-        move("bet", "bet", "best", "She's asked for one bet, and that's the kind she pays.", 0.67),
+        move("bet", "bet", "best", "$30. Nobody has to do anything clever for you.", 0.65),
         move("huge", "bet", "wrong", "She likes pairs. She doesn't like them that much.", 2),
       ],
-      "A check-raise is a better trap for him and a worse one for her. She calls about twice as often when it's one bet.",
+      "Check and call is a real second choice: it keeps her facing one bet, the same as leading does. It just needs him to bet more often than he does. Check and raise to $100 costs you her $18 and needs him to pay.",
     ),
     act(
       "river",
       { think: "choose", on: ["value-bet"] },
-      "Both called. The [8c]. $90 in the middle, you're first.",
+      "Both called. The [3d]. $136 in the middle, you're first.",
       [
-        move("check", "check", "wrong", "Kings check behind and she doesn't bet."),
-        move("bet", "bet", "best", "Kings, tens and hope.", 0.66),
+        move("check", "check", "wrong", "She doesn't bet, and an ace is happy to turn it over."),
+        move("small", "bet", "fine", "They'll pay it. They'd have paid more.", 0.33),
+        move("bet", "bet", "best", "Aces, two pair and stubborn jacks.", 0.66),
       ],
-      "Two people have paid once and neither has raised. Send the bill again.",
+      "Two people have paid once and neither has raised. The spades missed, so it's aces and jacks now, and they've got further to go.",
     ),
   ),
   drill(
-    "ace-ten-small-bet",
-    { spot: aceTen },
-    tags(2, "river", "out", "rec"),
-    act(
-      "flop",
-      { think: "choose", on: ["value-bet"], at: at("flop", 2) },
-      "Top pair, top kicker in the big blind. $10 into $21.",
-      [
-        move("fold", "fold", "wrong", "Top pair, top kicker."),
-        move("call", "call", "best", "Keeps their nothing in."),
-        move("raise", "raise", "fine", "Good too. Overcards pay for cards.", 0.8),
-      ],
-      "Both are fine against a rec.",
-    ),
-    act(
-      "turn",
-      { think: "choose", on: ["bluff-catcher"], at: at("turn", 2) },
-      "The [9h]. $25 into $41.",
-      [
-        move("fold", "fold", "wrong", "You're ahead of too much."),
-        move("call", "call", "best", "Worse tens, draws and nines all bet this."),
-        move(
-          "raise",
-          "raise",
-          "wrong",
-          "It chases off nines and misses and gets a call from the jacks.",
-          0.8,
-        ),
-      ],
-      "Second bets are stronger. Yours is still good enough.",
+    "eights-tempting-price",
+    { spot: pocketEights },
+    tags(3, "river", "out", "reg"),
+    number(
+      "misses-needed",
+      { think: "read", on: ["bluff-catcher", "combo"] },
+      "Eights on [Qh 9c 4s 6d 2c]. You called $12 on the flop, the turn checked through, and now they bet $12 into $45. You need 17.4%. They'd bet about 60 queens, jacks, tens and better. How many missed draws do you need?",
+      [13, 1, "combos"],
+      "12 in 72 is 16.7%, just short. 13 in 73 is 17.8%.",
     ),
     act(
       "river",
-      { think: "choose", on: ["showdown-value", "fold-equity"] },
-      "The [2s]. $30 into $91, and you remember the jacks they folded.",
+      { think: "choose", on: ["bluff-catcher", "pot-odds"] },
+      "Ace-high and king-high turn it over here. The misses that bet are jack-ten, ten-eight and jack-eight, suited.",
       [
-        move("fold", "fold", "wrong", "You need one time in five."),
-        move(
-          "call",
-          "call",
-          "best",
-          "You beat the misses and the worse tens. That's worth a lot more than $30.",
-        ),
-        move(
-          "jam",
-          "allin",
-          "wrong",
-          "You'd move jacks and queens, and wave goodbye to every hand you beat.",
-        ),
+        move("fold", "fold", "best", "Eight combos. You wanted 13."),
+        move("call", "call", "wrong", "It's only $12, and you'll lose it seven times in eight."),
+        move("raise", "raise", "wrong", "The misses fold, and a queen shrugs and calls.", 1),
       ],
-      "They might really fold jacks. A shove still has to beat a good call, and with top pair the call is good. Save it for a hand that can't call.",
+      "Four jack-tens, and two each of the others, because you're holding two of the eights. 8 out of 68 is 12%. It's a small mistake to call, and it's the kind you get offered ten times a night.",
     ),
   ),
   drill(
@@ -510,7 +467,7 @@ export const checkpoint: DrillItem[] = [
           0.5,
         ),
       ],
-      "A king with a lone diamond called the flop like any other king. Nothing you know about their draws rules it out.",
+      "Two of the eight king-queens have the queen of diamonds, and king-jack just made two pair. They called the flop like any other king. Nothing you know about their draws rules them out.",
     ),
   ),
   drill(
@@ -518,37 +475,38 @@ export const checkpoint: DrillItem[] = [
     { spot: kingJack },
     tags(3, "river", "out", "maniac"),
     act(
-      "flop",
-      { think: "choose", on: ["bluff-catcher"], at: at("flop", 2) },
-      "Top pair. $12 into $21.",
-      [
-        move("fold", "fold", "wrong", "No."),
-        move("call", "call", "best", "Let them get on with it."),
-        move("raise", "raise", "wrong", "It stops them.", 0.8),
-      ],
-      "You've got a hand that beats nothing-much, against somebody with a lot of it.",
-    ),
-    act(
       "turn",
       { think: "choose", on: ["showdown", "bluff-catcher"], at: at("turn", 2) },
-      "The [5s]. $33 into $45.",
+      "Top pair on [Jh 8c 3d 5s]. You called $12, and now it's $33 into $45.",
       [
         move("fold", "fold", "wrong", "You've seen this person bet three times with ten-high."),
-        move("call", "call", "best", "And decide now about the river."),
+        move("call", "call", "best", "And decide now which rivers you'll pay."),
         move("raise", "raise", "wrong", "Their nothing folds. It was going to bet again.", 0.7),
       ],
-      "Call, and plan to call a normal river too. It costs about $130 in all.",
+      "Say it now: I'll pay about $95 unless a seven, a nine, a ten or a queen comes. Those finish the straights they were bluffing with, or pair them up.",
+    ),
+    number(
+      "beats-needed",
+      { think: "read", on: ["bluff-catcher", "combo"] },
+      "The [2c]. $95 into $111, so you need 32%. About 37 hands beat you: ace-jack, overpairs, sets, jack-eight. How many that you beat have to be betting?",
+      [18, 2, "combos"],
+      "17 in 54 is 31.5%, a whisker short. 18 does it.",
     ),
     act(
       "river",
       { think: "choose", on: ["showdown", "pot-odds"] },
-      "The [2c]. $95 into $111.",
+      "They've shown you ten-high and ace-five after bets like this.",
       [
         move("fold", "fold", "wrong", "This is the street you saw them bluff. Twice."),
-        move("call", "call", "best", "You need 32%, nothing got there, and they don't stop."),
+        move(
+          "call",
+          "call",
+          "best",
+          "Worse jacks alone are 18 combos. Then there's everything that missed.",
+        ),
         move("jam", "allin", "wrong", "Better jacks call and the misses fold."),
       ],
-      "If you'd seen them bet twice and quit, this would be a fold. You saw the third bet, with nothing, and you paid to see it.",
+      "Queen-jack, jack-ten and jack-nine get you to 18 by themselves. Ten-nine, nine-seven, king-queen and ace-high are all extra. If you'd seen them bet twice and quit, those would be gone and so would the call.",
     ),
   ),
   drill(
@@ -556,101 +514,114 @@ export const checkpoint: DrillItem[] = [
     { spot: kingJackThin },
     tags(2, "river", "in", "station"),
     act(
-      "flop",
-      { think: "choose", on: ["value-bet"], at: at("flop", 1) },
-      "Top pair, good kicker, and somebody who's been calling you out of spite. $21.",
-      [
-        move("check", "check", "wrong", "They want to pay you."),
-        move("bet", "bet", "best", "Start charging.", 0.7),
-      ],
-      "Bet.",
-    ),
-    act(
       "turn",
       { think: "choose", on: ["value-bet"], at: at("turn", 1) },
-      "The [9h]. $51, they check.",
+      "You bet $15 on [Jd 7c 2s] and they called, as they have all night. The [9h]. $51, they check.",
       [
         move("check", "check", "wrong", "Sevens and nines call tonight."),
-        move("bet", "bet", "best", "Same reason, bigger pot.", 0.78),
+        move("bet", "bet", "best", "Third pair has paid you twice since you got caught.", 0.78),
+        move(
+          "huge",
+          "bet",
+          "fine",
+          "They might. You haven't seen what they do at this price.",
+          1.5,
+        ),
       ],
-      "Nothing's changed. They're still cross.",
+      "One hand from an hour ago is still paying you.",
+    ),
+    sort(
+      "third-bet-callers",
+      { think: "predict", on: ["value-target", "combo"] },
+      "The [4h]. They call three bets with third pair. Who's calling this one?",
+      { worse: "You beat it", better: "It beats you" },
+      [
+        item("jacks", "Worse jacks", "worse", "QJ, JT, J8s"),
+        item(
+          "nines",
+          "Ace-nine, king-nine, ten-nine and friends",
+          "worse",
+          "A9s, K9s, Q9s, T9s, 98s",
+        ),
+        item("sevens", "Ace-seven, king-seven, eight-seven", "worse", "A7s, K7s, 87s, 76s"),
+        item("ace-jack", "Ace-jack", "better", "AJ"),
+        item(
+          "two-pair",
+          "Two pair and better",
+          "better",
+          "J9s, J7s, 97s, 77, 22, 44, T8s",
+          "They'd have raised some of these. Not all.",
+        ),
+      ],
+      "43 worse, 25 better, and some of the 25 would have raised already.",
     ),
     act(
       "river",
       { think: "choose", on: ["thin-value", "table-image"] },
-      "The [4h]. $131, they check.",
+      "$131, they check.",
       [
         move(
           "check",
           "check",
           "wrong",
-          "A third bet would be thin on a normal night. This isn't one.",
+          "Five worse callers for every three better ones, at least.",
         ),
-        move(
-          "bet",
-          "bet",
-          "best",
-          "Worse jacks, nines and sevens call you, and about two in three of the hands that do are worse.",
-          0.5,
-        ),
+        move("bet", "bet", "best", "Worse jacks, nines and sevens call, on the record.", 0.5),
+        move("big", "bet", "wrong", "Now you're asking a seven for $130.", 1),
       ],
-      "They've told you three times how they feel about your bets. If they raise, fold: that isn't spite.",
+      "18 more worse hands than better ones, at $65 each. That's what the grudge is worth. If they raise, fold: that isn't spite.",
     ),
   ),
   drill(
-    "sixes-deep",
-    { spot: sixes },
-    tags(2, "river", "in", "rec", { depth: "deep" }),
-    act(
-      "flop",
-      { think: "choose", on: ["overbet", "geometric"], at: at("flop", 1) },
-      "A set on [Ad 6c 2s], $500 each. $21, they check.",
-      [
-        move("check", "check", "wrong", "An ace doesn't bet for you as well as it calls."),
-        move("normal", "bet", "fine", "It gets called. You'll be a long way from $500.", 0.66),
-        move("big", "bet", "best", "An ace pays it, and three of these gets it all in.", 1.4),
-      ],
-      "Work back from the last bet. Deep, the first one has to be big.",
-    ),
+    "ace-jack-missed-hearts",
+    { spot: missedHearts },
+    tags(3, "river", "in", "rec"),
     act(
       "turn",
-      { think: "choose", on: ["geometric", "value-bet"], at: at("turn", 1) },
-      "The [Jh]. $81, they check. $460 behind.",
+      { think: "choose", on: ["semi-bluff", "barrel"], at: at("turn", 1) },
+      "A flush draw and ace-high on [Th 8h 3c Ks]. They called $12. $45, they check.",
       [
         move(
-          "half",
-          "bet",
-          "wrong",
-          "It leaves $420 and a pot of $161. The river bet would be a shock.",
-          0.5,
+          "check",
+          "check",
+          "fine",
+          "A free card. You'd have less in the middle when it matters.",
         ),
         move(
-          "big",
+          "bet",
           "bet",
           "best",
-          "A pot of about $280 and $360 left. One more, and it's not absurd.",
-          1.25,
+          "They call with any pair, and those are the hands that fold rivers.",
+          0.66,
         ),
-        move("check", "check", "wrong", "You can't skip one at this depth."),
+        move("jam", "allin", "wrong", "$278 into $45, at a king that won't fold."),
       ],
-      "Same share again.",
+      "You want tens and eights to come along. They're no use to you if they leave now for less.",
+    ),
+    number(
+      "folds-with-showdown",
+      { think: "predict", on: ["break-even", "showdown-value"] },
+      "The [2d]. $105, they check. You think they've got 57 second pairs and worse, 15 kings and better, and 13 missed draws that you beat. So checking wins one time in six or seven, about $16. You're thinking of $80. How many of the 85 have to fold for the bet to beat the check?",
+      [45, 2, "combos"],
+      "(80 + 16) ÷ (80 + 105) is 52%, and 52% of 85 is a shade over 44. Without the $16 it would be 37.",
     ),
     act(
       "river",
-      { think: "choose", on: ["value-bet"] },
-      "The [9c]. $281 in the middle, $360 behind.",
+      { think: "choose", on: ["bluff", "showdown-value"] },
+      "They've folded second pair or worse to $80 four times out of four. They don't fold a king.",
       [
-        move("check", "check", "wrong", "You've been building this for three streets."),
+        move("check", "check", "wrong", "$16. You're giving up 57 hands that beat you and leave."),
+        move("small", "bet", "wrong", "You know about $80. You don't know about $35.", 0.33),
         move(
-          "half",
           "bet",
-          "fine",
-          "Called nearly always. So is most of what you didn't bet.",
-          0.5,
+          "bet",
+          "best",
+          "The 13 misses go too, so you only need 32 of the 57 pairs.",
+          0.76,
         ),
-        move("jam", "allin", "best", "They don't fold an ace. Take them at their word."),
+        move("jam", "allin", "wrong", "Same folds, three times the bill when it's a king."),
       ],
-      "Jacks up, aces up, any old ace. Only aces, jacks and nines in the pocket beat you, and you'd live with that.",
+      "The misses folding doesn't win you anything new, and it's in the $16. What pays is tens and eights. Even if a third of them get stubborn, you're over the line.",
     ),
   ),
   drill(
@@ -758,35 +729,34 @@ export const checkpoint: DrillItem[] = [
       ],
       "Two good ways to play it. The note tips it.",
     ),
-    act(
-      "turn",
-      { think: "choose", on: ["bluff-catcher", "inducing"], at: at("turn", 1) },
-      "The [3d]. They bet $40 into $73.",
+    choice(
+      "who-calls",
+      { think: "predict", on: ["value-target", "thin-value"] },
+      "They bet $40 on the [3d], as the note said they would, and you called. The [9s]. $153, and they check. If you bet $75, who can call that you beat?",
       [
-        move("fold", "fold", "wrong", "You checked so they'd do this."),
-        move("call", "call", "best", "26% needed, and they bet nearly anything here."),
-        move("raise", "raise", "wrong", "The nearly-anything folds.", 0.8),
+        best(
+          "pairs",
+          "Jacks, tens, maybe an eight",
+          "Fifteen combos at most. Any weak ace that checked beats you and calls too.",
+        ),
+        wrong("aces", "A weak ace", "That's a pair of aces. You've got queens."),
+        wrong("misses", "King-queen and friends", "They had their go on the turn."),
       ],
-      "Same plan, second half.",
+      "To bet you need more worse callers than better ones. Ace-jack and ace-ten that got shy are about as many as jacks, tens and eights put together.",
     ),
     act(
       "river",
       { think: "choose", on: ["showdown-value", "thin-value"] },
-      "The [9s]. $153, and they check.",
+      "They're waiting.",
       [
         move(
           "check",
           "check",
           "best",
-          "Their note says a check means it isn't good. You already win. Who worse is calling $75?",
+          "Their note says a check means it isn't good. You already win.",
         ),
-        move(
-          "bet",
-          "bet",
-          "wrong",
-          "The calls come from weak aces, and there aren't enough eights to make up for them.",
-          0.5,
-        ),
+        move("small", "bet", "fine", "$50 for a stubborn pair of jacks. About break-even.", 0.33),
+        move("bet", "bet", "wrong", "Fewer of the jacks pay this. All of the aces do.", 0.5),
       ],
       "It's a nice quiet pot of $153. Turn them over.",
     ),

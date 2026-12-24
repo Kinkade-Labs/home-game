@@ -557,11 +557,7 @@ export const oneTurnSize: Lesson = {
         { think: "read", on: ["bluff-catcher", "combo"] },
         "Now you're the medium pair. They bet the whole pot. Against 75 jacks, overpairs and sets you win about 4% of the time. You need 33%. Which missed hands have to be betting for you to call?",
         [
-          best(
-            "all-three",
-            "Ace-king, ace-queen and king-queen, all of them",
-            "48 combos gets you to 36%.",
-          ),
+          best("all-three", "Ace-king, ace-queen and king-queen", "48 combos gets you to 36%."),
           wrong("two", "Ace-king and ace-queen", "32 combos is 29%. Not quite."),
           wrong("one", "Ace-king", "16 combos is 19%."),
         ],

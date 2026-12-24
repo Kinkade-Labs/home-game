@@ -11,17 +11,18 @@ import {
   key,
   move,
   no,
+  number,
   pick,
   say,
   sort,
   step,
   steps,
-  sums,
   tags,
   text,
   trap,
   twist,
   whatIf,
+  whatIfDrill,
   wrong,
   yes,
 } from "./kit";
@@ -48,23 +49,31 @@ const withNote = (id: string, notes: string) =>
   vary(queenJack, { id: `hard-spots.${id}`, villains: { BB: { notes } } });
 const starts = withNote(
   "queen-jack-they-start",
-  "Three times tonight you checked a turn behind and they bet the river. You called twice: king-high, and a missed gutshot.",
+  "When you've checked a turn behind, they've bet the river four times out of six, $40, with king-high and a missed gutshot when you looked. When other people check behind, it's about one time in five.",
 );
 const letsGo = withNote(
   "queen-jack-they-let-go",
-  "Folded a better queen face up to your turn bet an hour ago. “You've always got it.”",
+  "Folds one pair to your $35 turn bets, whichever pair it is. Twice it was king-queen, face up. “You've always got it.”",
+);
+const letsWeakGo = withNote(
+  "queen-jack-they-let-weak-go",
+  "Folds small pairs and weak queens to your $35 turn bets. Has had king-queen three times against you and called all three.",
 );
 const phone = withNote(
   "queen-jack-on-the-phone",
   "You got caught bluffing twenty minutes ago. They were ordering food and looked up when it was over.",
 );
-const tenNine = vary(letsGo, { id: "hard-spots.ten-nine-they-let-go", cards: "Th 9h" });
+const tenNine = vary(letsWeakGo, { id: "hard-spots.ten-nine-they-let-go", cards: "Th 9h" });
 const startsRiver = vary(starts, {
   id: "hard-spots.queen-jack-river-stab",
   line: {
     turn: { card: "5h", acts: "BB check, BTN check" },
-    river: { card: "2d", acts: "BB bet 30" },
+    river: { card: "2d", acts: "BB bet 40" },
   },
+});
+const startsAce = vary(startsRiver, {
+  id: "hard-spots.queen-jack-river-stab-ace",
+  line: { river: { card: "As", acts: "BB bet 40" } },
 });
 
 const caught: Spot = {
@@ -106,21 +115,21 @@ const quiet: Spot = {
   },
 };
 const keepsGoing: Spot = {
-  id: "hard-spots.nines-they-carry-on",
+  id: "hard-spots.eights-they-carry-on",
   stack: 300,
   hero: "BTN",
-  cards: "9c 9d",
+  cards: "8c 8d",
   villains: {
     CO: {
       type: "reg",
       notes:
-        "Thinks you fold too much. Bet the flop and turn at you three times tonight. You called one down, and they gave up on the river with ace-high.",
+        "Bets flops and turns at you with ace-high: seen three times tonight, and not once against anybody else. You called two of those turns, and both times they gave up on the river.",
     },
   },
   line: {
     pre: "CO raise 10, BTN call",
-    flop: { cards: "Js 6d 4h", acts: "CO bet 13, BTN call" },
-    turn: { card: "3s", acts: "CO bet 35, BTN call" },
+    flop: { cards: "Ts 5d 3h", acts: "CO bet 13, BTN call" },
+    turn: { card: "2s", acts: "CO bet 35, BTN call" },
     river: { card: "Kd", acts: "CO bet 90" },
   },
 };
@@ -180,7 +189,11 @@ export const yourFile: Lesson = {
             "Betting it yourself out of habit",
           ],
           ["They carry on", "Calling twice, deciding early", "Raising, which stops them"],
-          ["They let go", "Big bluffs", "Thin value bets"],
+          [
+            "They let go",
+            "Bluffs with empty hands",
+            "Betting medium hands, unless better ones fold",
+          ],
         ],
       ),
       ask(
@@ -225,17 +238,20 @@ export const yourFile: Lesson = {
       "They start",
       { spot: starts },
       text(
-        "Same queen-jack. Three times tonight you've checked a turn and this person has bet the river. You called two of them and saw king-high and a missed {gutshot}.\n\nNow go through who's in there on [Qs 8d 3c 5h].",
+        "Same queen-jack. When you check a turn behind, this person bets $40 on the river two times in three. When other people do it, it's one in five. That comparison is what makes it about **you**.\n\nWhat would they bluff with? Of the hands that called $12 on [Qs 8d 3c], 33 have no pair: ace-king, and the {gutshot|gutshots} like jack-ten, ten-nine and king-ten. The rest are 52 pairs you beat and 17 hands that beat you.",
       ),
-      sums(
-        "Per street, at $30 a time",
-        ["Big cards with no pair, who fold to a bet", "12 + 16 + 12 + 16 + 10", 66],
-        ["If two in three of those bet the river, they pay you", "66 * 2 / 3 * 30", 1320, "$"],
-        ["Pairs you beat that would call a turn bet", "12 + 17 + 27", 56],
-        ["If three in four of them do", "56 * 0.75 * 30", 1260, "$"],
+      compare(
+        ["Your plan", "Worth, from here"],
+        [
+          ["Bet $30 now, check the river", "$42"],
+          ["Bet $30 now and $40 on the river", "$46"],
+          ["Check, and they bluff like they do at others", "$41"],
+          ["Check, and they bluff like they do at you", "$46"],
+        ],
+        "Every river run out. Three middling pairs in four pay the first bet, half of those pay a second, and you call the river if they stab.",
       ),
       text(
-        "That's the total over the whole range, so it's the comparison that counts. They're level, and after a check some of the pairs still pay you on the river as well. So the check, which usually costs you a street, costs nothing tonight.",
+        "So what's your image worth here? Five dollars. It lifts the check from the worst plan to level with the best one. That's real, and it's a lot smaller than it feels at the table.",
       ),
       ask(
         act(
@@ -248,11 +264,11 @@ export const yourFile: Lesson = {
               "bet",
               "bet",
               "fine",
-              "Still makes money. It folds the hands that have been paying you all night.",
+              "As good, if you'll bet the river too. It's close enough that I wouldn't argue.",
               0.66,
             ),
           ],
-          "It's a small edge and it needs the follow-up. If you check here and then fold to the river bet, you've done the hard part and thrown away the money.",
+          "The check needs the follow-up. If you check here and then fold a blank river to $40, you've done the hard part and thrown away the money.",
         ),
       ),
     ),
@@ -261,34 +277,71 @@ export const yourFile: Lesson = {
       "They let go",
       { spot: letsGo },
       text(
-        "Different file, same cards. An hour ago this person folded a **better queen** to your turn bet, face up, and said you've always got it.\n\nMost of us would grin and keep betting. But look at what your bet does now with queen-jack. If good queens leave, what's staying?",
+        "Different file, same cards. This person folds any one pair to your turn bets, and twice it was **king-queen**, face up.\n\nMost people say: then queen-jack should check, since nobody worse will pay. Go through who folds, and compare each one with just checking it down.",
+      ),
+      ask(
+        sort(
+          "who-folds-what",
+          { think: "predict", on: ["table-image", "combo"] },
+          "You bet $35 into $45. What does each fold, or call, do for you?",
+          { big: "Wins you a lot", little: "Wins you a little", costs: "Costs you" },
+          [
+            item(
+              "kq",
+              "King-queen folds",
+              "big",
+              "KQ",
+              "You were winning that pot 7% of the time. Now you win all $45.",
+            ),
+            item(
+              "weak",
+              "Queen-ten and queen-nine fold",
+              "little",
+              "QT, Q9s",
+              "You were winning already. They lose their few outs.",
+            ),
+            item(
+              "pairs",
+              "Eights and pocket pairs fold",
+              "little",
+              "A8s, K8s, 98s, 87s, T8s, JJ, TT, 99, 77, 66",
+            ),
+            item("sets", "Sets call", "costs", "88, 33, 55"),
+          ],
+          "Each king-queen that folds is worth $42 to you. There are eight of them. Nine sets at about $33 each is what you pay for it.",
+        ),
+      ),
+      compare(
+        ["Queen-jack, against…", "Check it down", "Bet $35"],
+        [
+          ["Folds every pair, king-queen too", "$32", "$35"],
+          ["Folds everything except king-queen", "$32", "$26"],
+        ],
+        "69 hands with a pair or better.",
+      ),
+      text(
+        "Look at the two rows. Both people “respect you a lot”. Against the first, your top pair is a small **bluff**, and it works because better hands leave. Against the second, better hands stay and you've bet yourself into a mess.",
       ),
       ask(
         act(
           "lets-go-value",
           { think: "choose", on: ["thin-value", "table-image"] },
-          "$45, queen-jack, and they respect you a lot.",
+          "$45, queen-jack, and this one has folded king-queen to you twice.",
           [
+            move("check", "check", "fine", "Three dollars less. Nothing wrong with it."),
+            move("bet", "bet", "best", "Queens you were losing to are leaving.", 0.75),
             move(
-              "check",
-              "check",
-              "best",
-              "Get to the river. Worse hands won't pay your bet, and better ones never needed to.",
-            ),
-            move("small", "bet", "fine", "A price an eight might still pay, even to you.", 0.33),
-            move(
-              "bet",
-              "bet",
+              "jam",
+              "allin",
               "wrong",
-              "If king-queen's folding, eights went long ago. You're betting to win $45 you were winning.",
-              0.75,
+              "The folds were already coming for $35. Now sets win $278.",
             ),
           ],
-          "Being respected is expensive when you've got a medium hand. Nobody worse is calling.",
+          "It's thin. What matters is the question: **do the hands that fold beat me?** With most medium hands the answer's no. Here, for eight combos, it's yes.",
         ),
       ),
       text(
-        "Now swap your cards for [Th 9h]. Same person, same bet, and everything that leaves was beating you. The respect that ruins your value bet pays for your bluff, so spend it on the hands that need it.",
+        "Now swap your cards for [Th 9h]. Against either person every pair that leaves was beating you. The bet's worth $36 against the first and $24 against the second, and checking's worth $6. Respect is worth a few dollars to a medium hand and a lot more to an empty one.",
       ),
     ),
     step(
@@ -349,7 +402,7 @@ export const yourFile: Lesson = {
           twist(
             "starts",
             "player",
-            "Three times tonight you've checked a turn and they've bet the river, with king-high and a missed gutshot when you looked.",
+            "When you check a turn behind, they bet the river two times in three. Against other people it's one in five.",
             { spot: starts },
             act(
               "run-starts",
@@ -357,40 +410,44 @@ export const yourFile: Lesson = {
               "$45, checked to you.",
               [
                 move("check", "check", "best", "They'll do the next bit."),
-                move("bet", "bet", "fine", "Fine, and it stops them doing it.", 0.66),
+                move("bet", "bet", "fine", "Level, if you plan to bet twice.", 0.66),
               ],
-              "Question one is a yes.",
+              "Question one is a yes, and there's a comparison to back it up.",
             ),
             "Your hand's the same and so is theirs. The money's in a different list now: the hands that bet, not the ones that call.",
           ),
           twist(
             "lets-go",
             "player",
-            "Different file. An hour ago they folded a better queen to your turn bet, face up.",
-            { spot: letsGo },
+            "Different file. They fold small pairs and weak queens to your turn bets. With king-queen they've called you three times out of three.",
+            { spot: letsWeakGo },
             act(
               "run-lets-go",
               { think: "choose", on: ["thin-value", "table-image"] },
               "$45, checked to you, still queen-jack.",
               [
-                move("check", "check", "best", "The hands you'd be charging don't pay you."),
-                move("small", "bet", "fine", "Something an eight can still say yes to.", 0.33),
+                move(
+                  "check",
+                  "check",
+                  "best",
+                  "Everything that would pay you folds, and what beats you doesn't.",
+                ),
                 move(
                   "bet",
                   "bet",
                   "wrong",
-                  "It folds everything you beat and one or two hands you don't.",
+                  "Only king-queen and sets call. You're $6 worse off than checking.",
                   0.75,
                 ),
               ],
-              "Question three is a yes, and that's bad news for a medium hand.",
+              "They respect you. It's no use to you with this hand.",
             ),
             "Two files, one after the other, and both said check. The first was to let them bluff. This one's because nobody worse will call.",
           ),
           twist(
             "ten-nine",
             "cards",
-            "Same person, who folds queens to you. Now you've got [Th 9h].",
+            "Same person. Now you've got [Th 9h].",
             { spot: tenNine },
             act(
               "run-ten-nine",
@@ -401,14 +458,13 @@ export const yourFile: Lesson = {
                   "check",
                   "check",
                   "fine",
-                  "You've got a gutshot and a free card. It wastes the best thing you own, which is their opinion of you.",
+                  "Worth $6: a gutshot and a free card. It's a waste of a good reputation.",
                 ),
-                move("small", "bet", "wrong", "An eight will look at this one.", 0.25),
-                move("bet", "bet", "best", "They fold real hands to you. Let them fold one.", 0.75),
+                move("bet", "bet", "best", "$24. Every pair they fold was beating you.", 0.75),
               ],
-              "Bet the size they folded to last time.",
+              "$35 is the size they've been folding to, so use that one. You don't know about $20.",
             ),
-            "With queen-jack this file told you to slow down. With ten-nine it tells you to speed up. Respect is worth nothing to a medium hand and a lot to an empty one.",
+            "With queen-jack this file told you to stop. With ten-nine it tells you to go. The pairs that leave are the same pairs. Now they were ahead of you.",
             { from: "last" },
           ),
         ],
@@ -418,8 +474,8 @@ export const yourFile: Lesson = {
   ],
   takeaways: [
     "Image is three questions: do they start, carry on, let go? Each needs its own evidence.",
-    "If they fold too much to you, bluff more and bet medium hands less.",
-    "If they attack your checks, check decent hands and call. Both halves.",
+    "“They respect me” isn't enough. Which hands do they fold, and do those beat yours?",
+    "If they attack your checks more than other people's, check decent hands and call the blanks.",
     "One level, then stop. Most people weren't watching.",
   ],
   drills: [
@@ -508,19 +564,37 @@ export const yourFile: Lesson = {
       "carry-on",
       { spot: keepsGoing },
       tags(3, "river", "in", "reg"),
-      act(
-        "nines-turn",
-        { think: "choose", on: ["bluff-catcher", "table-image"], at: { street: "turn", acts: 1 } },
-        "Nines on [Js 6d 4h 3s]. They bet $35 into $49, and they've been doing this to you all night.",
+      sort(
+        "eights-notes",
+        { think: "read", on: ["table-image"], at: { street: "turn", acts: 1 } },
+        "Eights on [Ts 5d 3h 2s]. They bet $35 into $49. Three questions about their bluffing. What does the note say to each?",
+        { yes: "Yes, against you", no: "No" },
         [
-          move("fold", "fold", "wrong", "This is the fold they're betting on."),
-          move("call", "call", "best", "They bet twice at you with ace-high. You've seen it."),
-          move("raise", "raise", "wrong", "It lets ace-high off, and jacks aren't leaving.", 0.8),
+          item("start", "Do they start a bluff on the flop?", "yes"),
+          item("second", "Do they carry on to the turn after you call?", "yes"),
+          item(
+            "third",
+            "Do they carry on to the river after you call twice?",
+            "no",
+            undefined,
+            "Two chances, two checks.",
+          ),
         ],
-        "Question one is a yes, three times over.",
+        "“Carry on” has two halves. They fire the second bet, and they've stopped before the third.",
       ),
       act(
-        "nines-river",
+        "eights-turn",
+        { think: "choose", on: ["bluff-catcher", "table-image"], at: { street: "turn", acts: 1 } },
+        "$35 to call, $84 in the middle.",
+        [
+          move("fold", "fold", "wrong", "This is the fold they're betting on."),
+          move("call", "call", "best", "You need 29%, and the river's been free so far."),
+          move("raise", "raise", "wrong", "It lets ace-high off, and tens aren't leaving.", 0.8),
+        ],
+        "They do this to you and nobody else. That's your image, and it's paying for the call.",
+      ),
+      act(
+        "eights-river",
         { think: "choose", on: ["bluff-catcher", "table-image"] },
         "You called. The [Kd] comes and they bet $90 into $119.",
         [
@@ -528,7 +602,7 @@ export const yourFile: Lesson = {
             "fold",
             "fold",
             "best",
-            "The one time you called twice, they quit. This time they didn't.",
+            "This is the bet they haven't made with nothing. And ace-king just got there.",
           ),
           move(
             "call",
@@ -537,23 +611,59 @@ export const yourFile: Lesson = {
             "“They bluff me” was true on two streets. This is the one you've seen them stop on.",
           ),
         ],
-        "Two questions, two answers. They start, and they don't carry on. If you'd written “bluffs me a lot” you'd be calling this.",
+        "If you'd written “bluffs me a lot” you'd be calling this.",
       ),
     ),
-    drill(
+    whatIfDrill(
       "river-stab",
-      { spot: startsRiver },
-      tags(1, "river", "in", "rec"),
-      act(
-        "stab-river",
-        { think: "choose", on: ["bluff-catcher", "table-image"] },
-        "You checked the turn on purpose. The [2d] comes and they bet $30, as they have three times tonight. $75 in the middle.",
+      { level: 3, players: ["rec"], street: "river", position: "in", pot: "single" },
+      whatIf(
+        "stab-rivers",
+        "You checked on purpose. They bet",
+        {
+          table: { spot: startsRiver },
+          question: act(
+            "stab-blank",
+            { think: "choose", on: ["bluff-catcher", "table-image"] },
+            "The [2d], and $40 into $45. 33 missed hands bet it two times in three. King-queen and sets, 17 combos, always do.",
+            [
+              move("fold", "fold", "wrong", "This is what you checked for."),
+              move(
+                "call",
+                "call",
+                "best",
+                "22 misses against 17. You need 32% and you've got 56%.",
+              ),
+              move("raise", "raise", "wrong", "King-high folds and king-queen doesn't.", 0.7),
+            ],
+            "Call, and leave it there.",
+          ),
+        },
         [
-          move("fold", "fold", "wrong", "This is what you checked for."),
-          move("call", "call", "best", "Call, and leave it there."),
-          move("raise", "raise", "wrong", "King-high folds and king-queen doesn't.", 0.7),
+          twist(
+            "stab-ace",
+            "board",
+            "The river's the [As] instead. Same $40.",
+            { spot: startsAce },
+            act(
+              "stab-ace-move",
+              { think: "choose", on: ["bluff-catcher", "scare-card"] },
+              "$40 to call, $85 in the middle.",
+              [
+                move(
+                  "fold",
+                  "fold",
+                  "best",
+                  "Ace-king was half their misses. Now it's 12 more hands that beat you.",
+                ),
+                move("call", "call", "wrong", "11 misses against 29 is 28%. You need 32%."),
+              ],
+              "17 gutshots are left, and two thirds of them bet: about 11. The plan was to call blanks, and this isn't one.",
+            ),
+            "They stab at you just as often. The free card you gave them turned one of the hands you wanted bluffing into a pair of aces.",
+          ),
         ],
-        "The check and the call are one play. Don't do half of it.",
+        "Checking to let them bluff includes a card. Look at it before you call.",
       ),
     ),
     drill(
@@ -632,24 +742,12 @@ export const yourFile: Lesson = {
       "respect-tax",
       { spot: letsGo },
       tags(2, "turn", "in", "rec"),
-      choice(
-        "what-changes",
-        { think: "goal", on: ["thin-value", "table-image"] },
-        "This person folds good queens to your bets. For which hand does that make betting **better** here?",
-        [
-          best("ten-nine", "[Th 9h]", "Every pair they fold was beating you."),
-          wrong(
-            "queen-ten",
-            "[Qd Td]",
-            "Eights won't pay you, and that's who this hand was charging.",
-          ),
-          wrong(
-            "set",
-            "[8h 8c]",
-            "A set wants the queens to stay. Bet smaller, or let them catch up.",
-          ),
-        ],
-        "When somebody folds too much to you, your best hands and your middling hands both earn less. It's the empty ones that go up.",
+      number(
+        "better-fold-worth",
+        { think: "predict", on: ["ev", "table-image"] },
+        "$45 in the middle. Against king-queen your queen-jack wins 7% of the time if you both check it down. You bet and they fold it. How much was that fold worth to you?",
+        [42, 2, "$"],
+        "Checked down, 7% of $45 is about $3. Now you've got all of it. Do the same sum for a pair of eights: you were winning 89%, about $40, so that fold's worth $5.",
       ),
     ),
   ],

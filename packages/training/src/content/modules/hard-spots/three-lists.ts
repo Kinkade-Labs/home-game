@@ -277,7 +277,7 @@ export const threeLists: Lesson = {
           { think: "predict", on: ["inducing", "combo"] },
           "Every king bets, no misses bluff. A check that gets no calls from the kings makes $1,120. Leading makes $1,920. Each king that calls the raise adds $70. How many of the 24 have to call before checking is better?",
           [12, 1, "combos"],
-          "$800 ÷ $70 is 11.4, so 12 of the 24. Half. Seeing somebody bet king-queen on a river gets you a third of the way. You also want to have seen them call.",
+          "$800 ÷ $70 is 11.4, so 12 of the 24. Half. Seeing somebody bet king-queen on a river gives you the first half of the note. The other half is what they did when it got raised.",
         ),
       ),
     ),
