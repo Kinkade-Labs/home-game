@@ -620,7 +620,7 @@ export const flopRaiseLesson: Lesson = {
                     },
                   ],
                   explain:
-                    "Around 13%. You're allowed to do this one without looking at your cards again.",
+                    "About 6%. You're allowed to do this one without looking at your cards again.",
                 },
                 shift:
                   "With the rec it was close. All that's gone is the handful of hands that made it close.",

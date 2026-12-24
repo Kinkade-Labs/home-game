@@ -295,7 +295,7 @@ export const THE_REG: Lesson = {
               },
             ],
             explain:
-              "Everyone has the same 41 good hands. The thin bettor adds 23 you beat, and the bluffer has up to 51.\n\nWith king-jack (and the odd chop) you win about 6% against somebody who adds neither, 37% against the thin one, and over half against somebody who fires all of that air. If they only fire half of it, still about 40%. You need 30%.\n\nReal people bet some of these and check the rest. A thin bettor who only goes with half of their queens, jacks and tens puts you right back at the price. So “bets thin” is a start, and “bet tens on a king-high board” is a lot better.",
+              "Everyone has the same 41 good hands. The thin bettor adds 23 you beat, and the bluffer has up to 51.\n\nWith king-jack (and the odd chop) you win about 6% against somebody who adds neither, 37% against the thin one, and over half against somebody who fires all of that air. If they only fire half of it, still about 40%. You need 30%.\n\nReal people bet some of these and check the rest. A thin bettor who only goes with half of their queens, jacks and tens leaves you at 25%, and that's a fold. So “bets thin” is a start, and “bet tens on a king-high board” is a lot better.",
           },
         },
         {
@@ -545,7 +545,7 @@ export const THE_REG: Lesson = {
                     },
                   ],
                   explain:
-                    "You win about 37% if they bet queens, jacks and tens like this every time, and you need 30%, so about half the time will do. The tens on a king-high board are what make it a call. If all you knew was “bets a lot of rivers”, I'd fold. They aren't bluffing you, either. You're just ahead of a good part of what they think is value.",
+                    "You win about 37% if they bet queens, jacks and tens like this every time, and you need 30%, so they have to do it about seven times in ten, or a bit less if they throw in the odd bluff. The tens on a king-high board are what make it a call. If all you knew was “bets a lot of rivers”, I'd fold. They aren't bluffing you, either. You're just ahead of a good part of what they think is value.",
                 },
                 shift:
                   "The strong hands are the same 41. They've added worse ones to the bottom, and king-jack sits above the new line.",

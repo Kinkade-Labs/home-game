@@ -742,7 +742,7 @@ export const whatYouBeat: Lesson = {
               id: "call",
               act: "call",
               verdict: "wrong",
-              why: "You'd need 28%, from a handful of queen-jacks and seven-sixes against all their aces and kings.",
+              why: "You'd need 29%, from a handful of queen-jacks and seven-sixes against all their aces and kings.",
             },
             {
               id: "raise",

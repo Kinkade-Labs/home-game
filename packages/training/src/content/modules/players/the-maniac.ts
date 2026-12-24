@@ -935,7 +935,7 @@ export const THE_MANIAC: Lesson = {
             },
           ],
           explain:
-            "It's close, and it leans to calling only because you're last to act and there's $300 each. From the blinds, or with $120 in front of you, let it go.",
+            "It's close, and it leans to calling only because you've got the button and there's $300 each. From the blinds, or with $120 in front of you, let it go.",
         },
       ],
     },

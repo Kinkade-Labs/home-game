@@ -874,7 +874,7 @@ export const bigOrSmall: Lesson = {
               id: "check",
               act: "check",
               verdict: "best",
-              why: "About a third of the time they're the best hand, for free.",
+              why: "They're the best hand more often than not, and it costs nothing to find out.",
             },
             {
               id: "small",

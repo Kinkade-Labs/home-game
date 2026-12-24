@@ -883,7 +883,7 @@ export const withAPlan: Lesson = {
                   id: "call",
                   act: "call",
                   verdict: "wrong",
-                  why: "About 19% against tens and big pairs, and they aren't going to check the turn out of shame.",
+                  why: "About 15% against tens and big pairs, and they aren't going to check the turn out of shame.",
                 },
                 {
                   id: "raise",
@@ -1088,7 +1088,7 @@ export const withAPlan: Lesson = {
             },
           ],
           explain:
-            "Queens, big pairs, sets and all their ace-kings come to about 25% for you, and the price is 26%. A coin flip between folding and one cheap call. If you do call, it's for one hand: the ace-king that bets once.",
+            "Queens, big pairs, sets and all their ace-kings come to about 22% for you, and the price is 26%. A little short, so fold, though one cheap call isn't a crime. If you do call, it's for one hand: the ace-king that bets once.",
         },
         {
           id: "turn",

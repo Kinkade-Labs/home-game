@@ -445,7 +445,7 @@ export const WHO_PAYS: Lesson = {
                 id: "sets",
                 label: "It shows you whether they've got a set",
                 verdict: "wrong",
-                why: "They have a set about one time in sixty here. You'd bet the same if that weren't on your mind at all.",
+                why: "They have a set about one time in fifty here. You'd bet the same if that weren't on your mind at all.",
               },
             ],
             explain:
@@ -558,7 +558,7 @@ export const WHO_PAYS: Lesson = {
                       id: "big-only",
                       label: "Only big hands. A set should be trying to trap a king",
                       verdict: "wrong",
-                      why: "Jacks are half of the hands that pay, and they pay you just as gladly.",
+                      why: "Two in five of the hands that pay are jacks, and they pay you just as gladly.",
                     },
                     {
                       id: "nobody",

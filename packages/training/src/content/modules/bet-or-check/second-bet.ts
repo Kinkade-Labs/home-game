@@ -885,7 +885,7 @@ export const SECOND_BET: Lesson = {
                   act: "bet",
                   size: 2,
                   verdict: "wrong",
-                  why: "The pairs leave and the better kings don't. When they call $80 you're winning half the time, so it earns nothing.",
+                  why: "The pairs leave and the better kings don't. When they call $80 you're winning one time in three at best, so it loses money.",
                 },
               ],
               explain:

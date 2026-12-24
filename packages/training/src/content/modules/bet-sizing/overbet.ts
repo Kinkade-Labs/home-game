@@ -817,7 +817,7 @@ export const overbets: Lesson = {
                 id: "check",
                 act: "check",
                 verdict: "best",
-                why: "Two in five of their hands is a ten, and you've no idea what makes one fold.",
+                why: "Nearly two in five of their hands are a ten or better, and you've no idea what makes a ten fold.",
               },
               {
                 id: "half",

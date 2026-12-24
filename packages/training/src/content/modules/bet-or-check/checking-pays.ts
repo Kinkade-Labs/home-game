@@ -1047,7 +1047,7 @@ export const CHECKING_PAYS: Lesson = {
             },
           ],
           explain:
-            "Sets and two pair are only about eight hands on this flop. Four or so bluffs to go with them and $23 is a fair price, and this person finds a lot more than four.\n\nPut an ordinary rec in that seat and it's the same bet and a fold to the raise. What makes a decent hand worth calling with is who's raising it.",
+            "Sets and two pair are eighteen hands on this flop, if they play every king-seven and king-two. Seven or so bluffs to go with them and $23 is a fair price, and this person finds a lot more than seven.\n\nPut an ordinary rec in that seat and it's the same bet and a fold to the raise. What makes a decent hand worth calling with is who's raising it.",
         },
       ],
     },

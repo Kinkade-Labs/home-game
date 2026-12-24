@@ -523,7 +523,7 @@ export const HOW_FAR: Lesson = {
                     },
                   ],
                   explain:
-                    "Out of about 112 hands, 63 have at least a pair of kings. A bad habit on eight-high is a fine habit on ace-king.",
+                    "Out of about 100 hands, 63 have at least a pair of kings. A bad habit on eight-high is a fine habit on ace-king.",
                 },
                 shift:
                   "The read's just as true. It's only worth something on boards that missed them.",

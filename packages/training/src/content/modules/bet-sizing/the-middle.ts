@@ -155,7 +155,7 @@ export const theMiddle: Lesson = {
                 label: "K-Q, and Q-T suited",
                 hands: "KQ, QTs",
                 in: "none",
-                why: "Overcards and a {gutshot}, once.",
+                why: "One had a {gutshot}, the other was open-ended. Neither got there.",
               },
               {
                 id: "set",

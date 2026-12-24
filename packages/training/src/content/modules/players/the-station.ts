@@ -327,7 +327,7 @@ export const THE_STATION: Lesson = {
                 id: "fold",
                 act: "fold",
                 verdict: "best",
-                why: "Queen-jack, fives, threes, queen-five. You're about one in ten against those.",
+                why: "Queen-jack, fives, threes, queen-five. You're about one in fifteen against those.",
               },
               {
                 id: "call",
@@ -880,7 +880,7 @@ export const THE_STATION: Lesson = {
               id: "nut-draw",
               label: "A turn bet with the nut flush draw, in position, with a full bet left",
               verdict: "best",
-              why: "The river helps about a third of the time, and when it's the flush, this is the person who pays for it.",
+              why: "The river helps about a quarter of the time, and when it's the flush, this is the person who pays for it.",
             },
             {
               id: "triple",
@@ -890,7 +890,7 @@ export const THE_STATION: Lesson = {
             },
           ],
           explain:
-            "It's the only one with a second way to win. It isn't free money, though. You get there about one time in three, so a $30 bet that always gets called loses about $10 by itself, and you need roughly $30 more on the river than you'd have been paid anyway. From this person you'll often get it, because a bigger pot means a bigger last bet. With no money behind, or a draw to a small flush, take the free card.",
+            "It's the only one with a second way to win. It isn't free money, though. You get there about one time in four, counting your ace, so a $30 bet that always gets called loses about $15 by itself, and you need roughly $60 more on the river than you'd have been paid anyway. From this person you'll often get it, because a bigger pot means a bigger last bet. With no money behind, or a draw to a small flush, take the free card.",
         },
       ],
     },
@@ -1027,7 +1027,7 @@ export const THE_STATION: Lesson = {
                 },
               ],
               explain:
-                "You need 27% and you've got about 11%. A minute ago this was a hand to bet three times. Both of those come from the same read.",
+                "You need 27% and you've got under 10%. A minute ago this was a hand to bet three times. Both of those come from the same read.",
             },
             shift:
               "“Calls with anything” got you betting. “Never raises” gets you out. You learned both by watching the same three hours.",

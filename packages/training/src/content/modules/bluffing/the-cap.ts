@@ -920,7 +920,7 @@ export const theCap: Lesson = {
               act: "bet",
               size: 0.66,
               verdict: "best",
-              why: "It needs 40% and about half of what he has is high cards.",
+              why: "It needs 40%. High cards and small pairs are about half of what he has.",
             },
             {
               id: "triple",

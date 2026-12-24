@@ -802,7 +802,7 @@ export const THE_NIT: Lesson = {
               act: "bet",
               size: 0.65,
               verdict: "best",
-              why: "Ace-king and tens go. Something like seven times in ten, and you need four.",
+              why: "Ace-king and tens go. Something like six times in ten, and you need four.",
             },
             {
               id: "big",

@@ -913,7 +913,7 @@ export const withWhat: Lesson = {
               },
             ],
             explain:
-              "He only folds a third of the time. This hand wins about half the time against the ones that call, so it doesn't care.",
+              "He only folds a third of the time. This hand wins about six times in ten against the ones that call, so it doesn't care.",
           },
         },
         twists: [

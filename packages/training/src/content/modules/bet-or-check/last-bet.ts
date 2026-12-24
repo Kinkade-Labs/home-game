@@ -163,7 +163,7 @@ export const LAST_BET: Lesson = {
               },
             ],
             explain:
-              "$155 with second pair. It looks reckless until you ask who calls it: sevens, nines, sixes, the odd five. Against this station you're ahead about three times in five when they call, and you've seen them pay $160 with fours.\n\nThe other half of it is the queens. When a river makes this person a hand, they lead it, so their check has thrown most of the queens out. Against a station who'd check a queen here, there'd be twice as many of them waiting for you, and $50 would be plenty.",
+              "$155 with second pair. It looks reckless until you ask who calls it: sevens, nines, sixes, the odd five. Against this station you're ahead about three times in five when they call, and you've seen them pay $160 with fours.\n\nThe other half of it is the queens. When a river makes this person a hand, they lead it, so their check has thrown most of the queens out. Against a station who'd check a queen here, there'd be three times as many of them waiting for you, and $50 would be plenty.",
           },
         },
       ],
@@ -526,13 +526,13 @@ export const LAST_BET: Lesson = {
                       id: "neither",
                       label: "Neither. I'd bet, just smaller",
                       verdict: "wrong",
-                      why: "Even at $30, most of what calls has you beaten.",
+                      why: "Even at $30, about half of what calls has you beaten.",
                     },
                   ],
                   explain: "Check, and win most of them. There's no size that makes a nit curious.",
                 },
                 shift:
-                  "You're ahead of them nearly as often as you were of the station. What you lost is somebody who can't bear not knowing.",
+                  "You're still ahead of most of what they have. What you lost is somebody who can't bear not knowing.",
               },
               {
                 id: "rec",

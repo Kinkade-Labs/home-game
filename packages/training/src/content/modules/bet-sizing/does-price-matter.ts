@@ -368,7 +368,7 @@ export const doesPriceMatter: Lesson = {
                 id: "nothing",
                 label: "Nothing: check",
                 verdict: "best",
-                why: "You need folds and this person is out of them. Your eight-high can try for its gutshot for free.",
+                why: "You need folds and this person is out of them. Your eight-high can try for its straight, any ten or six, for free.",
               },
             ],
             explain:
@@ -1311,7 +1311,7 @@ export const doesPriceMatter: Lesson = {
           prompt:
             "A friend was watching and asks why you bet $110 here and not $55. Tell them, in two or three sentences.",
           model:
-            "Everything that calls $55 also calls $110: queens, diamonds, jack-ten. The pairs I'd be trying to keep with a smaller bet have mostly gone by $55 anyway. And half of the people calling are drawing, so they pay now or never.",
+            "Everything that calls $55 also calls $110: queens, diamonds, jack-ten. The pairs I'd be trying to keep with a smaller bet have mostly gone by $55 anyway. And more than half of the people calling are drawing, so they pay now or never.",
           points: [
             "You named real hands that call both sizes",
             "You said what $55 loses, or fails to keep",

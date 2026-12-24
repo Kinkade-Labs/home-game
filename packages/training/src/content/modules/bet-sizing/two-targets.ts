@@ -479,7 +479,7 @@ export const twoTargets: Lesson = {
                     },
                   ],
                   explain:
-                    "At $285, 52 worse hands call. At $460, 16. The big bet went from a mistake to merely second-best, because the flushes swapped sides. The pairs are still the biggest group, so the size hasn't moved.\n\nYou'd need the pairs mostly gone, or a person who doesn't fold them, to go big.",
+                    "At $285, 46 worse hands call. At $460, 16. The big bet went from a mistake to merely second-best, because the flushes swapped sides. The pairs are still the biggest group, so the size hasn't moved.\n\nYou'd need the pairs mostly gone, or a person who doesn't fold them, to go big.",
                 },
                 shift:
                   "Your hand got much better and your bet stayed where it was. It was priced for their nines, and their nines didn't notice.",
