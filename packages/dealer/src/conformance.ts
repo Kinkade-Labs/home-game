@@ -598,6 +598,8 @@ export function randomLineupCommand(
           boards: randomBelow(r, 2) ? 2 : 1,
           ante: 100 + randomBelow(r, 400),
         },
+        length: { kind: "hands", hands: 1 + randomBelow(r, 3) },
+        ...(randomBelow(r, 2) ? { counts: true } : {}),
       },
       start,
     };
@@ -610,7 +612,12 @@ export function randomLineupCommand(
   return {
     type: "lineup-add",
     by,
-    play: { kind: "game", gameType: game, length: lengths[randomBelow(r, 3)] as never },
+    play: {
+      kind: "game",
+      gameType: game,
+      length: lengths[randomBelow(r, 3)] as never,
+      ...(randomBelow(r, 2) ? { counts: true } : {}),
+    },
     start,
   };
 }

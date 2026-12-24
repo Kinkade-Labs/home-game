@@ -91,8 +91,13 @@ as the code uses them.
   played as a bomb pot every hand, `GameChoice.bomb`), or dealer's choice.
 - **Lineup**: what's played in the coming hands, in order, and only the host changes it
   (`LineupEntry`): a game type for one hand, N hands, an orbit, or **from now on** (it becomes
-  the main game), a bomb pot, or one hand of ¡Destino! with a stake. Each starts next hand, in N
+  the main game), bomb pots for as long, or one hand of ¡Destino! with a stake. Each starts next hand, in N
   hands, or after what's queued. Everyone sees it ("Next: PLO bomb pot · two boards").
+- **Counting hand**: a hand the bounty, the nit game and streaks take notice of. The main game's
+  hands always are (dealer's-choice picks and bomb pots as the main game too). A lineup hand or a
+  repeating bomb pot is only if whoever lined it up ticked "Count these hands" (`counts`);
+  otherwise (`uncounted` in the log) winning it adds nothing and losing it resets nothing. ¡Destino!
+  never is. It's still a hand won, and the 7-2 game and the SB bounty run as usual.
 - **Idea** (`LineupProposal`): something a seated player who isn't the host asks to have lined up.
   Everyone sees it waiting; the host's yes adds it to the lineup, and the log says whose it was. One
   waiting per player: asking again replaces it.
@@ -113,7 +118,7 @@ as the code uses them.
   Those hands count as the main game.
 - **Hand modifier**: changes one hand's plan. The **bomb pot**: everyone antes, no preflop
   betting, one board or two, playing Hold'em or PLO. The host calls one (it joins the lineup for
-  the next hand) or lines one up; a **repeating bomb pot** comes back every N hands, joining the
+  the next hand) or lines up one or more; a **repeating bomb pot** comes back every N hands, joining the
   end of what's queued when it falls due (so one due mid-orbit waits for the orbit).
 - **Sit this one out**: before each hand that isn't the main game, everyone dealt in has a few
   seconds to sit it out (`SIT_OUT_SECONDS`); in by default. Sitting out skips that hand (no
@@ -137,7 +142,7 @@ as the code uses them.
   lion (Hunter) and Angst, an emo kid (Jake). On screen only Rat Jack goes by name. A reaction like the things you throw, but
   each does an act at the seat, one visit at a time.
 - **Badges**: at each seat, the hands that player has won this game and their **streak** (hands
-  won in a row; a hand they're dealt and lose resets it, a hand they sit out doesn't).
+  won in a row; a counting hand they're dealt and lose resets it, a hand they sit out doesn't).
 - **Side game**: money on top of the poker, triggered by what happens in hands, as a plug-in
   (`SideGame`): the **bounty** (N chips in a row: a win is a chip, but after the first only a win you
   show; not showing leaves you where you were, losing a hand you're dealt starts you over. From the Nth on, every chip pays again), the **SB bounty** (the button feeds a bounty; win

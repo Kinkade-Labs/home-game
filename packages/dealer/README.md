@@ -112,7 +112,7 @@ browsers; every rule is here.
   `estimateMinutes` guesses the length: when all the chips come to about 20 big blinds.
 - **The lineup** (`lineup.ts`, run by `table.ts`): the main game (`settings.game`) plays when
   the lineup is empty. The host adds (`lineup-add`: a game for N hands, an orbit or from now on,
-  or a bomb pot; starting next, in N hands, or after the queue), moves and removes entries, and
+  or bomb pots, one unless the play has a `length`; starting next, in N hands, or after the queue), moves and removes entries, and
   changes the main game (`main-game`); `call-bomb-pot` lines up `settings.bombPot` for the next
   hand. Each entry waits `wait` main-game hands after the one before it; once started it counts
   down `handsLeft` (an orbit fixes its count when it starts). At each deal the table feeds due
@@ -121,6 +121,11 @@ browsers; every rule is here.
   game, and plays the front entry; dealer's choice with nothing lined up asks the next picker,
   whose pick joins the lineup as an orbit and one. `tableView.lineup` shows it all with the
   hands each entry covers and what the next hand plays.
+- **Hands that count** (`table.ts`): a lineup hand (not a dealer's-choice pick) is dealt `uncounted`
+  unless its play, or its repeating bomb pot, has `counts: true`. It's on the hand, its `hand-start`
+  in the log and the `HandView`. Side games with `skipsUncounted` (the bounty, the nit game) aren't
+  run for it, and `tallyBadges` leaves streaks alone. Logs from before it have no flag: every hand
+  in them counts.
 - **Sit this one out** (`table.ts`): before a hand that isn't the main game (a host's entry or a
   bomb pot, not a dealer's-choice pick), the table opens `sitOut` (`sit-out-ask`) for
   `SIT_OUT_SECONDS`; players answer with `sit-this-out` (logged). It deals at the deadline or

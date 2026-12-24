@@ -135,7 +135,13 @@ function bombPot(raw: unknown, fallback: BombPot): BombPot {
 function repeating(raw: unknown, fallback: BombPot): RepeatingBombPot[] {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   if (!(typeof r.every === "number" && r.every >= 1 && r.every <= 100)) return [];
-  return [{ ...bombPot(r, fallback), every: Math.round(r.every) }];
+  return [
+    {
+      ...bombPot(r, fallback),
+      every: Math.round(r.every),
+      ...(r.counts === true ? { counts: true } : {}),
+    },
+  ];
 }
 
 /** The host's per-game stakes overrides: only known game types and whole amounts. */

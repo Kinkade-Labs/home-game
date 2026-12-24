@@ -176,6 +176,7 @@ class Rewind {
   readonly number: number;
   readonly game: string;
   readonly modifiers: string[];
+  readonly uncounted: boolean;
   readonly button: string;
   readonly order: string[];
   readonly players = new Map<string, Player>();
@@ -211,6 +212,7 @@ class Rewind {
     this.number = start.hand;
     this.game = start.game;
     this.modifiers = [...start.modifiers];
+    this.uncounted = start.uncounted === true;
     this.button = start.button;
     this.order = start.players.map((p) => p.player);
     this.boards = Array.from({ length: Math.max(1, start.boards) }, () => []);
@@ -440,6 +442,7 @@ class Rewind {
       number: this.number,
       game: this.game,
       modifiers: [...this.modifiers],
+      ...(this.uncounted ? { uncounted: true } : {}),
       street: this.street,
       phase,
       button: this.button,

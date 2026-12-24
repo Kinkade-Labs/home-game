@@ -2,7 +2,8 @@
  * The lineup (2A, agreed): what's played in the coming hands, steered by the host. A sheet from the
  * host's Lineup button (a bottom sheet on the phone, the right panel on desktop, like chat): the
  * main game, what's coming up with the hands each line covers (reorder, remove), + Add to the
- * lineup (what, how long, when it starts), a bomb pot once or every N hands, and the repeating
+ * lineup (what, how long, when it starts, and whether its hands count for the bounty, the nit game
+ * and streaks: off unless it's ticked), bomb pots for as long or every N hands, and the repeating
  * bomb pots ("every so often"), and a hand of ¡Destino! for a stake (5A: the stake, quick stakes,
  * when). Never a special hand (¡Destino!) as a game to line up or the main game: it has its own
  * entry. Everyone sees the Next strip under the title; anyone seated can tap it to open the lineup.
@@ -20,6 +21,7 @@ import {
   type AddSpec,
   addSummary,
   bombDetail,
+  bombTitle,
   DESTINO_DETAIL,
   destinoTitle,
   handsLabel,
@@ -195,6 +197,7 @@ export function LineupSheet({
             show={show}
             ask={host ? null : hostName}
             games={games}
+            bombAnte={bombAnte}
             name={name}
             onBomb={() => go("bomb")}
             onDestino={() => go("destino")}
@@ -235,6 +238,7 @@ export function LineupSheet({
           <MainPage
             games={games}
             choice={mainChoice}
+            bombAnte={bombAnte}
             stakesLine={stakesLine}
             onSave={(c) => {
               onMain(c);
@@ -478,7 +482,7 @@ function ListPage({
       ))}
       {host ? (
         <button type="button" className="btn ghost lu-add sm" onClick={onBomb}>
-          + {show.repeats.length ? "A bomb pot" : "A bomb pot, once or every N hands"}
+          + {show.repeats.length ? "A bomb pot" : "A bomb pot, a few, or every N hands"}
         </button>
       ) : null}
     </>
@@ -491,6 +495,7 @@ function AddPage({
   show,
   ask,
   games,
+  bombAnte,
   name,
   onBomb,
   onDestino,
@@ -500,13 +505,15 @@ function AddPage({
   /** The host's name when you're asking them, or null when it's you. */
   ask: string | null;
   games: GameType[];
+  bombAnte: number;
   name: (id: string | null) => string;
   onBomb: () => void;
   onDestino: () => void;
-  onAdd: (spec: AddGame) => void;
+  onAdd: (spec: AddGame | AddBomb) => void;
 }) {
   const [game, setGame] = useState(games[0]?.id ?? "");
-  const [length, setLength] = useState<Length>({ kind: "orbit" });
+  const [length, setLength] = useState<Length>({ kind: "hands", n: 3 });
+  const [counts, setCounts] = useState(false);
   const [few, setFew] = useState(3);
   const [start, setStart] = useState<Start>(
     show.rows.length ? { kind: "after" } : { kind: "next" },
@@ -514,7 +521,11 @@ function AddPage({
   const [wait, setWait] = useState(2);
   const len: Length = length.kind === "hands" ? { kind: "hands", n: few } : length;
   const st: Start = start.kind === "in" ? { kind: "in", n: wait } : start;
-  const spec: AddGame = { kind: "game", game, length: len, start: st };
+  const rest = { length: len, start: st, ...countsOf(counts, len) };
+  const spec: AddGame | AddBomb =
+    game === DOUBLE_BOARD
+      ? { kind: "bomb", game: "plo", twoBoards: true, ante: bombAnte, ...rest }
+      : { kind: "game", game, ...rest };
   const full = (id: string | null) => games.find((g) => g.id === id)?.name ?? name(id);
   return (
     <>
@@ -526,40 +537,20 @@ function AddPage({
           </Choice>
         ))}
         <Choice
-          on={false}
-          onClick={onBomb}
-          small={ask ? "one hand, everyone antes" : "once, or every N hands"}
+          on={game === DOUBLE_BOARD}
+          onClick={() => setGame(DOUBLE_BOARD)}
+          small={`bomb pot, ${tableAmount(bombAnte)} ante`}
         >
+          Double-board PLO
+        </Choice>
+        <Choice on={false} onClick={onBomb} small="choose the game, boards and ante">
           Bomb pot…
         </Choice>
         <Choice on={false} onClick={onDestino} small="one hand for a stake, winner takes all">
           ¡Destino!…
         </Choice>
       </div>
-      <h3>How long</h3>
-      <div className="lu-opts">
-        <Choice on={length.kind === "hand"} onClick={() => setLength({ kind: "hand" })}>
-          One hand
-        </Choice>
-        <Choice on={length.kind === "hands"} onClick={() => setLength({ kind: "hands", n: few })}>
-          A few hands
-          <Steps value={few} min={2} max={20} set={setFew} label="hands" />
-        </Choice>
-        <Choice
-          on={length.kind === "orbit"}
-          onClick={() => setLength({ kind: "orbit" })}
-          small={`${show.orbit} hands, one each on the button`}
-        >
-          An orbit
-        </Choice>
-        <Choice
-          on={length.kind === "main"}
-          onClick={() => setLength({ kind: "main" })}
-          small="becomes the main game"
-        >
-          From now on
-        </Choice>
-      </div>
+      <HowLong length={length} few={few} orbit={show.orbit} set={setLength} setFew={setFew} />
       <h3>Starts</h3>
       <div className="lu-opts">
         <Choice on={start.kind === "next"} onClick={() => setStart({ kind: "next" })}>
@@ -579,8 +570,9 @@ function AddPage({
           </Choice>
         ) : null}
       </div>
+      {length.kind === "main" ? null : <CountsCheck on={counts} set={setCounts} />}
       <p className="lu-sum" aria-live="polite">
-        {addSummary(spec, show, full)}
+        {addSummary(spec, show, spec.kind === "bomb" ? name : full)}
       </p>
       <button
         type="button"
@@ -620,7 +612,10 @@ function BombPage({
   );
   const [twoBoards, setTwoBoards] = useState(editing?.twoBoards ?? true);
   const [ante, setAnte] = useState(firstAnte);
-  const [when, setWhen] = useState<"next" | "in" | "every">(editing ? "every" : "next");
+  const [length, setLength] = useState<Length>({ kind: "hand" });
+  const [few, setFew] = useState(3);
+  const [counts, setCounts] = useState(editing?.counts ?? false);
+  const [when, setWhen] = useState<"next" | "in" | "after" | "every">(editing ? "every" : "next");
   const [wait, setWait] = useState(2);
   const [every, setEvery] = useState(editing?.every ?? 10);
   // The ante moves in big blinds (half a big blind under one).
@@ -630,8 +625,23 @@ function BombPage({
       ? { kind: "every", n: every }
       : when === "in"
         ? { kind: "in", n: wait }
-        : { kind: "next" };
-  const spec: AddBomb = { kind: "bomb", game, twoBoards, ante, start };
+        : { kind: when };
+  // One every N hands is always a single hand.
+  const len: Length =
+    when === "every"
+      ? { kind: "hand" }
+      : length.kind === "hands"
+        ? { kind: "hands", n: few }
+        : length;
+  const spec: AddBomb = {
+    kind: "bomb",
+    game,
+    twoBoards,
+    ante,
+    start,
+    ...(len.kind === "hand" ? {} : { length: len }),
+    ...countsOf(counts, len),
+  };
   useEffect(() => setAnte(firstAnte), [firstAnte]);
   return (
     <>
@@ -684,6 +694,15 @@ function BombPage({
           In a few hands
           <Steps value={wait} min={1} max={20} set={setWait} label="hands from now" />
         </Choice>
+        {show.rows.length ? (
+          <Choice
+            on={when === "after"}
+            onClick={() => setWhen("after")}
+            small={`hand ${show.after}`}
+          >
+            After the lineup
+          </Choice>
+        ) : null}
         {ask ? null : (
           <Choice on={when === "every"} onClick={() => setWhen("every")} small="keeps coming back">
             Every N hands
@@ -691,6 +710,10 @@ function BombPage({
           </Choice>
         )}
       </div>
+      {when === "every" ? null : (
+        <HowLong length={length} few={few} orbit={show.orbit} set={setLength} setFew={setFew} />
+      )}
+      {len.kind === "main" ? null : <CountsCheck on={counts} set={setCounts} />}
       <p className="lu-sum" aria-live="polite">
         {addSummary(spec, show, (id) => games.find((g) => g.id === id)?.short ?? name(id))}
       </p>
@@ -702,7 +725,9 @@ function BombPage({
             ? "Save"
             : when === "every"
               ? "Add repeating bomb pot"
-              : "Add bomb pot"}
+              : len.kind === "hand"
+                ? "Add bomb pot"
+                : "Add bomb pots"}
       </button>
     </>
   );
@@ -810,32 +835,59 @@ function DestinoPage({
 function MainPage({
   games,
   choice,
+  bombAnte,
   stakesLine,
   onSave,
 }: {
   games: GameType[];
   choice: GameChoice;
+  bombAnte: number;
   stakesLine: string;
   onSave: (c: GameChoice) => void;
 }) {
   const [pick, setPick] = useState<GameChoice>(choice);
   // Dealer's choice keeps its menu, or offers every game.
   const menu = choice.mode === "dealers-choice" ? choice.gameTypes : games.map((g) => g.id);
-  const same =
-    pick.mode === choice.mode &&
-    (pick.mode !== "fixed" || choice.mode !== "fixed" || pick.gameType === choice.gameType);
+  const bombOf = (c: GameChoice) => (c.mode === "fixed" && c.bomb ? c.bomb : null);
+  const key = (c: GameChoice) =>
+    c.mode === "fixed" ? `${c.gameType} ${c.bomb?.boards ?? 0} ${c.bomb?.ante ?? 0}` : c.mode;
+  const same = key(pick) === key(choice);
+  // Double-board PLO bomb pots, and whatever bomb pots are the main game now.
+  const doubleBoard: GameChoice = {
+    mode: "fixed",
+    gameType: "plo",
+    bomb: { boards: 2, ante: bombAnte },
+  };
+  const bombs = [doubleBoard, choice].filter(
+    (c, i, all) => bombOf(c) && all.findIndex((x) => key(x) === key(c)) === i,
+  );
   return (
     <>
       <div className="lu-opts">
         {games.map((g) => (
           <Choice
             key={g.id}
-            on={pick.mode === "fixed" && pick.gameType === g.id}
+            on={pick.mode === "fixed" && !pick.bomb && pick.gameType === g.id}
             onClick={() => setPick({ mode: "fixed", gameType: g.id })}
           >
             {g.name}
           </Choice>
         ))}
+        {bombs.map((c) => {
+          const bomb = bombOf(c);
+          if (c.mode !== "fixed" || !bomb) return null;
+          const short = games.find((g) => g.id === c.gameType)?.short ?? c.gameType;
+          return (
+            <Choice
+              key={key(c)}
+              on={key(pick) === key(c)}
+              onClick={() => setPick(c)}
+              small={bombDetail(bomb.boards === 2, bomb.ante)}
+            >
+              {bombTitle(short)}s
+            </Choice>
+          );
+        })}
         <Choice
           on={pick.mode === "dealers-choice"}
           onClick={() => setPick({ mode: "dealers-choice", gameTypes: menu })}
@@ -868,6 +920,67 @@ function MainPage({
 }
 
 // ---- pieces ---------------------------------------------------------------------------------
+
+/** Double-board PLO bomb pots, picked straight from the list of games to line up. */
+const DOUBLE_BOARD = "plo-double-board";
+
+/** `counts` for a new line; from now on it's the main game, which always counts. */
+const countsOf = (counts: boolean, length: Length): { counts?: true } =>
+  counts && length.kind !== "main" ? { counts: true } : {};
+
+/** One hand, a few, an orbit, or from now on. */
+function HowLong({
+  length,
+  few,
+  orbit,
+  set,
+  setFew,
+}: {
+  length: Length;
+  few: number;
+  orbit: number;
+  set: (length: Length) => void;
+  setFew: (n: number) => void;
+}) {
+  return (
+    <>
+      <h3>How long</h3>
+      <div className="lu-opts">
+        <Choice on={length.kind === "hand"} onClick={() => set({ kind: "hand" })}>
+          One hand
+        </Choice>
+        <Choice on={length.kind === "hands"} onClick={() => set({ kind: "hands", n: few })}>
+          A few hands
+          <Steps value={few} min={2} max={20} set={setFew} label="hands" />
+        </Choice>
+        <Choice
+          on={length.kind === "orbit"}
+          onClick={() => set({ kind: "orbit" })}
+          small={`${orbit} hands, one each on the button`}
+        >
+          An orbit
+        </Choice>
+        <Choice
+          on={length.kind === "main"}
+          onClick={() => set({ kind: "main" })}
+          small="becomes the main game"
+        >
+          From now on
+        </Choice>
+      </div>
+    </>
+  );
+}
+
+/** Whether a new line's hands count for the bounty, the nit game and streaks. */
+function CountsCheck({ on, set }: { on: boolean; set: (on: boolean) => void }) {
+  return (
+    <label className="lu-counts">
+      <input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} />
+      Count these hands towards the bounty, nit and streaks
+    </label>
+  );
+}
 
 function Choice({
   on,

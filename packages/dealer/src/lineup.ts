@@ -6,14 +6,16 @@
  *   type, or dealer's choice with its menu. In dealer's choice each pick adds an orbit of the
  *   picked game to the lineup (`source.kind: "pick"`); those hands count as the main game.
  * - A **lineup entry** is a game type for some hands (N hands, an orbit, or "from now on",
- *   which makes it the main game when it's reached), or one bomb pot (Hold'em or PLO, one or two
- *   boards, an ante). Each waits `wait` hands of the main game after the entry before it.
+ *   which makes it the main game when it's reached), or bomb pots (one or two boards, an ante) for
+ *   as long. Each waits `wait` hands of the main game after the entry before it.
  * - An **orbit** is one time round with the button: as many hands as players dealt in when it
  *   starts, however many then sit a hand out. A dealer's-choice pick plays one hand more, so the
  *   button (and the pick) moves on to the next player.
  * - **Repeating bomb pots** (`TableSettings.repeatingBombPots`) feed the lineup: when one falls
  *   due (every N hands since it last played) it joins the end of the lineup, so one due mid-orbit
  *   waits until the orbit (and whatever's queued) is done.
+ * - A lineup hand **counts** for the bounty, the nit game and streaks only if its entry says so
+ *   (`counts`). The main game's hands (dealer's-choice picks too) always do.
  * - Before every hand that isn't the main game, everyone dealt in may **sit this one out**.
  * - **¡Destino!** (rules/destino.ts) is an entry of its own, one hand with a stake: everyone
  *   seated who can cover the stake is offered it, and only those who opt in play.
@@ -47,6 +49,8 @@ export interface MainBomb {
 /** A bomb pot that comes back every `every` hands (counted since it last played). */
 export interface RepeatingBombPot extends BombPot {
   every: number;
+  /** Its hands count for the bounty, the nit game and streaks. */
+  counts?: true;
 }
 
 /** How long a lineup game plays. */
@@ -57,10 +61,14 @@ export type LineupLength =
   /** Becomes the main game when it's reached. */
   | { kind: "from-now-on" };
 
-/** What a lineup entry plays. */
+/**
+ * What a lineup entry plays. `counts`: its hands count for the bounty, the nit game and streaks
+ * (missing: they pass over them).
+ */
 export type LineupPlay =
-  | { kind: "game"; gameType: string; length: LineupLength }
-  | { kind: "bomb-pot"; bomb: BombPot }
+  | { kind: "game"; gameType: string; length: LineupLength; counts?: true }
+  /** Bomb pots: one, or as many as `length` says. */
+  | { kind: "bomb-pot"; bomb: BombPot; length?: LineupLength; counts?: true }
   /** One hand of ¡Destino! for `stake` (cents) each: everyone opts in or passes. */
   | { kind: "destino"; stake: number };
 
@@ -107,6 +115,8 @@ export interface NextHand {
   entryId: string | null;
   /** ¡Destino!: what each player who opts in puts in. Missing for any other hand. */
   stake?: number;
+  /** A lineup hand that counts for the bounty, the nit game and streaks. */
+  counts?: true;
 }
 
 /** One lineup entry as a screen shows it: what it plays and the hands it covers. */
@@ -157,20 +167,25 @@ export interface LineupView {
 
 /**
  * How many hands an entry covers: what it has left once started; an orbit not started yet counts
- * `players` (one more for a dealer's-choice pick); a bomb pot is one hand; "from now on" none.
+ * `players` (one more for a dealer's-choice pick); "from now on" none.
  */
 export function entryHands(entry: LineupEntry, players: number): number {
   if (entry.handsLeft !== null) return entry.handsLeft;
   return lengthOf(entry, players);
 }
 
+/** How long a play lasts: a bomb pot is one hand unless it says; ¡Destino! always is. */
+export function playLength(play: LineupPlay): LineupLength {
+  if (play.kind === "destino") return { kind: "hands", hands: 1 };
+  return play.length ?? { kind: "hands", hands: 1 };
+}
+
 /** The hands an entry plays from its start. */
 export function lengthOf(entry: Pick<LineupEntry, "play" | "source">, players: number): number {
-  const play = entry.play;
-  if (play.kind === "bomb-pot" || play.kind === "destino") return 1;
-  switch (play.length.kind) {
+  const length = playLength(entry.play);
+  switch (length.kind) {
     case "hands":
-      return play.length.hands;
+      return length.hands;
     case "orbit":
       return Math.max(1, players) + (entry.source.kind === "pick" ? 1 : 0);
     case "from-now-on":
@@ -232,7 +247,7 @@ export function lineupEntries(
   return lineup.map((entry) => {
     const hands = entryHands(entry, players);
     const fromHand = cursor + entry.wait;
-    const open = entry.play.kind === "game" && entry.play.length.kind === "from-now-on";
+    const open = playLength(entry.play).kind === "from-now-on";
     cursor = fromHand + hands;
     return {
       ...structuredClone(entry),
@@ -249,7 +264,16 @@ export function describePlay(play: LineupPlay, name: (gameType: string | null) =
   if (play.kind === "destino") return `¡Destino! for ${dollarsText(play.stake)}`;
   if (play.kind === "bomb-pot") {
     const boards = play.bomb.boards === 2 ? " · two boards" : "";
-    return `${name(play.bomb.gameType)} bomb pot${boards}`;
+    const game = `${name(play.bomb.gameType)} bomb pot`;
+    const length = playLength(play);
+    switch (length.kind) {
+      case "hands":
+        return length.hands === 1 ? `${game}${boards}` : `${length.hands} ${game}s${boards}`;
+      case "orbit":
+        return `an orbit of ${game}s${boards}`;
+      case "from-now-on":
+        return `${game}s from now on${boards}`;
+    }
   }
   const game = name(play.gameType);
   switch (play.length.kind) {

@@ -19,6 +19,11 @@ export type HandEvent =
       players: { player: string; stack: number }[];
       boards: number;
       modifiers: string[];
+      /**
+       * It counts for nothing past its own pot: the bounty, the nit game and streaks pass over it
+       * (a lineup hand the host didn't say counts). Missing on a hand that counts.
+       */
+      uncounted?: true;
     }
   | {
       type: "post";

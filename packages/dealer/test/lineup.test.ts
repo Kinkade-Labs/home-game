@@ -272,6 +272,127 @@ describe("the lineup", () => {
   });
 });
 
+describe("bomb pots for a while", () => {
+  const add = (t: Table, play: LineupPlay) =>
+    t.do({ type: "lineup-add", by: "hunter", play, start: { kind: "next" } });
+
+  test("a few in a row, then the main game again", () => {
+    const t = seated(["hunter", "ann", "bob"]);
+    t.deal();
+    add(t, { ...PLO_BOMB, length: { kind: "hands", hands: 3 } } as LineupPlay);
+    expect(tableView(t.state, null).lineup.entries).toMatchObject([
+      { fromHand: 2, toHand: 4, hands: 3 },
+    ]);
+    expect(t.of("lineup-add")[0]?.text).toBe("3 PLO bomb pots · two boards");
+    for (let i = 0; i < 4; i++) {
+      finish(t);
+      t.deal();
+    }
+    expect(games(t)).toEqual(["nlhe", "plo bomb", "plo bomb", "plo bomb", "nlhe"]);
+  });
+
+  test("from now on they're the main game, and count", () => {
+    const t = seated(["hunter", "ann", "bob"]);
+    t.deal();
+    add(t, { ...PLO_BOMB, length: { kind: "from-now-on" } } as LineupPlay);
+    finish(t);
+    t.deal();
+    finish(t);
+    t.deal();
+    expect(games(t)).toEqual(["nlhe", "plo bomb", "plo bomb"]);
+    expect(t.state.settings.game).toEqual({
+      mode: "fixed",
+      gameType: "plo",
+      bomb: { boards: 2, ante: 500 },
+    });
+    expect(starts(t).some((h) => h.uncounted)).toBe(false);
+  });
+
+  test("a bad length, or a main game that can't be a bomb pot, is refused", () => {
+    const t = seated(["hunter", "ann"], { game: { mode: "fixed", gameType: "stud" } });
+    const bomb = { gameType: null, boards: 1, ante: 500 } as const;
+    expect(() => add(t, { kind: "bomb-pot", bomb, length: { kind: "hands", hands: 0 } })).toThrow(
+      "Play 1 to 100 hands.",
+    );
+    expect(() => add(t, { kind: "bomb-pot", bomb, length: { kind: "from-now-on" } })).toThrow(
+      "can't be a bomb pot",
+    );
+  });
+});
+
+describe("whether lineup hands count for the bounty, the nit game and streaks", () => {
+  const SIDE = [
+    { id: "bounty", config: { streak: 3, amount: 100 } },
+    { id: "nit", config: { buttons: 9, amount: 100 } },
+  ];
+  /** Ann (or whoever) wins and shows, and the next hand is dealt. */
+  const wins = (t: Table, player: string) => {
+    t.foldTo(player);
+    t.do({ type: "show", player });
+    t.deal();
+  };
+  const standing = (t: Table) => {
+    const { sideCounts, stats } = tableView(t.state, null);
+    return [sideCounts.bounty?.ann, sideCounts.nit?.ann, stats.ann?.streak, stats.ann?.handsWon];
+  };
+
+  for (const play of [PLO_BOMB, PLO_HANDS(1)]) {
+    test(`${play.kind}: passed over, won or lost, unless it's ticked`, () => {
+      const t = seated(["hunter", "ann", "bob"], { sideGames: SIDE });
+      t.deal();
+      t.do({ type: "lineup-add", by: "hunter", play, start: { kind: "next" } });
+      t.do({ type: "lineup-add", by: "hunter", play, start: { kind: "after" } });
+      const counted = { ...play, counts: true } as LineupPlay;
+      t.do({ type: "lineup-add", by: "hunter", play: counted, start: { kind: "after" } });
+      wins(t, "ann");
+      expect(standing(t)).toEqual([1, 1, 1, 1]);
+      expect(tableView(t.state, null).hand?.uncounted).toBe(true);
+      wins(t, "ann"); // won: a hand won, nothing else
+      expect(standing(t)).toEqual([1, 1, 1, 2]);
+      wins(t, "bob"); // lost: nothing reset
+      expect(standing(t)).toEqual([1, 1, 1, 2]);
+      expect(tableView(t.state, null).hand?.uncounted).toBeUndefined();
+      wins(t, "ann"); // ticked
+      expect(standing(t)).toEqual([2, 2, 2, 3]);
+      wins(t, "ann"); // the main game: three in a row
+      expect(standing(t)).toEqual([3, 3, 3, 4]);
+      expect(starts(t).map((h) => h.uncounted ?? false)).toEqual([
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+      ]);
+    });
+  }
+
+  test("a repeating bomb pot counts only when it's ticked", () => {
+    for (const counts of [undefined, true] as const) {
+      const t = seated(["hunter", "ann"], {
+        repeatingBombPots: [
+          { every: 2, gameType: null, boards: 1, ante: 400, ...(counts ? { counts } : {}) },
+        ],
+      });
+      t.deal();
+      finish(t);
+      t.deal();
+      expect(starts(t)[1]?.modifiers).toEqual(["bomb-pot"]);
+      expect(starts(t)[1]?.uncounted).toBe(counts ? undefined : true);
+    }
+  });
+
+  test("dealer's-choice picks are the main game: they count", () => {
+    const t = seated(["hunter", "ann"], {
+      game: { mode: "dealers-choice", gameTypes: ["nlhe", "plo"] },
+    });
+    t.wake();
+    t.do({ type: "pick-game", player: "hunter", game: "plo" });
+    t.wake();
+    expect(starts(t)[0]?.uncounted).toBeUndefined();
+  });
+});
+
 describe("repeating bomb pots", () => {
   test("one due mid-orbit waits until the orbit and what's queued behind it are done", () => {
     const t = seated(["hunter", "ann", "bob"], {

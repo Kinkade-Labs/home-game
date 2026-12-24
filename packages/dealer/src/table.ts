@@ -68,6 +68,7 @@ import {
   lineupEntries,
   moveEntry,
   type NextHand,
+  playLength,
   type RepeatingBombPot,
 } from "./lineup";
 import { DESTINO } from "./rules/destino";
@@ -1299,11 +1300,16 @@ function deal(state: TableState, r: TableResult, ctx: TableContext) {
           ?.player as string);
   const sideButton = buttonAt(players);
 
+  // A lineup hand is on the side: the bounty, the nit game and streaks pass over it, unless the
+  // host said it counts.
+  const uncounted = !next.main && !next.counts;
+
   // Side games before the deal (the button feeding the small-blind bounty).
   const sideGames = sideGamesOf(ctx);
   for (const entry of state.settings.sideGames) {
     const game = sideGames[entry.id];
     if (!game?.beforeHand || !game.worksWith(gameType)) continue;
+    if (uncounted && game.skipsUncounted) continue;
     const result = game.beforeHand({
       config: entry.config,
       state: state.sideGames[entry.id],
@@ -1361,6 +1367,7 @@ function deal(state: TableState, r: TableResult, ctx: TableContext) {
       button: dealtButton,
       runItTwice: state.settings.runItTwice === "ask",
       straddles: bomb ? 0 : state.settings.straddles,
+      uncounted,
     },
     gameType,
     ctx.random,
@@ -1415,8 +1422,9 @@ function prepareNext(
       (e) => e.source.kind === "repeating" && e.source.index === index,
     );
     if (since + 1 < repeating.every || queued) return;
-    const { every: _, ...bomb } = repeating;
-    const entry = newEntry(state, { kind: "bomb-pot", bomb }, { kind: "repeating", index });
+    const { every: _, counts, ...bomb } = repeating;
+    const play: LineupPlay = { kind: "bomb-pot", bomb, ...(counts ? { counts } : {}) };
+    const entry = newEntry(state, play, { kind: "repeating", index });
     // It joins after what's queued to play straight away (so it waits out an orbit), but not
     // behind something lined up for later: it takes one of the main-game hands before that.
     const at = state.lineup.findIndex((e) => e.wait > 0);
@@ -1430,13 +1438,21 @@ function prepareNext(
 
   for (let head = state.lineup[0]; head && head.wait === 0; head = state.lineup[0]) {
     const play = head.play;
-    if (play.kind !== "game" || play.length.kind !== "from-now-on") break;
+    if (play.kind === "destino" || playLength(play).kind !== "from-now-on") break;
     state.lineup = state.lineup.slice(1);
-    const game: GameChoice = { mode: "fixed", gameType: play.gameType };
+    const gameType =
+      play.kind === "game" ? play.gameType : (play.bomb.gameType ?? mainGameNow(state));
+    const game: GameChoice = {
+      mode: "fixed",
+      gameType,
+      ...(play.kind === "bomb-pot"
+        ? { bomb: { boards: play.bomb.boards, ante: play.bomb.ante } }
+        : {}),
+    };
     state.settings = { ...state.settings, game };
     // Dealer's choice is over: its picks go.
     state.lineup = state.lineup.filter((e) => e.source.kind !== "pick");
-    state.choice = { game: play.gameType, picker: null };
+    state.choice = { game: gameType, picker: null };
     r?.events.push({ type: "main-game", by: null, game });
   }
 
@@ -1452,6 +1468,7 @@ function prepareNext(
         bomb: { boards: play.bomb.boards, ante: play.bomb.ante },
         main: false,
         entryId: head.id,
+        ...(play.counts ? { counts: true } : {}),
       };
     }
     return {
@@ -1459,6 +1476,7 @@ function prepareNext(
       bomb: null,
       main: head.source.kind === "pick",
       entryId: head.id,
+      ...(play.counts ? { counts: true } : {}),
     };
   }
   const main = state.settings.game;
@@ -1541,18 +1559,23 @@ function checkAddition(
     throw new TableError("Say when it starts.");
   }
   if (state.lineup.length >= LINEUP_MAX) throw new TableError("The lineup is full.");
+  const cleaned = cleanPlay(play);
+  // Bomb pots from now on are the main game: "the game in play" is settled now, not when it's reached.
+  if (cleaned.kind === "bomb-pot" && playLength(cleaned).kind === "from-now-on")
+    cleaned.bomb.gameType ??= mainGameNow(state);
   return {
-    play: cleanPlay(play),
+    play: cleaned,
     start: start.kind === "in" ? { kind: "in", hands: start.hands } : { kind: start.kind },
   };
 }
 
 /** "an orbit of PLO", for the log. */
 function playText(state: TableState, ctx: Pick<TableContext, "gameTypes">, play: LineupPlay) {
-  return describePlay(
+  const text = describePlay(
     play,
     (id) => (ctx.gameTypes ?? GAME_TYPES)[id ?? mainGameNow(state)]?.short ?? id ?? "",
   );
+  return play.kind !== "destino" && play.counts ? `${text}, counting for side games` : text;
 }
 
 /** A player's idea for the lineup goes: the host said no, or they took it back. */
@@ -1573,13 +1596,23 @@ function cleanPlay(play: LineupPlay): LineupPlay {
   if (play.kind === "destino") return { kind: "destino", stake: play.stake };
   if (play.kind === "bomb-pot") {
     const { gameType, boards, ante } = play.bomb;
-    return { kind: "bomb-pot", bomb: { gameType, boards, ante } };
+    return {
+      kind: "bomb-pot",
+      bomb: { gameType, boards, ante },
+      ...(play.length ? { length: cleanLength(play.length) } : {}),
+      ...(play.counts === true ? { counts: true } : {}),
+    };
   }
-  const length: LineupLength =
-    play.length.kind === "hands"
-      ? { kind: "hands", hands: play.length.hands }
-      : { kind: play.length.kind };
-  return { kind: "game", gameType: play.gameType, length };
+  return {
+    kind: "game",
+    gameType: play.gameType,
+    length: cleanLength(play.length),
+    ...(play.counts === true ? { counts: true } : {}),
+  };
+}
+
+function cleanLength(length: LineupLength): LineupLength {
+  return length.kind === "hands" ? { kind: "hands", hands: length.hands } : { kind: length.kind };
 }
 
 /** A main game with only its own fields. */
@@ -1600,7 +1633,13 @@ function cleanChoice(game: GameChoice): GameChoice {
 function checkPlay(state: TableState, play: LineupPlay, ctx: Pick<TableContext, "gameTypes">) {
   const gameTypes = ctx.gameTypes ?? GAME_TYPES;
   if (play?.kind === "bomb-pot") {
-    checkBomb(play.bomb, state.settings.seats, gameTypes);
+    if (play.length) checkLength(play.length);
+    // From now on it's the main game, so "the game in play" has to be one that can be a bomb pot.
+    const gameType =
+      play.length?.kind === "from-now-on"
+        ? (play.bomb?.gameType ?? mainGameNow(state))
+        : play.bomb?.gameType;
+    checkBomb({ ...play.bomb, gameType: gameType ?? null }, state.settings.seats, gameTypes);
     return;
   }
   if (play?.kind === "destino") {
@@ -1620,7 +1659,10 @@ function checkPlay(state: TableState, play: LineupPlay, ctx: Pick<TableContext, 
   }
   const problem = stakesProblem(gameType, stakesOf(state.settings, gameType));
   if (problem) throw new TableError(problem);
-  const length = play.length;
+  checkLength(play.length);
+}
+
+function checkLength(length: LineupLength) {
   if (length?.kind === "hands") {
     if (!(Number.isInteger(length.hands) && length.hands >= 1 && length.hands <= 100)) {
       throw new TableError("Play 1 to 100 hands.");
@@ -1800,8 +1842,9 @@ function bigDecision(state: TableState, hand: HandState, toAct: string, ctx: Tab
 /** Whether a side game this hand counts a win only when it's shown. */
 function showingCounts(state: TableState, ctx: TableContext): boolean {
   const sideGames = sideGamesOf(ctx);
+  const uncounted = state.hand?.uncounted;
   return (state.handSideGames ?? state.settings.sideGames).some(
-    (g) => sideGames[g.id]?.countsShown,
+    (g) => sideGames[g.id]?.countsShown && !(uncounted && sideGames[g.id]?.skipsUncounted),
   );
 }
 
@@ -1849,6 +1892,7 @@ function closeHand(state: TableState, r: TableResult, ctx: TableContext) {
   for (const entry of state.handSideGames ?? state.settings.sideGames) {
     const game = sideGames[entry.id];
     if (!game?.worksWith(gameType)) continue;
+    if (hand.uncounted && game.skipsUncounted) continue;
     const result = game.afterHand({
       config: entry.config,
       state: state.sideGames[entry.id],

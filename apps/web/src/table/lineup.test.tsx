@@ -181,6 +181,29 @@ describe("the lineup, from the table's view", () => {
       play: { kind: "game", gameType: "plo", length: { kind: "hands", hands: 3 } },
       start: { kind: "in", hands: 2 },
     });
+    expect(
+      commandFor(
+        {
+          kind: "bomb",
+          game: "plo",
+          twoBoards: true,
+          ante: 500,
+          length: { kind: "hands", n: 4 },
+          start: { kind: "next" },
+          counts: true,
+        },
+        view,
+      ),
+    ).toEqual({
+      type: "lineup-add",
+      play: {
+        kind: "bomb-pot",
+        bomb: { gameType: "plo", boards: 2, ante: 500 },
+        length: { kind: "hands", hands: 4 },
+        counts: true,
+      },
+      start: { kind: "next" },
+    });
     const every = commandFor(
       { kind: "bomb", game: null, twoBoards: false, ante: 300, start: { kind: "every", n: 6 } },
       view,
@@ -288,6 +311,49 @@ describe("the lineup sheet", () => {
     });
     // Back on the lineup.
     expect(screen.getByRole("heading", { name: "Lineup" })).toBeInTheDocument();
+  });
+
+  it("adds a few hands of double-board PLO, counting only when it's ticked", () => {
+    const p = sheet();
+    fireEvent.click(screen.getByRole("button", { name: "+ Add to the lineup" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Double-board PLO/ }));
+    expect(
+      screen.getByText(/^3 PLO bomb pots, two boards · \$5 ante, hands 97–99\./),
+    ).toBeVisible();
+    const tick = screen.getByRole("checkbox", { name: /^Count these hands/ });
+    expect(tick).not.toBeChecked();
+    fireEvent.click(tick);
+    fireEvent.click(screen.getByRole("button", { name: /^Next hand/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    expect(p.onAdd).toHaveBeenCalledWith({
+      kind: "bomb",
+      game: "plo",
+      twoBoards: true,
+      ante: 500,
+      length: { kind: "hands", n: 3 },
+      start: { kind: "next" },
+      counts: true,
+    });
+  });
+
+  it("from now on it's the main game: nothing to tick", () => {
+    sheet();
+    fireEvent.click(screen.getByRole("button", { name: "+ Add to the lineup" }));
+    fireEvent.click(screen.getByRole("button", { name: /^From now on/ }));
+    expect(screen.queryByRole("checkbox")).toBeNull();
+  });
+
+  it("goes from bomb pots as the main game back to plain PLO", () => {
+    const p = sheet({
+      show: show({ main: { title: "PLO bomb pots", detail: "" } }),
+      mainChoice: { mode: "fixed", gameType: "plo", bomb: { boards: 2, ante: 500 } },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^PLO bomb pots/ }));
+    expect(screen.getByRole("button", { name: /^PLO bomb pots/, pressed: true })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Pot-limit Omaha" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(p.onMain).toHaveBeenCalledWith({ mode: "fixed", gameType: "plo" });
   });
 
   it("adds a bomb pot that keeps coming back", () => {

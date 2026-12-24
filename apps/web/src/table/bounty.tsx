@@ -7,6 +7,8 @@ type Name = (id: string) => string;
  * every win pays again. The goal is the one still in force for this hand, a pending change or not.
  */
 export function bountyAlert(view: TableView, name: Name) {
+  // A lineup hand that doesn't count can't pay it.
+  if (view.hand?.uncounted) return null;
   const games = view.handSideGames ?? view.settings.sideGames;
   const config = games.find((g) => g.id === "bounty")?.config as BountyConfig | undefined;
   if (!config || config.streak < 2) return null;

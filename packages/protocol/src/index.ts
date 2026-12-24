@@ -276,7 +276,8 @@ export type ClientCommand =
   /**
    * Host only: adds to the lineup. `play` is a game for some hands (`{ kind: "game", gameType,
    * length: { kind: "hands", hands } | { kind: "orbit" } | { kind: "from-now-on" } }`) or a bomb
-   * pot (`{ kind: "bomb-pot", bomb: { gameType, boards, ante } }`); `start` is
+   * pot (`{ kind: "bomb-pot", bomb: { gameType, boards, ante } }`, with a `length` for more than
+   * one); `counts: true` has its hands count for the bounty, the nit game and streaks. `start` is
    * `{ kind: "next" }`, `{ kind: "in", hands }` or `{ kind: "after" }` (after what's queued).
    */
   | { type: "lineup-add"; play: LineupPlay; start: LineupStart }

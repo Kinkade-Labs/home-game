@@ -413,11 +413,15 @@ export function tallyBadges(previous: BadgeTally, events: LogEvent[]): BadgeTall
     const start = tally.hand[0];
     const dealtIn = start?.type === "hand-start" ? start.players.map((p) => p.player) : [];
     const winners = new Set(firstRunWinners(tally.hand));
+    // A lineup hand that doesn't count is a hand won, but leaves every streak where it was.
+    const counts = start?.type === "hand-start" && !start.uncounted;
     for (const p of dealtIn) {
       const was = tally.players[p] ?? { handsWon: 0, streak: 0 };
-      tally.players[p] = winners.has(p)
-        ? { handsWon: was.handsWon + 1, streak: was.streak + 1 }
-        : { handsWon: was.handsWon, streak: 0 };
+      const won = winners.has(p);
+      tally.players[p] = {
+        handsWon: was.handsWon + (won ? 1 : 0),
+        streak: !counts ? was.streak : won ? was.streak + 1 : 0,
+      };
     }
     tally.hand = null;
   }

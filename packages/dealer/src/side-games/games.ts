@@ -36,11 +36,13 @@ export interface BountyState {
  * again for every chip after that, until you lose one (Hunter, Dec 23).
  * Winning a hand (taking any of the pot) is a chip, but every one after the first only if your cards
  * are shown: a win you don't show leaves you where you were, and nobody reminds you. A hand you're
- * dealt and don't win resets you; hands you sit out don't count either way.
+ * dealt and don't win resets you; hands you sit out don't count either way, nor do lineup hands
+ * unless the host says they do.
  */
 export const BOUNTY: SideGame<BountyConfig, BountyState> = {
   id: "bounty",
   countsShown: true,
+  skipsUncounted: true,
   name: "Bounty",
   icon: "🎯",
   optIn: false,
@@ -281,6 +283,7 @@ export function nitSettle(
 export const NIT: SideGame<NitConfig, NitState> = {
   id: "nit",
   countsShown: true,
+  skipsUncounted: true,
   name: "Nit",
   icon: "Nit",
   optIn: false,

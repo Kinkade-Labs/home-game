@@ -94,6 +94,11 @@ export interface SideGame<Config, State> {
   /** A win nobody called counts here only if it's shown: the table leaves longer to show it. */
   countsShown?: true;
   /**
+   * Passes over a hand that doesn't count (`HandState.uncounted`): one from the lineup, unless the
+   * host said it counts. The bounty and the nit game run on the main game.
+   */
+  skipsUncounted?: true;
+  /**
    * Only for a side game played by the round (the nit game): whether its round is over. The table
    * then switches it off until players vote for another; no setting switches one on.
    */

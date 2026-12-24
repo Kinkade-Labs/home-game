@@ -4129,6 +4129,23 @@ body:has(.room[data-state]:not([data-away])) {
 .room .lu-steps button[disabled] {
   opacity: 0.3;
 }
+.room .lu-counts {
+  display: flex;
+  align-items: center;
+  gap: var(--s-12);
+  min-height: 44px;
+  margin-top: var(--s-12);
+  font-size: var(--t-14);
+  color: var(--text-2);
+  cursor: pointer;
+}
+.room .lu-counts input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--amber);
+}
 .room .lu-sum {
   margin: var(--s-16) 0 0;
   padding: var(--s-12);

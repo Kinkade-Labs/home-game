@@ -46,6 +46,8 @@ export interface HandView {
   number: number;
   game: string;
   modifiers: string[];
+  /** The bounty, the nit game and streaks pass over this hand. Missing when it counts. */
+  uncounted?: true;
   street: string;
   phase: HandState["phase"];
   button: string;
@@ -135,6 +137,7 @@ export function handView(
     number: state.number,
     game: state.plan.gameTypeId,
     modifiers: [...state.plan.modifiers],
+    ...(state.uncounted ? { uncounted: true } : {}),
     street: state.street,
     phase: state.phase,
     button: state.order[0] as string,

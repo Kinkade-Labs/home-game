@@ -70,6 +70,8 @@ export interface Straddle {
 }
 
 export interface HandState {
+  /** The bounty, the nit game and streaks pass over this hand. Missing when it counts. */
+  uncounted?: true;
   number: number;
   plan: HandPlan;
   /** Player ids clockwise, the button first. */
@@ -145,6 +147,8 @@ export interface HandSetup {
    * allows them (`GameType.straddles`), with blinds, and three players or more.
    */
   straddles?: number;
+  /** The bounty, the nit game and streaks pass over this hand. */
+  uncounted?: boolean;
 }
 
 export type BetAction =
@@ -286,6 +290,7 @@ export function startHand(
       plan.boards === 1 &&
       !plan.steps.some((s) => s.kind === "deal" || s.kind === "flip"),
     runTwice: null,
+    ...(setup.uncounted ? { uncounted: true } : {}),
   };
   const out: Output = { events: [], whispers: [] };
   out.events.push({
@@ -296,6 +301,7 @@ export function startHand(
     players: order.map((id) => ({ player: id, stack: players[id]?.stack ?? 0 })),
     boards: plan.boards,
     modifiers: plan.modifiers,
+    ...(setup.uncounted ? { uncounted: true } : {}),
   });
 
   // Antes are dead money: they go in the pot, not toward a call.
