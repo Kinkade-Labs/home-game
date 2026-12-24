@@ -15,7 +15,14 @@ import {
   type TrainingLesson,
   type TrainingReview,
 } from "@home-game/protocol";
-import { DAY, type ItemProgress, RIGHT, schedule, strengths } from "@home-game/training/drills";
+import {
+  comesBack,
+  DAY,
+  type ItemProgress,
+  RIGHT,
+  schedule,
+  strengths,
+} from "@home-game/training/drills";
 import {
   and,
   asc,
@@ -236,8 +243,9 @@ training.post("/answers", async (c) => {
     const rows = new Map<string, Omit<ItemProgress, "lastAt"> & { concepts: string[] }>();
     for (const { item, kind, concepts, score } of answers) {
       const row = rows.get(item);
-      const { box, dueAt } =
-        kind === "daily" ? { box: 0, dueAt: null } : schedule(row ?? before.get(item), score, now);
+      const { box, dueAt } = comesBack(kind, item)
+        ? schedule(row ?? before.get(item), score, now)
+        : { box: 0, dueAt: null };
       rows.set(item, {
         item,
         kind,

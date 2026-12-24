@@ -210,6 +210,13 @@ export function gaveAway(
   if (real && (type === "nit" || type === "station"))
     out.push(`Hand ${real.hand}: when they bet, they turned over ${real.made}.`);
 
+  if (!out.length)
+    out.push(
+      n.hands < 12
+        ? `Not much, yet. ${plural(n.hands, "hand")} is a first impression.`
+        : `Not the numbers. Over ${n.hands} hands this ${who} didn't play like one, and that happens.`,
+    );
+
   if (guess && guess !== type) {
     // The number that's furthest apart between what you said and what they are.
     const ids: MeterId[] = ["vpip", "pfr", "aggression"];
@@ -227,12 +234,6 @@ export function gaveAway(
       `To tell a ${who} from a ${PLAYERS[guess].name.toLowerCase()}, watch ${what}: about ${usual(id)}% against ${bandOf(guess, id).join("–")}%.`,
     );
   }
-  if (!out.length)
-    out.push(
-      n.hands < 12
-        ? `Not much, yet. ${plural(n.hands, "hand")} is a first impression.`
-        : `Not the numbers. Over ${n.hands} hands this ${who} didn't play like one, and that happens.`,
-    );
   return out;
 }
 

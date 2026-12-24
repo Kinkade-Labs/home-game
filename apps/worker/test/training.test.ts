@@ -134,6 +134,16 @@ test("answers are counted once, and each item comes back when it should", async 
     expect(await review()).toEqual({ items: ["a", "b", "d"], due: 3 });
     expect(await review("?limit=1")).toEqual({ items: ["a"], due: 3 });
     expect((await t.home("nate")).due).toBe(3);
+    // A drill goes by its lesson too. Math makes up its questions, so it never comes back.
+    const drill = "out-of-position.three-bet-pots/kings-re-raised";
+    await t.answer("marcus", [
+      { item: drill, score: 0 },
+      { item: "math:pot-odds", score: 0 },
+    ]);
+    setSystemTime(start + 3 * DAY);
+    const theirs = (await t.as<TrainingReview>("marcus", "GET", "/review")).data;
+    expect(theirs).toEqual({ items: [drill], due: 1 });
+    setSystemTime(start + DAY);
     const about = ["polar", "price"];
     const second = await t.answer("nate", [
       { item: "b" },
@@ -153,7 +163,7 @@ test("answers are counted once, and each item comes back when it should", async 
     // Ids of batches are kept a week.
     setSystemTime(start + 9 * DAY);
     await t.answer("nate", [{}]);
-    expect(t.all("SELECT * FROM training_batches")).toHaveLength(1);
+    expect(t.all("SELECT * FROM training_batches WHERE username = 'nate'")).toHaveLength(1);
   } finally {
     setSystemTime();
   }

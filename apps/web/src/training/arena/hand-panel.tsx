@@ -219,6 +219,12 @@ function Reading({
     );
   if (!range) return <p className="tr-wait">Counting hands…</p>;
 
+  // Each street's hands are weighed against its own likeliest one, so an act that says nothing can
+  // leave the count a little higher. Nobody gains hands: it stays where it was.
+  const left: number[] = [];
+  for (const s of range.streets) left.push(Math.min(s.combos, left.at(-1) ?? s.combos));
+  const count = left[step] as number;
+  const were = left[step - 1];
   const now = range.streets[step] as ArenaRangeStreet;
   const before = range.streets[step - 1];
   const story = hand.streets.find((s) => s.street === now.street);
@@ -244,8 +250,8 @@ function Reading({
               onClick={() => go(n)}
             >
               <span>{STREET_NAMES[s.street]}</span>
-              <b className="fig">{n <= step ? s.combos : "?"}</b>
-              <i style={{ width: `${n <= step ? shareLeft(s, range.streets[0]) : 0}%` }} />
+              <b className="fig">{n <= step ? left[n] : "?"}</b>
+              <i style={{ width: `${n <= step ? shareLeft(left[n], left[0]) : 0}%` }} />
             </button>
           ))}
         </div>
@@ -275,9 +281,11 @@ function Reading({
               <CellSays name={picked} mine={mine} now={now} before={before} />
             ) : (
               <small>
-                {before
-                  ? `${plural(now.combos, "hand")} left of ${before.combos}. Hatched ones just went.`
-                  : `${plural(now.combos, "hand")}, the way ${aType(PLAYERS[range.type].name)} plays them.`}
+                {were === undefined
+                  ? `${plural(count, "hand")}, the way ${aType(PLAYERS[range.type].name)} plays them.`
+                  : count > were * 0.95
+                    ? `Still about ${plural(count, "hand")}. That told you next to nothing.`
+                    : `${plural(count, "hand")} left of ${were}. Hatched ones just went.`}
               </small>
             )}
           </figcaption>
@@ -318,8 +326,8 @@ function Reading({
   );
 }
 
-const shareLeft = (s: ArenaRangeStreet, first: ArenaRangeStreet | undefined) =>
-  Math.max(3, Math.min(100, (100 * s.combos) / Math.max(1, first?.combos ?? 1)));
+const shareLeft = (now = 0, first = 1) =>
+  Math.max(3, Math.min(100, (100 * now) / Math.max(1, first)));
 
 function lookOf(
   name: string,

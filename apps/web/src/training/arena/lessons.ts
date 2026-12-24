@@ -5,10 +5,10 @@
  */
 
 import type { Card } from "@home-game/dealer";
-import type { ConceptId, Module, PlayerType } from "@home-game/training";
+import type { ConceptId, PlayerType } from "@home-game/training";
 import { PLAYERS } from "@home-game/training/players";
 import { dollars } from "../../money";
-import { allLessons, type Found } from "../content";
+import { allLessons, type Found, type ModuleRef } from "../content";
 import { readHand } from "../kit/poker";
 import { flowsOf, numbersOf } from "./numbers";
 import type { HandStory } from "./story";
@@ -120,8 +120,8 @@ export function findingsOf(p: Played): Finding[] {
   if (quiet)
     add(
       "missed-value",
-      `Hand ${quiet.hand.number}: you had ${holding(quiet.made.label)} on the river and it went check, check. Who'd have paid?`,
-      ["bet-or-check.last-bet", "bet-or-check.who-pays", "hand-jobs.streets-of-value"],
+      `Hand ${quiet.hand.number}: you had ${holding(quiet.made.label.split(",")[0] as string)} on the river and it went check, check. Who'd have paid?`,
+      ["bet-or-check.last-bet", "bet-or-check.who-pays", "your-hand.streets-of-value"],
       ["thin-value", "value-bet"],
     );
 
@@ -145,7 +145,7 @@ export function findingsOf(p: Played): Finding[] {
     add(
       "passive",
       `After the flop you called ${n.calls} times and bet ${n.bets}. Good hands get paid by betting.`,
-      ["bet-or-check.who-pays", "hand-jobs.six-jobs"],
+      ["bet-or-check.who-pays", "your-hand.six-jobs"],
       ["value-bet", "initiative"],
     );
   if (n.hands >= 25 && around >= 4.5 && n.vpip / n.hands < 0.13)
@@ -160,10 +160,12 @@ export function findingsOf(p: Played): Finding[] {
   const flows = Object.entries(flowsOf(hands, you)).sort((a, b) => a[1] - b[1]);
   const [worst, lost] = flows[0] ?? [];
   const against = worst ? typeOf(worst) : null;
-  if (worst && lost !== undefined && lost < 0 && against && against !== "unknown")
+  const big = hands[0]?.big ?? 200;
+  // A few blinds one way or the other is nobody's lesson.
+  if (worst && lost !== undefined && lost < -20 * big && against && against !== "unknown")
     add(
       "cost-you",
-      `Most of what you lost went to ${name(worst)}, ${aType(PLAYERS[against].name)}. ${PLAYERS[against].picture}`,
+      `${name(worst)}, ${aType(PLAYERS[against].name)}, took ${dollars(Math.round(-lost / 100) * 100)} off you, more than anybody else.`,
       [`players.the-${against}`],
       [against],
     );
@@ -194,14 +196,14 @@ export function findingsOf(p: Played): Finding[] {
 export interface Suggestion {
   finding: Finding;
   /** The lesson, when it's been written. */
-  found: Found | null;
+  found: Found<ModuleRef> | null;
   concept: ConceptId;
 }
 
 /** The first three worth doing, no lesson twice, ones you've finished only when nothing else fits. */
 export function suggest(
   findings: readonly Finding[],
-  modules: Module[],
+  modules: ModuleRef[],
   done: (lesson: string) => boolean,
 ): Suggestion[] {
   const all = allLessons(modules);

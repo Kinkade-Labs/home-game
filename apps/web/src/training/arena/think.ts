@@ -222,17 +222,18 @@ export function boardText(board: readonly Card[]): string[] {
   return out;
 }
 
-/** "Before the flop" facts have no board; the rest open with how it plays. */
+/** How a board plays, in a line: how much is out there, and how much the next card moves it. */
 export function wetText(board: readonly Card[]): string {
   const t = boardTexture(board);
-  const wet = { dry: "{dry|Dry}", medium: "In between", wet: "{wet|Wet}" }[t.wetnessLabel];
+  const wet = { dry: "{dry|Dry}", medium: "Neither wet nor dry", wet: "{wet|Wet}" }[t.wetnessLabel];
   if (board.length === 5) return `${wet}.`;
-  const moves = {
-    static: "and {static|the next card changes little}",
-    "in between": "and some cards change it",
-    dynamic: "and {dynamic|the next card can change everything}",
-  }[t.dynamicLabel];
-  return `${wet}, ${moves}.`;
+  return `${wet}${
+    {
+      static: ", and {static|still}: the next card changes little.",
+      "in between": ". Some cards change it.",
+      dynamic: ", and {dynamic|moving}: the next card can change everything.",
+    }[t.dynamicLabel]
+  }`;
 }
 
 // ---- what you think they have ----

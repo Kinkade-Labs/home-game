@@ -180,9 +180,13 @@ const bot = (over: Partial<ArenaBot>): ArenaBot => ({
   ...over,
 });
 
-function panel(v: ArenaView, bots = [bot({}), bot({ player: WALT, name: "Walt", type: "nit" })]) {
+function panel(
+  v: ArenaView,
+  bots = [bot({}), bot({ player: WALT, name: "Walt", type: "nit" })],
+  table = "practice-abcdefgh",
+) {
   const props: ArenaPanelProps = {
-    table: "practice-abcdefgh",
+    table,
     name: "Friday $1/$2",
     data,
     bots,
@@ -544,6 +548,23 @@ describe("at the table", () => {
     expect(screen.getByText(/Rudy had/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^87s/ })).toHaveAttribute("aria-current", "true");
     expect(screen.getByRole("button", { name: "Back to the game" })).toBeInTheDocument();
+  });
+
+  it("never counts more hands after a street than before it", async () => {
+    const [pre, flop, river] = range.streets;
+    if (!pre || !flop || !river) throw new Error("no streets");
+    vi.mocked(get).mockResolvedValue({
+      ...range,
+      hand: 1,
+      player: RUDY,
+      streets: [pre, { ...flop, combos: 41 }, { ...river, combos: 47 }],
+    });
+    // A table of its own: a range already fetched is kept.
+    const { user } = panel({ t: "hand" }, undefined, "practice-zzzzzzzz");
+    await user.click(await screen.findByRole("button", { name: "On to the flop" }));
+    await user.click(screen.getByRole("button", { name: "On to the river" }));
+    expect(screen.getByRole("tab", { name: /River/ })).toHaveTextContent("41");
+    expect(screen.getByText(/Still about 41 hands/)).toBeInTheDocument();
   });
 
   it("won't open a stranger's range", () => {

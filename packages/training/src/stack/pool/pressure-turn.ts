@@ -740,8 +740,8 @@ const wetTurnWhale: StackSetup = {
           },
           {
             act: "fold",
-            grade: "strong",
-            say: "A bet from them on this board, with your king-high. Yes.",
+
+            say: "With king-high, on this board: yes. With a pair of kings or queens it depends on the price, and on who's betting. This one does have a go sometimes.",
           },
           {
             act: "call",
