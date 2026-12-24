@@ -18,12 +18,13 @@
  *                     a past game: ReplayModal)
  */
 import { lazy, Suspense, useCallback, useState } from "react";
-import { Navigate, Route, Routes, useLocation, useMatch } from "react-router-dom";
+import { matchPath, Navigate, Route, Routes, useLocation, useMatch } from "react-router-dom";
 import { JoinPage } from "./auth/join";
 import { ResetPage } from "./auth/reset";
 import { SignInPage } from "./auth/sign-in";
 import { AvatarSprite } from "./avatars";
 import { HomeApp } from "./home/home-app";
+import { LiveStrip } from "./home/live-strip";
 import { useMe } from "./me";
 import { ReplayPage } from "./table/replay-page";
 import { TablePage } from "./table/table-page";
@@ -38,6 +39,11 @@ const FULL_TRAINING = [
   ...EXTRAS.filter((x) => x.full).map((x) => `/training/${x.path}/*`),
 ];
 
+/** Pages with no header of Home's, where a live game would go unseen. A tool isn't a lesson. */
+const fullScreen = (path: string) =>
+  ["/practice/:id", ...FULL_TRAINING].some((p) => matchPath(p, path)) &&
+  !EXTRAS.some((x) => !x.full && matchPath(`/training/${x.path}/*`, path));
+
 /** Lessons are their own chunk: Home and the table don't carry them. */
 const TrainingRun = lazy(() => import("./training/run-routes"));
 
@@ -47,6 +53,7 @@ export function App() {
   const here = useMatch("/g/:id")?.params.id;
   const [voiceIn, setVoiceIn] = useState<string | null>(null);
   const table = here ?? voiceIn;
+  const full = fullScreen(useLocation().pathname);
   const onVoiceOn = useCallback(
     (game: string, on: boolean) => setVoiceIn((now) => (on ? game : now === game ? null : now)),
     [],
@@ -61,6 +68,7 @@ export function App() {
           </div>
         </SignedIn>
       )}
+      {full && <LiveStrip voiceIn={voiceIn} />}
       <Routes>
         <Route path="/sign-up" element={<JoinPage />} />
         <Route path="/join" element={<JoinPage />} />

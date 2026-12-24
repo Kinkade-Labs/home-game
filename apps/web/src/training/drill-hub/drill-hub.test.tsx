@@ -11,8 +11,9 @@ import { ASKS, content, topPair } from "../fixture";
 import { GlossaryProvider } from "../glossary";
 import { ProgressProvider } from "../progress";
 import { browser, worker } from "../testing";
-import { catalogOf, dueIn, filtersIn, filtersTo, tagsOf } from "./catalog";
+import { catalogOf, filtersIn, filtersTo, lookAgain, tagsOf } from "./catalog";
 import DrillsPage from "./index";
+import { A_DAY, leftToday } from "./items";
 import { setIn, slipOf } from "./math-run";
 
 vi.mock("../../me", () => ({ useMe: () => ({ me: { username: "ann", avatar: "fox" } }) }));
@@ -98,7 +99,7 @@ it("the catalogue: drills, checkpoints and lessons' what-ifs; lesson questions o
   expect(ids).not.toContain("value.who-pays.choice");
   expect(c.byId.get("value.who-pays.choice")?.questions[0]?.id).toBe("choice");
   expect(c.whatIfs[0]?.item.questions).toEqual([]);
-  const due = dueIn(
+  const due = lookAgain(
     c,
     [
       got("value/nit-turn", 5),
@@ -107,9 +108,54 @@ it("the catalogue: drills, checkpoints and lessons' what-ifs; lesson questions o
       got("math:outs", 5),
       got("value/nit-flop", 99),
     ],
+    [],
     10,
+    20,
   );
   expect(due.map((i) => i.id).sort()).toEqual(["value.who-pays.first", "value/nit-turn"]);
+});
+
+it("out of hundreds come back, picks a day's worth: misses first, spread over ideas and hands", () => {
+  const idea = (i: number) => ["value", "range", "outs", "price"][i % 4] as string;
+  const many = Array.from({ length: 257 }, (_, i) => {
+    const d = drill(`d${i}`, { level: 1 }, idea(i));
+    return { ...d, table: { spot: { ...topPair, id: `s${i}` } } };
+  });
+  const c = catalogOf([{ ...base, lessons: [], checkpoint: many }]);
+  const back = many.map((d, i) => ({ ...got(`value/${d.id}`, 5), score: i < 40 ? 0 : 1 }));
+  const picked = lookAgain(c, back, [], 10, A_DAY);
+  expect(picked).toHaveLength(20);
+  const missed = new Set(back.slice(0, 40).map((b) => b.item));
+  expect(picked.every((d) => missed.has(d.id))).toBe(true);
+  for (const x of ["value", "range", "outs", "price"])
+    expect(picked.filter((d) => d.questions[0]?.concepts[0] === x)).toHaveLength(5);
+});
+
+it("what's been gone over today comes off the day's worth; new hands and math don't", () => {
+  const now = new Date(2026, 11, 24, 20).getTime();
+  const at = (seen: number, lastAt: number, dueAt: number | null = now + 1) => ({
+    ...got("value/x", 0),
+    seen,
+    lastAt,
+    dueAt,
+  });
+  expect(leftToday([], now)).toBe(20);
+  const today = now - 3_600_000;
+  const old = now - 30 * 3_600_000;
+  expect(leftToday([at(2, today), at(1, today), at(5, old), at(9, today, null)], now)).toBe(19);
+  expect(leftToday(Array(30).fill(at(2, today)), now)).toBe(0);
+});
+
+it("the bank's drills are in the pool, under ids of their own", () => {
+  const c = catalogOf(modules, [
+    {
+      id: "bank-multiway",
+      title: "Crowds",
+      drills: [drill("nit-turn", { level: 2, multiway: true })],
+    },
+  ]);
+  expect(c.byId.get("bank.multiway/nit-turn")?.tags.multiway).toBe(true);
+  expect(c.pool.map((i) => i.id)).toContain("value/nit-turn");
 });
 
 it("reads a spot's tags off its line", () => {
@@ -143,10 +189,10 @@ it("filters survive the address bar", () => {
 it("puts what's due first, and goes over exactly those", async () => {
   items = [got("value/nit-turn", 1), got("math:pot-odds", 1)];
   const { user, answers } = open("/training/drills");
-  expect(await screen.findByText("1 hand is ready to come back")).toBeVisible();
+  expect(await screen.findByText("1 hand worth another look")).toBeVisible();
   expect(screen.queryByText(/pot odds/)).toBeNull();
-  await user.click(screen.getByRole("link", { name: "Go over them" }));
-  expect(await screen.findByText("Due for review")).toBeVisible();
+  await user.click(screen.getByRole("link", { name: "Go over it" }));
+  expect(await screen.findByText("Worth another look")).toBeVisible();
   await user.click(await screen.findByRole("button", { name: /Bet \$20/ }));
   await user.click(button("How did I do?"));
   expect(answers.map((a) => a.item)).toEqual(["value/nit-turn"]);

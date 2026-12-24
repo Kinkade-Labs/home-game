@@ -6,8 +6,8 @@ import { useMe } from "../../me";
 import { useContent } from "../content";
 import { DrillPlayer } from "../drills";
 import { readDrills, useProgress } from "../progress";
-import { type Catalog, dueIn, filtersIn } from "./catalog";
-import { useItems } from "./index";
+import { type Catalog, filtersIn, lookAgain } from "./catalog";
+import { leftToday, useItems } from "./items";
 import { filterWords } from "./words";
 
 /** Only the last session is kept. */
@@ -46,7 +46,8 @@ function Session({
     const same = kept?.flatMap((id) => catalog.byId.get(id) ?? []);
     if (kept && same?.length === kept.length) return same;
     const now = Date.now();
-    if (due) return dueIn(catalog, progress, now).slice(0, size);
+    if (due)
+      return lookAgain(catalog, progress, concepts, now, Math.min(size, leftToday(progress, now)));
     return pickSession({
       items: catalog.pool,
       progress,
@@ -57,14 +58,15 @@ function Session({
       now,
     });
   });
+  if (due && !items.length) return <Navigate to="/training/drills" replace />;
   const next = new URLSearchParams(q);
   next.set("seed", String(newSeed()));
   const about = filterWords(filters, glossary);
   return (
     <DrillPlayer
-      title={due ? "Due for review" : about || "Mixed session"}
+      title={due ? "Worth another look" : about || "Mixed session"}
       items={items}
-      // What's due is picked again: whatever you've answered isn't due any more.
+      // Picked again each time: whatever you've answered isn't due any more.
       keep={due ? undefined : { as: SLOT, of: q.toString() }}
       exit="/training/drills"
       then={due ? undefined : { label: "Another set", to: `/training/drills/run?${next}` }}

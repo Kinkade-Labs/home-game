@@ -1,0 +1,105 @@
+/* Your live games along the top of a full-screen page (../home/live-strip.tsx), and the voice bar
+   with them. `--live` is how much of the top they take: what sticks or fills the screen allows for it. */
+.live-strip {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 46;
+}
+.live-game {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  height: 40px;
+  padding: 0 var(--s-16);
+  border-bottom: 1px solid var(--line-2);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font: 500 var(--t-14) / 1.4 var(--sans);
+  text-decoration: none;
+}
+.live-game:first-child {
+  height: calc(40px + env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+}
+.live-game strong {
+  overflow: hidden;
+  min-width: 0;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.live-game b {
+  flex: none;
+  font-weight: 500;
+}
+.live-game > :last-child {
+  flex: none;
+  margin-left: auto;
+  color: var(--text);
+}
+.live-game.acting {
+  border-color: var(--amber);
+  background: linear-gradient(var(--amber-soft), var(--amber-soft)), var(--surface);
+  color: var(--text);
+}
+.live-game.acting :is(b, :last-child) {
+  color: var(--amber);
+  font-weight: 600;
+}
+.live-game:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: -2px;
+}
+
+body:has(.live-strip) {
+  --games: 0px;
+  --voice-h: 0px;
+}
+body:has(.live-game) {
+  --games: 40px;
+}
+body:has(.live-game + .live-game) {
+  --games: 80px;
+}
+body:has(.live-strip):has(.voice-bar) {
+  --voice-h: 48px;
+}
+body:has(.live-game),
+body:has(.live-strip):has(.voice-bar) {
+  --live: calc(var(--games) + var(--voice-h) + env(safe-area-inset-top));
+  /* the notch is over the strip, not the page */
+  --inset-top: 0px;
+}
+body:has(.live-strip) #root {
+  padding-top: var(--live, 0px);
+  padding-bottom: 0;
+}
+/* The table page (an arena) fills what's left. */
+body:has(.live-strip) .room[data-state] {
+  top: var(--live, 0px);
+  height: calc(100dvh - var(--live, 0px));
+  padding-top: var(--inset-top, env(safe-area-inset-top));
+}
+
+body:has(.live-strip) .room .toast {
+  top: calc(var(--live, 0px) + var(--head-h) + 44px);
+}
+
+/* The dock and the bets are along the bottom, so the voice bar goes under the games. */
+body:has(.live-strip) .voice-bar {
+  top: var(--games);
+  right: 0;
+  bottom: auto;
+  left: 0;
+  max-width: none;
+  height: calc(48px + env(safe-area-inset-top));
+  padding: calc(2px + env(safe-area-inset-top)) var(--s-8) 2px;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  box-shadow: none;
+}
+body:has(.live-game) .voice-bar {
+  top: calc(var(--games) + env(safe-area-inset-top));
+  height: 48px;
+  padding-block: 2px;
+}

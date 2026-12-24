@@ -6,7 +6,8 @@
   --top: 52px;
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  /* the live games over it, if there are any: live-strip.css */
+  min-height: calc(100dvh - var(--live, 0px));
   /* the light at the seats spills past the table's edge */
   overflow-x: clip;
   background:
@@ -14,13 +15,13 @@
 }
 .tr-top {
   position: sticky;
-  top: 0;
+  top: var(--live, 0px);
   z-index: 6;
   display: flex;
   align-items: center;
   gap: var(--s-4);
-  height: calc(var(--top) + env(safe-area-inset-top));
-  padding: env(safe-area-inset-top) var(--s-12) 0 var(--s-4);
+  height: calc(var(--top) + var(--inset-top, env(safe-area-inset-top)));
+  padding: var(--inset-top, env(safe-area-inset-top)) var(--s-12) 0 var(--s-4);
   background: var(--bg);
   border-bottom: 1px solid var(--line);
 }
@@ -384,7 +385,7 @@
 }
 .tr .tr-strip {
   position: fixed;
-  top: calc(var(--top) + env(safe-area-inset-top));
+  top: calc(var(--live, 0px) + var(--top) + var(--inset-top, env(safe-area-inset-top)));
   left: 0;
   right: 0;
   z-index: 5;
@@ -1565,9 +1566,9 @@
   }
   .tr-pane {
     position: sticky;
-    top: var(--top);
+    top: calc(var(--live, 0px) + var(--top));
     align-self: start;
-    height: calc(100dvh - var(--top));
+    height: calc(100dvh - var(--live, 0px) - var(--top));
   }
   .tr-spot {
     height: 100%;

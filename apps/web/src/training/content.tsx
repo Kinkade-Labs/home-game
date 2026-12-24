@@ -4,6 +4,7 @@
  * hand in a small curriculum of their own, whole.
  */
 import type { ConceptId, GlossaryEntry, Lesson, Module } from "@home-game/training";
+import type { BankSet } from "@home-game/training/bank";
 import { GLOSSARY } from "@home-game/training/glossary";
 import type { LessonOutline, ModuleOutline } from "@home-game/training/outline";
 import { outlineOf } from "@home-game/training/outline";
@@ -22,7 +23,12 @@ export interface Content {
   glossary: GlossaryEntry[];
   /** A module with everything in it: at once if it's here already. */
   load: (id: string) => Module | Promise<Module>;
+  /** The practice bank: extra drills that belong to no lesson, for the drills hub only. */
+  bank?: () => BankComing;
 }
+
+/** The practice bank on its way, and here once it is. */
+type BankComing = Promise<BankSet[]> & { value?: BankSet[] };
 
 const ContentContext = createContext<Content>({
   modules: [],
@@ -55,15 +61,30 @@ function fetchModule(id: string): Promise<Module> {
   return load;
 }
 
+let comingBank: BankComing | null = null;
+function fetchBank(): BankComing {
+  if (comingBank) return comingBank;
+  const fetched: BankComing = import("@home-game/training/bank").then(({ BANK }) => {
+    fetched.value = BANK;
+    return BANK;
+  });
+  comingBank = fetched;
+  fetched.catch(() => {
+    comingBank = null;
+  });
+  return fetched;
+}
+
 let loading: Promise<Content> | null = null;
 const loadOutline = () => {
   loading ??= (async () => {
     const outline = await import("virtual:training-outline");
     const modules = [...outline.default];
-    // The example lesson uses every block and question: handy while building, never shipped.
-    if (import.meta.env.DEV)
+    // The example lesson uses every block and question: handy while building, never shipped. Only
+    // when the address asks for it: /training?example.
+    if (import.meta.env.DEV && new URLSearchParams(location.search).has("example"))
       modules.push(outlineOf((await import("@home-game/training/example")).EXAMPLE));
-    return { modules, glossary: GLOSSARY, load: fetchModule };
+    return { modules, glossary: GLOSSARY, load: fetchModule, bank: fetchBank };
   })();
   loading.catch(() => {
     loading = null;
@@ -118,22 +139,27 @@ export function usePreload(id: string | undefined) {
 }
 
 export interface Everything {
-  /** Null until they're all here. */
+  /** Null until they're all here, the bank too. */
   modules: Module[] | null;
+  bank: BankSet[];
   arrived: number;
   of: number;
   failed: boolean;
 }
 
-/** Every module, for going over anything in the curriculum. Says how far along it is. */
+const NO_BANK: BankSet[] = [];
+
+/** Every module and the bank, for going over anything in the curriculum. Says how far along it is. */
 export function useEverything(): Everything {
-  const { modules, load } = useContent();
+  const { modules, load, bank: loadBank } = useContent();
   const got = useMemo(() => modules.map((m) => load(m.id)), [modules, load]);
+  const extra = useMemo(() => loadBank?.(), [loadBank]);
   const [state, setState] = useState<Everything>(() => {
     // What's here already, so coming back to the hub doesn't blink.
     const here = got.flatMap((m) => (m instanceof Promise ? ((m as Coming).value ?? []) : m));
     return {
-      modules: here.length === got.length ? here : null,
+      modules: here.length === got.length && (!extra || extra.value) ? here : null,
+      bank: extra?.value ?? NO_BANK,
       arrived: here.length,
       of: got.length,
       failed: false,
@@ -151,15 +177,20 @@ export function useEverything(): Everything {
         },
         () => {},
       );
-    Promise.all(got).then(
-      (all) =>
-        live && setState({ modules: all, arrived: all.length, of: all.length, failed: false }),
+    Promise.all([Promise.all(got), extra ?? NO_BANK]).then(
+      ([all, files]) =>
+        live &&
+        setState((s) =>
+          s.modules
+            ? s
+            : { modules: all, bank: files, arrived: all.length, of: all.length, failed: false },
+        ),
       () => live && setState((s) => ({ ...s, failed: true })),
     );
     return () => {
       live = false;
     };
-  }, [got]);
+  }, [got, extra]);
   return state;
 }
 

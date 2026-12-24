@@ -197,7 +197,7 @@
   color: var(--text-3);
 }
 .tr.tr-wait {
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--live, 0px));
 }
 .tr-wait .tr-btn {
   color: var(--text);

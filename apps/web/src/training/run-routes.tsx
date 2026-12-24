@@ -7,6 +7,7 @@ import { DrillPlayer, type DrillRun } from "./drills";
 import { EXTRAS } from "./extras";
 import { LessonPlayer } from "./lesson";
 import { useProgress } from "./progress";
+import { routePath, sayRoute, useRoute } from "./route";
 import { TrainingShell } from "./shell";
 
 export default function TrainingRun() {
@@ -76,6 +77,7 @@ function Reps({ m, l, ...run }: { m: string; l?: string } & Omit<DrillRun, "item
 function Drills({ m, l }: At) {
   const { module, lesson } = useFound(m, l);
   const { modules } = useContent();
+  const on = useRoute(lesson?.id);
   useTitle(lesson ? `${lesson.title} drills` : undefined);
   if (!module || !lesson)
     return <Navigate to={module ? `/training/${module.id}` : "/training"} replace />;
@@ -86,13 +88,18 @@ function Drills({ m, l }: At) {
       m={module.id}
       l={lesson.id}
       title={lesson.title}
-      exit={`/training/${module.id}`}
+      exit={on ? "/training" : `/training/${module.id}`}
+      note={on ? sayRoute(on) : undefined}
       then={
-        after?.module === module
-          ? { label: "Next lesson", to: lessonPath(module.id, after.lesson.id) }
-          : module.checkpoint
-            ? { label: "Checkpoint", to: `/training/${module.id}/checkpoint` }
-            : undefined
+        on
+          ? on.next
+            ? { label: "Next lesson", to: routePath(on.route, on.next) }
+            : { label: "Back to the path", to: "/training" }
+          : after?.module === module
+            ? { label: "Next lesson", to: lessonPath(module.id, after.lesson.id) }
+            : module.checkpoint
+              ? { label: "Checkpoint", to: `/training/${module.id}/checkpoint` }
+              : undefined
       }
     />
   );

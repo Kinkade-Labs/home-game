@@ -193,7 +193,28 @@ describe("quick sizes", () => {
       bigBlind: 200,
       potTotal: 1500,
     });
-    expect(sizes.map((s) => s.amount)).toEqual([2000, 2000, 2500]);
+    expect(sizes.map((s) => [s.label, s.amount])).toEqual([
+      ["Min", 2000],
+      ["Pot", 2500],
+    ]);
+  });
+  it("facing a raise, sizes that come to the same amount are one, under the first name", () => {
+    // $1/$2, raised to $15: the min re-raise is to $28, over 2.5× and 3×.
+    const pre = spotFrom(
+      opts({ toCall: 1300, minTo: 2800, maxTo: 40_000, allInTo: 40_000 }),
+      200,
+      100,
+    );
+    const facing = quickSizes(pre, ["2.5x", "3x", "20x", "pot"], {
+      preflop: true,
+      bigBlind: 200,
+      potTotal: 1800,
+    });
+    expect(facing.map((s) => [s.label, s.amount])).toEqual([
+      ["Min", 2800],
+      ["20×", 4000],
+      ["Pot", 4600],
+    ]);
   });
   it("aren't offered when you can only call", () => {
     const callOnly = spotFrom(

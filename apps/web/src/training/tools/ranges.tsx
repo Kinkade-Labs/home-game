@@ -10,6 +10,7 @@ import { liveCombos, type RangeLike, toRange } from "@home-game/training/poker";
 import { type ReactNode, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { cellCombos } from "../marks";
+import { usePopup } from "../popups";
 import { type CellLook, Grid } from "../range-grid";
 import { Cards } from "../text";
 import { TypeBadge } from "../type-badge";
@@ -432,6 +433,7 @@ function Shown({
   );
   const [part, setPart] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
+  usePopup(picked !== null, () => setPicked(null));
   const only = laid?.parts.some((p) => p.id === part) ? (part as GroupId) : null;
 
   // After a few streets even the likeliest hand is a long shot, so colour goes by the likeliest one

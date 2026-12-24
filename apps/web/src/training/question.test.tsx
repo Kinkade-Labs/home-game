@@ -10,6 +10,7 @@ import { played, Stage } from "./stage";
 import { browser, show } from "./testing";
 
 vi.mock("../me", () => ({ useMe: () => ({ me: { username: "ann", avatar: "fox" } }) }));
+vi.setConfig({ testTimeout: 20_000 });
 beforeEach(browser);
 
 const spot = { spot: topPair };

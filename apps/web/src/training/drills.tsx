@@ -26,6 +26,8 @@ export interface DrillRun {
   exit: string;
   /** After the score: where to next. */
   then?: { label: string; to: string };
+  /** Said under the score: where this is on a route. */
+  note?: string;
   /** What a run left halfway is kept as in this browser, and which one it was if that name's shared. */
   keep?: { as: string; of?: string };
   /** Got to an item; `done` once they've all been through. For a checkpoint's progress. */
@@ -55,7 +57,7 @@ function leftAt(kept: KeptDrills | null, items: DrillItem[]) {
   };
 }
 
-export function DrillPlayer({ title, items, exit, then, keep, onReach }: DrillRun) {
+export function DrillPlayer({ title, items, exit, then, note, keep, onReach }: DrillRun) {
   const { me } = useMe();
   const who = me?.username ?? "";
   const [left] = useState(() => (keep ? leftAt(readDrills(who, keep.as, keep.of), items) : null));
@@ -153,6 +155,7 @@ export function DrillPlayer({ title, items, exit, then, keep, onReach }: DrillRu
         }
       >
         <Score results={results} round={round} />
+        {note && <p className="tr-foot-note">{note}</p>}
       </Stage>
     );
   }

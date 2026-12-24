@@ -5,11 +5,13 @@ import { DOORS, FRIDAY, PARTS } from "@home-game/training/routes";
 import { type ReactNode, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import { Av } from "../avatars";
+import { useMe } from "../me";
 import { Trouble } from "../trouble";
 import { allLessons, type Found, lessonPath, useContent } from "./content";
 import { EXTRAS } from "./extras";
 import { Icon } from "./icons";
 import { type Progress, useProgress } from "./progress";
+import { carryOn, type OnRoute, onRoute, routeOf, routePath, slug } from "./route";
 import { Inline, InlineCard } from "./text";
 import { plural } from "./words";
 
@@ -41,7 +43,9 @@ export function nextUp(modules: ModuleOutline[], p: Progress): Found | null {
 export function PathPage() {
   const { modules } = useContent();
   const p = useProgress();
-  const next = nextUp(modules, p);
+  const { me } = useMe();
+  const along = carryOn(me?.username ?? "", modules, p.lessons);
+  const next = along?.next ?? nextUp(modules, p);
   const started = allLessons(modules).some(({ lesson }) => p.lessons[lesson.id]);
   const days = p.home?.days.length ?? 0;
   const here = started ? next?.module.id : undefined;
@@ -52,7 +56,7 @@ export function PathPage() {
         // The first time on this phone: it doesn't know yet if you've started.
         <section className="tr-lit" aria-busy="true" />
       ) : next ? (
-        <CarryOn next={next} progress={p} started={started} />
+        <CarryOn next={next} on={along} progress={p} started={started} />
       ) : (
         <AllDone any={modules.length > 0} />
       )}
@@ -172,14 +176,12 @@ function Ways({ name, children }: { name: string; children: ReactNode }) {
 
 /** Not from the top: an hour's worth for tonight, and doors for people who already play. */
 function WaysIn({ modules, progress }: { modules: ModuleOutline[]; progress: Progress }) {
-  const all = allLessons(modules);
-  const find = (ids: string[]) => ids.flatMap((id) => all.find((l) => l.lesson.id === id) ?? []);
-  const friday = find(FRIDAY.lessons);
-  const doors = DOORS.map((d) => ({ ...d, found: find(d.lessons) })).filter((d) => d.found.length);
-  if (!friday.length && !doors.length) return null;
+  const friday = routeOf(modules, slug(FRIDAY.title));
+  const doors = DOORS.flatMap((d) => routeOf(modules, slug(d.you)) ?? []);
+  if (!friday && !doors.length) return null;
   return (
     <section className="tr-ways" aria-label="Other ways in">
-      {friday.length > 0 && (
+      {friday && (
         <Ways name="friday">
           <summary>
             <span>
@@ -189,9 +191,9 @@ function WaysIn({ modules, progress }: { modules: ModuleOutline[]; progress: Pro
           </summary>
           <p>{FRIDAY.about}</p>
           <ol>
-            {friday.map((l) => (
+            {friday.lessons.map((l) => (
               <li key={l.lesson.id} data-done={isDone(progress, l.lesson.id) || undefined}>
-                <Link to={lessonPath(l.module.id, l.lesson.id)}>
+                <Link to={routePath(friday, l)}>
                   <i>{isDone(progress, l.lesson.id) && <Icon name="check" />}</i>
                   {l.lesson.title}
                 </Link>
@@ -210,11 +212,11 @@ function WaysIn({ modules, progress }: { modules: ModuleOutline[]; progress: Pro
           </summary>
           <dl>
             {doors.map((d) => (
-              <div key={d.you}>
-                <dt>{d.you}</dt>
+              <div key={d.id}>
+                <dt>{d.title}</dt>
                 <dd>
-                  {d.found.map((l) => (
-                    <Link key={l.lesson.id} to={lessonPath(l.module.id, l.lesson.id)}>
+                  {d.lessons.map((l) => (
+                    <Link key={l.lesson.id} to={routePath(d, l)}>
                       {l.lesson.title}
                     </Link>
                   ))}
@@ -230,10 +232,13 @@ function WaysIn({ modules, progress }: { modules: ModuleOutline[]; progress: Pro
 
 function CarryOn({
   next: { module, lesson },
+  on,
   progress,
   started,
 }: {
   next: Found;
+  /** The route it's on, when that's what you were doing. */
+  on: OnRoute | null;
   progress: Progress;
   started: boolean;
 }) {
@@ -252,9 +257,13 @@ function CarryOn({
         {module.title}
         <span> · {lesson.title}</span>
       </p>
+      {on && <p className="tr-foot-note">{on.says}</p>}
       <h1>“{lesson.asks}”</h1>
       <div className="go">
-        <Link className="tr-btn primary" to={lessonPath(module.id, lesson.id)}>
+        <Link
+          className="tr-btn primary"
+          to={onRoute(lessonPath(module.id, lesson.id), on?.route ?? null)}
+        >
           {at > 0 ? "Carry on" : started ? "Next lesson" : "Start here"}
         </Link>
         {at > 0 && (

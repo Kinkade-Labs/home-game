@@ -10,10 +10,13 @@ export function MiniTable({
   game,
   me,
   reload,
+  slim = false,
 }: {
   game: LiveGame;
   me: string;
   reload: () => void;
+  /** One line for the top of a full-screen page: whose turn it is, and the way back (live-strip.tsx). */
+  slim?: boolean;
 }) {
   const navigate = useNavigate();
   const ending = useRef(false);
@@ -65,6 +68,17 @@ export function MiniTable({
             : view?.sitOut
               ? "Next hand offer"
               : "Between hands";
+  if (slim)
+    return (
+      <Link
+        to={`/g/${game.id}`}
+        className={connected && turn === me ? "live-game acting" : "live-game"}
+      >
+        <strong>{gameTitle(game.name, game.settings)}</strong>
+        <b role="status">{label}</b>
+        <span>Table</span>
+      </Link>
+    );
   return (
     <aside className={connected && turn === me ? "mini-table acting" : "mini-table"}>
       <Link to={`/g/${game.id}`}>

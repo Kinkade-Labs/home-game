@@ -3,7 +3,7 @@
 
 .sb-page {
   --top: 52px;
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--live, 0px));
   background:
     radial-gradient(80% 420px at 50% -80px, rgba(150, 178, 214, 0.07), transparent), var(--bg);
 }
@@ -231,9 +231,13 @@
 
 /* ===== the hand ===== */
 .tr-play.sb-play {
-  height: 100dvh;
+  height: calc(100dvh - var(--live, 0px));
   min-height: 0;
   overflow: hidden;
+}
+/* It doesn't scroll, so its top is the page's: already under a live game. */
+.sb-play .tr-top {
+  top: 0;
 }
 .sb-stack {
   display: grid;
@@ -870,9 +874,9 @@
   }
   .sb-replay {
     position: sticky;
-    top: var(--top);
+    top: calc(var(--live, 0px) + var(--top));
     align-self: start;
-    height: calc(100dvh - var(--top));
+    height: calc(100dvh - var(--live, 0px) - var(--top));
     margin: 0;
     padding: var(--s-16) var(--s-24) var(--s-24);
   }
@@ -881,7 +885,7 @@
   }
   .sb-words {
     align-content: start;
-    min-height: calc(100dvh - var(--top));
+    min-height: calc(100dvh - var(--live, 0px) - var(--top));
     padding: var(--s-32) var(--s-32) var(--s-64);
     border-left: 1px solid var(--line);
   }

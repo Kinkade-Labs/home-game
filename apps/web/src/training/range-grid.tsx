@@ -7,6 +7,7 @@ import type { Block, RangeLayer } from "@home-game/training";
 import { type KeyboardEvent, type PointerEvent, useMemo, useRef, useState } from "react";
 import { countCombos, HAND_NAMES, liveCombos, rangeCells } from "./kit/poker";
 import { cellCombos } from "./marks";
+import { usePopup } from "./popups";
 import { Cards, Inline } from "./text";
 import { plural } from "./words";
 
@@ -134,6 +135,7 @@ export function RangeBlock({ block }: { block: Extract<Block, { kind: "range" }>
   const out = [block.board, block.dead].filter(Boolean).join(" ");
   const { cells, top } = useMemo(() => layered(layers), [layers]);
   const [picked, setPicked] = useState<string | null>(null);
+  usePopup(picked !== null, () => setPicked(null));
   const [only, setOnly] = useState<number | null>(null);
   const combosOf = useMemo(
     () =>

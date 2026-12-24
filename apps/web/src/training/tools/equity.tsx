@@ -4,6 +4,7 @@ import type { RangeLike } from "@home-game/training/poker";
 import { useMemo, useState } from "react";
 import type { ToolProps } from "../blocks";
 import { cellCombos } from "../marks";
+import { usePopup } from "../popups";
 import { type CellLook, Grid } from "../range-grid";
 import { comboText, GROUPS } from "./groups";
 import type { EquityAnswer } from "./jobs";
@@ -51,6 +52,7 @@ export default function EquityTool({
     useMemo(() => (mine.length === 2 ? [mine, range, out] : null), [mine, range, out]),
   );
   const [picked, setPicked] = useState<string | null>(null);
+  usePopup(picked !== null && how === "player", () => setPicked(null));
 
   // By the likeliest hand there is: a range handed over from a long hand is faint all through.
   const top = useMemo(

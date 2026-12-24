@@ -156,7 +156,8 @@ export function effectiveBigBlind(bigBlind: number, straddles: { amount: number 
 
 /**
  * The quick sizes: Min, then the player's own (multiples of the big blind before the flop,
- * fractions of the pot after; "pot" either way), each clamped to what you may bet.
+ * fractions of the pot after; "pot" either way), each clamped to what you may bet. Sizes that come
+ * to the same amount are one, under the first one's name.
  *
  * A pot-sized raise is the call plus the whole pot after calling: to = call + (pot + toCall),
  * `potTotal` being everything in the middle, this round's bets included.
@@ -182,6 +183,8 @@ export function quickSizes(
     }
     if (raw === null) continue;
     const amount = raw <= spot.min ? spot.min : clampAmount(spot, raw);
+    // Facing a raise, 2.5× and 3× can both be the min: one button for one amount.
+    if (out.some((q) => q.amount === amount)) continue;
     out.push({ id: size, label: sizeLabel(size, ctx.preflop), amount });
   }
   return out;

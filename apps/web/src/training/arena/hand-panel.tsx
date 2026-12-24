@@ -13,6 +13,7 @@ import { errorText } from "../../home/ui";
 import { Icon } from "../icons";
 import { handName, liveCombos, readHand } from "../kit/poker";
 import { cellCombos } from "../marks";
+import { usePopup } from "../popups";
 import { type CellLook, Grid } from "../range-grid";
 import { Cards } from "../text";
 import { percent, plural } from "../words";
@@ -161,6 +162,7 @@ function Reading({
   const [error, setError] = useState<string | null>(null);
   const [step, setStep] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
+  usePopup(picked !== null, () => setPicked(null));
   const [tries, setTries] = useState(0);
   const { table } = at;
   useEffect(() => {

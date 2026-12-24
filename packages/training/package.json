@@ -7,6 +7,7 @@
     ".": "./src/index.ts",
     "./bots": "./src/bots/index.ts",
     "./content": "./src/content/index.ts",
+    "./bank": "./src/content/bank/index.ts",
     "./example": "./src/content/example.ts",
     "./glossary": "./src/content/glossary.ts",
     "./routes": "./src/content/routes.ts",

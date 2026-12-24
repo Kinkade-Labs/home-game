@@ -1,4 +1,4 @@
-/** The hub: what's due first, then a session you can narrow down, math that never runs out, and what-ifs. */
+/** The hub: what's worth another look first, then a session you can narrow down, math that never runs out, and what-ifs. */
 import type { DrillItem } from "@home-game/training";
 import type { DrillFilters, FilterOption, FilterOptions } from "@home-game/training/drills";
 import { filtersFrom, fits, WEAK, weakness } from "@home-game/training/drills";
@@ -14,8 +14,9 @@ import { Inline } from "../text";
 import { Segments } from "../tools/parts";
 import { TypeBadge, TypeSprite } from "../type-badge";
 import { plural } from "../words";
-import { type Catalog, countFits, dueIn, filtersTo } from "./catalog";
-import { Coming, useItems } from "./index";
+import { type Catalog, countFits, filtersTo, lookAgain } from "./catalog";
+import { Coming } from "./index";
+import { A_DAY, leftToday, useItems } from "./items";
 import { LEVELS, mathPath, readMath } from "./math-run";
 import { newSeed, whatIfPath } from "./session";
 import { DEPTH, filterWords, ideaName, POSITION, POT, STREET, WAY } from "./words";
@@ -29,10 +30,12 @@ export function Hub({ catalog, coming }: { catalog: Catalog | null; coming: Ever
   const items = useItems();
   // Read once, or an item falling due mid-look would move the page.
   const [now] = useState(() => Date.now());
+  const { concepts } = useProgress();
   const due = useMemo(
-    () => (catalog ? dueIn(catalog, items ?? [], now) : []),
-    [catalog, items, now],
+    () => (catalog ? lookAgain(catalog, items ?? [], concepts, now, A_DAY) : []),
+    [catalog, items, concepts, now],
   );
+  const today = Math.min(due.length, leftToday(items ?? [], now));
   return (
     <div className="tr tr-play dh" data-suits={me?.settings?.fourColour ? "four" : "two"}>
       <TypeSprite />
@@ -43,14 +46,22 @@ export function Hub({ catalog, coming }: { catalog: Catalog | null; coming: Ever
         <h1>Drills</h1>
       </header>
       <main>
-        {due.length > 0 && <Due items={due} />}
+        {today > 0 ? (
+          <Again n={today} />
+        ) : (
+          due.length > 0 && (
+            <p className="tr-foot-note">
+              That's {A_DAY} gone over today. The rest will keep until tomorrow.
+            </p>
+          )
+        )}
         <div className="dh-cols">
           {!catalog ? (
             <section>
               <Coming all={coming} />
             </section>
           ) : catalog.pool.length > 0 ? (
-            <Builder catalog={catalog} first={due.length === 0} />
+            <Builder catalog={catalog} first={today === 0} />
           ) : (
             <section className="dh-none">
               <h2>Hands</h2>
@@ -70,17 +81,18 @@ export function Hub({ catalog, coming }: { catalog: Catalog | null; coming: Ever
   );
 }
 
-function Due({ items }: { items: DrillItem[] }) {
-  const n = Math.min(items.length, 20);
+function Again({ n }: { n: number }) {
   return (
     <section className="tr-lit dh-due" aria-labelledby="dh-due">
-      <h2 id="dh-due">
-        {plural(items.length, "hand")} {items.length === 1 ? "is" : "are"} ready to come back
-      </h2>
-      <p className="tr-lead">You've seen these. The point is whether they stuck.</p>
+      <h2 id="dh-due">{plural(n, "hand")} worth another look</h2>
+      <p className="tr-lead">
+        {n === 1
+          ? "You've seen it. The point is whether it stuck."
+          : "You've seen these. The point is whether they stuck."}
+      </p>
       <div className="go">
         <Link className="tr-btn primary" to={`/training/drills/run?due=1&n=${n}`}>
-          {n < items.length ? `Go over ${n} of them` : "Go over them"}
+          {n === 1 ? "Go over it" : "Go over them"}
         </Link>
       </div>
     </section>

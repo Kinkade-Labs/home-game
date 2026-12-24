@@ -13,6 +13,7 @@ import { GoContext, newGo } from "./order";
 import { type Kept, keepRun, readRun, useProgress } from "./progress";
 import { QuestionCard } from "./question";
 import { RangeBlock } from "./range-grid";
+import { keepRoute, onRoute, routePath, sayRoute, useRoute } from "./route";
 import { askedAt, onTo, played, Stage } from "./stage";
 import { Inline, Prose } from "./text";
 import { Thinking } from "./think";
@@ -79,9 +80,17 @@ export function LessonPlayer({ module, lesson }: { module: Module; lesson: Lesso
     return out;
   }, [run]);
 
-  const exit = `/training/${module.id}`;
-  const after = lessonAfter(modules, lesson.id);
-  const drills = `${lessonPath(module.id, lesson.id)}/drills`;
+  // On a route, everything goes by it: what's next, and where leaving goes.
+  const on = useRoute(lesson.id);
+  const route = on?.route;
+  useEffect(() => {
+    if (route) keepRoute(who, route.id);
+  }, [who, route]);
+  const exit = on ? "/training" : `/training/${module.id}`;
+  const after = on ? on.next : lessonAfter(modules, lesson.id);
+  const nextPath =
+    after && (route ? routePath(route, after) : lessonPath(after.module.id, after.lesson.id));
+  const drills = onRoute(`${lessonPath(module.id, lesson.id)}/drills`, route ?? null);
 
   if (at === 0)
     return (
@@ -95,7 +104,10 @@ export function LessonPlayer({ module, lesson }: { module: Module; lesson: Lesso
         next={{ label: "Start", run: () => go(1) }}
       >
         <div className="tr-open">
-          <p className="tr-kicker">{module.title}</p>
+          <p className="tr-kicker">
+            {module.title}
+            {on && <span> · {on.says}</span>}
+          </p>
           <h1>“{lesson.asks}”</h1>
           <p className="tr-lead">
             <Inline text={lesson.summary} />
@@ -128,11 +140,8 @@ export function LessonPlayer({ module, lesson }: { module: Module; lesson: Lesso
                 label: `Drill it: ${plural(lesson.drills.length, "spot")}`,
                 run: () => navigate(drills),
               }
-            : after
-              ? {
-                  label: "Next lesson",
-                  run: () => navigate(lessonPath(after.module.id, after.lesson.id)),
-                }
+            : nextPath
+              ? { label: "Next lesson", run: () => navigate(nextPath) }
               : { label: "Done", run: () => navigate(exit) }
         }
       >
@@ -146,11 +155,19 @@ export function LessonPlayer({ module, lesson }: { module: Module; lesson: Lesso
               </li>
             ))}
           </ol>
-          {lesson.drills.length > 0 && after && (
-            <Link className="tr-link" to={lessonPath(after.module.id, after.lesson.id)}>
-              Or go on to {after.lesson.title}
-            </Link>
-          )}
+          {on && <p className="tr-foot-note">{sayRoute(on)}</p>}
+          {lesson.drills.length > 0 &&
+            (nextPath ? (
+              <Link className="tr-link" to={nextPath}>
+                Or go on to {after.lesson.title}
+              </Link>
+            ) : (
+              on && (
+                <Link className="tr-link" to={exit}>
+                  Or back to the path
+                </Link>
+              )
+            ))}
         </div>
       </Stage>
     );

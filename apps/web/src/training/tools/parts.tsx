@@ -10,6 +10,7 @@ import {
 } from "react";
 import { cardName, rankText, suitSymbol } from "../../table/cards";
 import { Icon } from "../icons";
+import { usePopup } from "../popups";
 import { Inline, InlineCard } from "../text";
 import type { Tone } from "./groups";
 
@@ -219,6 +220,7 @@ export function CardsIn({ groups, dead = [] }: { groups: CardGroup[]; dead?: rea
     setAt(to);
     setRank(null);
   };
+  usePopup(at !== null, () => go(null));
   const place = (r: string, suit: string) => {
     if (!group || !at || taken.has(r + suit)) return;
     const next = [...group.slots];
@@ -242,8 +244,7 @@ export function CardsIn({ groups, dead = [] }: { groups: CardGroup[]; dead?: rea
     if (!at || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toUpperCase();
     const suit = e.key.toLowerCase();
-    if (e.key === "Escape") go(null);
-    else if (e.key === "Backspace" || e.key === "Delete") clear();
+    if (e.key === "Backspace" || e.key === "Delete") clear();
     else if (rank && (SUITS as readonly string[]).includes(suit)) place(rank, suit);
     else if (RANKS.includes(k) || k === "1") setRank(k === "1" ? "T" : k);
     else return;

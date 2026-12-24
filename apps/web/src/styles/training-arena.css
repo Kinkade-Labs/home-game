@@ -628,7 +628,7 @@ button.ar-seat:active .av {
 .ar-panel {
   position: fixed;
   z-index: 60;
-  top: 64px;
+  top: calc(64px + var(--live, 0px));
   right: 0;
   bottom: 0;
   display: flex;
@@ -1262,7 +1262,7 @@ button.ar-seat:active .av {
     top: auto;
     left: 0;
     width: auto;
-    max-height: calc(100dvh - 44px);
+    max-height: calc(100dvh - max(44px, var(--live, 0px)));
     border-left: 0;
     border-top: 1px solid var(--line-2);
     border-radius: var(--r-sheet) var(--r-sheet) 0 0;
@@ -1271,7 +1271,7 @@ button.ar-seat:active .av {
   }
   /* one height through a hand, so the grid doesn't jump as the streets go by */
   .ar-panel[data-t="hand"] {
-    height: calc(100dvh - 44px);
+    height: calc(100dvh - max(44px, var(--live, 0px)));
   }
   .ar-body:last-of-type {
     padding-bottom: calc(var(--s-24) + env(safe-area-inset-bottom));

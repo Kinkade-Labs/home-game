@@ -1,7 +1,8 @@
-/** A sheet: up from the bottom on a phone, a small panel on a desktop. A tap outside or Esc shuts it. */
+/** A sheet: up from the bottom on a phone, a small panel on a desktop. A tap outside, Esc or back shuts it. */
 import { type ReactNode, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "./icons";
+import { usePopup } from "./popups";
 
 export function Sheet({
   title,
@@ -21,6 +22,8 @@ export function Sheet({
     if (typeof el.showModal === "function") el.showModal();
     else el.setAttribute("open", "");
   }, []);
+  // Esc is the dialog's own way out.
+  usePopup(true, onClose, { esc: false });
   // The room's deck and back go with the sheet, which sits outside the page's own root.
   return createPortal(
     // biome-ignore lint/a11y/useKeyWithClickEvents: Esc is the dialog's own way out.

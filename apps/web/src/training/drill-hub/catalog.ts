@@ -1,6 +1,6 @@
 /**
  * Everything there is to drill, out of whatever modules have loaded: each lesson's drills, the
- * checkpoints, the lessons' what-ifs, and (only for going over again) the questions inside lessons,
+ * checkpoints, the lessons' what-ifs, the practice bank, and (only for going over again) the questions inside lessons,
  * under the ids their answers were kept by.
  */
 import type {
@@ -11,9 +11,10 @@ import type {
   Position,
   SpotAt,
 } from "@home-game/training";
+import type { BankSet } from "@home-game/training/bank";
 import { drillKey } from "@home-game/training/content";
-import type { DrillFilters, ItemProgress } from "@home-game/training/drills";
-import { dueItems, fits } from "@home-game/training/drills";
+import type { ConceptStrength, DrillFilters, ItemProgress } from "@home-game/training/drills";
+import { conceptsOf, DAY, fits, interleave, spotOf, weakness } from "@home-game/training/drills";
 import { inPosition } from "../kit/spot";
 
 export interface RunOption {
@@ -31,7 +32,7 @@ export interface Catalog {
   whatIfs: RunOption[];
 }
 
-export function catalogOf(modules: readonly Module[]): Catalog {
+export function catalogOf(modules: readonly Module[], bank: readonly BankSet[] = []): Catalog {
   const pool: DrillItem[] = [];
   const byId = new Map<string, DrillItem>();
   const whatIfs: RunOption[] = [];
@@ -83,6 +84,9 @@ export function catalogOf(modules: readonly Module[]): Catalog {
     }
     for (const drill of module.checkpoint) add(kept(module.id, drill), module.title);
   }
+  // "bank-multiway"'s answers are kept as "bank.multiway/<drill>".
+  for (const { id, title, drills } of bank)
+    for (const drill of drills) add(kept(id.replace(/^bank-/, "bank."), drill), title);
   return { pool, byId, whatIfs };
 }
 
@@ -137,9 +141,49 @@ export function tagsOf({ spot, at }: SpotAt): DrillTags {
   };
 }
 
-/** What's ready to come back that's still in the curriculum. */
-export const dueIn = (catalog: Catalog, progress: ItemProgress[], now: number): DrillItem[] =>
-  dueItems(progress, now).flatMap((p) => catalog.byId.get(p.item) ?? []);
+/**
+ * The `most` worth going over again out of everything that's come back: what was missed, what's
+ * about something they're weak at, what's waited longest, and not five of the same idea. The rest
+ * are still there tomorrow, when these aren't.
+ */
+export function lookAgain(
+  catalog: Catalog,
+  progress: ItemProgress[],
+  strengths: ConceptStrength[],
+  now: number,
+  most: number,
+): DrillItem[] {
+  const need = new Map(strengths.map((c) => [c.concept, weakness(c)]));
+  const left = progress.flatMap((p) => {
+    const item = p.dueAt !== null && p.dueAt <= now ? catalog.byId.get(p.item) : undefined;
+    if (!item) return [];
+    const concepts = conceptsOf(item);
+    const worth =
+      3 * (1 - p.score) +
+      2 * Math.max(0, ...concepts.map((c) => need.get(c) ?? 0)) +
+      Math.min(1, (now - (p.dueAt as number)) / (14 * DAY)) -
+      // A lesson's question with no hand to it leaned on the page it was on.
+      (item.table || item.whatIf || p.kind === "drill" ? 0 : 1);
+    return [{ item, concepts, spot: spotOf(item), worth }];
+  });
+  const picked: typeof left = [];
+  const times = new Map<string, number>();
+  while (left.length && picked.length < most) {
+    const value = (e: (typeof left)[number]) =>
+      e.worth -
+      Math.max(0, ...e.concepts.map((c) => times.get(c) ?? 0)) -
+      (e.spot && picked.some((x) => x.spot === e.spot) ? 2 : 0);
+    let best = 0;
+    left.forEach((e, i) => {
+      if (value(e) > value(left[best] as typeof e)) best = i;
+    });
+    const [next] = left.splice(best, 1);
+    if (!next) break;
+    picked.push(next);
+    for (const c of next.concepts) times.set(c, (times.get(c) ?? 0) + 1);
+  }
+  return interleave(picked.map((e) => e.item));
+}
 
 export const countFits = (pool: DrillItem[], filters: DrillFilters) =>
   pool.reduce((n, item) => n + (fits(item, filters) ? 1 : 0), 0);

@@ -18,6 +18,7 @@ import {
 import { post } from "../../api";
 import type { Connection, TableData } from "../../table/use-table";
 import { Trouble } from "../../trouble";
+import { usePopup } from "../popups";
 import { keepTable, lastTable } from "./setup-model";
 import { upOrDown } from "./words";
 import "../../styles/training-arena.css";
@@ -91,6 +92,8 @@ export function useArena(input: Input): Arena | null {
     [show],
   );
   const close = useCallback(() => show(false), [show]);
+  // The table's own Escape shuts it.
+  usePopup(!!info && shown && !!view, close, { esc: false });
 
   // Thinking is about the decision in front of you: it goes when that does.
   const thinking = shown && view?.t === "think";
