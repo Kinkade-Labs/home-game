@@ -34,7 +34,7 @@ test("the drill bank holds, with ids nothing else has", async () => {
     "middle-seat",
     "bomb-and-straddle",
   ]);
-  for (const set of BANK) expect(set.drills.length).toBeGreaterThanOrEqual(40);
+  for (const set of BANK) expect(set.drills.length).toBeGreaterThanOrEqual(35);
 });
 
 test("a drill id used twice in the bank is caught, whichever sets it's in", () => {

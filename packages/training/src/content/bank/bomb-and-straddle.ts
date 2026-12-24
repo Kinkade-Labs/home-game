@@ -234,15 +234,6 @@ const spot = hands({
       turn: { card: "Jd", acts: "UTG check, HJ check" },
     },
   },
-  "straddle-eights": {
-    hero: "CO",
-    cards: "8h 8d",
-    villains: { UTG: { type: "whale" }, HJ: { type: "rec" }, BTN: { type: "rec" } },
-    line: {
-      pre: "UTG straddle, HJ raise 16, CO call, BTN call, SB fold, BB fold, UTG call",
-      flop: { cards: "Jc 7s 4d", acts: "UTG check, HJ bet 40" },
-    },
-  },
   "straddle-free-look": {
     hero: "UTG",
     cards: "Td 6d",
@@ -539,22 +530,6 @@ const spot = hands({
       river: { card: "7h", acts: "BB check, HJ bet 50, CO allin" },
     },
   },
-  "bomb-ace-king-raised": {
-    bombPot: 5,
-    hero: "BTN",
-    cards: "Ad Kc",
-    villains: {
-      SB: { type: "rec" },
-      BB: { type: "station" },
-      UTG: { type: "rec" },
-      HJ: { type: "rec" },
-      CO: { type: "whale" },
-    },
-    line: {
-      pre: "",
-      flop: { cards: "Kh 8s 3d", acts: "SB check, BB check, UTG bet 20, HJ raise 75, CO fold" },
-    },
-  },
   "straddle-jacks-two-overcards": {
     hero: "BTN",
     cards: "Jh Jc",
@@ -785,7 +760,7 @@ export const BOMB_AND_STRADDLE: DrillItem[] = [
       ["read", ["pot-odds"], turn(2)],
       "Both of the others called too. The turn's the [5s]. The small blind bets $40, the big blind calls, and there's $185 in the middle. What share of the time do you need?",
       [18, 2, "%"],
-      "$40 to play for $225. 18%.",
+      "$40 to play for $225. 18%, as long as nobody raises behind you.",
     ),
     act(
       "turn",
@@ -795,11 +770,11 @@ export const BOMB_AND_STRADDLE: DrillItem[] = [
         fold("wrong", "Nine in 46 is about 20%, before anybody pays you on the river."),
         call(
           "best",
-          "The price is right by itself, and there's a fair chance one of these four has a smaller flush draw.",
+          "The price is right if nobody raises, and there's a fair chance one of these four has smaller clubs to pay you with.",
         ),
         shove("wrong", "$180 with ace-high, into two people who like it and a station."),
       ],
-      "Some of your clubs pair the board, and that's fine at this price. With [8c 6c] it'd be a much sadder call.",
+      "Nine is how many clubs you can't see. Somebody holding two of them takes them out of your count, and the [3c] and [5c] pair the board, so some nights it's really six or seven. The bet you'll win on the river is what makes up for it. With [8c 7c] it'd be a much sadder call.",
     ),
   ),
   drill(
@@ -850,7 +825,7 @@ export const BOMB_AND_STRADDLE: DrillItem[] = [
         [
           fold("best", "Nine-seven, eight-six, seven-five, sets. Nobody folded any of them."),
           call("wrong", "38% needed. You're nowhere near it with the whale still in."),
-          shove("wrong", "One pair, for $195, against a raise into six people."),
+          shove("wrong", "One pair, for $195, against a man who raised with five other people in."),
         ],
         "In a raised pot you'd at least think about it. Here every silly two pair got a ticket.",
       ),
@@ -904,7 +879,7 @@ export const BOMB_AND_STRADDLE: DrillItem[] = [
         "The straights and flushes went away and the fold didn't. The draws had been the only good news in his raise.",
       ),
     ],
-    "Aces in a bomb pot beat bets. They don't beat raises, on any board.",
+    "Aces in a bomb pot beat bets. A rec's raise is two pair or better too often, whatever the board.",
   ),
   drill(
     "bomb-four-handed-second-pair",
@@ -974,7 +949,7 @@ export const BOMB_AND_STRADDLE: DrillItem[] = [
           "He does this with two pair, a straight, or one big diamond. And when it is a flush you've still got outs.",
         ),
       ],
-      "Sets don't fold to whales. If it were the nit from Thursday you'd at least think about it, and then you'd call.",
+      "Sets don't fold to whales. Against a nit who'd only shove a flush, ten outs wins 23% of the time and you need 24%, so there you'd let it go, just. Against anybody who can have two pair, you call.",
     ),
   ),
   drill(
@@ -1066,17 +1041,17 @@ export const BOMB_AND_STRADDLE: DrillItem[] = [
             ["choose", ["pot-odds", "station"]],
             "$90 to you, $195 in the middle.",
             [
-              fold("fine", "Jack-ten, jack-six and the sets are real. You're not miles ahead."),
+              fold("best", "Two pair with a jack in it beats you, and so do all the sets."),
               call(
-                "best",
-                "Now you beat her jacks and her worse two pairs, and you've got four outs against the rest.",
+                "fine",
+                "32% needed and you're about level. But her last $80 goes in on the river, and you'll be paying that too.",
               ),
               shove("wrong", "Let her worry about the last $80."),
             ],
-            "Tens and sixes beats a good part of what she's proud of. One pair beat none of it.",
+            "Two pair sounds like the end of the argument. Go through hers: jack-ten, jack-six and jack-deuce are all bigger, because a jack's bigger than your ten. You beat ten-deuce and six-deuce. That's about one time in three, for a price of one in three, with more to pay. If you'd ever seen her bet a bare jack you'd call.",
           ),
         ],
-        "She's still got a hand. You've gone from beating nothing she bets to beating nearly half of it.",
+        "She's still got a hand. You've gone from beating nothing she bets to beating some of it, and some isn't quite enough.",
       ),
     ],
     "When a caller bets, compare your hand with her *good* ones.",
@@ -1180,25 +1155,6 @@ export const BOMB_AND_STRADDLE: DrillItem[] = [
         ),
       ],
       "The eight looks awful and mostly ties. Two pair and sets are shoving here too, because they've waited long enough. If the price were half your stack in a $100 pot you'd think much harder.",
-    ),
-  ),
-  drill(
-    "bomb-ace-king-raised",
-    spot["bomb-ace-king-raised"],
-    tags(1, "flop", "in", "bomb", "normal", ["rec", "station"]),
-    act(
-      "move",
-      ["choose", ["bomb-pot", "read"]],
-      "You've been dealt [Ad Kc] in a bomb pot, and it's [Kh 8s 3d]. Under the gun bets $20 and the hijack, a rec, makes it $75. $125.",
-      [
-        fold(
-          "best",
-          "King-eight, king-three, eight-three, sets. Nobody folded any of them, and there's no draw to raise with.",
-        ),
-        call("wrong", "38% needed. You've got something like 15 against the two of them."),
-        shove("wrong", "$195 with one pair, into a man who raised a bet and five other people."),
-      ],
-      "In a raised pot top pair, top kicker on king-eight-three is a hand you go to war with. Those people chose their cards. Here a rec's raise is two pair, and king-eight's as likely as anything.",
     ),
   ),
   drill(
@@ -1496,7 +1452,10 @@ export const BOMB_AND_STRADDLE: DrillItem[] = [
             ["choose", ["pot-odds", "open-ender"]],
             "$50 to you, $130 in there.",
             [
-              fold("best", "28% needed and you've got about 24, with some of those the wrong end."),
+              fold(
+                "best",
+                "28% needed, and the next card gets there 17% of the time. Some of those are the wrong end.",
+              ),
               call("wrong", "It was a close call at $20."),
               shove("wrong", "Five-high into a pot-sized bet and a call."),
             ],
@@ -1619,11 +1578,18 @@ export const BOMB_AND_STRADDLE: DrillItem[] = [
       ["choose", ["commitment"]],
       "A $4 straddle and one limp, and you made it $22 with [Ks Qc]. Both of them call, and both call $40 again on [Kh 9d 5c]. The turn's the [Jd], two checks. $189 in the middle, $138 behind.",
       [
-        check("wrong", "Ten-eight and king-jack would like to thank you for the card."),
-        bet("fine", "$75 gets called too. Then there's $63 and you can't fold it.", 0.4),
-        shove("best", "Less than the pot, and nines and worse kings still can't believe you."),
+        check("fine", "Not mad. King-jack passed you on that card and queen-ten made a straight."),
+        bet(
+          "wrong",
+          "$75 leaves $63 you can't fold anyway, and sells the river cheap to anybody with a draw.",
+          0.4,
+        ),
+        shove(
+          "best",
+          "It's less than the pot. Nines, worse kings and ten-eight all have to make up their minds now.",
+        ),
       ],
-      "At fifty straddles deep, top pair with a good kicker plays for the lot. It'd be a different conversation with $600 in front of you.",
+      "The jack helped somebody some of the time: king-jack, queen-ten, jack-nine. There are still more nines and worse kings about, and fifty straddles deep, top pair with a good kicker plays for the lot against those. If this pair only ever call a shove with two pair, check it. With $600 in front of you it'd be a different conversation.",
     ),
   ),
   drill(
@@ -1690,8 +1656,8 @@ export const BOMB_AND_STRADDLE: DrillItem[] = [
           "A five for a kicker, two people in, clubs and straights everywhere, and you're first from here on.",
         ),
         call(
-          "fine",
-          "24% needed and it's close to that. The turn's the trouble: half the deck's bad.",
+          "wrong",
+          "24% needed and you've got about 15. Then half the deck makes the turn worse.",
         ),
         raise("wrong", "Better jacks call and the rest leave.", 0.9),
       ],
@@ -1732,30 +1698,17 @@ export const BOMB_AND_STRADDLE: DrillItem[] = [
       ["choose", ["pot-odds", "scare-card"]],
       "One caller. The [7s]: three spades, and any jack-ten or six-five is there. You check, he bets $60 into $164.",
       [
-        fold("wrong", "You've got an ace, and any jack or six gives you a straight."),
+        fold(
+          "fine",
+          "Jack-ten, six-five and two spades are all there now. If he only bets those, you're well short.",
+        ),
         call(
           "best",
-          "21% needed. He bets worse aces and pairs with a spade too, and you've got outs.",
+          "21% needed. A rec bets this small with a weaker ace, or a pair and one spade, and you beat both.",
         ),
         shove("wrong", "The flushes call and the bluffs don't."),
       ],
-      "It's an ugly card with a pretty price. Your ten picked up a straight draw, and that's what makes it easy.",
-    ),
-  ),
-  drill(
-    "straddle-eights",
-    spot["straddle-eights"],
-    tags(1, "flop", "middle", "single", "normal", ["rec", "whale"]),
-    act(
-      "move",
-      ["choose", ["straddle", "multiway"]],
-      "Straddled pot, four of you. Eights on [Jc 7s 4d]. The man who raised bets $40 into $67, with one person behind you and the whale after that.",
-      [
-        fold("best", "He bet into three people. Eights beat hardly any of what does that."),
-        call("wrong", "27% needed. You've got about one in ten against all of them."),
-        raise("wrong", "$160 of your $184, with eights.", 0.8),
-      ],
-      "In an ordinary pot this would be a $15 bet and you'd be curious. The straddle made curiosity cost forty.",
+      "It's an ugly card with a pretty price, and what carries the call is the weaker aces. The straight draw helps less than it looks: a jack or a six makes it, but the spade ones finish somebody's flush, and against a flush you've already lost. If he's shown you he only bets when he's got it, fold.",
     ),
   ),
   drill(
@@ -1774,7 +1727,7 @@ export const BOMB_AND_STRADDLE: DrillItem[] = [
         }),
         shove("fine", "$199 is a lot to win $39. At fifty straddles it isn't mad."),
       ],
-      "If somebody shoves over your $80 you're calling, so be ready for that before you put it in. The straddle's made this a short-stack hand.",
+      "Know what you'll do if it comes back before you put the $80 in. If the cutoff shoves and he'd do that with tens or ace-queen, call. If he's been waiting all night for a hand, or two of them go all in, you can still let it go.",
     ),
   ),
   run(
@@ -1838,12 +1791,12 @@ export const BOMB_AND_STRADDLE: DrillItem[] = [
               call("wrong", "And let two more in behind you?"),
               raise(
                 "best",
-                "$65. It's four times his raise, and you're ready to play for the rest.",
+                "$65. It's four times his raise, and most of what he opens on the button has to fold.",
                 { to: 65 },
               ),
               shove("fine", "Fifty straddles in with ace-queen. Loud, and not wrong."),
             ],
-            "In the small blind it's this or a fold. Calling is how you end up four-way in the worst seat.",
+            "In the small blind it's this or a fold. Calling is how you end up four-way in the worst seat. If he shoves over the $65, ask who he is: call the man who does it with eights and ace-ten, and fold to the one who needs queens.",
           ),
         ],
         "Three pips on the kicker took it from the muck to the middle of the table.",
@@ -1867,7 +1820,7 @@ export const BOMB_AND_STRADDLE: DrillItem[] = [
         bet("wrong", "$40. The ace calls, the queen calls, and the sixes were yours.", 0.35),
         shove("wrong", "$172 into $115, to hear from an ace."),
       ],
-      "You win about a quarter of these if it's checked down, and that's your share of a pot this size for nothing.",
+      "Checked all the way down you'd win this maybe one time in five. It's not much of a share, and it's free. A bet only gets rid of the hands you beat.",
     ),
     act(
       "turn",
@@ -1898,7 +1851,7 @@ export const BOMB_AND_STRADDLE: DrillItem[] = [
             "best",
             "She doesn't raise. She's raised a bettor *and* a caller, on a board with nothing to draw to.",
           ),
-          call("wrong", "33% needed. Sets, two pair and a caller behind you leave aces about 20."),
+          call("wrong", "33% needed. Sets, two pair and a caller behind you leave aces about 25."),
         ],
         "It costs you $70 altogether. A station's shove is jack-eight, eight-four or a set, and one pair doesn't beat any of those, even the best one.",
       ),
@@ -1935,7 +1888,10 @@ export const BOMB_AND_STRADDLE: DrillItem[] = [
             "$230 to you, $463 in the middle.",
             [
               fold("wrong", "He does this with ace-jack, ten-nine and whatever's annoying him."),
-              call("best", "33% needed, about 60 in hand. This is what the aces were for."),
+              call(
+                "best",
+                "33% needed, and you've got well over that. This is what the aces were for.",
+              ),
             ],
             "He raises jacks, eights, straight draws and air. Aces beat every one of those.",
           ),
@@ -2016,7 +1972,7 @@ export const BOMB_AND_STRADDLE: DrillItem[] = [
         bet("fine", "$75 can fold out small pairs. An ace isn't going anywhere.", 0.32),
         shove("wrong", "$225 so an ace can call you."),
       ],
-      "You win this about four times in ten if nothing else goes in. Take the free card, and call one small bet if it looks like a small bet.",
+      "If nothing else goes in you'll win this about one time in three. Take the free card, and call one small bet if it looks like a small bet.",
     ),
   ),
   run(
@@ -2105,7 +2061,7 @@ export const BOMB_AND_STRADDLE: DrillItem[] = [
         "A straddle and two callers. [7s 5s] on the button, $300 each. $4 to see it.",
         [
           fold("fine", "You won't miss it. It's a decent spot, though."),
-          call("best", "Last to act, a crowd, and $296 behind for when it comes in."),
+          call("best", "The button, a crowd, and $296 behind for when it comes in."),
           raise("wrong", "$30 with seven-high, and a straddler who doesn't fold.", { to: 30 }),
         ],
         "75 straddles deep is enough for a hand that wants to flop something odd. At $120 you'd throw it away.",
@@ -2175,7 +2131,7 @@ export const BOMB_AND_STRADDLE: DrillItem[] = [
           }),
           shove("fine", "25 big blinds with jacks. It wins $23 a lot and it's never awful."),
         ],
-        "$200 is only 25 of the $8. If someone moves in over your $45 you're not going anywhere, and jacks are happy with that.",
+        "$200 is only 25 of the $8. If the whale moves in over your $45, call: he's defending his straddle with all sorts. If it's the cutoff, who only *called* and now shoves, that's usually a trap, and you can put them down.",
       ),
     ],
     [
@@ -2197,7 +2153,7 @@ export const BOMB_AND_STRADDLE: DrillItem[] = [
             "The raise is the same because the straddle is. It's what comes after that's different.",
           ),
         ],
-        "The size didn't move. The shove went from fine to silly, and jacks went from a hand you play for everything to one you can put down.",
+        "The size didn't move. The shove went from fine to silly, and jacks went from a hand you mostly play for everything to one you can put down.",
       ),
       twist(
         "five-four",
@@ -2398,7 +2354,7 @@ export const BOMB_AND_STRADDLE: DrillItem[] = [
         call("wrong", "22% needed and you've got about 15. Then she bets the river as well."),
         shove("wrong", "She's got $13 left. You can't frighten anybody with that."),
       ],
-      "Four-handed makes people *play* more hands. It doesn't change what a station raises with: two pair, a set, a straight. Your bet was right and so is this.",
+      "Four-handed makes people *play* more hands. It doesn't change what a station raises with: two pair or a set. Your bet was right and so is this.",
     ),
   ),
   drill(
@@ -2478,7 +2434,7 @@ export const BOMB_AND_STRADDLE: DrillItem[] = [
         fold("best", "Three-handed or nine-handed, it's still his raise, and he's got a hand."),
         call(
           "fine",
-          "Suited, nobody behind you, and only a point or two short. You'll fold most flops to him, though.",
+          "Suited, nobody behind you, and only a few points short. You'll fold most flops to him, though.",
         ),
         raise("wrong", "$55, at the one person who won't fold.", { to: 55 }),
       ],

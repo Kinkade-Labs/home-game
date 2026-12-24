@@ -16,6 +16,7 @@ bun scripts/show.ts bet-sizing.jt-top-pair --vs "QQ+, AK, KQs"   # what's true a
 bun scripts/check.ts bet-sizing                                  # does the module hold
 bun scripts/check.ts bet-sizing --warn                           # what a person should reread
 bun scripts/show.ts bet-sizing.elastic                           # read the lesson as numbers
+bun scripts/audit.ts bet-sizing.elastic                          # every hand the words name, against yours; !! looks wrong
 ```
 
 1. Write the spot and export it from your module file. `show` finds an exported spot before any

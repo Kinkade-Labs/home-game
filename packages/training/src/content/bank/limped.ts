@@ -20,7 +20,6 @@ import {
   pre,
   raise,
   run,
-  say,
   shove,
   size,
   sort,
@@ -115,7 +114,7 @@ const spot = hands({
     line: {
       pre: "HJ call, CO call, BTN call, SB call",
       flop: {
-        cards: "Ac 9s 5h",
+        cards: "Ac 9s 5d",
         acts: "SB check, BB check, HJ bet 8, CO call, BTN call, SB fold, BB fold",
       },
       turn: { card: "Kd", acts: "HJ bet 25, CO call, BTN call" },
@@ -354,16 +353,6 @@ const spot = hands({
       river: { card: "Tc", acts: "UTG check, HJ check, BTN bet 35, UTG fold, HJ raise 120" },
     },
   },
-  "fives-that-missed": {
-    stack: 300,
-    hero: "CO",
-    cards: "5d 5s",
-    villains: { UTG: { type: "rec" }, HJ: { type: "rec" }, BB: { type: "station" } },
-    line: {
-      pre: "UTG call, HJ call, CO call, BTN fold, SB fold",
-      flop: { cards: "Qc Tc 8h", acts: "BB check, UTG bet 7, HJ call" },
-    },
-  },
   "ace-queen-blind-wakes-up": {
     hero: "BTN",
     cards: "Ad Qh",
@@ -382,7 +371,8 @@ const spot = hands({
     },
     line: {
       pre: "UTG call, HJ call, CO raise 16, BTN call, SB fold, BB fold, UTG call, HJ call",
-      flop: { cards: "Jd 9d 6s", acts: "UTG check, HJ check" },
+      flop: { cards: "Jd 9d 6s", acts: "UTG check, HJ check, CO check, BTN check" },
+      turn: { card: "Th", acts: "UTG check, HJ check" },
     },
   },
   "jack-nine-board-pairs-twice": {
@@ -559,7 +549,7 @@ export const LIMPED: DrillItem[] = [
         yes(
           "ten",
           "[Td]",
-          "King-queen and queen-eight fill in, and every jack-ten and ten-nine passes you.",
+          "King-queen, queen-eight and eight-seven all fill in, and jack-ten passes you.",
         ),
         yes("nine", "[9c]", "It pairs the board and your fours stop counting."),
         yes("queen", "[Qd]", "Ten-eight and king-ten are there now."),
@@ -586,13 +576,13 @@ export const LIMPED: DrillItem[] = [
         item(
           "ten-nine",
           "Ten-nine",
-          "ahead",
+          "behind",
           "T9",
-          "Tens and nines. Both of them bigger than your four.",
+          "Tens and nines. Your jacks are the biggest pair in sight, so you win this one.",
         ),
         item("ace-jack", "Ace-jack having a go", "behind", "AJ"),
       ],
-      "You hold two pair and lose to nearly every other two pair there is. That's the trouble with the four.",
+      "With two pair against two pair, the biggest pair decides it. Jack-ten and jack-nine have your jacks, so it goes to the second pair, and your four loses that. Ten-nine hasn't got a jack at all.",
     ),
     act(
       "fold-it",
@@ -601,7 +591,7 @@ export const LIMPED: DrillItem[] = [
       [
         fold(
           "best",
-          "You need 34%. Against the list you just sorted, plus the caller, you've got about 26.",
+          "You need 34%. Against the list you just sorted you've got about a third. If the caller stays in as well it's nearer a quarter.",
         ),
         call(
           "wrong",
@@ -649,7 +639,10 @@ export const LIMPED: DrillItem[] = [
       ["choose", ["showdown-value", "multiway"]],
       "Under the gun bets $30 and the station calls. $91 in there, $30 to you.",
       [
-        fold("best", "25% needed, under 20% in hand, and there's a river bet coming too."),
+        fold(
+          "best",
+          "25% needed, and you beat both of them about one time in ten. There's a river bet coming too.",
+        ),
         call("wrong", "Hoping they're both on draws is a plan for one of them, not two."),
       ],
       "Pot-sized, into two people, on a king. You had a free hand and it's still nearly free.",
@@ -665,7 +658,10 @@ export const LIMPED: DrillItem[] = [
       "Three people have limped. You've got sixes on the button.",
       [
         fold("wrong", "Two dollars for a hand that plays itself."),
-        call("best", "Cheap, last to act, and a crowd to pay you when a six comes."),
+        call(
+          "best",
+          "Cheap, you've got the button, and there's a crowd to pay you when a six comes.",
+        ),
         raise("fine", "$18 will get called by all three, and then you've got sixes in a big pot.", {
           to: 18,
         }),
@@ -693,15 +689,15 @@ export const LIMPED: DrillItem[] = [
           "Ten cards pair the board or give you four sixes. That's 22% before you count the times she hasn't got it.",
         ),
         call(
-          "fine",
-          "24% needed and you've got it. There's only one more bet in this hand, though, and you'd like it in while she still likes king-queen.",
+          "best",
+          "24% needed. Against a flush your ten outs nearly cover it, and against king-queen or king-eight you're miles in front.",
         ),
         shove(
-          "best",
-          "All in. King-queen and king-eight pay the rest now, and against a flush you've still got ten outs.",
+          "fine",
+          "King-queen and king-eight pay the rest now. So does every flush, and under the gun hasn't folded yet.",
         ),
       ],
-      "She's got something real. A set doesn't have to be ahead, though: it has to be ahead or get there one time in four.",
+      "She's got something real: a station's first bet of the night, on the third spade, is a flush about as often as it's two pair. You don't have to guess which. Ten cards fill you up, and when one comes her last $98 is going in anyway. Under the gun only checked, so if he shoves behind you, do the sum again.",
     ),
   ),
   run(
@@ -738,7 +734,7 @@ export const LIMPED: DrillItem[] = [
               call("wrong", "It got cheaper *because* it got worse."),
               raise("wrong", "Into two people with something.", 0.8),
             ],
-            "23% needed and you're nearer 15. The second man's call says king, or a nine with a better card beside it.",
+            "23% needed and you're nearer 12. The second man's call says king, or a nine with a better card beside it.",
           ),
         ],
         "The same $7. You can beat one hand with a nine. You can't expect to beat two.",
@@ -817,7 +813,7 @@ export const LIMPED: DrillItem[] = [
       [
         check("best", "Sevens were a big part of what called you."),
         bet("fine", "$15 still finds kings. It finds sevens too, and they raise.", 0.45),
-        bet("wrong", "$33 is a big bet for a hand that just got worse.", 1, "pot"),
+        bet("wrong", "$35 is a big bet for a hand that just got worse.", 1, "pot"),
       ],
       "The board paired the card they were calling with. Slow down and see who speaks.",
     ),
@@ -847,16 +843,16 @@ export const LIMPED: DrillItem[] = [
     act(
       "flop",
       ["choose", ["kicker", "pot-control"], flop(4)],
-      "You limped along with [Ad 6d]. It's [Ac 9s 5h], a bet of $8 and a call. $26.",
+      "You limped along with [Ad 6d]. It's [Ac 9s 5d], a bet of $8 and a call. $26.",
       [
-        fold("wrong", "Top pair for $8, last to act."),
+        fold("wrong", "It's top pair, for $8."),
         call(
           "best",
           "There's an ace in here somewhere, and its kicker's probably better than a six.",
         ),
         raise("wrong", "The aces that call beat you.", 0.8),
       ],
-      "One pair with a bad kicker likes small pots. This is one. Leave it that way.",
+      "One pair with a bad kicker likes small pots. This is one, as long as neither blind wakes up. Leave it that way.",
     ),
     act(
       "turn",
@@ -886,7 +882,7 @@ export const LIMPED: DrillItem[] = [
           "You need 30%. Any ace worth betting three times has a better kicker, or two pair.",
         ),
       ],
-      "You put in $35 to see whether a diamond came. It didn't. The pair of aces was never why you were here.",
+      "The $25 on the turn was for a diamond, and it didn't come. The pair of aces was never why you were here.",
     ),
   ),
   drill(
@@ -901,7 +897,7 @@ export const LIMPED: DrillItem[] = [
         call("wrong", "Five people see a flop and one of them has nine-four."),
         raise(
           "wrong",
-          "$8 is three more dollars each for people who like flops.",
+          "$8 is six more dollars each, for people who like flops.",
           { to: 8 },
           "small",
         ),
@@ -964,7 +960,10 @@ export const LIMPED: DrillItem[] = [
           "best",
           "Six outs at best, and with two people in some of them are already spoken for.",
         ),
-        call("wrong", "20% needed. You've got about half that."),
+        call(
+          "wrong",
+          "20% needed. You'd nearly have that if $35 bought you both cards. It buys one.",
+        ),
       ],
       "Ace-queen that missed is ace-high. You've lost $14 and you get another hand in two minutes.",
     ),
@@ -1072,17 +1071,17 @@ export const LIMPED: DrillItem[] = [
       ["choose", ["kicker", "read"]],
       "Two call. The turn's the [Kd] and you bet $20. Under the gun makes it $80 and the station folds. $60 more, $133 out there.",
       [
-        fold(
-          "best",
-          "A rec raising a second bet on a paired board has a five. His other card is bigger than a three.",
-        ),
+        fold("fine", "If he only ever raises here with ace-five or a full house, this is right."),
         call(
-          "wrong",
-          "31% needed. King-queen's in there and you beat it, but there isn't enough of it.",
+          "best",
+          "31% needed. King-queen's in there and you beat it, and most of the other fives split with you.",
         ),
-        shove("wrong", "He's only calling with the fives and full houses."),
+        shove(
+          "wrong",
+          "Nothing you beat calls. Some of what calls ties, and the rest has you buried.",
+        ),
       ],
-      "Three of a kind feels like a hand you can't fold. Ask what he raises that *loses* to a five with a three.",
+      "Look at the five cards you'd turn over: 5-5-5-K-Q. Somebody with seven-five turns over the same five, so your three costs you nothing now. Only ace-five and the full houses are ahead. Call the $60, and if he bets big again on the river you're allowed to think about who he is.",
     ),
   ),
   drill(
@@ -1095,7 +1094,7 @@ export const LIMPED: DrillItem[] = [
       "[9h 8h] on [7d 6s 2h]: any ten or five and you've got a straight. $8 to call, $25 in the middle.",
       [
         fold("wrong", "Eight good cards, two overcards, one heart, $8."),
-        call("best", "Cheap, last to act, and two people building it for you."),
+        call("best", "Cheap, you've got the button, and two people are building it for you."),
         raise(
           "best",
           "To $35. Sometimes it wins it now, and when it doesn't you've got a third of a bigger pot.",
@@ -1157,15 +1156,21 @@ export const LIMPED: DrillItem[] = [
       ["choose", ["scare-card", "pot-odds"]],
       "Two callers, and the turn's the [Js]. Any ace-ten or ten-nine has a straight. You check, she checks, the cutoff bets $30 into $34.",
       [
-        fold("wrong", "He bets king-jack, king-ten and two pair here as well."),
-        call("best", "You're ahead of a good part of it, and four cards make it a full house."),
+        fold(
+          "best",
+          "Ace-ten, ten-nine and king-jack all went past you on that card, and she's still behind you.",
+        ),
+        call(
+          "fine",
+          "32% needed and you've got about 31. King-ten and the worse two pairs are in there, and four cards make you a full house.",
+        ),
         raise(
           "wrong",
           "Only straights and bigger two pairs are pleased, and she's still behind you.",
           0.8,
         ),
       ],
-      "The hand went from “bet” to “see one more”. Call $30 and don't build it any bigger than he does.",
+      "That jack is about the worst card in the deck for you. A rec who bets nearly the pot into two people mostly likes it. It's close on the price, and what tips it is the station who hasn't spoken and the river bet still to come. Heads-up, for less, you'd call.",
     ),
   ),
   drill(
@@ -1216,7 +1221,7 @@ export const LIMPED: DrillItem[] = [
           "best",
           "Two people want to play a big pot on an ace. Queens have two outs and a hope.",
         ),
-        call("wrong", "22% needed and you've got about 13."),
+        call("wrong", "22% needed and you've got under 10."),
       ],
       "Against one bettor you'd think about it. The station's $60 saves you the trouble.",
     ),
@@ -1286,10 +1291,10 @@ export const LIMPED: DrillItem[] = [
         bet("wrong", "$30 and then what?", 0.1),
         shove(
           "best",
-          "$109 into $290, ahead most of the time, with twelve or more outs when you aren't.",
+          "$109 into $290. Worse jacks and fives pay it, and you've got nine hearts to fall back on.",
         ),
       ],
-      "Barely a third of the pot is left behind. That isn't a decision about folding later, so take it now.",
+      "Barely a third of the pot is left behind, so there's no folding later to save up for. The hearts are your insurance, and it isn't always the same policy: twelve outs if he's got jack-nine, eight if he's got a set.",
     ),
   ),
   drill(
@@ -1316,13 +1321,17 @@ export const LIMPED: DrillItem[] = [
       "Both call. The [Tc] pairs the ten. They check. $129, and you've got $158.",
       [
         check(
-          "best",
-          "Tens and full houses are most of what called $40, and you're giving up very little by waiting.",
+          "fine",
+          "Careful, and nobody would blame you. Plenty of what called $40 would have paid again, though.",
         ),
-        bet("fine", "$60. A bare ten and the draws pay it. The full houses raise it.", 0.47),
+        bet(
+          "best",
+          "$60. A bare ten thinks it's the best hand now, and nines and jacks are still drawing.",
+          0.47,
+        ),
         shove("wrong", "$158 makes the draws fold and the full houses smile."),
       ],
-      "You still beat most of it. But eight-seven and ten-eight just went past you, they raise when you bet, and you can't call that happily. A free look costs less than it feels like.",
+      "Go through what called $40. A bare ten has three of a kind, and you beat that. Eight-seven had two pair, and the ten just made its seven useless. The ones that did go past you are ten-eight, ten-seven and the sets. If you bet and somebody shoves, that's who it is, and you can let it go.",
     ),
     act(
       "river",
@@ -1351,7 +1360,7 @@ export const LIMPED: DrillItem[] = [
       "You raised two limpers to $16 with [Ah Js] and all of them came. [Ks Td 6c], two checks, and the station bets $35. $100.",
       [
         fold("best", "She doesn't bet much, and four queens is all you've really got."),
-        call("wrong", "26% needed. You've got about 21, with two people still to answer."),
+        call("wrong", "26% needed. You've got about 19, with two people still to answer."),
         raise("wrong", "At a station. With a gutshot.", 0.8),
       ],
       "Raising limpers and then folding the flop feels like giving up. It's just what happens two times in three.",
@@ -1360,10 +1369,10 @@ export const LIMPED: DrillItem[] = [
   drill(
     "pocket-eights-limped-flop",
     spot["pocket-eights-limped-flop"],
-    tags(2, "flop", "middle", "single", "deep", ["rec"]),
+    tags(2, "turn", "middle", "single", "deep", ["rec"]),
     act(
       "move",
-      ["choose", ["showdown-value", "wet"]],
+      ["choose", ["showdown-value", "wet"], flop(2)],
       "Eights, raised to $16 over two limps, three callers. [Jd 9d 6s]. Two checks to you with the button behind. $67.",
       [
         check("best", "Third pair with two overcards on the board, and everything calls."),
@@ -1375,22 +1384,22 @@ export const LIMPED: DrillItem[] = [
           "pot",
         ),
       ],
-      "You win about a quarter of the time if it gets checked down, which is your share. A bet only makes the pot bigger for the people beating you.",
+      "You win about one time in five if it gets checked down. A bet only makes the pot bigger for the people beating you.",
     ),
     choice(
       "ten",
       ["predict", ["gutshot", "reverse-implied-odds"]],
-      "It's checked round and the turn's the [Th]. Now you've got a pair and an open-ended straight draw. How excited should you be?",
+      "It's checked round, the turn's the [Th], and it's two checks to you again. Now you've got a pair and an open-ended straight draw. How excited should you be?",
       [
         wrong(
           "very",
           "Very. Eight outs and a pair",
-          "Count what a seven does: jack-high for you, and any queen-eight or king-queen is already there.",
+          "King-queen and queen-eight are already there, two of your eight outs are diamonds, and you aren't sure to win with the other six.",
         ),
         best(
           "bit",
-          "A bit. A queen is good. A seven gives you the low end",
-          "On jack-ten-nine-seven, queen-eight beats you.",
+          "Not very. Either end can make a straight that loses",
+          "A queen puts queen-jack-ten-nine out there, and then any king beats you. A seven only loses to king-queen and queen-eight. The low end is the better card to hit.",
         ),
         wrong(
           "none",
@@ -1398,7 +1407,7 @@ export const LIMPED: DrillItem[] = [
           "You've still got a real draw. You'd call a small bet with it.",
         ),
       ],
-      "Eight outs isn't always eight outs. Ask which end of the straight you've got when it comes.",
+      "Eight outs isn't always eight outs. For each card that helps you, ask what one more card would make for somebody else.",
     ),
   ),
   drill(
@@ -1429,22 +1438,6 @@ export const LIMPED: DrillItem[] = [
         shove("wrong", "She's not folding. That's the one thing we know about her."),
       ],
       "Two hours of calling is what makes this easy. Say “nice hand” and mean it.",
-    ),
-  ),
-  drill(
-    "fives-that-missed",
-    spot["fives-that-missed"],
-    tags(1, "flop", "in", "limped", "deep", ["rec", "station"]),
-    act(
-      "move",
-      ["choose", ["set-mining"]],
-      "Fives, limped along for $2. The flop's [Qc Tc 8h], a bet of $7 and a call. $23 in the middle.",
-      [
-        fold("best", "You were hoping for a five and it isn't there."),
-        call("wrong", "Two outs, and even a five loses if somebody's already got jack-nine."),
-        raise("wrong", "On queen-ten-eight, into two people who like it.", 1),
-      ],
-      "The whole appeal of small pairs is how easy this bit is. Two dollars, no five, next hand.",
     ),
   ),
   drill(
@@ -1720,7 +1713,7 @@ export const LIMPED: DrillItem[] = [
               call("wrong", "It's only $8, and it's the start of a bigger bill."),
               raise("wrong", "Representing a flush to people who might have one.", 0.8),
             ],
-            "Against two people who like a three-heart flop you win about one time in eight. The straight you're after is a second-best hand.",
+            "Against two people who like a three-heart flop you win less than one time in five. The straight you're after is a second-best hand.",
           ),
         ],
         "The price, the people and your eight outs were all still there. The outs stopped being worth anything.",
@@ -1743,7 +1736,7 @@ export const LIMPED: DrillItem[] = [
             "best",
             "Most people who do this have aces or kings, and against those you win less than one in five.",
           ),
-          call("fine", "If he can have ace-king too, you're close to the 36% you need."),
+          call("fine", "If he can have ace-king too, you've got the 36% you need."),
           shove("wrong", "Aces and kings call. Tens fold. You've arranged it badly for yourself."),
         ],
         "It's an ugly fold and a close one. It rests on one thing: the ordinary player limps and re-raises with the top two pairs, because he read somewhere that it's a trap.",
@@ -1836,7 +1829,7 @@ export const LIMPED: DrillItem[] = [
                 "best",
                 "Now ace-jack, queens and kings are all in somebody's hand, and he bets them into three people.",
               ),
-              call("wrong", "24% needed and you've got about 19, first to act from here on."),
+              call("wrong", "24% needed and you've got about 16, first to act from here on."),
               raise("wrong", "The jacks that call are the ones that beat you.", 0.8),
             ],
             "If it were only his bet you'd be close to calling. The second man is what makes it easy.",
@@ -1953,12 +1946,12 @@ export const LIMPED: DrillItem[] = [
         [
           fold(
             "best",
-            "30% needed and you've got about 26. One of them loves his hand and the other one paid $30 to agree.",
+            "30% needed and you're nowhere near it. One of them loves his hand and the other one paid $30 to agree.",
           ),
           call("wrong", "You'd have to beat both of them, with a nine for a kicker."),
           shove("wrong", "$98. What worse hand calls it?"),
         ],
-        "The pot was nine dollars. Nobody's stealing it for $30. He either loves his hand or is afraid of somebody else's. On your own against him it'd be close to a coin's width. With a caller in there too, it isn't.",
+        "The pot was nine dollars. Nobody's stealing it for $30. He either loves his hand or is afraid of somebody else's. On your own against him you'd be short of the price. With a caller in there too, you're miles short.",
       ),
     ],
     [
@@ -2330,7 +2323,7 @@ export const LIMPED: DrillItem[] = [
             [
               fold(
                 "best",
-                "40% needed and you've got about 37, out of position, against somebody who raised two limpers.",
+                "40% needed and you've got about 35, out of position, against somebody who raised two limpers.",
               ),
               call("fine", "It's only a little short. Then you check and fold most flops."),
               raise("wrong", "A bluff out of a limp. He'll look you up.", { to: 50 }),
@@ -2353,9 +2346,12 @@ export const LIMPED: DrillItem[] = [
             [
               fold(
                 "best",
-                "A shade short on the price, and when an ace comes you won't know where you are.",
+                "Short on the price, and when an ace comes you won't know where you are.",
               ),
-              call("fine", "It's a point or so. It's the rest of the hand that costs."),
+              call(
+                "wrong",
+                "22% needed and you've got about 17. Then the rest of the hand costs you more.",
+              ),
               raise("wrong", "$70 to be called by better aces.", { to: 70 }),
             ],
             "Nine-eight wins its share with straights and flushes. Ace-eight wins with one pair, in a four-way pot, against people who also play aces.",
@@ -2444,28 +2440,10 @@ export const LIMPED: DrillItem[] = [
         no(
           "eight-seven",
           "[8h 7h]",
-          "No pair, a backdoor or two, and four people who'd call. Free is a better price.",
+          "No pair, a backdoor straight at best, and four people who'd call. Free is a better price.",
         ),
       ],
       "If you've hit it properly, bet it: nobody else will. If you've hit it a bit, check. If you've missed, there's only ten dollars to steal and four people guarding it.",
-    ),
-  ),
-  drill(
-    "say-the-limped-plan",
-    spot["jack-ten-no-raise"],
-    tags(3, "flop", "out", "limped", "deep", ["rec"]),
-    say(
-      "plan",
-      ["goal", ["line", "pot-control"]],
-      "Your free [Jd Ts] on [Jc 7d 3s], three limpers behind. Say how many bets you've got in you, what a raise means, and which turn cards make you stop.",
-      [
-        "One bet now, about the pot, and a second if it's quiet",
-        "It's a hand for a $40 pot, not a $400 one",
-        "A raise is two pair or better, so fold",
-        "Aces, kings and queens slow you down, and so does another seven",
-      ],
-      "I bet $8 because nobody else will. If one or two call and the turn's small, I bet again, maybe $20. A king or a queen and I check. If anyone raises me I fold, because in a limped pot jack-seven is a real hand. I'm trying to win forty dollars.",
-      "People go broke in limped pots because they never decided how big the hand was. Decide on the flop, when it's nine dollars.",
     ),
   ),
 ];

@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
 import { join } from "node:path";
+import { flags, handsNamed, sortFlags, stillToAct } from "../scripts/audit";
+import { playSpot } from "../src/spot";
 
 const run = (script: string, ...args: string[]) => {
   const out = Bun.spawnSync(["bun", join(import.meta.dir, "../scripts", script), ...args]);
@@ -35,4 +37,51 @@ test("show says what there is when it can't find one", () => {
   const { code, text } = run("show.ts", "example.nope");
   expect(code).toBe(2);
   expect(text).toContain("example.kq-top-pair");
+});
+
+test("audit catches a draw that isn't there and two pair ranked backwards", () => {
+  const spot = playSpot({
+    spot: {
+      id: "test.audit",
+      hero: "BTN",
+      cards: "Ad 6d",
+      villains: { HJ: { type: "rec" }, BB: { type: "rec" } },
+      line: {
+        pre: "HJ call, BTN call, SB fold",
+        flop: { cards: "Ac 9s 5h", acts: "BB check, HJ bet 5" },
+      },
+    },
+  });
+  expect(stillToAct(spot)).toEqual(["BB"]);
+  expect(flags("You've got the best flush draw.", spot)).toHaveLength(1);
+  expect(flags("Top pair, last to act.", spot)).toHaveLength(1);
+  expect(flags("Top pair, and king-nine beats you.", spot)).toHaveLength(1);
+  expect(flags("You need 40%. Ace-nine beats you.", spot)).toHaveLength(1);
+  expect(flags("You've got top pair. Ace-nine beats you.", spot)).toEqual([]);
+  const sort = {
+    id: "q",
+    kind: "sort" as const,
+    think: "read" as const,
+    concepts: [],
+    prompt: "",
+    explain: "",
+    buckets: [
+      { id: "a", label: "Beats you" },
+      { id: "b", label: "You beat it" },
+    ],
+    items: [
+      { id: "1", label: "Ace-nine", hands: "A9", in: "a" },
+      { id: "2", label: "King-nine", hands: "K9", in: "a" },
+    ],
+  };
+  expect(sortFlags(sort, spot)).toHaveLength(1);
+});
+
+test("audit finds the hands a sentence names", () => {
+  expect(handsNamed("Ace-king, K9s and [Kh Qh], or pocket sevens")).toEqual([
+    "KhQh",
+    "AK",
+    "77",
+    "K9s",
+  ]);
 });

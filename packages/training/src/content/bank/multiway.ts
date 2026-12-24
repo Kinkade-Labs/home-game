@@ -21,7 +21,6 @@ import {
   pre,
   raise,
   run,
-  say,
   shove,
   size,
   sort,
@@ -40,7 +39,7 @@ const spot = hands({
     line: {
       pre: "HJ call, BTN raise 14, SB fold, BB call, HJ call",
       flop: { cards: "9c 6d 2h", acts: "BB check, HJ check, BTN bet 25, BB call, HJ call" },
-      turn: { card: "Kc", acts: "BB check, HJ check, BTN bet 50, BB call, HJ call" },
+      turn: { card: "Kc", acts: "BB check, HJ check, BTN bet 55, BB call, HJ call" },
       river: { card: "9d", acts: "BB check, HJ check" },
     },
   },
@@ -219,7 +218,7 @@ const spot = hands({
     line: {
       pre: "UTG call, HJ call, BTN raise 16, SB fold, BB fold, UTG call, HJ call",
       flop: { cards: "Ad 7h 2c", acts: "UTG check, HJ check, BTN bet 30, UTG call, HJ call" },
-      turn: { card: "Jd", acts: "UTG check, HJ check, BTN bet 90, UTG call, HJ call" },
+      turn: { card: "Jd", acts: "UTG check, HJ check, BTN bet 85, UTG call, HJ call" },
       river: { card: "Js", acts: "UTG check, HJ check" },
     },
   },
@@ -551,16 +550,23 @@ export const MULTIWAY: DrillItem[] = [
     act(
       "river",
       ["choose", ["thin-value", "paired-board"]],
-      "They both called again. The river's the [9d]. $268 in the middle, $111 behind, two checks.",
+      "They both called again. The river's the [9d]. $283 in the middle, $106 behind, two checks.",
       [
-        check("fine", "You win a big pot most of the time. The station had one more call in her."),
-        bet("best", "$80. Sixes, eights in the pocket, a deuce that got attached.", 0.3),
+        check(
+          "best",
+          "You've still got the best hand about one time in three against the pair of them, in a $283 pot, and it's free.",
+        ),
+        bet(
+          "fine",
+          "$85. A six pays it sometimes. Every nine pays it, and there are plenty of those here.",
+          0.3,
+        ),
         shove(
           "wrong",
           "The rec folds everything but a nine, and you've stopped being paid by sixes.",
         ),
       ],
-      "The [9d] looks like the worst card there is, and it does two things. Anybody holding a nine now beats you. But two of the four nines are on the table, so half as many people are holding one. If someone raises, that's a nine: let it go.",
+      "What called $25 and then $55? Mostly nines, and the [9d] just made all of them three of a kind. There were three nines left for them to hold and now there are two, which helps a bit and not enough. If you've watched this rec pay off with sixes, and you think he'd have bet a nine himself, the small bet is fine. Otherwise turn them over.",
     ),
   ),
   drill(
@@ -589,7 +595,7 @@ export const MULTIWAY: DrillItem[] = [
       ["goal", ["spr"], flop(3)],
       "You bet $90 and they both called. You've got $160 left. What share of the pot is that?",
       [38, 4, "%"],
-      "$152 plus three lots of $90 is $422, and $160 is 38% of it. Anyone with a pair or a draw is getting a price they can't say no to.",
+      "$152 plus three lots of $90 is $422, and $160 is 38% of it. Whoever calls the rest is putting in $160 to win $742 or so, and needs about 22%. Remember that number for the next card.",
     ),
     act(
       "turn",
@@ -604,10 +610,10 @@ export const MULTIWAY: DrillItem[] = [
         ),
         shove(
           "best",
-          "Every jack, every ten and every draw calls, and you beat all of it for now.",
+          "Jacks, tens and bare draws all pay it, and hardly any of them can afford to.",
         ),
       ],
-      "A deuce changed nothing. When what's left is less than half the pot and you're ahead of what calls, all in *is* the normal-sized bet.",
+      "A deuce changed nothing. A caller needs 22%, and ace-jack has about one chance in twenty. [Kc Qc], with a flush draw and a straight draw, is the sort of hand that has the price. When what's left is less than half the pot and you're ahead of nearly everything that calls, all in *is* the normal-sized bet.",
     ),
   ),
   drill(
@@ -676,7 +682,7 @@ export const MULTIWAY: DrillItem[] = [
         ),
         raise("best", "To $110. Queens and draws pay, and it won't be this good for long.", 0.73),
       ],
-      "Two pair on a board like this is strong for exactly one street. Any spade, six, nine, ten or jack makes a mess, so the money goes in before they do.",
+      "Two pair on a board like this is strong for exactly one street. Any six, nine, ten or jack makes a mess, and so does any spade but the eight, so the money goes in before they do.",
     ),
     act(
       "turn",
@@ -848,7 +854,10 @@ export const MULTIWAY: DrillItem[] = [
           "best",
           "Top pair, and behind the first man nearly always. The second one makes it worse.",
         ),
-        call("wrong", "You need 23% and you've got about 16%. Most of your outs are three tens."),
+        call(
+          "wrong",
+          "You need 23% and you've got something like one time in ten. Your real outs are three tens.",
+        ),
         raise("wrong", "Every hand that calls has you beat. Every hand you beat goes home.", 0.8),
       ],
       "King-ten looks like the hand you came for. But you have to beat a nit's bet *and* a cold call. If the bettor were a maniac you'd call and be glad to.",
@@ -863,7 +872,7 @@ export const MULTIWAY: DrillItem[] = [
       ["choose", ["nut-draw", "pot-odds"], flop(4)],
       "The best heart draw in the big blind. The raiser bets $25, the station calls. $91 in the middle.",
       [
-        fold("wrong", "Nine clean cards, two people paying, and 22% needed."),
+        fold("wrong", "Nine hearts, two people paying, and 22% needed."),
         call("best", "You want them both here when a heart comes."),
         raise(
           "fine",
@@ -882,7 +891,7 @@ export const MULTIWAY: DrillItem[] = [
         call("best", "22% needed, about 20% to hit, and two people with $190 each waiting to pay."),
         shove("wrong", "Neither of them is folding a king for the rest."),
       ],
-      "One card to come, so it's nine outs in 46. You're about $8 short on the pot alone, and one call on a heart river covers that many times over. With [8h 6h] you'd be paying for a flush you'd be scared of.",
+      "One card to come, so it's nine outs in 46. You're about $8 short on the pot alone, and one call on a heart river covers that many times over. With [8h 7h] in your hand you'd be paying for a flush you'd be scared of.",
     ),
     act(
       "river",
@@ -953,7 +962,7 @@ export const MULTIWAY: DrillItem[] = [
           0.35,
         ),
       ],
-      "You're a small dog to win this and the next card's free. That's the whole case for checking.",
+      "You'll win this about one time in five from here, and the next card's free. That's the whole case for checking.",
     ),
     act(
       "turn",
@@ -998,7 +1007,7 @@ export const MULTIWAY: DrillItem[] = [
           "wrong",
           "Hearts, tens, jacks and paired boards all hurt, and there are three people drawing to them.",
         ),
-        raise("best", "To $130. Queens, sets, hearts: nobody's folding, so charge them.", 0.9),
+        raise("best", "To $110. Queens, sets, hearts: nobody's folding, so charge them.", 0.72),
       ],
       "Best hand now, and it can only get worse. That's the hand you raise.",
     ),
@@ -1014,13 +1023,16 @@ export const MULTIWAY: DrillItem[] = [
       ["choose", ["pot-odds", "nuts"]],
       "So what do you do?",
       [
-        fold("fine", "One of them has a flush often enough that nobody will laugh."),
+        fold(
+          "fine",
+          "If you think this pair only shove when a heart's come in for them, you're right to go.",
+        ),
         call(
           "best",
-          "Two sets, a big pair with a heart, a worse straight. You need all of them to miss one time in five.",
+          "Sets, two pair, and a man with aces and one heart who's had enough of this hand. You need all of it to hold up one time in five.",
         ),
       ],
-      "People shove sets and overpairs on this card because they've had enough of it. A flush beats you, and it's in there. But at one in five you don't need to be favourite, only to be good now and then. With $500 behind instead of $180, the fold gets a lot better.",
+      "It comes down to who shoves this card. If it's only flushes, sets and the other jack-ten, you're right on the price, because the jack-ten only gives you half. Add some two pairs and a stubborn overpair and you've got a bit more than you need. For their last $180, people do shove those. With $500 behind they'd think twice, and so should you.",
     ),
   ),
   drill(
@@ -1048,13 +1060,13 @@ export const MULTIWAY: DrillItem[] = [
       "The reg calls and so does the station. The turn's the [Kd]. $296 in the middle, $210 behind, you're first.",
       [
         check(
-          "best",
-          "Two people called a raise on nine-nine-four. The nines that did it have better kickers.",
+          "fine",
+          "Careful, and it hides your hand. It also gives a free card to a table full of pocket pairs.",
         ),
-        bet("fine", "$120. Sixes and sevens can still call. So can ace-nine.", 0.4),
-        shove("wrong", "Now you only hear from ace-nine and full houses."),
+        bet("best", "$120. Sixes, sevens and the big pairs can all still call.", 0.4),
+        shove("wrong", "Now you only hear from a better nine and the full houses."),
       ],
-      "There's one nine left, and look who holds it after calling $80: ace-nine, king-nine. Three of a kind was the best hand on the flop. Your *eight* is what you're playing now.",
+      "There's one nine left, and if one of them has it, it's mostly with an ace or a king beside it. But go through what calls $80 on nine-nine-four: ordinary pairs, big and small, outnumber that last nine about two to one. Bet what a pair can stand. If somebody shoves on you, that's the nine, and your *eight* is what you're playing.",
     ),
   ),
   drill(
@@ -1119,7 +1131,7 @@ export const MULTIWAY: DrillItem[] = [
         bet("fine", "$15 folds out some junk. It isn't winning you much either.", 0.35),
         bet("wrong", "$45 is a bluff with a hand that didn't need one.", 1, "pot"),
       ],
-      "They call $14 with plenty of aces. You're good about half the time against the two of them, so see another card for free.",
+      "They call $14 with plenty of aces. Between the two of them somebody beats you a bit more than half the time by the end, so see another card for free.",
     ),
     act(
       "turn",
@@ -1159,7 +1171,7 @@ export const MULTIWAY: DrillItem[] = [
       ["choose", ["flush-draw", "reverse-implied-odds"]],
       "You've got [9d 8d] on [Kd 6d 2s]. The small blind bets $20, the reg makes it $70, and it's folded to you. $132 in the middle.",
       [
-        fold("best", "35% needed, about 26% in hand, and the first bettor hasn't answered yet."),
+        fold("best", "35% needed, about 30% in hand, and the first bettor hasn't answered yet."),
         call(
           "wrong",
           "You're short on the price before anybody re-raises, and your flush isn't the big one.",
@@ -1205,7 +1217,7 @@ export const MULTIWAY: DrillItem[] = [
               ),
               call(
                 "wrong",
-                "26% needed and you're a few points short, before you've had to guess on a turn.",
+                "26% needed, and against two hands that like this flop you've got well under 20.",
               ),
               raise("wrong", "Tens call. Ace-king has already checked.", 0.8),
             ],
@@ -1296,7 +1308,7 @@ export const MULTIWAY: DrillItem[] = [
     act(
       "flop",
       ["choose", ["gutshot", "implied-odds"], flop(3)],
-      "$15 to call, $72 in the middle, and $275 behind each of them.",
+      "$15 to call, $72 in the middle, and $275 behind each of them. The small blind checked, and he's still in.",
       [
         fold("fine", "Never a big mistake with four outs."),
         call(
@@ -1315,7 +1327,7 @@ export const MULTIWAY: DrillItem[] = [
         fold("best", "Same four outs, four times the price, one card left."),
         call(
           "wrong",
-          "One in twelve, for $60. You'd need to win about $700 when it comes and there's nothing like that out there.",
+          "One in twelve, for $60. Every time the ten came, you'd have to win nearly everything both of them have left.",
         ),
       ],
       "The draw was worth $15. It isn't worth $60. Deciding that before the turn card is what makes it easy.",
@@ -1381,13 +1393,13 @@ export const MULTIWAY: DrillItem[] = [
     act(
       "river",
       ["choose", ["value-bet", "inelastic"]],
-      "You made it $90 and they *both* came again. The river's the [Js]. $411 in the middle, $164 behind, two checks.",
+      "They *both* call that too. The river's the [Js]. $396 in the middle, $169 behind, two checks.",
       [
         check("wrong", "You have a full house."),
-        bet("wrong", "$40 into $411, to people who called $90.", 0.1),
-        shove("best", "$164 into $411. An ace isn't folding and a jack thinks it's Christmas."),
+        bet("wrong", "$40 into $396, to people who just called $85.", 0.1),
+        shove("best", "$169 into $396. An ace isn't folding and a jack thinks it's Christmas."),
       ],
-      "The board paired and it helped you. Three jacks pay, aces pay, and pocket aces would have mentioned it before the flop.",
+      "The board paired and gave you a full house. It gave ace-jack a bigger one, and if that's what he's got you'll pay him. There are six ways to have it, against a whole crowd of plain aces and other jacks. Pocket aces would have mentioned it before the flop.",
     ),
   ),
   drill(
@@ -1475,20 +1487,20 @@ export const MULTIWAY: DrillItem[] = [
       ["choose", ["draw", "barrel"], turn(2)],
       "Both call. The turn's the [2s]. Two checks, $103.",
       [
-        check("fine", "Take the free one. With a station in, nobody could argue."),
+        check("best", "Free. With a station in, nobody could argue."),
         bet(
           "best",
-          "$50. The rec can go now, and you still get there about a quarter of the time.",
+          "$50. The rec can go now. If they both stay you've put in a third of the money, and you win about a third of the time.",
           0.5,
         ),
         shove("wrong", "$166 with queen-high, at a woman who hasn't folded a pair since autumn."),
       ],
-      "Close. It wants the rec to fold and it's all right if he doesn't. If both of them were stations I'd check.",
+      "It's a wash. Twelve cards make the hand, and a queen or a jack is sometimes enough. The bet needs the rec to be able to fold. If both of them were stations I'd check.",
     ),
     act(
       "river",
       ["choose", ["bluff", "station"]],
-      "Both of them called *that*, too. The river's the [5d]. Queen-high, $253 in there, $116 behind. They check.",
+      "Say you bet the $50 and both of them called *that*, too. The river's the [5d]. Queen-high, $253 in there, $116 behind. They check.",
       [
         check("best", "Two people who called twice, and one of them doesn't fold pairs."),
         shove(
@@ -1773,7 +1785,7 @@ export const MULTIWAY: DrillItem[] = [
         ["choose", ["bet-sizing-tell", "value-bet"]],
         "Top pair, king kicker, on [Qc 8h 4d]. The rec who raised bets $15 into $41 and the station calls.",
         [
-          fold("wrong", "Top pair, last to act, and he's bet a third of the pot."),
+          fold("wrong", "Top pair, and he's bet a third of the pot."),
           call("fine", "Comfortable. It lets her see a turn cheaply with whatever that is."),
           raise(
             "best",
@@ -1781,7 +1793,7 @@ export const MULTIWAY: DrillItem[] = [
             0.6,
           ),
         ],
-        "Small from a rec leans towards a middling hand, and her call tells you next to nothing. You're ahead of the two of them often enough to want more in there.",
+        "Small from a rec leans towards a middling hand, and her call tells you next to nothing. You're ahead of the two of them often enough to want more in there. The big blind has only checked, so if he comes back to life, you can let it go.",
       ),
     ],
     [
@@ -1824,20 +1836,20 @@ export const MULTIWAY: DrillItem[] = [
             "$15 to you, $71 in there.",
             [
               fold("wrong", "It's 17%. You've got that."),
-              call("fine", "Quiet. The station gets to come along for $15, though."),
+              call("best", "The station pays with worse, and his tens and jacks stay in as well."),
               raise(
-                "best",
-                "To $65. She still pays with any queen or eight, and he lets tens and jacks go.",
+                "fine",
+                "To $65. She still pays with any queen or eight. He folds what you beat and keeps what beats you.",
                 0.6,
               ),
             ],
-            "The raise is for her, not for him. If he comes back over the top, or calls and bets the turn, he's got aces or ace-queen and you're done.",
+            "A nit who bets into three people has you beaten more than a third of the time: ace-queen, kings, aces. The rest is tens, jacks and ace-king, and a raise sends those home. So call, let her put her money in, and see if he bets again. If he does, you're done.",
           ),
         ],
-        "The raise stayed and the plan behind it changed. Against the rec you'd bet the turn again. If the nit's still there, you check.",
+        "The size stayed the same and stopped meaning the same thing. A small bet from the rec was a middling hand. From the nit it's just how much he bets.",
       ),
     ],
-    "The size of his bet told you when to fold. Who's calling told you when to raise.",
+    "The size of a bet tells you something once you know who's making it. His big one said fold, and his small one only said raise when he was a rec.",
   ),
   run(
     "one-bet-four-hands",
@@ -1851,7 +1863,10 @@ export const MULTIWAY: DrillItem[] = [
         "[Js 9s 5d]. You check from the big blind, the raiser bets $35, one call, one fold. $111. You've got [Jh Td].",
         [
           fold("best", "Top pair with a middling kicker, first to act, two people who like it."),
-          call("wrong", "24% needed and you've got about 18. The next two streets cost extra."),
+          call(
+            "wrong",
+            "24% needed and you've got well under 20. The next two streets cost extra.",
+          ),
           raise(
             "wrong",
             "It only gets action from better jacks and draws that are happy to see you.",
@@ -1896,7 +1911,7 @@ export const MULTIWAY: DrillItem[] = [
             ["choose", ["nut-draw", "pot-odds"]],
             "$35 to you.",
             [
-              fold("wrong", "Best draw, 24% needed, close to 40% in hand."),
+              fold("wrong", "Best draw, 24% needed, about 36% in hand."),
               call("best", "Cheap, and you want both of them there when it comes."),
               raise("fine", "It works when they fold and it isn't sunk when they don't.", 0.9),
             ],
@@ -1917,13 +1932,20 @@ export const MULTIWAY: DrillItem[] = [
             "$35 to you.",
             [
               fold("wrong", "You beat every jack there is."),
-              call("fine", "Then about half the deck comes and you're first to act."),
-              raise("best", "To $165. Jacks and draws both have to pay for that turn card.", 0.9),
+              call(
+                "best",
+                "24% needed and you've got about 30, without deciding to play for all $300 yet.",
+              ),
+              raise(
+                "fine",
+                "To $165 and there's $125 behind, so you're calling a shove as well. That's all right when it's jacks and draws, and not when it isn't.",
+                0.9,
+              ),
             ],
-            "It isn't a hand to go broke with if they both come over the top. But it's ahead today and it won't be by Thursday.",
+            "You beat most of what bets and most of what calls. You beat a lot less of what goes all in. So put in the $35 and look at the turn: a quiet card and a smaller bet is good news, and a spade with a big one isn't.",
           ),
         ],
-        "Same move as the set, different plan. Fives want the lot. Queens want this street and a look round.",
+        "The flush draw's play, for a different reason. That one called because it wanted company. This one calls to find out who's serious before the money goes in.",
       ),
     ],
     "The bet and the call said the same thing all four times. What changed is whether you wanted to hear it.",
@@ -1982,7 +2004,7 @@ export const MULTIWAY: DrillItem[] = [
             ["choose", ["thin-value", "kicker"]],
             "Two checks. $118.",
             [
-              check("fine", "Reasonable. You've got the smallest king there is."),
+              check("fine", "Reasonable. There's hardly a king that's worse."),
               bet(
                 "best",
                 "$35. The hands calling are still sevens and nines, and a king that beats you has stayed quiet twice.",
@@ -2006,20 +2028,23 @@ export const MULTIWAY: DrillItem[] = [
             ["choose", ["bluff-catcher", "pot-odds"]],
             "$60 to you, $238 in the middle.",
             [
-              fold("wrong", "One in five is all you need, and nobody's shown strength until now."),
+              fold(
+                "best",
+                "The bet could be light. The call is the trouble: he paid $60 behind it, and that's usually a king about as good as yours, or better.",
+              ),
               call(
                 "best",
-                "A worse king, two pair, a nine that got brave. You're good often enough at this price.",
+                "20% needed. If the bettor leads weak kings and this caller pays with sevens, you've got that, just.",
               ),
               shove("wrong", "Worse folds and better doesn't."),
             ],
-            "You checked the turn, so they think you've got nothing. Some of this is people helping themselves.",
+            "You checked the turn, so the bet may well be somebody helping himself. Nobody was bluffing the *second* man, though, and you have to beat him too. Heads-up this is an easy call. Three-way it's about level, and what decides it is how light the caller calls.",
           ),
         ],
-        "You stopped being the one asking. Your check on the turn is part of why they're betting, and it makes their bets lighter.",
+        "You stopped being the one asking. Your check on the turn is part of why he's betting. It has nothing to do with why the other one called.",
       ),
     ],
-    "On a quiet river work out who pays before how much, and don't be scared of a bet your own check invited.",
+    "On a quiet river, work out who pays before how much. And your check can invite a bet, but not the call behind it.",
   ),
   run(
     "seven-six-open-ender",
@@ -2056,7 +2081,7 @@ export const MULTIWAY: DrillItem[] = [
               fold("best", "Eight outs with one card to come is 17%. He's charging 24%."),
               call(
                 "wrong",
-                "You'd need about $200 more on the river, every time you hit. They've only got $135 each.",
+                "You'd need about $185 more on the river, every time you hit. They've only got $135 each.",
               ),
               shove("wrong", "They've both called or bet twice. No."),
             ],
@@ -2153,7 +2178,7 @@ export const MULTIWAY: DrillItem[] = [
                 "best",
                 "The raise could still be ace-jack having a go. A station shoving over a raise has a set or two pair.",
               ),
-              call("wrong", "35% needed. Kings beat both of them about one time in ten."),
+              call("wrong", "35% needed. Kings beat both of them about one time in seven."),
             ],
             "Against the raise alone, kings are close enough to look at the price. The shove is what settles it: she doesn't bet, never mind raise a raiser.",
           ),
@@ -2176,7 +2201,7 @@ export const MULTIWAY: DrillItem[] = [
         [
           fold(
             "best",
-            "19% needed. You win about 16% with all the cards out, and you won't get to all the cards for $30.",
+            "19% needed. Three hands like this flop and you beat all of them about one time in nine.",
           ),
           call("wrong", "“I have to, look at the pot.” Look at who made it."),
           raise("wrong", "Three people have something. One of them has a better jack.", 0.8),
@@ -2197,10 +2222,7 @@ export const MULTIWAY: DrillItem[] = [
             "$30 to you, $101 in the middle. You need 23% now.",
             [
               fold("best", "Two people to beat, from the front, with that kicker."),
-              call(
-                "fine",
-                "You're about a point short, so it's no disaster. The next two streets are where it goes wrong.",
-              ),
+              call("wrong", "You're six points short, and there are two more streets to pay for."),
               raise("wrong", "Into two hands with something in them.", 0.8),
             ],
             "You win a bit more often and you pay a bit more for it. Still no.",
@@ -2269,21 +2291,18 @@ export const MULTIWAY: DrillItem[] = [
             ["choose", ["set", "bluff-catcher"]],
             "Same bet, same call. $45 to you.",
             [
-              fold("wrong", "You beat two pair, kings and anybody curious. 20% is all you need."),
-              call(
-                "fine",
-                "Good most of the time. King-queen and the smaller hands would have paid more.",
-              ),
+              fold("wrong", "It's a set, for a quarter of the pot."),
+              call("best", "You beat two pair, kings and curiosity, and 20% is all it takes."),
               raise(
-                "best",
-                "To $135. King-queen, kings and fours look you up more often than a flush does.",
+                "fine",
+                "To $135. King-queen might pay you. Every flush will, and there are a lot of those.",
                 0.4,
               ),
             ],
-            "A bet and a call isn't a flush every time. Two people like something, and three sevens beats most somethings.",
+            "A bet and a call isn't a flush every time, so three sevens is plenty for $45. Then ask who calls a raise. It's king-queen and people with two hearts, in about equal numbers, and if one of them shoves you have to let it go.",
           ),
         ],
-        "The raise stayed. What changed is what you do next: with the flush you'd think about calling a shove, and with the sevens you wouldn't.",
+        "With the flush, the people who call a raise are mostly behind you. With the set it's about half of them. Same bet, same call, and the raise has stopped earning anything.",
       ),
       twist(
         "raised",
@@ -2322,13 +2341,13 @@ export const MULTIWAY: DrillItem[] = [
     paint(
       "range",
       ["read", ["nit", "range"]],
-      "[Kd 8s 3h]. A loose player bets $25, and a nit who'd called a $10 raise calls it cold with someone still behind him. He'd have re-raised aces, kings and queens before the flop. Paint what he can have.",
+      "[Kd 8s 3h]. A loose player bets $25, and a nit who'd called a $10 raise calls it cold with someone still behind him. Before the flop he re-raises aces, kings and queens, and only calls with ace-king. Paint what he can have.",
       {
-        must: "88, 33, AKo, KQs, KJs",
+        must: "88, 33, AK, KQs",
         not: "22, 44-77, QJs, JTs, T9s, 98s, A5s, QJo",
         dead: "Kd 8s 3h",
       },
-      "Sets, and kings with a good kicker. Nines to jacks are left free: some nits call once and some don't. Everything smaller went in the muck, and he's the reason your king-ten should go with it.",
+      "Sets, and kings with a good kicker. King-jack is left free, and so are nines to jacks: some nits call once and some don't. Everything smaller went in the muck, and he's the reason your king-ten should go with it.",
     ),
   ),
   drill(
@@ -2429,24 +2448,6 @@ export const MULTIWAY: DrillItem[] = [
         no("ace", "[Ad]", "Top two. An ace-high that called you just fell in love, too."),
       ],
       "Go through what *called*: hearts, nines, worse kings, queen-jack. A card's bad when it finishes one of those. A big card that helps none of them is nothing to worry about.",
-    ),
-  ),
-  drill(
-    "say-the-three-way-plan",
-    spot["tens-low-flop"],
-    tags(3, "flop", "in", "single", "normal", ["rec"]),
-    say(
-      "plan",
-      ["goal", ["overpair", "line"]],
-      "Your tens on [8h 5d 3c], two recs, both checked. Say what you'll bet now, what you'll do on a turn queen, and what you'll do if one of them raises.",
-      [
-        "Bet something an eight or a five calls, about $25",
-        "On a queen, slow down unless they've both shown they've got less",
-        "A rec's raise into two people is two pair or a set mostly, so fold",
-        "It's a two-street hand, and not one for the whole $200",
-      ],
-      "I bet $25 because eights and sevens pay. If a queen comes and I had two callers, I check and see if I can get there cheaply. If a brick comes I bet again. If one of them raises me, that's not an eight, and I'm done.",
-      "The value of saying it now is that the raise doesn't catch you out. You already know what it means.",
     ),
   ),
 ];

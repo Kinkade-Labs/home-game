@@ -310,15 +310,6 @@ const spot = hands({
       river: { card: "Jh", acts: "BB bet 60" },
     },
   },
-  "tens-under-a-queen": {
-    hero: "CO",
-    cards: "Td Ts",
-    villains: { HJ: { type: "rec" }, BTN: { type: "station" }, BB: { type: "rec" } },
-    line: {
-      pre: "HJ raise 10, CO call, BTN call, SB fold, BB call",
-      flop: { cards: "Qh 7c 3d", acts: "BB check, HJ bet 25" },
-    },
-  },
   "ace-ten-diamonds-opens": {
     hero: "HJ",
     cards: "Ad Td",
@@ -512,7 +503,9 @@ export const MIDDLE_SEAT: DrillItem[] = [
                 "fine",
                 "For $10 you might flop two pair. You might flop an ace and wish you hadn't.",
               ),
-              raise("wrong", "He folds ace-jack and thanks you with the rest.", { to: 35 }),
+              raise("wrong", "He folds the little you beat and thanks you with the rest.", {
+                to: 35,
+              }),
             ],
             "It feels tight to fold ace-queen. It's his raise that's tight.",
           ),
@@ -580,7 +573,7 @@ export const MIDDLE_SEAT: DrillItem[] = [
         ),
         shove("wrong", "He's been waiting for this since he sat down."),
       ],
-      "He could have folded and nobody would have noticed. Take the squeeze as a good idea that ran into the one hand it shouldn't have.",
+      "He could have folded and nobody would have noticed. Give him a few queens and ace-kings as well and you only just get to the price, out of position. Take the squeeze as a good idea that ran into the one hand it shouldn't have.",
     ),
   ),
   drill(
@@ -601,12 +594,12 @@ export const MIDDLE_SEAT: DrillItem[] = [
       [
         fold(
           "best",
-          "Jacks and up, tens, ace-king, ace-queen: you've got about 35% against that, from the front.",
+          "Jacks and up, ace-king, the suited ace-queens: you've got about 35% against that, and you'd be playing it from the front.",
         ),
         call("fine", "With $240 behind, a ten pays well. It has to come, though."),
         shove("wrong", "He folds what you beat and calls with what beats you."),
       ],
-      "It's close as a sum, and then two things push it over: you go first on three streets, and she hasn't decided yet. If it were the maniac making it $60, you'd be getting it in.",
+      "As a sum it's level, and then two things push it over: you go first on three streets, and she hasn't decided yet. If he does this with every ace-queen, or he's the maniac, it changes.",
     ),
   ),
   drill(
@@ -715,7 +708,7 @@ export const MIDDLE_SEAT: DrillItem[] = [
         ),
         call(
           "wrong",
-          "27% needed. Against his shove alone you'd win maybe 30%. With her in as well it's under 20.",
+          "27% needed. Against his shove alone you'd win about one time in ten. With her in as well, you'd be embarrassed to ask.",
         ),
       ],
       "Big pots feel like they should be fought over. This one's between two other people, and you've got one pair and no club.",
@@ -748,11 +741,11 @@ export const MIDDLE_SEAT: DrillItem[] = [
         fold("fine", "King-nine and nines are real, and she's still to act."),
         call(
           "best",
-          "22% needed. King-queen and king-jack bet here too, and half his nines went when that one landed.",
+          "22% needed. King-queen and king-jack bet here too, and there are only two nines left for him to have.",
         ),
         shove("wrong", "$218 folds the worse kings and gets called by the nines."),
       ],
-      "One of the nines he could have is now lying on the table. You're not thrilled, and at that price you don't have to be.",
+      "He had three nines to choose from on the flop and now he's got two. The call rests on him betting a plain king here. If he's the sort who checks king-queen when the board pairs, fold. And she can still raise behind you, which would be the end of it.",
     ),
   ),
   run(
@@ -920,7 +913,7 @@ export const MIDDLE_SEAT: DrillItem[] = [
       [
         check(
           "best",
-          "Spades got there and so did every eight, and the eights were your customers.",
+          "A running flush got there and so did every eight, and the eights were your customers.",
         ),
         bet(
           "fine",
@@ -1045,10 +1038,10 @@ export const MIDDLE_SEAT: DrillItem[] = [
         ),
         shove(
           "best",
-          "All in. He folds some of what beats a call, and when he doesn't you've got nine hearts.",
+          "All in. Jacks and small draws have to pay up or go, and when he's got you beaten there are still nine hearts.",
         ),
       ],
-      "Top pair and the best flush draw together is about as good as a hand gets without being finished. You're ahead of his jacks, you're live against his sets, and both of those are better with all the money in.",
+      "Top pair and the best flush draw together is about as good as a hand gets without being finished. You're ahead when he's got one pair and you're live when he's got a set, and both of those are better with all the money in.",
     ),
   ),
   drill(
@@ -1113,7 +1106,7 @@ export const MIDDLE_SEAT: DrillItem[] = [
         check("fine", "A free card's nice too. You're the one with something to build, though."),
         bet(
           "best",
-          "$25. You're a favourite against each of them and you don't care who calls.",
+          "$25. You're not far off even with a pair of queens and well ahead of the rest, so you don't care who calls.",
           0.6,
         ),
         bet(
@@ -1204,14 +1197,17 @@ export const MIDDLE_SEAT: DrillItem[] = [
       ["choose", ["overcard", "bluff-catcher"]],
       "The station and the big blind call, the raiser's out. The turn's the [Kh], and the big blind bets $60 into $101. She's still behind you.",
       [
-        fold("fine", "You've got second pair and someone still to come. It isn't cowardly."),
-        call(
+        fold(
           "best",
-          "Which king called $20 on nine-five-deuce? He's got a nine, a draw that picked up hearts, or two small pair.",
+          "King-nine, king-five and king-deuce all called $20 with a pair, and she still hasn't spoken.",
+        ),
+        call(
+          "fine",
+          "27% needed. If he bets nines and fresh heart draws into two people, you've got it.",
         ),
         shove("wrong", "$170 with second pair turns a decent call into a bad bluff."),
       ],
-      "27% needed. Two pair's in there, and it isn't enough of it. If he bets big again on a blank river, that's when you let it go.",
+      "A king looks harmless when you ask who'd call $20 on nine-five-deuce with one. The answer is anyone whose other card was a nine, a five or a deuce. Add the sets and you're only level on the price, before she calls or he bets the river. If you've seen this man lead out with one pair, call.",
     ),
   ),
   drill(
@@ -1233,7 +1229,7 @@ export const MIDDLE_SEAT: DrillItem[] = [
         no("king-ten", "King-ten", "That's a call. He's got a whole table behind him."),
         no("tens", "Tens", "A pair under the king doesn't raise a bettor."),
       ],
-      "He raised a man who bet into four people, with two still to come. One pair doesn't feel like doing that.",
+      "He raised a man who bet into three people, with two still to come. One pair doesn't feel like doing that.",
     ),
     act(
       "move",
@@ -1275,32 +1271,9 @@ export const MIDDLE_SEAT: DrillItem[] = [
       [
         fold("wrong", "You've made a flush and he bets jacks and kings here too."),
         call("fine", "You beat most of what he's got. He'd have paid more."),
-        raise(
-          "best",
-          "To $230. King-jack, sets and stubborn kings all pay, and the others have to have it to come along.",
-          0.7,
-        ),
+        raise("best", "To $170. King-jack and the sets pay, and so do some stubborn kings.", 0.45),
       ],
-      "It's checked through on the turn, so nobody's been slow-playing much. A rec who leads the river here has a jack or a king far more often than two bigger hearts. If one of the others re-raises, that's the ace, and you can go.",
-    ),
-  ),
-  drill(
-    "tens-under-a-queen",
-    spot["tens-under-a-queen"],
-    tags(1, "flop", "middle", "single", "normal", ["rec", "station"]),
-    act(
-      "move",
-      ["choose", ["showdown-value", "multiway"]],
-      "[Td Ts] on [Qh 7c 3d]. The raiser bets $25 into $41. The station and the big blind are behind you.",
-      [
-        fold(
-          "best",
-          "He bets into three people with a queen or better, and she's coming whatever he's got.",
-        ),
-        call("wrong", "27% needed. Against a queen you've got two outs."),
-        raise("wrong", "To find out where you are. You're behind.", 0.8),
-      ],
-      "One on one it's a call, because he bets plenty of hands that missed. He leaves most of those out when there are three of you.",
+      "The turn got checked through, so nobody's been slow-playing much. A rec who leads the river here has king-jack or a stubborn king more often than two bigger hearts. It isn't the biggest flush, though, so ask for more and not for everything. If anybody re-raises, you can go.",
     ),
   ),
   drill(
@@ -1327,7 +1300,10 @@ export const MIDDLE_SEAT: DrillItem[] = [
           "best",
           "She calls. That's all she does. She's just put in $156, on the card that pairs the eight.",
         ),
-        call("wrong", "34% needed. You've got about half that, and there's still the button."),
+        call(
+          "wrong",
+          "34% needed. You've got something like one time in ten, and there's still the button.",
+        ),
       ],
       "From a maniac you'd call and be pleased. From her, a bet is the news. Plenty of what she called the flop with was an eight.",
     ),
@@ -1600,7 +1576,7 @@ export const MIDDLE_SEAT: DrillItem[] = [
               call("best", "Any club is the best hand, and the whale pays for clubs."),
               raise(
                 "best",
-                "To $165. You've got nine clean outs and sometimes an ace, and he does fold now and then.",
+                "To $165. You've got nine outs and sometimes an ace, and he does fold now and then.",
                 0.8,
               ),
             ],
@@ -1780,8 +1756,8 @@ export const MIDDLE_SEAT: DrillItem[] = [
               fold("wrong", "18% needed, and small from a rec leans weaker."),
               call("best", "Cheap, and tens and jacks are more likely than they were."),
               raise(
-                "best",
-                "To $65. He folds a lot after a bet that small. If he doesn't, slow down: the kings that stay are mostly better than yours.",
+                "fine",
+                "To $65. He folds a lot after a bet that small. The kings that don't fold are mostly better than yours.",
                 0.8,
               ),
             ],
@@ -1976,7 +1952,7 @@ export const MIDDLE_SEAT: DrillItem[] = [
                 "best",
                 "The button's got a big hand, and $240 isn't enough behind for a flush that comes one time in sixteen by the river.",
               ),
-              call("wrong", "26% needed. You've got about 23, and an ace on the flop is a trap."),
+              call("wrong", "26% needed. You've got about 20, and an ace on the flop is a trap."),
               raise("wrong", "Ace-five, against someone who hardly ever does this.", { to: 170 }),
             ],
             "You called $10 for a $10 flop. It isn't one any more, and the $10's gone.",
@@ -2089,20 +2065,20 @@ export const MIDDLE_SEAT: DrillItem[] = [
         ),
         yes(
           "short",
-          "Someone with $45 who's been shoving",
-          "$10 becomes $45, and it won't be paid back by a set.",
+          "A maniac in the cutoff",
+          "He won't call $10, he'll make it $50. You wanted a cheap ticket.",
         ),
         no(
           "station",
           "A station in the big blind",
           "She calls. You want her there when a seven comes.",
         ),
+        no("nit", "A nit on your left", "He re-raises about once a night, and you'll believe him."),
         no(
-          "nit",
-          "A nit in the small blind",
-          "He re-raises about once a night, and you'll believe him.",
+          "whale",
+          "A whale in the small blind",
+          "More money in the middle, and he pays off sets.",
         ),
-        no("whale", "A whale in the cutoff", "More money in the middle, and he pays off sets."),
       ],
       "Callers behind you are good for a small pair, and raisers aren't. Look for the second kind before the chips leave your hand.",
     ),
