@@ -25,6 +25,10 @@ never edit them here. Open work is in the [workspace tracker](../../../hq-home/t
   no I/O. The table's Durable Object (`apps/worker/src/table-room.ts`) only stores, times and
   sends. A new game type is a rules package and a new side game a plug-in; both must pass the
   conformance suites (`packages/dealer/src/conformance.ts`), and nothing else changes.
+- **Training teaches; it never leaks or counts.** Practice tables and the Stack Builder follow the cards rule
+  too: a bot decides from its own view, and its cards leave the server only when shown or the hand's over.
+  Lessons are our own words: no names of coaches, videos or friends. A `best` answer needs a sum or a read
+  that's on screen, not a bot's habit. Read [the README's Training part](README.md#training) first.
 - **The game log is append-only** and records only what the table saw. The one exception is an
   admin's account merge, which changes only whose name is on past entries (`renamePlayer`,
   `packages/dealer/src/rename.ts`). Stats, replays, past

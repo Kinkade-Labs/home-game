@@ -229,6 +229,15 @@ as the code uses them.
   about. Finishing it finishes the module.
 - **Review**: something you've answered, back again when it's **due**: tomorrow after a miss, then 1, 3, 7,
   16 and 35 days out as you keep getting it right (`schedule`). A daily hand never comes back.
+- **Practice bank**: drills that belong to no lesson, for reps in spots we play a lot. Found in the drills hub.
+- **Route**: a short list of lessons picked for a reason ("An hour before Friday"), followed in its own order.
+- **Arena**: a practice table you fill with bots by player type. A **mystery** bot's type is kept back until you
+  guess it.
+- **Range after a line**: the hands a type of player could hold given what they did in public. Never what a bot
+  actually had.
+- **Stack Builder**: the day's five hands, the same for everyone, with one stack carried through. A **setup** is
+  one written hand with its coach's notes; the **pool** is all of them. One **scored run** a day; more are practice.
+- **Staked**: put back up to a playing stack after going broke in the Stack Builder. It comes off your score.
 
 ## Mini Games
 

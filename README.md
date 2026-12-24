@@ -190,7 +190,28 @@ or a deploy moved its file) says so and offers a way back (`apps/web/src/trouble
 `pickSession` builds a drill session: reviews that are due, then more of what you're weak at, then
 something new, mixed up and with the rivers last.
 
-<!-- To write as they land: the lessons and how to add one, the practice arena and its bots, the daily Stack Builder. -->
+**Practice bank.** `src/content/bank` holds extra drills that belong to no lesson (multiway and limped pots,
+the middle seat, bomb pots and straddles). Only the drills hub loads it.
+
+**The arena** (`/training/arena`): a practice table you fill with bots by player type, or with mystery ones to
+work out. It's a practice table like the rest (`apps/worker/src/practice-arena.ts` has its setup and who may
+be told what), so nothing at it counts. After a hand it shows what each opponent could have had, street by
+street: worked out from the public action and how their type plays, never from their cards.
+
+**The bots** (`packages/training/src/bots`): `policy` gives each action's odds from what that player can see,
+`decide` picks one, and `rangeAfter` runs the same policy over every hand they might hold. They're our guess
+at how people play, not evidence of it: a lesson's sum beats a bot. After changing them run the lab
+(`bun scripts/bot-lab.ts` in `packages/training`) and keep `players.ts`, which people read, in step.
+
+**The Stack Builder** (`/training/daily`): the same five hands for everyone each day, one stack carried through
+them, against bots holding real cards. The Worker plays it (`apps/worker/src/stack.ts`): the browser sends
+moves and gets back only what a player may see. The same line gets the same answer for everyone. The day is
+New York's (`DAY_ZONE`). Hands are in `packages/training/src/stack/pool`, with
+[a guide](packages/training/src/stack/AUTHORING.md); `bun scripts/stack.ts check` checks them.
+
+**Changing content.** From `packages/training`: `bun scripts/check.ts <module>` proves a module (every hand
+deals, every sum adds up, one change per what-if) and `bun scripts/show.ts <lesson or spot>` prints it with
+its numbers. The checker can't tell whether the poker is right. Somebody has to.
 
 ## Sit and go
 

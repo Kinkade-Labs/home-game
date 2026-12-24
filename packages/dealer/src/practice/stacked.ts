@@ -1,7 +1,8 @@
 /**
  * PRACTICE ONLY: a stacked deck, so a demo hand deals the cards it's about. Real games never use
  * this: their tables (apps/worker/src/table-room.ts) shuffle with `cryptoRandom()` and nothing
- * else. Only the practice table (apps/worker/src/practice-room.ts) and the tests import it.
+ * else. The practice table (apps/worker/src/practice-room.ts), training's spots and daily hands
+ * (packages/training) and the tests import it.
  */
 import { type Card, cards, freshDeck } from "../cards";
 import { type Random, seededRandom } from "../shuffle";
