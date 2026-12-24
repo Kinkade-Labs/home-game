@@ -492,7 +492,7 @@ export const lateRaiseLesson: Lesson = {
               },
             ],
             explain:
-              "One condition. If the river's a blank and they bet big, you're finished, two pair or not. A jack makes you a full house that beats all of this. An ace makes one too, and only ace-king's is bigger. A raise and then a big river bet is where king-jack drops out of the list. With ace-queen you'd fold right now. It loses to all of this list and wins 12% of the time, nearly always by catching a ten.",
+              "One condition. If the river's a blank and they bet big, you're finished, two pair or not. A jack makes you a full house that beats all of this. An ace makes one too, and only ace-king's is bigger. A raise and then a big river bet is where king-jack starts dropping out of the list, and it was only just enough with all six in. With ace-queen you'd fold right now. It loses to all of this list and wins 12% of the time, nearly always by catching a ten.",
           },
         },
         {
@@ -986,7 +986,7 @@ export const lateRaiseLesson: Lesson = {
               id: "call",
               act: "call",
               verdict: "wrong",
-              why: "You'd be paying $250 to beat king-jack, and king-jack checks this river.",
+              why: "You'd be paying $250 to beat king-jack. Even if all six of them bet again, you win 24% and you need 27.",
             },
             {
               id: "raise",
@@ -996,7 +996,7 @@ export const lateRaiseLesson: Lesson = {
             },
           ],
           explain:
-            "The turn call was good and so is this. They're the same plan. The expensive version is the one where you call $65 because it's cheap and then $250 because you called $65.",
+            "Some people do fire king-jack again here, and once in a while you'll be shown it. There still aren't enough of them next to queen-ten and fours. The turn call was good and so is this. They're the same plan. The expensive version is the one where you call $65 because it's cheap and then $250 because you called $65.",
         },
       ],
     },

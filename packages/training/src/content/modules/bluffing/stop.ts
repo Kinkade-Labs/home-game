@@ -1019,13 +1019,13 @@ export const stop: Lesson = {
               act: "bet",
               size: 0.66,
               verdict: "best",
-              why: "It needs 40%. The missed draws and small pairs are about half of him.",
+              why: "It needs 40%. The missed draws, the sevens and the small pairs come to a little more than that, if he lets them go.",
             },
             {
               id: "all-in",
               act: "allin",
               verdict: "wrong",
-              why: "$248 into $105 needs 70%. His tens make that impossible by themselves.",
+              why: "$248 into $105 needs 70%, so half his tens would have to go too. Some will, for that much. You'd be betting your stack on how many.",
             },
           ],
           explain:

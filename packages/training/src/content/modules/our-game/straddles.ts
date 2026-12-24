@@ -343,9 +343,9 @@ export const straddles: Lesson = {
             { say: "Blinds and straddle", sum: "1 + 2 + 4", is: 7, unit: "$" },
             { say: "Folds you need", sum: "14 / (14 + 7)", is: 67, unit: "%" },
             {
-              say: "Two recs and a rec who straddled all fold",
-              sum: "0.70 * 0.54 * 0.64",
-              is: 24,
+              say: "Say a rec in the small blind folds 70%, and the big blind and the straddler half the time each",
+              sum: "0.7 * 0.5 * 0.5",
+              is: 17.5,
               unit: "%",
             },
           ],
@@ -657,7 +657,7 @@ export const straddles: Lesson = {
               id: "fold",
               act: "fold",
               verdict: "best",
-              why: "The nit will give it up. The other two won't, often enough: all three fold about a third of the time and you need two thirds.",
+              why: "The nit will give it up. The other two won't, often enough: all three fold less than a third of the time and you need two thirds.",
             },
             {
               id: "call",
@@ -674,7 +674,7 @@ export const straddles: Lesson = {
             },
           ],
           explain:
-            "With two nits in the blinds instead, it goes through about two times in three and it's worth a try. More money in the middle doesn't help if more people are guarding it.",
+            "With two nits in the blinds instead, it goes through more often than not and king-seven wins some of the rest, so it's worth a try. More money in the middle doesn't help if more people are guarding it.",
         },
       ],
     },

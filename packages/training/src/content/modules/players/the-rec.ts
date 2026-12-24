@@ -1005,7 +1005,7 @@ export const THE_REC: Lesson = {
               act: "bet",
               size: 3,
               verdict: "wrong",
-              why: "It folds the same hands for four times the price.",
+              why: "It'll work. It folds a few more hands than $16 does, and costs four times as much when it doesn't.",
             },
           ],
           explain:

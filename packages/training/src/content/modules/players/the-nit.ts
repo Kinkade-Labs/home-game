@@ -404,18 +404,18 @@ export const THE_NIT: Lesson = {
                 why: "Up to $45 or so is something a jack can afford.",
               },
               {
-                upTo: 0.6,
+                upTo: 0.85,
                 verdict: "fine",
-                why: "King-jack is sighing. You'll get paid less often and be behind a little more when you are.",
+                why: "King-jack is sighing. More of the jacks go and the ones that stay pay more, so it comes out about the same with a lot less certainty.",
               },
               {
                 upTo: 1.2,
                 verdict: "wrong",
-                why: "The jacks fold, and the sevens and full houses thank you.",
+                why: "Now most of the jacks go, and the sevens and full houses thank you.",
               },
             ],
             explain:
-              "$30 gets called by most of the jacks and by a pair of queens. At $90 they call maybe one time in six, and a lot of those are sevens. Against a caller you'd triple this without thinking.",
+              "$30 gets called by nearly every jack and by a pair of queens. At $90 they call less than half the time, and the sevens are always in that half. The small bet doesn't earn much more than a middling one. It just doesn't need you to be right about how stubborn they are with a jack. Against a caller you'd triple it without thinking.",
           },
         },
         {
@@ -673,14 +673,14 @@ export const THE_NIT: Lesson = {
                       act: "bet",
                       size: 0.27,
                       verdict: "best",
-                      why: "The one bet a jack can still say yes to.",
+                      why: "Nearly any jack can say yes to it.",
                     },
                     {
                       id: "big",
                       act: "bet",
-                      size: 0.8,
+                      size: 1.1,
                       verdict: "wrong",
-                      why: "They fold what you beat. If they don't fold, you'd rather they had.",
+                      why: "Most of what you beat folds. The sevens don't.",
                     },
                   ],
                   explain:

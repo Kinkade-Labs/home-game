@@ -537,7 +537,7 @@ export const CHECKPOINT: DrillItem[] = [
             id: "shove",
             act: "allin",
             verdict: "wrong",
-            why: "Three and a half times the pot. They fold everything you could have been paid by.",
+            why: "Three and a half times the pot. Now and then a set looks you up. Everything else you could have been paid by is gone.",
           },
         ],
         explain:

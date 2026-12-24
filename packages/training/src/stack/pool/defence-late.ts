@@ -314,7 +314,7 @@ const flushOnPairedBoard: StackSetup = {
       },
     ],
   },
-  again: [{ holds: { CO: "7s 7h" } }, { holds: { CO: "Ad 8d" } }],
+  again: [{ holds: { CO: "7s 7h" } }],
 };
 
 const limpedOverbet: StackSetup = {

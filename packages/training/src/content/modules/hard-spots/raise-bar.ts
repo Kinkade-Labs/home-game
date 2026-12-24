@@ -84,7 +84,7 @@ const thinRaiser = vary(raised, {
     },
   },
 });
-const raisedKing = vary(raised, { id: "hard-spots.king-nine-thin-raised", cards: "Kh 9h" });
+const raisedFours = vary(raised, { id: "hard-spots.fours-thin-raised", cards: "4c 4s" });
 
 const aceQueen: Spot = {
   id: "hard-spots.ace-queen-high-river",
@@ -632,35 +632,30 @@ export const raiseBar: Lesson = {
             "The raise got much weaker, and your nine still doesn't beat it. And knowing they fold kings didn't help, because a third of the range isn't kings.",
           ),
           twist(
-            "king-nine",
+            "fours",
             "cards",
-            "Back to the first person, who hasn't raised a river. You've got [Kh 9h]: two pair.",
-            { spot: raisedKing },
+            "Back to the first person, who hasn't raised a river. You've got [4c 4s], and the river gave you a set.",
+            { spot: raisedFours },
             act(
-              "king-nine-move",
+              "fours-move",
               { think: "choose", on: ["showdown-value", "bluff-catcher"] },
               "$60 to call.",
               [
-                move(
-                  "fold",
-                  "fold",
-                  "wrong",
-                  "You're ahead of the smaller two pairs, and you only need 28%.",
-                ),
+                move("fold", "fold", "wrong", "You beat all the two pairs, and you only need 28%."),
                 move(
                   "call",
                   "call",
                   "best",
-                  "King-six, king-four, king-deuce and six-four are seven combos. Sets are nine.",
+                  "King-six, king-deuce, nine-six and six-four, all suited, and pocket deuces: 11 combos. Sixes, nines and five-three suited, which just made a straight, are ten.",
                 ),
                 move(
                   "jam",
                   "allin",
-                  "wrong",
-                  "The hands you beat are the ones that might get away.",
+                  "fine",
+                  "If all 21 pay you're a small favorite. If the little two pairs get away, you aren't.",
                 ),
               ],
-              "Seven in 16 is 44%. Two pair still beats some of what raises, so it still has something to show down.",
+              "11 in 21 is 52%. Some people only call with the small two pairs. Take out half of them, and half the deuces, and you still win about 35%.",
             ),
             "The raise is just as strong. This time you've got a hand that beats part of it, and that's all “showdown value” ever meant.",
           ),

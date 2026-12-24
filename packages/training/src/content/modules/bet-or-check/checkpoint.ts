@@ -419,7 +419,7 @@ export const CHECKPOINT: DrillItem[] = [
             act: "bet",
             size: 0.4,
             verdict: "wrong",
-            why: "What calls $40 has you beaten about six times in seven.",
+            why: "A better queen calls $40, and there isn't much else over there that does.",
           },
         ],
         explain:

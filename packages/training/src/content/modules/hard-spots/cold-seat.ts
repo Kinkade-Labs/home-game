@@ -258,7 +258,7 @@ export const coldSeat: Lesson = {
         ),
       ),
       text(
-        "So you need two guesses, and one of them is usually easy. With a station behind you it's hers. With a nit behind you it's nearly zero, and you raise without doing any of this.\n\n**Where the money's sitting** showed you this on a flop, with a set, where nobody could count anything exactly. On the river you can.",
+        "So you need two guesses, and one of them is usually easy. With a station behind you it's hers. With a nit behind you it's nearly zero, and you raise without doing any of this.\n\nHis one in four is about **him**: he checks one pair here, so anything that isn't a flush is a miss. Plenty of regs bet sets and a good queen on this river too, and some of those pay. Once you think he's paying four times in ten, raise, station or no station.\n\n**Where the money's sitting** showed you this on a flop, with a set, where nobody could count anything exactly. On the river you can.",
       ),
       trap(
         "“I've got the nuts, I have to raise”",

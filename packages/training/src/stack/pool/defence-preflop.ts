@@ -322,8 +322,14 @@ const minRaiseBlind: StackSetup = {
           },
           {
             act: "raise",
+            to: [14, 26],
+            grade: "fine",
+            say: "Now and then all three let it go and you pick up $15. The rest of the time you've got nine-high in a much bigger pot, first to act, against whoever liked their hand. You could have had the same flop for $2.",
+          },
+          {
+            act: "raise",
             grade: "leak",
-            say: "Three people who like seeing flops will see this one too, for more money, and you'll have nine-high and go first.",
+            say: "Make it a little more and all three come along, so you've built a pot with nine-high and you go first. Make it a lot more and you're risking a pile of chips to win $15, and the hands that stay have you beat.",
           },
         ],
       },

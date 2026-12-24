@@ -305,7 +305,7 @@ export const afterTheRaise: Lesson = {
                 id: "shove",
                 act: "allin",
                 verdict: "fine",
-                why: "Half of them call, so it isn't silly. The other half were going to lose to you for free.",
+                why: "The jacks call, and a few of the draws, so it isn't silly. The rest were going to lose to you for free.",
               },
             ],
             explain:

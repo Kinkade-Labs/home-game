@@ -775,14 +775,14 @@ export const threeBetCaller: Lesson = {
             {
               id: "fold",
               act: "fold",
-              verdict: "fine",
-              why: "Cautious. They do bet ace-king here once, so you'd be giving up a bit.",
+              verdict: "best",
+              why: "If this nit checks ace-king more often than they bet it, you're up against 18 combos of bigger pairs and not much else.",
             },
             {
               id: "call",
               act: "call",
               verdict: "best",
-              why: "Ace-king bets this flop and usually stops on the turn. If the $125 comes in, you can let it go.",
+              why: "If ace-king bets here half the time or more, you've got the price. It usually stops on the turn, and if the $125 comes in you can let it go.",
             },
             {
               id: "all-in",
@@ -792,7 +792,7 @@ export const threeBetCaller: Lesson = {
             },
           ],
           explain:
-            "“Overpair, two pots behind, get it in” is right against most people. Being shallow makes one pair a stack hand when worse hands come along. A nit leaves those at home.",
+            "It all hangs on ace-king. The call needs 26%. If they bet all their big pairs and half their ace-kings, you win about 28%. If it's only a quarter of the ace-kings, it's 20%. Plenty of nits fire once with it and plenty don't, so until you've seen this one do it, take either.\n\nShoving isn't close. “Overpair, two pots behind, get it in” is right against most people, because worse hands come along. A nit leaves those at home.",
         },
       ],
     },

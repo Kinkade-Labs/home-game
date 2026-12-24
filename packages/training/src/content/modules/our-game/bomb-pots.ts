@@ -246,7 +246,7 @@ export const bombPots: Lesson = {
             },
             {
               think: "predict",
-              text: "Call, and three more people get a price. Make it $90 and those three mostly leave, the whale stays half the time, and the draws pay too much.",
+              text: "Call, and three more people get a price. Make it $90 and those three mostly leave, the whale probably doesn't, and the draws pay too much.",
             },
             { think: "choose", text: "So raise, to $90." },
           ],
@@ -656,7 +656,7 @@ export const bombPots: Lesson = {
                       act: "bet",
                       size: 0.66,
                       verdict: "best",
-                      why: "$10. They both fold about half the time, and fives and draws pay when they don't.",
+                      why: "$10. Sometimes they both fold, and when they don't it's fives and draws that pay.",
                     },
                     {
                       id: "big",

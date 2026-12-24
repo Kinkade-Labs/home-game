@@ -204,13 +204,7 @@ const monotoneAces: StackSetup = {
       },
     ],
   },
-  again: [
-    { holds: { CO: "Jc Js" } },
-    {
-      holds: { CO: "Ah Qs" },
-      luck: "One heart, a big one, and a straight draw to go with it. That was a coin flip, and folding aces to it will annoy you all week. It was one of the good cases. There are more of the bad ones.",
-    },
-  ],
+  again: [{ holds: { CO: "Jc Js" } }, { holds: { CO: "Ah Kh" } }],
 };
 
 const nitRaisesABet: StackSetup = {

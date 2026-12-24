@@ -44,7 +44,7 @@ decision, with a few rules of its own:
   the big blind, then the next seat; three-handed it's the button), and each is twice the one
   before, so there's no amount to write and it grows with the stakes. A $200 `stack` is fifty
   straddles deep. With the option, your move is a `check` or a `raise`, never a `bet`. Our bots
-  still defend their own straddle like a cold call, so don't rest a grade on how often it folds.
+  defend their own straddle about as they'd defend a big blind.
 - **Take over early.** The flop or before it, mostly. The turn or river when that one decision is
   the hand.
 - **Name everybody who matters** and give each of them cards in `holds`. Anyone else folds when it's

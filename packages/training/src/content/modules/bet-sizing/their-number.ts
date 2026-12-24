@@ -292,7 +292,7 @@ export const theirNumber: Lesson = {
                 id: "value",
                 label: "A value bet, and a big one",
                 verdict: "best",
-                why: "If no price folds a worse hand, you've found someone to charge.",
+                why: "If a big price doesn't fold a worse hand, you've found someone to charge.",
               },
               {
                 id: "thin",
@@ -302,7 +302,7 @@ export const theirNumber: Lesson = {
               },
             ],
             explain:
-              "“Nothing folds” is an answer. Whatever you're holding, if it beats what's calling, bet, and bet what they'll stand. Second pair for one and a half times the pot feels ridiculous until pocket sevens calls it.",
+              "“Nothing folds” is an answer. Whatever you're holding, if it beats what's calling, bet, and bet what they'll stand. Second pair for one and a half times the pot feels ridiculous until pocket sevens calls it.\n\nThere's probably a number somewhere that would shift them, three or four pots up. You don't need to find it.",
           },
         },
         {
@@ -861,7 +861,7 @@ export const theirNumber: Lesson = {
               act: "bet",
               size: 1.5,
               verdict: "best",
-              why: "Every draw missed, they like calling, and nothing you bet folds sevens.",
+              why: "Every draw missed, they like calling, and sevens paid $65 an orbit ago.",
             },
           ],
           explain:

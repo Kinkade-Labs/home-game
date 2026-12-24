@@ -599,7 +599,7 @@ export const shortHanded: Lesson = {
                 act: "raise",
                 to: 6,
                 verdict: "best",
-                why: "They fold about half, and when they don't you've got the seat.",
+                why: "Sometimes they fold and the $3 is yours. When they don't, you've got the seat.",
               },
             ],
             explain:

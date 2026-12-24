@@ -261,7 +261,7 @@ export const LAST_BET: Lesson = {
                 act: "bet",
                 size: 0.3,
                 verdict: "wrong",
-                why: "Small doesn't rescue it. Sevens still fold, and a queen calls with a straight face.",
+                why: "Small doesn't rescue it. A few sevens might look. Every queen and every better ten does, so you've made about nothing.",
               },
               {
                 id: "big",
@@ -1007,7 +1007,7 @@ export const LAST_BET: Lesson = {
           concepts: ["value-target", "nit"],
           kind: "sort",
           prompt:
-            "Aces. The nit called [9d 7s 3c] and called again on the [Kh]. The river's the [2h]. If you bet, what does each hand do?",
+            "Aces. The nit called [9d 7s 3c] and called again on the [Kh]. The river's the [2h]. Say you make a real bet, $90 or so. What does each hand do?",
           buckets: [
             { id: "pays", label: "Worse, and calls" },
             { id: "folds", label: "Worse, and folds" },
@@ -1025,7 +1025,7 @@ export const LAST_BET: Lesson = {
             { id: "sets", label: "9-9, 7-7 and 3-3", hands: "99, 77, 33", in: "beats" },
           ],
           explain:
-            "Tens and jacks have paid twice and had enough. Big cards had nothing on nine-seven-trey, so most of them left before the king came. What calls a third time is mostly sets.",
+            "Tens and jacks have paid twice and had enough. Big cards had nothing on nine-seven-trey, so most of them left before the king came. What pays that third bet is mostly sets.",
         },
         {
           id: "move",
@@ -1045,14 +1045,14 @@ export const LAST_BET: Lesson = {
               act: "bet",
               size: 0.3,
               verdict: "fine",
-              why: "Jacks might look up $30 on a sentimental night. Fold if you're raised, however much it hurts.",
+              why: "Tens and jacks will look up $30 some of the time, and so will everything that beats you. Fold if you're raised, however much it hurts.",
             },
             {
               id: "big",
               act: "bet",
               size: 0.9,
               verdict: "wrong",
-              why: "It folds every hand you've been beating since the flop.",
+              why: "It folds nearly all the hands you've been beating since the flop.",
             },
           ],
           explain:
