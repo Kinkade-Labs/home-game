@@ -1,0 +1,19 @@
+{
+  "name": "@home-game/training",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./bots": "./src/bots/index.ts",
+    "./content": "./src/content/index.ts",
+    "./stack": "./src/stack/index.ts"
+  },
+  "scripts": {
+    "test": "bun test --timeout 120000",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@home-game/dealer": "workspace:*"
+  }
+}

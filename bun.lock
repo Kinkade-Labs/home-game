@@ -77,6 +77,13 @@
         "@home-game/dealer": "workspace:*",
       },
     },
+    "packages/training": {
+      "name": "@home-game/training",
+      "version": "0.0.0",
+      "dependencies": {
+        "@home-game/dealer": "workspace:*",
+      },
+    },
   },
   "packages": {
     "@acemir/cssom": ["@acemir/cssom@0.9.33", "", {}, "sha512-52IMmrBsIsDZLp/KFM+KmaMLJ8GTj113K+iFGFCoOjstZSZbsAxMJE8KYtwao7bz1LsEG810ts1m5wvkVEqPlg=="],
@@ -252,6 +259,8 @@
     "@home-game/dealer": ["@home-game/dealer@workspace:packages/dealer"],
 
     "@home-game/protocol": ["@home-game/protocol@workspace:packages/protocol"],
+
+    "@home-game/training": ["@home-game/training@workspace:packages/training"],
 
     "@home-game/web": ["@home-game/web@workspace:apps/web"],
 
