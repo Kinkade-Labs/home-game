@@ -188,6 +188,8 @@ export const payments = sqliteTable(
     /** The receiver said "Got it". */
     receivedAt: integer("received_at"),
     nudgedAt: integer("nudged_at"),
+    /** Payments between two people squared by one payment of their net share this id. */
+    combinedId: text("combined_id"),
   },
   (t) => [
     index("payments_game").on(t.gameId),

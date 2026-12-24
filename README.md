@@ -3,8 +3,8 @@ kind: app
 company: personal
 state: building
 patterns: [stack, workers-and-deploys, data, secrets-and-access, testing]
-checked: 2026-12-23
-covers: [package.json, packages/arcade/src/rat-and-man, apps/worker/src/arcade.ts, apps/worker/src/training.ts, packages/training/src/drills, apps/worker/src/battle.ts, apps/worker/src/battle-room.ts, apps/worker/wrangler.jsonc, apps/worker/src/practice-room.ts, apps/worker/src/app.ts, apps/worker/src/accounts.ts, apps/worker/src/table-room.ts, apps/web/vite.config.ts, .github/workflows/home-game.yml, .env.example, scripts]
+checked: 2026-12-24
+covers: [package.json, packages/arcade/src/rat-and-man, apps/worker/src/arcade.ts, apps/worker/src/training.ts, apps/worker/src/stack.ts, apps/worker/src/practice-arena.ts, packages/training/src, apps/worker/src/battle.ts, apps/worker/src/battle-room.ts, apps/worker/wrangler.jsonc, apps/worker/src/practice-room.ts, apps/worker/src/app.ts, apps/worker/src/accounts.ts, apps/worker/src/table-room.ts, apps/web/vite.config.ts, .github/workflows/home-game.yml, .env.example, scripts]
 ---
 
 # Home Game
@@ -50,8 +50,9 @@ bets scale together as the window or chat panel changes. At showdown, look above
 payout and winning hand as each pot or run is awarded.
 
 Tap a player to see how they're playing this game: VPIP, PFR, aggression, hands and hands won, dimmed
-until there are ten hands to go on. Tap your own seat, then **Your game so far**, for yours and a line
-of your stack at the start of every hand, with the chips you bought marked. A past game's results
+until there are ten hands to go on. Tap your own seat for yours, with your total buy-ins and your
+profit or loss (chips in the pot and a rebuy on its way included) in a cash game. **Your game so
+far** there is a line of your stack at the start of every hand, with the chips you bought marked. A past game's results
 have the line too. Only you are shown it.
 
 From the same menu, throw something at them: a rat, cheese, a clown, applause or salt;
@@ -67,8 +68,10 @@ Or send a friend over (mostly from A Song of Rat and Man). One visits at a time.
 | **Cocky** | Connor the peacock struts out of a closet and fans his tail. |
 | **Gotcha** | Hunter the lion pounces on the seat and roars. |
 | **Screw You** | Jake stomps over, flips his hair, scowls, brushes it back and walks off. |
-| **Lisan al-Ghaib** | A sand raider rides a sandworm over to cheer on the player. |
+| **Lisan al-Ghaib** | Charlie rides a sandworm over to cheer on the player. |
 | **Running Cold** | An ice surfer shivers, freezes solid and shatters into ice cubes. |
+| **Suck Out** | A vacuum rolls over and gobbles up a trail of chips. |
+| **Sloth** | A sloth checks its watch, yawns and falls asleep waiting. |
 
 Tap your own seat to celebrate with any of them (Dumpling Sam skips in laughing).
 Rat Jack opens ¡Destino! too, while everyone decides.

@@ -154,6 +154,16 @@ export interface Payment {
   disputedAt: number | null;
   receivedAt: number | null;
   nudgedAt: number | null;
+  /** Set when one payment of the net between two people squared this with others: they share it. */
+  combinedId: string | null;
+}
+
+/** What `me` is owed across these payments, less what they owe: negative when they owe. */
+export function netOwed(payments: Pick<Payment, "from" | "to" | "amount">[], me: string): number {
+  return payments.reduce(
+    (sum, p) => sum + (p.to === me ? p.amount : p.from === me ? -p.amount : 0),
+    0,
+  );
 }
 
 export interface PastGame {
@@ -293,8 +303,11 @@ export type ClientCommand =
   | { type: "lineup-move"; id: string; to: number }
   /** Host only: takes entry `id` out of the lineup. */
   | { type: "lineup-remove"; id: string }
-  /** Host only: changes the main game (a fixed game type, or dealer's choice and its menu). */
-  | { type: "main-game"; game: GameChoice }
+  /**
+   * Host only: changes the main game (a fixed game type, or dealer's choice and its menu), and
+   * with `bombAnte` (cents) the table's bomb pot ante, which the menu's bomb pots play at.
+   */
+  | { type: "main-game"; game: GameChoice; bombAnte?: number }
   /** Host only: deals the first hand (TableView.started is false until then). */
   | { type: "start" }
   | { type: "pause" | "resume" }

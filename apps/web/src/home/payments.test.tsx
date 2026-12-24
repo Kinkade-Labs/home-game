@@ -1,6 +1,6 @@
 import type { Payment } from "@home-game/protocol";
-import { render, screen } from "@testing-library/react";
-import { Debt, venmoUrl } from "./payments";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { Debt, Debts, venmoUrl } from "./payments";
 
 const people = {
   hunter: {
@@ -42,6 +42,7 @@ function payment(over: Partial<Payment>): Payment {
     disputedAt: null,
     receivedAt: null,
     nudgedAt: null,
+    combinedId: null,
     ...over,
   };
 }
@@ -106,5 +107,61 @@ describe("money sentences", () => {
     expect(venmoUrl("@dev-s", 350, "Late one")).toBe(
       "https://venmo.com/dev-s?txn=pay&amount=3.50&note=Late%20one",
     );
+  });
+});
+
+describe("several payments with one person", () => {
+  const owesMe = payment({ id: "a", from: "marcus", to: "hunter", amount: 5000 });
+  const iOwe = payment({ id: "b", amount: 1000, gameName: "Late one" });
+  const show = (open: Payment[], me = "hunter") =>
+    render(<Debts open={open} me={me} people={people} onChange={() => {}} now={now} />);
+  const said = () => [...document.querySelectorAll(".say")].map((e) => e.textContent);
+
+  it("are one amount, with each game underneath to mark by itself", async () => {
+    const fetched = vi.fn(async (_path: string, _init?: RequestInit) =>
+      Response.json({ ok: true }),
+    );
+    vi.stubGlobal("fetch", fetched);
+    show([owesMe, iOwe]);
+    expect(said()).toEqual(["Marcus owes you $40"]);
+    const parts = [...document.querySelectorAll(".parts li")].map((e) => e.textContent);
+    expect(parts[0]).toContain("Marcus owes you $50");
+    expect(parts[0]).toContain("Got it");
+    expect(parts[1]).toContain("You owe Marcus $10");
+    expect(parts[1]).toContain("I've paid");
+    fireEvent.click(screen.getAllByRole("button", { name: "Got it" })[0] as HTMLElement);
+    await waitFor(() => expect(fetched).toHaveBeenCalled());
+    expect(fetched.mock.calls[0]?.[0]).toBe("/api/payments/combined/received");
+    expect(JSON.parse(String(fetched.mock.calls[0]?.[1]?.body))).toEqual({ ids: ["a", "b"] });
+    vi.unstubAllGlobals();
+  });
+
+  it("the one who owes the net pays the net on Venmo", () => {
+    show([owesMe, iOwe], "marcus");
+    expect(said()).toEqual(["You owe Hunter $40"]);
+    expect(screen.getByRole("link", { name: "Pay on Venmo" })).toHaveAttribute(
+      "href",
+      expect.stringContaining("amount=40.00"),
+    );
+  });
+
+  it("a payment they say they sent leaves the net", () => {
+    show([{ ...owesMe, paidAt: now }, iOwe]);
+    expect(said()).toEqual(["Marcus says they've paid you $50", "You owe Marcus $10"]);
+  });
+
+  it("a combined payment is answered as one", () => {
+    show([owesMe, iOwe].map((p) => ({ ...p, paidAt: now, combinedId: "c" })));
+    expect(said()).toEqual(["Marcus says they've paid you $40"]);
+    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual([
+      "Got it",
+      "It didn't arrive",
+    ]);
+  });
+
+  it("that cancel out are called even; other people stay apart", () => {
+    show([owesMe, { ...iOwe, amount: 5000 }, payment({ id: "n", to: "nate" })]);
+    expect(said()).toEqual(["You and Marcus are even", "You owe Nate $40"]);
+    expect(screen.getByRole("button", { name: "Call it even" })).toBeInTheDocument();
   });
 });

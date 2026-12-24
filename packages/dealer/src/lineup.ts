@@ -28,7 +28,10 @@ export type GameChoice =
    * PLO bomb pots as the main game, Hunter, Dec 20).
    */
   | { mode: "fixed"; gameType: string; bomb?: MainBomb | null }
-  /** The button picks from `gameTypes` when the lineup runs out: an orbit of it joins the lineup. */
+  /**
+   * The button picks from `gameTypes` when the lineup runs out: an orbit of it joins the lineup.
+   * Each is a game type's id, or a bomb pot's on the menu (menu.ts).
+   */
   | { mode: "dealers-choice"; gameTypes: string[] };
 
 /** A bomb pot: everyone antes, no preflop betting, one board or two. */
@@ -89,7 +92,10 @@ export type LineupSource =
   | { kind: "host" }
   /** A repeating bomb pot that fell due: its index in `TableSettings.repeatingBombPots`. */
   | { kind: "repeating"; index: number }
-  /** A dealer's-choice pick: part of the main game, so nobody's asked to sit it out. */
+  /**
+   * A dealer's-choice pick: part of the main game, so its hands count. Unless it's Hold'em,
+   * everyone's asked to sit it out: once for the orbit, or before each hand of a bomb pot.
+   */
   | { kind: "pick"; player: string };
 
 export interface LineupEntry {
@@ -101,6 +107,8 @@ export interface LineupEntry {
   source: LineupSource;
   /** Once it's started: hands still to play (an orbit's count is fixed when it starts). */
   handsLeft: number | null;
+  /** Who's sitting out the rest of it (a dealer's-choice orbit that isn't Hold'em). */
+  sittingOut?: string[];
 }
 
 /** What the next hand plays. */
@@ -109,7 +117,7 @@ export interface NextHand {
   gameType: string;
   /** A bomb pot's boards and ante, or null for an ordinary hand. */
   bomb: { boards: 1 | 2; ante: number } | null;
-  /** The main game (nobody's asked to sit it out), or a hand from the lineup. */
+  /** The main game (dealer's-choice picks too), or a hand from the lineup. */
   main: boolean;
   /** The lineup entry it comes from, or null for the main game. */
   entryId: string | null;

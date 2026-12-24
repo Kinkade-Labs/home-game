@@ -119,7 +119,10 @@ browsers; every rule is here.
   repeating bomb pots (`settings.repeatingBombPots`, counted per bomb pot in `handsSinceBombs`)
   in after what's queued to play straight away, turns a "from now on" at the front into the main
   game, and plays the front entry; dealer's choice with nothing lined up asks the next picker,
-  whose pick joins the lineup as an orbit and one. `tableView.lineup` shows it all with the
+  whose pick joins the lineup as an orbit and one. The menu (`menu.ts`, `menuOptions`) holds game
+  type ids and `plo-double-board`, a bomb pot played for the orbit at `settings.bombPot.ante`
+  (the host changes it with `main-game`'s `bombAnte`, from the next pick);
+  `choice.lastPick` is what carries on when nobody picks. `tableView.lineup` shows it all with the
   hands each entry covers and what the next hand plays.
 - **Hands that count** (`table.ts`): a lineup hand (not a dealer's-choice pick) is dealt `uncounted`
   unless its play, or its repeating bomb pot, has `counts: true`. It's on the hand, its `hand-start`
@@ -127,10 +130,13 @@ browsers; every rule is here.
   run for it, and `tallyBadges` leaves streaks alone. Logs from before it have no flag: every hand
   in them counts.
 - **Sit this one out** (`table.ts`): before a hand that isn't the main game (a host's entry or a
-  bomb pot, not a dealer's-choice pick), the table opens `sitOut` (`sit-out-ask`) for
+  bomb pot), and for a dealer's-choice pick that isn't Hold'em, the table opens `sitOut` (`sit-out-ask`) for
   `SIT_OUT_SECONDS`; players answer with `sit-this-out` (logged). It deals at the deadline or
   once all have answered, without those out (the button falls to the nearest player in on its
   right). With fewer than two in, that hand of the entry is skipped (`lineup-skip`).
+  A picked bomb pot asks before each hand; any other pick asks once (`sitOut.orbit`), and who's
+  out stays out for the orbit (`LineupEntry.sittingOut`, a `sit-this-out` logged for each hand).
+  With fewer than two in for it, the whole orbit is skipped and the next player picks.
 - **¡Destino!'s offer** (`table.ts`): a lineup entry `{ kind: "destino", stake }` (one hand; the
   `NextHand` carries `stake`). Its `sitOut` is the offer: `optIn: true`, asked of everyone who
   can cover the stake, open `DESTINO_OFFER_SECONDS`; only those who answer in (`out: false`)

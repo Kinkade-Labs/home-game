@@ -4,6 +4,7 @@ import {
   defaultSettings,
   GAME_TYPES,
   type GameStakes,
+  menuGameType,
   normalizeSettings,
   type RepeatingBombPot,
   RUN_IT_TWICE,
@@ -43,7 +44,9 @@ export function parseSettings(raw: unknown): TableSettings {
   const legacyBomb = (s.bombPots ?? null) as Record<string, unknown> | null;
   const game = (s.game ?? {}) as Record<string, unknown>;
   const ids = (v: unknown) =>
-    Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x in GAME_TYPES) : [];
+    Array.isArray(v)
+      ? v.filter((x): x is string => typeof x === "string" && menuGameType(x) in GAME_TYPES)
+      : [];
   const sideGames = Array.isArray(s.sideGames)
     ? s.sideGames.flatMap((entry) => {
         const e = (entry ?? {}) as Record<string, unknown>;

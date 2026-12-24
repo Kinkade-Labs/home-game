@@ -7,7 +7,7 @@
  * "Dev is out".
  */
 import type { GameChoice, LogEvent, PrivateEvent } from "@home-game/dealer";
-import { DESTINO, GAME_TYPES, isFriend, SIDE_GAMES } from "@home-game/dealer";
+import { DESTINO, GAME_TYPES, isFriend, menuShort, SIDE_GAMES } from "@home-game/dealer";
 import type { LogEntry, PublicPlayer } from "@home-game/protocol";
 import type { ReactNode } from "react";
 import { ordinal } from "../home/format";
@@ -73,7 +73,7 @@ const capital = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 function choiceText(g: GameChoice): string {
   return g.mode === "fixed"
     ? (GAME_TYPES[g.gameType]?.name ?? gameShort(g.gameType))
-    : `dealer’s choice (${g.gameTypes.map(gameShort).join(", ")})`;
+    : `dealer’s choice (${g.gameTypes.map(menuShort).join(", ")})`;
 }
 
 /** One action in a street's row: `<span class="a">`. */
@@ -447,11 +447,11 @@ export function eventText(e: LogEvent, n: Names, ctx: LogContext = {}): ReactNod
     case "game-pick":
       return e.auto ? (
         <>
-          {nm(e.player)} didn’t pick: {gameShort(e.game)} carries on
+          {nm(e.player)} didn’t pick: {menuShort(e.game)} carries on
         </>
       ) : (
         <>
-          {nm(e.player)} picked {gameShort(e.game)} for the orbit
+          {nm(e.player)} picked {menuShort(e.game)} for the orbit
         </>
       );
     case "time-bank":
@@ -559,13 +559,16 @@ export function eventText(e: LogEvent, n: Names, ctx: LogContext = {}): ReactNod
       ) : (
         <>
           {nm(e.by)} made {choiceText(e.game)} the main game
+          {e.bombAnte ? ` · bomb pots ${tableAmount(e.bombAnte)} ante` : ""}
         </>
       );
     case "sit-out-ask":
       return e.next.stake !== undefined ? (
         <>¡Destino! {tableAmount(e.next.stake)} each, winner takes all: who’s in?</>
       ) : (
-        <>Next hand: {e.text}. Sit this one out?</>
+        <>
+          Next hand: {e.text}. {e.orbit ? "Sit this orbit out?" : "Sit this one out?"}
+        </>
       );
     case "sit-this-out": {
       const stake = ctx.offers?.[e.hand];

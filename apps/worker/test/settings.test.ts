@@ -12,6 +12,14 @@ describe("settings", () => {
     expect(parseSettings({ runItTwice: "always" }).runItTwice).toBe("off");
   });
 
+  test("dealer's choice keeps the games and bomb pots on its menu, and nothing else", () => {
+    const game = { mode: "dealers-choice", gameTypes: ["nlhe", "plo-double-board", "bridge"] };
+    expect(parseSettings({ game }).game).toEqual({
+      mode: "dealers-choice",
+      gameTypes: ["nlhe", "plo-double-board"],
+    });
+  });
+
   test("the nit game keeps its buttons (null: players + 2) and its worth", () => {
     const nit = (config: unknown) =>
       parseSettings({ sideGames: [{ id: "nit", config }] }).sideGames[0]?.config;

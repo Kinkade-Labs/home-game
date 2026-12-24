@@ -677,6 +677,23 @@ body {
   margin-top: var(--s-12);
   padding-left: 52px;
 }
+.home .debt .parts {
+  list-style: none;
+  margin: var(--s-12) 0 0;
+  padding: 0 0 0 52px;
+  font-size: var(--t-14);
+}
+.home .debt .parts li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-12);
+  padding: var(--s-8) 0;
+  border-top: 1px solid var(--line);
+}
+.home .debt .parts .btn {
+  flex: none;
+}
 
 /* ---------- past games ---------- */
 .home .past {
@@ -1828,7 +1845,8 @@ body:has(.home .scrim) {
   .home .net-all .big {
     font-size: var(--t-40);
   }
-  .home .debt .acts {
+  .home .debt .acts,
+  .home .debt .parts {
     padding-left: 0;
   }
   .home .debt .acts .btn {

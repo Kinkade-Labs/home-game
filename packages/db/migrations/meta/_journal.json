@@ -47,15 +47,15 @@
     {
       "idx": 6,
       "version": "6",
-      "when": 1798100197124,
-      "tag": "0006_training",
+      "when": 1798110471834,
+      "tag": "0006_combined_payments",
       "breakpoints": true
     },
     {
       "idx": 7,
       "version": "6",
-      "when": 1798104534767,
-      "tag": "0007_stack_builder",
+      "when": 1798116940771,
+      "tag": "0007_training",
       "breakpoints": true
     }
   ]

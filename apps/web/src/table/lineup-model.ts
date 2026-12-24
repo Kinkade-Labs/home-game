@@ -10,6 +10,7 @@ import {
   type LineupLength,
   type LineupPlay,
   type LineupStart,
+  menuGameType,
   type NextHand,
   playLength,
   type RepeatingBombPot,
@@ -258,7 +259,7 @@ export function stakesLine(view: TableView): string {
   if (s && limit) parts.push(`${tableAmount(s.smallBet)}/${tableAmount(s.bigBet)} limit`);
   else if (s && !s.blinds) parts.push(`${tableAmount(s.smallBet)} smallest bet`);
   // Straddles only where the main game can have them (Hold'em and PLO).
-  const games = main.mode === "fixed" ? [main.gameType] : main.gameTypes;
+  const games = main.mode === "fixed" ? [main.gameType] : main.gameTypes.map(menuGameType);
   const straddles = view.settings.straddles;
   if (STRADDLE_LIMITS.includes(straddles) && games.some((g) => GAME_TYPES[g]?.straddles))
     parts.push(`straddles: ${STRADDLE_WORD[straddles]}`);
@@ -299,7 +300,9 @@ function entryDetail(e: LineupEntryView, name: (p: string) => string, players: n
   if (play.kind === "destino") return DESTINO_DETAIL;
   if (play.kind === "bomb-pot") {
     const d = bombDetail(play.bomb.boards === 2, play.bomb.ante);
-    return [d, from?.toLowerCase(), play.counts && COUNTS].filter(Boolean).join(" · ");
+    return [d, e.source.kind === "repeating" ? from?.toLowerCase() : from, play.counts && COUNTS]
+      .filter(Boolean)
+      .join(" · ");
   }
   const parts: string[] = [];
   if (from) parts.push(from);

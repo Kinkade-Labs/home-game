@@ -11,16 +11,17 @@ import {
   type PlayerStats,
   type SettingsInput,
 } from "@home-game/dealer";
-import type {
-  GameReplayData,
-  GroupMember,
-  Home,
-  LiveGame,
-  PastGame,
-  PastGameDetail,
-  Payment,
+import {
+  type GameReplayData,
+  type GroupMember,
+  type Home,
+  type LiveGame,
+  netOwed,
+  type PastGame,
+  type PastGameDetail,
+  type Payment,
 } from "@home-game/protocol";
-import { and, desc, eq, gt, inArray, isNull, ne, or } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import type { Env } from "./env";
 import { publicPlayers } from "./players";
@@ -76,6 +77,7 @@ function toPayment(p: PaymentRow, game: GameRow | undefined): Payment {
     disputedAt: p.disputedAt,
     receivedAt: p.receivedAt,
     nudgedAt: p.nudgedAt,
+    combinedId: p.combinedId,
   };
 }
 
@@ -157,21 +159,31 @@ export async function home(env: Env, me: string, now: number): Promise<Home> {
         .where(inArray(games.id, [...new Set(open.map((p) => p.gameId))]))
         .all()
     : [];
+  const mine = open.map((p) =>
+    toPayment(
+      p,
+      openGames.find((g) => g.id === p.gameId),
+    ),
+  );
   return {
     live,
     past,
     money: {
       allTime: results.reduce((s, r) => s + r.net, 0),
       thisMonth: results.filter((r) => (r.endedAt ?? 0) >= since).reduce((s, r) => s + r.net, 0),
-      open: open
-        .map((p) =>
-          toPayment(
-            p,
-            openGames.find((g) => g.id === p.gameId),
-          ),
+      open: mine
+        // The payer's done once they've said they paid; the receiver still confirms it. Payments
+        // squared together have one receiver: whoever the net was owed to.
+        .filter(
+          (p) =>
+            p.paidAt === null ||
+            (p.combinedId === null
+              ? p.to === me
+              : netOwed(
+                  mine.filter((q) => q.combinedId === p.combinedId),
+                  me,
+                ) > 0),
         )
-        // The payer's done once they've said they paid; the receiver still confirms it.
-        .filter((p) => p.to === me || p.paidAt === null)
         .sort((a, b) => b.gameDate - a.gameDate),
     },
     players: Object.values(people),
@@ -310,24 +322,99 @@ export async function markPayment(
   const db = drizzle(env.DB);
   const p = await db.select().from(payments).where(eq(payments.id, id)).get();
   if (!p) return "No such payment.";
+  // Answering for part of a combined payment would leave the rest of it wrong.
+  if (p.combinedId !== null) return "That one was squared with others, in one payment.";
+  const single = and(eq(payments.id, id), isNull(payments.combinedId));
   if (what === "paid") {
     if (p.fromUser !== me) return "Only the payer can say they've paid.";
-    await db.update(payments).set({ paidAt: now, disputedAt: null }).where(eq(payments.id, id));
+    await db.update(payments).set({ paidAt: now, disputedAt: null }).where(single);
   } else if (what === "received") {
     if (p.toUser !== me) return "Only who it's for can say they got it.";
     await db
       .update(payments)
       .set({ receivedAt: now, paidAt: p.paidAt ?? now })
-      .where(eq(payments.id, id));
+      .where(single);
   } else if (what === "disputed") {
     if (p.toUser !== me) return "Only who it's for can say it didn't arrive.";
     await db
       .update(payments)
       .set({ paidAt: null, receivedAt: null, disputedAt: now })
-      .where(eq(payments.id, id));
+      .where(single);
   } else {
     if (p.toUser !== me) return "Only who it's for can nudge.";
-    await db.update(payments).set({ nudgedAt: now }).where(eq(payments.id, id));
+    await db.update(payments).set({ nudgedAt: now }).where(single);
   }
   return null;
+}
+
+const CHANGED = "These payments have changed. Check the new amount and try again.";
+
+/**
+ * Marks several payments between me and one other person at once, by their net: whoever owes it
+ * paid, whoever it's owed to got it (or it didn't arrive, or a nudge), or it came to nothing and
+ * they're even. Covers exactly `ids`, all or none, so a game that ended since isn't squared unseen.
+ */
+export async function markCombined(
+  env: Env,
+  ids: string[],
+  me: string,
+  what: "paid" | "received" | "disputed" | "nudge" | "even",
+  now: number,
+): Promise<string | null> {
+  const db = drizzle(env.DB);
+  const rows = await db.select().from(payments).where(inArray(payments.id, ids)).all();
+  if (rows.length !== ids.length) return CHANGED;
+  const others = new Set(
+    rows.map((p) => (p.fromUser === me ? p.toUser : p.toUser === me ? p.fromUser : null)),
+  );
+  if (others.size !== 1 || others.has(null)) return "Those payments aren't between you two.";
+  const net = netOwed(
+    rows.map((p) => ({ from: p.fromUser, to: p.toUser, amount: p.amount })),
+    me,
+  );
+  if (what === "paid" && net >= 0) return "Only the payer can say they've paid.";
+  if (what === "even" && net !== 0) return "You aren't even yet.";
+  if ((what === "received" || what === "disputed" || what === "nudge") && net <= 0)
+    return "Only who it's for can say that.";
+
+  // Still open, or one combined payment waiting for its answer.
+  const group = rows[0]?.combinedId ?? null;
+  if (rows.some((p) => p.receivedAt !== null || p.combinedId !== group)) return CHANGED;
+  if (group === null) {
+    if (what === "disputed" || rows.some((p) => p.paidAt !== null)) return CHANGED;
+  } else {
+    if (what !== "received" && what !== "disputed") return CHANGED;
+    const whole = await db.select().from(payments).where(eq(payments.combinedId, group)).all();
+    if (whole.length !== rows.length) return CHANGED;
+  }
+
+  // Checked again as it's written: if any of them changed in between, none are marked.
+  const state =
+    group === null
+      ? and(isNull(payments.paidAt), isNull(payments.combinedId), isNull(payments.receivedAt))
+      : and(eq(payments.combinedId, group), isNull(payments.receivedAt));
+  const these = and(inArray(payments.id, ids), state);
+  const all = and(these, sql`(SELECT count(*) FROM ${payments} WHERE ${these}) = ${ids.length}`);
+  const owedToMe = sql`${payments.toUser} = ${me}`;
+  const combinedId = group ?? crypto.randomUUID();
+  const set =
+    what === "paid"
+      ? { paidAt: now, disputedAt: null, combinedId }
+      : what === "disputed"
+        ? {
+            paidAt: null,
+            combinedId: null,
+            // What I owed them reopens too, but only what they owed me "didn't arrive".
+            disputedAt: sql`CASE WHEN ${owedToMe} THEN ${now} ELSE NULL END`,
+          }
+        : what === "nudge"
+          ? { nudgedAt: sql`CASE WHEN ${owedToMe} THEN ${now} ELSE ${payments.nudgedAt} END` }
+          : {
+              paidAt: sql`coalesce(${payments.paidAt}, ${now})`,
+              receivedAt: now,
+              disputedAt: null,
+              combinedId,
+            };
+  const marked = await db.update(payments).set(set).where(all).returning({ id: payments.id });
+  return marked.length === ids.length ? null : CHANGED;
 }

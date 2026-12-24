@@ -4,7 +4,7 @@
  * stored before the lineup.
  */
 import { describe, expect, test } from "bun:test";
-import { SIT_OUT_SECONDS } from "../src/defaults";
+import { PICK_SECONDS, SIT_OUT_SECONDS } from "../src/defaults";
 import { insertEntry, type LineupEntry, type LineupPlay, lineupEntries } from "../src/lineup";
 import { NLHE } from "../src/rules/nlhe";
 import type { GameType } from "../src/rules/types";
@@ -446,14 +446,17 @@ describe("repeating bomb pots", () => {
 });
 
 describe("dealer's choice", () => {
-  test("each pick adds an orbit (and one) to the lineup, and nobody's asked to sit it out", () => {
-    const t = seated(["hunter", "ann", "bob"], {
-      game: { mode: "dealers-choice", gameTypes: ["nlhe", "plo"] },
-    });
+  const choice = (gameTypes: string[]): SettingsInput => ({
+    game: { mode: "dealers-choice", gameTypes },
+  });
+  const DOUBLE = "plo-double-board";
+
+  test("a pick adds an orbit (and one) to the lineup; Hold'em never asks anyone to sit out", () => {
+    const t = seated(["hunter", "ann", "bob"], choice(["nlhe", "plo"]));
     t.wake();
-    t.do({ type: "pick-game", player: "hunter", game: "plo" });
+    t.do({ type: "pick-game", player: "hunter", game: "nlhe" });
     expect(t.state.lineup).toMatchObject([
-      { play: PLO_ORBIT, source: { kind: "pick", player: "hunter" } },
+      { play: { gameType: "nlhe" }, source: { kind: "pick", player: "hunter" } },
     ]);
     expect(tableView(t.state, null).lineup.entries[0]).toMatchObject({ hands: 4 });
     t.wake();
@@ -462,8 +465,115 @@ describe("dealer's choice", () => {
       t.deal();
     }
     finish(t);
-    expect(games(t)).toEqual(["plo", "plo", "plo", "plo"]);
+    expect(games(t)).toEqual(["nlhe", "nlhe", "nlhe", "nlhe"]);
     expect(t.of("sit-out-ask")).toEqual([]);
+  });
+
+  test("double-board PLO bomb pots can be picked: an orbit of them, asked hand by hand", () => {
+    const t = seated(["hunter", "ann", "bob"], {
+      ...choice(["nlhe", DOUBLE]),
+      bombPot: { gameType: null, boards: 1, ante: 300 },
+    });
+    t.wake();
+    t.do({ type: "pick-game", player: "hunter", game: DOUBLE });
+    expect(t.of("game-pick")[0]).toMatchObject({ game: DOUBLE, auto: false });
+    t.wake();
+    // Bob sits out the first hand only.
+    t.do({ type: "sit-this-out", player: "bob", out: true });
+    t.wake(SIT_OUT_SECONDS * 1000);
+    expect(t.hand.order.sort()).toEqual(["ann", "hunter"]);
+    expect(t.hand.plan).toMatchObject({ gameTypeId: "plo", ante: 300, boards: 2 });
+    expect(starts(t)[0]?.uncounted).toBeFalsy();
+    for (let i = 0; i < 3; i++) {
+      finish(t);
+      t.deal();
+      expect(t.hand.order).toHaveLength(3);
+    }
+    expect(games(t)).toEqual(["plo bomb", "plo bomb", "plo bomb", "plo bomb"]);
+    expect(t.of("sit-out-ask")).toHaveLength(4);
+    // Nobody picks next: the bomb pots carry on, not ordinary PLO.
+    finish(t);
+    t.wake(Math.max(0, (t.state.nextDealAt ?? t.now) - t.now));
+    expect(t.state.choice.picker).toBe("ann");
+    t.wake(PICK_SECONDS * 1000);
+    expect(t.of("game-pick").at(-1)).toMatchObject({ player: "ann", game: DOUBLE, auto: true });
+  });
+
+  test("another game asks once: sitting out lasts the orbit, then they're back", () => {
+    const t = seated(["hunter", "ann", "bob"], choice(["nlhe", "plo"]));
+    t.wake();
+    t.do({ type: "pick-game", player: "hunter", game: "plo" });
+    t.wake();
+    expect(tableView(t.state, "bob").sitOut).toMatchObject({ orbit: true });
+    t.do({ type: "sit-this-out", player: "bob", out: true });
+    t.wake(SIT_OUT_SECONDS * 1000);
+    for (let i = 0; i < 4; i++) {
+      expect(t.hand.plan.gameTypeId).toBe("plo");
+      expect(t.hand.order.sort()).toEqual(["ann", "hunter"]);
+      finish(t);
+      if (i < 3) t.deal();
+    }
+    expect(t.of("sit-out-ask")).toHaveLength(1);
+    expect(t.of("sit-this-out").map((e) => [e.player, e.hand])).toEqual([
+      ["bob", 1],
+      ["bob", 2],
+      ["bob", 3],
+      ["bob", 4],
+    ]);
+    t.wake(Math.max(0, (t.state.nextDealAt ?? t.now) - t.now));
+    t.do({ type: "pick-game", player: "ann", game: "nlhe" });
+    t.wake();
+    expect(t.hand.order).toHaveLength(3);
+  });
+
+  test("an orbit too many sit out is skipped, and the next player picks", () => {
+    const t = seated(["hunter", "ann"], choice(["nlhe", "plo"]));
+    t.wake();
+    t.do({ type: "pick-game", player: "hunter", game: "plo" });
+    t.wake();
+    t.do({ type: "sit-this-out", player: "ann", out: true });
+    t.wake(SIT_OUT_SECONDS * 1000);
+    t.wake();
+    expect(starts(t)).toEqual([]);
+    expect(t.state.lineup).toEqual([]);
+    expect(t.state.choice.picker).toBe("ann");
+  });
+
+  test("the host changes the bomb pot ante mid-game: it starts with the next pick", () => {
+    const t = seated(["hunter", "ann"], choice(["nlhe", DOUBLE]));
+    const game = t.state.settings.game;
+    t.wake();
+    t.do({ type: "pick-game", player: "hunter", game: DOUBLE });
+    t.do({ type: "main-game", by: "hunter", game, bombAnte: 1_000 });
+    expect(t.of("main-game").at(-1)).toMatchObject({ by: "hunter", bombAnte: 1_000 });
+    for (let i = 0; i < 3; i++) {
+      t.deal();
+      expect(t.hand.plan.ante).toBe(500);
+      finish(t);
+    }
+    t.deal();
+    t.do({ type: "pick-game", player: "ann", game: DOUBLE });
+    t.deal();
+    expect(t.hand.plan.ante).toBe(1_000);
+    expect(() => t.do({ type: "main-game", by: "ann", game, bombAnte: 100 })).toThrow(
+      "Only the host can do that.",
+    );
+    for (const bombAnte of [0, -5, 2.5])
+      expect(() => t.do({ type: "main-game", by: "hunter", game, bombAnte })).toThrow(
+        "A bomb pot needs an ante.",
+      );
+    expect(t.state.settings.bombPot.ante).toBe(1_000);
+  });
+
+  test("changing only the menu keeps the orbit being played", () => {
+    const t = seated(["hunter", "ann"], choice(["nlhe", "plo"]));
+    t.wake();
+    t.do({ type: "pick-game", player: "hunter", game: "nlhe" });
+    t.wake();
+    const game = { mode: "dealers-choice", gameTypes: ["nlhe", "plo", DOUBLE] } as const;
+    t.do({ type: "main-game", by: "hunter", game: { ...game, gameTypes: [...game.gameTypes] } });
+    expect(t.state.lineup).toHaveLength(1);
+    expect(t.state.settings.game).toEqual({ ...game, gameTypes: [...game.gameTypes] });
   });
 
   test("a bomb pot due during a pick waits for the orbit, then the next pick", () => {
@@ -473,7 +583,7 @@ describe("dealer's choice", () => {
     });
     t.wake();
     t.do({ type: "pick-game", player: "hunter", game: "plo" });
-    t.wake();
+    t.deal();
     for (let i = 0; i < 3; i++) {
       finish(t);
       t.deal();

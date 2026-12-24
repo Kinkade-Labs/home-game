@@ -1,5 +1,12 @@
 /** How Home writes games and people: names, game types, buy-ins, durations. */
-import { GAME_TYPES, gameStakes, normalizeSettings, type TableSettings } from "@home-game/dealer";
+import {
+  GAME_TYPES,
+  gameStakes,
+  menuGameType,
+  menuShort,
+  normalizeSettings,
+  type TableSettings,
+} from "@home-game/dealer";
 import type { PublicPlayer } from "@home-game/protocol";
 import { chipText, dollars, stakes } from "../money";
 
@@ -29,7 +36,7 @@ export function gameShort(settings: TableSettings): string {
 /** "No-limit Hold'em", or "Dealer's choice: NLHE, PLO, Celestial". */
 export function gameLong(settings: TableSettings): string {
   if (settings.game.mode === "dealers-choice")
-    return `Dealer's choice: ${settings.game.gameTypes.map(typeShort).join(", ")}`;
+    return `Dealer's choice: ${settings.game.gameTypes.map(menuShort).join(", ")}`;
   return GAME_TYPES[settings.game.gameType]?.name ?? settings.game.gameType;
 }
 
@@ -58,7 +65,9 @@ export function bombText(settings: TableSettings): string | null {
 
 /** The games a table plays. */
 export function gameTypesOf(settings: TableSettings): string[] {
-  return settings.game.mode === "fixed" ? [settings.game.gameType] : settings.game.gameTypes;
+  return settings.game.mode === "fixed"
+    ? [settings.game.gameType]
+    : [...new Set(settings.game.gameTypes.map(menuGameType))];
 }
 
 /**

@@ -4,7 +4,13 @@
  * seated asks the host for the same, and the ideas waiting are listed for everyone. The nit game is
  * played by the round, so its row asks the whole table instead (round.tsx).
  */
-import { type AnySideGame, GAME_TYPES, SIDE_GAMES, type TableView } from "@home-game/dealer";
+import {
+  type AnySideGame,
+  GAME_TYPES,
+  menuGameType,
+  SIDE_GAMES,
+  type TableView,
+} from "@home-game/dealer";
 import type { ClientCommand } from "@home-game/protocol";
 import { useState } from "react";
 import { tableAmount } from "../money";
@@ -18,7 +24,7 @@ type Config = { amount: number; streak?: number };
 /** The side games this table's games can be played with, and any that are on. */
 function gamesFor(view: TableView): AnySideGame[] {
   const main = view.settings.game;
-  const types = main.mode === "fixed" ? [main.gameType] : main.gameTypes;
+  const types = main.mode === "fixed" ? [main.gameType] : main.gameTypes.map(menuGameType);
   return Object.values(SIDE_GAMES).filter(
     (g) =>
       types.some((id) => {

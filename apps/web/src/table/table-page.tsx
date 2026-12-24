@@ -1521,6 +1521,7 @@ export function TablePage({
                             what: nextText(view, sitOut.next),
                             deadline: sitOut.deadline,
                             out: you ? sitOut.answers[you] === true : false,
+                            orbit: sitOut.orbit,
                           }
                         : null
                     }
@@ -1656,7 +1657,9 @@ export function TablePage({
               onRemoveRepeat={(index) =>
                 send({ type: "settings", settings: withoutRepeat(view, Number(index)) })
               }
-              onMain={(game) => send({ type: "main-game", game })}
+              onMain={(game, ante) =>
+                send({ type: "main-game", game, ...(ante === undefined ? {} : { bombAnte: ante }) })
+              }
               onClose={closePanel}
             />
           ) : null}
@@ -1734,6 +1737,7 @@ export function TablePage({
               view={view}
               you={you}
               player={data.players[you]}
+              stats={stats[you]}
               onCommand={(cmd) => {
                 send(cmd);
                 closeOverlay();

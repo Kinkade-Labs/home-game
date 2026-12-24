@@ -1,8 +1,8 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "6d99b75d-44a5-46c8-826a-78c0c348b739",
-  "prevId": "7f9d0ff4-8dce-4434-897e-2ec218e43549",
+  "id": "1e31f2ae-dbe7-4ea6-9624-32ba6f571e38",
+  "prevId": "68aa10ae-1b47-4ab8-916f-961cf734ac82",
   "tables": {
     "arcade_battle_players": {
       "name": "arcade_battle_players",
@@ -955,6 +955,13 @@
         "nudged_at": {
           "name": "nudged_at",
           "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "combined_id": {
+          "name": "combined_id",
+          "type": "text",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false

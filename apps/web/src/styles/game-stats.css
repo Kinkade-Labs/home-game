@@ -25,6 +25,15 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+.game-stats dl.money {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.game-stats dd.up {
+  color: var(--up);
+}
+.game-stats dd.down {
+  color: var(--down);
+}
 .game-stats [data-early] [data-rate] dd {
   color: var(--text-3);
 }

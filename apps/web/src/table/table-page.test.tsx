@@ -84,6 +84,8 @@ it.each([
   ["Screw You", "angst"],
   ["Lisan al-Ghaib", "sandworm"],
   ["Running Cold", "chilly"],
+  ["Suck Out", "vacuum"],
+  ["Sloth", "sloth"],
 ])("sends %s to the seat you tapped", (label, kind) => {
   const { container, command } = renderPractice(true);
   const seat = container.querySelector<HTMLButtonElement>(".seat[data-p]");
@@ -394,6 +396,19 @@ it.each([true, false])("shows live ledger balances and former players (phone %s)
   expect(screen.queryByText("Table totals")).toBeNull();
 });
 
+it.each([true, false])("your seat's menu has your figures and money (phone %s)", (phone) => {
+  const { data, redraw } = renderPractice(phone);
+  const seat = data.view.seats.find((s) => s?.player === "hunter");
+  if (!seat) throw Error("missing seat");
+  Object.assign(seat, { stack: 8000, inPot: 2000, queuedRebuy: 5000 });
+  data.view.ledger.hunter = { boughtIn: 16000, cashedOut: 0 };
+  redraw();
+  fireEvent.click(screen.getByRole("button", { name: /^Your seat/ }));
+  expect(screen.getByText("VPIP")).toBeTruthy();
+  expect(screen.getByText("Buy-ins").nextSibling).toHaveTextContent("$160");
+  expect(screen.getByText("Profit / loss").nextSibling).toHaveTextContent("−$10");
+});
+
 it("pages through one hand at a time and holds the selection as new hands arrive", () => {
   const { data, redraw, container } = renderPractice(true);
   const add = (hand: number) => {
@@ -431,7 +446,7 @@ it("your pick in dealer's choice can't be tapped away, and comes back if you put
       ...data.view,
       settings: {
         ...data.view.settings,
-        game: { mode: "dealers-choice", gameTypes: ["nlhe", "plo"] },
+        game: { mode: "dealers-choice", gameTypes: ["nlhe", "plo", "plo-double-board"] },
       },
       hand: {
         ...hand,
@@ -459,6 +474,7 @@ it("your pick in dealer's choice can't be tapped away, and comes back if you put
     act(() => void vi.advanceTimersByTime(600));
     fireEvent.click(screen.getByRole("button", { name: "Pot-limit Omaha" }));
     expect(command).toHaveBeenLastCalledWith({ type: "pick-game", game: "plo" });
+    expect(screen.getByRole("button", { name: "Double-board PLO bomb pot" })).toBeInTheDocument();
   } finally {
     vi.useRealTimers();
   }

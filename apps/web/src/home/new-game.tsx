@@ -5,7 +5,7 @@
  * The draft and what each step checks live in new-game-model.ts.
  */
 
-import { GAME_TYPES } from "@home-game/dealer";
+import { GAME_TYPES, menuOptions } from "@home-game/dealer";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { post } from "../api";
@@ -22,6 +22,7 @@ import {
   gamesOf,
   hasBoard,
   initialDraft,
+  menuHasBomb,
   PLAYABLE,
   reviewLines,
   STEPS,
@@ -230,15 +231,15 @@ function GameStep({ d, set }: StepProps) {
       {d.mode === "dealers-choice" ? (
         <Group label="On the menu for dealer's choice">
           <div className="opts three">
-            {PLAYABLE.map((g) => (
+            {menuOptions().map((g) => (
               <Opt
                 key={g.id}
                 on={d.menu.includes(g.id)}
                 onClick={() =>
                   set({
-                    menu: d.menu.includes(g.id)
-                      ? d.menu.filter((x) => x !== g.id)
-                      : PLAYABLE.map((p) => p.id).filter((x) => x === g.id || d.menu.includes(x)),
+                    menu: menuOptions()
+                      .map((o) => o.id)
+                      .filter((x) => (x === g.id ? !d.menu.includes(x) : d.menu.includes(x))),
                   })
                 }
               >
@@ -246,6 +247,15 @@ function GameStep({ d, set }: StepProps) {
               </Opt>
             ))}
           </div>
+          {menuHasBomb(d) ? (
+            <div className="ng-pair" style={{ marginTop: 8 }}>
+              <Money
+                label="Bomb pot ante"
+                value={d.bomb.ante}
+                set={(ante) => set({ bomb: { ...d.bomb, ante } })}
+              />
+            </div>
+          ) : null}
         </Group>
       ) : null}
       <p className="ng-help">

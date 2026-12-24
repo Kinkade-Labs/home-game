@@ -42,5 +42,8 @@
       ],
       "otherPorts": [9630]
     }
-  ]
+  ],
+  "plugins": {
+    "content-studio": {}
+  }
 }
